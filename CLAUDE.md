@@ -3,7 +3,7 @@
 Two kinds of sessions work on this repository:
 
 - **Discussion session:** plans with the user. Edits only `README.md`, `CLAUDE.md` and `docs/`, only after the user approves, and commits directly to `main`.
-- **Implementation session:** implements one milestone at a time and pushes directly to `main`. Never edits `README.md`, `CLAUDE.md` or `docs/`.
+- **Implementation session:** implements one milestone at a time and pushes directly to `main`. Never edits `README.md`, `CLAUDE.md` or `docs/`, except `docs/code/` (see "Code documentation").
 
 No branches, no pull requests. Before every push, run `git pull --rebase` so the two sessions never overwrite each other.
 
@@ -26,8 +26,20 @@ Anything the user can add from the internet is left to the user: licence texts, 
 2. Read `docs/milestones.md`. Work on the milestone the user names; if none is named, take the first one with status `todo`.
 3. Read **only** the spec sections listed for that milestone in `docs/core-spec.md`. Do not read the whole spec.
 4. Implement the milestone and its acceptance tests. Stay strictly within its scope.
-5. Commit with a message starting `MN:` (for example `M1: workspace and layout parsing`), run `git pull --rebase`, and push to `main`.
-6. Tell the user in a few lines what was done and anything left open, then stop.
+5. At the end of the milestone, write or update the line-by-line documentation in `docs/code/` for every file added or changed (see "Code documentation").
+6. Commit with a message starting `MN:` (for example `M1: workspace and layout parsing`), run `git pull --rebase`, and push to `main`.
+7. Tell the user in a few lines what was done and anything left open, then stop.
+
+## Code documentation (strict)
+
+**No comment blocks in code.** No `/* */` blocks, no multi-line `//` comments, no `///` or `//!` doc comments. Informative text goes into `docs/code/`, never into the code. A one- or two-word comment is tolerated but discouraged. Do not enable lints that require doc comments.
+
+**Every line of code is explained in `docs/code/`.** This applies to every file in the repository that is code or configuration (Rust, TOML, CI workflows, scripts), including tests and fixtures.
+- One Markdown file per source file, mirroring its path: `core/src/layout/mod.rs` → `docs/code/core/src/layout/mod.rs.md`.
+- Format: one entry per line, by line number, without repeating the code: `L12: Declares the parser state, holding …`. Blank lines and lines containing only closing brackets are skipped.
+- Written for a reader who does not know Rust: plain language, explaining what the line does and why it is there.
+- Written once, at the end of each milestone, so it matches the final code. When a later milestone changes a file, its documentation file is rewritten so all line numbers match again.
+- It will be made more concise later; for now, completeness matters more than brevity.
 
 ## Scope and permission
 

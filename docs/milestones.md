@@ -1,5 +1,7 @@
 # Milestones (core only)
 
+Every milestone ends with the line-by-line documentation in `docs/code/` for every file it added or changed (rules in `CLAUDE.md`, "Code documentation").
+
 Status values: `todo`, `in progress`, `done`. Only the discussion session changes this file. One milestone per implementation session; a milestone is done when its commits are on `main` with CI green.
 
 | # | Milestone | Spec sections to read | Tests (spec §13) | Status |
