@@ -68,11 +68,14 @@ swarachakra/
 - Layouts never set backspace behaviour: that follows Unicode by default and is only a user override (§6).
 
 ### 3.1a Rings (chakras)
-- A ring has `directions` slots, **2 to 12**. Slot `i` points at angle `start_angle + i × 360 / directions`, clockwise, with 0° = up. `start_angle` defaults to 0 (slot 0 straight up). The original Swarachakra's 10-slot ring, where slot 3 is right and slot 8 left, has `start_angle = -18`.
-- Each slot covers an equal slice of `360 / directions` degrees centred on its angle. Slot directions never move.
+- **Global slot count.** `[layout]` sets `directions` (2–12) and `start_angle` (degrees, default 0) for the whole layout, e.g. 10 for Devanagari, 12 for Malayalam, 5 for Japanese. Every ring uses them unless it sets its own.
+- Slot `i` points at `start_angle + i × 360 / directions`, clockwise, 0° = up. `start_angle` only turns the wheel; it never changes what a tap types (a tap without a swipe always types the key's own text). The original Swarachakra's 10-slot ring, with slot 3 right and slot 8 left, has `start_angle = -18`.
+- Each slot covers an equal slice of `360 / directions` degrees centred on its angle; slots always spread evenly.
+- **Rings for the script's own letters** keep the global count and fill missing positions with empty slots, so every letter stays where muscle memory expects it (e.g. Japanese や: `["や","","ゆ","","よ"]`).
+- **Other rings override** `directions` and/or `start_angle`, and their slots spread evenly over the whole circle, e.g. the quote key with 2 slots (left, right). An author may also use this for letters, choosing a count and angle that keep the important directions close to the full keys' (e.g. や ゆ よ as 3 slots near あ う お).
 - A ring entry may be **empty** (`""`): that slot types nothing. It is still a real slot, so every other slot keeps its direction. How an empty slot is drawn is the shell's business; the core reports runs of consecutive empty slots as one merged empty range, so the shell can draw them as one blank.
 - `mode` decides what a slot types: `replace` (the slot's text instead of the key's text) or `append` (the key's text followed by the slot's text). **Default: `replace`.** The mode can be set on a template or on a key; the key wins.
-- Rings are defined as shared **templates** (`[chakra.name]`, used by many keys) or **inline** on one key (`chakra = { … }`). Both have the same fields: `directions`, `ring`, optional `start_angle`, optional `mode`, optional `physical`.
+- Rings are defined as shared **templates** (`[chakra.name]`, used by many keys) or **inline** on one key (`chakra = { … }`). Both have the same fields: `ring`, and optional `directions`, `start_angle`, `mode`, `physical`; `directions` and `start_angle` default to the layout's.
 - Rafar, trakar, nukta and similar forms are ordinary **screens** whose keys are the combined forms (क्र, र्क, क़ …), opened by a key with `opens`. They act forwards only; nothing changes text already typed.
 
 ### 3.2 Example: Marathi (chakra only)
@@ -87,6 +90,8 @@ display_names = { en = "Marathi" }              # optional, per UI locale
 script = "Deva"                                 # ISO 15924
 direction = "ltr"
 swipe_allowed = false
+directions = 10                                 # global slot count, 2–12
+start_angle = -18                               # as in the original: slot 3 right, slot 8 left
 word_sources = [                                # relative to the layout file; the shell reads the bytes
   { file = "mr-words.tsv",    format = "freq",  role = "words" },
   { file = "mr-suffixes.tsv", format = "freq",  role = "suffixes" },
@@ -97,19 +102,17 @@ word_sources = [                                # relative to the layout file; t
 chakra = "deva_matras"
 swipeable = true
 
-[chakra.deva_matras]                            # shared by all consonants
-directions = 10                                 # 2–12
-start_angle = -18                               # as in the original: slot 3 right, slot 8 left
+[chakra.deva_matras]                            # shared by all consonants; uses the global 10 slots
 mode = "append"                                 # consonant + slot text
 ring = ["्","ा","ि","ी","ु","ू","े","ै","ो","ौ"]   # placeholder order; real one from the original project
 
 [key.a]
 label = "अ"
-chakra = { directions = 10, start_angle = -18, ring = ["","आ","इ","ई","उ","ऊ","ए","ऐ","ओ","औ"] }   # mode defaults to replace
+chakra = { ring = ["","आ","इ","ई","उ","ऊ","ए","ऐ","ओ","औ"] }   # global 10 slots, blank where halant sits; mode defaults to replace
 
 [key.dquote]
 label = "\""
-chakra = { directions = 10, start_angle = -18, ring = ["","","","”","","","","","“",""] }          # left “, right ”
+chakra = { directions = 2, start_angle = 90, ring = ["”","“"] }   # own count: right ”, left “, each half the circle
 
 [key.nukta]
 label = "़"
@@ -457,8 +460,9 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 32. Every message the core can emit has an ID in the English catalog (checked by a test that enumerates IDs); a missing translation falls back along `ui_locales` to English; a pseudo-locale catalog renders every ID.
 
 **Rings (milestone 5b)**
-36. Rings with 2, 10 and 12 slots parse; 1 or 13 slots, a wrong ring length, or a ring with every slot empty are rejected.
-37. `start_angle = -18` with 10 slots: a swipe straight right selects slot 3, straight left slot 8.
+36. Rings with 2, 10 and 12 slots parse; 1 or 13 slots (layout or ring), a wrong ring length, or a ring with every slot empty are rejected.
+37. Layout `directions = 10`, `start_angle = -18`: a ring without its own values uses them; a swipe straight right selects slot 3, straight left slot 8; a tap types the key's own text.
+37a. A ring overriding `directions = 2, start_angle = 90` splits the circle into right and left halves, ignoring the layout's values.
 38. Swiping into an empty slot and releasing commits nothing; every other slot keeps its direction (removing क् from the क ring leaves का … कौ exactly where they were).
 39. `state()` reports consecutive empty slots as one merged empty range.
 40. Mode: an `append` template on क gives `कि`; the inline `replace` ring on अ gives `आ`; a key's `mode` overrides its template's; with no mode set, `replace` applies.

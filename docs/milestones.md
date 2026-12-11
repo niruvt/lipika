@@ -11,7 +11,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 3 | Text utilities and backspace modes (except `last_input`) | §6, §13 (tests 29, 31) | 29 (partly), 31 | done |
 | 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | §5, §6.2, §7.1, §13 | 4–5, 30 | done |
 | 5 | Touch chakra incl. moved chakras; `last_input` | §5, §6.1, §7.2, §13 | 6–9, 29 (rest) | done |
-| 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | §3.1, §3.1a, §3.2, §3.5, §5.3, §7.2, §13 (tests 6, 36–42) | 36–42 | todo |
+| 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | §3.1, §3.1a, §3.2, §3.5, §5.3, §7.2, §13 (tests 6, 36–42) | 36–42 (incl. 37a) | todo |
 | 6 | Physical keyboard chakra, chords, timers | §5, §8, §13 | 10–16 | todo |
 | 7 | Lexicon, v1 readers, compiled cache | §9.1, §11, §13 | 20–21 | todo |
 | 8 | Suggestions (completions, suffixes, next word) | §9.2, §13 | 22–24 | todo |
@@ -41,7 +41,7 @@ Besides its own tasks, replace the `unicode-normalization` crate with ICU4X `icu
 
 ## Milestone 5b: tasks
 
-1. **Rings** (spec §3.1a): `directions` 2–12; optional `start_angle` (degrees, default 0); empty entries `""` allowed (reject a ring with every slot empty); `mode = "replace" | "append"` on templates and keys, key wins, default `replace`; `chakra` may be an inline ring table on a key.
+1. **Rings** (spec §3.1a): layout-level `directions` (2–12) and `start_angle` (degrees, default 0), which rings inherit unless they override either; slots always spread evenly; empty entries `""` allowed (reject a ring with every slot empty); `mode = "replace" | "append"` on templates and keys, key wins, default `replace`; `chakra` may be an inline ring table on a key.
 2. **Selection** (spec §7.2): equal slices centred on each slot's angle; release on an empty slot commits nothing; output by mode.
 3. **State** (spec §5.3): report the open chakra's slots as angle ranges with their text, with consecutive empty slots merged into one range.
 4. **Remove visual fields**: `width` and `shade` are no longer layout fields (they become unknown fields); remove the row-width warning. Update all fixtures and the Marathi fixture to the §3.2 example (no vowel row; अ with an inline whole-vowel ring; nukta, trakar and rafar screens; 10-slot matra template in `append` mode). Ring contents may stay placeholders until the original files are in `reference/`.
