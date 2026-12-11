@@ -1,0 +1,455 @@
+# Swarachakra Core: Specification v1.0
+
+Scope: the **core only**, a Rust library with no knowledge of any operating system. Platform shells (Android, Linux, iOS, …) come later and do not affect this document.
+
+Priority of platforms (for context only): libre Android (AOSP-based, GrapheneOS, LineageOS, Replicant) and Linux first; proprietary platforms are a plus and may never cost performance on free platforms.
+
+---
+
+## 1. Ground rules
+
+1. **No I/O.** No file access, network, threads, clock or global state. The shell passes in bytes, events and timestamps; the core returns actions and bytes to store. Only exception: random numbers for encryption come from the `getrandom` crate.
+2. **Deterministic.** The same events with the same timestamps always produce the same actions.
+3. **Never crashes the host.** Every C ABI function catches panics, returns an error code and resets the engine to a safe state.
+4. **Bounded resources.** Every input has a documented size limit (§11).
+5. **Licence: GPL-3.0-or-later.** Every dependency must be GPLv3-compatible (MIT, BSD, Apache-2.0, Unicode-3.0, …). `cargo-deny` enforces a licence allowlist and checks security advisories in CI.
+6. **Pinned toolchain.** Rust version pinned in `rust-toolchain.toml`; fixed edition.
+7. **Unicode policy.** The keyboard always follows the **latest Unicode standard** and uses Unicode's default behaviour. Anything different is only ever a **user override**; the user-facing mechanism for overrides is decided at the UI stage. Nothing legacy is provided. Unicode data and segmentation dependencies are updated with every Unicode release; the core exposes `unicode_version()`.
+8. **No visuals in the core.** The core holds logic and state. Drawing, sizes, colours and positions belong to the shell; the core only consumes the geometry the shell reports.
+9. **Everything user-facing is translatable.** The code, identifiers and developer documentation are English. Every string a user can see (keyboard, terminal, settings, errors) comes from a translation catalog (§10).
+
+## 2. Repository layout
+
+```
+swarachakra/
+  Cargo.toml              # workspace
+  rust-toolchain.toml
+  deny.toml               # cargo-deny: licences + advisories
+  core/                   # crate: swarachakra-core (no unsafe)
+    src/
+      lib.rs
+      layout/             # TOML parsing + validation → Layout model
+      settings.rs         # user settings TOML → Settings model
+      engine/             # state machine: Event → Vec<Action>
+        touch.rs          # taps, screens
+        chakra.rs         # chakra selection (touch), moved chakras
+        physical.rs       # physical keyboard, arrows, numpad, chords
+        swipe.rs          # swipe path capture
+      swipe_decode/       # path → word candidates
+      lexicon/            # merged word store, prefix search, suffixes, n-grams
+        formats/          # one reader per word-list format
+      learn/              # encrypted user store
+      text.rs             # NFC, segmentation, backspace modes
+      i18n.rs             # message catalog, locale fallback
+      state.rs            # logical state exposed to shells
+    tests/                # acceptance tests (§13)
+  ffi/                    # crate: swarachakra-ffi (cdylib + staticlib)
+    include/swarachakra.h # generated once by cbindgen, committed, CI-checked
+  i18n/
+    en/core.ftl           # English source catalog
+  layouts/                # test fixtures: mr.toml, en.toml, ur.toml
+  docs/
+```
+
+## 3. Layout file (TOML)
+
+### 3.1 Rules
+- `format_version` is required; unknown versions are refused.
+- A row entry is either **literal text** (a key that types that text) or **`@id`**, a reference to a `[key.id]` table.
+- Attribute precedence: `[key.id]` > row-level attributes > `[defaults]`.
+- All text is NFC-normalized on load.
+- **Swipe is a global switch.** When the user enables swipe and the layout has `swipe_allowed = true`: `swipe_screen.*` is used if present, else `screen.*`; all chakra attributes are ignored (both features use the same gestures).
+- `label`, `width`, `shade` are **hints for the shell**. The core validates their type, passes them through and never interprets them.
+- Layouts never set backspace behaviour: that follows Unicode by default and is only a user override (§6).
+
+### 3.2 Example: Marathi (chakra only)
+
+```toml
+format_version = 1
+
+[layout]
+id = "mr"
+name = "मराठी"                                  # native name
+display_names = { en = "Marathi" }              # optional, per UI locale
+script = "Deva"                                 # ISO 15924
+direction = "ltr"
+swipe_allowed = false
+word_sources = [                                # relative to the layout file; the shell reads the bytes
+  { file = "mr-words.tsv",    format = "freq",  role = "words" },
+  { file = "mr-suffixes.tsv", format = "freq",  role = "suffixes" },
+  { file = "mr-bigrams.tsv",  format = "ngram", role = "ngrams" },
+]
+
+[defaults]
+chakra = "deva_matras"
+shade = "normal"
+swipeable = true
+width = 1.0
+
+[chakra.deva_matras]
+directions = 8                                  # 4, 8 or 12
+ring = ["ा","ि","ी","ु","ू","े","ै","ो"]          # clockwise from north (placeholder; real contents from the original project)
+# Optional: physical direction → ring slot. Default: nearest angle; ties go to the clockwise slot (validator warns).
+# physical = { n = 0, ne = 1, e = 2, se = 3, s = 4, sw = 5, w = 6, nw = 7 }
+
+[key.nukta]
+label = "़"
+chakra = false
+shade = "light"
+opens = { screen = "nukta", return = "after_one" }   # after_one | stay | toggle
+
+[key.shift]
+chakra = false
+swipeable = false
+opens = { screen = "shifted", return = "after_one" }
+
+[key.bksp]
+action = "backspace"      # backspace | enter | space | next_layout | next_input_method | hide
+chakra = false
+swipeable = false
+width = 1.5
+# no label → the shell uses the translatable default label for this action
+
+[[screen.main.row]]
+keys = ["क","ख","ग","घ","ङ","च","छ","ज","झ","ञ"]
+
+[[screen.main.row]]
+keys = ["अ","आ","इ","ई","उ","ऊ","ए","ऐ","ओ","औ"]
+chakra = false                                  # row-level override
+
+[[screen.main.row]]
+keys = ["@shift","@nukta","@space","@bksp","@enter"]
+
+[[screen.nukta.row]]
+keys = ["क़","ख़","ग़","ज़","ड़","ढ़","फ़","य़"]
+
+[physical]
+source = "map"            # "os" = characters from the OS keyboard layout; "map" = W3C UI Events `code` names
+map = { KeyK = "क", KeyG = "ग" }                 # …
+
+[ipa]                     # optional; omitting it changes nothing
+"क"  = "k"
+"च"  = ["ʧ", "ʦ"]          # several realizations allowed
+"का" = "kaː"
+```
+
+### 3.3 Example: Urdu (both modes)
+Same structure with `swipe_allowed = true`; chakra-mode arrangement in `screen.*`, swipe-mode arrangement in `swipe_screen.*`.
+
+### 3.4 IPA
+- Maps any output text (literal key, ring matra, or combined output) to one IPA string or an array.
+- Validator checks only: non-empty strings within size limits. An entry for text not present in the layout is a **warning**, never an error.
+- The core exposes IPA through `layout()` and does not otherwise use it. A layout without `[ipa]` behaves identically.
+
+### 3.5 Validator
+**Rejects:** unknown fields; undefined `@id`, screen or chakra template; ring length ≠ `directions`; empty rows/screens; invalid enum values; files over the size limit.
+**Warns:** direction ties; IPA for absent text; very wide rows.
+All messages are message IDs with arguments (§10).
+
+## 4. User settings file (TOML, separate from layouts)
+
+Layouts are shared; settings belong to the user. Every privacy feature is **opt-in and off by default**.
+
+```toml
+format_version = 1
+
+[global]
+ui_locales = ["mr", "en"]           # fallback chain for translated messages
+incognito = false
+chord_window_ms = 50                # 20–150
+dead_zone = 0.25                    # fraction of chakra radius
+hysteresis = 0.10                   # fraction of chakra radius (moved chakras)
+backspace = "grapheme"              # Unicode default; other values are user overrides (§6)
+backspace_repeat_escalation = false # global switch; works with any backspace mode
+
+[layout.mr]
+learning = false                    # opt-in
+suggestions = false                 # opt-in; works from dictionaries even with learning off
+auto_space = false                  # opt-in
+swipe = false                       # ignored when swipe_allowed = false
+# backspace = "peel"                # optional per-layout user override
+```
+
+## 5. Engine API
+
+### 5.1 Events (shell → core)
+All timestamps `t` are monotonic milliseconds supplied by the shell.
+
+```rust
+enum Event {
+  SetGeometry {
+    screen: ScreenId,
+    keyboard_rect: RectPx,              // the keyboard area
+    optical_center: PointPx,            // where moved chakras are drawn (shell decides)
+    keys: Vec<(KeyRef, RectPx)>,        // used for hit-testing and swipe decoding only
+    chakra_radius_px: f32,
+  },
+  TouchDown   { id: u32, x: f32, y: f32, t: u64 },   // mouse drag uses these too
+  TouchMove   { id: u32, x: f32, y: f32, t: u64 },
+  TouchUp     { id: u32, x: f32, y: f32, t: u64 },
+  TouchCancel { id: u32, t: u64 },
+  KeyDown { key: PhysKey, mods: Mods, repeat: bool, t: u64 },
+  KeyUp   { key: PhysKey, mods: Mods, t: u64 },
+  Timer { t: u64 },                                   // fired by the shell when requested
+  Context { field: FieldInfo, before_cursor: String },// ≤ 256 chars
+  PickSuggestion { index: u8, t: u64 },
+}
+
+enum PhysKey {
+  Code(String),        // W3C `code` name, e.g. "KeyK" (source = "map")
+  Char(char),          // from the OS layout (source = "os")
+  Arrow(Dir4), Numpad(u8 /*1–9*/), Enter, Space, Escape, Backspace, Other,
+}
+struct Mods { ctrl: bool, alt: bool, shift: bool, meta: bool }
+struct FieldInfo {
+  purpose: Normal | Password | Number | Phone | Email | Url,
+  no_learning: bool,   // Android flag; Wayland / IBus hints
+}
+```
+
+### 5.2 Actions (core → shell)
+
+```rust
+enum Action {
+  Commit(String),
+  SetComposing(String),        // physical-keyboard chakra only
+  FinishComposing,
+  DeleteBefore(String),        // exact text to delete; the shell converts to its own unit
+                               // (UTF-16 on Android, bytes on Wayland, per-character on iOS)
+  PassThrough,                 // key not handled; shell forwards it to the app
+  StateChanged,                // shell should read state() again
+  RequestTimer { at: u64 },
+  Feedback(KeyTap | ChakraSelect | SwipeFailed | Error),
+  SaveUserData(Vec<u8>),       // encrypted blob for the shell to store
+  NextLayout, NextInputMethod, Hide,
+}
+```
+
+### 5.3 `state()`: logical state only
+- active screen id, pressed key
+- open chakra: key, `center_px`, `placement: AtTouch | Moved`, highlighted slot (or none)
+- suggestions (≤ 3), each with kind `Completion | Suffix | NextWord`
+
+### 5.4 Other calls
+- `Engine::new(layout_bytes, settings_bytes)`
+- `layout()`: read-only parsed layout (keys, screens, rings, hints, IPA, display names); shells never parse TOML
+- `add_word_source(format, role, bytes)`
+- `compile_lexicon() -> bytes`, `load_compiled_lexicon(bytes)`: startup cache for slow devices
+- `load_user_data(blob, key: [u8; 32])`, `export_user_data() -> TSV` (explicit user request only), `wipe_user_data()`
+- `load_translations(locale, ftl_bytes)`, `message(id, args) -> String` (§10)
+- `unicode_version()`
+
+## 6. Text handling and backspace
+
+- All output is NFC-normalized.
+- Segmentation follows the latest UAX #29. Recommended implementation: **ICU4X** (`icu_segmenter`, `icu_properties`, `icu_normalizer`; Unicode-3.0 licence, maintained by the Unicode Consortium, tracks the latest Unicode). Claude Code verifies availability of each needed property before relying on it.
+- The core computes **what** to delete from `before_cursor` and returns `DeleteBefore(text)`; shells never count characters.
+
+### 6.1 Modes
+
+| Mode | Basis | स्कूल (स ् क ू ल), successive backspaces | Status |
+|---|---|---|---|
+| `grapheme` | UAX #29 extended grapheme cluster (latest, incl. conjunct rule) | ल → स्कू | **Default** |
+| `code_point` | one code point | ल → ू → क → ् → स | override |
+| `word` | UAX #29 word boundaries | whole word | override |
+| `akshara` | syllable rule built from Unicode `Indic_Syllabic_Category` data; identical to `grapheme` for scripts already covered by the conjunct rule | — | override |
+| `peel` | one code point, but never leaves a dangling virama / ZWJ / ZWNJ | ल → ू → क्→ स (i.e. स्कूल → स्कू → स्क → स → empty) | override, never default |
+| `last_input` | undoes exactly what the last keystroke/chakra typed; after the cursor moves or the context changes, falls back to the configured default mode | — | override |
+
+### 6.2 Repeat escalation
+`backspace_repeat_escalation` (global, default off): while backspace is held (touch hold via `RequestTimer`, or physical `repeat = true`), after a threshold (default 10 repeats) each further repeat deletes a `word`. Works with every mode.
+
+## 7. Touch behaviour
+
+### 7.1 Taps and screens
+- A tap types the key's text or performs its action.
+- `opens`: `after_one` returns after one key (nukta, shift); `stay` remains; `toggle` switches back and forth.
+- In chakra mode the space key always types a space (touch has no confirm step).
+
+### 7.2 Chakra mode (swipe off)
+
+**Placement** (decided by the core from shell geometry):
+- Normally the chakra is centred on the **touch-down point** (`placement = AtTouch`). *(Revisit at UI stage.)*
+- If a chakra of `chakra_radius_px` centred there would extend beyond `keyboard_rect`, it is placed at `optical_center` (`placement = Moved`). All moved chakras therefore appear in one place.
+
+**Selection, one rule for all keys:**
+1. Direction is measured from the **touch-down point**. Within `dead_zone × radius` of it, nothing is highlighted; beyond, the slot at that angle is highlighted.
+2. **Exception:** while the finger is *inside the drawn chakra* (relevant only for moved chakras), the segment under the finger wins. Entering/leaving uses hysteresis: enter when distance to the chakra centre < r × (1 − h), leave when > r × (1 + h). Inside the moved chakra's own dead zone, nothing is highlighted.
+3. For `AtTouch` chakras, rules 1 and 2 coincide, so ordinary keys behave exactly as the default mechanism.
+4. Release commits consonant + highlighted matra, or the bare consonant if nothing is highlighted. `TouchCancel` commits nothing.
+
+### 7.3 Swipe mode (swipe on)
+- Taps type single characters.
+- A path crossing ≥ 2 swipeable keys is a swipe; on release it is decoded (§9.3).
+- Success: commit the top word (+ space only if `auto_space`); alternatives go to suggestions.
+- Failure (no candidates, e.g. empty lexicon): commit nothing, emit `Feedback(SwipeFailed)`. Documented behaviour.
+
+## 8. Physical keyboard chakra
+
+1. A consonant key (via `map` or from the OS layout) opens its chakra; the consonant is shown with `SetComposing`; the cursor starts at the centre (bare consonant).
+2. **↑ / ←** step anticlockwise; **↓ / →** step clockwise. From the centre, clockwise goes to slot 0, anticlockwise to the last slot. The ring wraps and never returns to the centre.
+3. **Ctrl + arrow** jumps to N / W / S / E.
+4. **Two arrows together** select a diagonal: on the first arrow the core waits `chord_window_ms` (`RequestTimer`); a second arrow in time makes a diagonal, otherwise it is a single step.
+5. **Numpad 1–9 (except 5)** select their direction directly.
+6. **Confirm:** Numpad 5, Enter, Space, or the next consonant. Confirming commits the selection, or the bare consonant if nothing is selected. Space and Enter only confirm and insert nothing. The next consonant then opens its own chakra.
+7. **Esc** closes the chakra and commits the bare consonant, even if a matra was highlighted.
+8. **Backspace** with a chakra open cancels it, consonant included.
+9. While a chakra is open, **Ctrl+arrow and Alt+arrow belong to the chakra** and never reach the app. Any other unrecognized key (Ctrl+C, Tab, …) confirms the current state and is then passed through.
+10. With no chakra open, unhandled keys are passed through untouched.
+
+## 9. Lexicon, suggestions, swipe decoding, learning
+
+### 9.1 Word sources
+Format is declared explicitly (`format`); extension-based detection is only a fallback. Every reader yields `(entry, frequency)`. Text is NFC-normalized; entries containing characters the layout cannot type are dropped. Roles: `words` (default), `suffixes`, `ngrams`.
+
+| Format | `format` | Phase |
+|---|---|---|
+| Plain list, one entry per line | `plain` | v1 |
+| Entry + frequency (TSV, CSV, space-separated) | `freq` | v1 |
+| Hunspell `.dic` (stems) | `hunspell` | v1 |
+| Hunspell with `.aff` affix expansion | `hunspell` + `expand = true` | v2 |
+| AOSP/LatinIME combined text (`word=…,f=…`) | `aosp` | v1 |
+| Princeton-style WordNet files (`index.*`/`data.*`); lemmas, multi-word entries split | `wordnet` | v1 |
+| Raw UTF-8 corpus, tokenized and counted | `corpus` | v1 |
+| N-grams: `w1 w2<TAB>count` | `ngram` | v1 |
+| Gzip-compressed variant of any format | automatic | v1 |
+| Global WordNet LMF XML (Open Multilingual Wordnet) | `wn-lmf` | v2 |
+| ARPA language-model file | `arpa` | v2 |
+| IndoWordNet / Marathi WordNet native format | `indowordnet` | after the licence of the actual files is checked; no IndoWordNet data is bundled before that |
+
+Note: WordNets list base forms without frequencies; for inflected languages, suffix data, corpora and learned usage compensate.
+
+### 9.2 Suggestions (opt-in)
+Driven by the text before the cursor:
+- **Previous character is part of a word:** completions of the current prefix; if the current word is a known word, also **suffix attachments** (word + suffix, ranked by suffix frequency and learned usage). Picking a completion replaces the partial word (`DeleteBefore` + `Commit`); picking a suffix commits only the suffix.
+- **Previous character is a space:** next-word predictions from n-grams (supplied and/or learned).
+- Merged, ranked, at most 3 shown. A space follows a pick only if `auto_space` is on.
+- No long-lived composing text (fragile in many Linux apps).
+
+### 9.3 Swipe decoding
+Template matching: resample the path; prefilter candidates by start/end key proximity; score shape and location distance against each candidate's ideal path through key centres (from `SetGeometry`); combine with frequency. Candidates and time are capped. Empty lexicon → no result.
+
+### 9.4 Learning store (opt-in, encrypted)
+- Tables: words (count, last-used day); suffix usage (when a committed word = known word + known suffix); bigrams.
+- Learns only when `learning` is on; never in incognito, password fields, or fields with `no_learning`.
+- Encryption: XChaCha20-Poly1305, 32-byte key from the shell, fresh random nonce per save; key zeroized after use.
+- Blob: `magic "SCUD" | version u16 | nonce 24B | ciphertext`. Failed decryption is rejected with an error, never half-loaded.
+- The core never fetches, derives or stores the key: Android Keystore, Secret Service or a user passphrase are the shell's job.
+
+## 10. Internationalisation
+
+- Catalog format: **Project Fluent** (`.ftl`), via the `fluent-bundle` crate (Apache-2.0/MIT); handles plurals and other locale rules.
+- English catalog `i18n/en/core.ftl` is the source; translations live in `i18n/<locale>/`. Recommended translation platform: Weblate (free software).
+- The core produces **no user-facing literal strings**. Every validation error/warning, FFI error and default label is a **message ID with arguments**; `message(id, args)` renders it using the `ui_locales` fallback chain, ending in English.
+- The same catalogs hold the shells' UI strings (settings screens, default labels for `enter`, `space`, `backspace`, …, and any future terminal tool), so there is one translation project for everything.
+- Catalog bytes are passed in by the shell (`load_translations`), consistent with the no-I/O rule.
+- Layout names: `name` (native) plus optional `display_names` per locale.
+
+## 11. Limits and performance targets
+
+| Input | Default limit |
+|---|---|
+| Layout file | 1 MiB |
+| Settings file | 64 KiB |
+| Translation catalog | 1 MiB per locale |
+| One word source | 64 MiB |
+| Merged lexicon | 500k entries |
+| Learning store | 50k words, 5k suffix records, 100k bigrams (pruned by score) |
+| `before_cursor` | 256 chars |
+
+Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event` p99 < 1 ms; swipe decode < 50 ms with 100k words; compiled-lexicon load < 100 ms; memory < 20 MB with 100k words.
+
+## 12. C ABI
+
+- Opaque engine pointer; plain `#[repr(C)]` structs; strings as UTF-8 pointer + length, owned by the engine, valid until the next call.
+- Every function returns a status code and is wrapped in `catch_unwind`. Errors carry a message ID, arguments and the rendered text.
+- Not thread-safe: one engine per keyboard instance, called from one thread.
+- Functions: `sc_engine_new`, `sc_engine_free`, `sc_handle_event`, `sc_state`, `sc_layout`, `sc_add_word_source`, `sc_compile_lexicon`, `sc_load_compiled_lexicon`, `sc_load_user_data`, `sc_export_user_data`, `sc_wipe_user_data`, `sc_load_translations`, `sc_message`, `sc_unicode_version`, `sc_free_buffer`, `sc_last_error`.
+- Android and iOS builds must include 32-bit ARM targets (Replicant devices); minimum Android API is the lowest the Rust toolchain supports (to be verified, target API 21–23).
+
+## 13. Acceptance tests
+
+**Layout and settings**
+1. Marathi, Latin and Urdu fixtures parse; each validator rejection rule has its own failing fixture; attribute precedence key > row > defaults holds.
+2. Missing or unknown `format_version` is rejected (layout and settings).
+3. A layout without `[ipa]` behaves identically to the same layout with it; IPA for absent text yields a warning, not an error.
+
+**Taps and screens**
+4. Tapping a non-chakra key commits its text.
+5. Nukta (`after_one`) then a key: commits it and returns to the main screen.
+
+**Touch chakra**
+6. Touch-down on क, move north beyond the dead zone, release → `का`; release within the dead zone → `क`.
+7. Touch-cancel during a chakra commits nothing.
+8. Edge key whose chakra would leave `keyboard_rect`: `state()` reports `Moved` at `optical_center`; a northward move from the touch-down point selects north; moving onto the moved chakra's SE segment selects SE; jitter across the boundary within the hysteresis band does not flip modes.
+9. For an `AtTouch` chakra, the same touch sequence yields the same selection whether evaluated by rule 1 or rule 2 of §7.2.
+
+**Physical keyboard**
+10. KeyK (→ क), →, Numpad 5 → `क` + `ring[0]`.
+11. Ctrl+↓ selects S; Esc commits `क` only.
+12. ↑ then → within 50 ms → NE. ↑ then → 80 ms apart → last slot, then slot 0.
+13. With a chakra open, Ctrl+← and Alt+← are consumed; with none open, they give `PassThrough`.
+14. A second consonant confirms the first chakra and opens its own.
+15. Ctrl+C with a chakra open confirms, then passes through.
+16. Numpad 5, Enter or Space with nothing selected → `क`; Space and Enter insert nothing.
+
+**Swipe**
+17. Swipe with an empty lexicon: no commit, `Feedback(SwipeFailed)`.
+18. A path traced from known coordinates over a 5-word lexicon gives the expected top word.
+19. `auto_space` off: word committed without space; on: with space.
+
+**Lexicon and suggestions**
+20. Every v1 reader loads its fixture and yields the expected pairs; untypable entries are dropped; gzip variants load identically.
+21. Compiled lexicon round-trips with identical search results.
+22. Suggestions on: prefix "कर" returns completions ranked by frequency; off: none.
+23. Current word `घर` known and suffixes loaded: suffix attachments appear ranked by suffix frequency; picking one commits only the suffix.
+24. After a space, with n-grams loaded, next-word predictions appear.
+
+**Learning**
+25. Learning on: committed words stored; off, incognito, password field or `no_learning`: nothing stored.
+26. Blob round-trips with the right key; fails cleanly with a wrong key or one flipped byte.
+27. Wipe leaves an empty store.
+28. Suffix usage and bigrams are recorded when learning is on.
+
+**Text and backspace**
+29. On स्कूल: `grapheme` → ल, then स्कू; `code_point` → ल, ू, क, ्, स; `peel` → स्कू, स्क, स, empty; `word` deletes the whole word; `akshara` equals `grapheme` for Devanagari and groups syllables correctly in a fixture script outside the conjunct-rule set (chosen from Unicode data); `last_input` after a chakra typed कि deletes कि, and after a `Context` change falls back to the default mode.
+30. Repeat escalation on: after the threshold, repeats delete words (touch hold and physical repeat); off: no escalation; works with every mode.
+31. Input in other normalization forms is committed as NFC.
+
+**Internationalisation**
+32. Every message the core can emit has an ID in the English catalog (checked by a test that enumerates IDs); a missing translation falls back along `ui_locales` to English; a pseudo-locale catalog renders every ID.
+
+**Robustness**
+33. Inputs over every size limit are rejected without a panic; FFI functions return errors instead of unwinding.
+34. Fuzz targets (layout parser, settings parser, every format reader, catalog loader, user-data loader, event stream) run without panics.
+35. The same event log always produces the same actions.
+
+## 14. Milestones for Claude Code (core only)
+
+One milestone per session; done only when its tests pass.
+
+| # | Milestone | Tests |
+|---|---|---|
+| 1 | Workspace, toolchain pin, cargo-deny, layout + settings parsing and validation | 1–3 |
+| 2 | i18n catalog and message IDs (used by everything after) | 32 |
+| 3 | Text utilities and backspace modes (except `last_input`) | 29 (partly), 31 |
+| 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | 4–5, 30 |
+| 5 | Touch chakra incl. moved chakras; `last_input` | 6–9, 29 (rest) |
+| 6 | Physical keyboard chakra, chords, timers | 10–16 |
+| 7 | Lexicon, v1 readers, compiled cache | 20–21 |
+| 8 | Suggestions (completions, suffixes, next word) | 22–24 |
+| 9 | Learning store and encryption | 25–28 |
+| 10 | Swipe capture and decoding | 17–19 |
+| 11 | C ABI, header, panic safety | 33 |
+| 12 | Fuzzing, determinism, benchmarks | 34–35 |
+
+## 15. Verified facts (December 2026) and notes
+
+- Unicode 15.1 changed UAX #29 grapheme clustering to aksara (conjunct) behaviour for six scripts, Devanagari among them (स्कूल = 2 clusters). The exact script set comes from the Unicode data files (`Indic_Conjunct_Break`).
+- KWin implements input-method **v1** and does not implement virtual-keyboard v1; wlroots compositors and Phoc implement input-method v2; Mutter implements neither (GNOME via IBus). Relevant to shells only.
+- IndoWordNet licence is unclear (an LDC user agreement exists for the Hindi WordNet). No IndoWordNet data is bundled until the licence of the actual files is checked.
+- Marathi chakra ring contents are taken from the original Swarachakra source; check its licence before reusing any assets.
+
+## 16. Open items
+
+- **Long-press:** whether keys have it, and what it does. Decided later.
