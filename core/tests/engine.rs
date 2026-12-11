@@ -397,7 +397,7 @@ fn edge_chakra_moves_to_the_optical_center_with_hysteresis() {
 fn at_touch_chakra_gives_the_same_selection_by_both_rules() {
     let mut e = engine(MR, DEFAULTS);
     add_geometry(&mut e, "main");
-    let (x, y) = center(1, 4);
+    let (x, y) = center(0, 4);
     let start = PointPx { x, y };
     e.handle_event(down(x, y, 0));
     let chakra = e.state().chakra.expect("chakra opens");
