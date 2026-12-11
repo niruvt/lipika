@@ -69,5 +69,8 @@ workspace="${GITHUB_WORKSPACE:-/nonexistent}/"
   echo '```'
 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 
-cat "$OUT"
+text="$(cat "$OUT")"
+text="${text//'%'/'%25'}"
+text="${text//$'\r'/'%0D'}"
+echo "::error title=failure-summary::${text//$'\n'/'%0A'}"
 exit 0

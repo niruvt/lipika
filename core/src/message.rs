@@ -53,4 +53,31 @@ pub mod ids {
     pub const LAYOUT_DIRECTION_TIE: &str = "layout-direction-tie";
     pub const LAYOUT_IPA_ABSENT_TEXT: &str = "layout-ipa-absent-text";
     pub const LAYOUT_ROW_TOO_WIDE: &str = "layout-row-too-wide";
+
+    pub const I18N_INVALID_LOCALE: &str = "i18n-invalid-locale";
+    pub const I18N_CATALOG_SYNTAX: &str = "i18n-catalog-syntax";
+
+    pub const ALL: &[&str] = &[
+        FILE_TOO_LARGE,
+        NOT_UTF8,
+        TOML_SYNTAX,
+        FORMAT_VERSION_MISSING,
+        FORMAT_VERSION_UNSUPPORTED,
+        UNKNOWN_FIELD,
+        MISSING_FIELD,
+        INVALID_TYPE,
+        INVALID_VALUE,
+        OUT_OF_RANGE,
+        LAYOUT_UNDEFINED_KEY,
+        LAYOUT_UNDEFINED_SCREEN,
+        LAYOUT_UNDEFINED_CHAKRA,
+        LAYOUT_RING_LENGTH,
+        LAYOUT_EMPTY_ROW,
+        LAYOUT_EMPTY_SCREEN,
+        LAYOUT_DIRECTION_TIE,
+        LAYOUT_IPA_ABSENT_TEXT,
+        LAYOUT_ROW_TOO_WIDE,
+        I18N_INVALID_LOCALE,
+        I18N_CATALOG_SYNTAX,
+    ];
 }

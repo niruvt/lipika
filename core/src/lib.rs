@@ -2,11 +2,13 @@
 
 mod config;
 
+pub mod i18n;
 pub mod layout;
 pub mod limits;
 pub mod message;
 pub mod settings;
 
+pub use i18n::Translations;
 pub use layout::parse_layout;
 pub use message::{Message, Parsed};
 pub use settings::parse_settings;

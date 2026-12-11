@@ -9,6 +9,8 @@ license = "GPL-3.0-or-later"
 publish = false
 
 [workspace.dependencies]
+fluent-bundle = "0.15"
 swarachakra-core = { path = "core" }
 toml = "0.8"
+unic-langid = "0.9"
 unicode-normalization = "0.1"

@@ -1,3 +1,5 @@
 pub const LAYOUT_FILE_MAX_BYTES: usize = 1024 * 1024;
 
 pub const SETTINGS_FILE_MAX_BYTES: usize = 64 * 1024;
+
+pub const TRANSLATION_CATALOG_MAX_BYTES: usize = 1024 * 1024;

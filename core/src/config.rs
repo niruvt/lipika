@@ -49,14 +49,19 @@ fn load(bytes: &[u8], limit: usize) -> Result<Table, Message> {
     }
 }
 
-fn syntax_error(text: &str, e: &toml::de::Error) -> Message {
-    let offset = e.span().map_or(0, |s| s.start).min(text.len());
+pub(crate) fn line_column(text: &str, offset: usize) -> (usize, usize) {
+    let offset = offset.min(text.len());
     let before = &text.as_bytes()[..offset];
     let line = before.iter().filter(|b| **b == b'\n').count() + 1;
     let newline = before.iter().rposition(|b| *b == b'\n');
     let line_start = newline.map_or(0, |p| p + 1);
     let current = text.get(line_start..offset).unwrap_or("");
-    let column = current.chars().count() + 1;
+    (line, current.chars().count() + 1)
+}
+
+fn syntax_error(text: &str, e: &toml::de::Error) -> Message {
+    let offset = e.span().map_or(0, |s| s.start);
+    let (line, column) = line_column(text, offset);
     Message::new(ids::TOML_SYNTAX)
         .arg("line", line)
         .arg("column", column)

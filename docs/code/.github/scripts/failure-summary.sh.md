@@ -20,5 +20,5 @@ Reads the `OUTCOME_*` variables the workflow passed in and keeps the steps whose
 ## Write the summary (L51–L62)
 Shares the 60 lines evenly between the failed steps. Each section starts with `== Failed step: … ==`, followed by its extract with the runner's workspace path removed so paths read like `core/src/lib.rs`. The whole output is cut at 60 lines once more and written to `failure-summary.txt`.
 
-## Publish (L64–L73)
-Appends the summary as a text block to the job's Summary page, prints it into the log, and always ends successfully, so the summary step itself never adds a failure.
+## Publish (L64–L76)
+Appends the summary as a text block to the job's Summary page. It then emits the same text as one error annotation titled `failure-summary`, using a GitHub *workflow command*: a line starting `::error` that the runner turns into an annotation. The command must fit on one line, so `%`, carriage returns and newlines are encoded as `%25`, `%0D` and `%0A`, and GitHub decodes them back. The script always ends successfully, so the summary step itself never adds a failure.
