@@ -6,7 +6,7 @@ Status values: `todo`, `in progress`, `done`. Only the discussion session change
 
 | # | Milestone | Spec sections to read | Tests (spec §13) | Status |
 |---|---|---|---|---|
-| 1 | Workspace, toolchain pin, cargo-deny, CI with failure summary, layout + settings parsing and validation | §1, §2, §3, §4, §11, §13 (tests 1–3) | 1–3 | todo |
+| 1 | Workspace, toolchain pin, cargo-deny, CI with failure summary, layout + settings parsing and validation | §1, §2, §3, §4, §11, §13 (tests 1–3) | 1–3 | done |
 | 2 | i18n catalog and message IDs | §1.9, §10, §13 (test 32) | 32 | todo |
 | 3 | Text utilities and backspace modes (except `last_input`) | §6, §13 (tests 29, 31) | 29 (partly), 31 | todo |
 | 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | §5, §6.2, §7.1, §13 | 4–5, 30 | todo |
