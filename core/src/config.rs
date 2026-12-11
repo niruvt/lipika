@@ -1,5 +1,4 @@
 use toml::{Table, Value};
-use unicode_normalization::UnicodeNormalization;
 
 use crate::message::ids;
 
@@ -96,10 +95,6 @@ pub(crate) fn join(base: &str, key: &str) -> String {
 
 pub(crate) fn index(base: &str, i: usize) -> String {
     format!("{base}[{i}]")
-}
-
-pub(crate) fn nfc(s: &str) -> String {
-    s.nfc().collect()
 }
 
 pub(crate) fn with_path(id: &'static str, path: &str) -> Message {

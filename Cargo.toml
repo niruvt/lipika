@@ -10,7 +10,9 @@ publish = false
 
 [workspace.dependencies]
 fluent-bundle = "0.15"
+icu_normalizer = "2"
+icu_properties = "2"
+icu_segmenter = "2"
 swarachakra-core = { path = "core" }
 toml = "0.8"
 unic-langid = "0.9"
-unicode-normalization = "0.1"

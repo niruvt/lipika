@@ -1,8 +1,8 @@
 # core/src/lib.rs
 
-## Crate root (L1–L14)
+## Crate root (L1–L15)
 This is where the library starts. Its first line forbids `unsafe` code in the whole crate. Rust normally guarantees memory safety, and `unsafe` is the escape hatch that switches those guarantees off; forbidding it means the compiler refuses any such block (spec §1).
 
-Then it declares the modules, Rust's units of code organisation (each one is a file or folder). `config` holds the shared TOML reading helpers. It is private: other crates cannot see it. The public modules are `i18n`, `layout`, `limits`, `message` and `settings`.
+Then it declares the modules, Rust's units of code organisation (each one is a file or folder). `config` holds the shared TOML reading helpers. It is private: other crates cannot see it. The public modules are `i18n`, `layout`, `limits`, `message`, `settings` and `text`.
 
 Finally it *re-exports* the most used items, `Translations`, `parse_layout`, `parse_settings`, `Message` and `Parsed`, so callers can write `swarachakra_core::parse_layout` instead of the longer path through the module.

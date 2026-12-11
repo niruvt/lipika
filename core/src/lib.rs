@@ -7,6 +7,7 @@ pub mod layout;
 pub mod limits;
 pub mod message;
 pub mod settings;
+pub mod text;
 
 pub use i18n::Translations;
 pub use layout::parse_layout;

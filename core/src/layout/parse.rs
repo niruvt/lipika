@@ -6,6 +6,7 @@ use super::*;
 
 use crate::config::*;
 use crate::limits::LAYOUT_FILE_MAX_BYTES;
+use crate::text::nfc;
 
 use crate::message::ids;
 
