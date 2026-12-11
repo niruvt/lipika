@@ -21,7 +21,6 @@ impl Engine {
             actions.push(Action::Feedback(Feedback::KeyTap));
             actions.extend(self.delete(false));
             actions.push(Action::RequestTimer { at });
-            self.end_one_shot(&mut actions);
         }
         actions
     }
@@ -96,8 +95,12 @@ impl Engine {
             actions.push(Action::StateChanged);
             return actions;
         }
-        actions.extend(self.perform(&key));
-        self.end_one_shot(&mut actions);
+        let performed = self.perform(&key);
+        let typed = performed.iter().any(|a| matches!(a, Action::Commit(_)));
+        actions.extend(performed);
+        if typed {
+            self.end_one_shot(&mut actions);
+        }
         actions
     }
 

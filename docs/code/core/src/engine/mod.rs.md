@@ -29,14 +29,14 @@ The engine's memory: the parsed layout and settings, any warnings from parsing t
 ## load_translations and message (L235–L241)
 Pass-throughs to the engine's `Translations`, so a shell can load catalogs and render messages through the engine as spec §5.4 lists.
 
-## handle_event (L243–L262)
-The single entry point for events. Geometry is stored per screen. Touch, physical-key and timer events go to their handlers. `Context` replaces the text before the cursor. Touch moves and suggestion picks do nothing yet (milestones 5 and 8). The field information in `Context` is not used yet either. Every handler returns the list of actions for the shell.
+## handle_event and dispatch (L243–L268)
+The single entry point for events. `dispatch` routes each event: geometry is stored per screen; touch, physical-key and timer events go to their handlers; `Context` replaces the text before the cursor. Touch moves and suggestion picks do nothing yet (milestones 5 and 8), and neither does the field information in `Context`. Before the actions go back to the shell, `handle_event` updates the text mirror with them.
 
-## screens, layout_settings, key (L264–L279)
+## screens, layout_settings, key (L270–L285)
 `screens` picks the arrangement in use: the swipe arrangement when the layout allows swipe, the user switched swipe on for this layout, and the layout defines one; otherwise the chakra arrangement (spec §3.1). `layout_settings` finds the user's settings for this layout, if any. `key` looks up a key of the active screen by row and column.
 
-## backspace_mode, escalated, delete (L281–L300)
-The backspace mode is the layout's own override from the settings, or else the global mode. A repeat is *escalated* when escalation is switched on and the repeat count is past the threshold; it then deletes a word, whatever the mode. `delete` asks the text module what to remove from the text before the cursor and returns it as one `DeleteBefore` action, or nothing when there is nothing to delete.
+## backspace_mode, escalated, delete (L287–L306)
+The backspace mode is the layout's own override from the settings, or else the global mode. A repeat is *escalated* when escalation is switched on and the repeat count is past the threshold; it then deletes a word, whatever the mode. `delete` asks the text module what to remove from the mirrored text before the cursor and returns it as one `DeleteBefore` action. When the mirror is empty, nothing is deleted: the shell may still have text the core does not know about, and the core never guesses (spec §6, "Text mirror").
 
-## set_before_cursor (L302–L308)
-Stores the text before the cursor that the shell reports, keeping at most the last 256 characters (spec §11), the part nearest the cursor. The engine does not update this text itself after committing or deleting; it relies on the shell's next `Context`. Whether it should track the text itself is an open question for the discussion session.
+## mirror and set_before_cursor (L308–L330)
+The core keeps its own copy of the text before the cursor. After every event, each `Commit` the engine emits is appended to the copy and each `DeleteBefore` is cut off its end, so a held backspace deletes successive units even if the shell reports nothing in between. Every `Context` from the shell replaces the copy, because the shell is the authority. `set_before_cursor` keeps at most the last 256 characters (spec §11), the part nearest the cursor; the mirror goes through it too.

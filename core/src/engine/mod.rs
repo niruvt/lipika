@@ -241,6 +241,12 @@ impl Engine {
     }
 
     pub fn handle_event(&mut self, event: Event) -> Vec<Action> {
+        let actions = self.dispatch(event);
+        self.mirror(&actions);
+        actions
+    }
+
+    fn dispatch(&mut self, event: Event) -> Vec<Action> {
         match event {
             Event::SetGeometry { screen, keys, .. } => {
                 self.geometry.insert(screen, keys);
@@ -297,6 +303,22 @@ impl Engine {
             return Vec::new();
         }
         vec![Action::DeleteBefore(gone.to_string())]
+    }
+
+    fn mirror(&mut self, actions: &[Action]) {
+        for action in actions {
+            match action {
+                Action::Commit(text) => self.before_cursor.push_str(text),
+                Action::DeleteBefore(text) => {
+                    if let Some(rest) = self.before_cursor.strip_suffix(text.as_str()) {
+                        self.before_cursor = rest.to_string();
+                    }
+                }
+                _ => {}
+            }
+        }
+        let text = std::mem::take(&mut self.before_cursor);
+        self.set_before_cursor(&text);
     }
 
     fn set_before_cursor(&mut self, text: &str) {

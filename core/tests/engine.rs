@@ -9,6 +9,10 @@ const UR: &[u8] = include_bytes!("../../layouts/ur.toml");
 const KEY_SIZE: f32 = 100.0;
 const SCHOOL: &str = "स्कूल";
 const DEFAULTS: &str = "format_version = 1\n";
+const SENTENCE: &str = "alpha beta gamma delta epsilon";
+const LETTERS: [&str; 13] = [
+    "n", "o", "l", "i", "s", "p", "e", " ", "a", "t", "l", "e", "d",
+];
 
 const ESCALATION_ON: &str = r#"format_version = 1
 [global]
@@ -106,10 +110,10 @@ fn context(engine: &mut Engine, text: &str) {
     });
 }
 
-fn hold_backspace(settings: &str, repeats: u64) -> Vec<String> {
+fn hold_backspace(settings: &str, text: &str, repeats: u64) -> Vec<String> {
     let mut e = engine(MR, settings);
     add_geometry(&mut e, "main");
-    context(&mut e, SCHOOL);
+    context(&mut e, text);
     let (x, y) = center(2, 3);
     let mut actions = e.handle_event(down(x, y, 0));
     let mut t = BACKSPACE_REPEAT_DELAY_MS;
@@ -124,7 +128,7 @@ fn hold_backspace(settings: &str, repeats: u64) -> Vec<String> {
 
 fn press_backspace(settings: &str, presses: usize) -> Vec<String> {
     let mut e = engine(MR, settings);
-    context(&mut e, SCHOOL);
+    context(&mut e, SENTENCE);
     let mut actions = Vec::new();
     for i in 0..presses {
         let event = Event::KeyDown {
@@ -138,9 +142,9 @@ fn press_backspace(settings: &str, presses: usize) -> Vec<String> {
     deletions(&actions)
 }
 
-fn expected(normal: usize, words: usize) -> Vec<&'static str> {
-    let mut out = vec!["ल"; normal];
-    out.extend(vec![SCHOOL; words]);
+fn expected(letters: usize, words: &[&'static str]) -> Vec<&'static str> {
+    let mut out = LETTERS[..letters].to_vec();
+    out.extend(words);
     out
 }
 
@@ -185,6 +189,20 @@ fn pressing_an_after_one_key_twice_returns() {
 }
 
 #[test]
+fn backspace_keeps_a_one_key_screen_open() {
+    let mut e = engine(MR, DEFAULTS);
+    add_geometry(&mut e, "main");
+    add_geometry(&mut e, "shifted");
+    context(&mut e, SCHOOL);
+    tap(&mut e, 2, 0, 0);
+    let deleted = tap(&mut e, 1, 3, 100);
+    assert_eq!(deletions(&deleted), ["ल"]);
+    assert_eq!(e.state().screen, "shifted");
+    assert_eq!(commits(&tap(&mut e, 0, 0, 200)), ["ट"]);
+    assert_eq!(e.state().screen, "main");
+}
+
+#[test]
 fn action_keys() {
     let mut e = engine(MR, DEFAULTS);
     add_geometry(&mut e, "main");
@@ -219,24 +237,45 @@ fn swipe_setting_selects_the_swipe_arrangement() {
 
 #[test]
 fn touch_hold_escalates_to_words_after_the_threshold() {
-    assert_eq!(hold_backspace(ESCALATION_ON, 12), expected(11, 2));
+    let deleted = hold_backspace(ESCALATION_ON, SENTENCE, 12);
+    assert_eq!(deleted, expected(11, &["de", "gamma "]));
 }
 
 #[test]
 fn touch_hold_without_escalation_never_deletes_words() {
-    assert_eq!(hold_backspace(DEFAULTS, 12), expected(13, 0));
+    let deleted = hold_backspace(DEFAULTS, SENTENCE, 12);
+    assert_eq!(deleted, expected(13, &[]));
 }
 
 #[test]
 fn physical_repeat_escalates_to_words_after_the_threshold() {
-    assert_eq!(press_backspace(ESCALATION_ON, 12), expected(11, 1));
-    assert_eq!(press_backspace(DEFAULTS, 12), expected(12, 0));
+    let deleted = press_backspace(ESCALATION_ON, 12);
+    assert_eq!(deleted, expected(11, &["de"]));
+    assert_eq!(press_backspace(DEFAULTS, 12), expected(12, &[]));
 }
 
 #[test]
 fn escalation_works_with_every_mode() {
-    assert_eq!(hold_backspace(ESCALATION_CODE_POINT, 12), expected(11, 2));
-    assert_eq!(press_backspace(ESCALATION_CODE_POINT, 12), expected(11, 1));
+    let held = hold_backspace(ESCALATION_CODE_POINT, SENTENCE, 12);
+    assert_eq!(held, expected(11, &["de", "gamma "]));
+    let pressed = press_backspace(ESCALATION_CODE_POINT, 12);
+    assert_eq!(pressed, expected(11, &["de"]));
+}
+
+#[test]
+fn the_text_mirror_deletes_successive_units() {
+    let deleted = hold_backspace(DEFAULTS, SCHOOL, 3);
+    assert_eq!(deleted, ["ल", "स्कू"]);
+}
+
+#[test]
+fn the_text_mirror_follows_commits() {
+    let mut e = engine(MR, DEFAULTS);
+    add_geometry(&mut e, "main");
+    tap(&mut e, 1, 0, 0);
+    let deleted = tap(&mut e, 2, 3, 100);
+    assert_eq!(deletions(&deleted), ["अ"]);
+    assert!(deletions(&tap(&mut e, 2, 3, 200)).is_empty());
 }
 
 #[test]
