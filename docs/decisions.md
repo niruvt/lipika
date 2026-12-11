@@ -13,6 +13,8 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - No local compiling, building or testing; GitHub Actions only.
 - No waiting for or polling CI; the user says "proceed" or "failed"; on failure the implementation session fetches only the trimmed failure summary itself, from the run's `failure-summary` error annotation (fallback: the user pastes it).
 - CI runs with read-only repository permissions.
+- On "pull", sessions read only the incoming diff, never whole files again.
+- The licence text is in `COPYING` (GPL-3.0), added by the user.
 - Rust toolchain pinned to 1.100.1; bumped only by a discussion-session decision.
 - No comment blocks in code; all code and configuration is explained in `docs/code/` as a story per block (one file per source file, sections by name and line range), written at the end of each milestone.
 - Anything the user can add from the internet (licences, templates, data files) is added by the user, not by Claude.

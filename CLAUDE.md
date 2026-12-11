@@ -7,6 +7,8 @@ Two kinds of sessions work on this repository:
 
 No branches, no pull requests. Before every push, run `git pull --rebase` so the two sessions never overwrite each other.
 
+**When the user says "pull":** pull, then read only the diff of what came in (`git diff <old-head>..HEAD`, or `git log -p <old-head>..HEAD` for several commits) and work out from it what is to be done. Do not re-read whole files; open a file only for the specific lines the diff refers to, if the diff alone is not enough.
+
 ## Build policy (strict)
 
 1. **Never compile, build, test, lint or run code locally.** No `cargo`, `rustup`, toolchain installs or crate downloads in the session workspace.
