@@ -9,7 +9,8 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - The core is finished and tested before any shell is started.
 
 ## Workflow
-- Both sessions push directly to `main` (no branches, no pull requests), pulling with rebase first; the discussion session edits only README, CLAUDE.md and docs/ after approval; the implementation session edits only code.
+- Both sessions push directly to `main` (no branches, no pull requests), pulling with rebase first; both may edit any file, but anything beyond the current task needs the user's approval first.
+- Formatting exception: the implementation session runs the installed rustfmt before each commit (`scripts/format.sh`, git hook in `.githooks/`); approved by the user.
 - No local compiling, building or testing; GitHub Actions only.
 - No waiting for or polling CI; the user says "proceed" or "failed"; on failure the implementation session fetches only the trimmed failure summary itself, from the run's `failure-summary` error annotation (fallback: the user pastes it).
 - CI runs with read-only repository permissions; the one exception is the lock-file workflow, which may commit only `Cargo.lock`.

@@ -2,8 +2,10 @@
 
 Two kinds of sessions work on this repository:
 
-- **Discussion session:** plans with the user. Edits only `README.md`, `CLAUDE.md` and `docs/`, only after the user approves, and commits directly to `main`.
-- **Implementation session:** implements one milestone at a time and pushes directly to `main`. Owns all code and build files, including `Cargo.lock` (kept fresh by the lock-file workflow, see `docs/milestones.md`). Never edits `README.md`, `CLAUDE.md` or `docs/`, with two exceptions: `docs/code/` (see "Code documentation"), and the **status column** of `docs/milestones.md`: when the user says CI passed for a milestone, mark it `done` there, commit as `MN: done`, and push.
+- **Discussion session:** plans with the user; mainly edits `README.md`, `CLAUDE.md` and `docs/`.
+- **Implementation session:** implements one milestone at a time; owns all code and build files, including `Cargo.lock` (kept fresh by the lock-file workflow, see `docs/milestones.md`). When the user says CI passed for a milestone, it marks it `done` in `docs/milestones.md`, commits as `MN: done`, and pushes.
+
+**Both sessions may edit any file in the repository.** Anything beyond the current task (rules, spec, docs, other milestones) needs the user's approval first: ask, then act. Both commit directly to `main`.
 
 No branches, no pull requests. Before every push, run `git pull --rebase` so the two sessions never overwrite each other.
 
@@ -48,7 +50,7 @@ Anything the user can add from the internet is left to the user: licence texts, 
 ## Scope and permission
 
 - Do only the named milestone. Ask the user before anything beyond it: web searches, dependencies not named in the spec, spec changes, or extra tools.
-- If the spec is unclear or seems wrong, stop and ask. Do not reinterpret it silently; spec changes happen in the discussion session.
+- If the spec is unclear or seems wrong, stop and ask. Do not reinterpret it silently. With the user's approval, either session may change the spec; record the change in `docs/decisions.md`.
 - New dependencies must be GPLv3-compatible (spec §1).
 
 ## Token economy

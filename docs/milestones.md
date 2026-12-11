@@ -2,7 +2,7 @@
 
 Every milestone ends with the story documentation in `docs/code/` for every file it added or changed (rules in `CLAUDE.md`, "Code documentation").
 
-Status values: `todo`, `in progress`, `done`. The implementation session may change only the status column (rules in `CLAUDE.md`); everything else in this file is changed by the discussion session. One milestone per implementation session; a milestone is done when its commits are on `main` with CI green.
+Status values: `todo`, `in progress`, `done`. The implementation session marks its milestones `done`; other changes to this file need the user's approval (rules in `CLAUDE.md`). One milestone per implementation session; a milestone is done when its commits are on `main` with CI green.
 
 | # | Milestone | Spec sections to read | Tests (spec §13) | Status |
 |---|---|---|---|---|
