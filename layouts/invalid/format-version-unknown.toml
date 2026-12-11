@@ -1,0 +1,10 @@
+# Rejected: format_version 2 is not supported.
+format_version = 2
+
+[layout]
+id = "t"
+name = "Test"
+script = "Latn"
+
+[[screen.main.row]]
+keys = ["a"]

@@ -1,0 +1,8 @@
+# Rejected: format_version is missing.
+[layout]
+id = "t"
+name = "Test"
+script = "Latn"
+
+[[screen.main.row]]
+keys = ["a"]

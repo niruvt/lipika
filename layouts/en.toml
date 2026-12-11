@@ -1,0 +1,68 @@
+# Latin (English) test fixture. Ring contents are placeholders.
+format_version = 1
+
+[layout]
+id = "en"
+name = "English"
+script = "Latn"
+direction = "ltr"
+swipe_allowed = true
+word_sources = [{ file = "en-words.tsv", format = "freq", role = "words" }]
+
+[defaults]
+chakra = "latin_marks"
+
+[chakra.latin_marks]
+directions = 4
+ring = ["á", "à", "ä", "â"]
+physical = { n = 0, ne = 0, e = 1, se = 1, s = 2, sw = 2, w = 3, nw = 3 }
+
+[key.shift]
+chakra = false
+opens = { screen = "shifted", return = "after_one" }
+
+[key.bksp]
+action = "backspace"
+chakra = false
+width = 1.5
+
+[key.next]
+action = "next_layout"
+chakra = false
+
+[key.space]
+action = "space"
+chakra = false
+width = 5.0
+
+[key.enter]
+action = "enter"
+chakra = false
+width = 1.5
+
+[[screen.main.row]]
+keys = ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"]
+
+[[screen.main.row]]
+keys = ["a", "s", "d", "f", "g", "h", "j", "k", "l"]
+
+[[screen.main.row]]
+keys = ["@shift", "z", "x", "c", "v", "b", "n", "m", "@bksp"]
+
+[[screen.main.row]]
+keys = ["@next", "@space", "@enter"]
+
+[[screen.shifted.row]]
+keys = ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"]
+
+[[screen.shifted.row]]
+keys = ["A", "S", "D", "F", "G", "H", "J", "K", "L"]
+
+[[screen.shifted.row]]
+keys = ["@shift", "Z", "X", "C", "V", "B", "N", "M", "@bksp"]
+
+[[screen.shifted.row]]
+keys = ["@next", "@space", "@enter"]
+
+[physical]
+source = "os"
