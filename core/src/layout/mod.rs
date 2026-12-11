@@ -2,6 +2,8 @@ mod parse;
 
 use std::collections::BTreeMap;
 
+use crate::message::ids;
+
 pub use parse::parse_layout;
 
 pub const FORMAT_VERSION: i64 = 1;
@@ -150,6 +152,17 @@ impl KeyAction {
             "next_input_method" => Some(Self::NextInputMethod),
             "hide" => Some(Self::Hide),
             _ => None,
+        }
+    }
+
+    pub fn label_id(self) -> &'static str {
+        match self {
+            Self::Backspace => ids::LABEL_BACKSPACE,
+            Self::Enter => ids::LABEL_ENTER,
+            Self::Space => ids::LABEL_SPACE,
+            Self::NextLayout => ids::LABEL_NEXT_LAYOUT,
+            Self::NextInputMethod => ids::LABEL_NEXT_INPUT_METHOD,
+            Self::Hide => ids::LABEL_HIDE,
         }
     }
 }

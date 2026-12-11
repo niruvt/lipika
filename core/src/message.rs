@@ -57,6 +57,13 @@ pub mod ids {
     pub const I18N_INVALID_LOCALE: &str = "i18n-invalid-locale";
     pub const I18N_CATALOG_SYNTAX: &str = "i18n-catalog-syntax";
 
+    pub const LABEL_BACKSPACE: &str = "label-backspace";
+    pub const LABEL_ENTER: &str = "label-enter";
+    pub const LABEL_SPACE: &str = "label-space";
+    pub const LABEL_NEXT_LAYOUT: &str = "label-next-layout";
+    pub const LABEL_NEXT_INPUT_METHOD: &str = "label-next-input-method";
+    pub const LABEL_HIDE: &str = "label-hide";
+
     pub const ALL: &[&str] = &[
         FILE_TOO_LARGE,
         NOT_UTF8,
@@ -79,5 +86,11 @@ pub mod ids {
         LAYOUT_ROW_TOO_WIDE,
         I18N_INVALID_LOCALE,
         I18N_CATALOG_SYNTAX,
+        LABEL_BACKSPACE,
+        LABEL_ENTER,
+        LABEL_SPACE,
+        LABEL_NEXT_LAYOUT,
+        LABEL_NEXT_INPUT_METHOD,
+        LABEL_HIDE,
     ];
 }
