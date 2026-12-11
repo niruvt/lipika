@@ -97,23 +97,50 @@ pub enum Event {
         keys: Vec<(KeyRef, RectPx)>,
         chakra_radius_px: f32,
     },
-    TouchDown { id: u32, x: f32, y: f32, t: u64 },
-    TouchMove { id: u32, x: f32, y: f32, t: u64 },
-    TouchUp { id: u32, x: f32, y: f32, t: u64 },
-    TouchCancel { id: u32, t: u64 },
+    TouchDown {
+        id: u32,
+        x: f32,
+        y: f32,
+        t: u64,
+    },
+    TouchMove {
+        id: u32,
+        x: f32,
+        y: f32,
+        t: u64,
+    },
+    TouchUp {
+        id: u32,
+        x: f32,
+        y: f32,
+        t: u64,
+    },
+    TouchCancel {
+        id: u32,
+        t: u64,
+    },
     KeyDown {
         key: PhysKey,
         mods: Mods,
         repeat: bool,
         t: u64,
     },
-    KeyUp { key: PhysKey, mods: Mods, t: u64 },
-    Timer { t: u64 },
+    KeyUp {
+        key: PhysKey,
+        mods: Mods,
+        t: u64,
+    },
+    Timer {
+        t: u64,
+    },
     Context {
         field: FieldInfo,
         before_cursor: String,
     },
-    PickSuggestion { index: u8, t: u64 },
+    PickSuggestion {
+        index: u8,
+        t: u64,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

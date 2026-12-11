@@ -3,13 +3,7 @@ use swarachakra_core::text;
 
 const SCHOOL: &str = "स्कूल";
 const KANNADA_LAKSHMI: &str = "ಲಕ್ಷ್ಮಿ";
-const DEVANAGARI_WORDS: [&str; 5] = [
-    SCHOOL,
-    "क्षत्रिय",
-    "पत्नी",
-    "क्\u{200d}ष",
-    "हिन्दी",
-];
+const DEVANAGARI_WORDS: [&str; 5] = [SCHOOL, "क्षत्रिय", "पत्नी", "क्\u{200d}ष", "हिन्दी"];
 
 fn deletions(start: &str, mode: BackspaceMode) -> Vec<String> {
     let mut text = start.to_string();

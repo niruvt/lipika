@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+if ! bash scripts/format.sh --check >/dev/null; then
+  echo "pre-commit: rustfmt would change Rust files. Run: bash scripts/format.sh" >&2
+  exit 1
+fi
