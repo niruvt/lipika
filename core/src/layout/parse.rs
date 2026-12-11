@@ -225,7 +225,8 @@ impl Parser {
                 None
             }
             Some(_) => {
-                self.d.error(invalid_type(join(base, "chakra"), "string-or-false"));
+                let m = invalid_type(join(base, "chakra"), "string-or-false");
+                self.d.error(m);
                 None
             }
         };
@@ -240,7 +241,8 @@ impl Parser {
     fn width(&mut self, t: &Table, base: &str) -> Option<f64> {
         let w = opt_num(t, "width", base, &mut self.d)?;
         if !w.is_finite() || w <= 0.0 {
-            self.d.error(invalid_value(join(base, "width"), &w.to_string()));
+            let m = invalid_value(join(base, "width"), &w.to_string());
+            self.d.error(m);
             return None;
         }
         Some(w)

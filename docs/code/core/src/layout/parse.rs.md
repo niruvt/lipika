@@ -20,47 +20,47 @@ Small readers. `required_text` insists on a non-empty string and normalizes it t
 ## word_source (L190–L205)
 A word source must be a table with a non-empty `file` and `format` and a `role` of `words`, `suffixes` or `ngrams`. File and format are read before the role, so all three are checked even when the role is wrong.
 
-## defaults, attrs, width (L207–L247)
+## defaults, attrs, width (L207–L249)
 `[defaults]` may hold only the four shared attributes. `attrs` reads them at any level (defaults, row or key). A chakra name is remembered with its path so it can be checked once all templates are known. `chakra = true` is rejected, because only a name or `false` means something. A width must be a finite number greater than zero.
 
-## chakras and chakra (L249–L292)
+## chakras and chakra (L251–L294)
 Each `[chakra.<name>]` is read on its own. `directions` must be 4, 8 or 12. The ring is read even if `directions` is wrong, so its own errors still show. A ring whose length differs from `directions` is rejected with both numbers. A valid template also gets its physical slot table.
 
-## ring (L294–L308)
+## ring (L296–L310)
 Reads the ring entries in NFC. An entry of the wrong type is reported, and an empty placeholder takes its place, so the ring length still counts every entry and the length check stays honest.
 
-## physical_slots (L310–L344)
+## physical_slots (L312–L346)
 Decides which ring slot each of the eight physical directions selects. Explicit entries in the template's `physical` table are used when valid; a slot outside the ring is rejected. Every other direction takes the nearest slot by angle. Direction *i* sits at *i*·45°, and slot *s* at *s*·360°/*n*, so the exact position is *i*·*n*/8. Rounding that up from the half (adding 4 before dividing by 8) gives the nearest slot, and on an exact tie it gives the clockwise one. A tie happens only with 4 or 12 directions, for the diagonals, and it produces the `layout-direction-tie` warning naming the chakra, direction and chosen slot.
 
-## keys, key_def, opens (L346–L385)
+## keys, key_def, opens (L348–L387)
 Each `[key.<id>]` becomes a `KeyDef`: its attributes, an NFC label, an optional `opens` (a target screen and a return mode, both required) and an optional action. These are stored by ID until rows refer to them.
 
-## screen_set (L387–L412)
+## screen_set (L389–L414)
 Reads one arrangement (`screen` or `swipe_screen`). Every screen is a table whose rows are read by `rows`. A screen that produced rows is kept. Every arrangement must contain a screen called `main`, the starting screen; this was decided in this milestone and is listed as open for confirmation.
 
-## rows (L414–L454)
+## rows (L416–L456)
 A screen without rows is rejected as an empty screen. Each row must be a table. It may set the shared attributes plus `keys`, and `keys` is required. An empty `keys` list is an empty row. Otherwise the row's attributes are read and its keys resolved.
 
-## row (L456–L499)
+## row (L458–L501)
 The heart of attribute precedence. Each entry is a string. `@id` (an `@` followed by at least one character) must name an existing `[key.id]`; the ID is recorded as used by this arrangement. A lone `@` is ordinary text. An empty string is rejected. Every key is resolved with key > row > defaults, and the widths are added up. A row wider than 12 produces the `layout-row-too-wide` warning.
 
-## physical (L501–L515)
+## physical (L503–L517)
 `[physical]` needs a `source` (`os` or `map`) and may have a `map` of key codes to text.
 
-## ipa (L517–L540)
+## ipa (L519–L542)
 Each entry maps output text to one IPA string or a list of them. Empty strings and empty lists are rejected; the spec asks only that values be non-empty. Text and values are normalized to NFC, so an entry matches the layout's normalized text.
 
-## check_chakra_refs (L542–L551)
+## check_chakra_refs (L544–L553)
 Now that all templates are known, every chakra name recorded by `attrs` is checked. Each unknown one is reported at the place where it was written.
 
-## check_opens (L553–L574)
+## check_opens (L555–L576)
 A key's target screen must exist in every arrangement that uses the key. A key used nowhere must still point to a screen of some arrangement, so even unused keys cannot hold broken references.
 
-## check_ipa (L576–L606)
+## check_ipa (L578–L608)
 Collects all text the layout can produce: literal keys from both arrangements and physical map values (the "bases"), plus the ring entries. An IPA entry is fine if it is one of these, or a base followed by a ring entry (such as consonant + vowel sign, "का"). Anything else produces `layout-ipa-absent-text`. It is only a warning, so a layout with surplus IPA still loads (spec §3.4).
 
-## reference, resolve, is_present, is_script_code (L609–L647)
+## reference, resolve, is_present, is_script_code (L611–L649)
 `reference` splits `@id` into `id`. `resolve` builds the final key: for each attribute it takes the key's value, else the row's, else the defaults', else the built-in default (width 1.0, swipeable). Label, `opens` and action exist only on key tables. `is_present` is the IPA test described above. `is_script_code` checks the four-letter shape.
 
-## undefined_key and undefined_screen (L649–L659)
+## undefined_key and undefined_screen (L651–L661)
 Message constructors for the two reference errors, carrying the path and the missing name.
