@@ -2,8 +2,6 @@ name: CI
 
 on:
   push:
-    branches: ["**"]
-  pull_request:
 
 permissions:
   contents: read
@@ -20,65 +18,82 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out
+        id: checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" "$auth" . 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+          git remote set-url origin "$url"
+          echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
 
       - name: Install pinned toolchain
+        id: toolchain
         run: |
-          rustup show active-toolchain || rustup toolchain install
+          { rustup show active-toolchain || rustup toolchain install; } 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
           rustup show
 
       - name: Cache Cargo registry and target directory
         uses: Swatinem/rust-cache@v2
 
-      # Every check runs even after an earlier one failed, so one CI run
-      # reports all problems. Each log goes to $RUNNER_TEMP/<id>.log.
       - name: Format
         id: fmt
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: cargo fmt --all -- --check 2>&1 | tee "$RUNNER_TEMP/fmt.log"
 
       - name: Clippy
         id: clippy
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: >-
           cargo clippy --workspace --all-targets --message-format=short -- -D warnings
           2>&1 | tee "$RUNNER_TEMP/clippy.log"
 
       - name: Build
         id: build
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: >-
           cargo build --workspace --all-targets --message-format=short
           2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Test
         id: test
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: >-
           cargo test --workspace --no-fail-fast --message-format=short
           2>&1 | tee "$RUNNER_TEMP/test.log"
 
       - name: Install cargo-deny
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         uses: taiki-e/install-action@v2
         with:
           tool: cargo-deny
 
       - name: cargo-deny
         id: deny
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: cargo deny --color never check 2>&1 | tee "$RUNNER_TEMP/deny.log"
 
       - name: Failure summary
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
+          OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
+          OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}
           OUTCOME_FMT: ${{ steps.fmt.outcome }}
           OUTCOME_CLIPPY: ${{ steps.clippy.outcome }}
           OUTCOME_BUILD: ${{ steps.build.outcome }}
           OUTCOME_TEST: ${{ steps.test.outcome }}
           OUTCOME_DENY: ${{ steps.deny.outcome }}
-        run: bash .github/scripts/failure-summary.sh
+        run: |
+          if [ -f .github/scripts/failure-summary.sh ]; then
+            bash .github/scripts/failure-summary.sh
+          else
+            { echo "== Failed step: Check out =="; tail -n 15 "$LOG_DIR/checkout.log"; } \
+              | head -n 60 > "$LOG_DIR/failure-summary.txt"
+            cat "$LOG_DIR/failure-summary.txt" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Upload failure summary
         if: failure()

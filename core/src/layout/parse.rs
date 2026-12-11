@@ -1,5 +1,3 @@
-//! Parsing and validation of layout files (spec §3.1, §3.4, §3.5).
-
 use std::collections::{BTreeMap, BTreeSet};
 
 use toml::{Table, Value};
@@ -42,9 +40,6 @@ const CHAKRA_FIELDS: &[&str] = &["directions", "ring", "physical"];
 const PHYSICAL_FIELDS: &[&str] = &["source", "map"];
 const SCREEN_FIELDS: &[&str] = &["row"];
 
-/// Parses and validates a layout file.
-///
-/// Returns the layout and its warnings, or every error found.
 pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let root = open(bytes, LAYOUT_FILE_MAX_BYTES, FORMAT_VERSION)?;
     let mut p = Parser::default();
@@ -87,17 +82,14 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     })
 }
 
-/// Partially set attributes of one level (defaults, row or key).
 #[derive(Debug, Clone, Default)]
 struct Attrs {
-    /// `Some(None)` is `chakra = false`.
     chakra: Option<Option<String>>,
     shade: Option<String>,
     swipeable: Option<bool>,
     width: Option<f64>,
 }
 
-/// A `[key.id]` table.
 #[derive(Debug, Clone, Default)]
 struct KeyDef {
     attrs: Attrs,
@@ -106,7 +98,6 @@ struct KeyDef {
     action: Option<KeyAction>,
 }
 
-/// The `[layout]` table.
 #[derive(Debug, Default)]
 struct Header {
     id: String,
@@ -118,7 +109,6 @@ struct Header {
     word_sources: Vec<WordSource>,
 }
 
-/// One arrangement (`screen` or `swipe_screen`) and the key IDs it uses.
 #[derive(Debug, Default)]
 struct ScreenSet {
     screens: BTreeMap<String, Screen>,
@@ -128,7 +118,6 @@ struct ScreenSet {
 #[derive(Debug, Default)]
 struct Parser {
     d: Diag,
-    /// Chakra template references: (path, name).
     chakra_refs: Vec<(String, String)>,
 }
 
@@ -164,7 +153,6 @@ impl Parser {
         h
     }
 
-    /// A required, non-empty string, NFC-normalized.
     fn required_text(&mut self, t: &Table, key: &str, base: &str) -> String {
         let Some(s) = require(t, key, base, &mut self.d, opt_str) else {
             return String::new();
@@ -303,8 +291,6 @@ impl Parser {
         Some(c)
     }
 
-    /// Ring entries; an entry of the wrong type is reported and kept as an
-    /// empty placeholder so that the length check stays meaningful.
     fn ring(&mut self, t: &Table, base: &str) -> Option<Vec<String>> {
         let list = require(t, "ring", base, &mut self.d, opt_array)?;
         let rb = join(base, "ring");
@@ -321,8 +307,6 @@ impl Parser {
         Some(ring)
     }
 
-    /// Physical direction → ring slot. Unmapped directions take the nearest
-    /// slot by angle; a tie goes to the clockwise slot and is warned about.
     fn physical_slots(&mut self, name: &str, t: &Table, base: &str, n: usize) -> [u8; 8] {
         let mut slots = [0u8; 8];
         let mut mapped = [false; 8];
@@ -346,8 +330,6 @@ impl Parser {
             if mapped[ci] {
                 continue;
             }
-            // Direction ci sits at ci * 45°, slot s at s * 360° / n,
-            // so the exact slot position is ci * n / 8.
             let x = ci * n;
             *slot = (((x + 4) / 8) % n) as u8;
             if x % 8 == 4 {
@@ -568,8 +550,6 @@ impl Parser {
         }
     }
 
-    /// A key's target screen must exist in every arrangement that uses the
-    /// key; a key used nowhere must target a screen of some arrangement.
     fn check_opens(&mut self, keys: &BTreeMap<String, KeyDef>, sets: &[&ScreenSet]) {
         for (id, def) in keys {
             let Some(opens) = &def.opens else {
@@ -593,9 +573,6 @@ impl Parser {
         }
     }
 
-    /// Warns about IPA entries for text the layout cannot produce: text that
-    /// is neither a literal key, a ring entry, a physical map value, nor a
-    /// literal key or physical value followed by a ring entry.
     fn check_ipa(
         &mut self,
         ipa: &BTreeMap<String, Vec<String>>,
@@ -629,12 +606,10 @@ impl Parser {
     }
 }
 
-/// `@id` → `id`. A lone `@` is literal text.
 fn reference(entry: &str) -> Option<&str> {
     entry.strip_prefix('@').filter(|id| !id.is_empty())
 }
 
-/// Resolves attributes with the precedence key > row > defaults.
 fn resolve(content: KeyContent, def: Option<&KeyDef>, row: &Attrs, defaults: &Attrs) -> Key {
     let none = Attrs::default();
     let key = def.map_or(&none, |d| &d.attrs);
@@ -666,7 +641,6 @@ fn is_present(text: &str, bases: &BTreeSet<&str>, ring: &BTreeSet<&str>) -> bool
     })
 }
 
-/// ISO 15924 form: one uppercase letter, then three lowercase letters.
 fn is_script_code(s: &str) -> bool {
     let b = s.as_bytes();
     b.len() == 4 && b[0].is_ascii_uppercase() && b[1..].iter().all(|c| c.is_ascii_lowercase())

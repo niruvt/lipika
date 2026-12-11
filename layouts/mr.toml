@@ -1,4 +1,3 @@
-# Marathi test fixture (spec §3.2). Ring contents are placeholders.
 format_version = 1
 
 [layout]
@@ -74,7 +73,6 @@ keys = ["क़", "ख़", "ग़", "ज़", "ड़", "ढ़", "फ़", "�
 source = "map"
 map = { KeyK = "क", KeyG = "ग" }
 
-# Must stay the last table: tests cut the file here and append entries.
 [ipa]
 "क" = "k"
 "च" = ["ʧ", "ʦ"]

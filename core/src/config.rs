@@ -1,8 +1,3 @@
-//! Shared helpers for reading layout and settings TOML.
-//!
-//! Every problem becomes a [`Message`]: an ID plus arguments (spec §10).
-//! Paths in arguments use dotted TOML notation, e.g. `screen.main.row[2].keys[0]`.
-
 use toml::{Table, Value};
 use unicode_normalization::UnicodeNormalization;
 
@@ -10,7 +5,6 @@ use crate::message::ids;
 
 use crate::message::Message;
 
-/// Errors and warnings collected while reading one file.
 #[derive(Debug, Default)]
 pub(crate) struct Diag {
     pub errors: Vec<Message>,
@@ -27,7 +21,6 @@ impl Diag {
     }
 }
 
-/// Checks the size limit, decodes UTF-8, parses TOML and checks `format_version`.
 pub(crate) fn open(bytes: &[u8], limit: usize, version: i64) -> Result<Table, Vec<Message>> {
     let root = match load(bytes, limit) {
         Ok(root) => root,
@@ -80,7 +73,6 @@ fn check_format_version(root: &Table, version: i64) -> Result<(), Message> {
     }
 }
 
-/// Reports every key of `t` that is in none of the `allowed` lists.
 pub(crate) fn check_fields(t: &Table, base: &str, allowed: &[&[&str]], d: &mut Diag) {
     for key in t.keys() {
         if !allowed.iter().any(|list| list.contains(&key.as_str())) {
@@ -89,7 +81,6 @@ pub(crate) fn check_fields(t: &Table, base: &str, allowed: &[&[&str]], d: &mut D
     }
 }
 
-/// Joins a dotted path.
 pub(crate) fn join(base: &str, key: &str) -> String {
     if base.is_empty() {
         key.to_string()
@@ -98,17 +89,14 @@ pub(crate) fn join(base: &str, key: &str) -> String {
     }
 }
 
-/// Appends an array index to a path.
 pub(crate) fn index(base: &str, i: usize) -> String {
     format!("{base}[{i}]")
 }
 
-/// Unicode Normalization Form C.
 pub(crate) fn nfc(s: &str) -> String {
     s.nfc().collect()
 }
 
-/// A message whose only argument is `path`.
 pub(crate) fn with_path(id: &'static str, path: &str) -> Message {
     Message::new(id).arg("path", path)
 }
@@ -209,7 +197,6 @@ pub(crate) fn opt_array<'a>(
     }
 }
 
-/// Reads a string and maps it to an enum value with `parse`.
 pub(crate) fn opt_enum<T>(
     t: &Table,
     key: &str,
@@ -225,7 +212,6 @@ pub(crate) fn opt_enum<T>(
     value
 }
 
-/// Like `get`, but reports a missing field.
 pub(crate) fn require<'a, T>(
     t: &'a Table,
     key: &str,
@@ -240,7 +226,6 @@ pub(crate) fn require<'a, T>(
     get(t, key, base, d)
 }
 
-/// Like [`opt_enum`], but reports a missing field.
 pub(crate) fn require_enum<T>(
     t: &Table,
     key: &str,

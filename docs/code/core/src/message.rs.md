@@ -1,0 +1,37 @@
+# core/src/message.rs
+
+Everything a user can see must be translatable (spec §10). So the core never builds English sentences. It returns *messages*: a message ID plus named arguments, which the translation catalog (milestone 2) will later turn into text in the user's language.
+
+## Message (L1–L5)
+A message has an `id` and a list of `args`, each a name and a value as text. The ID is `&'static str`: a reference to text that is built into the program and lives as long as it runs. That fits, because every ID is a constant from the `ids` module below. The `#[derive(...)]` line asks the compiler to generate standard abilities automatically: printing for debugging, copying with `clone`, and comparing for equality.
+
+## impl Message (L7–L26)
+An `impl` block attaches functions (methods) to a type. `new` creates a message with no arguments. `arg` adds one argument and hands the message back, so calls can be chained: `Message::new(id).arg("path", p).arg("value", v)`. It accepts any value that can be turned into text (`impl ToString`), so numbers and strings both work. `get` looks up an argument by name, which tests use to check what a message says.
+
+## Parsed (L27–L32)
+The result of reading a file successfully: the model itself (`value`) plus any warnings. Warnings never stop a file from loading. `Parsed<T>` is *generic*: `T` stands for the model type, so the same wrapper serves layouts (`Parsed<Layout>`) and settings (`Parsed<Settings>`).
+
+## ids (L34–L56)
+All message IDs as constants, in three groups. Generic `config-*` IDs are shared by layout and settings files: file too large, not UTF-8, TOML syntax error, missing or unsupported `format_version`, unknown field, missing field, wrong type, invalid value, and number out of range. `layout-*` errors are the layout-specific rejections from spec §3.5: an undefined key, screen or chakra template, a wrong ring length, an empty row or screen. The last three are warnings: a direction tie, IPA for text the layout cannot produce, and a row that is too wide. Each message carries the arguments in the table below; the catalog (milestone 2) will use their names as placeholders in the translated text.
+
+| ID | Arguments |
+|---|---|
+| config-file-too-large | limit, size |
+| config-not-utf8 | – |
+| config-toml-syntax | line, column |
+| config-format-version-missing | – |
+| config-format-version-unsupported | version |
+| config-unknown-field, config-missing-field | path |
+| config-invalid-type | path, expected |
+| config-invalid-value | path, value |
+| config-out-of-range | path, value, min, max |
+| layout-undefined-key | path, key |
+| layout-undefined-screen | path, screen |
+| layout-undefined-chakra | path, chakra |
+| layout-ring-length | path, expected, actual |
+| layout-empty-row, layout-empty-screen | path |
+| layout-direction-tie (warning) | chakra, direction, slot |
+| layout-ipa-absent-text (warning) | text |
+| layout-row-too-wide (warning) | path, width, max |
+
+A `path` is the dotted location in the TOML file, such as `screen.main.row[2].keys[0]`. `expected` is a type token: `string`, `boolean`, `integer`, `number`, `table`, `array`, `string-or-false` or `string-or-array`.

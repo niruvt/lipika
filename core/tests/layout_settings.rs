@@ -1,5 +1,3 @@
-//! Acceptance tests 1–3 (spec §13): layout and settings parsing.
-
 use swarachakra_core::layout;
 use swarachakra_core::limits;
 use swarachakra_core::message::ids;
@@ -142,8 +140,6 @@ fn assert_rejects(bytes: &[u8], id: &str) {
     assert!(found.contains(&id), "expected {id}, got {found:?}");
 }
 
-// Test 1: fixtures parse, each rejection rule fails, precedence holds.
-
 #[test]
 fn fixtures_parse_without_warnings() {
     for bytes in [MR, EN, UR] {
@@ -205,16 +201,12 @@ fn attribute_precedence_key_row_defaults() {
     let a = &main.rows[0].keys[0];
     let k = &main.rows[0].keys[1];
     let b = &main.rows[1].keys[0];
-    // Width: key > row > defaults.
     assert!(k.width == 3.0 && a.width == 2.0 && b.width == 1.0);
-    // Shade: row > defaults.
     assert_eq!(a.shade.as_deref(), Some("from-row"));
     assert_eq!(k.shade.as_deref(), Some("from-row"));
     assert_eq!(b.shade.as_deref(), Some("from-defaults"));
-    // Chakra: key (false) > defaults.
     assert_eq!(k.chakra, None);
     assert_eq!(a.chakra.as_deref(), Some("c"));
-    // Swipeable: defaults only.
     assert!(!a.swipeable && !k.swipeable && !b.swipeable);
 }
 
@@ -349,8 +341,6 @@ fn settings_size_limit() {
     assert_eq!(first_error(result), ids::FILE_TOO_LARGE);
 }
 
-// Test 2: missing or unknown format_version is rejected.
-
 #[test]
 fn layout_format_version_missing_or_unknown() {
     let missing = include_bytes!("../../layouts/invalid/format-version-missing.toml");
@@ -366,8 +356,6 @@ fn settings_format_version_missing_or_unknown() {
     let unknown = settings::parse_settings(b"format_version = 7\n");
     assert_eq!(first_error(unknown), ids::FORMAT_VERSION_UNSUPPORTED);
 }
-
-// Test 3: [ipa] is optional; IPA for absent text only warns.
 
 #[test]
 fn ipa_is_optional_and_changes_nothing() {

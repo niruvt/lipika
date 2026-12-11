@@ -1,6 +1,3 @@
-# cargo-deny configuration (spec §1.5): GPLv3-compatible licences only,
-# plus the RustSec advisory check.
-
 [graph]
 all-features = true
 
