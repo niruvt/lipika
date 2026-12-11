@@ -2,12 +2,12 @@
 
 Every milestone ends with the story documentation in `docs/code/` for every file it added or changed (rules in `CLAUDE.md`, "Code documentation").
 
-Status values: `todo`, `in progress`, `done`. Only the discussion session changes this file. One milestone per implementation session; a milestone is done when its commits are on `main` with CI green.
+Status values: `todo`, `in progress`, `done`. The implementation session may change only the status column (rules in `CLAUDE.md`); everything else in this file is changed by the discussion session. One milestone per implementation session; a milestone is done when its commits are on `main` with CI green.
 
 | # | Milestone | Spec sections to read | Tests (spec §13) | Status |
 |---|---|---|---|---|
 | 1 | Workspace, toolchain pin, cargo-deny, CI with failure summary, layout + settings parsing and validation | §1, §2, §3, §4, §11, §13 (tests 1–3) | 1–3 | done |
-| 2 | i18n catalog and message IDs | §1.9, §10, §13 (test 32) | 32 | todo |
+| 2 | i18n catalog and message IDs | §1.9, §10, §13 (test 32) | 32 | done |
 | 3 | Text utilities and backspace modes (except `last_input`) | §6, §13 (tests 29, 31) | 29 (partly), 31 | todo |
 | 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | §5, §6.2, §7.1, §13 | 4–5, 30 | todo |
 | 5 | Touch chakra incl. moved chakras; `last_input` | §5, §6.1, §7.2, §13 | 6–9, 29 (rest) | todo |
@@ -35,6 +35,12 @@ Dependency candidates: `fluent-bundle` (and what it needs). Ask before adding an
 ## Milestone 3: note
 
 Besides its own tasks, replace the `unicode-normalization` crate with ICU4X `icu_normalizer` (spec §6), so all Unicode behaviour comes from ICU4X.
+
+**Housekeeping, first push of M3: `Cargo.lock` refresh workflow.** Add a separate workflow `.github/workflows/lockfile.yml`, triggered on pushes to `main` that change any `Cargo.toml`, and manually (`workflow_dispatch`). It runs `cargo generate-lockfile` (dependency resolution only) and, if `Cargo.lock` changed, commits and pushes only that file. It is the only workflow with `contents: write`; the main CI stays read-only. This also refreshes the currently stale lock file (`fluent-bundle`, `unic-langid`).
+
+## Milestone 4: note
+
+Besides its own tasks, add message IDs for the default labels of action keys (`backspace`, `enter`, `space`, `next_layout`, `next_input_method`, `hide`) to the English catalog (spec §10).
 
 ## Milestone 1: tasks (done)
 

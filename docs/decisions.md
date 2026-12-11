@@ -12,7 +12,10 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Both sessions push directly to `main` (no branches, no pull requests), pulling with rebase first; the discussion session edits only README, CLAUDE.md and docs/ after approval; the implementation session edits only code.
 - No local compiling, building or testing; GitHub Actions only.
 - No waiting for or polling CI; the user says "proceed" or "failed"; on failure the implementation session fetches only the trimmed failure summary itself, from the run's `failure-summary` error annotation (fallback: the user pastes it).
-- CI runs with read-only repository permissions.
+- CI runs with read-only repository permissions; the one exception is the lock-file workflow, which may commit only `Cargo.lock`.
+- The implementation session owns code and build files (incl. `Cargo.lock`) and marks its milestones `done` in `docs/milestones.md` once the user reports CI passed.
+- The English message catalog is compiled into the library as the final fallback; shells may load a newer one over it.
+- Default labels of action keys get message IDs in M4.
 - On "pull", sessions read only the incoming diff, never whole files again.
 - The licence text is in `COPYING` (GPL-3.0), added by the user.
 - Rust toolchain pinned to 1.100.1; bumped only by a discussion-session decision.

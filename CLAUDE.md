@@ -3,7 +3,7 @@
 Two kinds of sessions work on this repository:
 
 - **Discussion session:** plans with the user. Edits only `README.md`, `CLAUDE.md` and `docs/`, only after the user approves, and commits directly to `main`.
-- **Implementation session:** implements one milestone at a time and pushes directly to `main`. Never edits `README.md`, `CLAUDE.md` or `docs/`, except `docs/code/` (see "Code documentation").
+- **Implementation session:** implements one milestone at a time and pushes directly to `main`. Owns all code and build files, including `Cargo.lock` (kept fresh by the lock-file workflow, see `docs/milestones.md`). Never edits `README.md`, `CLAUDE.md` or `docs/`, with two exceptions: `docs/code/` (see "Code documentation"), and the **status column** of `docs/milestones.md`: when the user says CI passed for a milestone, mark it `done` there, commit as `MN: done`, and push.
 
 No branches, no pull requests. Before every push, run `git pull --rebase` so the two sessions never overwrite each other.
 

@@ -359,6 +359,7 @@ Template matching: resample the path; prefilter candidates by start/end key prox
 
 - Catalog format: **Project Fluent** (`.ftl`), via the `fluent-bundle` crate (Apache-2.0/MIT); handles plurals and other locale rules.
 - English catalog `i18n/en/core.ftl` is the source; translations live in `i18n/<locale>/`. Recommended translation platform: Weblate (free software).
+- The English catalog is **compiled into the library**, so messages always have a final fallback even if the shell loads nothing. A shell may load a newer English catalog, which replaces the built-in one.
 - The core produces **no user-facing literal strings**. Every validation error/warning, FFI error and default label is a **message ID with arguments**; `message(id, args)` renders it using the `ui_locales` fallback chain, ending in English.
 - The same catalogs hold the shells' UI strings (settings screens, default labels for `enter`, `space`, `backspace`, …, and any future terminal tool), so there is one translation project for everything.
 - Catalog bytes are passed in by the shell (`load_translations`), consistent with the no-I/O rule.
