@@ -29,7 +29,7 @@ Status values: `todo`, `in progress`, `done`. Only the discussion session change
 4. **GitHub Actions workflow** `.github/workflows/ci.yml`, triggered on every push:
    - steps: format check, clippy, build, tests, cargo-deny;
    - cache the Cargo registry and the target directory;
-   - **failure summary:** when any step fails, a final step writes a trimmed summary of **at most 60 lines** containing the failed step's name, the first compiler errors in short form, and the names and messages of failed tests. It is written to the job summary (`$GITHUB_STEP_SUMMARY`) and uploaded as an artifact named `failure-summary`, so the user can fetch it with `gh run download <run-id> -n failure-summary` and paste it;
+   - **failure summary:** when any step fails, a final step writes a trimmed summary of **at most 60 lines** containing the failed step's name, the first compiler errors in short form, and the names and messages of failed tests. It is written to the job summary (`$GITHUB_STEP_SUMMARY`) and uploaded as an artifact named `failure-summary`, so the implementation session can fetch it with `gh run download <run-id> -n failure-summary` (rules in `CLAUDE.md`), and the user can also copy it from the run's Summary page;
    - never prints full logs into the summary.
 5. **Layout parsing and validation** (spec §3): TOML → typed model; every rule in §3.1; row-level attributes and precedence; `[ipa]` optional; validator rejections and warnings from §3.5. Errors and warnings are **message IDs with arguments** (the catalog itself comes in milestone 2; for now, define the IDs as constants).
 6. **Settings parsing and validation** (spec §4), with the documented defaults and ranges.
