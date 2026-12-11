@@ -26,7 +26,7 @@ Anything the user can add from the internet is left to the user: licence texts, 
 2. Read `docs/milestones.md`. Work on the milestone the user names; if none is named, take the first one with status `todo`.
 3. Read **only** the spec sections listed for that milestone in `docs/core-spec.md`. Do not read the whole spec.
 4. Implement the milestone and its acceptance tests. Stay strictly within its scope.
-5. At the end of the milestone, write or update the line-by-line documentation in `docs/code/` for every file added or changed (see "Code documentation").
+5. At the end of the milestone, write or update the story documentation in `docs/code/` for every file added or changed (see "Code documentation").
 6. Commit with a message starting `MN:` (for example `M1: workspace and layout parsing`), run `git pull --rebase`, and push to `main`.
 7. Tell the user in a few lines what was done and anything left open, then stop.
 
@@ -34,12 +34,13 @@ Anything the user can add from the internet is left to the user: licence texts, 
 
 **No comment blocks in code.** No `/* */` blocks, no multi-line `//` comments, no `///` or `//!` doc comments. Informative text goes into `docs/code/`, never into the code. A one- or two-word comment is tolerated but discouraged. Do not enable lints that require doc comments.
 
-**Every line of code is explained in `docs/code/`.** This applies to every file in the repository that is code or configuration (Rust, TOML, CI workflows, scripts), including tests and fixtures.
+**All code is explained in `docs/code/`, as a story.** This applies to every file in the repository that is code or configuration (Rust, TOML, CI workflows, scripts), including tests and fixtures.
 - One Markdown file per source file, mirroring its path: `core/src/layout/mod.rs` → `docs/code/core/src/layout/mod.rs.md`.
-- Format: one entry per line, by line number, without repeating the code: `L12: Declares the parser state, holding …`. Blank lines and lines containing only closing brackets are skipped.
-- Written for a reader who does not know Rust: plain language, explaining what the line does and why it is there.
-- Written once, at the end of each milestone, so it matches the final code. When a later milestone changes a file, its documentation file is rewritten so all line numbers match again.
-- It will be made more concise later; for now, completeness matters more than brevity.
+- One short section per block of code (a function, type, test or config section), headed by its **name** and line range, for example `## parse_layout (L40–L95)`. Names keep sections findable when line numbers shift.
+- Each section tells what happens as the code unfolds from top to bottom, like a story: what comes in, what is decided and why, what goes out. It doesn't repeat the code or describe syntax mechanically. Aim for understanding, not one sentence per line.
+- Written for a reader who does not know Rust: plain language; explain a Rust concept briefly the first time it matters.
+- Economical: as long as understanding needs, no longer. A small file may need a single paragraph.
+- Written once, at the end of each milestone, so it matches the final code. When a later milestone changes a file, only the affected sections are rewritten, and line ranges are updated.
 
 ## Scope and permission
 

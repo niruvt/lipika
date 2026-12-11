@@ -12,7 +12,7 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Both sessions push directly to `main` (no branches, no pull requests), pulling with rebase first; the discussion session edits only README, CLAUDE.md and docs/ after approval; the implementation session edits only code.
 - No local compiling, building or testing; GitHub Actions only.
 - No waiting for or polling CI; the user says "proceed" or pastes the trimmed failure summary.
-- No comment blocks in code; every line of code and configuration is explained in `docs/code/` (one file per source file, by line number), written at the end of each milestone.
+- No comment blocks in code; all code and configuration is explained in `docs/code/` as a story per block (one file per source file, sections by name and line range), written at the end of each milestone.
 - Anything the user can add from the internet (licences, templates, data files) is added by the user, not by Claude.
 
 ## Core design
