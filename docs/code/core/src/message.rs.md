@@ -12,7 +12,7 @@ An `impl` block attaches functions (methods) to a type. `new` creates a message 
 The result of reading a file successfully: the model itself (`value`) plus any warnings. Warnings never stop a file from loading. `Parsed<T>` is *generic*: `T` stands for the model type, so the same wrapper serves layouts (`Parsed<Layout>`) and settings (`Parsed<Settings>`).
 
 ## ids (L34–L96)
-All message IDs as constants, in five groups. Generic `config-*` IDs are shared by layout and settings files: file too large, not UTF-8, TOML syntax error, missing or unsupported `format_version`, unknown field, missing field, wrong type, invalid value, and number out of range. `layout-*` errors are the layout-specific rejections from spec §3.5: an undefined key, screen or chakra template, a wrong ring length, an empty row or screen. The next three are warnings: a direction tie, IPA for text the layout cannot produce, and a row that is too wide. `i18n-*` errors come from loading a translation catalog: an invalid locale tag or a catalog syntax error. `label-*` IDs are the default labels of action keys, for keys whose layout gives no `label`.
+All message IDs as constants, in five groups. Generic `config-*` IDs are shared by layout and settings files: file too large, not UTF-8, TOML syntax error, missing or unsupported `format_version`, unknown field, missing field, wrong type, invalid value, and number out of range. `layout-*` errors are the layout-specific rejections from spec §3.5: an undefined key, screen or ring template, a wrong ring length, a ring whose every slot is empty, an empty row or screen. The next two are warnings: a direction tie and IPA for text the layout cannot produce. `i18n-*` errors come from loading a translation catalog: an invalid locale tag or a catalog syntax error. `label-*` IDs are the default labels of action keys, for keys whose layout gives no `label`.
 
 The module ends with `ALL`, the list of every ID. Tests use it to check that the English catalog has every ID and nothing else, and that the pseudo-locale renders them all. A test also reads this file's source and compares the declared constants with `ALL`, so an ID added without being listed fails CI. Each message carries the arguments in the table below; the catalog (milestone 2) will use their names as placeholders in the translated text.
 
@@ -31,10 +31,9 @@ The module ends with `ALL`, the list of every ID. Tests use it to check that the
 | layout-undefined-screen | path, screen |
 | layout-undefined-chakra | path, chakra |
 | layout-ring-length | path, expected, actual |
-| layout-empty-row, layout-empty-screen | path |
+| layout-empty-row, layout-empty-screen, layout-ring-all-empty | path |
 | layout-direction-tie (warning) | chakra, direction, slot |
 | layout-ipa-absent-text (warning) | text |
-| layout-row-too-wide (warning) | path, width, max |
 | i18n-invalid-locale | locale |
 | i18n-catalog-syntax | locale, line, column |
 | label-backspace, label-enter, label-space, label-next-layout, label-next-input-method, label-hide | – |

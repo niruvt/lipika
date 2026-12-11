@@ -6,13 +6,13 @@ name = "English"
 script = "Latn"
 direction = "ltr"
 swipe_allowed = true
+directions = 4
 word_sources = [{ file = "en-words.tsv", format = "freq", role = "words" }]
 
 [defaults]
 chakra = "latin_marks"
 
 [chakra.latin_marks]
-directions = 4
 ring = ["á", "à", "ä", "â"]
 physical = { n = 0, ne = 0, e = 1, se = 1, s = 2, sw = 2, w = 3, nw = 3 }
 
@@ -23,7 +23,6 @@ opens = { screen = "shifted", return = "after_one" }
 [key.bksp]
 action = "backspace"
 chakra = false
-width = 1.5
 
 [key.next]
 action = "next_layout"
@@ -32,12 +31,10 @@ chakra = false
 [key.space]
 action = "space"
 chakra = false
-width = 5.0
 
 [key.enter]
 action = "enter"
 chakra = false
-width = 1.5
 
 [[screen.main.row]]
 keys = ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"]

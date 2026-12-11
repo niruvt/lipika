@@ -7,6 +7,8 @@ display_names = { en = "Marathi" }
 script = "Deva"
 direction = "ltr"
 swipe_allowed = false
+directions = 10
+start_angle = -18
 word_sources = [
   { file = "mr-words.tsv", format = "freq", role = "words" },
   { file = "mr-suffixes.tsv", format = "freq", role = "suffixes" },
@@ -15,59 +17,64 @@ word_sources = [
 
 [defaults]
 chakra = "deva_matras"
-shade = "normal"
 swipeable = true
-width = 1.0
 
 [chakra.deva_matras]
-directions = 8
-ring = ["ा", "ि", "ी", "ु", "ू", "े", "ै", "ो"]
+mode = "append"
+ring = ["्", "ा", "ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ"]
+
+[key.a]
+label = "अ"
+chakra = { ring = ["", "आ", "इ", "ई", "उ", "ऊ", "ए", "ऐ", "ओ", "औ"] }
+
+[key.dquote]
+label = "\""
+chakra = { directions = 2, start_angle = 90, ring = ["”", "“"] }
 
 [key.nukta]
 label = "़"
 chakra = false
-shade = "light"
 opens = { screen = "nukta", return = "after_one" }
 
-[key.shift]
+[key.trakar]
+label = "्र"
 chakra = false
-swipeable = false
-opens = { screen = "shifted", return = "after_one" }
+opens = { screen = "trakar", return = "after_one" }
 
-[key.space]
-action = "space"
+[key.rafar]
+label = "र्"
 chakra = false
-width = 3.0
+opens = { screen = "rafar", return = "after_one" }
 
 [key.bksp]
 action = "backspace"
 chakra = false
 swipeable = false
-width = 1.5
+
+[key.space]
+action = "space"
+chakra = false
+swipeable = false
 
 [key.enter]
 action = "enter"
 chakra = false
-width = 1.5
+swipeable = false
 
 [[screen.main.row]]
-keys = ["क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ", "ञ"]
+keys = ["@a", "क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ"]
 
 [[screen.main.row]]
-keys = ["अ", "आ", "इ", "ई", "उ", "ऊ", "ए", "ऐ", "ओ", "औ"]
-chakra = false
-
-[[screen.main.row]]
-keys = ["@shift", "@nukta", "@space", "@bksp", "@enter"]
-
-[[screen.shifted.row]]
-keys = ["ट", "ठ", "ड", "ढ", "ण", "त", "थ", "द", "ध", "न"]
-
-[[screen.shifted.row]]
-keys = ["@shift", "@nukta", "@space", "@bksp", "@enter"]
+keys = ["@nukta", "@trakar", "@rafar", "@dquote", "@space", "@bksp", "@enter"]
 
 [[screen.nukta.row]]
 keys = ["क़", "ख़", "ग़", "ज़", "ड़", "ढ़", "फ़", "य़"]
+
+[[screen.trakar.row]]
+keys = ["क्र", "ख्र", "ग्र", "घ्र"]
+
+[[screen.rafar.row]]
+keys = ["र्क", "र्ख", "र्ग", "र्घ"]
 
 [physical]
 source = "map"

@@ -1,27 +1,33 @@
 # core/src/layout/mod.rs
 
-The layout model: the types a parsed layout file turns into (spec §3). The parsing itself lives in `parse.rs`. After parsing, every key is *resolved*: its final attributes are worked out once, so later code never repeats the key > row > defaults lookup.
+The layout model: the types a parsed layout file turns into (spec §3). The parsing itself lives in `parse.rs`. After parsing, every key is *resolved*: its final attributes and its ring are worked out once, so later code never repeats the key > row > defaults lookup. A layout holds no visual information; sizes, colours and shapes belong to the shells.
 
 ## Module and constants (L1–L17)
-`mod parse` pulls in the parser file, and `pub use` re-exports its `parse_layout`. The message IDs are imported for the default key labels. The constants are the supported format version, the row width above which the validator warns (12, chosen with the user), the defaults a key gets when no level sets a value (width 1.0, swipeable), and `COMPASS`: the eight physical directions, clockwise from north. A direction's position in that list is its index everywhere else.
+`mod parse` pulls in the parser file, and `pub use` re-exports its `parse_layout`. The message IDs are imported for the default key labels. The constants are the supported format version, the allowed range of ring slot counts (2–12), the default for `swipeable`, and `COMPASS`: the eight physical directions, clockwise from north. A direction's position in that list is its index in a ring's physical table.
 
-## Layout (L19–L33)
-The whole layout: ID, native name, names per UI locale, script code, text direction, whether swipe is allowed, word sources, chakra templates, the two key arrangements and the physical and IPA sections. Collections use `BTreeMap`, a map kept sorted by key. Its iteration order is always the same, which helps keep the core deterministic (spec §1.2). `swipe_screens` is an `Option` because a layout may not define a swipe arrangement. `ipa` is simply empty when there is no `[ipa]` table, which is how "without IPA behaves identically" holds by construction.
+## Layout (L19–L35)
+The whole layout: ID, native name, names per UI locale, script code, text direction, whether swipe is allowed, the layout's slot count and start angle for rings, word sources, ring templates, the two key arrangements, and the physical and IPA sections. Collections use `BTreeMap`, a map kept sorted by key. Its iteration order is always the same, which helps keep the core deterministic (spec §1.2). `directions` is an `Option` because a layout without rings needs no slot count. `ipa` is simply empty when there is no `[ipa]` table, so a layout without IPA behaves identically by construction.
 
-## TextDirection, WordSource, WordRole (L35–L74)
+## TextDirection, WordSource, WordRole (L37–L76)
 Small types for the header: left-to-right or right-to-left, and a word list with its file, format and role (`words`, `suffixes` or `ngrams`). Each enum has a `named` function that maps the spelling in the TOML file to the value. `pub(crate)` makes the function visible inside the core crate only, not to its users.
 
-## ChakraTemplate (L76–L81)
-A ring of 4, 8 or 12 outputs, clockwise from north, plus `physical`: for each of the eight compass directions, the ring slot that a physical keyboard direction selects. The parser fills in that slot for every direction, so the engine never has to work out angles itself.
+## Ring and RingMode (L78–L101)
+A ring (chakra) of 2–12 slots (spec §3.1a). Slot *i* points at `start_angle + i × 360 / directions` degrees, clockwise with 0° up, and each slot covers an equal slice around its angle. An entry may be empty: that slot types nothing but still holds its place, so the others keep their directions. `mode` decides what a slot types: `replace` gives the slot's text alone, `append` the key's text followed by the slot's text. `physical` gives, for each of the eight compass directions, the slot a physical keyboard direction selects.
 
-## Screen, Row, Key, KeyContent (L83–L109)
-A screen is rows, and a row is keys. A `Key` carries its resolved attributes. `chakra` is the template name, or nothing when the key has no chakra. `label`, `shade` and `width` are hints for the shell, passed through unread. The key also carries what it opens and what action it performs. `KeyContent` records what the row entry was: literal text such as `"क"`, or a reference such as `@nukta` to a `[key.nukta]` table.
+## Screen, Row, Key (L103–L121)
+A screen is rows, and a row is keys; rows may have any number of keys. A `Key` carries its resolved attributes: the label (content shown on the key), its ring (or none), whether it takes part in swipe paths, what screen it opens and what action it performs. The ring is a full copy, whether it came from a shared template or was written inline on the key, with the key's own `mode` already applied.
 
-## Opens and ScreenReturn (L111–L133)
-A screen switch: the target screen and when to come back: `after_one`, `stay` or `toggle`. The parser only records the choice; what each mode does is the engine's job (milestone 4).
+## Key::text (L123–L133)
+A key's own text: what a tap without a swipe types. For a row entry written as text, that is the text. For a key table (`@id`), it is the label, so the अ key types अ. Keys that perform an action or open a screen have no text of their own.
 
-## KeyAction (L135–L168)
+## KeyContent (L135–L139)
+What the row entry was: literal text such as `"क"`, or a reference such as `@nukta` to a `[key.nukta]` table.
+
+## Opens and ScreenReturn (L141–L163)
+A screen switch: the target screen and when to come back: `after_one`, `stay` or `toggle`.
+
+## KeyAction (L165–L198)
 The special actions a key can perform: backspace, enter, space, next layout, next input method, hide. A key without a `label` shows a default label, and `label_id` gives the message ID of that label for each action (`label-backspace`, `label-enter`, …), so the shell renders it in the user's language.
 
-## Physical and PhysicalSource (L170–L190)
+## Physical and PhysicalSource (L200–L220)
 The physical keyboard section. Characters come either from the operating system's keyboard layout (`os`) or from `map`, which maps W3C key codes such as `KeyK` to text.

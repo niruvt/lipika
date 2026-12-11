@@ -8,9 +8,9 @@ pub use parse::parse_layout;
 
 pub const FORMAT_VERSION: i64 = 1;
 
-pub const MAX_ROW_WIDTH: f64 = 12.0;
+pub const MIN_DIRECTIONS: u8 = 2;
 
-pub const DEFAULT_WIDTH: f64 = 1.0;
+pub const MAX_DIRECTIONS: u8 = 12;
 
 pub const DEFAULT_SWIPEABLE: bool = true;
 
@@ -24,8 +24,10 @@ pub struct Layout {
     pub script: String,
     pub direction: TextDirection,
     pub swipe_allowed: bool,
+    pub directions: Option<u8>,
+    pub start_angle: f64,
     pub word_sources: Vec<WordSource>,
-    pub chakras: BTreeMap<String, ChakraTemplate>,
+    pub chakras: BTreeMap<String, Ring>,
     pub screens: BTreeMap<String, Screen>,
     pub swipe_screens: Option<BTreeMap<String, Screen>>,
     pub physical: Option<Physical>,
@@ -73,11 +75,29 @@ impl WordRole {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ChakraTemplate {
+#[derive(Debug, Clone, PartialEq)]
+pub struct Ring {
     pub directions: u8,
+    pub start_angle: f64,
+    pub mode: RingMode,
     pub ring: Vec<String>,
     pub physical: [u8; 8],
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RingMode {
+    Replace,
+    Append,
+}
+
+impl RingMode {
+    pub(crate) fn named(name: &str) -> Option<Self> {
+        match name {
+            "replace" => Some(Self::Replace),
+            "append" => Some(Self::Append),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -94,12 +114,22 @@ pub struct Row {
 pub struct Key {
     pub content: KeyContent,
     pub label: Option<String>,
-    pub chakra: Option<String>,
-    pub shade: Option<String>,
+    pub chakra: Option<Ring>,
     pub swipeable: bool,
-    pub width: f64,
     pub opens: Option<Opens>,
     pub action: Option<KeyAction>,
+}
+
+impl Key {
+    pub fn text(&self) -> Option<&str> {
+        if self.action.is_some() || self.opens.is_some() {
+            return None;
+        }
+        match &self.content {
+            KeyContent::Text(text) => Some(text),
+            KeyContent::Defined(_) => self.label.as_deref(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

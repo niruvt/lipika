@@ -316,11 +316,13 @@ impl Engine {
 
     fn open_chakra_state(&self) -> Option<OpenChakra> {
         let chakra = self.touches.values().find_map(|t| t.chakra)?;
+        let ring = self.key(chakra.key)?.chakra.as_ref()?;
         Some(OpenChakra {
             key: chakra.key,
             center_px: chakra.center,
             placement: chakra.placement,
             highlighted: chakra.highlighted,
+            slots: chakra::slot_ranges(ring),
         })
     }
 

@@ -1,6 +1,6 @@
 use super::*;
 
-use crate::layout::{KeyAction, KeyContent, Opens, ScreenReturn};
+use crate::layout::{KeyAction, Opens, ScreenReturn};
 
 impl Engine {
     pub(super) fn touch_down(&mut self, id: u32, x: f32, y: f32, t: u64) -> Vec<Action> {
@@ -153,9 +153,9 @@ impl Engine {
             Some(KeyAction::NextLayout) => vec![Action::NextLayout],
             Some(KeyAction::NextInputMethod) => vec![Action::NextInputMethod],
             Some(KeyAction::Hide) => vec![Action::Hide],
-            None => match &key.content {
-                KeyContent::Text(text) => vec![Action::Commit(text.clone())],
-                KeyContent::Defined(_) => Vec::new(),
+            None => match key.text() {
+                Some(text) => vec![Action::Commit(text.to_string())],
+                None => Vec::new(),
             },
         }
     }

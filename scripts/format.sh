@@ -7,6 +7,6 @@ if ! rustfmt --version >/dev/null 2>&1; then
   echo "format.sh: no local rustfmt for toolchain $RUSTUP_TOOLCHAIN; skipped" >&2
   exit 0
 fi
-mapfile -t files < <(git ls-files '*.rs')
+mapfile -t files < <(git ls-files --cached --others --exclude-standard '*.rs')
 [ "${#files[@]}" -eq 0 ] && exit 0
 rustfmt --edition 2021 "$@" "${files[@]}"

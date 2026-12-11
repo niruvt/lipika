@@ -7,28 +7,25 @@ display_names = { en = "Urdu" }
 script = "Arab"
 direction = "rtl"
 swipe_allowed = true
+directions = 8
 
 [defaults]
 chakra = "arab_harakat"
 
 [chakra.arab_harakat]
-directions = 8
 ring = ["َ", "ِ", "ُ", "ً", "ٍ", "ٌ", "ْ", "ّ"]
 
 [key.space]
 action = "space"
 chakra = false
-width = 4.0
 
 [key.bksp]
 action = "backspace"
 chakra = false
-width = 1.5
 
 [key.enter]
 action = "enter"
 chakra = false
-width = 1.5
 
 [[screen.main.row]]
 keys = ["ا", "ب", "پ", "ت", "ٹ", "ث", "ج", "چ", "ح", "خ"]

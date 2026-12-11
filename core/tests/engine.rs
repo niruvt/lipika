@@ -47,6 +47,15 @@ const LAST_INPUT: &str = r#"format_version = 1
 backspace = "last_input"
 "#;
 
+const PLAIN: &str = r#"format_version = 1
+[layout]
+id = "t"
+name = "Test"
+script = "Latn"
+[[screen.main.row]]
+keys = ["x", "y"]
+"#;
+
 const URDU_SWIPE: &str = r#"format_version = 1
 [layout.ur]
 swipe = true
@@ -89,6 +98,13 @@ fn add_geometry_with(engine: &mut Engine, screen: &str, offset: f32, keyboard: R
 fn center(row: usize, column: usize) -> (f32, f32) {
     let x = OFFSET + (column as f32 + 0.5) * KEY_SIZE;
     let y = OFFSET + (row as f32 + 0.5) * KEY_SIZE;
+    (x, y)
+}
+
+fn polar(from: PointPx, degrees: f32, distance: f32) -> (f32, f32) {
+    let radians = degrees.to_radians();
+    let x = from.x + distance * radians.sin();
+    let y = from.y - distance * radians.cos();
     (x, y)
 }
 
@@ -148,7 +164,7 @@ fn hold_backspace(settings: &str, text: &str, repeats: u64) -> Vec<String> {
     let mut e = engine(MR, settings);
     add_geometry(&mut e, "main");
     context(&mut e, text);
-    let (x, y) = center(2, 3);
+    let (x, y) = center(1, 5);
     let mut actions = e.handle_event(down(x, y, 0));
     let mut t = BACKSPACE_REPEAT_DELAY_MS;
     for _ in 0..repeats {
@@ -184,18 +200,19 @@ fn expected(letters: usize, words: &[&'static str]) -> Vec<&'static str> {
 
 #[test]
 fn tapping_a_non_chakra_key_commits_its_text() {
-    let mut e = engine(MR, DEFAULTS);
+    let mut e = engine(PLAIN.as_bytes(), DEFAULTS);
     add_geometry(&mut e, "main");
-    let actions = tap(&mut e, 1, 0, 0);
-    assert_eq!(commits(&actions), ["अ"]);
+    let actions = tap(&mut e, 0, 0, 0);
+    assert_eq!(commits(&actions), ["x"]);
     assert!(actions.contains(&Action::Feedback(Feedback::KeyTap)));
 }
 
 #[test]
-fn tapping_a_chakra_key_without_moving_commits_the_bare_consonant() {
+fn tapping_a_chakra_key_without_moving_commits_its_own_text() {
     let mut e = engine(MR, DEFAULTS);
     add_geometry(&mut e, "main");
-    assert_eq!(commits(&tap(&mut e, 0, 0, 0)), ["क"]);
+    assert_eq!(commits(&tap(&mut e, 0, 1, 0)), ["क"]);
+    assert_eq!(commits(&tap(&mut e, 0, 0, 100)), ["अ"]);
 }
 
 #[test]
@@ -203,7 +220,7 @@ fn nukta_then_a_key_commits_it_and_returns_to_main() {
     let mut e = engine(MR, DEFAULTS);
     add_geometry(&mut e, "main");
     add_geometry(&mut e, "nukta");
-    let opened = tap(&mut e, 2, 1, 0);
+    let opened = tap(&mut e, 1, 0, 0);
     assert!(commits(&opened).is_empty());
     assert_eq!(e.state().screen, "nukta");
     let actions = tap(&mut e, 0, 0, 100);
@@ -212,13 +229,13 @@ fn nukta_then_a_key_commits_it_and_returns_to_main() {
 }
 
 #[test]
-fn pressing_an_after_one_key_twice_returns() {
+fn trakar_then_a_key_commits_the_combined_form_and_returns() {
     let mut e = engine(MR, DEFAULTS);
     add_geometry(&mut e, "main");
-    add_geometry(&mut e, "shifted");
-    tap(&mut e, 2, 0, 0);
-    assert_eq!(e.state().screen, "shifted");
-    tap(&mut e, 1, 0, 100);
+    add_geometry(&mut e, "trakar");
+    tap(&mut e, 1, 1, 0);
+    assert_eq!(e.state().screen, "trakar");
+    assert_eq!(commits(&tap(&mut e, 0, 0, 100)), ["क्र"]);
     assert_eq!(e.state().screen, "main");
 }
 
@@ -226,13 +243,18 @@ fn pressing_an_after_one_key_twice_returns() {
 fn backspace_keeps_a_one_key_screen_open() {
     let mut e = engine(MR, DEFAULTS);
     add_geometry(&mut e, "main");
-    add_geometry(&mut e, "shifted");
+    add_geometry(&mut e, "nukta");
     context(&mut e, SCHOOL);
-    tap(&mut e, 2, 0, 0);
-    let deleted = tap(&mut e, 1, 3, 100);
-    assert_eq!(deletions(&deleted), ["ल"]);
-    assert_eq!(e.state().screen, "shifted");
-    assert_eq!(commits(&tap(&mut e, 0, 0, 200)), ["ट"]);
+    tap(&mut e, 1, 0, 0);
+    let event = Event::KeyDown {
+        key: PhysKey::Backspace,
+        mods: Mods::default(),
+        repeat: false,
+        t: 50,
+    };
+    assert_eq!(deletions(&e.handle_event(event)), ["ल"]);
+    assert_eq!(e.state().screen, "nukta");
+    assert_eq!(commits(&tap(&mut e, 0, 0, 200)), ["क\u{93c}"]);
     assert_eq!(e.state().screen, "main");
 }
 
@@ -240,8 +262,8 @@ fn backspace_keeps_a_one_key_screen_open() {
 fn action_keys() {
     let mut e = engine(MR, DEFAULTS);
     add_geometry(&mut e, "main");
-    assert_eq!(commits(&tap(&mut e, 2, 2, 0)), [" "]);
-    assert_eq!(commits(&tap(&mut e, 2, 4, 100)), ["\n"]);
+    assert_eq!(commits(&tap(&mut e, 1, 4, 0)), [" "]);
+    assert_eq!(commits(&tap(&mut e, 1, 6, 100)), ["\n"]);
     let mut en = engine(EN, DEFAULTS);
     add_geometry(&mut en, "main");
     assert!(tap(&mut en, 3, 0, 0).contains(&Action::NextLayout));
@@ -306,10 +328,10 @@ fn the_text_mirror_deletes_successive_units() {
 fn the_text_mirror_follows_commits() {
     let mut e = engine(MR, DEFAULTS);
     add_geometry(&mut e, "main");
-    tap(&mut e, 1, 0, 0);
-    let deleted = tap(&mut e, 2, 3, 100);
+    tap(&mut e, 0, 0, 0);
+    let deleted = tap(&mut e, 1, 5, 100);
     assert_eq!(deletions(&deleted), ["अ"]);
-    assert!(deletions(&tap(&mut e, 2, 3, 200)).is_empty());
+    assert!(deletions(&tap(&mut e, 1, 5, 200)).is_empty());
 }
 
 #[test]
@@ -317,7 +339,7 @@ fn timers_before_they_are_due_do_nothing() {
     let mut e = engine(MR, DEFAULTS);
     add_geometry(&mut e, "main");
     context(&mut e, SCHOOL);
-    let (x, y) = center(2, 3);
+    let (x, y) = center(1, 5);
     e.handle_event(down(x, y, 0));
     assert!(e.handle_event(Event::Timer { t: 100 }).is_empty());
 }
@@ -342,15 +364,15 @@ fn action_keys_have_translatable_default_labels() {
 }
 
 #[test]
-fn chakra_north_selects_the_north_matra_and_the_dead_zone_selects_nothing() {
+fn chakra_slot_appends_its_matra_and_the_dead_zone_selects_nothing() {
     let mut e = engine(MR, DEFAULTS);
     add_geometry(&mut e, "main");
-    let (x, y) = center(0, 0);
+    let (x, y) = center(0, 1);
     e.handle_event(down(x, y, 0));
     let chakra = e.state().chakra.expect("chakra opens");
     assert_eq!(chakra.placement, Placement::AtTouch);
-    e.handle_event(touch_move(x, y - 50.0));
-    assert_eq!(commits(&e.handle_event(up(x, y - 50.0, 10))), ["का"]);
+    e.handle_event(touch_move(x + 50.0, y));
+    assert_eq!(commits(&e.handle_event(up(x + 50.0, y, 10))), ["की"]);
     e.handle_event(down(x, y, 20));
     e.handle_event(touch_move(x, y - 10.0));
     assert_eq!(commits(&e.handle_event(up(x, y - 10.0, 30))), ["क"]);
@@ -360,9 +382,9 @@ fn chakra_north_selects_the_north_matra_and_the_dead_zone_selects_nothing() {
 fn touch_cancel_during_a_chakra_commits_nothing() {
     let mut e = engine(MR, DEFAULTS);
     add_geometry(&mut e, "main");
-    let (x, y) = center(0, 0);
+    let (x, y) = center(0, 1);
     e.handle_event(down(x, y, 0));
-    e.handle_event(touch_move(x, y - 50.0));
+    e.handle_event(touch_move(x + 50.0, y));
     let cancelled = e.handle_event(Event::TouchCancel { id: 1, t: 10 });
     assert!(commits(&cancelled).is_empty());
     assert!(e.state().chakra.is_none());
@@ -376,19 +398,22 @@ fn edge_chakra_moves_to_the_optical_center_with_hysteresis() {
     let chakra = e.state().chakra.expect("chakra opens");
     assert_eq!(chakra.placement, Placement::Moved);
     assert_eq!(chakra.center_px, OPTICAL);
-    e.handle_event(touch_move(50.0, 10.0));
-    assert_eq!(highlighted(&e), Some(0));
-    e.handle_event(touch_move(OPTICAL.x + 40.0, OPTICAL.y + 40.0));
+    e.handle_event(touch_move(90.0, 50.0));
     assert_eq!(highlighted(&e), Some(3));
-    let band = 80.0 / 2.0_f32.sqrt();
-    e.handle_event(touch_move(OPTICAL.x + band, OPTICAL.y + band));
-    assert_eq!(highlighted(&e), Some(3));
-    let out = 100.0 / 2.0_f32.sqrt();
-    e.handle_event(touch_move(OPTICAL.x + out, OPTICAL.y + out));
-    assert_eq!(highlighted(&e), Some(2));
-    e.handle_event(touch_move(OPTICAL.x + band, OPTICAL.y + band));
-    assert_eq!(highlighted(&e), Some(2));
-    e.handle_event(touch_move(OPTICAL.x + 30.0, OPTICAL.y + 30.0));
+    let (x, y) = polar(OPTICAL, 200.0, 40.0);
+    e.handle_event(touch_move(x, y));
+    assert_eq!(highlighted(&e), Some(6));
+    let (x, y) = polar(OPTICAL, 200.0, 80.0);
+    e.handle_event(touch_move(x, y));
+    assert_eq!(highlighted(&e), Some(6));
+    let (x, y) = polar(OPTICAL, 200.0, 100.0);
+    e.handle_event(touch_move(x, y));
+    assert_eq!(highlighted(&e), Some(4));
+    let (x, y) = polar(OPTICAL, 200.0, 80.0);
+    e.handle_event(touch_move(x, y));
+    assert_eq!(highlighted(&e), Some(4));
+    let (x, y) = polar(OPTICAL, 200.0, 30.0);
+    e.handle_event(touch_move(x, y));
     e.handle_event(touch_move(OPTICAL.x + 5.0, OPTICAL.y));
     assert_eq!(highlighted(&e), None);
 }
@@ -403,7 +428,7 @@ fn at_touch_chakra_gives_the_same_selection_by_both_rules() {
     let chakra = e.state().chakra.expect("chakra opens");
     assert_eq!(chakra.center_px, start);
     for (dx, dy) in [
-        (0.0, -30.0),
+        (10.0, -30.0),
         (25.0, -25.0),
         (60.0, 5.0),
         (-3.0, 4.0),
@@ -414,8 +439,8 @@ fn at_touch_chakra_gives_the_same_selection_by_both_rules() {
             y: y + dy,
         };
         e.handle_event(touch_move(at.x, at.y));
-        let rule1 = chakra::slot_at(start, at, 8, DEAD);
-        let rule2 = chakra::slot_at(chakra.center_px, at, 8, DEAD);
+        let rule1 = chakra::slot_at(start, at, 10, -18.0, DEAD);
+        let rule2 = chakra::slot_at(chakra.center_px, at, 10, -18.0, DEAD);
         assert_eq!(highlighted(&e), rule1);
         assert_eq!(rule1, rule2);
     }
@@ -426,15 +451,16 @@ fn last_input_undoes_the_chakra_output_and_falls_back_after_context() {
     let mut e = engine(MR, LAST_INPUT);
     add_geometry(&mut e, "main");
     context(&mut e, "नमस्ते ");
-    let (x, y) = center(0, 0);
+    let (x, y) = center(0, 1);
+    let (sx, sy) = polar(PointPx { x, y }, 54.0, 50.0);
     e.handle_event(down(x, y, 0));
-    e.handle_event(touch_move(x + 40.0, y - 40.0));
+    e.handle_event(touch_move(sx, sy));
     assert_eq!(commits(&e.handle_event(up(x, y, 10))), ["कि"]);
-    assert_eq!(deletions(&tap(&mut e, 2, 3, 20)), ["कि"]);
-    assert_eq!(deletions(&tap(&mut e, 2, 3, 40)), [" "]);
+    assert_eq!(deletions(&tap(&mut e, 1, 5, 20)), ["कि"]);
+    assert_eq!(deletions(&tap(&mut e, 1, 5, 40)), [" "]);
     e.handle_event(down(x, y, 60));
-    e.handle_event(touch_move(x + 40.0, y - 40.0));
+    e.handle_event(touch_move(sx, sy));
     e.handle_event(up(x, y, 70));
     context(&mut e, "abc");
-    assert_eq!(deletions(&tap(&mut e, 2, 3, 80)), ["c"]);
+    assert_eq!(deletions(&tap(&mut e, 1, 5, 80)), ["c"]);
 }

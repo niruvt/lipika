@@ -1,7 +1,7 @@
 use super::*;
 
-use crate::layout::KeyContent;
-use crate::state::Placement;
+use crate::layout::{Ring, RingMode};
+use crate::state::{Placement, SlotRange};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) struct ChakraTouch {
@@ -11,21 +11,69 @@ pub(super) struct ChakraTouch {
     pub(super) placement: Placement,
     pub(super) radius: f32,
     pub(super) directions: u8,
+    pub(super) start_angle: f32,
     pub(super) inside: bool,
     pub(super) highlighted: Option<u8>,
 }
 
-pub fn slot_at(from: PointPx, to: PointPx, directions: u8, dead_radius: f32) -> Option<u8> {
+pub fn slot_at(
+    from: PointPx,
+    to: PointPx,
+    directions: u8,
+    start_angle: f32,
+    dead_radius: f32,
+) -> Option<u8> {
     let dx = to.x - from.x;
     let dy = to.y - from.y;
     if directions == 0 || dx.hypot(dy) < dead_radius {
         return None;
     }
-    let turn = std::f32::consts::TAU;
-    let angle = dx.atan2(-dy).rem_euclid(turn);
-    let step = turn / f32::from(directions);
-    let slot = (angle / step).round() as u32 % u32::from(directions);
-    u8::try_from(slot).ok()
+    let angle = dx.atan2(-dy).to_degrees() - start_angle;
+    let step = 360.0 / f32::from(directions);
+    let slot = (angle / step).round().rem_euclid(f32::from(directions));
+    u8::try_from(slot as u32).ok()
+}
+
+pub fn slot_ranges(ring: &Ring) -> Vec<SlotRange> {
+    let n = ring.ring.len();
+    if n == 0 {
+        return Vec::new();
+    }
+    let step = 360.0 / n as f32;
+    let start = ring.start_angle as f32;
+    let mut out: Vec<SlotRange> = Vec::new();
+    for (i, text) in ring.ring.iter().enumerate() {
+        let slot = i as u8;
+        if let Some(last) = out.last_mut() {
+            if text.is_empty() && last.text.is_empty() {
+                last.last = slot;
+                last.to_deg += step;
+                continue;
+            }
+        }
+        let from = start + i as f32 * step - step / 2.0;
+        out.push(SlotRange {
+            from_deg: from,
+            to_deg: from + step,
+            first: slot,
+            last: slot,
+            text: text.clone(),
+        });
+    }
+    let wraps = out.len() > 1 && out[0].text.is_empty() && out[out.len() - 1].text.is_empty();
+    if wraps {
+        let first = out.remove(0);
+        if let Some(last) = out.last_mut() {
+            last.last = first.last;
+            last.to_deg += first.to_deg - first.from_deg;
+        }
+    }
+    for range in &mut out {
+        let width = range.to_deg - range.from_deg;
+        range.from_deg = range.from_deg.rem_euclid(360.0);
+        range.to_deg = range.from_deg + width;
+    }
+    out
 }
 
 pub fn fits(rect: RectPx, center: PointPx, radius: f32) -> bool {
@@ -48,7 +96,7 @@ impl Engine {
         if key.action.is_some() || key.opens.is_some() {
             return None;
         }
-        let template = self.layout.chakras.get(key.chakra.as_ref()?)?;
+        let ring = key.chakra.as_ref()?;
         let geometry = self.geometry.get(&self.screen)?;
         let radius = geometry.chakra_radius_px;
         let mut chakra = ChakraTouch {
@@ -57,7 +105,8 @@ impl Engine {
             center: down,
             placement: Placement::AtTouch,
             radius,
-            directions: template.directions,
+            directions: ring.directions,
+            start_angle: ring.start_angle as f32,
             inside: false,
             highlighted: None,
         };
@@ -85,20 +134,27 @@ impl Engine {
             chakra.down
         };
         let dead = self.settings.global.dead_zone as f32 * chakra.radius;
-        chakra.highlighted = slot_at(from, at, chakra.directions, dead);
+        let (n, start) = (chakra.directions, chakra.start_angle);
+        chakra.highlighted = slot_at(from, at, n, start, dead);
     }
 
     pub(super) fn chakra_output(&self, chakra: &ChakraTouch) -> Option<String> {
         let key = self.key(chakra.key)?;
-        let base = match &key.content {
-            KeyContent::Text(text) => text.as_str(),
-            KeyContent::Defined(_) => "",
+        let own = key.text().unwrap_or("");
+        let output = match chakra.highlighted {
+            None => own.to_string(),
+            Some(slot) => {
+                let ring = key.chakra.as_ref()?;
+                let entry = ring.ring.get(usize::from(slot))?;
+                if entry.is_empty() {
+                    return None;
+                }
+                match ring.mode {
+                    RingMode::Append => format!("{own}{entry}"),
+                    RingMode::Replace => entry.clone(),
+                }
+            }
         };
-        let mut output = base.to_string();
-        if let Some(slot) = chakra.highlighted {
-            let template = self.layout.chakras.get(key.chakra.as_ref()?)?;
-            output.push_str(template.ring.get(usize::from(slot))?);
-        }
         let output = text::nfc(&output);
         if output.is_empty() {
             return None;

@@ -30,14 +30,16 @@ const LAYOUT_FIELDS: &[&str] = &[
     "script",
     "direction",
     "swipe_allowed",
+    "directions",
+    "start_angle",
     "word_sources",
 ];
 const WORD_SOURCE_FIELDS: &[&str] = &["file", "format", "role"];
-const ATTR_FIELDS: &[&str] = &["chakra", "shade", "swipeable", "width"];
+const ATTR_FIELDS: &[&str] = &["chakra", "swipeable"];
 const ROW_EXTRA: &[&str] = &["keys"];
-const KEY_EXTRA: &[&str] = &["label", "opens", "action"];
+const KEY_EXTRA: &[&str] = &["label", "opens", "action", "mode"];
 const OPENS_FIELDS: &[&str] = &["screen", "return"];
-const CHAKRA_FIELDS: &[&str] = &["directions", "ring", "physical"];
+const RING_FIELDS: &[&str] = &["directions", "start_angle", "mode", "ring", "physical"];
 const PHYSICAL_FIELDS: &[&str] = &["source", "map"];
 const SCREEN_FIELDS: &[&str] = &["row"];
 
@@ -46,8 +48,10 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let mut p = Parser::default();
     check_fields(&root, "", &[TOP_FIELDS], &mut p.d);
     let header = p.header(&root);
+    p.directions = header.directions;
+    p.start_angle = header.start_angle;
     let defaults = p.defaults(&root);
-    let chakras = p.chakras(&root);
+    p.chakras(&root);
     let keys = p.keys(&root);
     let main = p.screen_set(&root, "screen", &keys, &defaults);
     if !root.contains_key("screen") {
@@ -56,10 +60,10 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let swipe = p.screen_set(&root, "swipe_screen", &keys, &defaults);
     let physical = p.physical(&root);
     let ipa = p.ipa(&root);
-    p.check_chakra_refs(&chakras);
+    p.check_chakra_refs();
     let sets: Vec<&ScreenSet> = main.iter().chain(swipe.iter()).collect();
     p.check_opens(&keys, &sets);
-    p.check_ipa(&ipa, &sets, &chakras, physical.as_ref());
+    p.check_ipa(&ipa, &sets, physical.as_ref());
     if !p.d.errors.is_empty() {
         return Err(p.d.errors);
     }
@@ -70,8 +74,10 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         script: header.script,
         direction: header.direction.unwrap_or(TextDirection::Ltr),
         swipe_allowed: header.swipe_allowed,
+        directions: header.directions,
+        start_angle: header.start_angle,
         word_sources: header.word_sources,
-        chakras,
+        chakras: std::mem::take(&mut p.templates),
         screens: main.map(|s| s.screens).unwrap_or_default(),
         swipe_screens: swipe.map(|s| s.screens),
         physical,
@@ -83,12 +89,17 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     })
 }
 
+#[derive(Debug, Clone)]
+enum ChakraAttr {
+    Off,
+    Template(String),
+    Inline(Ring),
+}
+
 #[derive(Debug, Clone, Default)]
 struct Attrs {
-    chakra: Option<Option<String>>,
-    shade: Option<String>,
+    chakra: Option<ChakraAttr>,
     swipeable: Option<bool>,
-    width: Option<f64>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -97,6 +108,7 @@ struct KeyDef {
     label: Option<String>,
     opens: Option<Opens>,
     action: Option<KeyAction>,
+    mode: Option<RingMode>,
 }
 
 #[derive(Debug, Default)]
@@ -107,6 +119,8 @@ struct Header {
     script: String,
     direction: Option<TextDirection>,
     swipe_allowed: bool,
+    directions: Option<u8>,
+    start_angle: f64,
     word_sources: Vec<WordSource>,
 }
 
@@ -120,6 +134,9 @@ struct ScreenSet {
 struct Parser {
     d: Diag,
     chakra_refs: Vec<(String, String)>,
+    directions: Option<u8>,
+    start_angle: f64,
+    templates: BTreeMap<String, Ring>,
 }
 
 impl Parser {
@@ -143,6 +160,8 @@ impl Parser {
         h.direction = opt_enum(t, "direction", b, &mut self.d, TextDirection::named);
         let swipe = opt_bool(t, "swipe_allowed", b, &mut self.d);
         h.swipe_allowed = swipe.unwrap_or(false);
+        h.directions = self.directions(t, b);
+        h.start_angle = self.start_angle(t, b).unwrap_or(0.0);
         if let Some(list) = opt_array(t, "word_sources", b, &mut self.d) {
             let lb = join(b, "word_sources");
             for (i, v) in list.iter().enumerate() {
@@ -152,6 +171,28 @@ impl Parser {
             }
         }
         h
+    }
+
+    fn directions(&mut self, t: &Table, base: &str) -> Option<u8> {
+        let n = opt_int(t, "directions", base, &mut self.d)?;
+        let allowed = i64::from(MIN_DIRECTIONS)..=i64::from(MAX_DIRECTIONS);
+        if !allowed.contains(&n) {
+            let path = join(base, "directions");
+            let m = out_of_range(path, n, MIN_DIRECTIONS, MAX_DIRECTIONS);
+            self.d.error(m);
+            return None;
+        }
+        u8::try_from(n).ok()
+    }
+
+    fn start_angle(&mut self, t: &Table, base: &str) -> Option<f64> {
+        let angle = opt_num(t, "start_angle", base, &mut self.d)?;
+        if !angle.is_finite() {
+            let m = invalid_value(join(base, "start_angle"), &angle.to_string());
+            self.d.error(m);
+            return None;
+        }
+        Some(angle)
     }
 
     fn required_text(&mut self, t: &Table, key: &str, base: &str) -> String {
@@ -210,49 +251,45 @@ impl Parser {
             return Attrs::default();
         };
         check_fields(t, "defaults", &[ATTR_FIELDS], &mut self.d);
-        self.attrs(t, "defaults")
+        self.attrs(t, "defaults", false)
     }
 
-    fn attrs(&mut self, t: &Table, base: &str) -> Attrs {
+    fn attrs(&mut self, t: &Table, base: &str, inline_allowed: bool) -> Attrs {
+        let path = join(base, "chakra");
         let chakra = match t.get("chakra") {
             None => None,
-            Some(Value::Boolean(false)) => Some(None),
+            Some(Value::Boolean(false)) => Some(ChakraAttr::Off),
             Some(Value::String(name)) => {
-                self.chakra_refs.push((join(base, "chakra"), name.clone()));
-                Some(Some(name.clone()))
+                self.chakra_refs.push((path, name.clone()));
+                Some(ChakraAttr::Template(name.clone()))
+            }
+            Some(Value::Table(ring)) if inline_allowed => {
+                let inline = self.ring(base, ring, &path);
+                inline.map(ChakraAttr::Inline)
             }
             Some(Value::Boolean(true)) => {
-                self.d.error(invalid_value(join(base, "chakra"), "true"));
+                self.d.error(invalid_value(path, "true"));
                 None
             }
             Some(_) => {
-                let m = invalid_type(join(base, "chakra"), "string-or-false");
-                self.d.error(m);
+                let expected = if inline_allowed {
+                    "string-table-or-false"
+                } else {
+                    "string-or-false"
+                };
+                self.d.error(invalid_type(path, expected));
                 None
             }
         };
         Attrs {
             chakra,
-            shade: opt_str(t, "shade", base, &mut self.d),
             swipeable: opt_bool(t, "swipeable", base, &mut self.d),
-            width: self.width(t, base),
         }
     }
 
-    fn width(&mut self, t: &Table, base: &str) -> Option<f64> {
-        let w = opt_num(t, "width", base, &mut self.d)?;
-        if !w.is_finite() || w <= 0.0 {
-            let m = invalid_value(join(base, "width"), &w.to_string());
-            self.d.error(m);
-            return None;
-        }
-        Some(w)
-    }
-
-    fn chakras(&mut self, root: &Table) -> BTreeMap<String, ChakraTemplate> {
-        let mut out = BTreeMap::new();
+    fn chakras(&mut self, root: &Table) {
         let Some(t) = opt_table(root, "chakra", "", &mut self.d) else {
-            return out;
+            return;
         };
         for (name, v) in t {
             let base = join("chakra", name);
@@ -260,41 +297,54 @@ impl Parser {
                 self.d.error(invalid_type(base, "table"));
                 continue;
             };
-            if let Some(c) = self.chakra(name, ct, &base) {
-                out.insert(name.clone(), c);
+            if let Some(ring) = self.ring(name, ct, &base) {
+                self.templates.insert(name.clone(), ring);
             }
         }
-        out
     }
 
-    fn chakra(&mut self, name: &str, t: &Table, base: &str) -> Option<ChakraTemplate> {
-        check_fields(t, base, &[CHAKRA_FIELDS], &mut self.d);
-        let ring = self.ring(t, base);
-        let directions = require(t, "directions", base, &mut self.d, opt_int)?;
-        if !matches!(directions, 4 | 8 | 12) {
-            let p = join(base, "directions");
-            self.d.error(invalid_value(p, &directions.to_string()));
-            return None;
-        }
-        let n = directions as usize;
-        let actual = ring.as_ref().map_or(n, Vec::len);
-        if actual != n {
+    fn ring(&mut self, name: &str, t: &Table, base: &str) -> Option<Ring> {
+        check_fields(t, base, &[RING_FIELDS], &mut self.d);
+        let entries = self.ring_entries(t, base);
+        let own = self.directions(t, base);
+        let start_angle = self.start_angle(t, base).unwrap_or(self.start_angle);
+        let mode = opt_enum(t, "mode", base, &mut self.d, RingMode::named);
+        let directions = match (own, t.contains_key("directions")) {
+            (Some(n), _) => n,
+            (None, true) => return None,
+            (None, false) => {
+                let Some(n) = self.directions else {
+                    let m = with_path(ids::MISSING_FIELD, "layout.directions");
+                    self.d.error(m.arg("ring", base));
+                    return None;
+                };
+                n
+            }
+        };
+        let entries = entries?;
+        let n = usize::from(directions);
+        if entries.len() != n {
             let m = Message::new(ids::LAYOUT_RING_LENGTH)
                 .arg("path", join(base, "ring"))
                 .arg("expected", n)
-                .arg("actual", actual);
+                .arg("actual", entries.len());
             self.d.error(m);
+        } else if entries.iter().all(String::is_empty) {
+            let path = join(base, "ring");
+            self.d.error(with_path(ids::LAYOUT_RING_ALL_EMPTY, &path));
         }
-        let physical = self.physical_slots(name, t, base, n);
-        let c = ChakraTemplate {
-            directions: n as u8,
-            ring: ring.unwrap_or_default(),
+        let physical = self.physical_slots(name, t, base, directions, start_angle);
+        let ring = Ring {
+            directions,
+            start_angle,
+            mode: mode.unwrap_or(RingMode::Replace),
+            ring: entries,
             physical,
         };
-        Some(c)
+        Some(ring)
     }
 
-    fn ring(&mut self, t: &Table, base: &str) -> Option<Vec<String>> {
+    fn ring_entries(&mut self, t: &Table, base: &str) -> Option<Vec<String>> {
         let list = require(t, "ring", base, &mut self.d, opt_array)?;
         let rb = join(base, "ring");
         let mut ring = Vec::new();
@@ -310,7 +360,15 @@ impl Parser {
         Some(ring)
     }
 
-    fn physical_slots(&mut self, name: &str, t: &Table, base: &str, n: usize) -> [u8; 8] {
+    fn physical_slots(
+        &mut self,
+        name: &str,
+        t: &Table,
+        base: &str,
+        directions: u8,
+        start_angle: f64,
+    ) -> [u8; 8] {
+        let n = usize::from(directions);
         let mut slots = [0u8; 8];
         let mut mapped = [false; 8];
         if let Some(pt) = opt_table(t, "physical", base, &mut self.d) {
@@ -333,9 +391,10 @@ impl Parser {
             if mapped[ci] {
                 continue;
             }
-            let x = ci * n;
-            *slot = (((x + 4) / 8) % n) as u8;
-            if x % 8 == 4 {
+            let position = (45.0 * ci as f64 - start_angle) * f64::from(directions) / 360.0;
+            let nearest = (position + 0.5).floor();
+            *slot = (nearest.rem_euclid(f64::from(directions))) as u8;
+            if (position - position.floor() - 0.5).abs() < 1e-9 {
                 let m = Message::new(ids::LAYOUT_DIRECTION_TIE)
                     .arg("chakra", name)
                     .arg("direction", COMPASS[ci])
@@ -367,10 +426,11 @@ impl Parser {
         check_fields(t, base, &[ATTR_FIELDS, KEY_EXTRA], &mut self.d);
         let label = opt_str(t, "label", base, &mut self.d);
         KeyDef {
-            attrs: self.attrs(t, base),
+            attrs: self.attrs(t, base, true),
             label: label.map(|s| nfc(&s)),
             opens: self.opens(t, base),
             action: opt_enum(t, "action", base, &mut self.d, KeyAction::named),
+            mode: opt_enum(t, "mode", base, &mut self.d, RingMode::named),
         }
     }
 
@@ -442,7 +502,7 @@ impl Parser {
                 continue;
             };
             check_fields(rt, &rb, &[ATTR_FIELDS, ROW_EXTRA], &mut self.d);
-            let attrs = self.attrs(rt, &rb);
+            let attrs = self.attrs(rt, &rb, false);
             let Some(entries) = require(rt, "keys", &rb, &mut self.d, opt_array) else {
                 continue;
             };
@@ -467,7 +527,6 @@ impl Parser {
     ) -> Row {
         let keys_base = join(base, "keys");
         let mut row = Row { keys: Vec::new() };
-        let mut width = 0.0;
         for (ki, v) in entries.iter().enumerate() {
             let kb = index(&keys_base, ki);
             let Value::String(entry) = v else {
@@ -481,24 +540,46 @@ impl Parser {
                 };
                 used.insert(id.to_string());
                 let content = KeyContent::Defined(id.to_string());
-                resolve(content, Some(def), attrs, defaults)
+                self.resolve(content, Some(def), attrs, defaults)
             } else if entry.is_empty() {
                 self.d.error(invalid_value(kb, ""));
                 continue;
             } else {
-                resolve(KeyContent::Text(nfc(entry)), None, attrs, defaults)
+                self.resolve(KeyContent::Text(nfc(entry)), None, attrs, defaults)
             };
-            width += key.width;
             row.keys.push(key);
         }
-        if width > MAX_ROW_WIDTH {
-            let m = Message::new(ids::LAYOUT_ROW_TOO_WIDE)
-                .arg("path", base)
-                .arg("width", width)
-                .arg("max", MAX_ROW_WIDTH);
-            self.d.warn(m);
-        }
         row
+    }
+
+    fn resolve(
+        &self,
+        content: KeyContent,
+        def: Option<&KeyDef>,
+        row: &Attrs,
+        defaults: &Attrs,
+    ) -> Key {
+        let none = Attrs::default();
+        let key = def.map_or(&none, |d| &d.attrs);
+        let chakra = key.chakra.as_ref().or(row.chakra.as_ref());
+        let chakra = chakra.or(defaults.chakra.as_ref());
+        let swipeable = key.swipeable.or(row.swipeable).or(defaults.swipeable);
+        let mut ring = match chakra {
+            Some(ChakraAttr::Template(name)) => self.templates.get(name).cloned(),
+            Some(ChakraAttr::Inline(ring)) => Some(ring.clone()),
+            Some(ChakraAttr::Off) | None => None,
+        };
+        if let (Some(ring), Some(mode)) = (ring.as_mut(), def.and_then(|d| d.mode)) {
+            ring.mode = mode;
+        }
+        Key {
+            content,
+            label: def.and_then(|d| d.label.clone()),
+            chakra: ring,
+            swipeable: swipeable.unwrap_or(DEFAULT_SWIPEABLE),
+            opens: def.and_then(|d| d.opens.clone()),
+            action: def.and_then(|d| d.action),
+        }
     }
 
     fn physical(&mut self, root: &Table) -> Option<Physical> {
@@ -542,9 +623,9 @@ impl Parser {
         out
     }
 
-    fn check_chakra_refs(&mut self, chakras: &BTreeMap<String, ChakraTemplate>) {
+    fn check_chakra_refs(&mut self) {
         for (path, name) in std::mem::take(&mut self.chakra_refs) {
-            if !chakras.contains_key(&name) {
+            if !self.templates.contains_key(&name) {
                 let m = Message::new(ids::LAYOUT_UNDEFINED_CHAKRA)
                     .arg("path", path)
                     .arg("chakra", name);
@@ -580,15 +661,18 @@ impl Parser {
         &mut self,
         ipa: &BTreeMap<String, Vec<String>>,
         sets: &[&ScreenSet],
-        chakras: &BTreeMap<String, ChakraTemplate>,
         physical: Option<&Physical>,
     ) {
         let mut bases: BTreeSet<&str> = BTreeSet::new();
+        let mut ring: BTreeSet<&str> = BTreeSet::new();
         for set in sets {
             for screen in set.screens.values() {
                 for key in screen.rows.iter().flat_map(|r| &r.keys) {
-                    if let KeyContent::Text(t) = &key.content {
-                        bases.insert(t);
+                    if let Some(own) = key.text() {
+                        bases.insert(own);
+                    }
+                    if let Some(r) = &key.chakra {
+                        ring.extend(r.ring.iter().map(String::as_str));
                     }
                 }
             }
@@ -596,10 +680,6 @@ impl Parser {
         if let Some(p) = physical {
             bases.extend(p.map.values().map(String::as_str));
         }
-        let ring: BTreeSet<&str> = chakras
-            .values()
-            .flat_map(|c| c.ring.iter().map(String::as_str))
-            .collect();
         for text in ipa.keys() {
             if !is_present(text, &bases, &ring) {
                 let m = Message::new(ids::LAYOUT_IPA_ABSENT_TEXT);
@@ -611,27 +691,6 @@ impl Parser {
 
 fn reference(entry: &str) -> Option<&str> {
     entry.strip_prefix('@').filter(|id| !id.is_empty())
-}
-
-fn resolve(content: KeyContent, def: Option<&KeyDef>, row: &Attrs, defaults: &Attrs) -> Key {
-    let none = Attrs::default();
-    let key = def.map_or(&none, |d| &d.attrs);
-    let chakra = key.chakra.clone().or_else(|| row.chakra.clone());
-    let chakra = chakra.or_else(|| defaults.chakra.clone());
-    let shade = key.shade.clone().or_else(|| row.shade.clone());
-    let shade = shade.or_else(|| defaults.shade.clone());
-    let swipeable = key.swipeable.or(row.swipeable).or(defaults.swipeable);
-    let width = key.width.or(row.width).or(defaults.width);
-    Key {
-        content,
-        label: def.and_then(|d| d.label.clone()),
-        chakra: chakra.flatten(),
-        shade,
-        swipeable: swipeable.unwrap_or(DEFAULT_SWIPEABLE),
-        width: width.unwrap_or(DEFAULT_WIDTH),
-        opens: def.and_then(|d| d.opens.clone()),
-        action: def.and_then(|d| d.action),
-    }
 }
 
 fn is_present(text: &str, bases: &BTreeSet<&str>, ring: &BTreeSet<&str>) -> bool {

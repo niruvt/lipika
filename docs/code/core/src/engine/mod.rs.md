@@ -32,14 +32,14 @@ Pass-throughs to the engine's `Translations`, so a shell can load catalogs and r
 ## handle_event and dispatch (L262–L303)
 The single entry point for events. `dispatch` routes each event: geometry is stored per screen, and touch, physical-key and timer events go to their handlers. `Context` replaces the mirrored text; if the reported text differs from the mirror, the cursor moved or the text changed, so the last input is forgotten. Suggestion picks and the field information do nothing yet (milestone 8). Before the actions go back to the shell, `handle_event` updates the text mirror with them.
 
-## swipe_active, screens, open_chakra_state (L305–L325)
-Swipe is active when the layout allows it and the user switched it on for this layout. `screens` then picks the swipe arrangement if the layout defines one, otherwise the chakra arrangement (spec §3.1). `open_chakra_state` describes the first finger's chakra for `state()`.
+## swipe_active, screens, open_chakra_state (L305–L327)
+Swipe is active when the layout allows it and the user switched it on for this layout. `screens` then picks the swipe arrangement if the layout defines one, otherwise the chakra arrangement (spec §3.1). `open_chakra_state` describes the first finger's chakra for `state()`, with its slots as merged angle ranges.
 
-## layout_settings and key (L327–L334)
+## layout_settings and key (L329–L336)
 `layout_settings` finds the user's settings for this layout, if any. `key` looks up a key of the active screen by row and column.
 
-## backspace_mode, escalated, delete (L336–L363)
+## backspace_mode, escalated, delete (L338–L365)
 The backspace mode is the layout's own override from the settings, or else the global mode. A repeat is *escalated* when escalation is switched on and the repeat count is past the threshold; it then deletes a word, whatever the mode. With `last_input`, the deletion is exactly the last committed input, as long as the mirror still ends with it (spec §6.1). Once that input was deleted, the context changed, or the mirror no longer ends with it, `last_input` falls back to the default mode, `grapheme`. `delete` returns the result as one `DeleteBefore` action. When the mirror is empty, nothing is deleted: the shell may still have text the core does not know about, and the core never guesses (spec §6, "Text mirror").
 
-## mirror and set_before_cursor (L365–L391)
+## mirror and set_before_cursor (L367–L393)
 The core keeps its own copy of the text before the cursor. After every event, each `Commit` the engine emits is appended to the copy and becomes the last input, and each `DeleteBefore` is cut off its end and clears the last input. A held backspace therefore deletes successive units even if the shell reports nothing in between. Every `Context` from the shell replaces the copy, because the shell is the authority. `set_before_cursor` keeps at most the last 256 characters (spec §11), the part nearest the cursor; the mirror goes through it too.

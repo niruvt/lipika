@@ -49,10 +49,10 @@ pub mod ids {
     pub const LAYOUT_RING_LENGTH: &str = "layout-ring-length";
     pub const LAYOUT_EMPTY_ROW: &str = "layout-empty-row";
     pub const LAYOUT_EMPTY_SCREEN: &str = "layout-empty-screen";
+    pub const LAYOUT_RING_ALL_EMPTY: &str = "layout-ring-all-empty";
 
     pub const LAYOUT_DIRECTION_TIE: &str = "layout-direction-tie";
     pub const LAYOUT_IPA_ABSENT_TEXT: &str = "layout-ipa-absent-text";
-    pub const LAYOUT_ROW_TOO_WIDE: &str = "layout-row-too-wide";
 
     pub const I18N_INVALID_LOCALE: &str = "i18n-invalid-locale";
     pub const I18N_CATALOG_SYNTAX: &str = "i18n-catalog-syntax";
@@ -81,9 +81,9 @@ pub mod ids {
         LAYOUT_RING_LENGTH,
         LAYOUT_EMPTY_ROW,
         LAYOUT_EMPTY_SCREEN,
+        LAYOUT_RING_ALL_EMPTY,
         LAYOUT_DIRECTION_TIE,
         LAYOUT_IPA_ABSENT_TEXT,
-        LAYOUT_ROW_TOO_WIDE,
         I18N_INVALID_LOCALE,
         I18N_CATALOG_SYNTAX,
         LABEL_BACKSPACE,

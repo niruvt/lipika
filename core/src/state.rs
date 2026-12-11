@@ -8,12 +8,22 @@ pub struct State {
     pub suggestions: Vec<Suggestion>,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct OpenChakra {
     pub key: KeyRef,
     pub center_px: PointPx,
     pub placement: Placement,
     pub highlighted: Option<u8>,
+    pub slots: Vec<SlotRange>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SlotRange {
+    pub from_deg: f32,
+    pub to_deg: f32,
+    pub first: u8,
+    pub last: u8,
+    pub text: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
