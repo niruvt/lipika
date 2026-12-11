@@ -16,6 +16,8 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - The implementation session owns code and build files (incl. `Cargo.lock`) and marks its milestones `done` in `docs/milestones.md` once the user reports CI passed.
 - The English message catalog is compiled into the library as the final fallback; shells may load a newer one over it.
 - Default labels of action keys get message IDs in M4.
+- One-key screens (`after_one`, e.g. shift, nukta) are used up only by a key that types text; backspace and other actions leave them open.
+- The core mirrors the text before the cursor, updating it after its own commits and deletes; every `Context` from the shell replaces the mirror; with an empty mirror, nothing is deleted.
 - On "pull", sessions read only the incoming diff, never whole files again.
 - The licence text is in `COPYING` (GPL-3.0), added by the user.
 - Rust toolchain pinned to 1.100.1; bumped only by a discussion-session decision.

@@ -8,7 +8,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session may cha
 |---|---|---|---|---|
 | 1 | Workspace, toolchain pin, cargo-deny, CI with failure summary, layout + settings parsing and validation | §1, §2, §3, §4, §11, §13 (tests 1–3) | 1–3 | done |
 | 2 | i18n catalog and message IDs | §1.9, §10, §13 (test 32) | 32 | done |
-| 3 | Text utilities and backspace modes (except `last_input`) | §6, §13 (tests 29, 31) | 29 (partly), 31 | todo |
+| 3 | Text utilities and backspace modes (except `last_input`) | §6, §13 (tests 29, 31) | 29 (partly), 31 | done |
 | 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | §5, §6.2, §7.1, §13 | 4–5, 30 | todo |
 | 5 | Touch chakra incl. moved chakras; `last_input` | §5, §6.1, §7.2, §13 | 6–9, 29 (rest) | todo |
 | 6 | Physical keyboard chakra, chords, timers | §5, §8, §13 | 10–16 | todo |
@@ -37,6 +37,12 @@ Dependency candidates: `fluent-bundle` (and what it needs). Ask before adding an
 Besides its own tasks, replace the `unicode-normalization` crate with ICU4X `icu_normalizer` (spec §6), so all Unicode behaviour comes from ICU4X.
 
 **Housekeeping, first push of M3: `Cargo.lock` refresh workflow.** Add a separate workflow `.github/workflows/lockfile.yml`, triggered on pushes to `main` that change any `Cargo.toml`, and manually (`workflow_dispatch`). It runs `cargo generate-lockfile` (dependency resolution only) and, if `Cargo.lock` changed, commits and pushes only that file. It is the only workflow with `contents: write`; the main CI stays read-only. This also refreshes the currently stale lock file (`fluent-bundle`, `unic-langid`).
+
+## Milestone 5: note
+
+**First push of M5: two fixes to M4 behaviour** (spec §6 "Text mirror", §7.1):
+1. An `after_one` screen is used up only by a key that types text; backspace and other actions leave it open. Test: shift, backspace, letter → the letter comes from the shifted screen, then the main screen returns.
+2. Text mirror: the engine updates its own copy of the text before the cursor after each commit and delete; `Context` replaces the copy. Test: held backspace with no `Context` between repeats deletes successive units, never the same one twice; when the copy is empty, nothing is deleted.
 
 ## Milestone 4: note
 

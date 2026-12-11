@@ -263,6 +263,7 @@ enum Action {
 - All output is NFC-normalized.
 - Segmentation follows the latest UAX #29. Recommended implementation: **ICU4X** (`icu_segmenter`, `icu_properties`, `icu_normalizer`; Unicode-3.0 licence, maintained by the Unicode Consortium, tracks the latest Unicode). Claude Code verifies availability of each needed property before relying on it. Normalization also uses ICU4X (`icu_normalizer`), so all Unicode behaviour comes from one source and one Unicode version; milestone 3 replaces the `unicode-normalization` crate used in milestone 1.
 - The core computes **what** to delete from `before_cursor` and returns `DeleteBefore(text)`; shells never count characters.
+- **Text mirror.** The core keeps its own copy of the text before the cursor and updates it after every `Commit` and `DeleteBefore` it emits. Every `Context` event from the shell replaces the copy: the shell is the authority. If the copy is empty while the shell may still have more text, the core deletes nothing until the shell reports again; it never guesses.
 
 ### 6.1 Modes
 
@@ -283,6 +284,7 @@ enum Action {
 ### 7.1 Taps and screens
 - A tap types the key's text or performs its action.
 - `opens`: `after_one` returns after one key (nukta, shift); `stay` remains; `toggle` switches back and forth.
+- An `after_one` screen is used up only by a key that **types text** (character keys, chakra outputs, space, enter). Backspace and other actions (`hide`, `next_layout`, `next_input_method`) leave it open, so correcting a typo does not lose shift or nukta.
 - In chakra mode the space key always types a space (touch has no confirm step).
 
 ### 7.2 Chakra mode (swipe off)
