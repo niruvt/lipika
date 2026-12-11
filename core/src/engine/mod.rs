@@ -1,3 +1,4 @@
+pub mod chakra;
 mod physical;
 mod touch;
 
@@ -8,8 +9,10 @@ use crate::layout::{Key, Layout, Screen};
 use crate::limits::BEFORE_CURSOR_MAX_CHARS;
 use crate::message::Message;
 use crate::settings::{BackspaceMode, LayoutSettings, Settings};
-use crate::state::State;
+use crate::state::{OpenChakra, State};
 use crate::text;
+
+use chakra::ChakraTouch;
 
 pub const MAIN_SCREEN: &str = "main";
 pub const BACKSPACE_REPEAT_DELAY_MS: u64 = 400;
@@ -167,6 +170,20 @@ pub enum Action {
     Hide,
 }
 
+#[derive(Debug, Clone, PartialEq)]
+struct Geometry {
+    keyboard_rect: RectPx,
+    optical_center: PointPx,
+    keys: Vec<(KeyRef, RectPx)>,
+    chakra_radius_px: f32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Touch {
+    key: Option<KeyRef>,
+    chakra: Option<ChakraTouch>,
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct TouchHold {
     id: u32,
@@ -182,10 +199,11 @@ pub struct Engine {
     screen: String,
     previous: Option<String>,
     one_shot: bool,
-    geometry: BTreeMap<String, Vec<(KeyRef, RectPx)>>,
-    touches: BTreeMap<u32, Option<KeyRef>>,
+    geometry: BTreeMap<String, Geometry>,
+    touches: BTreeMap<u32, Touch>,
     pressed: Option<KeyRef>,
     before_cursor: String,
+    last_input: Option<String>,
     touch_hold: Option<TouchHold>,
     physical_repeats: u32,
 }
@@ -210,6 +228,7 @@ impl Engine {
             touches: BTreeMap::new(),
             pressed: None,
             before_cursor: String::new(),
+            last_input: None,
             touch_hold: None,
             physical_repeats: 0,
         })
@@ -227,7 +246,7 @@ impl Engine {
         State {
             screen: self.screen.clone(),
             pressed: self.pressed,
-            chakra: None,
+            chakra: self.open_chakra_state(),
             suggestions: Vec::new(),
         }
     }
@@ -248,31 +267,61 @@ impl Engine {
 
     fn dispatch(&mut self, event: Event) -> Vec<Action> {
         match event {
-            Event::SetGeometry { screen, keys, .. } => {
-                self.geometry.insert(screen, keys);
+            Event::SetGeometry {
+                screen,
+                keyboard_rect,
+                optical_center,
+                keys,
+                chakra_radius_px,
+            } => {
+                let geometry = Geometry {
+                    keyboard_rect,
+                    optical_center,
+                    keys,
+                    chakra_radius_px,
+                };
+                self.geometry.insert(screen, geometry);
                 Vec::new()
             }
             Event::TouchDown { id, x, y, t } => self.touch_down(id, x, y, t),
-            Event::TouchMove { .. } => Vec::new(),
+            Event::TouchMove { id, x, y, .. } => self.touch_move(id, x, y),
             Event::TouchUp { id, .. } => self.touch_up(id),
             Event::TouchCancel { id, .. } => self.touch_cancel(id),
             Event::KeyDown { key, repeat, .. } => self.key_down(&key, repeat),
             Event::KeyUp { key, .. } => self.key_up(&key),
             Event::Timer { t } => self.timer(t),
             Event::Context { before_cursor, .. } => {
+                let previous = std::mem::take(&mut self.before_cursor);
                 self.set_before_cursor(&before_cursor);
+                if self.before_cursor != previous {
+                    self.last_input = None;
+                }
                 Vec::new()
             }
             Event::PickSuggestion { .. } => Vec::new(),
         }
     }
 
-    fn screens(&self) -> &BTreeMap<String, Screen> {
+    fn swipe_active(&self) -> bool {
         let swipe_on = self.layout_settings().is_some_and(|s| s.swipe);
+        self.layout.swipe_allowed && swipe_on
+    }
+
+    fn screens(&self) -> &BTreeMap<String, Screen> {
         match &self.layout.swipe_screens {
-            Some(screens) if self.layout.swipe_allowed && swipe_on => screens,
+            Some(screens) if self.swipe_active() => screens,
             _ => &self.layout.screens,
         }
+    }
+
+    fn open_chakra_state(&self) -> Option<OpenChakra> {
+        let chakra = self.touches.values().find_map(|t| t.chakra)?;
+        Some(OpenChakra {
+            key: chakra.key,
+            center_px: chakra.center,
+            placement: chakra.placement,
+            highlighted: chakra.highlighted,
+        })
     }
 
     fn layout_settings(&self) -> Option<&LayoutSettings> {
@@ -298,7 +347,15 @@ impl Engine {
         if escalated {
             mode = BackspaceMode::Word;
         }
-        let gone = text::delete_before(&self.before_cursor, mode);
+        let gone = match &self.last_input {
+            Some(last)
+                if mode == BackspaceMode::LastInput
+                    && self.before_cursor.ends_with(last.as_str()) =>
+            {
+                last.as_str()
+            }
+            _ => text::delete_before(&self.before_cursor, mode),
+        };
         if gone.is_empty() {
             return Vec::new();
         }
@@ -308,11 +365,15 @@ impl Engine {
     fn mirror(&mut self, actions: &[Action]) {
         for action in actions {
             match action {
-                Action::Commit(text) => self.before_cursor.push_str(text),
+                Action::Commit(text) => {
+                    self.before_cursor.push_str(text);
+                    self.last_input = Some(text.clone());
+                }
                 Action::DeleteBefore(text) => {
                     if let Some(rest) = self.before_cursor.strip_suffix(text.as_str()) {
                         self.before_cursor = rest.to_string();
                     }
+                    self.last_input = None;
                 }
                 _ => {}
             }

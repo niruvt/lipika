@@ -1,5 +1,6 @@
 use swarachakra_core::engine::*;
 use swarachakra_core::layout::KeyAction;
+use swarachakra_core::state::Placement;
 
 use swarachakra_core::Translations;
 
@@ -7,6 +8,22 @@ const MR: &[u8] = include_bytes!("../../layouts/mr.toml");
 const EN: &[u8] = include_bytes!("../../layouts/en.toml");
 const UR: &[u8] = include_bytes!("../../layouts/ur.toml");
 const KEY_SIZE: f32 = 100.0;
+const OFFSET: f32 = 100.0;
+const RADIUS: f32 = 80.0;
+const DEAD: f32 = 20.0;
+const KEYBOARD: RectPx = RectPx {
+    x: 0.0,
+    y: 0.0,
+    width: 1200.0,
+    height: 600.0,
+};
+const TIGHT: RectPx = RectPx {
+    x: 0.0,
+    y: 0.0,
+    width: 1000.0,
+    height: 300.0,
+};
+const OPTICAL: PointPx = PointPx { x: 500.0, y: 150.0 };
 const SCHOOL: &str = "स्कूल";
 const DEFAULTS: &str = "format_version = 1\n";
 const SENTENCE: &str = "alpha beta gamma delta epsilon";
@@ -25,6 +42,11 @@ backspace = "code_point"
 backspace_repeat_escalation = true
 "#;
 
+const LAST_INPUT: &str = r#"format_version = 1
+[global]
+backspace = "last_input"
+"#;
+
 const URDU_SWIPE: &str = r#"format_version = 1
 [layout.ur]
 swipe = true
@@ -38,12 +60,16 @@ fn engine(layout: &[u8], settings: &str) -> Engine {
 }
 
 fn add_geometry(engine: &mut Engine, screen: &str) {
+    add_geometry_with(engine, screen, OFFSET, KEYBOARD);
+}
+
+fn add_geometry_with(engine: &mut Engine, screen: &str, offset: f32, keyboard: RectPx) {
     let mut keys = Vec::new();
     for (row, keys_in_row) in engine.layout().screens[screen].rows.iter().enumerate() {
         for column in 0..keys_in_row.keys.len() {
             let rect = RectPx {
-                x: column as f32 * KEY_SIZE,
-                y: row as f32 * KEY_SIZE,
+                x: offset + column as f32 * KEY_SIZE,
+                y: offset + row as f32 * KEY_SIZE,
                 width: KEY_SIZE,
                 height: KEY_SIZE,
             };
@@ -52,18 +78,26 @@ fn add_geometry(engine: &mut Engine, screen: &str) {
     }
     let event = Event::SetGeometry {
         screen: screen.to_string(),
-        keyboard_rect: RectPx::default(),
-        optical_center: PointPx::default(),
+        keyboard_rect: keyboard,
+        optical_center: OPTICAL,
         keys,
-        chakra_radius_px: 80.0,
+        chakra_radius_px: RADIUS,
     };
     engine.handle_event(event);
 }
 
 fn center(row: usize, column: usize) -> (f32, f32) {
-    let x = (column as f32 + 0.5) * KEY_SIZE;
-    let y = (row as f32 + 0.5) * KEY_SIZE;
+    let x = OFFSET + (column as f32 + 0.5) * KEY_SIZE;
+    let y = OFFSET + (row as f32 + 0.5) * KEY_SIZE;
     (x, y)
+}
+
+fn touch_move(x: f32, y: f32) -> Event {
+    Event::TouchMove { id: 1, x, y, t: 0 }
+}
+
+fn highlighted(engine: &Engine) -> Option<u8> {
+    engine.state().chakra.and_then(|c| c.highlighted)
 }
 
 fn down(x: f32, y: f32, t: u64) -> Event {
@@ -305,4 +339,102 @@ fn action_keys_have_translatable_default_labels() {
     let t = Translations::new();
     assert_eq!(KeyAction::Backspace.label_id(), "label-backspace");
     assert_eq!(t.message(KeyAction::Hide.label_id(), &[]), "Hide keyboard");
+}
+
+#[test]
+fn chakra_north_selects_the_north_matra_and_the_dead_zone_selects_nothing() {
+    let mut e = engine(MR, DEFAULTS);
+    add_geometry(&mut e, "main");
+    let (x, y) = center(0, 0);
+    e.handle_event(down(x, y, 0));
+    let chakra = e.state().chakra.expect("chakra opens");
+    assert_eq!(chakra.placement, Placement::AtTouch);
+    e.handle_event(touch_move(x, y - 50.0));
+    assert_eq!(commits(&e.handle_event(up(x, y - 50.0, 10))), ["का"]);
+    e.handle_event(down(x, y, 20));
+    e.handle_event(touch_move(x, y - 10.0));
+    assert_eq!(commits(&e.handle_event(up(x, y - 10.0, 30))), ["क"]);
+}
+
+#[test]
+fn touch_cancel_during_a_chakra_commits_nothing() {
+    let mut e = engine(MR, DEFAULTS);
+    add_geometry(&mut e, "main");
+    let (x, y) = center(0, 0);
+    e.handle_event(down(x, y, 0));
+    e.handle_event(touch_move(x, y - 50.0));
+    let cancelled = e.handle_event(Event::TouchCancel { id: 1, t: 10 });
+    assert!(commits(&cancelled).is_empty());
+    assert!(e.state().chakra.is_none());
+}
+
+#[test]
+fn edge_chakra_moves_to_the_optical_center_with_hysteresis() {
+    let mut e = engine(MR, DEFAULTS);
+    add_geometry_with(&mut e, "main", 0.0, TIGHT);
+    e.handle_event(down(50.0, 50.0, 0));
+    let chakra = e.state().chakra.expect("chakra opens");
+    assert_eq!(chakra.placement, Placement::Moved);
+    assert_eq!(chakra.center_px, OPTICAL);
+    e.handle_event(touch_move(50.0, 10.0));
+    assert_eq!(highlighted(&e), Some(0));
+    e.handle_event(touch_move(OPTICAL.x + 40.0, OPTICAL.y + 40.0));
+    assert_eq!(highlighted(&e), Some(3));
+    let band = 80.0 / 2.0_f32.sqrt();
+    e.handle_event(touch_move(OPTICAL.x + band, OPTICAL.y + band));
+    assert_eq!(highlighted(&e), Some(3));
+    let out = 100.0 / 2.0_f32.sqrt();
+    e.handle_event(touch_move(OPTICAL.x + out, OPTICAL.y + out));
+    assert_eq!(highlighted(&e), Some(2));
+    e.handle_event(touch_move(OPTICAL.x + band, OPTICAL.y + band));
+    assert_eq!(highlighted(&e), Some(2));
+    e.handle_event(touch_move(OPTICAL.x + 30.0, OPTICAL.y + 30.0));
+    e.handle_event(touch_move(OPTICAL.x + 5.0, OPTICAL.y));
+    assert_eq!(highlighted(&e), None);
+}
+
+#[test]
+fn at_touch_chakra_gives_the_same_selection_by_both_rules() {
+    let mut e = engine(MR, DEFAULTS);
+    add_geometry(&mut e, "main");
+    let (x, y) = center(1, 4);
+    let start = PointPx { x, y };
+    e.handle_event(down(x, y, 0));
+    let chakra = e.state().chakra.expect("chakra opens");
+    assert_eq!(chakra.center_px, start);
+    for (dx, dy) in [
+        (0.0, -30.0),
+        (25.0, -25.0),
+        (60.0, 5.0),
+        (-3.0, 4.0),
+        (-40.0, 40.0),
+    ] {
+        let at = PointPx {
+            x: x + dx,
+            y: y + dy,
+        };
+        e.handle_event(touch_move(at.x, at.y));
+        let rule1 = chakra::slot_at(start, at, 8, DEAD);
+        let rule2 = chakra::slot_at(chakra.center_px, at, 8, DEAD);
+        assert_eq!(highlighted(&e), rule1);
+        assert_eq!(rule1, rule2);
+    }
+}
+
+#[test]
+fn last_input_undoes_the_chakra_output_and_falls_back_after_context() {
+    let mut e = engine(MR, LAST_INPUT);
+    add_geometry(&mut e, "main");
+    context(&mut e, "नमस्ते ");
+    let (x, y) = center(0, 0);
+    e.handle_event(down(x, y, 0));
+    e.handle_event(touch_move(x + 40.0, y - 40.0));
+    assert_eq!(commits(&e.handle_event(up(x, y, 10))), ["कि"]);
+    assert_eq!(deletions(&tap(&mut e, 2, 3, 20)), ["कि"]);
+    assert_eq!(deletions(&tap(&mut e, 2, 3, 40)), [" "]);
+    e.handle_event(down(x, y, 60));
+    e.handle_event(touch_move(x + 40.0, y - 40.0));
+    e.handle_event(up(x, y, 70));
+    context(&mut e, "abc");
+    assert_eq!(deletions(&tap(&mut e, 2, 3, 80)), ["c"]);
 }

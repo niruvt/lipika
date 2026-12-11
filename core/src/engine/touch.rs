@@ -5,12 +5,20 @@ use crate::layout::{KeyAction, KeyContent, Opens, ScreenReturn};
 impl Engine {
     pub(super) fn touch_down(&mut self, id: u32, x: f32, y: f32, t: u64) -> Vec<Action> {
         let hit = self.hit(x, y);
-        self.touches.insert(id, hit);
+        let mut touch = Touch {
+            key: hit,
+            chakra: None,
+        };
         let Some(key_ref) = hit else {
+            self.touches.insert(id, touch);
             return Vec::new();
         };
         self.pressed = Some(key_ref);
         let mut actions = vec![Action::StateChanged];
+        if !self.is_backspace(key_ref) {
+            touch.chakra = self.open_chakra(key_ref, PointPx { x, y });
+        }
+        self.touches.insert(id, touch);
         if self.is_backspace(key_ref) {
             let at = t.saturating_add(BACKSPACE_REPEAT_DELAY_MS);
             self.touch_hold = Some(TouchHold {
@@ -25,28 +33,61 @@ impl Engine {
         actions
     }
 
-    pub(super) fn touch_up(&mut self, id: u32) -> Vec<Action> {
-        let Some(hit) = self.touches.remove(&id) else {
+    pub(super) fn touch_move(&mut self, id: u32, x: f32, y: f32) -> Vec<Action> {
+        let Some(mut touch) = self.touches.get(&id).copied() else {
             return Vec::new();
         };
-        self.release(hit);
+        let Some(mut chakra) = touch.chakra else {
+            return Vec::new();
+        };
+        let before = chakra.highlighted;
+        self.move_chakra(&mut chakra, PointPx { x, y });
+        touch.chakra = Some(chakra);
+        self.touches.insert(id, touch);
+        if chakra.highlighted == before {
+            return Vec::new();
+        }
+        let mut actions = vec![Action::StateChanged];
+        if chakra.highlighted.is_some() {
+            actions.push(Action::Feedback(Feedback::ChakraSelect));
+        }
+        actions
+    }
+
+    pub(super) fn touch_up(&mut self, id: u32) -> Vec<Action> {
+        let Some(touch) = self.touches.remove(&id) else {
+            return Vec::new();
+        };
+        self.release(touch.key);
         if self.touch_hold.is_some_and(|h| h.id == id) {
             self.touch_hold = None;
             return vec![Action::StateChanged];
         }
-        let Some(key_ref) = hit else {
+        let Some(key_ref) = touch.key else {
             return Vec::new();
         };
         let mut actions = vec![Action::StateChanged];
-        actions.extend(self.tap(key_ref));
+        match touch.chakra {
+            Some(chakra) => actions.extend(self.release_chakra(&chakra)),
+            None => actions.extend(self.tap(key_ref)),
+        }
+        actions
+    }
+
+    fn release_chakra(&mut self, chakra: &ChakraTouch) -> Vec<Action> {
+        let mut actions = vec![Action::Feedback(Feedback::KeyTap)];
+        if let Some(output) = self.chakra_output(chakra) {
+            actions.push(Action::Commit(output));
+            self.end_one_shot(&mut actions);
+        }
         actions
     }
 
     pub(super) fn touch_cancel(&mut self, id: u32) -> Vec<Action> {
-        let Some(hit) = self.touches.remove(&id) else {
+        let Some(touch) = self.touches.remove(&id) else {
             return Vec::new();
         };
-        self.release(hit);
+        self.release(touch.key);
         if self.touch_hold.is_some_and(|h| h.id == id) {
             self.touch_hold = None;
         }
@@ -69,8 +110,8 @@ impl Engine {
     }
 
     fn hit(&self, x: f32, y: f32) -> Option<KeyRef> {
-        let keys = self.geometry.get(&self.screen)?;
-        let found = keys.iter().find(|(_, rect)| rect.contains(x, y));
+        let geometry = self.geometry.get(&self.screen)?;
+        let found = geometry.keys.iter().find(|(_, rect)| rect.contains(x, y));
         found.map(|(key_ref, _)| *key_ref)
     }
 
