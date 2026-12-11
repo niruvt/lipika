@@ -115,7 +115,8 @@ fn unknown_id_renders_as_itself() {
 #[test]
 fn catalog_loading_errors_are_messages() {
     let mut t = Translations::new();
-    let errors = t.load_translations("mr", b"ok = fine\n= no id\n").unwrap_err();
+    let broken = b"ok = fine\n= no id\n";
+    let errors = t.load_translations("mr", broken).unwrap_err();
     assert_eq!(errors[0].id, ids::I18N_CATALOG_SYNTAX);
     assert_eq!(errors[0].get("line"), Some("2"));
     let errors = t.load_translations("not a locale!", b"").unwrap_err();
