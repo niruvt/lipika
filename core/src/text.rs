@@ -1,5 +1,6 @@
 use icu_normalizer::ComposingNormalizerBorrowed;
 
+use icu_properties::props::GeneralCategory;
 use icu_properties::props::IndicSyllabicCategory as Insc;
 
 use icu_properties::CodePointMapData;
@@ -9,6 +10,24 @@ use icu_segmenter::options::WordBreakInvariantOptions;
 use icu_segmenter::{GraphemeClusterSegmenter, WordSegmenter};
 
 use crate::settings::BackspaceMode;
+
+const VERSION_PROBES: [((u8, u8, u8), char); 5] = [
+    ((18, 0, 0), '\u{18e00}'),
+    ((17, 0, 0), '\u{16ea0}'),
+    ((16, 0, 0), '\u{105c0}'),
+    ((15, 1, 0), '\u{2ffc}'),
+    ((15, 0, 0), '\u{11f00}'),
+];
+
+pub fn unicode_version() -> (u8, u8, u8) {
+    let categories = CodePointMapData::<GeneralCategory>::new();
+    for (version, probe) in VERSION_PROBES {
+        if categories.get(probe) != GeneralCategory::Unassigned {
+            return version;
+        }
+    }
+    (14, 0, 0)
+}
 
 pub fn nfc(text: &str) -> String {
     ComposingNormalizerBorrowed::new_nfc()

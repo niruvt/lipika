@@ -3,6 +3,13 @@ use swarachakra_core::text;
 
 const SCHOOL: &str = "स्कूल";
 const KANNADA_LAKSHMI: &str = "ಲಕ್ಷ್ಮಿ";
+const DEVANAGARI_WORDS: [&str; 5] = [
+    SCHOOL,
+    "क्षत्रिय",
+    "पत्नी",
+    "क्\u{200d}ष",
+    "हिन्दी",
+];
 
 fn deletions(start: &str, mode: BackspaceMode) -> Vec<String> {
     let mut text = start.to_string();
@@ -64,7 +71,7 @@ fn word_deletes_the_whole_word() {
 
 #[test]
 fn akshara_equals_grapheme_for_devanagari() {
-    for word in [SCHOOL, "क्षत्रिय", "पत्नी", "क्‍ष", "हिन्दी"] {
+    for word in DEVANAGARI_WORDS {
         let akshara = deletions(word, BackspaceMode::Akshara);
         let grapheme = deletions(word, BackspaceMode::Grapheme);
         assert_eq!(akshara, grapheme, "{word}");
@@ -88,6 +95,11 @@ fn last_input_falls_back_to_the_default_mode() {
 #[test]
 fn empty_text_deletes_nothing() {
     assert_eq!(text::delete_before("", BackspaceMode::Grapheme), "");
+}
+
+#[test]
+fn unicode_version_comes_from_the_icu4x_data() {
+    assert!(text::unicode_version() >= (17, 0, 0));
 }
 
 #[test]

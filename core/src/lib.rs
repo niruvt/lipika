@@ -13,3 +13,4 @@ pub use i18n::Translations;
 pub use layout::parse_layout;
 pub use message::{Message, Parsed};
 pub use settings::parse_settings;
+pub use text::unicode_version;
