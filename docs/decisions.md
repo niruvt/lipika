@@ -9,7 +9,7 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - The core is finished and tested before any shell is started.
 
 ## Workflow
-- Discussion session edits README, CLAUDE.md and docs/ on `main` after approval; implementation session works on `mN-…` branches with PRs; the user merges.
+- Both sessions push directly to `main` (no branches, no pull requests), pulling with rebase first; the discussion session edits only README, CLAUDE.md and docs/ after approval; the implementation session edits only code.
 - No local compiling, building or testing; GitHub Actions only.
 - No waiting for or polling CI; the user says "proceed" or pastes the trimmed failure summary.
 - Anything the user can add from the internet (licences, templates, data files) is added by the user, not by Claude.

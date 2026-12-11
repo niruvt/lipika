@@ -1,6 +1,6 @@
 # Milestones (core only)
 
-Status values: `todo`, `in progress`, `done`. Only the discussion session changes this file. One milestone per implementation session; a milestone is done when its PR is merged with CI green.
+Status values: `todo`, `in progress`, `done`. Only the discussion session changes this file. One milestone per implementation session; a milestone is done when its commits are on `main` with CI green.
 
 | # | Milestone | Spec sections to read | Tests (spec §13) | Status |
 |---|---|---|---|---|
@@ -21,12 +21,10 @@ Status values: `todo`, `in progress`, `done`. Only the discussion session change
 
 ## Milestone 1: tasks
 
-Branch: `m1-workspace-layout`.
-
 1. **Workspace** as in spec §2: root `Cargo.toml` workspace with `core/` (`swarachakra-core`) and `ffi/` (`swarachakra-ffi`, an empty stub for now). Edition 2021.
 2. **`rust-toolchain.toml`** pinning a current stable Rust version.
 3. **`deny.toml`** for `cargo-deny`: licence allowlist of GPLv3-compatible licences (spec §1.5) and the advisory check.
-4. **GitHub Actions workflow** `.github/workflows/ci.yml`, triggered on pushes to any branch and on pull requests:
+4. **GitHub Actions workflow** `.github/workflows/ci.yml`, triggered on every push:
    - steps: format check, clippy, build, tests, cargo-deny;
    - cache the Cargo registry and the target directory;
    - **failure summary:** when any step fails, a final step writes a trimmed summary of **at most 60 lines** containing the failed step's name, the first compiler errors in short form, and the names and messages of failed tests. It is written to the job summary (`$GITHUB_STEP_SUMMARY`) and uploaded as an artifact named `failure-summary`, so the user can fetch it with `gh run download <run-id> -n failure-summary` and paste it;
