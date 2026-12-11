@@ -21,7 +21,22 @@ Status values: `todo`, `in progress`, `done`. Only the discussion session change
 
 ---
 
-## Milestone 1: tasks
+## Milestone 2: tasks
+
+1. **Housekeeping from M1** (do these first, in the same push):
+   - Pin the toolchain to Rust **1.100.1** in `rust-toolchain.toml`.
+   - Set the CI workflow's permissions back to **read-only** (`contents: read`); remove the step that commits `Cargo.lock`.
+   - **Failure summary as an annotation:** when a step fails, besides the job summary and the `failure-summary` artifact, CI also emits the same trimmed summary (≤ 60 lines) as **one error annotation** titled `failure-summary`, so it can be read through GitHub's API (rules in `CLAUDE.md`). Needs no write permission.
+2. **i18n** (spec §10): Fluent catalog `i18n/en/core.ftl` holding every message ID defined so far (including M1's validation IDs); `load_translations`, `message(id, args)`, fallback along `ui_locales` to English.
+3. **Test 32** from spec §13.
+
+Dependency candidates: `fluent-bundle` (and what it needs). Ask before adding anything else.
+
+## Milestone 3: note
+
+Besides its own tasks, replace the `unicode-normalization` crate with ICU4X `icu_normalizer` (spec §6), so all Unicode behaviour comes from ICU4X.
+
+## Milestone 1: tasks (done)
 
 1. **Workspace** as in spec §2: root `Cargo.toml` workspace with `core/` (`swarachakra-core`) and `ffi/` (`swarachakra-ffi`, an empty stub for now). Edition 2021.
 2. **`rust-toolchain.toml`** pinning a current stable Rust version.

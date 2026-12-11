@@ -11,7 +11,9 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 ## Workflow
 - Both sessions push directly to `main` (no branches, no pull requests), pulling with rebase first; the discussion session edits only README, CLAUDE.md and docs/ after approval; the implementation session edits only code.
 - No local compiling, building or testing; GitHub Actions only.
-- No waiting for or polling CI; the user says "proceed" or "failed"; on failure the implementation session fetches only the trimmed failure summary itself (fallback: the user pastes it).
+- No waiting for or polling CI; the user says "proceed" or "failed"; on failure the implementation session fetches only the trimmed failure summary itself, from the run's `failure-summary` error annotation (fallback: the user pastes it).
+- CI runs with read-only repository permissions.
+- Rust toolchain pinned to 1.100.1; bumped only by a discussion-session decision.
 - No comment blocks in code; all code and configuration is explained in `docs/code/` as a story per block (one file per source file, sections by name and line range), written at the end of each milestone.
 - Anything the user can add from the internet (licences, templates, data files) is added by the user, not by Claude.
 
@@ -21,6 +23,9 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Latest Unicode standard and its defaults always; deviations only as user overrides (mechanism decided at UI stage); nothing legacy.
 - Every user-facing string is translatable (Fluent catalogs); code stays English.
 - Layout format: TOML; IPA optional per output text, never required.
+- All Unicode behaviour (segmentation, properties, normalization) comes from ICU4X.
+- Layout rules settled in M1: every `@id` has its own `[key.id]` table; `[layout]` requires `id`, `name`, `script` (`direction` defaults to `ltr`); every arrangement has a `main` screen; `opens` targets must exist in every arrangement using the key; lone `@` is text, `""` is rejected; `chakra` is a template name or `false`; `swipeable` defaults to true, `width` to 1.0; rows over total width 12 warn.
+- Settings ranges: `dead_zone` 0–0.9, `hysteresis` 0–0.5; `ui_locales` defaults to empty (English).
 
 ## Input
 - Swipe is a global switch per layout; chakra and swipe are mutually exclusive; layouts may define both arrangements.

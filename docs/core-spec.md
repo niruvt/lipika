@@ -13,7 +13,7 @@ Priority of platforms (for context only): libre Android (AOSP-based, GrapheneOS,
 3. **Never crashes the host.** Every C ABI function catches panics, returns an error code and resets the engine to a safe state.
 4. **Bounded resources.** Every input has a documented size limit (§11).
 5. **Licence: GPL-3.0-or-later.** Every dependency must be GPLv3-compatible (MIT, BSD, Apache-2.0, Unicode-3.0, …). `cargo-deny` enforces a licence allowlist and checks security advisories in CI.
-6. **Pinned toolchain.** Rust version pinned in `rust-toolchain.toml`; fixed edition.
+6. **Pinned toolchain.** Rust **1.100.1**, pinned in `rust-toolchain.toml`; fixed edition. Bumped only by a decision in the discussion session.
 7. **Unicode policy.** The keyboard always follows the **latest Unicode standard** and uses Unicode's default behaviour. Anything different is only ever a **user override**; the user-facing mechanism for overrides is decided at the UI stage. Nothing legacy is provided. Unicode data and segmentation dependencies are updated with every Unicode release; the core exposes `unicode_version()`.
 8. **No visuals in the core.** The core holds logic and state. Drawing, sizes, colours and positions belong to the shell; the core only consumes the geometry the shell reports.
 9. **Everything user-facing is translatable.** The code, identifiers and developer documentation are English. Every string a user can see (keyboard, terminal, settings, errors) comes from a translation catalog (§10).
@@ -55,9 +55,13 @@ swarachakra/
 
 ### 3.1 Rules
 - `format_version` is required; unknown versions are refused.
-- A row entry is either **literal text** (a key that types that text) or **`@id`**, a reference to a `[key.id]` table.
-- Attribute precedence: `[key.id]` > row-level attributes > `[defaults]`.
-- All text is NFC-normalized on load.
+- A row entry is either **literal text** (a key that types that text) or **`@id`**, a reference to a `[key.id]` table. Every `@id` needs its own `[key.id]` table. A lone `@` is ordinary text; an empty entry `""` is rejected.
+- `[layout]` requires `id`, `name` and `script`; `direction` defaults to `ltr`.
+- Every arrangement (`screen.*` and, if present, `swipe_screen.*`) needs a screen named `main`.
+- A key's `opens` target must exist in every arrangement that uses the key.
+- `chakra` is either a template name or `false`; `chakra = true` is invalid.
+- Attribute precedence: `[key.id]` > row-level attributes > `[defaults]`. When no level sets them, `swipeable` defaults to `true` and `width` to `1.0`.
+- All text is NFC-normalized on load (ICU4X `icu_normalizer`, see §6).
 - **Swipe is a global switch.** When the user enables swipe and the layout has `swipe_allowed = true`: `swipe_screen.*` is used if present, else `screen.*`; all chakra attributes are ignored (both features use the same gestures).
 - `label`, `width`, `shade` are **hints for the shell**. The core validates their type, passes them through and never interprets them.
 - Layouts never set backspace behaviour: that follows Unicode by default and is only a user override (§6).
@@ -110,6 +114,18 @@ swipeable = false
 width = 1.5
 # no label → the shell uses the translatable default label for this action
 
+[key.space]
+action = "space"
+chakra = false
+swipeable = false
+width = 4.0
+
+[key.enter]
+action = "enter"
+chakra = false
+swipeable = false
+width = 1.5
+
 [[screen.main.row]]
 keys = ["क","ख","ग","घ","ङ","च","छ","ज","झ","ञ"]
 
@@ -122,6 +138,9 @@ keys = ["@shift","@nukta","@space","@bksp","@enter"]
 
 [[screen.nukta.row]]
 keys = ["क़","ख़","ग़","ज़","ड़","ढ़","फ़","य़"]
+
+[[screen.shifted.row]]
+keys = ["ऋ","ॠ","ऌ","ॐ"]                        # placeholder contents
 
 [physical]
 source = "map"            # "os" = characters from the OS keyboard layout; "map" = W3C UI Events `code` names
@@ -142,8 +161,8 @@ Same structure with `swipe_allowed = true`; chakra-mode arrangement in `screen.*
 - The core exposes IPA through `layout()` and does not otherwise use it. A layout without `[ipa]` behaves identically.
 
 ### 3.5 Validator
-**Rejects:** unknown fields; undefined `@id`, screen or chakra template; ring length ≠ `directions`; empty rows/screens; invalid enum values; files over the size limit.
-**Warns:** direction ties; IPA for absent text; very wide rows.
+**Rejects:** unknown fields; missing required `[layout]` fields; an arrangement without a `main` screen; undefined `@id`, screen or chakra template; an `opens` target missing from an arrangement that uses the key; `chakra = true`; empty entries `""`; ring length ≠ `directions`; empty rows/screens; invalid enum values; settings values out of range; files over the size limit.
+**Warns:** direction ties; IPA for absent text; rows whose total width exceeds 12.
 All messages are message IDs with arguments (§10).
 
 ## 4. User settings file (TOML, separate from layouts)
@@ -154,11 +173,11 @@ Layouts are shared; settings belong to the user. Every privacy feature is **opt-
 format_version = 1
 
 [global]
-ui_locales = ["mr", "en"]           # fallback chain for translated messages
+ui_locales = ["mr", "en"]           # fallback chain for translated messages; default: empty (English only)
 incognito = false
 chord_window_ms = 50                # 20–150
-dead_zone = 0.25                    # fraction of chakra radius
-hysteresis = 0.10                   # fraction of chakra radius (moved chakras)
+dead_zone = 0.25                    # fraction of chakra radius, range 0–0.9
+hysteresis = 0.10                   # fraction of chakra radius (moved chakras), range 0–0.5
 backspace = "grapheme"              # Unicode default; other values are user overrides (§6)
 backspace_repeat_escalation = false # global switch; works with any backspace mode
 
@@ -242,7 +261,7 @@ enum Action {
 ## 6. Text handling and backspace
 
 - All output is NFC-normalized.
-- Segmentation follows the latest UAX #29. Recommended implementation: **ICU4X** (`icu_segmenter`, `icu_properties`, `icu_normalizer`; Unicode-3.0 licence, maintained by the Unicode Consortium, tracks the latest Unicode). Claude Code verifies availability of each needed property before relying on it.
+- Segmentation follows the latest UAX #29. Recommended implementation: **ICU4X** (`icu_segmenter`, `icu_properties`, `icu_normalizer`; Unicode-3.0 licence, maintained by the Unicode Consortium, tracks the latest Unicode). Claude Code verifies availability of each needed property before relying on it. Normalization also uses ICU4X (`icu_normalizer`), so all Unicode behaviour comes from one source and one Unicode version; milestone 3 replaces the `unicode-normalization` crate used in milestone 1.
 - The core computes **what** to delete from `before_cursor` and returns `DeleteBefore(text)`; shells never count characters.
 
 ### 6.1 Modes

@@ -14,7 +14,7 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
 3. **Never wait for a CI run, and never poll CI status.** After pushing, report and stop.
 4. The user reports the result:
    - "proceed" means CI passed;
-   - "failed" means: fetch the **trimmed failure summary** yourself, once. Get the latest run id with `gh run list --branch main --limit 1 --json databaseId -q '.[0].databaseId'`, download it with `gh run download <id> -n failure-summary -D /tmp/failure-summary`, and read that file. **Never fetch full logs.** If `gh` fails or the artifact is missing, ask the user to paste the summary from the run's Summary page (Actions tab → the failed run).
+   - "failed" means: fetch the **trimmed failure summary** yourself, once, from the run's error annotation titled `failure-summary` (artifacts can't be downloaded from these sessions). Get the latest run id with `gh run list --branch main --limit 1 --json databaseId -q '.[0].databaseId'`, its job ids with `gh run view <run-id> --json jobs -q '.jobs[].databaseId'`, then read only that annotation with `gh api repos/niruvt/chakra/check-runs/<job-id>/annotations`. **Never fetch full logs.** If this fails or the annotation is missing, ask the user to paste the summary from the run's Summary page (Actions tab → the failed run).
    - Fix the problem from that summary only. Ask for more lines only if the summary is genuinely insufficient.
 
 ## Things the user adds, not Claude
