@@ -1,0 +1,11 @@
+# Rejected: unknown field layout.colour.
+format_version = 1
+
+[layout]
+id = "t"
+name = "Test"
+script = "Latn"
+colour = "red"
+
+[[screen.main.row]]
+keys = ["a"]

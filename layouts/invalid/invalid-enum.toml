@@ -1,0 +1,11 @@
+# Rejected: invalid enum value for layout.direction.
+format_version = 1
+
+[layout]
+id = "t"
+name = "Test"
+script = "Latn"
+direction = "up"
+
+[[screen.main.row]]
+keys = ["a"]

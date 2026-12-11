@@ -1,0 +1,13 @@
+[package]
+name = "swarachakra-ffi"
+description = "C ABI for the Swarachakra core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+swarachakra-core.workspace = true

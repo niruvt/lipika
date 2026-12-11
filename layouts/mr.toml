@@ -1,0 +1,81 @@
+# Marathi test fixture (spec §3.2). Ring contents are placeholders.
+format_version = 1
+
+[layout]
+id = "mr"
+name = "मराठी"
+display_names = { en = "Marathi" }
+script = "Deva"
+direction = "ltr"
+swipe_allowed = false
+word_sources = [
+  { file = "mr-words.tsv", format = "freq", role = "words" },
+  { file = "mr-suffixes.tsv", format = "freq", role = "suffixes" },
+  { file = "mr-bigrams.tsv", format = "ngram", role = "ngrams" },
+]
+
+[defaults]
+chakra = "deva_matras"
+shade = "normal"
+swipeable = true
+width = 1.0
+
+[chakra.deva_matras]
+directions = 8
+ring = ["ा", "ि", "ी", "ु", "ू", "े", "ै", "ो"]
+
+[key.nukta]
+label = "़"
+chakra = false
+shade = "light"
+opens = { screen = "nukta", return = "after_one" }
+
+[key.shift]
+chakra = false
+swipeable = false
+opens = { screen = "shifted", return = "after_one" }
+
+[key.space]
+action = "space"
+chakra = false
+width = 3.0
+
+[key.bksp]
+action = "backspace"
+chakra = false
+swipeable = false
+width = 1.5
+
+[key.enter]
+action = "enter"
+chakra = false
+width = 1.5
+
+[[screen.main.row]]
+keys = ["क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ", "ञ"]
+
+[[screen.main.row]]
+keys = ["अ", "आ", "इ", "ई", "उ", "ऊ", "ए", "ऐ", "ओ", "औ"]
+chakra = false
+
+[[screen.main.row]]
+keys = ["@shift", "@nukta", "@space", "@bksp", "@enter"]
+
+[[screen.shifted.row]]
+keys = ["ट", "ठ", "ड", "ढ", "ण", "त", "थ", "द", "ध", "न"]
+
+[[screen.shifted.row]]
+keys = ["@shift", "@nukta", "@space", "@bksp", "@enter"]
+
+[[screen.nukta.row]]
+keys = ["क़", "ख़", "ग़", "ज़", "ड़", "ढ़", "फ़", "य़"]
+
+[physical]
+source = "map"
+map = { KeyK = "क", KeyG = "ग" }
+
+# Must stay the last table: tests cut the file here and append entries.
+[ipa]
+"क" = "k"
+"च" = ["ʧ", "ʦ"]
+"का" = "kaː"

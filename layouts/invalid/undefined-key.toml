@@ -1,0 +1,10 @@
+# Rejected: @missing has no [key.missing] table.
+format_version = 1
+
+[layout]
+id = "t"
+name = "Test"
+script = "Latn"
+
+[[screen.main.row]]
+keys = ["a", "@missing"]

@@ -1,0 +1,51 @@
+# Urdu test fixture (spec §3.3): chakra and swipe arrangements.
+# Ring contents and key arrangements are placeholders.
+format_version = 1
+
+[layout]
+id = "ur"
+name = "اردو"
+display_names = { en = "Urdu" }
+script = "Arab"
+direction = "rtl"
+swipe_allowed = true
+
+[defaults]
+chakra = "arab_harakat"
+
+[chakra.arab_harakat]
+directions = 8
+ring = ["َ", "ِ", "ُ", "ً", "ٍ", "ٌ", "ْ", "ّ"]
+
+[key.space]
+action = "space"
+chakra = false
+width = 4.0
+
+[key.bksp]
+action = "backspace"
+chakra = false
+width = 1.5
+
+[key.enter]
+action = "enter"
+chakra = false
+width = 1.5
+
+[[screen.main.row]]
+keys = ["ا", "ب", "پ", "ت", "ٹ", "ث", "ج", "چ", "ح", "خ"]
+
+[[screen.main.row]]
+keys = ["د", "ڈ", "ذ", "ر", "ڑ", "ز", "ژ", "س", "ش", "ص"]
+
+[[screen.main.row]]
+keys = ["@space", "@bksp", "@enter"]
+
+[[swipe_screen.main.row]]
+keys = ["ط", "ظ", "ع", "غ", "ف", "ق", "ک", "گ", "ل", "م"]
+
+[[swipe_screen.main.row]]
+keys = ["ن", "ں", "و", "ہ", "ھ", "ء", "ی", "ے", "ض", "ص"]
+
+[[swipe_screen.main.row]]
+keys = ["@space", "@bksp", "@enter"]

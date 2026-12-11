@@ -1,0 +1,17 @@
+# Rejected: ring length differs from directions.
+format_version = 1
+
+[layout]
+id = "t"
+name = "Test"
+script = "Latn"
+
+[defaults]
+chakra = "short"
+
+[chakra.short]
+directions = 8
+ring = ["a", "b", "c"]
+
+[[screen.main.row]]
+keys = ["x"]

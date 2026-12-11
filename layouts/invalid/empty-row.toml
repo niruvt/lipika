@@ -1,0 +1,13 @@
+# Rejected: a row without keys.
+format_version = 1
+
+[layout]
+id = "t"
+name = "Test"
+script = "Latn"
+
+[[screen.main.row]]
+keys = ["a"]
+
+[[screen.main.row]]
+keys = []

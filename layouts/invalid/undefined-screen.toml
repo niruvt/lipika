@@ -1,0 +1,13 @@
+# Rejected: key.go opens a screen that does not exist.
+format_version = 1
+
+[layout]
+id = "t"
+name = "Test"
+script = "Latn"
+
+[key.go]
+opens = { screen = "nowhere", return = "stay" }
+
+[[screen.main.row]]
+keys = ["a", "@go"]

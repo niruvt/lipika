@@ -1,0 +1,13 @@
+# Rejected: defaults.chakra names an undefined chakra template.
+format_version = 1
+
+[layout]
+id = "t"
+name = "Test"
+script = "Latn"
+
+[defaults]
+chakra = "nope"
+
+[[screen.main.row]]
+keys = ["a"]
