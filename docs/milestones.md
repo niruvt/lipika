@@ -9,7 +9,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session may cha
 | 1 | Workspace, toolchain pin, cargo-deny, CI with failure summary, layout + settings parsing and validation | §1, §2, §3, §4, §11, §13 (tests 1–3) | 1–3 | done |
 | 2 | i18n catalog and message IDs | §1.9, §10, §13 (test 32) | 32 | done |
 | 3 | Text utilities and backspace modes (except `last_input`) | §6, §13 (tests 29, 31) | 29 (partly), 31 | done |
-| 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | §5, §6.2, §7.1, §13 | 4–5, 30 | todo |
+| 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | §5, §6.2, §7.1, §13 | 4–5, 30 | done |
 | 5 | Touch chakra incl. moved chakras; `last_input` | §5, §6.1, §7.2, §13 | 6–9, 29 (rest) | todo |
 | 6 | Physical keyboard chakra, chords, timers | §5, §8, §13 | 10–16 | todo |
 | 7 | Lexicon, v1 readers, compiled cache | §9.1, §11, §13 | 20–21 | todo |
