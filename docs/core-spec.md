@@ -59,12 +59,21 @@ swarachakra/
 - `[layout]` requires `id`, `name` and `script`; `direction` defaults to `ltr`.
 - Every arrangement (`screen.*` and, if present, `swipe_screen.*`) needs a screen named `main`.
 - A key's `opens` target must exist in every arrangement that uses the key.
-- `chakra` is either a template name or `false`; `chakra = true` is invalid.
-- Attribute precedence: `[key.id]` > row-level attributes > `[defaults]`. When no level sets them, `swipeable` defaults to `true` and `width` to `1.0`.
+- `chakra` is a template name, an inline ring table, or `false`; `chakra = true` is invalid.
+- Attribute precedence: `[key.id]` > row-level attributes > `[defaults]`. When no level sets it, `swipeable` defaults to `true`.
 - All text is NFC-normalized on load (ICU4X `icu_normalizer`, see §6).
 - **Swipe is a global switch.** When the user enables swipe and the layout has `swipe_allowed = true`: `swipe_screen.*` is used if present, else `screen.*`; all chakra attributes are ignored (both features use the same gestures).
-- `label`, `width`, `shade` are **hints for the shell**. The core validates their type, passes them through and never interprets them.
+- **No visual elements in layout files.** A layout says only what keys exist, where they sit in rows, and what they type. Sizes, colours, shapes and styles (key widths, shades, hive or rectangle) belong to the shells' own configuration files. `label` stays: it is content (what the key shows), passed through to the shell.
+- The number of keys per row is free and may differ per row and per language.
 - Layouts never set backspace behaviour: that follows Unicode by default and is only a user override (§6).
+
+### 3.1a Rings (chakras)
+- A ring has `directions` slots, **2 to 12**. Slot `i` points at angle `start_angle + i × 360 / directions`, clockwise, with 0° = up. `start_angle` defaults to 0 (slot 0 straight up). The original Swarachakra's 10-slot ring, where slot 3 is right and slot 8 left, has `start_angle = -18`.
+- Each slot covers an equal slice of `360 / directions` degrees centred on its angle. Slot directions never move.
+- A ring entry may be **empty** (`""`): that slot types nothing. It is still a real slot, so every other slot keeps its direction. How an empty slot is drawn is the shell's business; the core reports runs of consecutive empty slots as one merged empty range, so the shell can draw them as one blank.
+- `mode` decides what a slot types: `replace` (the slot's text instead of the key's text) or `append` (the key's text followed by the slot's text). **Default: `replace`.** The mode can be set on a template or on a key; the key wins.
+- Rings are defined as shared **templates** (`[chakra.name]`, used by many keys) or **inline** on one key (`chakra = { … }`). Both have the same fields: `directions`, `ring`, optional `start_angle`, optional `mode`, optional `physical`.
+- Rafar, trakar, nukta and similar forms are ordinary **screens** whose keys are the combined forms (क्र, र्क, क़ …), opened by a key with `opens`. They act forwards only; nothing changes text already typed.
 
 ### 3.2 Example: Marathi (chakra only)
 
@@ -86,61 +95,67 @@ word_sources = [                                # relative to the layout file; t
 
 [defaults]
 chakra = "deva_matras"
-shade = "normal"
 swipeable = true
-width = 1.0
 
-[chakra.deva_matras]
-directions = 8                                  # 4, 8 or 12
-ring = ["ा","ि","ी","ु","ू","े","ै","ो"]          # clockwise from north (placeholder; real contents from the original project)
-# Optional: physical direction → ring slot. Default: nearest angle; ties go to the clockwise slot (validator warns).
-# physical = { n = 0, ne = 1, e = 2, se = 3, s = 4, sw = 5, w = 6, nw = 7 }
+[chakra.deva_matras]                            # shared by all consonants
+directions = 10                                 # 2–12
+start_angle = -18                               # as in the original: slot 3 right, slot 8 left
+mode = "append"                                 # consonant + slot text
+ring = ["्","ा","ि","ी","ु","ू","े","ै","ो","ौ"]   # placeholder order; real one from the original project
+
+[key.a]
+label = "अ"
+chakra = { directions = 10, start_angle = -18, ring = ["","आ","इ","ई","उ","ऊ","ए","ऐ","ओ","औ"] }   # mode defaults to replace
+
+[key.dquote]
+label = "\""
+chakra = { directions = 10, start_angle = -18, ring = ["","","","”","","","","","“",""] }          # left “, right ”
 
 [key.nukta]
 label = "़"
 chakra = false
-shade = "light"
 opens = { screen = "nukta", return = "after_one" }   # after_one | stay | toggle
 
-[key.shift]
+[key.trakar]
+label = "्र"
 chakra = false
-swipeable = false
-opens = { screen = "shifted", return = "after_one" }
+opens = { screen = "trakar", return = "after_one" }
+
+[key.rafar]
+label = "र्"
+chakra = false
+opens = { screen = "rafar", return = "after_one" }
 
 [key.bksp]
 action = "backspace"      # backspace | enter | space | next_layout | next_input_method | hide
 chakra = false
 swipeable = false
-width = 1.5
 # no label → the shell uses the translatable default label for this action
 
 [key.space]
 action = "space"
 chakra = false
 swipeable = false
-width = 4.0
 
 [key.enter]
 action = "enter"
 chakra = false
 swipeable = false
-width = 1.5
 
 [[screen.main.row]]
-keys = ["क","ख","ग","घ","ङ","च","छ","ज","झ","ञ"]
+keys = ["@a","क","ख","ग","घ","ङ","च","छ","ज","झ"]   # no vowel row: vowels come from अ's chakra
 
 [[screen.main.row]]
-keys = ["अ","आ","इ","ई","उ","ऊ","ए","ऐ","ओ","औ"]
-chakra = false                                  # row-level override
-
-[[screen.main.row]]
-keys = ["@shift","@nukta","@space","@bksp","@enter"]
+keys = ["@nukta","@trakar","@rafar","@dquote","@space","@bksp","@enter"]
 
 [[screen.nukta.row]]
-keys = ["क़","ख़","ग़","ज़","ड़","ढ़","फ़","य़"]
+keys = ["क़","ख़","ग़","ज़","ड़","ढ़","फ़","य़"]               # each with the matra ring
 
-[[screen.shifted.row]]
-keys = ["ऋ","ॠ","ऌ","ॐ"]                        # placeholder contents
+[[screen.trakar.row]]
+keys = ["क्र","ख्र","ग्र","घ्र"]                         # …all consonants + ्र
+
+[[screen.rafar.row]]
+keys = ["र्क","र्ख","र्ग","र्घ"]                         # …र् + all consonants
 
 [physical]
 source = "map"            # "os" = characters from the OS keyboard layout; "map" = W3C UI Events `code` names
@@ -161,8 +176,8 @@ Same structure with `swipe_allowed = true`; chakra-mode arrangement in `screen.*
 - The core exposes IPA through `layout()` and does not otherwise use it. A layout without `[ipa]` behaves identically.
 
 ### 3.5 Validator
-**Rejects:** unknown fields; missing required `[layout]` fields; an arrangement without a `main` screen; undefined `@id`, screen or chakra template; an `opens` target missing from an arrangement that uses the key; `chakra = true`; empty entries `""`; ring length ≠ `directions`; empty rows/screens; invalid enum values; settings values out of range; files over the size limit.
-**Warns:** direction ties; IPA for absent text; rows whose total width exceeds 12.
+**Rejects:** unknown fields; missing required `[layout]` fields; an arrangement without a `main` screen; undefined `@id`, screen or chakra template; an `opens` target missing from an arrangement that uses the key; `chakra = true`; empty entries `""`; `directions` outside 2–12; ring length ≠ `directions`; a ring with every slot empty; empty rows/screens; invalid enum values; settings values out of range; files over the size limit.
+**Warns:** direction ties (physical keys); IPA for absent text.
 All messages are message IDs with arguments (§10).
 
 ## 4. User settings file (TOML, separate from layouts)
@@ -246,7 +261,7 @@ enum Action {
 
 ### 5.3 `state()`: logical state only
 - active screen id, pressed key
-- open chakra: key, `center_px`, `placement: AtTouch | Moved`, highlighted slot (or none)
+- open chakra: key, `center_px`, `placement: AtTouch | Moved`, highlighted slot (or none), and its slots as angle ranges with their text; consecutive empty slots are reported as one merged empty range
 - suggestions (≤ 3), each with kind `Completion | Suffix | NextWord`
 
 ### 5.4 Other calls
@@ -297,7 +312,7 @@ enum Action {
 1. Direction is measured from the **touch-down point**. Within `dead_zone × radius` of it, nothing is highlighted; beyond, the slot at that angle is highlighted.
 2. **Exception:** while the finger is *inside the drawn chakra* (relevant only for moved chakras), the segment under the finger wins. Entering/leaving uses hysteresis: enter when distance to the chakra centre < r × (1 − h), leave when > r × (1 + h). Inside the moved chakra's own dead zone, nothing is highlighted.
 3. For `AtTouch` chakras, rules 1 and 2 coincide, so ordinary keys behave exactly as the default mechanism.
-4. Release commits consonant + highlighted matra, or the bare consonant if nothing is highlighted. `TouchCancel` commits nothing.
+4. Release commits the highlighted slot's output by its ring `mode` (`append`: key text + slot text, e.g. क + ि = कि; `replace`: the slot text alone, e.g. आ), or the key's own text if nothing is highlighted. An **empty slot** commits nothing. `TouchCancel` commits nothing.
 
 ### 7.3 Swipe mode (swipe on)
 - Taps type single characters.
@@ -308,8 +323,8 @@ enum Action {
 ## 8. Physical keyboard chakra
 
 1. A consonant key (via `map` or from the OS layout) opens its chakra; the consonant is shown with `SetComposing`; the cursor starts at the centre (bare consonant).
-2. **↑ / ←** step anticlockwise; **↓ / →** step clockwise. From the centre, clockwise goes to slot 0, anticlockwise to the last slot. The ring wraps and never returns to the centre.
-3. **Ctrl + arrow** jumps to N / W / S / E.
+2. **↑ / ←** step anticlockwise; **↓ / →** step clockwise. From the centre, clockwise goes to slot 0, anticlockwise to the last slot. The ring wraps and never returns to the centre. A run of consecutive empty slots is one stop (shown as one blank); confirming there types nothing.
+3. **Ctrl + arrow** jumps to the slot nearest N / W / S / E (ties: clockwise; the ring's `physical` table may override).
 4. **Two arrows together** select a diagonal: on the first arrow the core waits `chord_window_ms` (`RequestTimer`); a second arrow in time makes a diagonal, otherwise it is a single step.
 5. **Numpad 1–9 (except 5)** select their direction directly.
 6. **Confirm:** Numpad 5, Enter, Space, or the next consonant. Confirming commits the selection, or the bare consonant if nothing is selected. Space and Enter only confirm and insert nothing. The next consonant then opens its own chakra.
@@ -401,7 +416,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 5. Nukta (`after_one`) then a key: commits it and returns to the main screen.
 
 **Touch chakra**
-6. Touch-down on क, move north beyond the dead zone, release → `का`; release within the dead zone → `क`.
+6. Touch-down on क, move towards a slot beyond the dead zone, release → क + that slot's text (append ring); release within the dead zone → `क`.
 7. Touch-cancel during a chakra commits nothing.
 8. Edge key whose chakra would leave `keyboard_rect`: `state()` reports `Moved` at `optical_center`; a northward move from the touch-down point selects north; moving onto the moved chakra's SE segment selects SE; jitter across the boundary within the hysteresis band does not flip modes.
 9. For an `AtTouch` chakra, the same touch sequence yields the same selection whether evaluated by rule 1 or rule 2 of §7.2.
@@ -441,6 +456,15 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 **Internationalisation**
 32. Every message the core can emit has an ID in the English catalog (checked by a test that enumerates IDs); a missing translation falls back along `ui_locales` to English; a pseudo-locale catalog renders every ID.
 
+**Rings (milestone 5b)**
+36. Rings with 2, 10 and 12 slots parse; 1 or 13 slots, a wrong ring length, or a ring with every slot empty are rejected.
+37. `start_angle = -18` with 10 slots: a swipe straight right selects slot 3, straight left slot 8.
+38. Swiping into an empty slot and releasing commits nothing; every other slot keeps its direction (removing क् from the क ring leaves का … कौ exactly where they were).
+39. `state()` reports consecutive empty slots as one merged empty range.
+40. Mode: an `append` template on क gives `कि`; the inline `replace` ring on अ gives `आ`; a key's `mode` overrides its template's; with no mode set, `replace` applies.
+41. Inline rings and templates behave identically for the same contents.
+42. Layouts containing `width` or `shade` are rejected as unknown fields; rows of any length are accepted without warnings.
+
 **Robustness**
 33. Inputs over every size limit are rejected without a panic; FFI functions return errors instead of unwinding.
 34. Fuzz targets (layout parser, settings parser, every format reader, catalog loader, user-data loader, event stream) run without panics.
@@ -457,6 +481,7 @@ One milestone per session; done only when its tests pass.
 | 3 | Text utilities and backspace modes (except `last_input`) | 29 (partly), 31 |
 | 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | 4–5, 30 |
 | 5 | Touch chakra incl. moved chakras; `last_input` | 6–9, 29 (rest) |
+| 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | 36–42 |
 | 6 | Physical keyboard chakra, chords, timers | 10–16 |
 | 7 | Lexicon, v1 readers, compiled cache | 20–21 |
 | 8 | Suggestions (completions, suffixes, next word) | 22–24 |

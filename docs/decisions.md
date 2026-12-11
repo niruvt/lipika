@@ -32,7 +32,15 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Every user-facing string is translatable (Fluent catalogs); code stays English.
 - Layout format: TOML; IPA optional per output text, never required.
 - All Unicode behaviour (segmentation, properties, normalization) comes from ICU4X.
-- Layout rules settled in M1: every `@id` has its own `[key.id]` table; `[layout]` requires `id`, `name`, `script` (`direction` defaults to `ltr`); every arrangement has a `main` screen; `opens` targets must exist in every arrangement using the key; lone `@` is text, `""` is rejected; `chakra` is a template name or `false`; `swipeable` defaults to true, `width` to 1.0; rows over total width 12 warn.
+- Layout rules settled in M1: every `@id` has its own `[key.id]` table; `[layout]` requires `id`, `name`, `script` (`direction` defaults to `ltr`); every arrangement has a `main` screen; `opens` targets must exist in every arrangement using the key; lone `@` is text, `""` is rejected; `chakra` is a template name or `false`; `swipeable` defaults to true, `width` to 1.0; (the row-width warning was later removed with the visual fields).
+- No visual elements in layout files (widths, shades, shapes, styles); they belong to shell TOML files. `label` stays. Keys per row are free.
+- Rings: 2–12 slots with fixed directions (equal slices, optional `start_angle`); empty slots type nothing and keep every other direction unchanged; consecutive empty slots are reported as one merged blank.
+- Ring `mode`: `replace` (default) or `append`, set on a template or a key (key wins); the shared consonant matra ring is `append`.
+- Rings can be shared templates or inline on one key.
+- Vowels come from the अ key's chakra (tap अ = अ), no vowel row; whole vowels sit in the same slots as the matras.
+- Halant is a ring slot; a tap without a swipe gives the consonant with its inherent "a".
+- Rafar, trakar and nukta are screens of combined forms (र्क, क्र, क़ …), acting forwards only; generated screens may come later.
+- Hive or rectangle is purely a shell setting; no per-language symbol (a globe key comes later).
 - Settings ranges: `dead_zone` 0–0.9, `hysteresis` 0–0.5; `ui_locales` defaults to empty (English).
 
 ## Input
