@@ -361,7 +361,7 @@ enum Action {
 
 **Selection, one rule for all keys:**
 1. Direction is measured from the **touch-down point**. Within `dead_zone × radius` of it, nothing is highlighted; beyond, the element at that angle (from `SetWheel`) is highlighted.
-2. **Exception:** while the finger is *inside the drawn chakra* (relevant only for moved chakras), the segment under the finger wins. Entering/leaving uses hysteresis: enter when distance to the chakra centre < r × (1 − h), leave when > r × (1 + h). Inside the moved chakra's own dead zone, nothing is highlighted.
+2. **Exception:** while the finger is *inside the drawn chakra* (relevant only for moved chakras), the segment under the finger wins. Entering/leaving uses hysteresis: enter when distance to the chakra centre < r × (1 − h), leave when > r × (1 + h). Inside the moved chakra's own dead zone, nothing is highlighted. **Movement gate:** nothing is highlighted, by either rule, until the finger has moved more than `dead_zone × radius` from its touch-down point. This matters when the moved chakra is drawn under the finger: the touch-down point alone never selects a segment.
 3. For `AtTouch` chakras, rules 1 and 2 coincide, so ordinary keys behave exactly as the default mechanism.
 4. Release commits the highlighted element's output by its array `mode` (`append`: key text + element text, e.g. क + ि = कि; `replace`: the element text alone, e.g. आ), or the key's own text if nothing is highlighted. An **empty element** commits nothing. `TouchCancel` commits nothing.
 
@@ -473,7 +473,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 **Touch chakra**
 6. Touch-down on क, move towards an element beyond the dead zone, release → क + that element's text (append array); release within the dead zone → `क`.
 7. Touch-cancel during a chakra commits nothing.
-8. Edge key whose chakra would leave `keyboard_rect`: `state()` reports `Moved` at `optical_center`; a northward move from the touch-down point selects north; moving onto the moved chakra's SE segment selects SE; jitter across the boundary within the hysteresis band does not flip modes.
+8. Edge key whose chakra would leave `keyboard_rect`: `state()` reports `Moved` at `optical_center`; a northward move from the touch-down point selects north; moving onto the moved chakra's SE segment selects SE; jitter across the boundary within the hysteresis band does not flip modes. If the moved chakra covers the touch-down point, nothing is highlighted until the finger moves beyond the dead zone from that point; releasing before that types the key's own text.
 9. For an `AtTouch` chakra, the same touch sequence yields the same selection whether evaluated by rule 1 or rule 2 of §7.2.
 
 **Physical keyboard**

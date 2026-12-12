@@ -29,6 +29,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 10 | Swipe capture and decoding | §7.3, §9.3, §13 | 17–19 | todo |
 | 12 | Fuzzing, determinism, benchmarks | §11, §13 | 34–35 | todo |
 | A2 | **Android shell corrections** after testing on a device (see "Milestone A2") | "Milestone A2" below | user's checklist | todo |
+| A3 | Comparison report: Swarachakra vs Chakra Android (see "Milestone A3") | "Milestone A3" below | report written | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
 ---
@@ -148,7 +149,22 @@ Goal: a working Android keyboard that reproduces the `niruvt/swarachakra` keyboa
 
 ## Milestone A2: Android shell corrections (after milestone 12)
 
-The user tested the A1 app on a device. The list of corrections is being collected with the user; tasks are added here before the milestone starts.
+The user tested the A1 app on a device. Reference for "as in Swarachakra": the user's earlier app `niruvt/swarachakra` (study it first; match its look and behaviour exactly).
+
+1. **Key label sizes:** labels are far too big. Use Swarachakra's sizes on every layout and screen (e.g. its keyboard views' `keyTextSize` / `labelTextSize` and the hive layouts' equivalents).
+2. **Material 3 design:** match Swarachakra's Material 3 look for keys, keyboard and settings screens.
+3. **Themes:** theme support exactly as in Swarachakra (its theme settings screen, colour themes and how they apply to keys and the chakra).
+4. **Layout order:** a settings screen to reorder the enabled layouts by dragging, as Swarachakra's script-order screen does; it writes `layout_order` (spec §4).
+5. **Space bar:** long-press opens the system list of all installed keyboards (input-method picker), as in Swarachakra.
+6. **Dictionaries:** suggestions come only from learned words; the dictionaries in `words/` are not reaching the app. Bundle them into the APK, pass them as the layouts' `word_sources`, and check that suggestions come from them (with the suggestions setting on).
+7. **Chakra placement:** every chakra is currently moved to the centre. Only chakras that would extend beyond the keyboard may move (spec §7.2); find why all of them move (likely the radius or `keyboard_rect` sent in `SetGeometry`).
+8. **Chakra size:** too big. Use Swarachakra's outer radius (a fraction of the smaller screen dimension, `SwaraChakra.setMetrics`) and its inner/text proportions.
+9. **Moved chakra under the finger** (core, spec §7.2 rule 2, test 8): implement the movement gate, so nothing is selected until the finger has moved beyond the dead zone from its touch-down point. In the shell, add Swarachakra's short delay before the chakra is shown (`DELAY_BEFORE_SHOW`, 70 ms) as a setting with that default, so quick taps don't flash a chakra.
+10. Update the code docs and `docs/gaps.md`.
+
+## Milestone A3: Swarachakra comparison (after A2)
+
+A written report, `docs/comparison.md`, comparing `niruvt/swarachakra` with the Chakra Android app, feature by feature: typing (chakra, screens, preview, backspace), layouts and scripts, suggestions and dictionaries, swipe, learning and privacy, themes and settings, accessibility, size and speed. For each: where Chakra is better, where it is not yet there, and what would close the gap. No code changes; the gaps become proposals for the user.
 
 ## Later: after the core
 
