@@ -19,7 +19,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 5c | Groups, generated screens, preview, long-press, master file and layout order, per-script backspace availability | §3.1b, §3.1c, §3.5, §4, §5.3, §5.4, §6.1, §13 (tests 43–49) | 43–49 | done |
 | 5d | First real layouts: 9 Indic scripts + Latin, designed fresh from the old Swarachakra; gap report | §3 (all), §6.1, this file | all layouts parse and validate | done |
 | 5e | Unicode-driven layout features: case transform, coverage check, combining-mark flags, spoken names, Hangul via NFC | §3.1d, §13 (tests 50, 52–54, 57) | 50, 52–54, 57 | done |
-| 7 | Lexicon, v1 readers, compiled cache; word segmentation for scripts without spaces | §6, §9.1, §11, §13 | 20–21, 55 | todo |
+| 7 | Lexicon, v1 readers, compiled cache; word segmentation for scripts without spaces | §6, §9.1, §11, §13 | 20–21, 55 | done |
 | 11 | C ABI, header, panic safety | §12, §13 | 33 | todo |
 | A1 | **Android shell** emulating `niruvt/swarachakra` with our spec (see "Milestone A1") | "Milestone A1" below, §5, §12 | runs on a device | todo |
 | 8 | Suggestions (completions, suffixes, next word) | §9.2, §13 | 22–24 | todo |
