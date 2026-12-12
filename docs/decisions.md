@@ -66,7 +66,7 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - A long-press `keys` page is a generated screen `long_press.<key id>` (one row of those keys) opened for one key. A `next_layout` key switches the engine's layout and returns `StateChanged`; `Action::NextLayout` is not used. In generated screens, group membership uses a key's own text; key tables change their label. (User decisions, M5c.)
 
 ## Suggestions and learning
-- Learning and suggestions are both opt-in and independent; auto-space is opt-in.
+- Learning and suggestions are both opt-in and independent. (Auto-space was opt-in; now removed, see below.)
 - Suggestions: completions, suffix attachments (inflections), next-word predictions after a space.
 - Word sources in many formats with roles `words`, `suffixes`, `ngrams`.
 - Learning store encrypted in the core; the key always comes from the shell.
@@ -123,3 +123,4 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Backspace with selected text: `Context.has_selection` and a `DeleteSelection` action; backspace deletes the selection in every mode (A2).
 - A2 recreates Swarachakra's look and behaviour fresh; nothing is copied (README promise kept).
 - A2 shell: the chakra is drawn in a popup over the app, as in Swarachakra; the area sent as `keyboard_rect` reaches the top of the screen and may spill past the left, right and bottom edges by `overflow` = 0.5 radius (`shell/hive.toml`), so only chakras that would lose more than that move. Colour themes, key text sizes (24/21 sp; 21/18 sp on upright tablets), square keys with outlines, the chakra's inner and label proportions and the 70 ms show delay (a setting) are recreated from Swarachakra, with no code or resource copied. Space long-press opens the system keyboard list. Settings use Android's built-in widgets; Material Components would need approval (gaps 30). (A2.)
+- No `auto_space` setting: a picked suggestion or decoded swipe word is always followed by a space; suggestions are ranked by statistics only.

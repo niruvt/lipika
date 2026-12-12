@@ -235,7 +235,6 @@ backspace_repeat_escalation = false # global switch; works with any backspace mo
 [layout.mr]
 learning = false                    # opt-in
 suggestions = false                 # opt-in; works from dictionaries even with learning off
-auto_space = false                  # opt-in
 swipe = false                       # ignored when swipe_allowed = false
 # backspace = "peel"                # optional per-layout user override (no global backspace setting)
 ```
@@ -268,7 +267,7 @@ enum Event {
   KeyUp   { key: PhysKey, mods: Mods, t: u64 },
   Timer { t: u64 },                                   // fired by the shell when requested
   Context { field: FieldInfo, before_cursor: String, has_selection: bool },// ≤ 256 chars; has_selection: the app has selected text
-  PickSuggestion { index: u8, t: u64 },
+  PickSuggestion { index: u8, t: u64 },              // replaces the current word with the suggestion, always followed by a space
 }
 
 enum PhysKey {
@@ -370,7 +369,7 @@ enum Action {
 ### 7.3 Swipe mode (swipe on)
 - Taps type single characters.
 - A path crossing ≥ 2 swipeable keys is a swipe; on release it is decoded (§9.3).
-- Success: commit the top word (+ space only if `auto_space`); alternatives go to suggestions.
+- Success: commit the top word followed by a space; alternatives go to suggestions.
 - Failure (no candidates, e.g. empty lexicon): commit nothing, emit `Feedback(SwipeFailed)`. Documented behaviour.
 
 ## 8. Physical keyboard chakra
@@ -490,7 +489,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 **Swipe**
 17. Swipe with an empty lexicon: no commit, `Feedback(SwipeFailed)`.
 18. A path traced from known coordinates over a 5-word lexicon gives the expected top word.
-19. `auto_space` off: word committed without space; on: with space.
+19. A decoded swipe word and a picked suggestion are always committed with a following space; `auto_space` in settings is rejected as an unknown field.
 
 **Lexicon and suggestions**
 20. Every v1 reader loads its fixture and yields the expected pairs; untypable entries are dropped; gzip variants load identically.
