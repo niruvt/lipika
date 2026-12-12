@@ -13,7 +13,9 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
 
 ## Build policy (strict)
 
-1. **Never compile, build, test, lint or run code locally.** No `cargo`, `rustup`, toolchain installs or crate downloads in the session workspace. **One exception: formatting.** Before every commit, run `bash scripts/format.sh`; it formats all Rust files with the session's already installed rustfmt (no download, no build). The git hook in `.githooks/` refuses commits rustfmt would change.
+1. **Never compile, build, test or run code locally.** No builds, tests, `rustup`, toolchain installs or binaries run in the session workspace. **Two exceptions:**
+   - **Formatting.** Before every commit, run `bash scripts/format.sh`; it formats all Rust files with the session's already installed rustfmt (no download, no build). The git hook in `.githooks/` refuses commits rustfmt would change.
+   - **Clippy.** Before every push that changes Rust code, run `bash scripts/clippy.sh` and fix what it reports. It uses the session's already installed toolchain (which may be older than CI's pinned one, so CI stays authoritative) and may download crates from crates.io. It type-checks only; it never builds or runs tests.
 2. All builds and tests run on **GitHub Actions** on every push.
 3. **Never wait for a CI run, and never poll CI status.** After pushing, report and stop.
 4. The user reports the result:
