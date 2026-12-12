@@ -7,7 +7,7 @@ script = "Latn"
 languages = ["en"]
 direction = "ltr"
 swipe_allowed = true
-word_sources = [{ file = "en-words.txt", format = "plain", role = "words" }]
+word_sources = [{ file = "en-freq.txt.gz", format = "freq", role = "words" }]
 
 [defaults]
 array = false

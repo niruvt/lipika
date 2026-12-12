@@ -6,6 +6,7 @@ name = "देवनागरी"
 display_names = { en = "Devanagari" }
 script = "Deva"
 languages = ["mr", "hi"]
+word_sources = [{ file = "hi-hunspell.dic.gz", format = "hunspell", role = "words" }]
 direction = "ltr"
 swipe_allowed = false
 

@@ -6,6 +6,7 @@ name = "తెలుగు"
 display_names = { en = "Telugu" }
 script = "Telu"
 languages = ["te"]
+word_sources = [{ file = "te-hunspell.dic.gz", format = "hunspell", role = "words" }]
 direction = "ltr"
 swipe_allowed = false
 

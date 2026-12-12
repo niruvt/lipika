@@ -79,6 +79,12 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         if (!suggestionsOn) {
             return
         }
+        val stamp = runCatching { packageManager.getPackageInfo(packageName, 0).lastUpdateTime }.getOrDefault(0L)
+        val cache = File(filesDir, "lexicon-$stamp-${Prefs.version(this)}.bin")
+        if (cache.exists() && engine.loadCompiledLexicon(cache.readBytes()) == Status.OK) {
+            return
+        }
+        filesDir.listFiles { f -> f.name.startsWith("lexicon-") }?.forEach { it.delete() }
         for (layout in all) {
             for (source in layout.wordSources) {
                 val data = runCatching { Prefs.asset(this, "words/${source.file}") }.getOrNull() ?: continue
@@ -88,6 +94,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
                 }
             }
         }
+        engine.compileLexicon()?.let { runCatching { cache.writeBytes(it) } }
     }
 
     override fun onCreateInputView(): View {

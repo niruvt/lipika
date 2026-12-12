@@ -6,6 +6,7 @@ name = "ગુજરાતી"
 display_names = { en = "Gujarati" }
 script = "Gujr"
 languages = ["gu"]
+word_sources = [{ file = "gu-hunspell.dic.gz", format = "hunspell", role = "words" }]
 direction = "ltr"
 swipe_allowed = false
 

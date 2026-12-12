@@ -42,6 +42,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private var gridHeight = 0f
     private var stripPointer = -1
     private var stripIndex = -1
+    private val cells = ArrayList<RectF>()
 
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = KEY }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -213,14 +214,14 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val down = event.actionMasked == MotionEvent.ACTION_DOWN || event.actionMasked == MotionEvent.ACTION_POINTER_DOWN
         if (down && event.getY(i) < stripHeight) {
             stripPointer = event.getPointerId(i)
-            stripIndex = (event.getX(i) / (currentWidth() / SUGGESTIONS)).toInt().coerceIn(0, SUGGESTIONS - 1)
+            stripIndex = cells.indexOfFirst { event.getX(i) >= it.left && event.getX(i) < it.right }
             return true
         }
         if (stripPointer < 0 || event.getPointerId(i) != stripPointer) {
             return false
         }
         val up = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_POINTER_UP
-        if (up && event.getY(i) < stripHeight) {
+        if (up && event.getY(i) < stripHeight && stripIndex >= 0) {
             try {
                 host.apply(engine.pickSuggestion(stripIndex, t))
             } catch (e: CoreException) {
@@ -235,19 +236,29 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
 
     private fun drawStrip(canvas: Canvas) {
         val height = stripHeight
+        cells.clear()
         if (height <= 0f) {
             return
         }
         val list = state?.optJSONArray("suggestions") ?: JSONArray()
-        val cell = currentWidth() / SUGGESTIONS
-        for (i in 0 until SUGGESTIONS) {
-            if (i > 0) {
-                canvas.drawLine(cell * i, height * 0.2f, cell * i, height * 0.8f, dividerPaint)
+        val total = currentWidth()
+        val pad = height * CELL_PAD
+        val minimum = total / MIN_CELLS_DIVISOR
+        textPaint.textSize = height * LABEL_SIZE
+        var x = 0f
+        for (i in 0 until list.length()) {
+            val text = list.getJSONObject(i).str("text")
+            val width = maxOf(minimum, textPaint.measureText(text) + 2 * pad)
+            if (x + width > total && cells.isNotEmpty()) {
+                break
             }
-            if (i < list.length()) {
-                val text = list.getJSONObject(i).str("text")
-                drawLabel(canvas, text, cell * i + cell / 2f, height / 2f, cell, height)
+            val cell = RectF(x, 0f, minOf(x + width, total), height)
+            cells.add(cell)
+            if (x > 0f) {
+                canvas.drawLine(x, height * 0.2f, x, height * 0.8f, dividerPaint)
             }
+            drawLabel(canvas, text, cell.centerX(), height / 2f, cell.width() - pad, height)
+            x += width
         }
     }
 
@@ -338,7 +349,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val FALLBACK_HEIGHT = 0.4f
         private const val TABLET_DP = 600
         private const val STRIP = 0.05f
-        private const val SUGGESTIONS = 3
+        private const val CELL_PAD = 0.4f
+        private const val MIN_CELLS_DIVISOR = 6f
         private const val SHIFT_GLYPH = "⇧"
         private val ACTION_GLYPHS = mapOf(
             "backspace" to "⌫",

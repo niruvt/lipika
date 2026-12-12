@@ -2,14 +2,14 @@
 
 Works out the suggestions of spec §9.2 from a lexicon and the text before the cursor. The engine decides whether suggestions are on; this file only decides what they are.
 
-## SHOWN and Candidate (L1–L31)
-At most three suggestions are shown. A candidate keeps what the bar shows, its kind, and what picking it does: the text to delete first (the partial word, for a completion) and the text to commit. `conversion` makes the candidate for a conversion result: shown and committed as is, kind `Conversion`.
+## SUGGESTIONS, CONVERSIONS and Candidate (L1–L32)
+The core offers up to 16 suggestions and up to 64 conversion candidates, ranked; the shell shows as many as fit its width (user decision). A candidate keeps what the bar shows, its kind, and what picking it does: the text to delete first (the partial word, for a completion) and the text to commit. `conversion` makes the candidate for a conversion result: shown and committed as is, kind `Conversion`.
 
-## candidates (L33–L72)
+## candidates (L34–L73)
 After a space the candidates are next-word predictions. Otherwise the text must end in a word: then the completions are the most frequent words starting with it (the word itself is left out, since it is already typed), and, if the word itself is in the lexicon, the suffix attachments: the word with each of the most frequent suffixes, shown as one word but committing only the suffix. Anything else (empty text, punctuation at the end) gives nothing.
 
-## next_words (L74–L86)
+## next_words (L75–L87)
 Splits the text into words and asks the lexicon what usually follows them.
 
-## alternate (L88–L104)
-Merges completions and suffix attachments (user decision, M8): best completion, best suffix, second completion, second suffix, and so on, until three are chosen. Their frequencies come from different lists and cannot be compared, so each list keeps its own order. A text already chosen is skipped, so घर + ात and the dictionary word घरात are shown once.
+## alternate (L89–L105)
+Merges completions and suffix attachments (user decision, M8): best completion, best suffix, second completion, second suffix, and so on, until the limit is reached. Their frequencies come from different lists and cannot be compared, so each list keeps its own order. A text already chosen is skipped, so घर + ात and the dictionary word घरात are shown once.

@@ -2,7 +2,8 @@ use crate::lexicon::Lexicon;
 use crate::state::{Suggestion, SuggestionKind};
 use crate::text;
 
-pub const SHOWN: usize = 3;
+pub const SUGGESTIONS: usize = 16;
+pub const CONVERSIONS: usize = 64;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Candidate {
@@ -44,7 +45,7 @@ pub fn candidates(lexicon: &Lexicon, before: &str) -> Vec<Candidate> {
         return Vec::new();
     }
     let completions: Vec<Candidate> = lexicon
-        .complete(word, SHOWN + 1)
+        .complete(word, SUGGESTIONS + 1)
         .into_iter()
         .filter(|(full, _)| *full != text::nfc(word))
         .map(|(full, _)| Candidate {
@@ -56,7 +57,7 @@ pub fn candidates(lexicon: &Lexicon, before: &str) -> Vec<Candidate> {
         .collect();
     let suffixes: Vec<Candidate> = if lexicon.frequency(word).is_some() {
         lexicon
-            .top_suffixes(SHOWN)
+            .top_suffixes(SUGGESTIONS)
             .into_iter()
             .map(|(suffix, _)| Candidate {
                 shown: text::nfc(&format!("{word}{suffix}")),
@@ -74,7 +75,7 @@ pub fn candidates(lexicon: &Lexicon, before: &str) -> Vec<Candidate> {
 fn next_words(lexicon: &Lexicon, before: &str) -> Vec<Candidate> {
     let words = text::words(before);
     lexicon
-        .next_words(&words, SHOWN)
+        .next_words(&words, SUGGESTIONS)
         .into_iter()
         .map(|(word, _)| Candidate {
             shown: word.to_string(),
@@ -95,7 +96,7 @@ fn alternate(first: Vec<Candidate>, second: Vec<Candidate>) -> Vec<Candidate> {
             break;
         }
         for c in [x, y].into_iter().flatten() {
-            if out.len() < SHOWN && !out.iter().any(|o| o.shown == c.shown) {
+            if out.len() < SUGGESTIONS && !out.iter().any(|o| o.shown == c.shown) {
                 out.push(c);
             }
         }

@@ -530,7 +530,9 @@ impl Engine {
 
     fn conversion_candidates(&self) -> Vec<String> {
         match self.converters.get(&self.layout().id) {
-            Some(c) if !self.reading.is_empty() => c.candidates(&self.reading, suggest::SHOWN),
+            Some(c) if !self.reading.is_empty() => {
+                c.candidates(&self.reading, suggest::CONVERSIONS)
+            }
             _ => Vec::new(),
         }
     }

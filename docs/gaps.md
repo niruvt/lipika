@@ -38,6 +38,8 @@ What the old project (`niruvt/swarachakra`) does that our model cannot express, 
 
 28. **Hive slots for new keys.** The old grid has no place for code 38, so the hive generator put the new keys in the first free slot: Bangla ৎ in slot 29 (the second ব of the old layout), Asomiya ৎ in slot 122 (ॉ's place), Odia ୟ in slot 49 (ॅ's place). Review on a phone (A1).
 
+29. **Dictionaries still missing.** No GPLv3-compatible word list was found for Marathi, Kannada, Odia and Punjabi (see `words/README.md`); Devanagari uses Hindi's list.
+
 ## Shell-stage items
 
 23. **Malayalam എ wheel angle.** The 12-element എ key puts the vowels on the right half and their signs mirrored on the left when its wheel starts at 15°. That `start_angle` is shell data now: the shell's geometry file must send it with `SetWheel` as a per-key override for `എ`.

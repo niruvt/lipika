@@ -304,7 +304,7 @@ enum Action {
 - active layout id, active screen id, pressed key
 - active preview (if any): its prefix and key group
 - open array: key, its elements with their text (consecutive empty elements merged into one range), highlighted element (or none); for wheel shells also `center_px`, `placement: AtTouch | Moved` and each element's angle range (from `SetWheel`)
-- suggestions (≤ 3), each with kind `Completion | Suffix | NextWord`
+- suggestions, ranked (at most 16, or 64 conversion candidates), each with kind `Completion | Suffix | NextWord | Conversion`; the shell shows as many as fit its width
 
 ### 5.4 Other calls
 - `Engine::new(master_bytes, [layout_bytes…], settings_bytes)`; the engine switches layouts itself
@@ -410,7 +410,7 @@ Note: WordNets list base forms without frequencies; for inflected languages, suf
 Driven by the text before the cursor:
 - **Previous character is part of a word:** completions of the current prefix; if the current word is a known word, also **suffix attachments** (word + suffix, ranked by suffix frequency and learned usage). Picking a completion replaces the partial word (`DeleteBefore` + `Commit`); picking a suffix commits only the suffix.
 - **Previous character is a space:** next-word predictions from n-grams (supplied and/or learned).
-- Merged, ranked, at most 3 shown: completions and suffix attachments alternate by rank (each list in its own frequency order), duplicates once; next-word predictions use the longest matching n-gram context first, then shorter ones. Nothing in password fields. A space follows a pick only if `auto_space` is on.
+- Merged and ranked (at most 16; the shell shows as many as fit its width): completions and suffix attachments alternate by rank (each list in its own frequency order), duplicates once; next-word predictions use the longest matching n-gram context first, then shorter ones. Nothing in password fields. A space follows a pick only if `auto_space` is on.
 - No long-lived composing text (fragile in many Linux apps).
 
 ### 9.3 Swipe decoding

@@ -277,3 +277,23 @@ fn the_unicode_names_load_and_name_marks() {
     assert_eq!(e.spoken_name("\u{200c}"), "ZERO WIDTH NON-JOINER");
     assert_eq!(e.spoken_name("क"), "क");
 }
+
+#[test]
+fn the_bundled_dictionaries_load_into_their_layouts() {
+    let all: Vec<&[u8]> = FILES.iter().map(|(_, bytes)| *bytes).collect();
+    let mut e = engine(KEYBOARDS, &all);
+    let mut loaded = 0;
+    for (_, bytes) in FILES {
+        let parsed = layout::parse_layout(bytes).expect("layout").value;
+        for source in &parsed.word_sources {
+            let path = format!("{}/../words/{}", env!("CARGO_MANIFEST_DIR"), source.file);
+            let data = std::fs::read(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+            let added = e.add_word_source(&parsed.id, source.format, source.role, &data);
+            assert!(added.is_ok(), "{}: {added:?}", source.file);
+            let size = e.lexicon(&parsed.id).map_or(0, |l| l.len());
+            assert!(size > 1000, "{}: only {size} typable words", source.file);
+            loaded += 1;
+        }
+    }
+    assert!(loaded >= 7);
+}

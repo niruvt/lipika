@@ -6,6 +6,7 @@ name = "বাংলা"
 display_names = { en = "Bangla" }
 script = "Beng"
 languages = ["bn"]
+word_sources = [{ file = "bn-freq.txt.gz", format = "freq", role = "words" }]
 direction = "ltr"
 swipe_allowed = false
 

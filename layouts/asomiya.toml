@@ -6,6 +6,7 @@ name = "অসমীয়া"
 display_names = { en = "Asomiya" }
 script = "Beng"
 languages = ["as"]
+word_sources = [{ file = "as-hunspell.dic.gz", format = "hunspell", role = "words" }]
 direction = "ltr"
 swipe_allowed = false
 

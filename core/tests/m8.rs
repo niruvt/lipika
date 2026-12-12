@@ -79,7 +79,7 @@ fn completions_rank_by_frequency_when_suggestions_are_on() {
     let mut e = engine(ON);
     let actions = context(&mut e, "मी कर", FieldPurpose::Normal);
     assert!(actions.contains(&Action::StateChanged));
-    assert_eq!(texts(&e), ["करतो", "करणे", "करा"]);
+    assert_eq!(texts(&e), ["करतो", "करणे", "करा", "करून"]);
     assert!(shown(&e)
         .iter()
         .all(|(_, k)| *k == SuggestionKind::Completion));
@@ -116,6 +116,7 @@ fn suffixes_attach_to_a_known_word() {
             ("घरात".to_string(), SuggestionKind::Suffix),
             ("घराचा".to_string(), SuggestionKind::Suffix),
             ("घराला".to_string(), SuggestionKind::Suffix),
+            ("घराने".to_string(), SuggestionKind::Suffix),
         ]
     );
     let picked = e.handle_event(Event::PickSuggestion { index: 1, t: 0 });
@@ -139,6 +140,7 @@ fn suffixes_attach_to_a_known_word() {
             ("घरात".to_string(), SuggestionKind::Completion),
             ("घराचा".to_string(), SuggestionKind::Completion),
             ("घराला".to_string(), SuggestionKind::Suffix),
+            ("घराने".to_string(), SuggestionKind::Suffix),
         ]
     );
 }
@@ -153,7 +155,7 @@ fn next_words_follow_a_space() {
         .iter()
         .all(|(_, k)| *k == SuggestionKind::NextWord));
     context(&mut e, "आज मी ", FieldPurpose::Normal);
-    assert_eq!(texts(&e), ["येतो", "घरी", "जातो"]);
+    assert_eq!(texts(&e), ["येतो", "घरी", "जातो", "पाणी"]);
     let picked = e.handle_event(Event::PickSuggestion { index: 0, t: 0 });
     assert_eq!(
         picked,
