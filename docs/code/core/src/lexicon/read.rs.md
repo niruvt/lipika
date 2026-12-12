@@ -23,11 +23,11 @@ A Hunspell `.dic` file: the first line, the entry count, is skipped; each line's
 ## aosp (L141–L158)
 The AOSP/LatinIME combined text format: lines starting `word=` hold comma-separated `key=value` fields, of which `word` and `f` (frequency) are used. The header line and indented `shortcut=` lines are skipped. A word line without a usable `f` is an error.
 
-## wordnet and is_offset (L162–L192)
+## wordnet and is_offset (L160–L190)
 Princeton-style WordNet files. Lines starting with a space are the licence header. A line starting with an eight-digit offset is a `data.*` line: its fourth field is the word count in hexadecimal, followed by word/lex-id pairs. Any other line is an `index.*` line whose first field is the lemma. An adjective marker such as `(a)` is cut off, multi-word lemmas (`ice_cream`) are split into their words, and every word gets frequency 1, so a word listed several times counts several times.
 
-## corpus (L194–L200)
+## corpus (L192–L198)
 Raw text: split into words with the Unicode word segmenter (with ICU4X's LSTM models, so Thai, Lao, Khmer and Burmese split although they have no spaces), and each word counted. Punctuation and spaces are not words.
 
-## ngram (L202–L219)
+## ngram (L200–L217)
 `w1 w2<TAB>count` per line, at least two words; the words are joined with single spaces. Anything else is an error.
