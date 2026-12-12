@@ -36,6 +36,8 @@ What the old project (`niruvt/swarachakra`) does that our model cannot express, 
 26. **Odia ୟ and ଵ need an Odia speaker's review.** ୟ is a main-screen key; ଵ is typed through the nukta screen, which maps ୱ to ଵ (5d follow-up 3).
 27. **Punjabi ੴ, ੳ, ੲ, ੍ਹ need a Punjabi speaker's review.** ੴ is element 1 of the । array; ੳ, ੲ and ੍ਹ are elements 3–5 of the ੍ array (5d follow-up 3).
 
+28. **Hive slots for new keys.** The old grid has no place for code 38, so the hive generator put the new keys in the first free slot: Bangla ৎ in slot 29 (the second ব of the old layout), Asomiya ৎ in slot 122 (ॉ's place), Odia ୟ in slot 49 (ॅ's place). Review on a phone (A1).
+
 ## Shell-stage items
 
 23. **Malayalam എ wheel angle.** The 12-element എ key puts the vowels on the right half and their signs mirrored on the left when its wheel starts at 15°. That `start_angle` is shell data now: the shell's geometry file must send it with `SetWheel` as a per-key override for `എ`.

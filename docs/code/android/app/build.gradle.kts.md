@@ -1,0 +1,15 @@
+# android/app/build.gradle.kts
+
+The app module: a Kotlin input method with a small native library.
+
+## Paths (L1–L11)
+`repoRoot` is the repository above `android/`; generated assets go to a build folder.
+
+## android (L13–L47)
+The package name, the Android versions (runs on Android 5.0, API 21, and later), the three processor types (64-bit and 32-bit ARM, 64-bit x86 for emulators), and Java 17. The NDK version comes from the environment CI sets, with a fixed fallback. The native part is built with CMake from `src/main/cpp/CMakeLists.txt`, which is told where Cargo put the core (`target/` at the repository root). The generated asset folder is added to the app's assets.
+
+## kotlin (L49–L53)
+Kotlin compiles for Java 17.
+
+## copyCoreAssets (L55–L65)
+Before every build, the repository's `layouts/`, `i18n/` and `speech/` folders are copied into the app's assets, so the app always ships exactly the files the core is tested with, without keeping copies in `android/`.

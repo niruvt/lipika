@@ -4,7 +4,7 @@ set -uo pipefail
 LOG_DIR="${LOG_DIR:-${RUNNER_TEMP:-/tmp}}"
 OUT="$LOG_DIR/failure-summary.txt"
 MAX_LINES=60
-STEPS="checkout:Check-out toolchain:Toolchain fmt:Format clippy:Clippy build:Build test:Test c_abi:C-header deny:cargo-deny"
+STEPS="${STEPS:-checkout:Check-out toolchain:Toolchain fmt:Format clippy:Clippy build:Build test:Test c_abi:C-header deny:cargo-deny}"
 
 compiler_errors() {
   grep -E '(^|: )error(\[[^]]*\])?: ' "$1" | awk '!seen[$0]++'
@@ -32,6 +32,8 @@ extract() {
     clippy | build) lines="$(compiler_errors "$log")" ;;
     test) lines="$(compiler_errors "$log"; failed_tests "$log")" ;;
     c_abi) lines="$(grep -E "error|warning|smoke:" "$log")" ;;
+    ndk) lines="$(compiler_errors "$log")" ;;
+    gradle) lines="$(grep -E -A3 "^e: |error:|What went wrong" "$log" | grep -v "^--$")" ;;
     deny) lines="$(grep -E -A3 '^error(\[[^]]*\])?:' "$log" | grep -v '^--$')" ;;
   esac
   if [ -z "$lines" ]; then

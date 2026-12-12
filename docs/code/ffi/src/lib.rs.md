@@ -2,59 +2,65 @@
 
 The C interface of the core (spec §12): every `sc_` function a shell such as the Android keyboard calls. Events come in and actions go out as plain C structs (`types.rs`); state, the layout, warnings and errors go out as JSON text (`json.rs`). This crate may use `unsafe`, Rust's marker for code that works with raw pointers the compiler cannot check; the core itself has none.
 
-## Crate attribute, modules and imports (L1–L14)
-`unsafe` functions normally need a "Safety" section in doc comments, which the project does not write, so that lint is switched off for this crate. Every public item of `types.rs` (the C structs and the numeric codes) is re-exported.
+## Crate attribute, modules and imports (L1–L15)
+`unsafe` functions normally need a "Safety" section in doc comments, which the project does not write, so that lint is switched off for this crate. The shell-configuration reader comes from the core. Every public item of `types.rs` (the C structs and the numeric codes) is re-exported.
 
-## Status codes (L16–L23)
+## Status codes (L17–L24)
 Every function returns one of six numbers: success, an error the engine reported, a null pointer, an invalid argument (bad UTF-8, unknown code), no engine, or an internal panic. The user-data key is 32 bytes.
 
-## ScEngine (L25–L31)
+## ScEngine (L26–L32)
 What a C caller holds as an opaque pointer: the engine itself (absent if creating it failed or it panicked), the errors of the last failed call, and the storage behind returned strings and actions. Each call reuses that storage, which is why returned data is valid only until the next call on the same engine (§12).
 
-## Fail and Done (L33–L51)
+## Fail and Done (L34–L52)
 The ways a call can go wrong inside this crate: messages from the core, a bad argument, or no engine. The `From` conversions let the `?` operator turn either kind of error into a `Fail` automatically. `Done` is the result type of every call body.
 
-## impl ScEngine (L53–L78)
+## impl ScEngine (L54–L79)
 `new` builds a handle. `engine` gives the engine or `NoEngine`. `reply` stores bytes in the handle and points the caller's `ScStr` at them; `reply_json` does the same for a JSON value.
 
-## status (L80–L99)
+## status (L81–L100)
 Turns a failure into the status code and stores the matching messages as the last error: the core's own messages, `ffi-null-argument` or `ffi-invalid-argument` naming the argument, or `ffi-no-engine`.
 
-## guard (L101–L119)
+## guard (L102–L120)
 The wrapper every engine call goes through. A null engine pointer is answered at once. Otherwise the last error is cleared and the call body runs inside `catch_unwind`, which stops a Rust panic at the boundary instead of letting it unwind into C, which would be undefined behaviour (§12, test 33). After a panic the engine is dropped from the handle, since its state can no longer be trusted, and `ffi-panic` names the function.
 
-## buffer (L121–L130)
+## buffer (L122–L131)
 Hands a byte vector to the caller as an `ScBuffer` (pointer, length, capacity) and tells Rust not to free it; the caller gives it back with `sc_free_buffer`.
 
-## build and sc_engine_new (L132–L188)
+## build and sc_engine_new (L133–L189)
 `build` reads the master file, the layout files and the settings from their `ScStr`s and creates the engine. `sc_engine_new` always returns a handle when its output pointer is valid, even on failure: then the handle has no engine, only the errors, so the caller can read them with `sc_last_error` and must still free it. A panic while building gives such a handle too.
 
-## sc_engine_free (L190–L197)
+## sc_engine_free (L191–L198)
 Takes the handle back from C and drops it, ignoring a null pointer.
 
-## sc_handle_event (L199–L218)
+## sc_handle_event (L200–L219)
 Converts the C event, gives it to the engine, keeps the resulting actions in the handle, and returns a pointer to their C form and their count.
 
-## sc_state, sc_layout, sc_warnings, sc_backspace_modes (L220–L256)
+## sc_state, sc_layout, sc_warnings, sc_backspace_modes (L221–L257)
 Read-only views as JSON: the logical state (§5.3), the active layout (keys, screens, arrays, sources, hints, IPA), the parse warnings with their rendered texts, and a layout's backspace modes, default first.
 
-## sc_add_word_source and sc_lexicon_complete (L258–L292)
+## sc_add_word_source and sc_lexicon_complete (L259–L293)
 The format and role come as their TOML names (`freq`, `words`), so shells and layouts use the same words. Completion returns `[[word, frequency], …]`, most frequent first.
 
-## sc_add_speech_source, sc_spoken_name, sc_spoken_key_name (L294–L333)
+## sc_add_speech_source, sc_spoken_name, sc_spoken_key_name (L295–L334)
 Spoken names for screen readers (§3.1d). An unknown key gives an empty name.
 
-## sc_compile_lexicon and sc_load_compiled_lexicon (L335–L348)
+## sc_compile_lexicon and sc_load_compiled_lexicon (L336–L349)
 The lexicon cache, returned as a buffer the caller frees.
 
-## sc_load_user_data, sc_export_user_data, sc_wipe_user_data (L350–L379)
+## sc_load_user_data, sc_export_user_data, sc_wipe_user_data (L351–L380)
 The learning-store calls of §5.4. Until milestone 9 they accept their input and return empty results, so the ABI does not change when learning arrives. The key must point to 32 bytes.
 
-## sc_load_translations and sc_message (L381–L422)
+## sc_load_translations and sc_message (L382–L423)
 Translation catalogs, and rendering any message ID with arguments given as a JSON object (`{"name": "key"}`); non-text values are written as JSON. Anything but an object is an invalid argument.
 
-## sc_unicode_version, sc_free_buffer, sc_last_error (L424–L467)
-The Unicode version the core follows, as three numbers; freeing a buffer this library returned; and the errors of the last failed call as JSON, each with ID, arguments and the text in the user's language (English if the engine could not be created).
+## sc_unicode_version (L425–L444)
+The Unicode version the core follows, as three numbers.
 
-## tests (L469–L481)
+## sc_toml_to_json (L446–L473)
+Converts a shell configuration file to JSON for shells without a TOML reader (user decision, A1). It needs no engine. On success the buffer holds the file as a JSON object; on failure it holds the error list (in English, as there is no engine with translations) and the status is an error. Either way the caller frees the buffer.
+
+## sc_free_buffer and sc_last_error (L475–L497)
+Freeing a buffer this library returned, and the errors of the last failed call as JSON, each with ID, arguments and the text in the user's language (English if the engine could not be created).
+
+## tests (L499–L511)
 A unit test, inside the crate because it needs the private `guard`: a call body that panics returns the panic status, records `ffi-panic` and leaves the handle without an engine.

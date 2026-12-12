@@ -8,6 +8,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use serde_json::Value;
 use swarachakra_core::layout::{WordFormat, WordRole};
 use swarachakra_core::message::ids;
+use swarachakra_core::shell::read_shell_config;
 use swarachakra_core::{text, Action, Engine, Message};
 use types::{arg_bytes, arg_text, Bad};
 
@@ -440,6 +441,35 @@ pub unsafe extern "C" fn sc_unicode_version(
     };
     (*major, *minor, *patch) = (u32::from(a), u32::from(b), u32::from(c));
     SC_OK
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn sc_toml_to_json(toml: ScStr, out: *mut ScBuffer) -> i32 {
+    if out.is_null() {
+        return SC_NULL_ARGUMENT;
+    }
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let parsed = match unsafe { arg_bytes(toml, "toml") } {
+            Ok(raw) => read_shell_config(raw),
+            Err(bad) => {
+                let mut errors = Vec::new();
+                let code = status(Fail::Bad(bad), &mut errors);
+                return (code, json::messages(&errors, None));
+            }
+        };
+        match parsed {
+            Ok(table) => (SC_OK, Value::from(serde_json::to_value(table).ok())),
+            Err(errors) => (SC_ERROR, json::messages(&errors, None)),
+        }
+    }));
+    let (code, value) = match result {
+        Ok(pair) => pair,
+        Err(_) => return SC_PANIC,
+    };
+    match buffer(value.to_string().into_bytes(), out) {
+        Ok(()) => code,
+        Err(_) => SC_NULL_ARGUMENT,
+    }
 }
 
 #[no_mangle]

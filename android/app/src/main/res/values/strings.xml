@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Chakra</string>
+    <string name="ime_name">Chakra keyboard</string>
+    <string name="engine_failed">The keyboard could not start. Open the Chakra app to check its settings.</string>
+    <string name="enable_keyboard">Enable the keyboard</string>
+    <string name="choose_keyboard">Choose the keyboard</string>
+    <string name="layouts">Layouts</string>
+    <string name="keyboard_height">Keyboard height</string>
+    <string name="unicode_version">Unicode %1$s</string>
+</resources>

@@ -13,6 +13,22 @@ const LAYOUT: &str = "format_version = 1\n[layout]\nid = \"x\"\nname = \"X\"\n\
                       script = \"Latn\"\n[key.bksp]\naction = \"backspace\"\n\
                       [screen.main]\nkeys = [\"a\", \"b\", \"@bksp\"]\n";
 const SETTINGS: &str = "format_version = 1\n";
+const HIVE: &[u8] = include_bytes!("../../android/app/src/main/assets/shell/hive.toml");
+const LAYOUT_FILES: [(&str, &[u8]); 10] = [
+    ("asomiya", include_bytes!("../../layouts/asomiya.toml")),
+    ("bangla", include_bytes!("../../layouts/bangla.toml")),
+    (
+        "devanagari",
+        include_bytes!("../../layouts/devanagari.toml"),
+    ),
+    ("gujarati", include_bytes!("../../layouts/gujarati.toml")),
+    ("kannada", include_bytes!("../../layouts/kannada.toml")),
+    ("latin", include_bytes!("../../layouts/latin.toml")),
+    ("malayalam", include_bytes!("../../layouts/malayalam.toml")),
+    ("odia", include_bytes!("../../layouts/odia.toml")),
+    ("punjabi", include_bytes!("../../layouts/punjabi.toml")),
+    ("telugu", include_bytes!("../../layouts/telugu.toml")),
+];
 
 fn s(text: &[u8]) -> ScStr {
     ScStr {
@@ -351,4 +367,55 @@ fn the_api_works_through_the_abi() {
     assert_eq!(unsafe { sc_wipe_user_data(engine) }, SC_OK);
     unsafe { sc_engine_free(other) };
     unsafe { sc_engine_free(engine) };
+}
+
+#[test]
+fn toml_converts_to_json() {
+    let mut out = ScBuffer {
+        ptr: ptr::null_mut(),
+        len: 0,
+        cap: 0,
+    };
+    let toml = b"format_version = 1\n[size]\nlevels = 5\n";
+    assert_eq!(unsafe { sc_toml_to_json(s(toml), &mut out) }, SC_OK);
+    let text = read(ScStr {
+        ptr: out.ptr,
+        len: out.len,
+    });
+    unsafe { sc_free_buffer(out) };
+    let value: Value = serde_json::from_str(&text).expect("json");
+    assert_eq!(value["size"]["levels"], 5);
+    let mut out = ScBuffer {
+        ptr: ptr::null_mut(),
+        len: 0,
+        cap: 0,
+    };
+    assert_eq!(unsafe { sc_toml_to_json(s(b"x = ["), &mut out) }, SC_ERROR);
+    let text = read(ScStr {
+        ptr: out.ptr,
+        len: out.len,
+    });
+    unsafe { sc_free_buffer(out) };
+    assert!(text.contains(ids::TOML_SYNTAX), "{text}");
+}
+
+#[test]
+fn the_android_hive_places_existing_keys() {
+    let hive = swarachakra_core::shell::read_shell_config(HIVE).expect("hive");
+    let placement = hive["placement"].as_table().expect("placement");
+    assert_eq!(placement.len(), LAYOUT_FILES.len());
+    for (id, bytes) in LAYOUT_FILES {
+        let layout = swarachakra_core::parse_layout(bytes).expect("layout").value;
+        let p = placement[id].as_table().expect("layout placement");
+        let symbols = p["symbols_screen"].as_str().expect("symbols screen");
+        for (screen, field) in [("main", "main"), (symbols, "symbols")] {
+            let keys = &layout.screens[screen];
+            let placed = p[field].as_table().expect("slots");
+            for key in placed.values() {
+                let key = key.as_str().expect("key id");
+                assert!(keys.key(key).is_some(), "{id} {screen}: {key}");
+            }
+            assert_eq!(placed.len(), keys.keys.len(), "{id} {screen}");
+        }
+    }
 }

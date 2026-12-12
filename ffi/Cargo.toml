@@ -12,3 +12,4 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 [dependencies]
 serde_json.workspace = true
 swarachakra-core.workspace = true
+toml.workspace = true

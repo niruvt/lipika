@@ -1,0 +1,21 @@
+# android/app/src/main/kotlin/io/github/niruvt/chakra/ChakraIme.kt
+
+The input method service: what Android starts when the keyboard is chosen. It owns the engine and carries out the core's actions in the text field.
+
+## Fields and lifecycle (L18–L42)
+On creation the hive configuration is read and the engine built; on destruction pending timers are dropped and the engine freed.
+
+## build and loadOptional (L43–L64)
+Creates the engine from the master file, every layout file and the settings file, then loads the system language's translation catalog and the Unicode names if they are there. A failure is logged and the keyboard shows a short message instead of keys.
+
+## Input views (L66–L96)
+Creates the keyboard view. When a text field gets focus, settings changed since the engine was built cause a rebuild; then the field's context is sent. Every cursor change sends the context again, so the core's copy of the text never drifts from the field's (spec §5.2).
+
+## sendContext and purpose (L98–L127)
+Sends up to 256 characters before the cursor, the field's purpose (password, number, phone, email, address, normal) from Android's input type, and the field's no-personalised-learning flag.
+
+## apply and fire (L129–L165)
+Carries out actions in order: commit, composing text, deletion (by the text's length in UTF-16 units, Android's unit), redrawing after a state change, timers at the time the core asked for, a haptic tap, storing user data, switching input method and hiding. A timer sends a `Timer` event when it fires.
+
+## nextInputMethod and report (L167–L179)
+Switches to the next keyboard the way each Android version allows. Errors are logged.

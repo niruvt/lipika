@@ -1,0 +1,91 @@
+name: Android
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  apk:
+    name: APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Rust toolchain and Android targets
+        id: toolchain
+        run: |
+          { rustup show active-toolchain || rustup toolchain install; } 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android 2>&1 | tee -a "$RUNNER_TEMP/toolchain.log"
+          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_VERSION=$(basename "$ANDROID_NDK_LATEST_HOME")" >> "$GITHUB_ENV"
+
+      - name: Cache Cargo registry and target directory
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install cargo-ndk
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+
+      - name: Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Core for Android
+        id: ndk
+        run: >-
+          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 21
+          build -p swarachakra-ffi --release --message-format=short
+          2>&1 | tee "$RUNNER_TEMP/ndk.log"
+
+      - name: APK
+        id: gradle
+        run: |
+          cd android
+          gradle --no-daemon --console=plain assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/chakra.apk"
+
+      - name: Release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            gh release delete android-latest --yes --cleanup-tag || true
+            gh release create android-latest "$RUNNER_TEMP/chakra.apk" \
+              --title "Chakra for Android (latest main)" \
+              --notes "Debug build of ${GITHUB_SHA}." \
+              --target "$GITHUB_SHA" --prerelease
+          } 2>&1 | tee "$RUNNER_TEMP/release.log"
+
+      - name: Failure summary
+        if: failure()
+        env:
+          LOG_DIR: ${{ runner.temp }}
+          STEPS: "toolchain:Toolchain ndk:Core-for-Android gradle:APK release:Release"
+          OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}
+          OUTCOME_NDK: ${{ steps.ndk.outcome }}
+          OUTCOME_GRADLE: ${{ steps.gradle.outcome }}
+          OUTCOME_RELEASE: ${{ steps.release.outcome }}
+        run: bash .github/scripts/failure-summary.sh
