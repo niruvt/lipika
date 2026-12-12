@@ -14,6 +14,10 @@ pub const SC_EVENT_KEY_UP: u32 = 8;
 pub const SC_EVENT_TIMER: u32 = 9;
 pub const SC_EVENT_CONTEXT: u32 = 10;
 pub const SC_EVENT_PICK_SUGGESTION: u32 = 11;
+pub const SC_EVENT_EMOJI_CATEGORY: u32 = 12;
+pub const SC_EVENT_PICK_EMOJI: u32 = 13;
+pub const SC_EVENT_EMOJI_SEARCH: u32 = 14;
+pub const SC_EVENT_CLOSE_EMOJI: u32 = 15;
 
 pub const SC_PHYS_CODE: u32 = 0;
 pub const SC_PHYS_CHAR: u32 = 1;
@@ -294,6 +298,17 @@ pub(crate) unsafe fn event(e: &ScEvent) -> Result<Event, Bad> {
             index: small(e.index, "index")?,
             t: e.t,
         },
+        SC_EVENT_EMOJI_CATEGORY => Event::EmojiCategory {
+            index: small(e.index, "index")?,
+        },
+        SC_EVENT_PICK_EMOJI => Event::PickEmoji {
+            text: unsafe { arg_text(e.text, "emoji") }?.to_string(),
+            t: e.t,
+        },
+        SC_EVENT_EMOJI_SEARCH => Event::EmojiSearch {
+            active: e.index != 0,
+        },
+        SC_EVENT_CLOSE_EMOJI => Event::CloseEmoji,
         _ => return Err(Bad::Value("kind")),
     };
     Ok(event)

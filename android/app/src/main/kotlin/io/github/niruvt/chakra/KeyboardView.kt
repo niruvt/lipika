@@ -43,6 +43,10 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private var stripPointer = -1
     private var stripIndex = -1
     private val cells = ArrayList<RectF>()
+    private var cellItems: List<StripItem> = emptyList()
+    private val emojiPanel = EmojiPanel(this)
+
+    private class StripItem(val label: String, val pick: ((Engine, Long) -> List<Action>)?)
 
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = KEY }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -69,7 +73,11 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val screenHeight: Float get() = resources.displayMetrics.heightPixels.toFloat()
     private val tablet: Boolean get() = resources.configuration.smallestScreenWidthDp >= TABLET_DP
     private var converting = false
-    private val stripHeight: Float get() = if (host.suggestionsOn || converting) screenHeight * STRIP else 0f
+    private val emoji: JSONObject? get() = state?.optJSONObject("emoji")
+    private val searching: Boolean get() = emoji?.isNull("query") == false
+    private val panelOpen: Boolean get() = emoji?.isNull("query") == true
+    private val stripHeight: Float
+        get() = if (host.suggestionsOn || converting || searching) screenHeight * STRIP else 0f
 
     fun reset() {
         layouts.clear()
@@ -128,6 +136,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             val key = screenKeys.getJSONObject(i)
             val id = key.getString("id")
             val source = key.str("source")
+            if (key.str("action") == "emoji" && state?.optBoolean("emoji_enabled", true) == false) {
+                continue
+            }
             val slotId = slotOfKey[id] ?: slotOfKey[source] ?: continue
             val slot = slots[slotId] ?: continue
             val rect = RectF(slot.x * viewWidth, top + slot.y * height, (slot.x + slot.w) * viewWidth, top + (slot.y + slot.h) * height)
@@ -173,6 +184,16 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val engine = host.engine ?: return false
         val t = event.eventTime
+        if (panelOpen) {
+            try {
+                host.apply(emojiPanel.touch(event, engine))
+                state = engine.state()
+            } catch (e: CoreException) {
+                host.report(e)
+            }
+            invalidate()
+            return true
+        }
         if (strip(event, engine, t)) {
             return true
         }
@@ -221,9 +242,11 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             return false
         }
         val up = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_POINTER_UP
-        if (up && event.getY(i) < stripHeight && stripIndex >= 0) {
+        val pick = cellItems.getOrNull(stripIndex)?.pick
+        if (up && event.getY(i) < stripHeight && pick != null) {
             try {
-                host.apply(engine.pickSuggestion(stripIndex, t))
+                host.apply(pick(engine, t))
+                state = engine.state()
             } catch (e: CoreException) {
                 host.report(e)
             }
@@ -240,30 +263,59 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         if (height <= 0f) {
             return
         }
-        val list = state?.optJSONArray("suggestions") ?: JSONArray()
+        val items = stripItems()
         val total = currentWidth()
         val pad = height * CELL_PAD
         val minimum = total / MIN_CELLS_DIVISOR
         textPaint.textSize = height * LABEL_SIZE
         var x = 0f
-        for (i in 0 until list.length()) {
-            val text = list.getJSONObject(i).str("text")
+        val shown = ArrayList<StripItem>()
+        for (item in items) {
+            val text = item.label
             val width = maxOf(minimum, textPaint.measureText(text) + 2 * pad)
             if (x + width > total && cells.isNotEmpty()) {
                 break
             }
             val cell = RectF(x, 0f, minOf(x + width, total), height)
             cells.add(cell)
+            shown.add(item)
             if (x > 0f) {
                 canvas.drawLine(x, height * 0.2f, x, height * 0.8f, dividerPaint)
             }
             drawLabel(canvas, text, cell.centerX(), height / 2f, cell.width() - pad, height)
             x += width
         }
+        cellItems = shown
+    }
+
+    private fun stripItems(): List<StripItem> {
+        val open = emoji
+        if (open != null && !open.isNull("query")) {
+            val out = arrayListOf(
+                StripItem("✕") { e, _ -> e.emojiSearch(false) },
+                StripItem("🔍 " + open.str("query"), null),
+            )
+            val list = open.optJSONArray("emojis") ?: JSONArray()
+            for (i in 0 until list.length()) {
+                val text = list.getJSONObject(i).str("text")
+                out.add(StripItem(text) { e, t -> e.pickEmoji(text, t) })
+            }
+            return out
+        }
+        val list = state?.optJSONArray("suggestions") ?: JSONArray()
+        return (0 until list.length()).map { i ->
+            StripItem(list.getJSONObject(i).str("text")) { e, t -> e.pickSuggestion(i, t) }
+        }
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        val open = emoji
+        if (open != null && open.isNull("query")) {
+            val colors = intArrayOf(SPECIAL, PRESSED, Color.WHITE)
+            emojiPanel.draw(canvas, open, width.toFloat(), height.toFloat(), screenHeight * STRIP, colors)
+            return
+        }
         drawStrip(canvas)
         val pressed = state?.str("pressed") ?: ""
         val corner = resources.displayMetrics.density * CORNER_DP
@@ -359,6 +411,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             "next_layout" to "🌐",
             "next_input_method" to "⌨",
             "hide" to "▼",
+            "emoji" to "😊",
         )
     }
 }

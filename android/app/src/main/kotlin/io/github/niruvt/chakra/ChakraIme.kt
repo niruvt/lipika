@@ -65,6 +65,10 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         val locale = Locale.getDefault().language
         runCatching { Prefs.asset(this, "i18n/$locale/core.ftl") }.onSuccess { engine.loadTranslations(locale, it) }
         runCatching { Prefs.asset(this, "speech/und.tsv") }.onSuccess { engine.addSpeechSource("und", it) }
+        runCatching { Prefs.asset(this, "emoji/emoji-test.txt.gz") }.onSuccess { engine.addEmojiList(it) }
+        for (name in setOf(locale, "en")) {
+            runCatching { Prefs.asset(this, "emoji/names-$name.tsv.gz") }.onSuccess { engine.addEmojiNames(name, it) }
+        }
     }
 
     private fun loadWords(engine: Engine, all: List<LayoutInfo>) {

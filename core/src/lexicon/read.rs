@@ -14,7 +14,7 @@ const FREQ_SEPARATORS: [char; 3] = ['\t', ',', ' '];
 
 type Pairs = Vec<(String, u64)>;
 
-pub fn read_source(format: WordFormat, bytes: &[u8]) -> Result<Pairs, Vec<Message>> {
+pub(crate) fn unpack(bytes: &[u8]) -> Result<String, Vec<Message>> {
     if bytes.len() > WORD_SOURCE_MAX_BYTES {
         return Err(vec![too_large(bytes.len())]);
     }
@@ -26,7 +26,15 @@ pub fn read_source(format: WordFormat, bytes: &[u8]) -> Result<Pairs, Vec<Messag
     let Ok(source) = std::str::from_utf8(&raw) else {
         return Err(vec![Message::new(ids::NOT_UTF8)]);
     };
-    let source = source.strip_prefix('\u{feff}').unwrap_or(source);
+    Ok(source
+        .strip_prefix('\u{feff}')
+        .unwrap_or(source)
+        .to_string())
+}
+
+pub fn read_source(format: WordFormat, bytes: &[u8]) -> Result<Pairs, Vec<Message>> {
+    let text = unpack(bytes)?;
+    let source = text.as_str();
     let pairs = match format {
         WordFormat::Plain => plain(source),
         WordFormat::Freq => freq(source)?,

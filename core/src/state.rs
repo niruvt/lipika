@@ -8,6 +8,24 @@ pub struct State {
     pub array: Option<OpenArray>,
     pub preview: Option<Preview>,
     pub suggestions: Vec<Suggestion>,
+    pub emoji_enabled: bool,
+    pub emoji: Option<EmojiState>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EmojiState {
+    pub categories: Vec<String>,
+    pub category: usize,
+    pub emojis: Vec<EmojiItem>,
+    pub query: Option<String>,
+    pub recents: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EmojiItem {
+    pub text: String,
+    pub name: String,
+    pub variants: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

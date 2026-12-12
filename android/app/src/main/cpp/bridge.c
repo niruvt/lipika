@@ -282,6 +282,12 @@ JNIEXPORT jint JNICALL NATIVE(load)(JNIEnv *env, jclass cls, jlong handle, jint 
     case 3:
         status = sc_add_conversion_source(engine, view(a), view(b));
         break;
+    case 4:
+        status = sc_add_emoji_list(engine, view(a));
+        break;
+    case 5:
+        status = sc_add_emoji_names(engine, view(a), view(b));
+        break;
     default:
         status = SC_INVALID_ARGUMENT;
         break;

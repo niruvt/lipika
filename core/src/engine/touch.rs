@@ -250,6 +250,7 @@ impl Engine {
                 vec![Action::StateChanged]
             }
             KeyAction::NextInputMethod => vec![Action::NextInputMethod],
+            KeyAction::Emoji => self.open_emoji(),
             KeyAction::Hide => vec![Action::Hide],
         }
     }

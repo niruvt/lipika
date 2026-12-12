@@ -20,6 +20,13 @@ object EventKind {
     const val TIMER = 9
     const val CONTEXT = 10
     const val PICK_SUGGESTION = 11
+    const val KEY_DOWN = 7
+    const val KEY_UP = 8
+    const val EMOJI_CATEGORY = 12
+    const val PICK_EMOJI = 13
+    const val EMOJI_SEARCH = 14
+    const val CLOSE_EMOJI = 15
+    const val PHYS_BACKSPACE = 7
 }
 
 object ActionKind {
@@ -82,6 +89,28 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
         val raw = Native.compileLexicon(handle)
         val status = ByteBuffer.wrap(raw).order(ByteOrder.nativeOrder()).int
         return if (status == Status.OK) raw.copyOfRange(4, raw.size) else null
+    }
+
+    fun addEmojiList(data: ByteArray): Int = Native.load(handle, 4, data, null)
+
+    fun addEmojiNames(locale: String, data: ByteArray): Int = Native.load(handle, 5, utf8(locale), data)
+
+    fun emojiCategory(index: Int): List<Action> =
+        send(intArrayOf(EventKind.EMOJI_CATEGORY, 0, index, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L)
+
+    fun pickEmoji(text: String, t: Long): List<Action> =
+        send(intArrayOf(EventKind.PICK_EMOJI, 0, 0, 0, 0, 0, 0, 0, 0), FloatArray(10), t, utf8(text))
+
+    fun emojiSearch(active: Boolean): List<Action> =
+        send(intArrayOf(EventKind.EMOJI_SEARCH, 0, if (active) 1 else 0, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L)
+
+    fun closeEmoji(): List<Action> =
+        send(intArrayOf(EventKind.CLOSE_EMOJI, 0, 0, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L)
+
+    fun backspace(t: Long): List<Action> {
+        val down = intArrayOf(EventKind.KEY_DOWN, 0, 0, EventKind.PHYS_BACKSPACE, 0, 0, 0, 0, 0)
+        val up = intArrayOf(EventKind.KEY_UP, 0, 0, EventKind.PHYS_BACKSPACE, 0, 0, 0, 0, 0)
+        return send(down, FloatArray(10), t) + send(up, FloatArray(10), t)
     }
 
     fun addWordSource(layout: String, format: String, role: String, data: ByteArray): Int =

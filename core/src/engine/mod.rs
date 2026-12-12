@@ -6,6 +6,7 @@ mod touch;
 use std::collections::BTreeMap;
 
 use crate::conversion::{self, Converter};
+use crate::emoji::{self, EmojiData};
 use crate::i18n::Translations;
 use crate::layout::{Key, Layout, Screen, WordFormat, WordRole};
 use crate::lexicon::{self, Lexicon};
@@ -13,7 +14,7 @@ use crate::limits::BEFORE_CURSOR_MAX_CHARS;
 use crate::message::{ids, Message};
 use crate::settings::{BackspaceMode, LayoutSettings, Settings};
 use crate::speech;
-use crate::state::{OpenArray, Preview, State, Suggestion, SuggestionKind};
+use crate::state::{EmojiItem, EmojiState, OpenArray, Preview, State, Suggestion, SuggestionKind};
 use crate::text;
 
 use chakra::ChakraTouch;
@@ -174,6 +175,17 @@ pub enum Event {
         index: u8,
         t: u64,
     },
+    EmojiCategory {
+        index: u8,
+    },
+    PickEmoji {
+        text: String,
+        t: u64,
+    },
+    EmojiSearch {
+        active: bool,
+    },
+    CloseEmoji,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -230,6 +242,12 @@ struct TouchHold {
     next_at: u64,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct EmojiView {
+    category: usize,
+    query: Option<String>,
+}
+
 pub struct Engine {
     layouts: Vec<Layout>,
     order: Vec<usize>,
@@ -241,6 +259,10 @@ pub struct Engine {
     lexicons: BTreeMap<String, Lexicon>,
     converters: BTreeMap<String, Box<dyn Converter>>,
     reading: String,
+    master_emoji: bool,
+    emoji_data: EmojiData,
+    emoji_view: Option<EmojiView>,
+    recents: Vec<String>,
     screen: String,
     previous: Option<String>,
     one_shot: bool,
@@ -264,6 +286,7 @@ impl Engine {
         settings_bytes: &[u8],
     ) -> Result<Self, Vec<Message>> {
         let master = crate::master::parse_master(master_bytes)?;
+        let master_emoji = master.value.emoji;
         let files = &master.value.layouts;
         if files.len() != layout_bytes.len() {
             let m = Message::new(ids::MASTER_LAYOUT_COUNT)
@@ -320,6 +343,10 @@ impl Engine {
             lexicons: BTreeMap::new(),
             converters,
             reading: String::new(),
+            master_emoji,
+            emoji_data: EmojiData::default(),
+            emoji_view: None,
+            recents: Vec::new(),
             screen: MAIN_SCREEN.to_string(),
             previous: None,
             one_shot: false,
@@ -360,6 +387,8 @@ impl Engine {
             array: self.open_array_state(),
             preview: self.preview_state(),
             suggestions: self.suggestions(),
+            emoji_enabled: self.emoji_enabled(),
+            emoji: self.emoji_state(),
         }
     }
 
@@ -462,7 +491,20 @@ impl Engine {
     }
 
     pub fn handle_event(&mut self, event: Event) -> Vec<Action> {
-        let converting = self.converters.contains_key(&self.layout().id)
+        let typed = !matches!(
+            event,
+            Event::Context { .. }
+                | Event::PickSuggestion { .. }
+                | Event::SetGeometry { .. }
+                | Event::SetWheel { .. }
+                | Event::EmojiCategory { .. }
+                | Event::PickEmoji { .. }
+                | Event::EmojiSearch { .. }
+                | Event::CloseEmoji
+        );
+        let searching = typed && self.searching();
+        let converting = !searching
+            && self.converters.contains_key(&self.layout().id)
             && !matches!(
                 event,
                 Event::Context { .. }
@@ -471,7 +513,9 @@ impl Engine {
                     | Event::SetWheel { .. }
             );
         let actions = self.dispatch(event);
-        let actions = if converting {
+        let actions = if searching {
+            self.search_input(actions)
+        } else if converting {
             self.convert(actions)
         } else {
             actions
@@ -526,6 +570,119 @@ impl Engine {
             out.push(Action::StateChanged);
         }
         out
+    }
+
+    pub fn add_emoji_list(&mut self, bytes: &[u8]) -> Result<(), Vec<Message>> {
+        self.emoji_data.add_list(bytes)
+    }
+
+    pub fn add_emoji_names(&mut self, locale: &str, bytes: &[u8]) -> Result<(), Vec<Message>> {
+        self.emoji_data.add_names(locale, bytes)
+    }
+
+    fn emoji_enabled(&self) -> bool {
+        self.settings.global.emoji.unwrap_or(self.master_emoji)
+    }
+
+    pub(crate) fn open_emoji(&mut self) -> Vec<Action> {
+        if !self.emoji_enabled() {
+            return Vec::new();
+        }
+        self.emoji_view = Some(EmojiView {
+            category: 0,
+            query: None,
+        });
+        vec![Action::StateChanged]
+    }
+
+    fn searching(&self) -> bool {
+        self.emoji_view.as_ref().is_some_and(|v| v.query.is_some())
+    }
+
+    fn search_input(&mut self, actions: Vec<Action>) -> Vec<Action> {
+        let mut out = Vec::new();
+        let mut changed = false;
+        for action in actions {
+            let Some(query) = self.emoji_view.as_mut().and_then(|v| v.query.as_mut()) else {
+                out.push(action);
+                continue;
+            };
+            match action {
+                Action::Commit(t) if t == "\n" => {
+                    if let Some(view) = self.emoji_view.as_mut() {
+                        view.query = None;
+                    }
+                    changed = true;
+                }
+                Action::Commit(t) => {
+                    *query = text::nfc(&format!("{query}{t}"));
+                    changed = true;
+                }
+                Action::DeleteBefore(_) => {
+                    let cut = text::delete_before(query, BackspaceMode::Grapheme).len();
+                    query.truncate(query.len() - cut);
+                    changed = true;
+                }
+                Action::StateChanged => changed = true,
+                other => out.push(other),
+            }
+        }
+        if changed {
+            out.push(Action::StateChanged);
+        }
+        out
+    }
+
+    fn pick_emoji(&mut self, text: String) -> Vec<Action> {
+        if text.is_empty() {
+            return Vec::new();
+        }
+        let private = self.settings.global.incognito
+            || self.field.no_learning
+            || self.field.purpose == FieldPurpose::Password;
+        let learning = self.layout_settings().is_some_and(|s| s.learning);
+        if learning && !private {
+            self.recents.retain(|r| *r != text);
+            self.recents.insert(0, text.clone());
+            self.recents.truncate(emoji::RECENTS);
+        }
+        vec![Action::Commit(text), Action::StateChanged]
+    }
+
+    fn emoji_state(&self) -> Option<EmojiState> {
+        let view = self.emoji_view.as_ref()?;
+        let chain = speech::locale_chain(&self.settings.global.ui_locales);
+        let mut chain = chain;
+        chain.push("en".to_string());
+        let item = |e: &emoji::Emoji| EmojiItem {
+            text: e.text.clone(),
+            name: self
+                .emoji_data
+                .name(&chain, &e.text)
+                .unwrap_or(&e.name)
+                .to_string(),
+            variants: e.variants.clone(),
+        };
+        let groups = self.emoji_data.groups();
+        let emojis = match &view.query {
+            Some(q) => self
+                .emoji_data
+                .search(&chain, q, emoji::RESULTS)
+                .into_iter()
+                .map(item)
+                .collect(),
+            None => groups
+                .get(view.category)
+                .map(|g| g.emojis.iter().map(item).collect())
+                .unwrap_or_default(),
+        };
+        Some(EmojiState {
+            categories: groups.iter().map(|g| g.name.clone()).collect(),
+            category: view.category,
+            emojis,
+            query: view.query.clone(),
+            recents: self.recents.clone(),
+        })
     }
 
     fn conversion_candidates(&self) -> Vec<String> {
@@ -607,6 +764,32 @@ impl Engine {
                 out
             }
             Event::PickSuggestion { index, .. } => self.pick_suggestion(index),
+            Event::EmojiCategory { index } => {
+                let count = self.emoji_data.groups().len();
+                match self.emoji_view.as_mut() {
+                    Some(view) if usize::from(index) < count => {
+                        view.category = usize::from(index);
+                        view.query = None;
+                        vec![Action::StateChanged]
+                    }
+                    _ => Vec::new(),
+                }
+            }
+            Event::PickEmoji { text, .. } => self.pick_emoji(text),
+            Event::EmojiSearch { active } => match self.emoji_view.as_mut() {
+                Some(view) => {
+                    view.query = active.then(String::new);
+                    vec![Action::StateChanged]
+                }
+                None => Vec::new(),
+            },
+            Event::CloseEmoji => {
+                if self.emoji_view.take().is_some() {
+                    vec![Action::StateChanged]
+                } else {
+                    Vec::new()
+                }
+            }
         }
     }
 
@@ -727,7 +910,7 @@ impl Engine {
     }
 
     fn delete(&self, escalated: bool) -> Vec<Action> {
-        if !self.reading.is_empty() {
+        if !self.reading.is_empty() || self.searching() {
             return vec![Action::DeleteBefore(String::new())];
         }
         let mut mode = self.backspace_mode();

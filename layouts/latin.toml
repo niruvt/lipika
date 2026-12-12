@@ -44,13 +44,18 @@ action = "next_layout"
 array = false
 swipeable = false
 
+[key.emoji]
+action = "emoji"
+array = false
+swipeable = false
+
 [screen.main]
-keys = ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "a", "s", "d", "f", "g", "h", "j", "k", "l", "@shift", "z", "x", "c", "v", "b", "n", "m", "@bksp", "@symbols", "@globe", "@space", ".", "@enter"]
+keys = ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "a", "s", "d", "f", "g", "h", "j", "k", "l", "@shift", "z", "x", "c", "v", "b", "n", "m", "@bksp", "@symbols", "@globe", "@emoji", "@space", ".", "@enter"]
 
 [screen.shifted]
 generate = { base = "main", transform = "uppercase" }
 
 [screen.symbols]
-keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "@", "#", "$", "_", "\\", "*", "-", "=", "(", ")", "!", "\"", "'", ":", ";", "/", "?", "@bksp", "@symbols", "@globe", "@space", ".", "@enter"]
+keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "@", "#", "$", "_", "\\", "*", "-", "=", "(", ")", "!", "\"", "'", ":", ";", "/", "?", "@bksp", "@symbols", "@globe", "@emoji", "@space", ".", "@enter"]
 swipeable = false
 

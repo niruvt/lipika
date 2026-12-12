@@ -72,6 +72,8 @@ pub mod ids {
     pub const LAYOUT_UNKNOWN_CONVERSION_ENGINE: &str = "layout-unknown-conversion-engine";
     pub const CONVERSION_SOURCE_SYNTAX: &str = "conversion-source-syntax";
     pub const CONVERSION_NOT_DECLARED: &str = "conversion-not-declared";
+    pub const EMOJI_DATA_SYNTAX: &str = "emoji-data-syntax";
+    pub const EMOJI_NAMES_SYNTAX: &str = "emoji-names-syntax";
     pub const FFI_NULL_ARGUMENT: &str = "ffi-null-argument";
     pub const FFI_INVALID_ARGUMENT: &str = "ffi-invalid-argument";
     pub const FFI_NO_ENGINE: &str = "ffi-no-engine";
@@ -89,6 +91,7 @@ pub mod ids {
     pub const LABEL_NEXT_LAYOUT: &str = "label-next-layout";
     pub const LABEL_NEXT_INPUT_METHOD: &str = "label-next-input-method";
     pub const LABEL_HIDE: &str = "label-hide";
+    pub const LABEL_EMOJI: &str = "label-emoji";
 
     pub const ALL: &[&str] = &[
         FILE_TOO_LARGE,
@@ -129,6 +132,8 @@ pub mod ids {
         LAYOUT_UNKNOWN_CONVERSION_ENGINE,
         CONVERSION_SOURCE_SYNTAX,
         CONVERSION_NOT_DECLARED,
+        EMOJI_DATA_SYNTAX,
+        EMOJI_NAMES_SYNTAX,
         FFI_NULL_ARGUMENT,
         FFI_INVALID_ARGUMENT,
         FFI_NO_ENGINE,
@@ -144,5 +149,6 @@ pub mod ids {
         LABEL_NEXT_LAYOUT,
         LABEL_NEXT_INPUT_METHOD,
         LABEL_HIDE,
+        LABEL_EMOJI,
     ];
 }

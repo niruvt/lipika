@@ -45,6 +45,21 @@ pub fn state(s: &State) -> Value {
         "array": s.array.as_ref().map(open_array),
         "preview": s.preview.as_ref().map(|p| json!({ "prefix": p.prefix, "keys": p.keys })),
         "suggestions": suggestions,
+        "emoji_enabled": s.emoji_enabled,
+        "emoji": s.emoji.as_ref().map(|e| {
+            let emojis: Vec<Value> = e
+                .emojis
+                .iter()
+                .map(|i| json!({ "text": i.text, "name": i.name, "variants": i.variants }))
+                .collect();
+            json!({
+                "categories": e.categories,
+                "category": e.category,
+                "emojis": emojis,
+                "query": e.query,
+                "recents": e.recents,
+            })
+        }),
     })
 }
 
@@ -188,6 +203,7 @@ fn action_name(a: KeyAction) -> &'static str {
         KeyAction::NextLayout => "next_layout",
         KeyAction::NextInputMethod => "next_input_method",
         KeyAction::Hide => "hide",
+        KeyAction::Emoji => "emoji",
     }
 }
 

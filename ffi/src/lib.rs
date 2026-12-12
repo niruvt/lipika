@@ -289,6 +289,27 @@ pub unsafe extern "C" fn sc_add_conversion_source(
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn sc_add_emoji_list(engine: *mut ScEngine, data: ScStr) -> i32 {
+    guard(engine, "sc_add_emoji_list", |h| {
+        let data = unsafe { arg_bytes(data, "data") }?;
+        Ok(h.engine()?.add_emoji_list(data)?)
+    })
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn sc_add_emoji_names(
+    engine: *mut ScEngine,
+    locale: ScStr,
+    data: ScStr,
+) -> i32 {
+    guard(engine, "sc_add_emoji_names", |h| {
+        let locale = unsafe { arg_text(locale, "locale") }?;
+        let data = unsafe { arg_bytes(data, "data") }?;
+        Ok(h.engine()?.add_emoji_names(locale, data)?)
+    })
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn sc_lexicon_complete(
     engine: *mut ScEngine,
     layout_id: ScStr,

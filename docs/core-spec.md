@@ -108,7 +108,8 @@ All data below comes from ICU4X / CLDR (Unicode-3.0 licence, GPLv3-compatible).
 ### 3.1f Emoji screen
 - The master file has `emoji = true | false` (default `true`); the user setting `emoji` overrides it, edited by the front ends.
 - When enabled, an `action = "emoji"` key opens a built-in emoji screen, not tied to any layout: categories and order from Unicode's emoji data; skin-tone and other variants by long-press; recently used emojis, kept only in the encrypted store and only when learning is on; **search**: while the search box is active, typed keys go into the screen's query (reported in `state()`), not to the app, and results come from CLDR emoji names in the UI locale. Emoji sequences are single graphemes for backspace.
-- When disabled, `emoji` keys are hidden from `state()`.
+- When disabled, `emoji` keys are hidden from `state()` (`state().emoji_enabled` is false; shells hide keys whose action is `emoji`).
+- Engine interface: `add_emoji_list(bytes)` (Unicode's `emoji-test.txt`, fully-qualified forms only; `name: qualifier` entries following their base become its variants; the `Component` group is no category) and `add_emoji_names(locale, bytes)` (TSV `emoji<TAB>name<TAB>keyword | keyword`, from CLDR annotations). Events `EmojiCategory { index }`, `PickEmoji { text, t }` (the base or a variant), `EmojiSearch { active }`, `CloseEmoji`. `state().emoji`: categories, chosen category, its emojis (or up to 64 search results) with names in the UI locales then English and their variants, the query, and up to 32 recents. Search matches name prefixes first, then keyword prefixes, then name substrings. While searching, enter ends the search.
 - Data: Unicode's emoji list and CLDR emoji annotations (Unicode-3.0), added by the user and passed in by the shell like word sources.
 
 ### 3.2 Example: Marathi (chakra only)

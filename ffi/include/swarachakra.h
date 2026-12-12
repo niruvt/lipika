@@ -29,6 +29,10 @@ extern "C" {
 #define SC_EVENT_TIMER 9
 #define SC_EVENT_CONTEXT 10
 #define SC_EVENT_PICK_SUGGESTION 11
+#define SC_EVENT_EMOJI_CATEGORY 12
+#define SC_EVENT_PICK_EMOJI 13
+#define SC_EVENT_EMOJI_SEARCH 14
+#define SC_EVENT_CLOSE_EMOJI 15
 
 #define SC_PHYS_CODE 0
 #define SC_PHYS_CHAR 1
@@ -148,6 +152,8 @@ int32_t sc_backspace_modes(ScEngine *engine, ScStr layout_id, ScStr *out);
 int32_t sc_add_word_source(ScEngine *engine, ScStr layout_id, ScStr format, ScStr role,
                            ScStr data);
 int32_t sc_add_conversion_source(ScEngine *engine, ScStr layout_id, ScStr data);
+int32_t sc_add_emoji_list(ScEngine *engine, ScStr data);
+int32_t sc_add_emoji_names(ScEngine *engine, ScStr locale, ScStr data);
 int32_t sc_lexicon_complete(ScEngine *engine, ScStr layout_id, ScStr prefix, uint32_t limit,
                             ScStr *out);
 int32_t sc_add_speech_source(ScEngine *engine, ScStr locale, ScStr data);

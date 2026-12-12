@@ -3,7 +3,7 @@
 The lexicon of one layout (spec §9.1): the words, suffixes and n-grams that suggestions and swipe decoding (later milestones) will search. Each comes with a frequency. The engine keeps one lexicon per layout.
 
 ## Modules, exports and MAX_CONTEXT (L1–L15)
-`read` turns the bytes of a word source into `(entry, frequency)` pairs, and `compiled` writes and reads the startup cache. Both are re-exported so shells and tests can use them directly. `MAX_CONTEXT` is the most words of context a next-word lookup uses.
+`read` turns the bytes of a word source into `(entry, frequency)` pairs (its unpacking is shared with the emoji data), and `compiled` writes and reads the startup cache. Both are re-exported so shells and tests can use them directly. `MAX_CONTEXT` is the most words of context a next-word lookup uses.
 
 ## Lexicon (L17–L22)
 Three sorted maps: word → frequency, suffix → frequency, and word sequence → frequency for n-grams. A sorted map (Rust's `BTreeMap`) keeps entries in alphabetical order, so all words starting with a prefix sit next to each other.

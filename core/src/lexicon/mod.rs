@@ -1,5 +1,5 @@
 mod compiled;
-mod read;
+pub(crate) mod read;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Bound;

@@ -28,6 +28,7 @@ const GLOBAL_FIELDS: &[&str] = &[
     "dead_zone",
     "hysteresis",
     "backspace_repeat_escalation",
+    "emoji",
 ];
 const LAYOUT_FIELDS: &[&str] = &[
     "learning",
@@ -54,6 +55,7 @@ pub struct GlobalSettings {
     pub dead_zone: f64,
     pub hysteresis: f64,
     pub backspace_repeat_escalation: bool,
+    pub emoji: Option<bool>,
 }
 
 impl Default for GlobalSettings {
@@ -68,6 +70,7 @@ impl Default for GlobalSettings {
             dead_zone: 0.25,
             hysteresis: 0.10,
             backspace_repeat_escalation: false,
+            emoji: None,
         }
     }
 }
@@ -174,6 +177,7 @@ fn global(t: &Table, d: &mut Diag) -> GlobalSettings {
         g.hysteresis = v;
     }
     g.backspace_repeat_escalation = flag(t, "backspace_repeat_escalation", b, d);
+    g.emoji = opt_bool(t, "emoji", b, d);
     g
 }
 

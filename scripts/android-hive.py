@@ -24,6 +24,7 @@ SPECIAL = {
     "@string/space": "space",
     "@string/enter": "enter",
     "@string/english": "globe",
+    "@string/emoji": "emoji",
 }
 OVERRIDES = {
     "devanagari": {"51": "ऱ्य"},
@@ -57,7 +58,20 @@ def grid(path):
                 slots.append({"slot": key.get(ANDROID + "codes"), "x": x, "y": y, "w": w, "h": h})
             x += w
         y += row_h + gap_y
-    return {"height": y, "slots": slots}
+    return {"height": y, "slots": split_space(slots)}
+
+
+def split_space(slots):
+    globe = next(s for s in slots if s["slot"] == "@string/english")
+    out = []
+    for s in slots:
+        if s["slot"] != "@string/space":
+            out.append(s)
+            continue
+        emoji = dict(s, slot="@string/emoji", w=globe["w"])
+        space = dict(s, x=s["x"] + globe["w"], w=s["w"] - globe["w"])
+        out.extend([emoji, space])
+    return out
 
 
 def labels(java):

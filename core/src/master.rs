@@ -7,11 +7,12 @@ use crate::message::{Message, Parsed};
 
 pub const FORMAT_VERSION: i64 = 1;
 
-const TOP_FIELDS: &[&str] = &["format_version", "layouts"];
+const TOP_FIELDS: &[&str] = &["format_version", "layouts", "emoji"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Master {
     pub layouts: Vec<String>,
+    pub emoji: bool,
 }
 
 pub fn parse_master(bytes: &[u8]) -> Result<Parsed<Master>, Vec<Message>> {
@@ -31,11 +32,12 @@ pub fn parse_master(bytes: &[u8]) -> Result<Parsed<Master>, Vec<Message>> {
             }
         }
     }
+    let emoji = opt_bool(&root, "emoji", "", &mut d).unwrap_or(true);
     if !d.errors.is_empty() {
         return Err(d.errors);
     }
     Ok(Parsed {
-        value: Master { layouts },
+        value: Master { layouts, emoji },
         warnings: d.warnings,
     })
 }

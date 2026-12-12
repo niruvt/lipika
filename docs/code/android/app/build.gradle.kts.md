@@ -12,4 +12,4 @@ Debug builds are signed with the committed `debug.keystore` (a debug key with th
 Kotlin compiles for Java 17.
 
 ## copyCoreAssets (L61–L72)
-Before every build, the repository's `layouts/`, `i18n/`, `speech/` and `words/` folders are copied (a folder that does not exist yet, such as `words/` before you add dictionaries, is skipped) into the app's assets, so the app always ships exactly the files the core is tested with, without keeping copies in `android/`.
+Before every build, the repository's `layouts/`, `i18n/`, `speech/`, `words/` and `emoji/` folders are copied (a folder that does not exist yet, such as `words/` before you add dictionaries, is skipped) into the app's assets, so the app always ships exactly the files the core is tested with, without keeping copies in `android/`.

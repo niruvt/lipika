@@ -3,6 +3,7 @@
 mod config;
 pub mod conversion;
 
+pub mod emoji;
 pub mod engine;
 pub mod i18n;
 pub mod layout;

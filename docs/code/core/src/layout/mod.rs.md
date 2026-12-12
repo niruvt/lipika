@@ -8,10 +8,10 @@ The layout model: the types a parsed layout file turns into (spec §3). The pars
 ## Layout (L20–L41)
 The whole layout: ID, native name, names per UI locale, script code, text direction, whether swipe is allowed, its backspace default and the backspace modes its script offers (default first, spec §6.1), word sources, an optional conversion engine, the languages whose coverage is checked, its own spoken names per locale (`[speech.<locale>]`), groups, the optional preview, array templates, the two key arrangements, and the physical and IPA sections. There are no wheel angles: those are shell data (spec §3.1a). Collections use `BTreeMap`, a map kept sorted by key. Its iteration order is always the same, which helps keep the core deterministic (spec §1.2). `ipa` is simply empty when there is no `[ipa]` table, so a layout without IPA behaves identically by construction.
 
-## TextDirection, Conversion, WordSource, WordFormat, WordRole (L43–L148)
+## TextDirection, Conversion, WordSource, WordFormat, WordRole (L43–L137)
 Small types for the header: left-to-right or right-to-left, a conversion declaration (spec §3.1e: the engine, of which only `table` is built in, and its source files, each in the `table` format), and a word list with its file, format and role (`words`, `suffixes` or `ngrams`). The format is one of the v1 readers of spec §9.1 (`plain`, `freq`, `hunspell`, `aosp`, `wordnet`, `corpus`, `ngram`); v2 formats are not accepted yet. Each enum has a `named` function that maps the spelling in the TOML file to the value. `pub(crate)` makes the function visible inside the core crate only, not to its users; the format and role names are public, because shells pass them to `add_word_source`.
 
-## Array and ArrayMode (L150–L170)
+## Array and ArrayMode (L150–L160)
 An array (spec §3.1a): an ordered list of 2–12 elements, the related outputs a key can give besides its own text, and its mode. An element may be empty: it types nothing but keeps the others at their positions. `mode` decides what an element types: `replace` gives the element alone, `append` the key's text followed by the element. How elements are reached is the shell's business: a wheel (the chakra) or a list.
 
 ## Screen and Screen::key (L172–L181)
@@ -29,11 +29,11 @@ What the screen entry was: literal text such as `"क"`, or a reference such as 
 ## LongPress and Preview (L215–L226)
 A key's long-press (spec §3.1b) is an action to perform, a lock of the screen the key opens, or a one-key page, named by the screen it lives in. A layout's `Preview` (at most one) holds the triggers after which it starts and the key texts it applies to.
 
-## Opens and ScreenReturn (L228–L250)
+## Opens and ScreenReturn (L228–L239)
 A screen switch: the target screen and when to come back: `after_one` (the default), `stay` or `toggle`.
 
-## KeyAction (L252–L285)
+## KeyAction (L252–L261)
 The special actions a key can perform: backspace, enter, space, next layout, next input method, hide. A key without a `label` shows a default label, and `label_id` gives the message ID of that label for each action (`label-backspace`, `label-enter`, …), so the shell renders it in the user's language.
 
-## Physical and PhysicalSource (L287–L307)
+## Physical and PhysicalSource (L290–L300)
 The physical keyboard section. Characters come either from the operating system's keyboard layout (`os`) or from `map`, which maps W3C key codes such as `KeyK` to text.

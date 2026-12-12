@@ -2,11 +2,11 @@
 
 The C header for the ABI, written by hand (user decision, M11) and checked by CI with `ffi/tests/c/smoke.c`. Its contents mirror `ffi/src/lib.rs` and `ffi/src/types.rs` exactly; change both together.
 
-## Guards and codes (L1–L61)
+## Guards and codes (L1–L65)
 The usual include guard and `extern "C"` for C++ callers. The status codes, the user-data key size, and the numbers for event kinds, physical keys, modifier bits, action kinds and "no compass element".
 
-## Types (L63–L137)
+## Types (L67–L141)
 `ScEngine` is opaque: C only ever holds a pointer to it. The structs (`ScStr`, `ScBuffer`, `ScPoint`, `ScRect`, the key entries, `ScEvent`, `ScAction`) have the same fields in the same order and with the same sizes as their Rust twins; booleans are `uint8_t`.
 
-## Functions (L139–L172)
+## Functions (L143–L178)
 Every `sc_` function with its parameters. Strings and bytes go in as `ScStr`; strings come out as `ScStr` valid until the next call on the engine; buffers come out as `ScBuffer` and are freed with `sc_free_buffer`. Every function except the two freeing ones returns a status code. `sc_toml_to_json` needs no engine.

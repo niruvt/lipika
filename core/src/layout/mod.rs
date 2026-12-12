@@ -257,6 +257,7 @@ pub enum KeyAction {
     NextLayout,
     NextInputMethod,
     Hide,
+    Emoji,
 }
 
 impl KeyAction {
@@ -268,6 +269,7 @@ impl KeyAction {
             "next_layout" => Some(Self::NextLayout),
             "next_input_method" => Some(Self::NextInputMethod),
             "hide" => Some(Self::Hide),
+            "emoji" => Some(Self::Emoji),
             _ => None,
         }
     }
@@ -280,6 +282,7 @@ impl KeyAction {
             Self::NextLayout => ids::LABEL_NEXT_LAYOUT,
             Self::NextInputMethod => ids::LABEL_NEXT_INPUT_METHOD,
             Self::Hide => ids::LABEL_HIDE,
+            Self::Emoji => ids::LABEL_EMOJI,
         }
     }
 }
