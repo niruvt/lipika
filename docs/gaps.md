@@ -4,8 +4,8 @@ What the old project (`niruvt/swarachakra`) does that our model cannot express, 
 
 ## Model gaps
 
-1. **`drop` removes more than the old pages did.** The old nukta and eyelash-ra pages emptied only the consonant places (codes 1–39) and kept punctuation, vowel and sign keys (`MainLanguageExceptionHandler.handleNukta*`, `handleEyelashRa`). Our nukta and eyelash-ra screens are now generated with `map` and `others = "drop"`, which also leaves out punctuation, the vowel and matra keys and the signs; only the mapped letters and the function keys remain. `others = "keep"` would instead keep every unmapped consonant typeable. Neither matches the old pages exactly.
-2. **Bare nukta in Bangla and Asomiya.** The old nukta page put the bare nukta mark at code 39, which is an empty place in these two scripts. A `map` can only change a key that exists on the base screen, so these nukta screens have no bare nukta mark. (Devanagari and Gujarati place it at the त्र / ત્ર place with `"@़"`.)
+1. ~~`drop` removes more than the old pages did.~~ Closed by the user: the vowels and punctuation on the old nukta page were a bug; our generated screens with `drop` show only the forms they make plus the function keys, as intended.
+2. ~~Bare nukta in Bangla and Asomiya.~~ Solved: generated screens can `add` keys, and every nukta screen that had a bare nukta in the old project (Devanagari, Gujarati, Bangla, Asomiya) adds it with `add = ["@…"]`.
 3. **Chakra centred on the keyboard.** The old danda and quote keys (codes 45–47) open their chakra at the keyboard's centre (`centerChakraOnKeyboard`). Our chakra moves only when it does not fit (spec §7.2). The layouts give these keys ordinary rings.
 4. **Halant preview after a cursor move.** The old `handlePreview()` re-reads the text before the cursor after every key and restarts halant mode if it ends in consonant + virama. Our preview ends on any `Context` change and starts again only on the next output.
 5. **Ten elements on eight physical directions** (shell stage). With `start_angle = 0`, east and west fall exactly between two elements, and two elements per array cannot be reached from a physical keyboard. Wheel angles and the compass table are now shell data (`SetWheel`); the shell's geometry file must settle them.
@@ -36,12 +36,12 @@ What the old project (`niruvt/swarachakra`) does that our model cannot express, 
 ## Shell-stage items
 
 23. **Malayalam എ wheel angle.** The 12-element എ key puts the vowels on the right half and their signs mirrored on the left when its wheel starts at 15°. That `start_angle` is shell data now: the shell's geometry file must send it with `SetWheel` as a per-key override for `എ`.
-24. **Latin shifted IDs.** The shifted Latin screen is still written by hand, so its capitals have their own IDs (`Q`, not `q`) and need their own places in the geometry file. The case transform of milestone 5e will generate it from `main`, keeping the base IDs.
-25. **Shared punctuation IDs.** On the Indic main screens, `.`, `,` and `"` are key tables named `stop`, `comma` and `dquote`, because the symbols screens have literal `.`, `,` and `"` keys at other places; two keys with the same ID would be drawn at one place.
+24. **Latin shifted screen.** The shifted Latin screen is still written by hand, so its capitals record no source key and the geometry file must place them itself. The case transform of milestone 5e will generate it from `main`, so each capital records its lower-case source.
+25. ~~Shared punctuation IDs.~~ Obsolete: key IDs never decide placement (spec §3.1), so `.`, `,` and `"` are literal IDs again on every screen.
 
 ## Names for native-speaker review
 
-Keys whose text is clear are named by that text. These names were chosen for screens and the keys that open them (spec §3.1); each needs checking:
+Keys whose text is clear are named by that text. Screens and the keys that open them have native names only where a native speaker confirmed them (Devanagari, Asomiya, Bangla, Gujarati, Malayalam); Odia, Kannada, Telugu and Punjabi use English names (`nukta`, `trakar`, `rafar`, `symbols`) until confirmed:
 
 | Layout | Nukta | Trakar (consonant + ्र) | Rafar (र् + consonant) | Symbols | Other |
 |---|---|---|---|---|---|
@@ -49,10 +49,10 @@ Keys whose text is clear are named by that text. These names were chosen for scr
 | Gujarati | નુક્તો | રકાર | રેફ | ચિહ્નો | |
 | Bangla | নুক্তা | র-ফলা | রেফ | চিহ্ন | |
 | Asomiya | নুক্তা | ৰ-ফলা | ৰেফ | চিহ্ন | |
-| Odia | ନୁକ୍ତା | ର-ଫଳା | ରେଫ | ଚିହ୍ନ | |
-| Kannada | – | ರ-ಒತ್ತು | ರೇಫ | ಚಿಹ್ನೆಗಳು | |
-| Telugu | – | ర-వత్తు | రేఫ | గుర్తులు | |
-| Punjabi | – | – | – | ਚਿੰਨ੍ਹ | |
+| Odia | nukta | trakar | rafar | symbols | (English until confirmed) |
+| Kannada | – | trakar | rafar | symbols | (English until confirmed) |
+| Telugu | – | trakar | rafar | symbols | (English until confirmed) |
+| Punjabi | – | – | – | symbols | (English until confirmed) |
 | Malayalam | – | – | – | ചിഹ്നങ്ങൾ | chillu screen and key: ചില്ല് (from the spec) |
 
 

@@ -77,8 +77,8 @@ const SCRIPTS: [Script; 9] = [
         sign_i: "ି",
         vowel: "ଅ",
         vowel_aa: "ଆ",
-        trakar: Some(("ର-ଫଳା", "କ୍ର")),
-        symbols: "ଚିହ୍ନ",
+        trakar: Some(("trakar", "କ୍ର")),
+        symbols: "symbols",
         digit_one: "୧",
     },
     Script {
@@ -87,8 +87,8 @@ const SCRIPTS: [Script; 9] = [
         sign_i: "ಿ",
         vowel: "ಅ",
         vowel_aa: "ಆ",
-        trakar: Some(("ರ-ಒತ್ತು", "ಕ್ರ")),
-        symbols: "ಚಿಹ್ನೆಗಳು",
+        trakar: Some(("trakar", "ಕ್ರ")),
+        symbols: "symbols",
         digit_one: "೧",
     },
     Script {
@@ -97,8 +97,8 @@ const SCRIPTS: [Script; 9] = [
         sign_i: "ి",
         vowel: "అ",
         vowel_aa: "ఆ",
-        trakar: Some(("ర-వత్తు", "క్ర")),
-        symbols: "గుర్తులు",
+        trakar: Some(("trakar", "క్ర")),
+        symbols: "symbols",
         digit_one: "౧",
     },
     Script {
@@ -118,7 +118,7 @@ const SCRIPTS: [Script; 9] = [
         vowel: "ਅ",
         vowel_aa: "ਆ",
         trakar: None,
-        symbols: "ਚਿੰਨ੍ਹ",
+        symbols: "symbols",
         digit_one: "੧",
     },
     Script {
@@ -230,8 +230,8 @@ fn every_indic_script_types_its_letters() {
         assert_eq!(aa, [script.vowel_aa], "{id} vowel");
         let layout = e.layout();
         if let Some((screen, trakar)) = script.trakar {
-            let generated = layout.screens[screen].key(ka).and_then(|k| k.text());
-            assert_eq!(generated, Some(trakar), "{id} trakar");
+            let generated = layout.screens[screen].key(trakar).expect("trakar key");
+            assert_eq!(generated.source.as_deref(), Some(ka), "{id} trakar");
         }
         let digit = layout.screens[script.symbols].key(script.digit_one);
         assert!(digit.is_some(), "{id} digits");

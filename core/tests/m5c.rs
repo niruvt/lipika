@@ -70,6 +70,10 @@ action = "backspace"
 label = "़"
 array = false
 
+[key.extra]
+label = "x"
+array = false
+
 [screen.main]
 keys = ["क", "र", "ख", "@bksp"]
 
@@ -77,7 +81,7 @@ keys = ["क", "र", "ख", "@bksp"]
 generate = { base = "main", keys = "$consonants - $ra", suffix = "्र", others = "drop" }
 
 [screen.mapped]
-generate = { base = "main", map = { "क" = "क़", "ख" = "@mark" }, others = "drop" }
+generate = { base = "main", map = { "क" = "क़", "ख" = "@mark" }, add = ["@extra"], others = "drop" }
 
 [screen.plain]
 generate = { base = "main", keys = "$consonants", prefix = "र्" }
@@ -237,39 +241,47 @@ fn group_expressions_combine_left_to_right() {
     assert!(mr.groups["consonants"].contains(&"र".to_string()));
     let trakar = &mr.screens["trakar"];
     assert_eq!(trakar.key("र").and_then(|k| k.text()), Some("र"));
-    assert_eq!(trakar.key("ख").and_then(|k| k.text()), Some("ख्र"));
+    assert_eq!(trakar.key("ख्र").and_then(|k| k.text()), Some("ख्र"));
     let unknown = GENERATED.replace("$consonants - $ra", "$consonants - $nope");
     assert!(layout_errors(&unknown).contains(&ids::LAYOUT_UNDEFINED_GROUP));
 }
 
 #[test]
-fn generated_screens_keep_the_base_ids() {
+fn generated_keys_record_their_source() {
     let mr = parse(MR);
     let main = &mr.screens["main"];
     let trakar = &mr.screens["trakar"];
-    let ka = trakar.key("क").expect("क place");
-    assert_eq!(ka.text(), Some("क्र"));
-    assert_eq!(ka.array, main.key("क").and_then(|k| k.array.clone()));
-    assert_eq!(trakar.key("a").and_then(|k| k.text()), Some("अ"));
-    let rafar = &mr.screens["rafar"];
-    assert_eq!(rafar.key("क").and_then(|k| k.text()), Some("र्क"));
+    let source = |key: &layout::Key| key.source.clone();
+    let kra = trakar.key("क्र").expect("क्र");
+    assert_eq!(source(kra).as_deref(), Some("क"));
+    assert_eq!(kra.array, main.key("क").and_then(|k| k.array.clone()));
+    assert!(trakar.key("क").is_none());
+    let a = trakar.key("a").expect("अ kept");
+    assert_eq!((a.text(), source(a).as_deref()), (Some("अ"), Some("a")));
+    let rka = mr.screens["rafar"].key("र्क").expect("र्क");
+    assert_eq!(source(rka).as_deref(), Some("क"));
+    assert!(main.keys.iter().all(|k| k.source.is_none()));
     let g = parse(GENERATED.as_bytes());
     let dropped = &g.screens["trakar"];
-    assert_eq!(dropped.key("क").and_then(|k| k.text()), Some("क्र"));
+    assert!(dropped.key("क्र").is_some() && dropped.key("ख्र").is_some());
     assert!(dropped.key("र").is_none());
-    assert_eq!(dropped.key("ख").and_then(|k| k.text()), Some("ख्र"));
     let bksp = dropped.key("bksp").expect("backspace kept");
     assert_eq!(bksp.action, Some(layout::KeyAction::Backspace));
+    assert_eq!(source(bksp).as_deref(), Some("bksp"));
     let mapped = &g.screens["mapped"];
-    assert_eq!(mapped.key("क").and_then(|k| k.text()), Some("क\u{93c}"));
-    assert!(mapped.key("क").is_some_and(|k| k.array.is_some()));
-    let mark = mapped.key("ख").expect("mark at the ख place");
-    assert_eq!(mark.content, KeyContent::Defined("mark".into()));
+    let nukta_ka = mapped.key("क\u{93c}").expect("क़");
+    assert_eq!(source(nukta_ka).as_deref(), Some("क"));
+    assert!(nukta_ka.array.is_some());
+    let mark = mapped.key("mark").expect("mark from the ख place");
+    assert_eq!(source(mark).as_deref(), Some("ख"));
     assert!(mark.array.is_none());
     assert!(mapped.key("र").is_none());
-    let plain = &g.screens["plain"];
-    let rka = plain.key("क").expect("र्क");
-    assert_eq!((rka.text(), rka.array.is_none()), (Some("र्क"), true));
+    let extra = mapped.key("extra").expect("added key");
+    assert_eq!((extra.text(), source(extra)), (Some("x"), None));
+    let plain = g.screens["plain"].key("र्क").expect("र्क");
+    assert!(plain.array.is_none());
+    let twice = GENERATED.replace("add = [\"@extra\"]", "add = [\"@mark\"]");
+    assert!(layout_errors(&twice).contains(&ids::LAYOUT_DUPLICATE_KEY));
     let unknown = GENERATED.replace("\"ख\" = \"@mark\"", "\"ज\" = \"x\"");
     assert!(layout_errors(&unknown).contains(&ids::LAYOUT_MAP_UNKNOWN_KEY));
     let both = GENERATED.replace("[screen.plain]\n", "[screen.plain]\nkeys = [\"क\"]\n");

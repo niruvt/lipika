@@ -114,6 +114,7 @@ impl Screen {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Key {
     pub id: String,
+    pub source: Option<String>,
     pub content: KeyContent,
     pub label: Option<String>,
     pub array: Option<Array>,

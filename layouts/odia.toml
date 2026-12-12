@@ -29,11 +29,11 @@ array = "matras"
 mode = "append"
 elements = ["୍", "ା", "ି", "ୀ", "ୁ", "ୂ", "େ", "ୈ", "ୋ", "ୌ"]
 
-[key.stop]
+[key."."]
 label = "."
 array = false
 
-[key.comma]
+[key.","]
 label = ","
 array = false
 
@@ -77,7 +77,7 @@ array = ["ୢ", "ଋ", "ୃ", "ୠ", "", "", "ଽ", "", "", "ଌ"]
 label = "।"
 array = ["॥", "", "ꣻ", "", "", "", "", "", "", ""]
 
-[key.dquote]
+[key."\""]
 label = "\""
 array = ["“", "”", "", "", "", "", "", "", "", ""]
 
@@ -85,26 +85,26 @@ array = ["“", "”", "", "", "", "", "", "", "", ""]
 label = "'"
 array = ["‘", "’", "", "", "", "", "", "", "", ""]
 
-[key."ନୁକ୍ତା"]
+[key.nukta]
 label = "଼"
 array = false
-opens = { screen = "ନୁକ୍ତା" }
+opens = { screen = "nukta" }
 long_press = { lock = true }
 
-[key."ର-ଫଳା"]
+[key.trakar]
 label = "୍ର"
 array = false
-opens = { screen = "ର-ଫଳା" }
+opens = { screen = "trakar" }
 
-[key."ରେଫ"]
+[key.rafar]
 label = "ର୍"
 array = false
-opens = { screen = "ରେଫ" }
+opens = { screen = "rafar" }
 
-[key."ଚିହ୍ନ"]
+[key.symbols]
 label = "୧୨୩"
 array = false
-opens = { screen = "ଚିହ୍ନ", return = "toggle" }
+opens = { screen = "symbols", return = "toggle" }
 
 [key."-"]
 label = "-"
@@ -132,18 +132,18 @@ action = "next_layout"
 array = false
 
 [screen.main]
-keys = ["@stop", "କ", "ଖ", "ଗ", "ଘ", "ଙ", "@bksp", "@comma", "@ା", "ଚ", "ଛ", "ଜ", "ଝ", "ଞ", "@!", "ଟ", "ଠ", "ଡ", "ଢ", "ଣ", "@ଂ", "@?", "@ଅ", "ତ", "ଥ", "ଦ", "ଧ", "ନ", "@ଁ", "@।", "ପ", "ଫ", "ବ", "ଭ", "ମ", "@dquote", "@ୃ", "ଯ", "ର", "ଲ", "ୱ", "ଶ", "@'", "ଷ", "ସ", "ହ", "ଳ", "କ୍ଷ", "@ଃ", "@ଚିହ୍ନ", "ଜ୍ଞ", "@ଶ୍ରୀ", "@ନୁକ୍ତା", "@ର-ଫଳା", "@ରେଫ", "@globe", "@space", "@enter"]
+keys = ["@.", "କ", "ଖ", "ଗ", "ଘ", "ଙ", "@bksp", "@,", "@ା", "ଚ", "ଛ", "ଜ", "ଝ", "ଞ", "@!", "ଟ", "ଠ", "ଡ", "ଢ", "ଣ", "@ଂ", "@?", "@ଅ", "ତ", "ଥ", "ଦ", "ଧ", "ନ", "@ଁ", "@।", "ପ", "ଫ", "ବ", "ଭ", "ମ", "@\"", "@ୃ", "ଯ", "ର", "ଲ", "ୱ", "ଶ", "@'", "ଷ", "ସ", "ହ", "ଳ", "କ୍ଷ", "@ଃ", "@symbols", "ଜ୍ଞ", "@ଶ୍ରୀ", "@nukta", "@trakar", "@rafar", "@globe", "@space", "@enter"]
 
-[screen."ନୁକ୍ତା"]
+[screen.nukta]
 generate = { base = "main", map = { "ଡ" = "ଡ଼", "ଢ" = "ଢ଼" }, others = "drop" }
 
-[screen."ର-ଫଳା"]
+[screen.trakar]
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "୍ର", others = "keep" }
 
-[screen."ରେଫ"]
+[screen.rafar]
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "ର୍", others = "keep" }
 
-[screen."ଚିହ୍ନ"]
-keys = ["1", "2", "3", "୧", "୨", "୩", "+", "@bksp", "4", "5", "6", "୪", "୫", "୬", "−", "7", "8", "9", "୭", "୮", "୯", "÷", "=", "#", "0", "*", ",", "୦", ".", "×", "%", "₹", "@$", "√", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", "\"", "॥", "_", "@-", "^", "`", "|", "@ଚିହ୍ନ", "@", "™", "©", "®", "&", "ॐ", "¶", "@globe", "@space", "@enter"]
+[screen.symbols]
+keys = ["1", "2", "3", "୧", "୨", "୩", "+", "@bksp", "4", "5", "6", "୪", "୫", "୬", "−", "7", "8", "9", "୭", "୮", "୯", "÷", "=", "#", "0", "*", ",", "୦", ".", "×", "%", "₹", "@$", "√", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", "\"", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "ॐ", "¶", "@globe", "@space", "@enter"]
 array = false
 

@@ -40,7 +40,7 @@ const WORD_SOURCE_FIELDS: &[&str] = &["file", "format", "role"];
 const ATTR_FIELDS: &[&str] = &["array", "swipeable"];
 const KEY_EXTRA: &[&str] = &["label", "opens", "action", "mode", "long_press"];
 const LONG_PRESS_FIELDS: &[&str] = &["action", "lock", "keys"];
-const GENERATE_FIELDS: &[&str] = &["base", "keys", "prefix", "suffix", "map", "others"];
+const GENERATE_FIELDS: &[&str] = &["base", "keys", "prefix", "suffix", "map", "add", "others"];
 const PREVIEW_FIELDS: &[&str] = &["starts_after", "keys"];
 const OPENS_FIELDS: &[&str] = &["screen", "return"];
 const ARRAY_FIELDS: &[&str] = &["elements", "mode"];
@@ -157,6 +157,7 @@ struct Generate {
     prefix: String,
     suffix: String,
     map: Vec<(String, MapTarget)>,
+    add: Vec<Value>,
     others: Others,
     attrs: Attrs,
 }
@@ -629,7 +630,11 @@ impl Parser {
             Some(mt) => self.map(mt, &join(path, "map")),
             None => Vec::new(),
         };
-        if prefix.is_empty() && suffix.is_empty() && map.is_empty() {
+        let add = match opt_array(t, "add", path, &mut self.d) {
+            Some(list) => list.clone(),
+            None => Vec::new(),
+        };
+        if prefix.is_empty() && suffix.is_empty() && map.is_empty() && add.is_empty() {
             self.d
                 .error(with_path(ids::LAYOUT_GENERATE_NEEDS_CHANGE, path));
         }
@@ -644,6 +649,7 @@ impl Parser {
             prefix: nfc(&prefix),
             suffix: nfc(&suffix),
             map,
+            add,
             others: others.unwrap_or(Others::Keep),
             attrs,
         };
@@ -747,10 +753,10 @@ impl Parser {
                     used.insert(id.clone());
                     let content = KeyContent::Defined(id.clone());
                     let none = Attrs::default();
-                    let mut placed =
-                        self.resolve(key.id.clone(), content, Some(def), &none, defaults);
+                    let mut placed = self.resolve(id.clone(), content, Some(def), &none, defaults);
+                    placed.source = Some(key.id.clone());
                     self.apply(&mut placed, &generate.attrs);
-                    screen.keys.push(placed);
+                    self.push_unique(&mut screen, placed, &generate.path);
                     continue;
                 }
                 (Some((_, MapTarget::Text(text))), _) => Some(text.clone()),
@@ -760,8 +766,10 @@ impl Parser {
                 _ => None,
             };
             let mut key = key.clone();
+            key.source = Some(key.id.clone());
             match changed {
                 Some(text) => {
+                    key.id = text.clone();
                     match &mut key.content {
                         KeyContent::Text(content) => *content = text,
                         KeyContent::Defined(_) => key.label = Some(text),
@@ -771,9 +779,24 @@ impl Parser {
                 None if generate.others == Others::Drop && is_plain(&key) => continue,
                 None => {}
             }
-            screen.keys.push(key);
+            self.push_unique(&mut screen, key, &generate.path);
+        }
+        let none = Attrs::default();
+        let path = join(&generate.path, "add");
+        let added = self.screen(&generate.add, &path, &none, defaults, keys, used);
+        for key in added.keys {
+            self.push_unique(&mut screen, key, &path);
         }
         screen
+    }
+
+    fn push_unique(&mut self, screen: &mut Screen, key: Key, path: &str) {
+        if screen.key(&key.id).is_some() {
+            let m = with_path(ids::LAYOUT_DUPLICATE_KEY, path);
+            self.d.error(m.arg("key", &key.id));
+            return;
+        }
+        screen.keys.push(key);
     }
 
     fn apply(&self, key: &mut Key, attrs: &Attrs) {
@@ -819,6 +842,7 @@ impl Parser {
         };
         Key {
             id,
+            source: None,
             content,
             label: def.and_then(|d| d.label.clone()),
             array,
