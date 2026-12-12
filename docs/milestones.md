@@ -1,6 +1,8 @@
 # Milestones
 
-**Order.** Milestones run in table order. Stage 1: everything the Android shell needs from the core (5d follow-up, 5e, 7–12); the core then counts as ready. Stage 2: the Android shell (A1). Stage 3: desktop (6: physical keyboard and compose; Linux shell), then other platforms, each as its own milestone.
+**Order.** Milestones run in table order. Stage 1: the core the Android shell needs (through 7, then 11, the C ABI). Stage 2: the Android shell (A1). Stage 3: the remaining core features (8, 8b, 8c, 9, 10, then 12); each also adds its small Android part (suggestion bar, conversion candidates, emoji screen, user-data storage, swipe trail), which A1 leaves room for. Stage 4: desktop (6: physical keyboard and compose; Linux shell), then other platforms, each as its own milestone.
+
+**Milestone 11 (moved before A1):** expose the complete §5 API and §12 ABI from the spec, including the parts whose features come later (suggestions, conversion, emoji, user data, swipe); until their milestone, they return empty results. The ABI's shape must not change when those features arrive.
 
 Every milestone ends with the story documentation in `docs/code/` for every file it added or changed (rules in `CLAUDE.md`, "Code documentation").
 
@@ -18,14 +20,14 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 5d | First real layouts: 9 Indic scripts + Latin, designed fresh from the old Swarachakra; gap report | §3 (all), §6.1, this file | all layouts parse and validate | done |
 | 5e | Unicode-driven layout features: case transform, coverage check, combining-mark flags, spoken names, Hangul via NFC | §3.1d, §13 (tests 50, 52–54, 57) | 50, 52–54, 57 | done |
 | 7 | Lexicon, v1 readers, compiled cache; word segmentation for scripts without spaces | §6, §9.1, §11, §13 | 20–21, 55 | todo |
+| 11 | C ABI, header, panic safety | §12, §13 | 33 | todo |
+| A1 | **Android shell** emulating `niruvt/swarachakra` with our spec (see "Milestone A1") | "Milestone A1" below, §5, §12 | runs on a device | todo |
 | 8 | Suggestions (completions, suffixes, next word) | §9.2, §13 | 22–24 | todo |
 | 8b | Conversion interface and built-in `table` engine | §3.1e, §13 (test 58) | 58 | todo |
 | 8c | Emoji screen with categories, variants, recents, search | §3.1f, §13 (test 59) | 59 | todo |
 | 9 | Learning store and encryption | §9.4, §11, §13 | 25–28 | todo |
 | 10 | Swipe capture and decoding | §7.3, §9.3, §13 | 17–19 | todo |
-| 11 | C ABI, header, panic safety | §12, §13 | 33 | todo |
 | 12 | Fuzzing, determinism, benchmarks | §11, §13 | 34–35 | todo |
-| A1 | **Android shell** emulating `niruvt/swarachakra` with our spec (see "Milestone A1") | "Milestone A1" below, §5, §12 | runs on a device | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
 ---
@@ -139,9 +141,9 @@ Visual configuration lives in the shells' own TOML files, designed when the shel
 
 **Shell-stage items from Unicode:** right-to-left layouts follow the Unicode Bidirectional Algorithm, and bracket labels are mirrored using Unicode `Bidi_Mirrored` data (via ICU4X or the MIT/Apache `unicode-bidi` crate); labels flagged as combining marks are drawn on ◌.
 
-## Milestone A1: Android shell (after milestone 12)
+## Milestone A1: Android shell (after milestone 11)
 
-Goal: a working Android keyboard that reproduces the `niruvt/swarachakra` keyboard using our spec, layouts and features. Starts with the learning task below; details are planned with the user before it begins.
+Goal: a working Android keyboard that reproduces the `niruvt/swarachakra` keyboard using our spec, layouts and features. Starts with the learning task below; details are planned with the user before it begins. Leave room in the UI for the later features (suggestion bar, emoji screen, swipe trail) and handle every action of §5.2, even those the core does not emit yet.
 
 ## Later: after the core
 

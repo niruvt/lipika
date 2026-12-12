@@ -546,7 +546,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 
 ## 14. Milestones for Claude Code
 
-One milestone per session; done only when its tests pass. **Order:** first everything the Android shell needs (the core is "ready" when it is ready for Android), then the Android shell, then the desktop work (physical keyboard, Linux) and other platforms. `docs/milestones.md` holds the authoritative order.
+One milestone per session; done only when its tests pass. **Order:** the core the Android shell needs and the C ABI first, then the Android shell, then the remaining core features (each with its Android part), then desktop (physical keyboard, Linux) and other platforms. `docs/milestones.md` holds the authoritative order.
 
 | # | Milestone | Tests |
 |---|---|---|

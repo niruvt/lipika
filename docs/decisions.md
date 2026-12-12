@@ -101,3 +101,4 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Count-less formats: `plain` by rank, `hunspell`/`wordnet` 1; merged sources sum; the 500k limit drops the least frequent. (User decision, M7.)
 - Word segmentation uses `WordSegmenter::new_lstm`: LSTM for Thai, Lao, Khmer and Burmese, and no Chinese/Japanese dictionary, which stays disabled (§6). (User-approved search, M7.)
 - Compiled lexicon: `SCLX` signature, format version 1, variable-length numbers; another version or damaged data is refused and the shell rebuilds it. Lexicons of unknown layouts in a cache are ignored. (M7 implementation choice.)
+- A1 comes right after 11 (C ABI); 8, 8b, 8c, 9, 10 and 12 follow it, each adding its Android part. The ABI exposes the full §5 API from the start (later features return empty), so nothing in A1 is reworked.
