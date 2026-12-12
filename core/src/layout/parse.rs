@@ -316,11 +316,11 @@ impl Parser {
         };
         check_fields(t, base, &[WORD_SOURCE_FIELDS], &mut self.d);
         let file = self.required_text(t, "file", base);
-        let format = self.required_text(t, "format", base);
+        let format = require_enum(t, "format", base, &mut self.d, WordFormat::named);
         let role = require_enum(t, "role", base, &mut self.d, WordRole::named);
         let ws = WordSource {
             file,
-            format,
+            format: format?,
             role: role?,
         };
         Some(ws)

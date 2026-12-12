@@ -64,6 +64,11 @@ pub mod ids {
     pub const I18N_INVALID_LOCALE: &str = "i18n-invalid-locale";
     pub const I18N_CATALOG_SYNTAX: &str = "i18n-catalog-syntax";
     pub const SPEECH_SOURCE_SYNTAX: &str = "speech-source-syntax";
+    pub const WORD_SOURCE_SYNTAX: &str = "word-source-syntax";
+    pub const WORD_SOURCE_GZIP: &str = "word-source-gzip";
+    pub const WORD_SOURCE_UNKNOWN_LAYOUT: &str = "word-source-unknown-layout";
+    pub const LEXICON_CACHE_INVALID: &str = "lexicon-cache-invalid";
+    pub const LEXICON_CACHE_VERSION: &str = "lexicon-cache-version";
 
     pub const MASTER_LAYOUT_COUNT: &str = "master-layout-count";
     pub const MASTER_DUPLICATE_LAYOUT: &str = "master-duplicate-layout";
@@ -109,6 +114,11 @@ pub mod ids {
         I18N_INVALID_LOCALE,
         I18N_CATALOG_SYNTAX,
         SPEECH_SOURCE_SYNTAX,
+        WORD_SOURCE_SYNTAX,
+        WORD_SOURCE_GZIP,
+        WORD_SOURCE_UNKNOWN_LAYOUT,
+        LEXICON_CACHE_INVALID,
+        LEXICON_CACHE_VERSION,
         MASTER_LAYOUT_COUNT,
         MASTER_DUPLICATE_LAYOUT,
         SETTINGS_UNKNOWN_LAYOUT,

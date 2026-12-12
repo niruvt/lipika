@@ -1,0 +1,4 @@
+dictionary=main:en,locale=en,description=Test,date=1,version=1
+ word=the,f=222,flags=,originalFreq=222
+  shortcut=teh,f=14
+ word=of,f=200

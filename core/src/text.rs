@@ -1,4 +1,4 @@
-use icu_normalizer::ComposingNormalizerBorrowed;
+use icu_normalizer::{ComposingNormalizerBorrowed, DecomposingNormalizerBorrowed};
 
 use icu_casemap::options::TitlecaseOptions;
 use icu_casemap::CaseMapper;
@@ -85,6 +85,26 @@ pub fn nfc(text: &str) -> String {
         .into_owned()
 }
 
+pub fn nfd(text: &str) -> String {
+    DecomposingNormalizerBorrowed::new_nfd()
+        .normalize(text)
+        .into_owned()
+}
+
+pub fn words(text: &str) -> Vec<&str> {
+    let segmenter = WordSegmenter::new_lstm(WordBreakInvariantOptions::default());
+    let mut breaks = segmenter.segment_str(text);
+    let mut found = Vec::new();
+    let mut previous = 0;
+    while let Some(end) = breaks.next() {
+        if end > previous && breaks.is_word_like() {
+            found.push(&text[previous..end]);
+        }
+        previous = end;
+    }
+    found
+}
+
 pub fn delete_before(before_cursor: &str, mode: BackspaceMode) -> &str {
     if before_cursor.is_empty() {
         return before_cursor;
@@ -114,8 +134,7 @@ fn last_code_point(text: &str) -> usize {
 }
 
 fn last_word(text: &str) -> usize {
-    let options = WordBreakInvariantOptions::default();
-    let segmenter = WordSegmenter::new_for_non_complex_scripts(options);
+    let segmenter = WordSegmenter::new_lstm(WordBreakInvariantOptions::default());
     let mut breaks = segmenter.segment_str(text);
     let mut previous = 0;
     let mut last_segment = 0;

@@ -58,8 +58,34 @@ impl TextDirection {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WordSource {
     pub file: String,
-    pub format: String,
+    pub format: WordFormat,
     pub role: WordRole,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WordFormat {
+    Plain,
+    Freq,
+    Hunspell,
+    Aosp,
+    Wordnet,
+    Corpus,
+    Ngram,
+}
+
+impl WordFormat {
+    pub fn named(name: &str) -> Option<Self> {
+        match name {
+            "plain" => Some(Self::Plain),
+            "freq" => Some(Self::Freq),
+            "hunspell" => Some(Self::Hunspell),
+            "aosp" => Some(Self::Aosp),
+            "wordnet" => Some(Self::Wordnet),
+            "corpus" => Some(Self::Corpus),
+            "ngram" => Some(Self::Ngram),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,7 +96,7 @@ pub enum WordRole {
 }
 
 impl WordRole {
-    pub(crate) fn named(name: &str) -> Option<Self> {
+    pub fn named(name: &str) -> Option<Self> {
         match name {
             "words" => Some(Self::Words),
             "suffixes" => Some(Self::Suffixes),

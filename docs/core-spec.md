@@ -310,7 +310,7 @@ enum Action {
 - `Engine::new(master_bytes, [layout_bytes…], settings_bytes)`; the engine switches layouts itself
 - `backspace_modes(layout_id)`: the modes available for that layout's script, default first (§6.1)
 - `layout()`: read-only parsed layout (keys, screens, arrays, each generated key's source, hints, IPA, display names); shells never parse TOML
-- `add_word_source(format, role, bytes)`
+- `add_word_source(layout_id, format, role, bytes)`: adds a source to that layout's lexicon; `lexicon(layout_id)` gives read-only access (frequencies, prefix completion)
 - `add_speech_source(locale, bytes)`: spoken-name data for the fallbacks of §3.1d, one TSV per locale (`output<TAB>name` per line, `#` comments); CLDR annotations under their locale, Unicode character names under `und`. `spoken_name(output)` and `spoken_key_name(screen, key)` return names in the UI locale; `state()` gives each open element's spoken name.
 - `compile_lexicon() -> bytes`, `load_compiled_lexicon(bytes)`: startup cache for slow devices
 - `load_user_data(blob, key: [u8; 32])`, `export_user_data() -> TSV` (explicit user request only), `wipe_user_data()`
@@ -320,7 +320,7 @@ enum Action {
 ## 6. Text handling and backspace
 
 - All output is NFC-normalized.
-- Word boundaries for scripts written without spaces (Thai, Lao, Khmer, Burmese) use the ICU4X word segmenter's LSTM or dictionary data (Unicode-3.0). The Chinese/Japanese dictionary stays **disabled** until the licence of its third-party sources (notably IPADIC) is confirmed GPLv3-compatible.
+- Word boundaries for scripts written without spaces (Thai, Lao, Khmer, Burmese) use the ICU4X word segmenter's LSTM data (Unicode-3.0; `WordSegmenter::new_lstm`, which uses no dictionary). The Chinese/Japanese dictionary stays **disabled** until the licence of its third-party sources (notably IPADIC) is confirmed GPLv3-compatible.
 - Segmentation follows the latest UAX #29. Recommended implementation: **ICU4X** (`icu_segmenter`, `icu_properties`, `icu_normalizer`; Unicode-3.0 licence, maintained by the Unicode Consortium, tracks the latest Unicode). Claude Code verifies availability of each needed property before relying on it. Normalization also uses ICU4X (`icu_normalizer`), so all Unicode behaviour comes from one source and one Unicode version; milestone 3 replaces the `unicode-normalization` crate used in milestone 1.
 - The core computes **what** to delete from `before_cursor` and returns `DeleteBefore(text)`; shells never count characters.
 - **Text mirror.** The core keeps its own copy of the text before the cursor and updates it after every `Commit` and `DeleteBefore` it emits. Every `Context` event from the shell replaces the copy: the shell is the authority. If the copy is empty while the shell may still have more text, the core deletes nothing until the shell reports again; it never guesses.
@@ -386,7 +386,7 @@ enum Action {
 ## 9. Lexicon, suggestions, swipe decoding, learning
 
 ### 9.1 Word sources
-Format is declared explicitly (`format`); extension-based detection is only a fallback. Every reader yields `(entry, frequency)`. Text is NFC-normalized; entries containing characters the layout cannot type are dropped. Roles: `words` (default), `suffixes`, `ngrams`.
+Format is declared explicitly (`format`); extension-based detection is only a fallback. Every reader yields `(entry, frequency)`. Text is NFC-normalized; entries containing characters the layout cannot type are dropped. Roles: `words` (default), `suffixes`, `ngrams`. Formats without counts: `plain` ranks by line order (first of n lines gets n, last gets 1); `hunspell` and `wordnet` give 1 per occurrence. A `freq` file may start with a header line. An entry in several sources gets the sum of their frequencies; past the entry limit the least frequent are dropped. Gzip is detected by its signature. A source with a malformed line is rejected whole (first bad line reported).
 
 | Format | `format` | Phase |
 |---|---|---|

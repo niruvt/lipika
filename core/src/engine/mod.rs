@@ -5,7 +5,8 @@ mod touch;
 use std::collections::BTreeMap;
 
 use crate::i18n::Translations;
-use crate::layout::{Key, Layout, Screen};
+use crate::layout::{Key, Layout, Screen, WordFormat, WordRole};
+use crate::lexicon::{self, Lexicon};
 use crate::limits::BEFORE_CURSOR_MAX_CHARS;
 use crate::message::{ids, Message};
 use crate::settings::{BackspaceMode, LayoutSettings, Settings};
@@ -235,6 +236,7 @@ pub struct Engine {
     warnings: Vec<Message>,
     translations: Translations,
     speech_sources: BTreeMap<String, BTreeMap<String, String>>,
+    lexicons: BTreeMap<String, Lexicon>,
     screen: String,
     previous: Option<String>,
     one_shot: bool,
@@ -302,6 +304,7 @@ impl Engine {
             warnings,
             translations,
             speech_sources: BTreeMap::new(),
+            lexicons: BTreeMap::new(),
             screen: MAIN_SCREEN.to_string(),
             previous: None,
             one_shot: false,
@@ -354,6 +357,36 @@ impl Engine {
             .entry(locale.to_string())
             .or_default()
             .extend(names);
+        Ok(())
+    }
+
+    pub fn add_word_source(
+        &mut self,
+        layout_id: &str,
+        format: WordFormat,
+        role: WordRole,
+        bytes: &[u8],
+    ) -> Result<(), Vec<Message>> {
+        let Some(layout) = self.layouts.iter().find(|l| l.id == layout_id) else {
+            let m = Message::new(ids::WORD_SOURCE_UNKNOWN_LAYOUT).arg("layout", layout_id);
+            return Err(vec![m]);
+        };
+        let lexicon = self.lexicons.entry(layout_id.to_string()).or_default();
+        lexicon.add(layout, format, role, bytes)
+    }
+
+    pub fn lexicon(&self, layout_id: &str) -> Option<&Lexicon> {
+        self.lexicons.get(layout_id)
+    }
+
+    pub fn compile_lexicon(&self) -> Vec<u8> {
+        lexicon::compile(&self.lexicons)
+    }
+
+    pub fn load_compiled_lexicon(&mut self, bytes: &[u8]) -> Result<(), Vec<Message>> {
+        let mut loaded = lexicon::load(bytes)?;
+        loaded.retain(|id, _| self.layouts.iter().any(|l| &l.id == id));
+        self.lexicons = loaded;
         Ok(())
     }
 

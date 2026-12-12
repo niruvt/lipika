@@ -10,6 +10,7 @@ publish = false
 
 [workspace.dependencies]
 fluent-bundle = "0.15"
+flate2 = "1"
 icu_casemap = "2"
 icu_locale = "2"
 icu_locale_core = "2"
