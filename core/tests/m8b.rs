@@ -148,12 +148,14 @@ fn the_reading_survives_its_own_context_and_ends_when_the_cursor_moves() {
     let echoed = e.handle_event(Event::Context {
         field,
         before_cursor: "ni".to_string(),
+        has_selection: false,
     });
     assert!(!echoed.contains(&Action::FinishComposing));
     assert_eq!(shown(&e).len(), 3);
     let moved = e.handle_event(Event::Context {
         field,
         before_cursor: "elsewhere".to_string(),
+        has_selection: false,
     });
     assert!(moved.contains(&Action::FinishComposing));
     assert!(shown(&e).is_empty());

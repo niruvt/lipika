@@ -21,7 +21,7 @@ Matches slots to keys: special codes first, then by character, also without a le
 Finds our nukta, trakar and rafar keys from the screens they open (a mapped screen, a suffix screen, a prefix screen) for the old codes 121, 52 and 53.
 
 ## main (L156–L193)
-Reads the grids, places every Indic layout's main and symbols screens, and places Latin by list order on the QWERTY grid, whose order our Latin lists follow.
+Reads the grids, places every Indic layout's main and symbols screens, and places Latin by list order on the QWERTY grid, whose order our Latin lists follow. It also writes `overflow = 0.5` in the chakra section.
 
-## number, quote, write (L196–L241)
+## number, quote, write (L196–L242)
 Writes the TOML: compact numbers, JSON-style quoted strings (valid TOML), the chakra, size and wheel sections, every grid level and every placement.

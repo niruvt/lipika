@@ -59,6 +59,7 @@ fn context(e: &mut Engine, before: &str, purpose: FieldPurpose) -> Vec<Action> {
             no_learning: false,
         },
         before_cursor: before.to_string(),
+        has_selection: false,
     })
 }
 

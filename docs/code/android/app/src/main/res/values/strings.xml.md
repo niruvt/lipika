@@ -1,4 +1,4 @@
 # android/app/src/main/res/values/strings.xml
 
-## Strings (L1–L18)
-The shell's own texts in English, in Android's translatable resource format. `swipe` labels the swipe-typing switch.
+## Strings (L1–L24)
+The shell's own texts in English, in Android's translatable resource format. `swipe` labels the swipe-typing switch. A2 adds the hint for reordering layouts, the drag handle's description, the "Look" card, the colour theme screen and its hint, and the chakra-delay line.

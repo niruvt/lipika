@@ -24,6 +24,10 @@ object Prefs {
     private const val AUTO_SPACE = "auto_space"
     private const val LEARNING = "learning"
     private const val SWIPE = "swipe"
+    private const val ORDER = "order"
+    private const val THEME = "theme"
+    private const val CHAKRA_DELAY = "chakra_delay"
+    const val DEFAULT_CHAKRA_DELAY = 70
     private const val MASTER = "layouts/keyboards.toml"
 
     fun of(context: Context): SharedPreferences = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
@@ -47,7 +51,33 @@ object Prefs {
         }
     }
 
+    fun data(context: Context, path: String): ByteArray? =
+        runCatching { asset(context, path) }.getOrNull()
+            ?: runCatching { asset(context, path.removeSuffix(".gz")) }.getOrNull()
+
     fun master(context: Context): ByteArray = asset(context, MASTER)
+
+    fun ordered(context: Context, all: List<LayoutInfo>): List<LayoutInfo> {
+        val saved = of(context).getString(ORDER, "")!!.split(',').filter { it.isNotEmpty() }
+        val known = saved.mapNotNull { id -> all.firstOrNull { it.id == id } }
+        return known + all.filter { it !in known }
+    }
+
+    fun setOrder(context: Context, ids: List<String>) {
+        of(context).edit().putString(ORDER, ids.joinToString(",")).putInt(VERSION, version(context) + 1).apply()
+    }
+
+    fun theme(context: Context): String = of(context).getString(THEME, "")!!
+
+    fun setTheme(context: Context, id: String) {
+        of(context).edit().putString(THEME, id).putInt(VERSION, version(context) + 1).apply()
+    }
+
+    fun chakraDelay(context: Context): Int = of(context).getInt(CHAKRA_DELAY, DEFAULT_CHAKRA_DELAY)
+
+    fun setChakraDelay(context: Context, ms: Int) {
+        of(context).edit().putInt(CHAKRA_DELAY, ms).apply()
+    }
 
     fun enabled(context: Context, all: List<LayoutInfo>): List<String> {
         val chosen = of(context).getStringSet(ENABLED, null) ?: return all.map { it.id }
@@ -91,7 +121,8 @@ object Prefs {
     fun settingsToml(context: Context, all: List<LayoutInfo>): ByteArray {
         val enabled = enabled(context, all).joinToString(", ") { JSONObject.quote(it) }
         val locale = JSONObject.quote(Locale.getDefault().language.ifEmpty { "en" })
-        val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$enabled]\n")
+        val order = ordered(context, all).joinToString(", ") { JSONObject.quote(it.id) }
+        val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$enabled]\nlayout_order = [$order]\n")
         if (suggestions(context) || learning(context) || swipe(context)) {
             for (layout in all) {
                 text.append("\n[layout.${JSONObject.quote(layout.id)}]\n")

@@ -13,6 +13,7 @@ pub(super) struct ChakraTouch {
     pub(super) count: u8,
     pub(super) start_angle: f32,
     pub(super) inside: bool,
+    pub(super) moved: bool,
     pub(super) highlighted: Option<u8>,
 }
 
@@ -110,6 +111,7 @@ impl Engine {
             count: u8::try_from(array.elements.len()).ok()?,
             start_angle: self.start_angle(&key.id),
             inside: false,
+            moved: false,
             highlighted: None,
         };
         if !fits(geometry.keyboard_rect, down, radius) {
@@ -136,6 +138,13 @@ impl Engine {
             chakra.down
         };
         let dead = self.settings.global.dead_zone as f32 * chakra.radius;
+        if distance(chakra.down, at) > dead {
+            chakra.moved = true;
+        }
+        if !chakra.moved {
+            chakra.highlighted = None;
+            return;
+        }
         let (n, start) = (chakra.count, chakra.start_angle);
         chakra.highlighted = element_at(from, at, n, start, dead);
     }

@@ -173,6 +173,7 @@ pub enum Event {
     Context {
         field: FieldInfo,
         before_cursor: String,
+        has_selection: bool,
     },
     PickSuggestion {
         index: u8,
@@ -216,6 +217,7 @@ pub enum Action {
     NextLayout,
     NextInputMethod,
     Hide,
+    DeleteSelection,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -274,6 +276,7 @@ pub struct Engine {
     unsaved: u32,
     save_pending: bool,
     swipes: BTreeMap<u32, swipe::Path>,
+    has_selection: bool,
     swipe_result: Option<(String, Vec<String>)>,
     screen: String,
     previous: Option<String>,
@@ -364,6 +367,7 @@ impl Engine {
             unsaved: 0,
             save_pending: false,
             swipes: BTreeMap::new(),
+            has_selection: false,
             swipe_result: None,
             screen: MAIN_SCREEN.to_string(),
             previous: None,
@@ -831,7 +835,9 @@ impl Engine {
             Event::Context {
                 field,
                 before_cursor,
+                has_selection,
             } => {
+                self.has_selection = has_selection;
                 let shown = self.suggestions();
                 let mut reported = before_cursor;
                 let mut out = Vec::new();
@@ -1059,7 +1065,11 @@ impl Engine {
         self.settings.global.backspace_repeat_escalation && repeats > ESCALATION_THRESHOLD
     }
 
-    fn delete(&self, escalated: bool) -> Vec<Action> {
+    fn delete(&mut self, escalated: bool) -> Vec<Action> {
+        if self.has_selection {
+            self.has_selection = false;
+            return vec![Action::DeleteSelection];
+        }
         if !self.reading.is_empty() || self.searching() {
             return vec![Action::DeleteBefore(String::new())];
         }
@@ -1096,6 +1106,10 @@ impl Engine {
                     if let Some(rest) = self.before_cursor.strip_suffix(text.as_str()) {
                         self.before_cursor = rest.to_string();
                     }
+                    self.last_input = None;
+                    self.preview = None;
+                }
+                Action::DeleteSelection => {
                     self.last_input = None;
                     self.preview = None;
                 }

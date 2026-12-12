@@ -67,16 +67,16 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         val locale = Locale.getDefault().language
         runCatching { Prefs.asset(this, "i18n/$locale/core.ftl") }.onSuccess { engine.loadTranslations(locale, it) }
         runCatching { Prefs.asset(this, "speech/und.tsv") }.onSuccess { engine.addSpeechSource("und", it) }
-        runCatching { Prefs.asset(this, "emoji/emoji-test.txt.gz") }.onSuccess { engine.addEmojiList(it) }
+        Prefs.data(this, "emoji/emoji-test.txt.gz")?.let { engine.addEmojiList(it) }
         for (name in setOf(locale, "en")) {
-            runCatching { Prefs.asset(this, "emoji/names-$name.tsv.gz") }.onSuccess { engine.addEmojiNames(name, it) }
+            Prefs.data(this, "emoji/names-$name.tsv.gz")?.let { engine.addEmojiNames(name, it) }
         }
     }
 
     private fun loadWords(engine: Engine, all: List<LayoutInfo>) {
         for (layout in all) {
             for (file in layout.conversionSources) {
-                val data = runCatching { Prefs.asset(this, "words/$file") }.getOrNull() ?: continue
+                val data = Prefs.data(this, "words/$file") ?: continue
                 if (engine.addConversionSource(layout.id, data) != Status.OK) {
                     Log.w(TAG, "$file: ${engine.lastError()}")
                 }
@@ -93,7 +93,11 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         filesDir.listFiles { f -> f.name.startsWith("lexicon-") }?.forEach { it.delete() }
         for (layout in all) {
             for (source in layout.wordSources) {
-                val data = runCatching { Prefs.asset(this, "words/${source.file}") }.getOrNull() ?: continue
+                val data = Prefs.data(this, "words/${source.file}")
+                if (data == null) {
+                    Log.w(TAG, "${source.file}: missing from the app")
+                    continue
+                }
                 val status = engine.addWordSource(layout.id, source.format, source.role, data)
                 if (status != Status.OK) {
                     Log.w(TAG, "${source.file}: ${engine.lastError()}")
@@ -161,8 +165,9 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         val engine = engine ?: return
         val before = currentInputConnection?.getTextBeforeCursor(CONTEXT_CHARS, 0)?.toString() ?: ""
         val noLearning = info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
+        val selected = !currentInputConnection?.getSelectedText(0).isNullOrEmpty()
         try {
-            apply(engine.context(before, purpose(info.inputType), noLearning))
+            apply(engine.context(before, purpose(info.inputType), noLearning, selected))
         } catch (e: CoreException) {
             report(e)
         }
@@ -207,6 +212,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
                 ActionKind.NEXT_LAYOUT -> changed = true
                 ActionKind.NEXT_INPUT_METHOD -> nextInputMethod()
                 ActionKind.HIDE -> requestHideSelf(0)
+                ActionKind.DELETE_SELECTION -> ic?.commitText("", 1)
                 ActionKind.PASS_THROUGH -> Unit
             }
         }
@@ -234,6 +240,11 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
     }
 
     @Suppress("DEPRECATION")
+    override fun pickInputMethod() {
+        val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+        manager.showInputMethodPicker()
+    }
+
     private fun nextInputMethod() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             switchToNextInputMethod(false)

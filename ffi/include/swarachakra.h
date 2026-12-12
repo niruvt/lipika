@@ -62,6 +62,7 @@ extern "C" {
 #define SC_ACTION_NEXT_LAYOUT 9
 #define SC_ACTION_NEXT_INPUT_METHOD 10
 #define SC_ACTION_HIDE 11
+#define SC_ACTION_DELETE_SELECTION 12
 
 #define SC_COMPASS_NONE (-1)
 
@@ -121,6 +122,7 @@ typedef struct {
     uint32_t purpose;
     uint8_t repeat;
     uint8_t no_learning;
+    uint8_t has_selection;
     ScStr text;
     ScRect keyboard_rect;
     ScPoint optical_center;

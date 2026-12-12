@@ -5,14 +5,17 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.PointF
 import android.graphics.RectF
+import android.os.SystemClock
+import android.util.TypedValue
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.min
-import kotlin.math.sin
 
 class DrawnKey(
     val id: String,
@@ -21,6 +24,7 @@ class DrawnKey(
     val special: Boolean,
     val appendArray: Boolean,
     val text: String,
+    val action: String,
 )
 
 @SuppressLint("ViewConstructor")
@@ -32,6 +36,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val suggestionsOn: Boolean
         fun apply(actions: List<Action>)
         fun report(error: Throwable)
+        fun pickInputMethod()
     }
 
     private val layouts = HashMap<String, JSONObject>()
@@ -48,27 +53,29 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
 
     private class StripItem(val label: String, val pick: ((Engine, Long) -> List<Action>)?)
 
-    private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = KEY }
+    private var theme = Theme.selected(context)
+    private val wheel = WheelPopup(context, this)
+    private var wheelSince = 0L
+    private val showWheel = Runnable { updateWheel() }
+    private var spacePointer = -1
+    private var spaceDown = PointF()
+    private val spaceLongPress = Runnable { pickInputMethod() }
+    private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = resources.displayMetrics.density * STROKE_DP
+    }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
         textAlign = Paint.Align.CENTER
     }
-    private val wheelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = WHEEL }
-    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = BACKGROUND
-        style = Paint.Style.STROKE
-        strokeWidth = 2f
-    }
-    private val arcBounds = RectF()
     private val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = SPECIAL
         strokeWidth = 2f
     }
 
     private val trail = android.graphics.Path()
     private var trailPointer = -1
     private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = SPECIAL
         style = Paint.Style.STROKE
         strokeWidth = TRAIL_WIDTH
         strokeCap = Paint.Cap.ROUND
@@ -76,7 +83,15 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     }
 
     init {
-        setBackgroundColor(BACKGROUND)
+        applyTheme()
+    }
+
+    private fun applyTheme() {
+        theme = Theme.selected(context)
+        setBackgroundColor(theme.background)
+        dividerPaint.color = theme.special
+        trailPaint.color = theme.primaryLight
+        wheel.setTheme(theme)
     }
 
     private val screenWidth: Float get() = resources.displayMetrics.widthPixels.toFloat()
@@ -90,6 +105,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         get() = if (host.suggestionsOn || converting || searching) screenHeight * STRIP else 0f
 
     fun reset() {
+        applyTheme()
         layouts.clear()
         wheelSent.clear()
         geometrySent.clear()
@@ -111,10 +127,15 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             if (wheelSent.add(layoutId)) {
                 host.apply(engine.setWheel(hive.startAngle, hive.perKeyAngles(layoutId)))
             }
-            val tag = "$layoutId/$screen/${viewWidth.toInt()}/${host.level}"
+            val origin = IntArray(2)
+            getLocationOnScreen(origin)
+            val above = origin[1].toFloat()
+            val tag = "$layoutId/$screen/${viewWidth.toInt()}/${host.level}/${above.toInt()}"
             if (geometrySent.add(tag)) {
                 val places = keys.map { KeyPlace(it.id, it.rect.left, it.rect.top, it.rect.width(), it.rect.height()) }
-                host.apply(engine.setGeometry(screen, viewWidth, gridHeight, radius, places))
+                val spill = radius * hive.overflow
+                val area = RectF(-spill, -above, viewWidth + spill, gridHeight + spill)
+                host.apply(engine.setGeometry(screen, area, viewWidth, gridHeight, radius, places))
             }
         } catch (e: Exception) {
             host.report(e)
@@ -172,7 +193,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val array = key.optJSONObject("array")
         val append = array?.optString("mode") == "append"
         val special = action.isNotEmpty() || !key.isNull("opens")
-        return DrawnKey(id, rect, if (combining) "◌$shown" else shown, special, append, text)
+        return DrawnKey(id, rect, if (combining) "◌$shown" else shown, special, append, text, action)
     }
 
     private fun currentWidth(): Float = if (width > 0) width.toFloat() else screenWidth
@@ -185,10 +206,99 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        if (w != oldw) {
+        if (w != oldw || h != oldh) {
             post { refresh() }
         }
     }
+
+    override fun onDetachedFromWindow() {
+        removeCallbacks(showWheel)
+        removeCallbacks(spaceLongPress)
+        wheel.hide()
+        super.onDetachedFromWindow()
+    }
+
+    private fun updateWheel() {
+        removeCallbacks(showWheel)
+        val array = state?.optJSONObject("array")
+        if (array == null) {
+            wheelSince = 0L
+            wheel.hide()
+            return
+        }
+        val now = SystemClock.uptimeMillis()
+        if (wheelSince == 0L) {
+            wheelSince = now
+        }
+        val wait = wheelSince + Prefs.chakraDelay(context) - now
+        if (wait > 0) {
+            postDelayed(showWheel, wait)
+            return
+        }
+        val center = array.getJSONObject("center_px")
+        val key = keys.firstOrNull { it.id == array.getString("key") }
+        val radius = hive.radius(tablet) * min(screenWidth, screenHeight)
+        val prefix = if (key != null && key.appendArray) key.text else ""
+        val shown = Wheel(
+            array,
+            center.getDouble("x").toFloat(),
+            center.getDouble("y").toFloat(),
+            radius,
+            key?.label ?: "",
+            prefix,
+        )
+        wheel.show(shown)
+    }
+
+    private fun watchSpace(event: MotionEvent) {
+        val i = event.actionIndex
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                val x = event.getX(i)
+                val y = event.getY(i)
+                if (spacePointer < 0 && keys.any { it.action == "space" && it.rect.contains(x, y) }) {
+                    spacePointer = event.getPointerId(i)
+                    spaceDown = PointF(x, y)
+                    postDelayed(spaceLongPress, ViewConfiguration.getLongPressTimeout().toLong())
+                }
+            }
+            MotionEvent.ACTION_MOVE -> {
+                val k = event.findPointerIndex(spacePointer)
+                val slop = ViewConfiguration.get(context).scaledTouchSlop
+                if (k >= 0 && hypot(event.getX(k) - spaceDown.x, event.getY(k) - spaceDown.y) > slop) {
+                    endSpace()
+                }
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                if (event.getPointerId(i) == spacePointer) {
+                    endSpace()
+                }
+            }
+            MotionEvent.ACTION_CANCEL -> endSpace()
+        }
+    }
+
+    private fun endSpace() {
+        spacePointer = -1
+        removeCallbacks(spaceLongPress)
+    }
+
+    private fun pickInputMethod() {
+        val pointer = spacePointer
+        endSpace()
+        val engine = host.engine ?: return
+        try {
+            host.apply(engine.cancel(pointer, SystemClock.uptimeMillis()))
+            state = engine.state()
+        } catch (e: CoreException) {
+            host.report(e)
+        }
+        spaceCancelled = pointer
+        invalidate()
+        host.pickInputMethod()
+    }
+
+    private var spaceCancelled = -1
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -206,6 +316,16 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         }
         if (strip(event, engine, t)) {
             return true
+        }
+        watchSpace(event)
+        val lifted = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_POINTER_UP
+        if (spaceCancelled >= 0 && event.getPointerId(event.actionIndex) == spaceCancelled) {
+            if (lifted || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                spaceCancelled = -1
+            }
+            if (lifted) {
+                return true
+            }
         }
         try {
             when (event.actionMasked) {
@@ -250,6 +370,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         } catch (e: CoreException) {
             null
         }
+        updateWheel()
         invalidate()
         return true
     }
@@ -292,6 +413,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val pad = height * CELL_PAD
         val minimum = total / MIN_CELLS_DIVISOR
         textPaint.textSize = height * LABEL_SIZE
+        textPaint.color = theme.textOn(theme.background)
         var x = 0f
         val shown = ArrayList<StripItem>()
         for (item in items) {
@@ -336,25 +458,25 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         super.onDraw(canvas)
         val open = emoji
         if (open != null && open.isNull("query")) {
-            val colors = intArrayOf(SPECIAL, PRESSED, Color.WHITE)
+            val colors = intArrayOf(theme.special, Theme.pressed(theme.special), theme.textOn(theme.special))
             emojiPanel.draw(canvas, open, width.toFloat(), height.toFloat(), screenHeight * STRIP, colors)
             return
         }
         drawStrip(canvas)
         val pressed = state?.str("pressed") ?: ""
-        val corner = resources.displayMetrics.density * CORNER_DP
+        val half = strokePaint.strokeWidth / 2f
         for (key in keys) {
-            val inset = RectF(key.rect)
-            inset.inset(GAP, GAP)
-            keyPaint.color = when {
-                key.id == pressed -> PRESSED
-                key.special -> SPECIAL
-                else -> KEY
-            }
-            canvas.drawRoundRect(inset, corner, corner, keyPaint)
-            drawLabel(canvas, key.label, inset.centerX(), inset.centerY(), inset.width(), inset.height())
+            val base = if (key.special) theme.special else theme.neutral
+            val fill = if (key.id == pressed) Theme.pressed(base) else base
+            keyPaint.color = fill
+            canvas.drawRect(key.rect, keyPaint)
+            strokePaint.color = if (key.special) theme.specialStroke else theme.keyStroke
+            val edge = RectF(key.rect)
+            edge.inset(half, half)
+            canvas.drawRect(edge, strokePaint)
+            textPaint.color = theme.textOn(fill)
+            drawKeyLabel(canvas, key.label, edge)
         }
-        state?.optJSONObject("array")?.let { drawWheel(canvas, it) }
         if (trailPointer >= 0) {
             canvas.drawPath(trail, trailPaint)
         }
@@ -373,58 +495,36 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         canvas.drawText(label, cx, baseline, textPaint)
     }
 
-    private fun drawWheel(canvas: Canvas, array: JSONObject) {
-        val center = array.getJSONObject("center_px")
-        val cx = center.getDouble("x").toFloat()
-        val cy = center.getDouble("y").toFloat()
-        val radius = hive.radius(tablet) * min(screenWidth, screenHeight)
-        val key = keys.firstOrNull { it.id == array.getString("key") }
-        val highlighted = if (array.isNull("highlighted")) -1 else array.getInt("highlighted")
-        arcBounds.set(cx - radius, cy - radius, cx + radius, cy + radius)
-        wheelPaint.color = WHEEL
-        canvas.drawCircle(cx, cy, radius, wheelPaint)
-        val elements = array.getJSONArray("elements")
-        for (i in 0 until elements.length()) {
-            val e = elements.getJSONObject(i)
-            val from = e.getDouble("from_deg").toFloat()
-            val to = e.getDouble("to_deg").toFloat()
-            val text = e.getString("text")
-            val first = e.getInt("first")
-            val last = e.getInt("last")
-            if (highlighted in first..last && text.isNotEmpty()) {
-                wheelPaint.color = HIGHLIGHT
-                canvas.drawArc(arcBounds, from - 90f, to - from, true, wheelPaint)
-            }
-            val edge = Math.toRadians(from.toDouble())
-            canvas.drawLine(cx, cy, cx + radius * sin(edge).toFloat(), cy - radius * cos(edge).toFloat(), linePaint)
-            if (text.isEmpty()) {
-                continue
-            }
-            val shown = if (key != null && key.appendArray) key.text + text else text
-            val mid = Math.toRadians(((from + to) / 2f).toDouble())
-            val x = cx + radius * WHEEL_TEXT * sin(mid).toFloat()
-            val y = cy - radius * WHEEL_TEXT * cos(mid).toFloat()
-            drawLabel(canvas, shown, x, y, radius * 0.5f, radius * 0.4f)
+    private fun drawKeyLabel(canvas: Canvas, label: String, rect: RectF) {
+        if (label.isEmpty()) {
+            return
         }
-        wheelPaint.color = WHEEL_CENTER
-        canvas.drawCircle(cx, cy, radius * WHEEL_INNER, wheelPaint)
-        key?.let { drawLabel(canvas, it.label, cx, cy, radius * WHEEL_INNER * 1.6f, radius * WHEEL_INNER * 1.4f) }
+        val portraitTablet = tablet && screenHeight > screenWidth
+        val single = label.codePointCount(0, label.length) <= 1
+        val sp = when {
+            portraitTablet && single -> TABLET_KEY_SP
+            portraitTablet -> TABLET_LABEL_SP
+            single -> KEY_SP
+            else -> LABEL_SP
+        }
+        textPaint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics)
+        val room = rect.width() * LABEL_FILL
+        val measured = textPaint.measureText(label)
+        if (measured > room) {
+            textPaint.textSize *= room / measured
+        }
+        val baseline = rect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f
+        canvas.drawText(label, rect.centerX(), baseline, textPaint)
     }
 
     companion object {
-        private val BACKGROUND = Color.rgb(0x1E, 0x1E, 0x22)
-        private val KEY = Color.rgb(0x3A, 0x3A, 0x42)
-        private val SPECIAL = Color.rgb(0x2C, 0x2C, 0x33)
-        private val PRESSED = Color.rgb(0x5C, 0x5C, 0x6A)
-        private val WHEEL = Color.argb(0xF0, 0x26, 0x26, 0x2E)
-        private val WHEEL_CENTER = Color.rgb(0x33, 0x33, 0x3D)
-        private val HIGHLIGHT = Color.rgb(0x3F, 0x6F, 0xB5)
-        private const val GAP = 2f
-        private const val CORNER_DP = 4f
+        private const val STROKE_DP = 1.5f
+        private const val KEY_SP = 24f
+        private const val LABEL_SP = 21f
+        private const val TABLET_KEY_SP = 21f
+        private const val TABLET_LABEL_SP = 18f
         private const val LABEL_SIZE = 0.45f
         private const val LABEL_FILL = 0.9f
-        private const val WHEEL_TEXT = 0.68f
-        private const val WHEEL_INNER = 0.22f
         private const val FALLBACK_HEIGHT = 0.4f
         private const val TABLET_DP = 600
         private const val STRIP = 0.05f

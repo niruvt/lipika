@@ -46,6 +46,10 @@ What the old project (`niruvt/swarachakra`) does that our model cannot express, 
 24. **Latin shifted screen.** Resolved in 5e: the shifted screen is generated from `main` with `transform = "uppercase"`, so each capital records its lower-case source.
 25. ~~Shared punctuation IDs.~~ Obsolete: key IDs never decide placement (spec §3.1), so `.`, `,` and `"` are literal IDs again on every screen.
 
+30. **Settings screens without Material Components (A2).** Swarachakra's settings use the Material Components library (Material 3 buttons, toolbar, text fields). Chakra recreates the look with Android's built-in widgets (rounded cards, pill buttons, switches, the built-in Material theme), because the library is a dependency not named in the spec. Adding it (Apache-2.0) would need the user's approval.
+31. **Dictionaries on the phone (A2 item 6).** The core loads every bundled dictionary (test `the_bundled_dictionaries_load_into_their_layouts`), so the loss is in the app. The likely cause is the packaging of `.gz` assets; the app now packs them uncompressed, also looks for a file without its `.gz` ending, and logs any word source it cannot find. To be confirmed on a device.
+32. **Chakra radius (A2 item 8).** Chakra already used Swarachakra's outer radius (0.35 of the smaller screen side on phones, 0.25 on tablets). It looked bigger because every chakra was moved to the keyboard centre and covered the keyboard; now it opens at the key over the app, with Swarachakra's inner circle and label proportions. To be checked on a device.
+
 ## Names for native-speaker review
 
 Keys whose text is clear are named by that text. Screens and the keys that open them have native names only where a native speaker confirmed them (Devanagari, Asomiya, Bangla, Gujarati, Malayalam); Odia, Kannada, Telugu and Punjabi use English names (`nukta`, `trakar`, `rafar`, `symbols`) until confirmed:

@@ -26,6 +26,7 @@ class Hive(json: JSONObject) {
     val startAngle: Float = chakra.getDouble("start_angle").toFloat()
     private val radiusPhone = chakra.getDouble("radius_phone").toFloat()
     private val radiusTablet = chakra.getDouble("radius_tablet").toFloat()
+    val overflow: Float = chakra.optDouble("overflow", 0.0).toFloat()
     private val latinBase = size.getDouble("latin_base_key_height").toFloat()
     private val latinHeights = size.getJSONArray("latin_key_heights")
 

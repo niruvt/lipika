@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="ChakraSettings" parent="@android:style/Theme.Material.Light.DarkActionBar">
+        <item name="android:colorPrimary">#2E6B59</item>
+        <item name="android:colorPrimaryDark">#13342A</item>
+        <item name="android:colorAccent">#2E6B59</item>
+        <item name="android:windowBackground">#F4F5F2</item>
+    </style>
+</resources>

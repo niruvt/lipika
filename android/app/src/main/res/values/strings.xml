@@ -6,6 +6,12 @@
     <string name="enable_keyboard">Enable the keyboard</string>
     <string name="choose_keyboard">Choose the keyboard</string>
     <string name="layouts">Layouts</string>
+    <string name="layouts_hint">Drag ≡ to change the order in which the globe key switches layouts.</string>
+    <string name="reorder_layout">Drag to reorder</string>
+    <string name="look">Look</string>
+    <string name="color_theme">Colour theme</string>
+    <string name="color_theme_hint">Tap a colour to use it for the keys and the chakra.</string>
+    <string name="chakra_delay">Delay before the chakra appears: %1$d ms</string>
     <string name="typing">Typing</string>
     <string name="suggestions">Word suggestions (from the dictionaries in the app)</string>
     <string name="swipe">Swipe typing (where the layout allows it)</string>

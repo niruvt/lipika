@@ -47,6 +47,7 @@ pub const SC_ACTION_SAVE_USER_DATA: u32 = 8;
 pub const SC_ACTION_NEXT_LAYOUT: u32 = 9;
 pub const SC_ACTION_NEXT_INPUT_METHOD: u32 = 10;
 pub const SC_ACTION_HIDE: u32 = 11;
+pub const SC_ACTION_DELETE_SELECTION: u32 = 12;
 
 pub const SC_COMPASS_NONE: i32 = -1;
 
@@ -136,6 +137,7 @@ pub struct ScEvent {
     pub purpose: u32,
     pub repeat: u8,
     pub no_learning: u8,
+    pub has_selection: u8,
     pub text: ScStr,
     pub keyboard_rect: ScRect,
     pub optical_center: ScPoint,
@@ -294,6 +296,7 @@ pub(crate) unsafe fn event(e: &ScEvent) -> Result<Event, Bad> {
                 no_learning: e.no_learning != 0,
             },
             before_cursor: unsafe { arg_text(e.text, "before_cursor") }?.to_string(),
+            has_selection: e.has_selection != 0,
         },
         SC_EVENT_PICK_SUGGESTION => Event::PickSuggestion {
             index: small(e.index, "index")?,
@@ -395,6 +398,7 @@ pub(crate) fn action(a: &Action) -> ScAction {
         Action::NextLayout => out.kind = SC_ACTION_NEXT_LAYOUT,
         Action::NextInputMethod => out.kind = SC_ACTION_NEXT_INPUT_METHOD,
         Action::Hide => out.kind = SC_ACTION_HIDE,
+        Action::DeleteSelection => out.kind = SC_ACTION_DELETE_SELECTION,
     }
     out
 }

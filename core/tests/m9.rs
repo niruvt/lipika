@@ -94,6 +94,7 @@ fn field(e: &mut Engine, purpose: FieldPurpose, no_learning: bool) {
             no_learning,
         },
         before_cursor: String::new(),
+        has_selection: false,
     });
 }
 
@@ -212,6 +213,7 @@ fn suffix_usage_and_bigrams_are_recorded() {
     e.handle_event(Event::Context {
         field: FieldInfo::default(),
         before_cursor: "मी ".to_string(),
+        has_selection: false,
     });
     let next: Vec<String> = e.state().suggestions.into_iter().map(|s| s.text).collect();
     assert_eq!(next.first().map(String::as_str), Some("घरात"));

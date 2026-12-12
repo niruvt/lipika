@@ -174,6 +174,7 @@ fn context(engine: &mut Engine, text: &str) {
     engine.handle_event(Event::Context {
         field,
         before_cursor,
+        has_selection: false,
     });
 }
 
@@ -503,4 +504,84 @@ fn last_input_undoes_the_chakra_output_and_falls_back_after_context() {
     e.handle_event(up(x, y, 70));
     context(&mut e, "abc");
     assert_eq!(deletions(&tap(&mut e, 1, 5, 80)), ["c"]);
+}
+
+fn moved_under_finger(e: &mut Engine) {
+    let mut keys = Vec::new();
+    for (i, key) in e.layout().screens["main"].keys.iter().enumerate() {
+        let rect = RectPx {
+            x: (i % ROW) as f32 * KEY_SIZE,
+            y: (i / ROW) as f32 * KEY_SIZE,
+            width: KEY_SIZE,
+            height: KEY_SIZE,
+        };
+        keys.push((key.id.clone(), rect));
+    }
+    e.handle_event(Event::SetGeometry {
+        screen: "main".to_string(),
+        keyboard_rect: TIGHT,
+        optical_center: PointPx { x: 100.0, y: 100.0 },
+        keys,
+        chakra_radius_px: RADIUS,
+    });
+}
+
+#[test]
+fn a_moved_chakra_under_the_finger_waits_for_movement() {
+    let mut e = engine(MR, DEFAULTS);
+    moved_under_finger(&mut e);
+    e.handle_event(down(50.0, 50.0, 0));
+    assert_eq!(
+        e.state().array.expect("chakra opens").placement,
+        Placement::Moved
+    );
+    e.handle_event(touch_move(55.0, 50.0));
+    assert_eq!(highlighted(&e), None);
+    e.handle_event(touch_move(50.0, 50.0 - DEAD - 5.0));
+    assert!(highlighted(&e).is_some());
+    e.handle_event(Event::TouchCancel { id: 1, t: 1 });
+
+    e.handle_event(down(50.0, 50.0, 10));
+    e.handle_event(touch_move(58.0, 54.0));
+    assert_eq!(commits(&e.handle_event(up(58.0, 54.0, 20))), ["अ"]);
+}
+
+fn selected(e: &mut Engine, has_selection: bool) {
+    e.handle_event(Event::Context {
+        field: FieldInfo::default(),
+        before_cursor: SENTENCE.to_string(),
+        has_selection,
+    });
+}
+
+#[test]
+fn backspace_with_a_selection_deletes_only_the_selection() {
+    for settings in [
+        DEFAULTS,
+        "format_version = 1\n[layout.mr]\nbackspace = \"word\"\n",
+    ] {
+        let mut e = engine(MR, settings);
+        add_geometry(&mut e, "main");
+        selected(&mut e, true);
+        let (x, y) = center(1, 5);
+        let pressed = e.handle_event(down(x, y, 0));
+        assert!(pressed.contains(&Action::DeleteSelection), "{pressed:?}");
+        assert!(deletions(&pressed).is_empty());
+        selected(&mut e, false);
+        let repeat = e.handle_event(Event::Timer {
+            t: BACKSPACE_REPEAT_DELAY_MS,
+        });
+        assert!(!deletions(&repeat).is_empty(), "{repeat:?}");
+        e.handle_event(up(x, y, BACKSPACE_REPEAT_DELAY_MS + 1));
+
+        selected(&mut e, true);
+        let physical = e.handle_event(Event::KeyDown {
+            key: PhysKey::Backspace,
+            mods: Mods::default(),
+            repeat: false,
+            t: 5000,
+        });
+        assert!(physical.contains(&Action::DeleteSelection), "{physical:?}");
+        assert!(deletions(&physical).is_empty());
+    }
 }

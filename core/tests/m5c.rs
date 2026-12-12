@@ -214,6 +214,7 @@ fn context(engine: &mut Engine, text: &str) {
     engine.handle_event(Event::Context {
         field: FieldInfo::default(),
         before_cursor: text.to_string(),
+        has_selection: false,
     });
 }
 

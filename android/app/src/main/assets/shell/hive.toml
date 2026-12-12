@@ -3,6 +3,7 @@ format_version = 1
 [chakra]
 radius_phone = 0.35
 radius_tablet = 0.25
+overflow = 0.5
 start_angle = 0.0
 
 [size]

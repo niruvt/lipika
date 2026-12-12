@@ -89,6 +89,7 @@ fn blank_event(kind: u32) -> ScEvent {
         purpose: 0,
         repeat: 0,
         no_learning: 0,
+        has_selection: 0,
         text: ScStr {
             ptr: ptr::null(),
             len: 0,

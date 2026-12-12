@@ -1,5 +1,7 @@
 package io.github.niruvt.chakra
 
+import android.graphics.RectF
+
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import org.json.JSONArray
@@ -43,6 +45,7 @@ object ActionKind {
     const val NEXT_LAYOUT = 9
     const val NEXT_INPUT_METHOD = 10
     const val HIDE = 11
+    const val DELETE_SELECTION = 12
 }
 
 object FieldPurpose {
@@ -138,19 +141,21 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
     fun pickSuggestion(index: Int, t: Long): List<Action> =
         send(intArrayOf(EventKind.PICK_SUGGESTION, 0, index, 0, 0, 0, 0, 0, 0), FloatArray(10), t)
 
-    fun context(beforeCursor: String, purpose: Int, noLearning: Boolean): List<Action> {
-        val ints = intArrayOf(EventKind.CONTEXT, 0, 0, 0, 0, 0, purpose, 0, if (noLearning) 1 else 0)
+    fun context(beforeCursor: String, purpose: Int, noLearning: Boolean, hasSelection: Boolean): List<Action> {
+        val flags = intArrayOf(if (noLearning) 1 else 0, if (hasSelection) 1 else 0)
+        val ints = intArrayOf(EventKind.CONTEXT, 0, 0, 0, 0, 0, purpose, 0, flags[0], flags[1])
         return send(ints, FloatArray(10), 0L, utf8(beforeCursor))
     }
 
     fun setGeometry(
         screen: String,
+        area: RectF,
         width: Float,
         height: Float,
         radius: Float,
         keys: List<KeyPlace>,
     ): List<Action> {
-        val floats = floatArrayOf(0f, 0f, 0f, 0f, width, height, width / 2f, height / 2f, radius, 0f)
+        val floats = floatArrayOf(0f, 0f, area.left, area.top, area.width(), area.height(), width / 2f, height / 2f, radius, 0f)
         val ids = Array(keys.size) { utf8(keys[it].id) }
         val rects = FloatArray(keys.size * 4)
         keys.forEachIndexed { i, k ->

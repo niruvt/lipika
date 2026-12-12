@@ -141,6 +141,7 @@ fn random_event(rng: &mut Rng, t: &mut u64) -> Event {
         13 => Event::Context {
             field: FieldInfo::default(),
             before_cursor: ["", "घर ", "the ", "a"][rng.below(4)].to_string(),
+            has_selection: false,
         },
         14 => Event::KeyDown {
             key: [

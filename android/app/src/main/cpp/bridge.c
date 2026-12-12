@@ -137,9 +137,10 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
                                            jobjectArray key_ids, jfloatArray key_rects,
                                            jobjectArray angle_ids, jfloatArray angles) {
     (void)cls;
-    jint i[9] = {0};
+    jint i[10] = {0};
     jfloat f[10] = {0};
-    (*env)->GetIntArrayRegion(env, ints, 0, 9, i);
+    jsize int_count = (*env)->GetArrayLength(env, ints);
+    (*env)->GetIntArrayRegion(env, ints, 0, int_count < 10 ? int_count : 10, i);
     (*env)->GetFloatArrayRegion(env, floats, 0, 10, f);
     ScEvent e;
     memset(&e, 0, sizeof e);
@@ -152,6 +153,7 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
     e.purpose = (uint32_t)i[6];
     e.repeat = (uint8_t)i[7];
     e.no_learning = (uint8_t)i[8];
+    e.has_selection = (uint8_t)i[9];
     e.t = (uint64_t)t;
     e.x = f[0];
     e.y = f[1];
