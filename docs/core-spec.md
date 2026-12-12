@@ -267,7 +267,7 @@ enum Event {
   KeyDown { key: PhysKey, mods: Mods, repeat: bool, t: u64 },
   KeyUp   { key: PhysKey, mods: Mods, t: u64 },
   Timer { t: u64 },                                   // fired by the shell when requested
-  Context { field: FieldInfo, before_cursor: String },// ≤ 256 chars
+  Context { field: FieldInfo, before_cursor: String, has_selection: bool },// ≤ 256 chars; has_selection: the app has selected text
   PickSuggestion { index: u8, t: u64 },
 }
 
@@ -291,6 +291,7 @@ enum Action {
   SetComposing(String),        // physical-keyboard chakra only
   FinishComposing,
   DeleteBefore(String),        // exact text to delete; the shell converts to its own unit
+  DeleteSelection,             // delete the app's selected text (backspace with a selection)
                                // (UTF-16 on Android, bytes on Wayland, per-character on iOS)
   PassThrough,                 // key not handled; shell forwards it to the app
   StateChanged,                // shell should read state() again
@@ -325,6 +326,7 @@ enum Action {
 - Word boundaries for scripts written without spaces (Thai, Lao, Khmer, Burmese) use the ICU4X word segmenter's LSTM data (Unicode-3.0; `WordSegmenter::new_lstm`, which uses no dictionary). The Chinese/Japanese dictionary stays **disabled** until the licence of its third-party sources (notably IPADIC) is confirmed GPLv3-compatible.
 - Segmentation follows the latest UAX #29. Recommended implementation: **ICU4X** (`icu_segmenter`, `icu_properties`, `icu_normalizer`; Unicode-3.0 licence, maintained by the Unicode Consortium, tracks the latest Unicode). Claude Code verifies availability of each needed property before relying on it. Normalization also uses ICU4X (`icu_normalizer`), so all Unicode behaviour comes from one source and one Unicode version; milestone 3 replaces the `unicode-normalization` crate used in milestone 1.
 - The core computes **what** to delete from `before_cursor` and returns `DeleteBefore(text)`; shells never count characters.
+- **Selection:** when the last `Context` reports `has_selection`, backspace (in every mode) emits `DeleteSelection` instead and deletes nothing else; the selection is gone, so a held backspace continues as normal backspace from the next repeat. Typing over a selection needs nothing special: the app replaces it on `Commit`, and the shell sends a fresh `Context`.
 - **Text mirror.** The core keeps its own copy of the text before the cursor and updates it after every `Commit` and `DeleteBefore` it emits. Every `Context` event from the shell replaces the copy: the shell is the authority. If the copy is empty while the shell may still have more text, the core deletes nothing until the shell reports again; it never guesses.
 
 ### 6.1 Modes
@@ -543,6 +545,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 58. Conversion with the `table` engine: typed keys build the reading as composing text; candidates appear ranked; picking commits; backspace edits the reading; an unknown engine is rejected.
 59. Emoji: enabled by master or setting, the emoji key opens the screen; categories and variants come from the data; search routes keys to the query, not the app; recents are stored only with learning on; disabled → emoji keys hidden.
 60. Compose: `` ` `` then `e` commits è; `` ` `` then `q` (no sequence) commits `` `q ``.
+61. With `has_selection = true`, backspace in any mode emits only `DeleteSelection`; the next repeat (selection gone, new `Context`) deletes by the active mode.
 
 **Robustness**
 33. Inputs over every size limit are rejected without a panic; FFI functions return errors instead of unwinding.
