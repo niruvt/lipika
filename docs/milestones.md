@@ -149,7 +149,7 @@ Goal: a working Android keyboard that reproduces the `niruvt/swarachakra` keyboa
 
 ## Milestone A2: Android shell corrections (after milestone 12)
 
-The user tested the A1 app on a device. Reference for "as in Swarachakra": the user's earlier app `niruvt/swarachakra` (study it first; match its look and behaviour exactly).
+The user tested the A1 app on a device. Reference for "as in Swarachakra": the user's earlier app `niruvt/swarachakra` (study it first; match its look and behaviour exactly). **Recreate, never copy:** write everything fresh from what you learn (sizes, colours, behaviour); no code or resource files are copied, so the README's promise stays true.
 
 1. **Key label sizes:** labels are far too big. Use Swarachakra's sizes on every layout and screen (e.g. its keyboard views' `keyTextSize` / `labelTextSize` and the hive layouts' equivalents).
 2. **Material 3 design:** match Swarachakra's Material 3 look for keys, keyboard and settings screens.
