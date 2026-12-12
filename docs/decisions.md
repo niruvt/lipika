@@ -6,7 +6,7 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Licence: GPL-3.0-or-later; all dependencies GPLv3-compatible.
 - Free software first: libre Android (AOSP, GrapheneOS, LineageOS, Replicant) and Linux are the targets; proprietary platforms are optional and may never cost performance on free ones.
 - Architecture: one portable Rust core + thin native shell per platform; C ABI boundary.
-- The core is finished and tested before any shell is started.
+- The core is "ready" when it is ready for Android: milestones run Android-first (core stage 1, Android shell A1), then desktop (physical keyboard, Linux) and other platforms as separate milestones.
 
 ## Workflow
 - Both sessions push directly to `main` (no branches, no pull requests), pulling with rebase first; both may edit any file, but anything beyond the current task needs the user's approval first.
@@ -88,3 +88,4 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - A `lock` key must appear on the screen it opens.
 - Real layouts keep the original ring orientation: `start_angle = 0` (slot 0 up, slot 5 down), as the old `findArc` code and wheel comment show; the spec's earlier "original = −18" was wrong. Test 37 keeps −18 as a plain example. (User decision, M5d.)
 - Layouts hold no positions: no rows, no order, no `@gap`. Every key has an ID (its text, or its `[key.id]` name); the same ID on two screens is the same place. Placement lives in the shell's geometry file keyed by ID (hive grid reproduced there). Generated screens gain `map` and `others = "keep" | "drop"` (dropped places are true blanks). `opens` defaults to `after_one`. Malayalam: one 12-slot എ key (vowels right, signs mirrored left), chillu key opens a mapped chillu screen with all nine chillus.
+- Key IDs and screen names are in the layout's own language (`ചില്ല്`, `नुक्ता`); only `main` and shared action keys stay neutral. Dropped keys disappear completely (no outline, no touch area); other keys keep their places.

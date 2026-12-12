@@ -1,4 +1,6 @@
-# Milestones (core only)
+# Milestones
+
+**Order.** Milestones run in table order. Stage 1: everything the Android shell needs from the core (5d follow-up, 5e, 7–12); the core then counts as ready. Stage 2: the Android shell (A1). Stage 3: desktop (6: physical keyboard and compose; Linux shell), then other platforms, each as its own milestone.
 
 Every milestone ends with the story documentation in `docs/code/` for every file it added or changed (rules in `CLAUDE.md`, "Code documentation").
 
@@ -12,10 +14,9 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | §5, §6.2, §7.1, §13 | 4–5, 30 | done |
 | 5 | Touch chakra incl. moved chakras; `last_input` | §5, §6.1, §7.2, §13 | 6–9, 29 (rest) | done |
 | 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | §3.1, §3.1a, §3.2, §3.5, §5.3, §7.2, §13 (tests 6, 36–42) | 36–42 (incl. 37a) | done |
-| 5c | Gaps, groups, generated screens, preview, long-press, master file and layout order, per-script backspace availability | §3.1b, §3.1c, §3.5, §4, §5.3, §5.4, §6.1, §13 (tests 43–49) | 43–49 | done |
+| 5c | Groups, generated screens, preview, long-press, master file and layout order, per-script backspace availability | §3.1b, §3.1c, §3.5, §4, §5.3, §5.4, §6.1, §13 (tests 43–49) | 43–49 | done |
 | 5d | First real layouts: 9 Indic scripts + Latin, designed fresh from the old Swarachakra; gap report | §3 (all), §6.1, this file | all layouts parse and validate | todo |
 | 5e | Unicode-driven layout features: case transform, script check, coverage check, combining-mark flags, spoken names, Hangul via NFC | §3.1d, §13 (tests 50–54, 57) | 50–54, 57 | todo |
-| 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo |
 | 7 | Lexicon, v1 readers, compiled cache; word segmentation for scripts without spaces | §6, §9.1, §11, §13 | 20–21, 55 | todo |
 | 8 | Suggestions (completions, suffixes, next word) | §9.2, §13 | 22–24 | todo |
 | 8b | Conversion interface and built-in `table` engine | §3.1e, §13 (test 58) | 58 | todo |
@@ -24,6 +25,8 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 10 | Swipe capture and decoding | §7.3, §9.3, §13 | 17–19 | todo |
 | 11 | C ABI, header, panic safety | §12, §13 | 33 | todo |
 | 12 | Fuzzing, determinism, benchmarks | §11, §13 | 34–35 | todo |
+| A1 | **Android shell** emulating `niruvt/swarachakra` with our spec (see "Milestone A1") | "Milestone A1" below, §5, §12 | runs on a device | todo |
+| 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
 ---
 
@@ -61,10 +64,11 @@ Spec §3.1, §3.1b, §3.5, §5.1, §7.1, tests 1, 42, 43, 45.
 4. **Layouts:** convert every layout in `layouts/` and every fixture; drop all `@gap`s and row order (placement goes to the shell's geometry file later; the hive grid is reproduced there, see "Later: shell stage").
 5. **Malayalam:**
    - Remove the `short_vowels`, `short_signs` and old `chillu` ring keys.
-   - New key `[key.e]`: label/text `എ`, inline ring `directions = 12, start_angle = 15`, mode `replace`, vowels on the right half (slots 0–5), their signs mirrored on the left half (slot 11 − i): `ring = ["എ","ഒ","ഋ","ൠ","ഌ","ൡ","ൣ","ൢ","ൄ","ൃ","ൊ","െ"]`.
-   - New key `[key.chillu]`: label `ർ`, `opens = { screen = "chillu" }`.
-   - `[screen.chillu]`: `generate = { base = "main", map = { "ക" = "ൿ", "ണ" = "ൺ", "ന" = "ൻ", "ര" = "ർ", "ല" = "ൽ", "ള" = "ൾ", "മ" = "ൔ", "യ" = "ൕ", "ഴ" = "ൖ" }, others = "drop" }`; chillu keys have no ring (`chakra = false`).
-6. Update tests 1, 42, 43, 45 and the code docs.
+   - New key `[key."എ"]`: label/text `എ`, inline ring `directions = 12, start_angle = 15`, mode `replace`, vowels on the right half (slots 0–5), their signs mirrored on the left half (slot 11 − i): `ring = ["എ","ഒ","ഋ","ൠ","ഌ","ൡ","ൣ","ൢ","ൄ","ൃ","ൊ","െ"]`.
+   - New key `[key."ചില്ല്"]`: label `ർ`, `opens = { screen = "ചില്ല്" }`.
+   - `[screen."ചില്ല്"]`: `generate = { base = "main", map = { "ക" = "ൿ", "ണ" = "ൺ", "ന" = "ൻ", "ര" = "ർ", "ല" = "ൽ", "ള" = "ൾ", "മ" = "ൔ", "യ" = "ൕ", "ഴ" = "ൖ" }, others = "drop" }`; chillu keys have no ring (`chakra = false`).
+6. **Native names:** in every layout, rename script-specific key IDs and screen names to the layout's language (`नुक्ता`, `ऱ्य`, `ചില്ല്`, …); keep `main` and the shared action keys neutral (spec §3.1).
+7. Update tests 1, 42, 43, 45 and the code docs.
 
 ## Milestone 5d: tasks
 
@@ -116,11 +120,15 @@ Visual configuration lives in the shells' own TOML files, designed when the shel
 
 **Shell-stage items from Unicode:** right-to-left layouts follow the Unicode Bidirectional Algorithm, and bracket labels are mirrored using Unicode `Bidi_Mirrored` data (via ICU4X or the MIT/Apache `unicode-bidi` crate); labels flagged as combining marks are drawn on ◌.
 
+## Milestone A1: Android shell (after milestone 12)
+
+Goal: a working Android keyboard that reproduces the `niruvt/swarachakra` keyboard using our spec, layouts and features. Starts with the learning task below; details are planned with the user before it begins.
+
 ## Later: after the core
 
 - Export layouts to Unicode's CLDR keyboard format (LDML Keyboard 3.0), so other systems can use them.
 
-**Learning task, first step of the shell stage (Android/iOS):**
+**Learning task, first step of milestone A1:**
 - Study `niruvt/swarachakra`'s hive geometry and reproduce it **identically**: row offsets, key widths and gaps (`hex_*_themea_1..5.xml`), the five keyboard heights (`INDIC_KEY_HEIGHT_FRACTIONS`, `LATIN_KEY_HEIGHT_FRACTIONS`), portrait/landscape and phone/tablet variants, chakra size and placement. The user's ten years of muscle memory depend on it.
 - With a targeted search (ask the user first), study the original IIT Bombay Swarachakra's sizes and its simpler non-hive (rectangular) layout, only to learn it, not to reuse its implementation. Then design a straight, simple, basic style for people who prefer it (name to be decided).
 
