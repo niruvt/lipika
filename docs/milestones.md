@@ -71,6 +71,12 @@ Spec §3.1, §3.1b, §3.5, §5.1, §7.1, tests 1, 42, 43, 45.
 6. **Native names:** in every layout, rename script-specific key IDs and screen names to the layout's language (`नुक्ता`, `ऱ्य`, `ചില്ല്`, …); keep `main` and the shared action keys neutral (spec §3.1).
 7. Update tests 1, 42, 43, 45 and the code docs.
 
+## Milestone 5d: follow-up 2
+
+1. **`add` on generated screens** (spec §3.1b, §3.5, test 45): keys the base screen lacks. Use it for the bare nukta on every nukta screen that had one in the old project (Devanagari, Gujarati, Bangla, Asomiya), instead of borrowing another key's place.
+2. **Native names:** the user confirmed Devanagari, Asomiya, Bangla, Gujarati and Malayalam. Rename Odia, Kannada, Telugu and Punjabi key IDs and screen names back to English (spec §3.1). Update the table in `docs/gaps.md`.
+3. **`docs/gaps.md`:** item 1 (`drop` removes more than the old pages) is closed by the user: vowels and punctuation on the old nukta page were a bug; ours is intended. Item 2 (bare nukta) is solved by `add`.
+
 ## Milestone 5d: tasks
 
 Goal: the first real layouts, written **fresh in our model**, using the old project only as inspiration. Nothing is copied or converted mechanically.
