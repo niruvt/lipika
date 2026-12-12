@@ -90,6 +90,7 @@ swarachakra/
 ```toml
 format_version = 1
 layouts = ["devanagari.toml", "malayalam.toml", "bangla.toml", "latin.toml"]
+emoji = true                        # emoji screen on or off by default
 ```
 - The engine is created from the master file plus the bytes of every layout it names; layout `id`s must be unique. User settings `layout_order` and `enabled` (lists of layout ids, edited by the front ends) override the master's order; layouts missing from `layout_order` follow at the end in master order; unknown ids are ignored with a warning. `next_layout` cycles through the enabled layouts in that order. At least one layout must be enabled.
 
@@ -99,7 +100,21 @@ All data below comes from ICU4X / CLDR (Unicode-3.0 licence, GPLv3-compatible).
 - **Script check.** Every output text is checked against the layout's `script` using Unicode `Script` / `Script_Extensions`; characters from another script (other than common punctuation, digits, symbols and inherited marks) give a **warning** naming the key.
 - **Coverage check.** Optional `[layout] languages = ["mr", "hi", …]` (BCP-47). For each, CLDR's main exemplar characters that no key, ring or generated screen can type give a **warning** (e.g. "this layout can't type ळ for mr"). Without `languages`, no coverage check.
 - **Combining marks.** `layout()` and `state()` flag every label that starts with a combining mark (`General_Category` Mn, Mc, Me), so every shell can draw it on a dotted circle ◌ (U+25CC), e.g. ◌ि.
+- **Native digits.** `transform = "native_digits"` on a generated screen replaces ASCII digits 0–9 with the digits of the layout script's CLDR numbering system (e.g. ० १ २ … for Devanagari). A layout whose script has native digits but cannot type them gets a **warning**: every script shows its native digits.
+- **Spoken names.** Every key, ring slot and action has a spoken name for screen readers, exposed by `layout()` and `state()` in the UI locale. Sources, first match wins: the layout's optional `[speech.<locale>]` table (`"क" = "क"`, `"ि" = "इ की मात्रा"`); CLDR annotations; the Unicode character name. A ring slot is spoken with a translatable pattern combining key and slot (e.g. "क, ि"); actions use their message IDs. Data from CLDR is added by the user.
 - **Hangul.** Conjoining jamo typed one by one are composed into syllables by the NFC normalization already applied to all output (ᄒ + ᅡ + ᆫ = 한), so Korean layouts need no special code.
+
+### 3.1e Conversion engines (Chinese, Japanese, and similar)
+- A layout may declare `conversion = { engine = "<name>", sources = [ { file = "…", format = "…" } ] }`.
+- With conversion active, keys type into a **reading** shown with `SetComposing`; the engine returns **candidates**, shown in the suggestion bar (kind `Conversion`); picking one commits it and clears the reading; backspace edits the reading first; space or enter follow the engine's rules (default: space picks the first candidate, enter commits the reading as typed).
+- Engines sit behind one core interface (reading in, candidates out, optional learning through the encrypted store). Built in: `table` (reading → candidates from a TSV file, `reading<TAB>candidate<TAB>frequency`), enough for table-based methods. Other engines (e.g. Rime, Mozc) may be added later behind the same interface; a layout naming an engine that is not built in is **rejected** with a message.
+- Transliteration input (typing one script to get another) is **not supported**, for any script.
+
+### 3.1f Emoji screen
+- The master file has `emoji = true | false` (default `true`); the user setting `emoji` overrides it, edited by the front ends.
+- When enabled, an `action = "emoji"` key opens a built-in emoji screen, not tied to any layout: categories and order from Unicode's emoji data; skin-tone and other variants by long-press; recently used emojis, kept only in the encrypted store and only when learning is on; **search**: while the search box is active, typed keys go into the screen's query (reported in `state()`), not to the app, and results come from CLDR emoji names in the UI locale. Emoji sequences are single graphemes for backspace.
+- When disabled, `emoji` keys are hidden from `state()`.
+- Data: Unicode's emoji list and CLDR emoji annotations (Unicode-3.0), added by the user and passed in by the shell like word sources.
 
 ### 3.2 Example: Marathi (chakra only)
 
@@ -216,6 +231,7 @@ format_version = 1
 [global]
 ui_locales = ["mr", "en"]           # fallback chain for translated messages; default: empty (English only)
 layout_order = ["deva", "latn"]     # layout ids; overrides the master file's order
+emoji = true                        # overrides the master file's emoji switch
 enabled = ["deva", "latn"]          # layout ids shown by next_layout; default: all
 long_press_ms = 400                 # range 200–1500
 incognito = false
@@ -367,6 +383,7 @@ enum Action {
 8. **Backspace** with a chakra open cancels it, consonant included.
 9. While a chakra is open, **Ctrl+arrow and Alt+arrow belong to the chakra** and never reach the app. Any other unrecognized key (Ctrl+C, Tab, …) confirms the current state and is then passed through.
 10. With no chakra open, unhandled keys are passed through untouched.
+11. **Compose sequences.** A layout's optional `[compose]` table maps key sequences to output (`` "`e" = "è" ``). A sequence's first key is held as composing text; a complete sequence commits its output; an impossible continuation commits the keys typed so far as they are. Works on physical keyboards and touch alike.
 
 ## 9. Lexicon, suggestions, swipe decoding, learning
 
@@ -518,6 +535,13 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 54. Typing conjoining jamo ᄒ, ᅡ, ᆫ commits text that normalizes to 한; backspace by `grapheme` removes the whole syllable.
 55. (Milestone 7) Word boundaries for Thai, Lao, Khmer and Burmese text come from the ICU4X segmenter: `word` backspace, lexicon tokenizing and learning split such text into words although it has no spaces.
 
+**Digits, speech, conversion, emoji, compose**
+56. `transform = "native_digits"` turns 0–9 into ०–९ on a Devanagari layout; a Devanagari layout without native digits warns.
+57. Spoken names: a `[speech.mr]` entry wins; without it, the CLDR annotation, then the Unicode name; a ring slot uses the pattern; actions use message IDs.
+58. Conversion with the `table` engine: typed keys build the reading as composing text; candidates appear ranked; picking commits; backspace edits the reading; an unknown engine is rejected.
+59. Emoji: enabled by master or setting, the emoji key opens the screen; categories and variants come from the data; search routes keys to the query, not the app; recents are stored only with learning on; disabled → emoji keys hidden.
+60. Compose: `` ` `` then `e` commits è; `` ` `` then `q` (no sequence) commits `` `q ``.
+
 **Robustness**
 33. Inputs over every size limit are rejected without a panic; FFI functions return errors instead of unwinding.
 34. Fuzz targets (layout parser, settings parser, every format reader, catalog loader, user-data loader, event stream) run without panics.
@@ -537,10 +561,13 @@ One milestone per session; done only when its tests pass.
 | 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | 36–42 |
 | 5c | Gaps, groups, generated screens, preview modes, long-press, master file and layout order, per-script backspace availability | 43–49 |
 | 5d | First real layouts, designed fresh; gap report | layouts validate |
-| 5e | Case transform, script and coverage checks, combining-mark flags, Hangul via NFC | 50–54 |
+| 5e | Case transform, native digits, script and coverage checks, combining-mark flags, spoken names, Hangul via NFC | 50–54, 56–57 |
 | 6 | Physical keyboard chakra, chords, timers | 10–16 |
+| 6 | (also) compose sequences | 60 |
 | 7 | Lexicon, v1 readers, compiled cache; word segmentation for scripts without spaces | 20–21, 55 |
 | 8 | Suggestions (completions, suffixes, next word) | 22–24 |
+| 8b | Conversion interface and `table` engine | 58 |
+| 8c | Emoji screen with search | 59 |
 | 9 | Learning store and encryption | 25–28 |
 | 10 | Swipe capture and decoding | 17–19 |
 | 11 | C ABI, header, panic safety | 33 |

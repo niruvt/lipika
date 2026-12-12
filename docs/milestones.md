@@ -14,10 +14,12 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | §3.1, §3.1a, §3.2, §3.5, §5.3, §7.2, §13 (tests 6, 36–42) | 36–42 (incl. 37a) | done |
 | 5c | Gaps, groups, generated screens, preview modes, long-press, master file and layout order, per-script backspace availability | §3.1b, §3.1c, §3.5, §4, §5.3, §5.4, §6.1, §13 (tests 43–49) | 43–49 | todo |
 | 5d | First real layouts: 9 Indic scripts + Latin, designed fresh from the old Swarachakra; gap report | §3 (all), §6.1, this file | all layouts parse and validate | todo |
-| 5e | Unicode-driven layout features: case transform, script check, coverage check, combining-mark flags, Hangul via NFC | §3.1d, §13 (tests 50–54) | 50–54 | todo |
-| 6 | Physical keyboard chakra, chords, timers | §5, §8, §13 | 10–16 | todo |
+| 5e | Unicode-driven layout features: case transform, native digits, script check, coverage check, combining-mark flags, spoken names, Hangul via NFC | §3.1d, §13 (tests 50–54, 56–57) | 50–54, 56–57 | todo |
+| 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo |
 | 7 | Lexicon, v1 readers, compiled cache; word segmentation for scripts without spaces | §6, §9.1, §11, §13 | 20–21, 55 | todo |
 | 8 | Suggestions (completions, suffixes, next word) | §9.2, §13 | 22–24 | todo |
+| 8b | Conversion interface and built-in `table` engine | §3.1e, §13 (test 58) | 58 | todo |
+| 8c | Emoji screen with categories, variants, recents, search | §3.1f, §13 (test 59) | 59 | todo |
 | 9 | Learning store and encryption | §9.4, §11, §13 | 25–28 | todo |
 | 10 | Swipe capture and decoding | §7.3, §9.3, §13 | 17–19 | todo |
 | 11 | C ABI, header, panic safety | §12, §13 | 33 | todo |
@@ -77,8 +79,9 @@ Goal: the first real layouts, written **fresh in our model**, using the old proj
 2. Script check and optional `languages` coverage check (CLDR exemplar characters) as validator warnings; add `languages` to the real layouts from 5d.
 3. Combining-mark flags in `layout()` and `state()`.
 4. Hangul composition test via NFC (no new code expected).
+4a. Native digits transform and missing-digits warning; spoken names (`[speech.<locale>]`, CLDR annotations, Unicode names); add native digits and `[speech]` where useful to the real layouts.
 5. Check that every ICU4X data set used is under Unicode-3.0 and allowed by `deny.toml`.
-6. Tests 50–54.
+6. Tests 50–54, 56–57. CLDR annotation data is added by the user; if missing, tests use small fixtures.
 
 ## Milestone 7: note
 

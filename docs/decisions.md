@@ -77,3 +77,9 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Real layouts are designed fresh in our model, using the old Swarachakra only as inspiration; nothing is copied or converted mechanically. IIT Bombay IDC is credited in the README. Gaps found go to `docs/gaps.md`, never worked around.
 - The hive grid must match `niruvt/swarachakra` exactly (positions in layouts; sizes, heights and widths in the Android/iOS shells). A simpler straight style, inspired by the original IIT Bombay rectangular layout, is designed at the shell stage.
 - Inclusive Unicode features (all ICU4X/CLDR data, Unicode-3.0, GPLv3-compatible): case-transformed generated screens, script and CLDR coverage checks (warnings), combining-mark flags for ◌ display, Hangul via NFC (5e); word segmentation for Thai, Lao, Khmer, Burmese (7); bidi and mirroring in shells; LDML Keyboard 3.0 export later. Chinese/Japanese segmentation dictionary disabled until its third-party licences (IPADIC) are confirmed.
+- Transliteration input is rejected for every script.
+- Conversion engines (Chinese, Japanese, …) are supported through one core interface declared per layout (`conversion = { engine, sources }`); built-in `table` engine now (8b); Rime, Mozc or others later behind the same interface.
+- Emoji screen (8c): switched on/off in the master file, overridable by the user setting; categories, variants, recents (encrypted, learning only) and search; data from Unicode/CLDR added by the user.
+- Spoken names for screen readers for every key, ring slot and action (layout `[speech]`, CLDR annotations, Unicode names) (5e).
+- Every script shows its native digits: `native_digits` transform and a missing-digits warning (5e).
+- Compose sequences per layout (`[compose]`), mainly for physical keyboards (6).
