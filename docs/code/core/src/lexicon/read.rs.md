@@ -14,13 +14,13 @@ Checks the 64 MiB limit, unpacks gzip if the bytes start with the gzip signature
 ## plain (L74–L86)
 One entry per line, blank lines skipped. The list has no counts, so its order is used: the first of n entries gets frequency n, the last gets 1 (user decision).
 
-## freq (L88–L111)
-An entry and a count per line, split at the last tab, comma or space, so multi-word entries keep their spaces. Lines starting with `#` are comments. If the first line has no number at its end it is taken as a header (`word<TAB>count`) and skipped; a later line like that is an error.
+## freq (L88–L109)
+An entry and a count per line, split at the last tab, comma or space, trying them in that order and taking the first split whose last part is a number, so multi-word entries keep their spaces and an entry may contain a comma ("১,০০০ 19"). Lines starting with `#` are comments. If the first line has no number at its end it is taken as a header (`word<TAB>count`) and skipped; a later line like that is an error.
 
-## hunspell and stem (L113–L141)
+## hunspell and stem (L111–L139)
 A Hunspell `.dic` file: the first line, the entry count, is skipped; each line's first field is the stem, cut at its first `/` (affix flags follow), with `\/` standing for a literal slash. Morphological fields after whitespace are ignored. Every stem gets frequency 1; affix expansion is v2.
 
-## aosp (L143–L160)
+## aosp (L141–L158)
 The AOSP/LatinIME combined text format: lines starting `word=` hold comma-separated `key=value` fields, of which `word` and `f` (frequency) are used. The header line and indented `shortcut=` lines are skipped. A word line without a usable `f` is an error.
 
 ## wordnet and is_offset (L162–L192)

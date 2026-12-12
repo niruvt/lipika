@@ -94,10 +94,8 @@ fn freq(source: &str) -> Result<Pairs, Vec<Message>> {
             continue;
         }
         let header = std::mem::take(&mut first);
-        let split = FREQ_SEPARATORS
-            .iter()
-            .find_map(|sep| line.rsplit_once(*sep));
-        let parsed = split.and_then(|(entry, count)| {
+        let parsed = FREQ_SEPARATORS.iter().find_map(|sep| {
+            let (entry, count) = line.rsplit_once(*sep)?;
             let count = count.trim().parse::<u64>().ok()?;
             Some((entry.trim().to_string(), count))
         });

@@ -156,6 +156,8 @@ fn every_v1_reader_yields_its_pairs() {
 
 #[test]
 fn bad_sources_are_rejected() {
+    let mixed = read_source(WordFormat::Freq, "1,000 19\nthe,5\n".as_bytes());
+    assert_eq!(mixed.ok(), Some(expected(&[("1,000", 19), ("the", 5)])));
     let bad = read_source(WordFormat::Freq, b"the\t500\nof\tmany\n");
     let found: Vec<&str> = bad.err().unwrap_or_default().iter().map(|m| m.id).collect();
     assert_eq!(found, [ids::WORD_SOURCE_SYNTAX]);
