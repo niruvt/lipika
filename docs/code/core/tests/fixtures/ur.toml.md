@@ -1,4 +1,4 @@
-# layouts/ur.toml
+# core/tests/fixtures/ur.toml
 
 The Urdu fixture, for a layout with both modes (spec §3.3). Ring contents and arrangements are placeholders.
 

@@ -6,10 +6,10 @@ use swarachakra_core::settings;
 type Errors = Vec<swarachakra_core::Message>;
 type ParsedLayout = swarachakra_core::Parsed<layout::Layout>;
 
-const MR: &[u8] = include_bytes!("../../layouts/mr.toml");
-const EN: &[u8] = include_bytes!("../../layouts/en.toml");
-const UR: &[u8] = include_bytes!("../../layouts/ur.toml");
-const KN: &[u8] = include_bytes!("../../layouts/kn.toml");
+const MR: &[u8] = include_bytes!("fixtures/mr.toml");
+const EN: &[u8] = include_bytes!("fixtures/en.toml");
+const UR: &[u8] = include_bytes!("fixtures/ur.toml");
+const KN: &[u8] = include_bytes!("fixtures/kn.toml");
 
 const MINIMAL: &str = r#"format_version = 1
 
@@ -264,49 +264,49 @@ fn visual_fields_are_rejected_and_rows_have_any_length() {
 
 #[test]
 fn rejects_unknown_field() {
-    let bytes = include_bytes!("../../layouts/invalid/unknown-field.toml");
+    let bytes = include_bytes!("fixtures/invalid/unknown-field.toml");
     assert_rejects(bytes, ids::UNKNOWN_FIELD);
 }
 
 #[test]
 fn rejects_undefined_key() {
-    let bytes = include_bytes!("../../layouts/invalid/undefined-key.toml");
+    let bytes = include_bytes!("fixtures/invalid/undefined-key.toml");
     assert_rejects(bytes, ids::LAYOUT_UNDEFINED_KEY);
 }
 
 #[test]
 fn rejects_undefined_screen() {
-    let bytes = include_bytes!("../../layouts/invalid/undefined-screen.toml");
+    let bytes = include_bytes!("fixtures/invalid/undefined-screen.toml");
     assert_rejects(bytes, ids::LAYOUT_UNDEFINED_SCREEN);
 }
 
 #[test]
 fn rejects_undefined_chakra() {
-    let bytes = include_bytes!("../../layouts/invalid/undefined-chakra.toml");
+    let bytes = include_bytes!("fixtures/invalid/undefined-chakra.toml");
     assert_rejects(bytes, ids::LAYOUT_UNDEFINED_CHAKRA);
 }
 
 #[test]
 fn rejects_ring_length() {
-    let bytes = include_bytes!("../../layouts/invalid/ring-length.toml");
+    let bytes = include_bytes!("fixtures/invalid/ring-length.toml");
     assert_rejects(bytes, ids::LAYOUT_RING_LENGTH);
 }
 
 #[test]
 fn rejects_empty_row() {
-    let bytes = include_bytes!("../../layouts/invalid/empty-row.toml");
+    let bytes = include_bytes!("fixtures/invalid/empty-row.toml");
     assert_rejects(bytes, ids::LAYOUT_EMPTY_ROW);
 }
 
 #[test]
 fn rejects_empty_screen() {
-    let bytes = include_bytes!("../../layouts/invalid/empty-screen.toml");
+    let bytes = include_bytes!("fixtures/invalid/empty-screen.toml");
     assert_rejects(bytes, ids::LAYOUT_EMPTY_SCREEN);
 }
 
 #[test]
 fn rejects_invalid_enum_value() {
-    let bytes = include_bytes!("../../layouts/invalid/invalid-enum.toml");
+    let bytes = include_bytes!("fixtures/invalid/invalid-enum.toml");
     assert_rejects(bytes, ids::INVALID_VALUE);
 }
 
@@ -373,9 +373,9 @@ fn settings_size_limit() {
 
 #[test]
 fn layout_format_version_missing_or_unknown() {
-    let missing = include_bytes!("../../layouts/invalid/format-version-missing.toml");
+    let missing = include_bytes!("fixtures/invalid/format-version-missing.toml");
     assert_rejects(missing, ids::FORMAT_VERSION_MISSING);
-    let unknown = include_bytes!("../../layouts/invalid/format-version-unknown.toml");
+    let unknown = include_bytes!("fixtures/invalid/format-version-unknown.toml");
     assert_rejects(unknown, ids::FORMAT_VERSION_UNSUPPORTED);
 }
 

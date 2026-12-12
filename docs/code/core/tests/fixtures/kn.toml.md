@@ -1,4 +1,4 @@
-# layouts/kn.toml
+# core/tests/fixtures/kn.toml
 
 A small Kannada fixture for the backspace-availability test (spec §6.1, test 49). Unicode's grapheme rules do not keep Kannada conjuncts together, so this layout offers no `grapheme` backspace and defaults to `akshara`.
 

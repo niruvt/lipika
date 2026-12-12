@@ -2,7 +2,7 @@ use swarachakra_core::engine::*;
 use swarachakra_core::layout;
 use swarachakra_core::message::ids;
 
-const MR: &str = include_str!("../../layouts/mr.toml");
+const MR: &str = include_str!("fixtures/mr.toml");
 const KEY_SIZE: f32 = 100.0;
 const KEYBOARD: RectPx = RectPx {
     x: 0.0,

@@ -3,11 +3,11 @@ use swarachakra_core::layout::{self, KeyContent};
 use swarachakra_core::message::ids;
 use swarachakra_core::settings::BackspaceMode;
 
-const MR: &[u8] = include_bytes!("../../layouts/mr.toml");
-const EN: &[u8] = include_bytes!("../../layouts/en.toml");
-const KN: &[u8] = include_bytes!("../../layouts/kn.toml");
-const UR: &[u8] = include_bytes!("../../layouts/ur.toml");
-const MASTER: &[u8] = include_bytes!("../../layouts/master.toml");
+const MR: &[u8] = include_bytes!("fixtures/mr.toml");
+const EN: &[u8] = include_bytes!("fixtures/en.toml");
+const KN: &[u8] = include_bytes!("fixtures/kn.toml");
+const UR: &[u8] = include_bytes!("fixtures/ur.toml");
+const MASTER: &[u8] = include_bytes!("fixtures/master.toml");
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const THREE: &[u8] = b"format_version = 1\nlayouts = [\"mr.toml\", \"en.toml\", \"kn.toml\"]\n";
 const DEFAULTS: &str = "format_version = 1\n";

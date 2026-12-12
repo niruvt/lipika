@@ -85,3 +85,4 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Compose sequences per layout (`[compose]`), mainly for physical keyboards (6).
 - Generated screens with `others = "blank"` keep every key with an `action` or `opens`; only plain text keys become gaps. Function keys need no separate marker.
 - A `lock` key must appear on the screen it opens.
+- Real layouts keep the original ring orientation: `start_angle = 0` (slot 0 up, slot 5 down), as the old `findArc` code and wheel comment show; the spec's earlier "original = −18" was wrong. Test 37 keeps −18 as a plain example. (User decision, M5d.)

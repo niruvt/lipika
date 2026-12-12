@@ -1,0 +1,84 @@
+format_version = 1
+
+[layout]
+id = "latin"
+name = "Latin"
+script = "Latn"
+direction = "ltr"
+swipe_allowed = true
+word_sources = [{ file = "en-words.txt", format = "plain", role = "words" }]
+
+[defaults]
+chakra = false
+
+[key.shift]
+chakra = false
+opens = { screen = "shifted", return = "after_one" }
+long_press = { lock = true }
+
+[key.symbols]
+label = "123"
+chakra = false
+swipeable = false
+opens = { screen = "symbols", return = "toggle" }
+
+[key.bksp]
+action = "backspace"
+chakra = false
+swipeable = false
+
+[key.space]
+action = "space"
+chakra = false
+swipeable = false
+long_press = { action = "next_input_method" }
+
+[key.enter]
+action = "enter"
+chakra = false
+swipeable = false
+
+[key.globe]
+action = "next_layout"
+chakra = false
+swipeable = false
+
+[[screen.main.row]]
+keys = ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p"]
+
+[[screen.main.row]]
+keys = ["a", "s", "d", "f", "g", "h", "j", "k", "l"]
+
+[[screen.main.row]]
+keys = ["@shift", "z", "x", "c", "v", "b", "n", "m", "@bksp"]
+
+[[screen.main.row]]
+keys = ["@symbols", "@globe", "@space", ".", "@enter"]
+
+[[screen.shifted.row]]
+keys = ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"]
+
+[[screen.shifted.row]]
+keys = ["A", "S", "D", "F", "G", "H", "J", "K", "L"]
+
+[[screen.shifted.row]]
+keys = ["@shift", "Z", "X", "C", "V", "B", "N", "M", "@bksp"]
+
+[[screen.shifted.row]]
+keys = ["@symbols", "@globe", "@space", ".", "@enter"]
+
+[[screen.symbols.row]]
+keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
+swipeable = false
+
+[[screen.symbols.row]]
+keys = ["@", "#", "$", "_", "\\", "*", "-", "=", "(", ")"]
+swipeable = false
+
+[[screen.symbols.row]]
+keys = ["@gap", "!", "\"", "'", ":", ";", "/", "?", "@bksp"]
+swipeable = false
+
+[[screen.symbols.row]]
+keys = ["@symbols", "@globe", "@space", ".", "@enter"]
+swipeable = false

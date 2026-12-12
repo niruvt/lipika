@@ -1,4 +1,4 @@
-# layouts/en.toml
+# core/tests/fixtures/en.toml
 
 The Latin (English) fixture.
 

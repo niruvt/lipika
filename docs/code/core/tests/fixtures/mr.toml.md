@@ -1,9 +1,9 @@
-# layouts/mr.toml
+# core/tests/fixtures/mr.toml
 
 The Marathi fixture, the example of spec §3.2. Ring contents are placeholders until the original project's files are available.
 
 ## [layout] (L3–L16)
-ID, native name with an English display name, Devanagari script, left to right, no swipe, and three word sources (words, suffixes, bigrams; only named here). Every ring uses 10 slots with a start angle of −18°, as in the original Swarachakra: slot 3 points right, slot 8 left. No `backspace` is declared, so the default comes from Unicode: Devanagari conjuncts cluster, so `grapheme`.
+ID, native name with an English display name, Devanagari script, left to right, no swipe, and three word sources (words, suffixes, bigrams; only named here). Every ring uses 10 slots with a start angle of −18°, the example of spec §3.2: slot 3 points right, slot 8 left. (The real layouts use the original orientation, 0°.) No `backspace` is declared, so the default comes from Unicode: Devanagari conjuncts cluster, so `grapheme`.
 
 ## [groups] and [preview] (L18–L24)
 `consonants` names the consonant keys, र included; `ra` names र alone, so `$consonants - $ra` is every consonant but र. The preview starts after a halant and shows the typed prefix over every consonant (क् then shows क्ख, क्ग …); it changes only what is shown, never what is typed.

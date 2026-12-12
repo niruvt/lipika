@@ -1,0 +1,13 @@
+format_version = 1
+layouts = [
+  "asomiya.toml",
+  "odia.toml",
+  "kannada.toml",
+  "gujarati.toml",
+  "telugu.toml",
+  "devanagari.toml",
+  "punjabi.toml",
+  "bangla.toml",
+  "malayalam.toml",
+  "latin.toml",
+]

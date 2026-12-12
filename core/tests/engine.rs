@@ -4,9 +4,9 @@ use swarachakra_core::state::Placement;
 
 use swarachakra_core::Translations;
 
-const MR: &[u8] = include_bytes!("../../layouts/mr.toml");
-const EN: &[u8] = include_bytes!("../../layouts/en.toml");
-const UR: &[u8] = include_bytes!("../../layouts/ur.toml");
+const MR: &[u8] = include_bytes!("fixtures/mr.toml");
+const EN: &[u8] = include_bytes!("fixtures/en.toml");
+const UR: &[u8] = include_bytes!("fixtures/ur.toml");
 const KEY_SIZE: f32 = 100.0;
 const OFFSET: f32 = 100.0;
 const RADIUS: f32 = 80.0;

@@ -69,7 +69,7 @@ swarachakra/
 
 ### 3.1a Rings (chakras)
 - **Global slot count.** `[layout]` sets `directions` (2–12) and `start_angle` (degrees, default 0) for the whole layout, e.g. 10 for Devanagari, 12 for Malayalam, 5 for Japanese. Every ring uses them unless it sets its own.
-- Slot `i` points at `start_angle + i × 360 / directions`, clockwise, 0° = up. `start_angle` only turns the wheel; it never changes what a tap types (a tap without a swipe always types the key's own text). The original Swarachakra's 10-slot ring, with slot 3 right and slot 8 left, has `start_angle = -18`.
+- Slot `i` points at `start_angle + i × 360 / directions`, clockwise, 0° = up. `start_angle` only turns the wheel; it never changes what a tap types (a tap without a swipe always types the key's own text). The original Swarachakra's 10-slot ring has slot 0 straight up and slot 5 straight down, so `start_angle = 0`; a swipe straight right or left falls exactly between two slots.
 - Each slot covers an equal slice of `360 / directions` degrees centred on its angle; slots always spread evenly.
 - **Rings for the script's own letters** keep the global count and fill missing positions with empty slots, so every letter stays where muscle memory expects it (e.g. Japanese や: `["や","","ゆ","","よ"]`).
 - **Other rings override** `directions` and/or `start_angle`, and their slots spread evenly over the whole circle, e.g. the quote key with 2 slots (left, right). An author may also use this for letters, choosing a count and angle that keep the important directions close to the full keys' (e.g. や ゆ よ as 3 slots near あ う お).
@@ -128,7 +128,7 @@ script = "Deva"                                 # ISO 15924
 direction = "ltr"
 swipe_allowed = false
 directions = 10                                 # global slot count, 2–12
-start_angle = -18                               # as in the original: slot 3 right, slot 8 left
+start_angle = -18                               # an example: slot 3 right, slot 8 left (the original uses 0)
 word_sources = [                                # relative to the layout file; the shell reads the bytes
   { file = "mr-words.tsv",    format = "freq",  role = "words" },
   { file = "mr-suffixes.tsv", format = "freq",  role = "suffixes" },

@@ -1,0 +1,238 @@
+format_version = 1
+
+[layout]
+id = "gujarati"
+name = "ગુજરાતી"
+display_names = { en = "Gujarati" }
+script = "Gujr"
+direction = "ltr"
+swipe_allowed = false
+directions = 10
+start_angle = 0
+
+[groups]
+consonants = [
+  "ક", "ખ", "ગ", "ઘ", "ઙ", "ચ", "છ", "જ", "ઝ", "ઞ",
+  "ટ", "ઠ", "ડ", "ઢ", "ણ", "ત", "થ", "દ", "ધ", "ન",
+  "પ", "ફ", "બ", "ભ", "મ", "ય", "ર", "લ", "વ", "શ",
+  "ષ", "સ", "હ", "ળ",
+]
+conjuncts = ["ક્ષ", "જ્ઞ", "શ્ર", "ત્ર"]
+ra = ["ર"]
+
+[preview]
+starts_after = ["્"]
+keys = "$consonants + $conjuncts"
+
+[defaults]
+chakra = "matras"
+
+[chakra.matras]
+mode = "append"
+ring = ["્", "ા", "િ", "ી", "ુ", "ૂ", "ે", "ૈ", "ો", "ૌ"]
+
+[key.stop]
+label = "."
+chakra = false
+
+[key.comma]
+label = ","
+chakra = false
+
+[key.exclaim]
+label = "!"
+chakra = false
+
+[key.question]
+label = "?"
+chakra = false
+
+[key.anusvara]
+label = "ં"
+chakra = false
+
+[key.candrabindu]
+label = "ઁ"
+chakra = false
+
+[key.candra_e]
+label = "ૅ"
+chakra = false
+
+[key.candra_o]
+label = "ૉ"
+chakra = false
+
+[key.visarga]
+label = "ઃ"
+chakra = false
+
+[key.nukta_sign]
+label = "઼"
+chakra = false
+
+[key.matra]
+label = "ા"
+chakra = { ring = ["્", "ા", "િ", "ી", "ુ", "ૂ", "ે", "ૈ", "ો", "ૌ"] }
+
+[key.vowel]
+label = "અ"
+chakra = { ring = ["અ", "આ", "ઇ", "ઈ", "ઉ", "ઊ", "એ", "ઐ", "ઓ", "ઔ"] }
+
+[key.ru]
+label = "ૃ"
+chakra = { ring = ["ૢ", "ઋ", "ૄ", "ૠ", "ઍ", "ઑ", "ઽ", "", "", "ઌ"] }
+
+[key.danda]
+label = "।"
+chakra = { ring = ["॥", "૰", "ꣻ", "", "", "", "", "", "", ""] }
+
+[key.dquote]
+label = "\""
+chakra = { ring = ["“", "”", "", "", "", "", "", "", "", ""] }
+
+[key.squote]
+label = "'"
+chakra = { ring = ["‘", "’", "", "", "", "", "", "", "", ""] }
+
+[key.nukta]
+label = "઼"
+chakra = false
+opens = { screen = "nukta", return = "after_one" }
+long_press = { lock = true }
+
+[key.trakar]
+label = "્ર"
+chakra = false
+opens = { screen = "trakar", return = "after_one" }
+
+[key.rafar]
+label = "ર્"
+chakra = false
+opens = { screen = "rafar", return = "after_one" }
+
+[key.symbols]
+label = "૧૨૩"
+chakra = false
+opens = { screen = "symbols", return = "toggle" }
+
+[key.dash]
+label = "-"
+chakra = { ring = ["–", "—", "", "", "", "", "", "", "", ""] }
+
+[key.currency]
+label = "$"
+chakra = { ring = ["৳", "௹", "€", "₤", "¢", "£", "¥", "₰", "﷼", "₽"] }
+
+[key.bksp]
+action = "backspace"
+chakra = false
+
+[key.space]
+action = "space"
+chakra = false
+long_press = { action = "next_input_method" }
+
+[key.enter]
+action = "enter"
+chakra = false
+
+[key.globe]
+action = "next_layout"
+chakra = false
+
+[[screen.main.row]]
+keys = ["@stop", "ક", "ખ", "ગ", "ઘ", "ઙ", "@bksp"]
+
+[[screen.main.row]]
+keys = ["@comma", "@matra", "ચ", "છ", "જ", "ઝ", "ઞ", "@gap"]
+
+[[screen.main.row]]
+keys = ["@exclaim", "ટ", "ઠ", "ડ", "ઢ", "ણ", "@anusvara"]
+
+[[screen.main.row]]
+keys = ["@question", "@vowel", "ત", "થ", "દ", "ધ", "ન", "@candrabindu"]
+
+[[screen.main.row]]
+keys = ["@danda", "પ", "ફ", "બ", "ભ", "મ", "@candra_e"]
+
+[[screen.main.row]]
+keys = ["@dquote", "@ru", "ય", "ર", "લ", "વ", "શ", "@candra_o"]
+
+[[screen.main.row]]
+keys = ["@squote", "ષ", "સ", "હ", "ળ", "ક્ષ", "@visarga"]
+
+[[screen.main.row]]
+keys = ["@symbols", "જ્ઞ", "શ્ર", "ત્ર", "@nukta", "@trakar", "@gap", "@rafar"]
+
+[[screen.main.row]]
+keys = ["@globe", "@space", "@enter"]
+
+[[screen.nukta.row]]
+keys = ["@stop", "@gap", "@gap", "@gap", "@gap", "@gap", "@bksp"]
+
+[[screen.nukta.row]]
+keys = ["@comma", "@matra", "@gap", "@gap", "ૹ", "@gap", "@gap", "@gap"]
+
+[[screen.nukta.row]]
+keys = ["@exclaim", "@gap", "@gap", "@gap", "@gap", "@gap", "@anusvara"]
+
+[[screen.nukta.row]]
+keys = ["@question", "@vowel", "@gap", "@gap", "@gap", "@gap", "@gap", "@candrabindu"]
+
+[[screen.nukta.row]]
+keys = ["@danda", "@gap", "@gap", "@gap", "@gap", "@gap", "@candra_e"]
+
+[[screen.nukta.row]]
+keys = ["@dquote", "@ru", "@gap", "@gap", "@gap", "@gap", "@gap", "@candra_o"]
+
+[[screen.nukta.row]]
+keys = ["@squote", "@gap", "@gap", "@gap", "@gap", "@gap", "@visarga"]
+
+[[screen.nukta.row]]
+keys = ["@symbols", "@gap", "@gap", "@nukta_sign", "@nukta", "@trakar", "@gap", "@rafar"]
+
+[[screen.nukta.row]]
+keys = ["@globe", "@space", "@enter"]
+
+[screen.trakar]
+generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "્ર", others = "keep" }
+
+[screen.rafar]
+generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "ર્", others = "keep" }
+
+[[screen.symbols.row]]
+keys = ["1", "2", "3", "૧", "૨", "૩", "+", "@bksp"]
+chakra = false
+
+[[screen.symbols.row]]
+keys = ["4", "5", "6", "૪", "૫", "૬", "−"]
+chakra = false
+
+[[screen.symbols.row]]
+keys = ["7", "8", "9", "૭", "૮", "૯", "÷", "="]
+chakra = false
+
+[[screen.symbols.row]]
+keys = ["#", "0", "*", ",", "૦", ".", "×", "%"]
+chakra = false
+
+[[screen.symbols.row]]
+keys = ["₹", "@currency", "૱", "π", "~", "૰", "<", ">"]
+chakra = false
+
+[[screen.symbols.row]]
+keys = ["/", "\\", "{", "}", "(", ")", "[", "]"]
+chakra = false
+
+[[screen.symbols.row]]
+keys = [":", "\"", "॥", "_", "@dash", "^", "`", "|"]
+chakra = false
+
+[[screen.symbols.row]]
+keys = ["@symbols", "@", "™", "©", "®", "&", "ૐ", "¶"]
+chakra = false
+
+[[screen.symbols.row]]
+keys = ["@globe", "@space", "@enter"]
+chakra = false
