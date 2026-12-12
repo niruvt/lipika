@@ -18,8 +18,8 @@ fn layout() -> String {
     )
 }
 
-fn settings(swipe: bool, auto_space: bool) -> String {
-    format!("format_version = 1\n[layout.x]\nswipe = {swipe}\nauto_space = {auto_space}\n")
+fn settings(swipe: bool) -> String {
+    format!("format_version = 1\n[layout.x]\nswipe = {swipe}\n")
 }
 
 fn centre(c: char) -> (f32, f32) {
@@ -113,7 +113,7 @@ fn commits(actions: &[Action]) -> Vec<String> {
 
 #[test]
 fn an_empty_lexicon_fails_without_committing() {
-    let mut e = engine(&settings(true, false), false);
+    let mut e = engine(&settings(true), false);
     let actions = trace(&mut e, "the");
     assert!(commits(&actions).is_empty(), "{actions:?}");
     assert!(actions.contains(&Action::Feedback(Feedback::SwipeFailed)));
@@ -121,42 +121,38 @@ fn an_empty_lexicon_fails_without_committing() {
 
 #[test]
 fn traced_paths_give_their_words() {
-    let mut e = engine(&settings(true, false), true);
+    let mut e = engine(&settings(true), true);
     for word in ["the", "car", "toe", "cat"] {
         let actions = trace(&mut e, word);
-        assert_eq!(commits(&actions), [word], "{actions:?}");
+        assert_eq!(commits(&actions), [format!("{word} ")], "{actions:?}");
     }
     let tapped = trace(&mut e, "q");
     assert_eq!(commits(&tapped), ["q"]);
 }
 
 #[test]
-fn auto_space_decides_the_space_and_alternatives_follow() {
-    let mut plain = engine(&settings(true, false), true);
-    assert_eq!(commits(&trace(&mut plain, "the")), ["the"]);
-    let mut spaced = engine(&settings(true, true), true);
-    assert_eq!(commits(&trace(&mut spaced, "the")), ["the "]);
-    let alternatives: Vec<String> = spaced
-        .state()
-        .suggestions
-        .into_iter()
-        .map(|s| s.text)
-        .collect();
+fn swiped_words_get_a_space_and_alternatives_follow() {
+    let layout = layout();
+    let refused = b"format_version = 1\n[layout.x]\nauto_space = true\n";
+    assert!(Engine::new(ONE, &[layout.as_bytes()], refused).is_err());
+    let mut e = engine(&settings(true), true);
+    assert_eq!(commits(&trace(&mut e, "the")), ["the "]);
+    let alternatives: Vec<String> = e.state().suggestions.into_iter().map(|s| s.text).collect();
     assert!(
         !alternatives.is_empty() && !alternatives.contains(&"the".to_string()),
         "{alternatives:?}"
     );
-    let picked = spaced.handle_event(Event::PickSuggestion { index: 0, t: 99 });
+    let picked = e.handle_event(Event::PickSuggestion { index: 0, t: 99 });
     assert_eq!(picked[0], Action::DeleteBefore("the ".to_string()));
     assert_eq!(picked[1], Action::Commit(format!("{} ", alternatives[0])));
 }
 
 #[test]
 fn swipe_off_keeps_taps_and_chakras() {
-    let mut e = engine(&settings(false, false), true);
+    let mut e = engine(&settings(false), true);
     let actions = trace(&mut e, "the");
     assert!(
-        !commits(&actions).contains(&"the".to_string()),
+        !commits(&actions).contains(&"the ".to_string()),
         "{actions:?}"
     );
 }

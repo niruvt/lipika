@@ -314,6 +314,19 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             invalidate()
             return true
         }
+        if (choices().isNotEmpty()) {
+            if (event.actionMasked == MotionEvent.ACTION_UP) {
+                val picked = choiceCells().firstOrNull { it.first.contains(event.x, event.y) }
+                try {
+                    picked?.second?.invoke(engine, t)?.let { host.apply(it) }
+                    state = engine.state()
+                } catch (e: CoreException) {
+                    host.report(e)
+                }
+                invalidate()
+            }
+            return true
+        }
         if (strip(event, engine, t)) {
             return true
         }
@@ -448,6 +461,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             }
             return out
         }
+        if (choices().isNotEmpty()) {
+            return emptyList()
+        }
         val list = state?.optJSONArray("suggestions") ?: JSONArray()
         return (0 until list.length()).map { i ->
             StripItem(list.getJSONObject(i).str("text")) { e, t -> e.pickSuggestion(i, t) }
@@ -463,6 +479,10 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             return
         }
         drawStrip(canvas)
+        if (choices().isNotEmpty()) {
+            drawChoices(canvas)
+            return
+        }
         val pressed = state?.str("pressed") ?: ""
         val half = strokePaint.strokeWidth / 2f
         for (key in keys) {
@@ -495,6 +515,53 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         canvas.drawText(label, cx, baseline, textPaint)
     }
 
+    private fun choices(): List<Pair<Int, String>> {
+        val list = state?.optJSONArray("suggestions") ?: return emptyList()
+        return (0 until list.length())
+            .map { list.getJSONObject(it) }
+            .withIndex()
+            .filter { it.value.str("kind") == "delete_choice" }
+            .map { it.index to it.value.str("text") }
+    }
+
+    private fun choiceCells(): List<Triple<RectF, (Engine, Long) -> List<Action>, String>> {
+        val items = ArrayList<Pair<String, (Engine, Long) -> List<Action>>>()
+        for ((index, text) in choices()) {
+            items.add(text to { e: Engine, t: Long -> e.pickSuggestion(index, t) })
+        }
+        val rows = (items.size + CHOICE_COLUMNS - 1) / CHOICE_COLUMNS + 1
+        val top = stripHeight
+        val cellWidth = width.toFloat() / CHOICE_COLUMNS
+        val cellHeight = (height - top) / rows
+        val cells = ArrayList<Triple<RectF, (Engine, Long) -> List<Action>, String>>()
+        for ((i, item) in items.withIndex()) {
+            val x = (i % CHOICE_COLUMNS) * cellWidth
+            val y = top + (i / CHOICE_COLUMNS) * cellHeight
+            cells.add(Triple(RectF(x, y, x + cellWidth, y + cellHeight), item.second, item.first))
+        }
+        val last = top + (rows - 1) * cellHeight
+        val half = width / 2f
+        cells.add(Triple(RectF(0f, last, half, last + cellHeight), { e: Engine, t: Long -> e.backspace(t) }, BACKSPACE))
+        cells.add(Triple(RectF(half, last, width.toFloat(), last + cellHeight), { e: Engine, t: Long -> e.dismiss(t) }, context.getString(R.string.keep)))
+        return cells
+    }
+
+    private fun drawChoices(canvas: Canvas) {
+        val half = strokePaint.strokeWidth / 2f
+        for ((i, cell) in choiceCells().withIndex()) {
+            val action = i >= choices().size
+            val fill = if (action) theme.special else theme.neutral
+            keyPaint.color = fill
+            canvas.drawRect(cell.first, keyPaint)
+            strokePaint.color = if (action) theme.specialStroke else theme.keyStroke
+            val edge = RectF(cell.first)
+            edge.inset(half, half)
+            canvas.drawRect(edge, strokePaint)
+            textPaint.color = theme.textOn(fill)
+            drawKeyLabel(canvas, cell.third, edge)
+        }
+    }
+
     private fun drawKeyLabel(canvas: Canvas, label: String, rect: RectF) {
         if (label.isEmpty()) {
             return
@@ -519,6 +586,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
 
     companion object {
         private const val STROKE_DP = 1.5f
+        private const val CHOICE_COLUMNS = 3
+        private const val BACKSPACE = "⌫"
         private const val KEY_SP = 24f
         private const val LABEL_SP = 21f
         private const val TABLET_KEY_SP = 21f

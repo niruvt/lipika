@@ -68,7 +68,6 @@ backspace_repeat_escalation = false
 [layout.mr]
 learning = false
 suggestions = true
-auto_space = false
 swipe = false
 backspace = "peel"
 "#;

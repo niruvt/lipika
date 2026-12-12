@@ -106,6 +106,20 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
             key.combining = text::starts_with_mark(shown);
         }
     }
+    let mut standard_conjuncts: Vec<String> = Vec::new();
+    for set in main.iter().chain(swipe.iter()) {
+        let written = set
+            .screens
+            .iter()
+            .filter(|(name, _)| set.written.contains(*name));
+        for key in written.flat_map(|(_, s)| s.keys.iter()) {
+            if let Some(typed) = key.text().map(text::nfc) {
+                if text::is_conjunct(&typed) && !standard_conjuncts.contains(&typed) {
+                    standard_conjuncts.push(typed);
+                }
+            }
+        }
+    }
     let layout = Layout {
         id: header.id,
         name: header.name,
@@ -126,6 +140,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         swipe_screens: swipe.map(|s| s.screens),
         physical,
         ipa,
+        standard_conjuncts,
     };
     Ok(Parsed {
         value: layout,
@@ -227,6 +242,7 @@ struct Header {
 struct ScreenSet {
     screens: BTreeMap<String, Screen>,
     used: BTreeSet<String>,
+    written: BTreeSet<String>,
 }
 
 #[derive(Debug, Default)]
@@ -658,6 +674,7 @@ impl Parser {
             let path = join(&base, "keys");
             let screen = self.screen(entries, &path, &attrs, defaults, keys, &mut set.used);
             set.screens.insert(name.clone(), screen);
+            set.written.insert(name.clone());
         }
         while !pending.is_empty() {
             let before = pending.len();

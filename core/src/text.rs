@@ -152,6 +152,74 @@ pub fn delete_before(before_cursor: &str, mode: BackspaceMode) -> &str {
     &before_cursor[start..]
 }
 
+pub fn last_cluster(text: &str) -> usize {
+    last_grapheme(text)
+}
+
+pub fn is_conjunct(cluster: &str) -> bool {
+    let chars: Vec<char> = cluster.chars().collect();
+    for (i, &c) in chars.iter().enumerate() {
+        if insc(c) != Insc::Consonant {
+            continue;
+        }
+        let mut j = i + 1;
+        if !chars.get(j).is_some_and(|&v| is_stacker(v)) {
+            continue;
+        }
+        j += 1;
+        while chars.get(j).is_some_and(|&v| insc(v) == Insc::Joiner) {
+            j += 1;
+        }
+        if chars.get(j).is_some_and(|&v| insc(v) == Insc::Consonant) {
+            return true;
+        }
+    }
+    false
+}
+
+pub fn is_standard(cluster: &str, standard: &[String]) -> bool {
+    standard.iter().any(|s| {
+        cluster
+            .strip_prefix(s.as_str())
+            .is_some_and(|rest| !rest.chars().any(|c| insc(c) == Insc::Consonant))
+    })
+}
+
+pub fn is_invisible(c: char) -> bool {
+    matches!(c, '\u{200C}' | '\u{200D}' | '\u{034F}' | '\u{FE00}'..='\u{FE0F}' | '\u{180B}'..='\u{180F}')
+}
+
+pub fn choice_units<'a>(cluster: &'a str, standard: &[String]) -> Vec<&'a str> {
+    let mut units = Vec::new();
+    let mut i = 0;
+    while i < cluster.len() {
+        let rest = &cluster[i..];
+        let conjunct = standard
+            .iter()
+            .filter(|s| !s.is_empty() && rest.starts_with(s.as_str()))
+            .map(String::len)
+            .max();
+        let mut end = i + conjunct.unwrap_or_else(|| rest.chars().next().map_or(1, char::len_utf8));
+        while let Some(c) = cluster[end..].chars().next() {
+            if !is_invisible(c) {
+                break;
+            }
+            end += c.len_utf8();
+        }
+        units.push(&cluster[i..end]);
+        i = end;
+    }
+    units
+}
+
+pub fn last_unit(text: &str) -> usize {
+    let mut start = last_code_point(text);
+    while start > 0 && text[start..].chars().next().is_some_and(is_invisible) {
+        start = last_code_point(&text[..start]);
+    }
+    start
+}
+
 fn grapheme_boundaries(text: &str) -> Vec<usize> {
     let segmenter = GraphemeClusterSegmenter::new();
     segmenter.segment_str(text).collect()

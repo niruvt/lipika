@@ -38,7 +38,7 @@ impl Engine {
                 next_at: at,
             });
             actions.push(Action::Feedback(Feedback::KeyTap));
-            actions.extend(self.delete(false));
+            actions.extend(self.backspace_tap(t));
             actions.push(Action::RequestTimer { at });
             return actions;
         }
@@ -101,7 +101,9 @@ impl Engine {
         }
         if self.touch_hold.is_some_and(|h| h.id == id) {
             self.touch_hold = None;
-            return vec![Action::StateChanged];
+            let mut actions = vec![Action::StateChanged];
+            actions.extend(self.backspace_released());
+            return actions;
         }
         if touch.long_pressed {
             return vec![Action::StateChanged];
@@ -141,6 +143,7 @@ impl Engine {
     pub(super) fn timer(&mut self, t: u64) -> Vec<Action> {
         let mut actions = self.fire_long_presses(t);
         actions.extend(self.repeat_backspace(t));
+        actions.extend(self.open_due_choice(t));
         actions
     }
 
@@ -195,6 +198,7 @@ impl Engine {
         hold.repeats = hold.repeats.saturating_add(1);
         hold.next_at = t.saturating_add(BACKSPACE_REPEAT_INTERVAL_MS);
         self.touch_hold = Some(hold);
+        self.backspace_held();
         let mut actions = self.delete(self.escalated(hold.repeats));
         actions.push(Action::RequestTimer { at: hold.next_at });
         actions

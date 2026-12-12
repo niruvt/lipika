@@ -1,4 +1,5 @@
 pub mod chakra;
+mod choice;
 mod physical;
 mod suggest;
 mod swipe;
@@ -190,6 +191,9 @@ pub enum Event {
         active: bool,
     },
     CloseEmoji,
+    Dismiss {
+        t: u64,
+    },
     SetDay {
         day: u32,
     },
@@ -292,6 +296,11 @@ pub struct Engine {
     last_input: Option<String>,
     touch_hold: Option<TouchHold>,
     physical_repeats: u32,
+    physical_held: bool,
+    backspace_tapped: Option<u64>,
+    deferred: Option<u64>,
+    choice: Option<choice::Choice>,
+    picked_choice: Option<String>,
 }
 
 impl Engine {
@@ -383,6 +392,11 @@ impl Engine {
             last_input: None,
             touch_hold: None,
             physical_repeats: 0,
+            physical_held: false,
+            backspace_tapped: None,
+            deferred: None,
+            choice: None,
+            picked_choice: None,
         })
     }
 
@@ -601,6 +615,7 @@ impl Engine {
                 | Event::PickEmoji { .. }
                 | Event::EmojiSearch { .. }
                 | Event::CloseEmoji
+                | Event::Dismiss { .. }
         );
         let searching = typed && self.searching();
         let converting = !searching
@@ -611,6 +626,7 @@ impl Engine {
                     | Event::PickSuggestion { .. }
                     | Event::SetGeometry { .. }
                     | Event::SetWheel { .. }
+                    | Event::Dismiss { .. }
             );
         let actions = self.dispatch(event);
         let actions = if searching {
@@ -829,7 +845,7 @@ impl Engine {
             Event::TouchMove { id, x, y, .. } => self.touch_move(id, x, y),
             Event::TouchUp { id, .. } => self.touch_up(id),
             Event::TouchCancel { id, .. } => self.touch_cancel(id),
-            Event::KeyDown { key, repeat, .. } => self.key_down(&key, repeat),
+            Event::KeyDown { key, repeat, t, .. } => self.key_down(&key, repeat, t),
             Event::KeyUp { key, .. } => self.key_up(&key),
             Event::Timer { t } => self.timer(t),
             Event::Context {
@@ -886,6 +902,7 @@ impl Engine {
                 self.day = day;
                 Vec::new()
             }
+            Event::Dismiss { .. } => self.dismiss(),
             Event::CloseEmoji => {
                 if self.emoji_view.take().is_some() {
                     vec![Action::StateChanged]
@@ -897,6 +914,9 @@ impl Engine {
     }
 
     fn candidates(&self) -> Vec<suggest::Candidate> {
+        if let Some(list) = self.choice_candidates() {
+            return list;
+        }
         if let Some((committed, alternatives)) = &self.swipe_result {
             if self.before_cursor.ends_with(committed.as_str()) && !alternatives.is_empty() {
                 return alternatives
@@ -941,15 +961,15 @@ impl Engine {
             self.reading.clear();
             return vec![Action::Commit(chosen.commit), Action::StateChanged];
         }
-        let auto_space = self.layout_settings().is_some_and(|s| s.auto_space);
+        if chosen.kind == SuggestionKind::DeleteChoice {
+            return self.pick_choice(chosen);
+        }
         let mut actions = Vec::new();
         if !chosen.delete.is_empty() {
             actions.push(Action::DeleteBefore(chosen.delete));
         }
         let mut commit = chosen.commit;
-        if auto_space {
-            commit.push(' ');
-        }
+        commit.push(' ');
         actions.push(Action::Commit(commit));
         actions.push(Action::StateChanged);
         actions
@@ -990,8 +1010,7 @@ impl Engine {
                 Action::Feedback(Feedback::SwipeFailed),
             ];
         };
-        let auto_space = self.layout_settings().is_some_and(|s| s.auto_space);
-        let committed = if auto_space { format!("{top} ") } else { top };
+        let committed = format!("{top} ");
         self.swipe_result = Some((committed.clone(), words.collect()));
         vec![Action::Commit(committed), Action::StateChanged]
     }
@@ -1108,6 +1127,9 @@ impl Engine {
                     }
                     self.last_input = None;
                     self.preview = None;
+                    if let Some(kept) = self.picked_choice.take() {
+                        self.follow_preview(&kept);
+                    }
                 }
                 Action::DeleteSelection => {
                     self.last_input = None;
@@ -1165,6 +1187,8 @@ impl Engine {
         self.touches.clear();
         self.pressed = None;
         self.touch_hold = None;
+        self.choice = None;
+        self.deferred = None;
     }
 
     fn set_before_cursor(&mut self, text: &str) {

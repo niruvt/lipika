@@ -34,6 +34,7 @@ extern "C" {
 #define SC_EVENT_EMOJI_SEARCH 14
 #define SC_EVENT_CLOSE_EMOJI 15
 #define SC_EVENT_SET_DAY 16
+#define SC_EVENT_DISMISS 17
 
 #define SC_PHYS_CODE 0
 #define SC_PHYS_CHAR 1

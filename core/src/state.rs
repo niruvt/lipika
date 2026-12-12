@@ -72,4 +72,5 @@ pub enum SuggestionKind {
     Suffix,
     NextWord,
     Conversion,
+    DeleteChoice,
 }

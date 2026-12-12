@@ -38,6 +38,7 @@ pub struct Layout {
     pub swipe_screens: Option<BTreeMap<String, Screen>>,
     pub physical: Option<Physical>,
     pub ipa: BTreeMap<String, Vec<String>>,
+    pub standard_conjuncts: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

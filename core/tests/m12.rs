@@ -11,7 +11,7 @@ const CATALOG: &[u8] = include_bytes!("../../i18n/en/core.ftl");
 const SPEECH: &[u8] = include_bytes!("../../speech/und.tsv");
 const SETTINGS: &[u8] = b"format_version = 1\n[global]\nenabled = [\"devanagari\", \"latin\"]\n\
     [layout.devanagari]\nsuggestions = true\nlearning = true\n\
-    [layout.latin]\nsuggestions = true\nlearning = true\nswipe = true\nauto_space = true\n";
+    [layout.latin]\nsuggestions = true\nlearning = true\nswipe = true\n";
 const WORDS: &[u8] =
     "घर\t50\nघरी\t20\nकमल\t30\nthe\t100\nthat\t60\nthis\t40\nkeyboard\t9\n".as_bytes();
 const ROUNDS: usize = 300;

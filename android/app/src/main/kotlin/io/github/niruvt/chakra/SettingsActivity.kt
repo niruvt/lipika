@@ -52,9 +52,9 @@ class SettingsActivity : Activity() {
 
         column.addView(card(R.string.typing, listOf(
             flag(R.string.suggestions, Prefs.SUGGESTIONS_FLAG, Prefs.suggestions(this)),
-            flag(R.string.auto_space, Prefs.AUTO_SPACE_FLAG, Prefs.autoSpace(this)),
             flag(R.string.swipe, Prefs.SWIPE_FLAG, Prefs.swipe(this)),
             flag(R.string.learning, Prefs.LEARNING_FLAG, Prefs.learning(this)),
+            quickChoice(),
             outlined(R.string.forget_learning) { button ->
                 UserKey.forget(this)
                 Prefs.touch(this)
@@ -203,6 +203,36 @@ class SettingsActivity : Activity() {
         }
     }
 
+    private fun quickChoice(): View {
+        val shown = TextView(this)
+        fun show(ms: Int) {
+            shown.text = getString(R.string.backspace_quick, ms)
+        }
+        show(Prefs.backspaceQuick(this))
+        val bar = SeekBar(this).apply {
+            max = (MAX_QUICK_MS - MIN_QUICK_MS) / QUICK_STEP_MS
+            progress = (Prefs.backspaceQuick(this@SettingsActivity) - MIN_QUICK_MS) / QUICK_STEP_MS
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(bar: SeekBar, value: Int, user: Boolean) {
+                    show(MIN_QUICK_MS + value * QUICK_STEP_MS)
+                }
+
+                override fun onStartTrackingTouch(bar: SeekBar) = Unit
+
+                override fun onStopTrackingTouch(bar: SeekBar) {
+                    Prefs.setBackspaceQuick(this@SettingsActivity, MIN_QUICK_MS + bar.progress * QUICK_STEP_MS)
+                }
+            })
+        }
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(GAP_DP), 0, 0)
+            addView(shown)
+            addView(hint(R.string.backspace_quick_hint))
+            addView(bar)
+        }
+    }
+
     private fun orderList(all: List<LayoutInfo>): View {
         val order = Prefs.ordered(this, all).toMutableList()
         val enabled = Prefs.enabled(this, all).toMutableSet()
@@ -295,6 +325,9 @@ class SettingsActivity : Activity() {
         private const val ACCENT_LIMIT = 0.85f
         private const val MAX_DELAY_MS = 300
         private const val DELAY_STEP_MS = 10
+        private const val MIN_QUICK_MS = 100
+        private const val MAX_QUICK_MS = 1000
+        private const val QUICK_STEP_MS = 50
         private val SURFACE = Color.rgb(0xF4, 0xF5, 0xF2)
         private val CARD = Color.WHITE
     }

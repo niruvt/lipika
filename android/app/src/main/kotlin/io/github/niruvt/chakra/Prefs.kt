@@ -21,7 +21,8 @@ object Prefs {
     private const val LEVEL = "level"
     private const val VERSION = "version"
     private const val SUGGESTIONS = "suggestions"
-    private const val AUTO_SPACE = "auto_space"
+    private const val BACKSPACE_QUICK = "backspace_quick_ms"
+    const val DEFAULT_BACKSPACE_QUICK = 300
     private const val LEARNING = "learning"
     private const val SWIPE = "swipe"
     private const val ORDER = "order"
@@ -97,14 +98,17 @@ object Prefs {
 
     fun suggestions(context: Context): Boolean = of(context).getBoolean(SUGGESTIONS, false)
 
-    fun autoSpace(context: Context): Boolean = of(context).getBoolean(AUTO_SPACE, false)
+    fun backspaceQuick(context: Context): Int = of(context).getInt(BACKSPACE_QUICK, DEFAULT_BACKSPACE_QUICK)
+
+    fun setBackspaceQuick(context: Context, ms: Int) {
+        of(context).edit().putInt(BACKSPACE_QUICK, ms).putInt(VERSION, version(context) + 1).apply()
+    }
 
     fun setFlag(context: Context, name: String, value: Boolean) {
         of(context).edit().putBoolean(name, value).putInt(VERSION, version(context) + 1).apply()
     }
 
     const val SUGGESTIONS_FLAG = SUGGESTIONS
-    const val AUTO_SPACE_FLAG = AUTO_SPACE
     const val LEARNING_FLAG = LEARNING
     const val SWIPE_FLAG = SWIPE
 
@@ -122,12 +126,11 @@ object Prefs {
         val enabled = enabled(context, all).joinToString(", ") { JSONObject.quote(it) }
         val locale = JSONObject.quote(Locale.getDefault().language.ifEmpty { "en" })
         val order = ordered(context, all).joinToString(", ") { JSONObject.quote(it.id) }
-        val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$enabled]\nlayout_order = [$order]\n")
+        val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$enabled]\nlayout_order = [$order]\nbackspace_quick_ms = ${backspaceQuick(context)}\n")
         if (suggestions(context) || learning(context) || swipe(context)) {
             for (layout in all) {
                 text.append("\n[layout.${JSONObject.quote(layout.id)}]\n")
                 text.append("suggestions = ${suggestions(context)}\n")
-                text.append("auto_space = ${autoSpace(context)}\n")
                 text.append("learning = ${learning(context)}\n")
                 text.append("swipe = ${swipe(context)}\n")
             }

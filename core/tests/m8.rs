@@ -4,7 +4,6 @@ use swarachakra_core::state::SuggestionKind;
 
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const ON: &str = "format_version = 1\n[layout.x]\nsuggestions = true\n";
-const ON_SPACED: &str = "format_version = 1\n[layout.x]\nsuggestions = true\nauto_space = true\n";
 const OFF: &str = "format_version = 1\n";
 
 const WORDS: &str = "करतो\t80\nकरणे\t50\nकरा\t20\nकरून\t10\nघर\t40\nपाणी\t5\n";
@@ -89,7 +88,7 @@ fn completions_rank_by_frequency_when_suggestions_are_on() {
         picked,
         [
             Action::DeleteBefore("कर".to_string()),
-            Action::Commit("करणे".to_string()),
+            Action::Commit("करणे ".to_string()),
             Action::StateChanged,
         ]
     );
@@ -123,7 +122,7 @@ fn suffixes_attach_to_a_known_word() {
     let picked = e.handle_event(Event::PickSuggestion { index: 1, t: 0 });
     assert_eq!(
         picked,
-        [Action::Commit("ाचा".to_string()), Action::StateChanged]
+        [Action::Commit("ाचा ".to_string()), Action::StateChanged]
     );
     let mut mixed = engine(ON);
     mixed
@@ -148,7 +147,7 @@ fn suffixes_attach_to_a_known_word() {
 
 #[test]
 fn next_words_follow_a_space() {
-    let mut e = engine(ON_SPACED);
+    let mut e = engine(ON);
     assert_eq!(swarachakra_core::text::words("आज मी "), ["आज", "मी"]);
     context(&mut e, "मी ", FieldPurpose::Normal);
     assert_eq!(texts(&e), ["घरी", "जातो", "पाणी"]);

@@ -34,6 +34,7 @@ pub fn state(s: &State) -> Value {
                 SuggestionKind::Suffix => "suffix",
                 SuggestionKind::NextWord => "next_word",
                 SuggestionKind::Conversion => "conversion",
+                SuggestionKind::DeleteChoice => "delete_choice",
             };
             json!({ "text": g.text, "kind": kind })
         })
