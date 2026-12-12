@@ -7,6 +7,7 @@ pub mod emoji;
 pub mod engine;
 pub mod i18n;
 pub mod layout;
+pub mod learn;
 pub mod lexicon;
 pub mod limits;
 pub mod master;

@@ -48,7 +48,7 @@ Spoken names for screen readers (§3.1d). An unknown key gives an empty name.
 The lexicon cache, returned as a buffer the caller frees.
 
 ## sc_load_user_data, sc_export_user_data, sc_wipe_user_data (L385–L414)
-The learning-store calls of §5.4. Until milestone 9 they accept their input and return empty results, so the ABI does not change when learning arrives. The key must point to 32 bytes.
+The learning-store calls of §5.4. They load the encrypted store with the shell's key, export it as TSV and wipe it. The key must point to 32 bytes.
 
 ## sc_load_translations and sc_message (L416–L457)
 Translation catalogs, and rendering any message ID with arguments given as a JSON object (`{"name": "key"}`); non-text values are written as JSON. Anything but an object is an invalid argument.

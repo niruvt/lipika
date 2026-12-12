@@ -8,7 +8,9 @@ publish.workspace = true
 
 [dependencies]
 fluent-bundle.workspace = true
+chacha20poly1305.workspace = true
 flate2.workspace = true
+getrandom.workspace = true
 icu_casemap.workspace = true
 icu_locale.workspace = true
 icu_locale_core.workspace = true
@@ -17,3 +19,4 @@ icu_properties.workspace = true
 icu_segmenter.workspace = true
 toml.workspace = true
 unic-langid.workspace = true
+zeroize.workspace = true

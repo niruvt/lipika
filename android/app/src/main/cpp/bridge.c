@@ -288,6 +288,16 @@ JNIEXPORT jint JNICALL NATIVE(load)(JNIEnv *env, jclass cls, jlong handle, jint 
     case 5:
         status = sc_add_emoji_names(engine, view(a), view(b));
         break;
+    case 6:
+        status = b.len == SC_USER_DATA_KEY_BYTES ? sc_load_user_data(engine, view(a), b.data)
+                                                 : SC_INVALID_ARGUMENT;
+        if (b.data != NULL) {
+            memset(b.data, 0, b.len);
+        }
+        break;
+    case 7:
+        status = sc_wipe_user_data(engine);
+        break;
     default:
         status = SC_INVALID_ARGUMENT;
         break;

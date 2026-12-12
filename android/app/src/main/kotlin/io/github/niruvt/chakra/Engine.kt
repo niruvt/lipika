@@ -27,6 +27,7 @@ object EventKind {
     const val EMOJI_SEARCH = 14
     const val CLOSE_EMOJI = 15
     const val PHYS_BACKSPACE = 7
+    const val SET_DAY = 16
 }
 
 object ActionKind {
@@ -112,6 +113,13 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
         val up = intArrayOf(EventKind.KEY_UP, 0, 0, EventKind.PHYS_BACKSPACE, 0, 0, 0, 0, 0)
         return send(down, FloatArray(10), t) + send(up, FloatArray(10), t)
     }
+
+    fun loadUserData(blob: ByteArray, key: ByteArray): Int = Native.load(handle, 6, blob, key)
+
+    fun wipeUserData(): Int = Native.load(handle, 7, null, null)
+
+    fun setDay(day: Int): List<Action> =
+        send(intArrayOf(EventKind.SET_DAY, 0, 0, 0, day, 0, 0, 0, 0), FloatArray(10), 0L)
 
     fun addWordSource(layout: String, format: String, role: String, data: ByteArray): Int =
         Native.addWordSource(handle, utf8(layout), utf8(format), utf8(role), data)

@@ -50,6 +50,15 @@ class SettingsActivity : Activity() {
         column.addView(heading(R.string.typing))
         column.addView(flag(R.string.suggestions, Prefs.SUGGESTIONS_FLAG, Prefs.suggestions(this)))
         column.addView(flag(R.string.auto_space, Prefs.AUTO_SPACE_FLAG, Prefs.autoSpace(this)))
+        column.addView(flag(R.string.learning, Prefs.LEARNING_FLAG, Prefs.learning(this)))
+        column.addView(Button(this).apply {
+            text = getString(R.string.forget_learning)
+            setOnClickListener {
+                UserKey.forget(this@SettingsActivity)
+                Prefs.touch(this@SettingsActivity)
+                text = getString(R.string.learning_forgotten)
+            }
+        })
         column.addView(heading(R.string.keyboard_height))
         val hive = runCatching { Hive(Engine.tomlToJson(Prefs.asset(this, "shell/hive.toml"))) }.getOrNull()
         val levels = hive?.levels ?: 5

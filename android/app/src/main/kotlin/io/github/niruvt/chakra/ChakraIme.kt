@@ -14,6 +14,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import java.io.File
 import java.util.Locale
+import java.util.TimeZone
 
 class ChakraIme : InputMethodService(), KeyboardView.Host {
 
@@ -54,6 +55,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
             val created = Engine.create(Prefs.master(this), files, Prefs.settingsToml(this, all))
             loadOptional(created)
             loadWords(created, all)
+            loadUserData(created)
             engine = created
         } catch (e: Exception) {
             report(e)
@@ -101,6 +103,27 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         engine.compileLexicon()?.let { runCatching { cache.writeBytes(it) } }
     }
 
+    private fun loadUserData(engine: Engine) {
+        if (!Prefs.learning(this)) {
+            return
+        }
+        val key = UserKey.get(this) ?: return
+        val file = File(filesDir, UserKey.DATA_FILE)
+        val blob = if (file.exists()) file.readBytes() else ByteArray(0)
+        if (engine.loadUserData(blob, key) != Status.OK) {
+            Log.w(TAG, "learning data: ${engine.lastError()}")
+            file.renameTo(File(filesDir, "${UserKey.DATA_FILE}.unreadable"))
+            engine.loadUserData(ByteArray(0), key)
+        }
+        key.fill(0)
+    }
+
+    private fun today(): Int {
+        val now = System.currentTimeMillis()
+        val local = now + TimeZone.getDefault().getOffset(now)
+        return (local / DAY_MS).toInt()
+    }
+
     override fun onCreateInputView(): View {
         if (engine == null) {
             return TextView(this).apply { text = getString(R.string.engine_failed) }
@@ -117,6 +140,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
             build()
             setInputView(onCreateInputView())
         }
+        engine?.let { e -> runCatching { apply(e.setDay(today())) } }
         sendContext(info)
         keyboard?.refresh()
     }
@@ -179,7 +203,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
                 ActionKind.STATE_CHANGED -> changed = true
                 ActionKind.REQUEST_TIMER -> handler.postAtTime({ fire(action.at) }, action.at)
                 ActionKind.FEEDBACK -> keyboard?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
-                ActionKind.SAVE_USER_DATA -> File(filesDir, USER_DATA).writeBytes(action.bytes)
+                ActionKind.SAVE_USER_DATA -> save(action.bytes)
                 ActionKind.NEXT_LAYOUT -> changed = true
                 ActionKind.NEXT_INPUT_METHOD -> nextInputMethod()
                 ActionKind.HIDE -> requestHideSelf(0)
@@ -189,6 +213,14 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         if (changed) {
             keyboard?.refresh()
         }
+    }
+
+    private fun save(blob: ByteArray) {
+        val temporary = File(filesDir, "${UserKey.DATA_FILE}.new")
+        runCatching {
+            temporary.writeBytes(blob)
+            temporary.renameTo(File(filesDir, UserKey.DATA_FILE))
+        }.onFailure { report(it) }
     }
 
     private fun fire(at: Long) {
@@ -219,7 +251,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
     companion object {
         private const val TAG = "Chakra"
         private const val HIVE = "shell/hive.toml"
-        private const val USER_DATA = "user-data.bin"
+        private const val DAY_MS = 86_400_000L
         private const val CONTEXT_CHARS = 256
     }
 }

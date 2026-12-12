@@ -422,7 +422,9 @@ Template matching: resample the path; prefilter candidates by start/end key prox
 - Learns only when `learning` is on; never in incognito, password fields, or fields with `no_learning`.
 - Encryption: XChaCha20-Poly1305, 32-byte key from the shell, fresh random nonce per save; key zeroized after use.
 - Blob: `magic "SCUD" | version u16 | nonce 24B | ciphertext`. Failed decryption is rejected with an error, never half-loaded.
-- The core never fetches, derives or stores the key: Android Keystore, Secret Service or a user passphrase are the shell's job.
+- The core never fetches, derives or stores the key: Android Keystore, Secret Service or a user passphrase are the shell's job. The engine keeps the key it was given (wiped on drop) to encrypt later saves; an empty blob starts an empty store.
+- Learning: when a commit ends a word, the word is counted with the current day (event `SetDay { day }`, days since 1970-01-01 in local time, sent by the shell); the previous word forms a bigram; a word that is a known word plus a known suffix records the suffix use (longest stem). Learned completions and bigrams come before dictionary ones; suffixes are ranked by learned use, then frequency. Emoji recents live in the store.
+- Saving: `SaveUserData` after 20 learned changes, when the keyboard hides or switches input method with changes pending, and after `wipe_user_data()`. Export TSV lines: `word<TAB>w<TAB>count<TAB>day`, `suffix<TAB>stem<TAB>suffix<TAB>count<TAB>day`, `bigram<TAB>w1<TAB>w2<TAB>count<TAB>day`, `recent<TAB>emoji`. Pruning score: count × 30 / (30 + days since last use).
 
 ## 10. Internationalisation
 

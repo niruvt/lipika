@@ -9,6 +9,9 @@
     <string name="typing">Typing</string>
     <string name="suggestions">Word suggestions (from the dictionaries in the app)</string>
     <string name="auto_space">Add a space after a picked suggestion</string>
+    <string name="learning">Learn from my typing (stored encrypted on this phone)</string>
+    <string name="forget_learning">Delete what the keyboard has learned</string>
+    <string name="learning_forgotten">Learned data deleted</string>
     <string name="keyboard_height">Keyboard height</string>
     <string name="unicode_version">Unicode %1$s</string>
 </resources>

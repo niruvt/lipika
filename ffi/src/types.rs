@@ -18,6 +18,7 @@ pub const SC_EVENT_EMOJI_CATEGORY: u32 = 12;
 pub const SC_EVENT_PICK_EMOJI: u32 = 13;
 pub const SC_EVENT_EMOJI_SEARCH: u32 = 14;
 pub const SC_EVENT_CLOSE_EMOJI: u32 = 15;
+pub const SC_EVENT_SET_DAY: u32 = 16;
 
 pub const SC_PHYS_CODE: u32 = 0;
 pub const SC_PHYS_CHAR: u32 = 1;
@@ -309,6 +310,7 @@ pub(crate) unsafe fn event(e: &ScEvent) -> Result<Event, Bad> {
             active: e.index != 0,
         },
         SC_EVENT_CLOSE_EMOJI => Event::CloseEmoji,
+        SC_EVENT_SET_DAY => Event::SetDay { day: e.value },
         _ => return Err(Bad::Value("kind")),
     };
     Ok(event)

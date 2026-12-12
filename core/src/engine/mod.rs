@@ -9,6 +9,7 @@ use crate::conversion::{self, Converter};
 use crate::emoji::{self, EmojiData};
 use crate::i18n::Translations;
 use crate::layout::{Key, Layout, Screen, WordFormat, WordRole};
+use crate::learn::{self, Store};
 use crate::lexicon::{self, Lexicon};
 use crate::limits::BEFORE_CURSOR_MAX_CHARS;
 use crate::message::{ids, Message};
@@ -23,6 +24,7 @@ pub const MAIN_SCREEN: &str = "main";
 pub const BACKSPACE_REPEAT_DELAY_MS: u64 = 400;
 pub const BACKSPACE_REPEAT_INTERVAL_MS: u64 = 50;
 pub const ESCALATION_THRESHOLD: u32 = 10;
+pub const SAVE_EVERY: u32 = 20;
 
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct PointPx {
@@ -186,6 +188,9 @@ pub enum Event {
         active: bool,
     },
     CloseEmoji,
+    SetDay {
+        day: u32,
+    },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -262,7 +267,11 @@ pub struct Engine {
     master_emoji: bool,
     emoji_data: EmojiData,
     emoji_view: Option<EmojiView>,
-    recents: Vec<String>,
+    store: Store,
+    key: Option<learn::Key>,
+    day: u32,
+    unsaved: u32,
+    save_pending: bool,
     screen: String,
     previous: Option<String>,
     one_shot: bool,
@@ -346,7 +355,11 @@ impl Engine {
             master_emoji,
             emoji_data: EmojiData::default(),
             emoji_view: None,
-            recents: Vec::new(),
+            store: Store::default(),
+            key: None,
+            day: 0,
+            unsaved: 0,
+            save_pending: false,
             screen: MAIN_SCREEN.to_string(),
             previous: None,
             one_shot: false,
@@ -435,15 +448,93 @@ impl Engine {
         Ok(())
     }
 
-    pub fn load_user_data(&mut self, _blob: &[u8], _key: &[u8; 32]) -> Result<(), Vec<Message>> {
+    pub fn load_user_data(
+        &mut self,
+        blob: &[u8],
+        key: &[u8; learn::KEY_BYTES],
+    ) -> Result<(), Vec<Message>> {
+        let key = learn::Key::new(*key);
+        self.store = learn::open(blob, &key)?;
+        self.key = Some(key);
+        self.unsaved = 0;
+        self.save_pending = false;
         Ok(())
     }
 
     pub fn export_user_data(&self) -> String {
-        String::new()
+        self.store.export()
     }
 
-    pub fn wipe_user_data(&mut self) {}
+    pub fn wipe_user_data(&mut self) {
+        self.store = Store::default();
+        self.unsaved = 0;
+        self.save_pending = true;
+    }
+
+    fn learning_allowed(&self) -> bool {
+        let on = self.layout_settings().is_some_and(|s| s.learning);
+        on && !self.settings.global.incognito
+            && !self.field.no_learning
+            && self.field.purpose != FieldPurpose::Password
+    }
+
+    fn learn_from(&mut self, before: &str, committed: &str) {
+        if !self.learning_allowed() || !self.reading.is_empty() {
+            return;
+        }
+        let after = format!("{before}{committed}");
+        if text::current_word(&after).is_some() {
+            return;
+        }
+        let words = text::words(&after);
+        let Some(last) = words.last() else {
+            return;
+        };
+        let end = last.as_ptr() as usize - after.as_ptr() as usize + last.len();
+        if end < before.len() {
+            return;
+        }
+        let word = text::nfc(last);
+        let day = self.day;
+        self.store.learn_word(&word, day);
+        self.unsaved += 1;
+        if words.len() >= 2 {
+            let first = text::nfc(words[words.len() - 2]);
+            self.store.learn_bigram(&first, &word, day);
+            self.unsaved += 1;
+        }
+        let empty = Lexicon::default();
+        let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
+        let cuts: Vec<usize> = word.char_indices().skip(1).map(|(i, _)| i).collect();
+        let split = cuts.into_iter().rev().find(|&i| {
+            let (stem, suffix) = word.split_at(i);
+            let known = lexicon.frequency(stem).is_some() || self.store.word_count(stem) > 0;
+            known && lexicon.suffix_frequency(suffix).is_some()
+        });
+        if let Some(i) = split {
+            let (stem, suffix) = word.split_at(i);
+            self.store.learn_suffix(stem, suffix, day);
+            self.unsaved += 1;
+        }
+    }
+
+    fn save_if_due(&mut self, actions: &mut Vec<Action>) {
+        let leaving = actions
+            .iter()
+            .any(|a| matches!(a, Action::Hide | Action::NextInputMethod));
+        let due = self.save_pending || self.unsaved >= SAVE_EVERY || (leaving && self.unsaved > 0);
+        if !due {
+            return;
+        }
+        let Some(key) = &self.key else {
+            return;
+        };
+        if let Some(blob) = learn::seal(&self.store, key) {
+            actions.push(Action::SaveUserData(blob));
+            self.unsaved = 0;
+            self.save_pending = false;
+        }
+    }
 
     pub fn spoken_name(&self, output: &str) -> String {
         let output = text::nfc(output);
@@ -520,7 +611,9 @@ impl Engine {
         } else {
             actions
         };
+        let mut actions = actions;
         self.mirror(&actions);
+        self.save_if_due(&mut actions);
         actions
     }
 
@@ -637,14 +730,9 @@ impl Engine {
         if text.is_empty() {
             return Vec::new();
         }
-        let private = self.settings.global.incognito
-            || self.field.no_learning
-            || self.field.purpose == FieldPurpose::Password;
-        let learning = self.layout_settings().is_some_and(|s| s.learning);
-        if learning && !private {
-            self.recents.retain(|r| *r != text);
-            self.recents.insert(0, text.clone());
-            self.recents.truncate(emoji::RECENTS);
+        if self.learning_allowed() {
+            self.store.use_recent(&text);
+            self.unsaved += 1;
         }
         vec![Action::Commit(text), Action::StateChanged]
     }
@@ -681,7 +769,7 @@ impl Engine {
             category: view.category,
             emojis,
             query: view.query.clone(),
-            recents: self.recents.clone(),
+            recents: self.store.recents().to_vec(),
         })
     }
 
@@ -783,6 +871,10 @@ impl Engine {
                 }
                 None => Vec::new(),
             },
+            Event::SetDay { day } => {
+                self.day = day;
+                Vec::new()
+            }
             Event::CloseEmoji => {
                 if self.emoji_view.take().is_some() {
                     vec![Action::StateChanged]
@@ -805,10 +897,9 @@ impl Engine {
         if !on || self.field.purpose == FieldPurpose::Password {
             return Vec::new();
         }
-        match self.lexicons.get(&self.layout().id) {
-            Some(lexicon) => suggest::candidates(lexicon, &self.before_cursor),
-            None => Vec::new(),
-        }
+        let empty = Lexicon::default();
+        let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
+        suggest::candidates(lexicon, &self.store, &self.before_cursor)
     }
 
     fn suggestions(&self) -> Vec<Suggestion> {
@@ -936,6 +1027,8 @@ impl Engine {
         for action in actions {
             match action {
                 Action::Commit(text) => {
+                    let before = self.before_cursor.clone();
+                    self.learn_from(&before, text);
                     self.before_cursor.push_str(text);
                     self.last_input = Some(text.clone());
                     self.follow_preview(text);

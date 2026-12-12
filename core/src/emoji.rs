@@ -7,7 +7,6 @@ use crate::message::{ids, Message};
 use crate::text::{self, CaseTransform};
 
 pub const RESULTS: usize = 64;
-pub const RECENTS: usize = 32;
 
 const COMPONENT_GROUP: &str = "Component";
 const VARIATION_SELECTOR: char = '\u{FE0F}';

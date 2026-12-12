@@ -73,6 +73,8 @@ pub mod ids {
     pub const CONVERSION_SOURCE_SYNTAX: &str = "conversion-source-syntax";
     pub const CONVERSION_NOT_DECLARED: &str = "conversion-not-declared";
     pub const EMOJI_DATA_SYNTAX: &str = "emoji-data-syntax";
+    pub const USER_DATA_INVALID: &str = "user-data-invalid";
+    pub const USER_DATA_DECRYPT: &str = "user-data-decrypt";
     pub const EMOJI_NAMES_SYNTAX: &str = "emoji-names-syntax";
     pub const FFI_NULL_ARGUMENT: &str = "ffi-null-argument";
     pub const FFI_INVALID_ARGUMENT: &str = "ffi-invalid-argument";
@@ -133,6 +135,8 @@ pub mod ids {
         CONVERSION_SOURCE_SYNTAX,
         CONVERSION_NOT_DECLARED,
         EMOJI_DATA_SYNTAX,
+        USER_DATA_INVALID,
+        USER_DATA_DECRYPT,
         EMOJI_NAMES_SYNTAX,
         FFI_NULL_ARGUMENT,
         FFI_INVALID_ARGUMENT,
