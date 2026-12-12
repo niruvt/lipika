@@ -6,7 +6,7 @@ The keyboard on screen: draws the current screen's keys and the open wheel, and 
 A key as drawn: ID, rectangle, the text to show, whether it is a function key, whether its array appends to its text, and its text.
 
 ## Host and fields (L26–L70)
-The view talks to the input method through `Host`: the engine, the size level, whether suggestions are on, applying actions and reporting errors. With suggestions on, a bar 5% of the screen height sits above the keys. It caches each layout's JSON and remembers for which layouts the wheel and for which screens and sizes the geometry were already sent.
+The view talks to the input method through `Host`: the engine, the size level, whether suggestions are on, applying actions and reporting errors. With suggestions on, or on a layout with a conversion engine (whose candidates appear there), a bar 5% of the screen height sits above the keys. It caches each layout's JSON and remembers for which layouts the wheel and for which screens and sizes the geometry were already sent.
 
 ## reset and refresh (L72–L103)
 `refresh` reads the state, places the active screen's keys, sends `SetWheel` once per layout and `SetGeometry` once per layout, screen, width and size level, then asks Android to measure and redraw. `reset` forgets everything after the engine was rebuilt.

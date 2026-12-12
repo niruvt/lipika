@@ -13,6 +13,15 @@ pub struct Candidate {
 }
 
 impl Candidate {
+    pub fn conversion(candidate: String) -> Self {
+        Self {
+            shown: candidate.clone(),
+            kind: SuggestionKind::Conversion,
+            delete: String::new(),
+            commit: candidate,
+        }
+    }
+
     pub fn suggestion(&self) -> Suggestion {
         Suggestion {
             text: self.shown.clone(),

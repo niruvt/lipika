@@ -279,6 +279,9 @@ JNIEXPORT jint JNICALL NATIVE(load)(JNIEnv *env, jclass cls, jlong handle, jint 
     case 2:
         status = sc_load_compiled_lexicon(engine, view(a));
         break;
+    case 3:
+        status = sc_add_conversion_source(engine, view(a), view(b));
+        break;
     default:
         status = SC_INVALID_ARGUMENT;
         break;

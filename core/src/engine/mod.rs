@@ -5,6 +5,7 @@ mod touch;
 
 use std::collections::BTreeMap;
 
+use crate::conversion::{self, Converter};
 use crate::i18n::Translations;
 use crate::layout::{Key, Layout, Screen, WordFormat, WordRole};
 use crate::lexicon::{self, Lexicon};
@@ -12,7 +13,7 @@ use crate::limits::BEFORE_CURSOR_MAX_CHARS;
 use crate::message::{ids, Message};
 use crate::settings::{BackspaceMode, LayoutSettings, Settings};
 use crate::speech;
-use crate::state::{OpenArray, Preview, State, Suggestion};
+use crate::state::{OpenArray, Preview, State, Suggestion, SuggestionKind};
 use crate::text;
 
 use chakra::ChakraTouch;
@@ -238,6 +239,8 @@ pub struct Engine {
     translations: Translations,
     speech_sources: BTreeMap<String, BTreeMap<String, String>>,
     lexicons: BTreeMap<String, Lexicon>,
+    converters: BTreeMap<String, Box<dyn Converter>>,
+    reading: String,
     screen: String,
     previous: Option<String>,
     one_shot: bool,
@@ -298,6 +301,14 @@ impl Engine {
         }
         let mut translations = Translations::new();
         translations.set_ui_locales(&settings.global.ui_locales);
+        let converters = layouts
+            .iter()
+            .filter_map(|l| {
+                l.conversion
+                    .as_ref()
+                    .map(|c| (l.id.clone(), conversion::converter(c.engine)))
+            })
+            .collect();
         Ok(Self {
             layouts,
             order,
@@ -307,6 +318,8 @@ impl Engine {
             translations,
             speech_sources: BTreeMap::new(),
             lexicons: BTreeMap::new(),
+            converters,
+            reading: String::new(),
             screen: MAIN_SCREEN.to_string(),
             previous: None,
             one_shot: false,
@@ -449,9 +462,77 @@ impl Engine {
     }
 
     pub fn handle_event(&mut self, event: Event) -> Vec<Action> {
+        let converting = self.converters.contains_key(&self.layout().id)
+            && !matches!(
+                event,
+                Event::Context { .. }
+                    | Event::PickSuggestion { .. }
+                    | Event::SetGeometry { .. }
+                    | Event::SetWheel { .. }
+            );
         let actions = self.dispatch(event);
+        let actions = if converting {
+            self.convert(actions)
+        } else {
+            actions
+        };
         self.mirror(&actions);
         actions
+    }
+
+    pub fn add_conversion_source(
+        &mut self,
+        layout_id: &str,
+        bytes: &[u8],
+    ) -> Result<(), Vec<Message>> {
+        if !self.layouts.iter().any(|l| l.id == layout_id) {
+            let m = Message::new(ids::WORD_SOURCE_UNKNOWN_LAYOUT).arg("layout", layout_id);
+            return Err(vec![m]);
+        }
+        match self.converters.get_mut(layout_id) {
+            Some(converter) => converter.add_source(bytes),
+            None => Err(vec![
+                Message::new(ids::CONVERSION_NOT_DECLARED).arg("layout", layout_id)
+            ]),
+        }
+    }
+
+    fn convert(&mut self, actions: Vec<Action>) -> Vec<Action> {
+        let before = self.reading.clone();
+        let mut out = Vec::new();
+        for action in actions {
+            match action {
+                Action::Commit(t) if t == " " && !self.reading.is_empty() => {
+                    let first = self.conversion_candidates().into_iter().next();
+                    let reading = std::mem::take(&mut self.reading);
+                    out.push(Action::Commit(first.unwrap_or(reading)));
+                }
+                Action::Commit(t) if t == "\n" && !self.reading.is_empty() => {
+                    out.push(Action::Commit(std::mem::take(&mut self.reading)));
+                }
+                Action::Commit(t) if t != " " && t != "\n" => {
+                    self.reading = text::nfc(&format!("{}{t}", self.reading));
+                    out.push(Action::SetComposing(self.reading.clone()));
+                }
+                Action::DeleteBefore(_) if !self.reading.is_empty() => {
+                    let cut = text::delete_before(&self.reading, BackspaceMode::Grapheme).len();
+                    self.reading.truncate(self.reading.len() - cut);
+                    out.push(Action::SetComposing(self.reading.clone()));
+                }
+                other => out.push(other),
+            }
+        }
+        if self.reading != before && !out.contains(&Action::StateChanged) {
+            out.push(Action::StateChanged);
+        }
+        out
+    }
+
+    fn conversion_candidates(&self) -> Vec<String> {
+        match self.converters.get(&self.layout().id) {
+            Some(c) if !self.reading.is_empty() => c.candidates(&self.reading, suggest::SHOWN),
+            _ => Vec::new(),
+        }
     }
 
     fn dispatch(&mut self, event: Event) -> Vec<Action> {
@@ -500,24 +581,41 @@ impl Engine {
                 before_cursor,
             } => {
                 let shown = self.suggestions();
+                let mut reported = before_cursor;
+                let mut out = Vec::new();
+                if !self.reading.is_empty() {
+                    match reported.strip_suffix(self.reading.as_str()) {
+                        Some(rest) => reported = rest.to_string(),
+                        None => {
+                            self.reading.clear();
+                            out.push(Action::FinishComposing);
+                        }
+                    }
+                }
                 let previous = std::mem::take(&mut self.before_cursor);
                 self.field = field;
-                self.set_before_cursor(&before_cursor);
+                self.set_before_cursor(&reported);
                 if self.before_cursor != previous {
                     self.last_input = None;
                     self.preview = None;
                 }
-                if self.suggestions() == shown {
-                    Vec::new()
-                } else {
-                    vec![Action::StateChanged]
+                if self.suggestions() != shown {
+                    out.push(Action::StateChanged);
                 }
+                out
             }
             Event::PickSuggestion { index, .. } => self.pick_suggestion(index),
         }
     }
 
     fn candidates(&self) -> Vec<suggest::Candidate> {
+        if !self.reading.is_empty() {
+            return self
+                .conversion_candidates()
+                .into_iter()
+                .map(suggest::Candidate::conversion)
+                .collect();
+        }
         let on = self.layout_settings().is_some_and(|s| s.suggestions);
         if !on || self.field.purpose == FieldPurpose::Password {
             return Vec::new();
@@ -539,6 +637,10 @@ impl Engine {
         let Some(chosen) = self.candidates().into_iter().nth(usize::from(index)) else {
             return Vec::new();
         };
+        if chosen.kind == SuggestionKind::Conversion {
+            self.reading.clear();
+            return vec![Action::Commit(chosen.commit), Action::StateChanged];
+        }
         let auto_space = self.layout_settings().is_some_and(|s| s.auto_space);
         let mut actions = Vec::new();
         if !chosen.delete.is_empty() {
@@ -623,6 +725,9 @@ impl Engine {
     }
 
     fn delete(&self, escalated: bool) -> Vec<Action> {
+        if !self.reading.is_empty() {
+            return vec![Action::DeleteBefore(String::new())];
+        }
         let mut mode = self.backspace_mode();
         if escalated {
             mode = BackspaceMode::Word;

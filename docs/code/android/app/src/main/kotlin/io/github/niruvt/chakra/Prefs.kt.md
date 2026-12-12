@@ -2,14 +2,14 @@
 
 The app's stored choices and the files it loads.
 
-## WordSourceInfo, LayoutInfo and Prefs (L1–L24)
-A layout's word sources (file, format, role) as listed in its file. Choices live in Android's shared preferences. `asset` reads a file the build copied from the repository.
+## WordSourceInfo, LayoutInfo and Prefs (L1–L30)
+A layout's word sources (file, format, role) as listed in its file. Choices live in Android's shared preferences. `asset` reads a file the build copied from the repository. A layout also lists the files of its conversion table, if it declares one.
 
-## layouts and master (L25–L40)
+## layouts and master (L31–L48)
 Reads the master file's list of layout files and each layout's ID, name and word sources, through the core's TOML reader, so the settings screen lists what the core loads, in the master file's order.
 
-## enabled, level, flags, version (L42–L69)
+## enabled, level, flags, version (L50–L77)
 The enabled layouts (all if none or none valid were chosen), the size level, and two switches: suggestions and a space after a picked suggestion (both off by default, as spec §4 requires). Every change raises a version number; the input method rebuilds its engine when it sees a new one.
 
-## settingsToml (L71–L82)
+## settingsToml (L79–L90)
 Writes the user settings file of spec §4 that the engine is created with: the UI locale from the system, the enabled layouts and, when suggestions are on, a `[layout."<id>"]` table for every layout with `suggestions` and `auto_space`.

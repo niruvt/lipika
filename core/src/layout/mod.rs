@@ -28,6 +28,7 @@ pub struct Layout {
     pub backspace: BackspaceMode,
     pub backspace_modes: Vec<BackspaceMode>,
     pub word_sources: Vec<WordSource>,
+    pub conversion: Option<Conversion>,
     pub languages: Vec<String>,
     pub speech: BTreeMap<String, BTreeMap<String, String>>,
     pub groups: BTreeMap<String, Vec<String>>,
@@ -50,6 +51,46 @@ impl TextDirection {
         match name {
             "ltr" => Some(Self::Ltr),
             "rtl" => Some(Self::Rtl),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Conversion {
+    pub engine: ConversionEngine,
+    pub sources: Vec<ConversionSource>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ConversionEngine {
+    Table,
+}
+
+impl ConversionEngine {
+    pub fn named(name: &str) -> Option<Self> {
+        match name {
+            "table" => Some(Self::Table),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConversionSource {
+    pub file: String,
+    pub format: ConversionFormat,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ConversionFormat {
+    Table,
+}
+
+impl ConversionFormat {
+    pub fn named(name: &str) -> Option<Self> {
+        match name {
+            "table" => Some(Self::Table),
             _ => None,
         }
     }

@@ -67,7 +67,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val screenWidth: Float get() = resources.displayMetrics.widthPixels.toFloat()
     private val screenHeight: Float get() = resources.displayMetrics.heightPixels.toFloat()
     private val tablet: Boolean get() = resources.configuration.smallestScreenWidthDp >= TABLET_DP
-    private val stripHeight: Float get() = if (host.suggestionsOn) screenHeight * STRIP else 0f
+    private var converting = false
+    private val stripHeight: Float get() = if (host.suggestionsOn || converting) screenHeight * STRIP else 0f
 
     fun reset() {
         layouts.clear()
@@ -84,6 +85,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             val layoutId = current.getString("layout")
             val screen = current.getString("screen")
             val layout = layouts.getOrPut(layoutId) { engine.layout() }
+            converting = !layout.isNull("conversion")
             place(layoutId, screen, layout)
             val viewWidth = currentWidth()
             val radius = hive.radius(tablet) * min(screenWidth, screenHeight)

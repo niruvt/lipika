@@ -7,7 +7,13 @@ import java.util.Locale
 
 class WordSourceInfo(val file: String, val format: String, val role: String)
 
-class LayoutInfo(val id: String, val name: String, val file: String, val wordSources: List<WordSourceInfo>)
+class LayoutInfo(
+    val id: String,
+    val name: String,
+    val file: String,
+    val wordSources: List<WordSourceInfo>,
+    val conversionSources: List<String>,
+)
 
 object Prefs {
     private const val NAME = "chakra"
@@ -33,7 +39,9 @@ object Prefs {
                 val w = list!!.getJSONObject(k)
                 WordSourceInfo(w.getString("file"), w.getString("format"), w.optString("role", "words"))
             }
-            LayoutInfo(header.getString("id"), header.getString("name"), file, sources)
+            val table = header.optJSONObject("conversion")?.optJSONArray("sources")
+            val conversion = (0 until (table?.length() ?: 0)).map { k -> table!!.getJSONObject(k).getString("file") }
+            LayoutInfo(header.getString("id"), header.getString("name"), file, sources, conversion)
         }
     }
 

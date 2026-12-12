@@ -73,6 +73,9 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
     fun addSpeechSource(locale: String, data: ByteArray): Int =
         Native.load(handle, 1, utf8(locale), data)
 
+    fun addConversionSource(layout: String, data: ByteArray): Int =
+        Native.load(handle, 3, utf8(layout), data)
+
     fun addWordSource(layout: String, format: String, role: String, data: ByteArray): Int =
         Native.addWordSource(handle, utf8(layout), utf8(format), utf8(role), data)
 

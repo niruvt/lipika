@@ -53,4 +53,5 @@ pub enum SuggestionKind {
     Completion,
     Suffix,
     NextWord,
+    Conversion,
 }

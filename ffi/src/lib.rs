@@ -276,6 +276,19 @@ pub unsafe extern "C" fn sc_add_word_source(
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn sc_add_conversion_source(
+    engine: *mut ScEngine,
+    layout_id: ScStr,
+    data: ScStr,
+) -> i32 {
+    guard(engine, "sc_add_conversion_source", |h| {
+        let id = unsafe { arg_text(layout_id, "layout_id") }?;
+        let data = unsafe { arg_bytes(data, "data") }?;
+        Ok(h.engine()?.add_conversion_source(id, data)?)
+    })
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn sc_lexicon_complete(
     engine: *mut ScEngine,
     layout_id: ScStr,

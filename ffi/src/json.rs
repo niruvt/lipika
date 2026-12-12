@@ -33,6 +33,7 @@ pub fn state(s: &State) -> Value {
                 SuggestionKind::Completion => "completion",
                 SuggestionKind::Suffix => "suffix",
                 SuggestionKind::NextWord => "next_word",
+                SuggestionKind::Conversion => "conversion",
             };
             json!({ "text": g.text, "kind": kind })
         })
@@ -101,6 +102,10 @@ pub fn layout(l: &Layout) -> Value {
         "backspace": l.backspace.name(),
         "backspace_modes": modes(&l.backspace_modes),
         "word_sources": sources,
+        "conversion": l.conversion.as_ref().map(|c| {
+            let files: Vec<Value> = c.sources.iter().map(|s| json!({ "file": s.file, "format": "table" })).collect();
+            json!({ "engine": "table", "sources": files })
+        }),
         "languages": l.languages,
         "speech": l.speech,
         "groups": l.groups,

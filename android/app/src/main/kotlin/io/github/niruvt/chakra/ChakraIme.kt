@@ -68,6 +68,14 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
     }
 
     private fun loadWords(engine: Engine, all: List<LayoutInfo>) {
+        for (layout in all) {
+            for (file in layout.conversionSources) {
+                val data = runCatching { Prefs.asset(this, "words/$file") }.getOrNull() ?: continue
+                if (engine.addConversionSource(layout.id, data) != Status.OK) {
+                    Log.w(TAG, "$file: ${engine.lastError()}")
+                }
+            }
+        }
         if (!suggestionsOn) {
             return
         }

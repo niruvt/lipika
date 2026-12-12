@@ -8,5 +8,5 @@ The usual include guard and `extern "C"` for C++ callers. The status codes, the 
 ## Types (L63–L137)
 `ScEngine` is opaque: C only ever holds a pointer to it. The structs (`ScStr`, `ScBuffer`, `ScPoint`, `ScRect`, the key entries, `ScEvent`, `ScAction`) have the same fields in the same order and with the same sizes as their Rust twins; booleans are `uint8_t`.
 
-## Functions (L139–L171)
+## Functions (L139–L172)
 Every `sc_` function with its parameters. Strings and bytes go in as `ScStr`; strings come out as `ScStr` valid until the next call on the engine; buffers come out as `ScBuffer` and are freed with `sc_free_buffer`. Every function except the two freeing ones returns a status code. `sc_toml_to_json` needs no engine.

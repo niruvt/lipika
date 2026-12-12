@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 mod config;
+pub mod conversion;
 
 pub mod engine;
 pub mod i18n;

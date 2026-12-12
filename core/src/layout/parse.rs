@@ -30,6 +30,8 @@ const TOP_FIELDS: &[&str] = &[
     "speech",
     "ipa",
 ];
+const CONVERSION_FIELDS: &[&str] = &["engine", "sources"];
+const CONVERSION_SOURCE_FIELDS: &[&str] = &["file", "format"];
 const LAYOUT_FIELDS: &[&str] = &[
     "id",
     "name",
@@ -39,6 +41,7 @@ const LAYOUT_FIELDS: &[&str] = &[
     "swipe_allowed",
     "backspace",
     "word_sources",
+    "conversion",
     "languages",
 ];
 const WORD_SOURCE_FIELDS: &[&str] = &["file", "format", "role"];
@@ -113,6 +116,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         backspace: header.backspace.unwrap_or(backspace_modes[0]),
         backspace_modes,
         word_sources: header.word_sources,
+        conversion: header.conversion,
         languages: header.languages,
         speech,
         groups: std::mem::take(&mut p.groups),
@@ -215,6 +219,7 @@ struct Header {
     swipe_allowed: bool,
     backspace: Option<BackspaceMode>,
     word_sources: Vec<WordSource>,
+    conversion: Option<Conversion>,
     languages: Vec<String>,
 }
 
@@ -272,7 +277,38 @@ impl Parser {
                 }
             }
         }
+        if let Some(c) = opt_table(t, "conversion", b, &mut self.d) {
+            h.conversion = self.conversion(c, &join(b, "conversion"));
+        }
         h
+    }
+
+    fn conversion(&mut self, t: &Table, base: &str) -> Option<Conversion> {
+        check_fields(t, base, &[CONVERSION_FIELDS], &mut self.d);
+        let name = require(t, "engine", base, &mut self.d, opt_str)?;
+        let Some(engine) = ConversionEngine::named(&name) else {
+            let m = Message::new(ids::LAYOUT_UNKNOWN_CONVERSION_ENGINE).arg("engine", name);
+            self.d.error(m);
+            return None;
+        };
+        let mut sources = Vec::new();
+        if let Some(list) = opt_array(t, "sources", base, &mut self.d) {
+            let lb = join(base, "sources");
+            for (i, v) in list.iter().enumerate() {
+                let sb = index(&lb, i);
+                let Value::Table(st) = v else {
+                    self.d.error(invalid_type(sb, "table"));
+                    continue;
+                };
+                check_fields(st, &sb, &[CONVERSION_SOURCE_FIELDS], &mut self.d);
+                let file = self.required_text(st, "file", &sb);
+                let format = require_enum(st, "format", &sb, &mut self.d, ConversionFormat::named);
+                if let Some(format) = format {
+                    sources.push(ConversionSource { file, format });
+                }
+            }
+        }
+        Some(Conversion { engine, sources })
     }
 
     fn required_text(&mut self, t: &Table, key: &str, base: &str) -> String {

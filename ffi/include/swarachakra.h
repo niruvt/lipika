@@ -147,6 +147,7 @@ int32_t sc_warnings(ScEngine *engine, ScStr *out);
 int32_t sc_backspace_modes(ScEngine *engine, ScStr layout_id, ScStr *out);
 int32_t sc_add_word_source(ScEngine *engine, ScStr layout_id, ScStr format, ScStr role,
                            ScStr data);
+int32_t sc_add_conversion_source(ScEngine *engine, ScStr layout_id, ScStr data);
 int32_t sc_lexicon_complete(ScEngine *engine, ScStr layout_id, ScStr prefix, uint32_t limit,
                             ScStr *out);
 int32_t sc_add_speech_source(ScEngine *engine, ScStr locale, ScStr data);
