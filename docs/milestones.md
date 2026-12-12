@@ -28,6 +28,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 9 | Learning store and encryption | §9.4, §11, §13 | 25–28 | todo |
 | 10 | Swipe capture and decoding | §7.3, §9.3, §13 | 17–19 | todo |
 | 12 | Fuzzing, determinism, benchmarks | §11, §13 | 34–35 | todo |
+| A2 | **Android shell corrections** after testing on a device (see "Milestone A2") | "Milestone A2" below | user's checklist | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
 ---
@@ -144,6 +145,10 @@ Visual configuration lives in the shells' own TOML files, designed when the shel
 ## Milestone A1: Android shell (after milestone 11)
 
 Goal: a working Android keyboard that reproduces the `niruvt/swarachakra` keyboard using our spec, layouts and features. Starts with the learning task below; details are planned with the user before it begins. Leave room in the UI for the later features (suggestion bar, emoji screen, swipe trail) and handle every action of §5.2, even those the core does not emit yet.
+
+## Milestone A2: Android shell corrections (after milestone 12)
+
+The user tested the A1 app on a device. The list of corrections is being collected with the user; tasks are added here before the milestone starts.
 
 ## Later: after the core
 
