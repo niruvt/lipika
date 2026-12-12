@@ -23,7 +23,15 @@ jobs:
         shell: bash
     steps:
       - name: Check out
-        uses: actions/checkout@v5
+        id: checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" "$auth" . 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+          git remote set-url origin "$url"
+          echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
 
       - name: Rust toolchain and Android targets
         id: toolchain
@@ -76,14 +84,15 @@ jobs:
             gh release create android-latest "$RUNNER_TEMP/chakra.apk" \
               --title "Chakra for Android (latest main)" \
               --notes "Debug build of ${GITHUB_SHA}." \
-              --target "$GITHUB_SHA" --prerelease
+              --target "$GITHUB_REF_NAME" --prerelease
           } 2>&1 | tee "$RUNNER_TEMP/release.log"
 
       - name: Failure summary
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "toolchain:Toolchain ndk:Core-for-Android gradle:APK release:Release"
+          STEPS: "checkout:Check-out toolchain:Toolchain ndk:Core-for-Android gradle:APK release:Release"
+          OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
           OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}
           OUTCOME_NDK: ${{ steps.ndk.outcome }}
           OUTCOME_GRADLE: ${{ steps.gradle.outcome }}
