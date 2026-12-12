@@ -115,7 +115,7 @@ const SCRIPTS: [Script; 9] = [
 
 fn file(id: &str) -> &'static [u8] {
     match FILES.iter().find(|(name, _)| *name == id) {
-        Some((_, bytes)) => *bytes,
+        Some((_, bytes)) => bytes,
         None => panic!("no layout file for {id}"),
     }
 }

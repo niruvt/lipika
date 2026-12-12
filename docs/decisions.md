@@ -74,6 +74,7 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 
 ## Open
 - Long-press behaviour.
+- **Letters with no slot (must be added; user to decide where):** the old grid never showed code 38, so प्र (Devanagari), પ્ર (Gujarati), ৎ khanda ta (Bangla, Asomiya), ୟ yya (Odia) and ੍ਹ pairin ha (Punjabi) have no place in the 5d layouts (`docs/gaps.md`, item 12).
 - Real layouts are designed fresh in our model, using the old Swarachakra only as inspiration; nothing is copied or converted mechanically. IIT Bombay IDC is credited in the README. Gaps found go to `docs/gaps.md`, never worked around.
 - The hive grid must match `niruvt/swarachakra` exactly (positions in layouts; sizes, heights and widths in the Android/iOS shells). A simpler straight style, inspired by the original IIT Bombay rectangular layout, is designed at the shell stage.
 - Inclusive Unicode features (all ICU4X/CLDR data, Unicode-3.0, GPLv3-compatible): case-transformed generated screens, script and CLDR coverage checks (warnings), combining-mark flags for ◌ display, Hangul via NFC (5e); word segmentation for Thai, Lao, Khmer, Burmese (7); bidi and mirroring in shells; LDML Keyboard 3.0 export later. Chinese/Japanese segmentation dictionary disabled until its third-party licences (IPADIC) are confirmed.
