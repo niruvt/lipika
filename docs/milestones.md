@@ -71,6 +71,16 @@ Spec §3.1, §3.1b, §3.5, §5.1, §7.1, tests 1, 42, 43, 45.
 6. **Native names:** in every layout, rename script-specific key IDs and screen names to the layout's language (`नुक्ता`, `ऱ्य`, `ചില്ല്`, …); keep `main` and the shared action keys neutral (spec §3.1).
 7. Update tests 1, 42, 43, 45 and the code docs.
 
+## Milestone 5d: follow-up 3 (missing characters)
+
+1. **Coverage check:** accept an exemplar that a sequence of key and element outputs can type (e.g. Malayalam അം = അ + ം; Punjabi ਖ਼ = ਖ + ਼), so these stop warning.
+2. **Devanagari:** the ॅ key gets a 10-element array with only ऍ at element 6 (the direction of ए on अ); all other elements empty.
+3. **Bangla:** ৗ at element 7 of the ৃ key's array. **Bangla and Asomiya:** ৎ as a main-screen key.
+4. **Odia** (needs an Odia speaker's review; record in `docs/gaps.md`): ୟ as a main-screen key; ଵ through the nukta screen, `map` ୱ → ଵ.
+5. **Punjabi** (needs a Punjabi speaker's review; record in `docs/gaps.md`): ੴ at element 1 of the । array; ੳ, ੲ, ੍ਹ at elements 3, 4, 5 of the ੍ key's array.
+6. **Kannada and Telugu, no duplicates:** independent vowels only on the എ-style vowel key (ಎ/ఎ array: ಋ ೠ ಌ ೡ / ఋ ౠ ఌ ౡ, as now); vowel signs only on the signs key. The ೆ/ె array becomes `ೆ ೊ ೃ ೄ ೢ ೣ ೕ ೖ ಼ ಽ` / `ె ొ ృ ౄ ౢ ౣ ౕ ౖ ఁ ఽ`. Remove the ೃ/ృ key (everything on it now lives elsewhere).
+7. Close the matching entries in `docs/decisions.md` "Open" (ৎ, ୟ, ੍ਹ) and `docs/gaps.md`. प्र and પ્ર are **not** added (the old grid never showed them; the trakar screen types them).
+
 ## Milestone 5d: follow-up 2
 
 0. **IDs never place keys** (spec §3.1, §3.1b, §5.4, test 45): generated keys get their own ID and record their **source** base key (from `map`, the group, or the copied key); `layout()` reports it. Rename `stop`, `comma`, `dquote` back to literal `.`, `,`, `"` on every screen.
