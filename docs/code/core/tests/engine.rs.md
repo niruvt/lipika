@@ -14,26 +14,26 @@ Tapping a key of a layout without rings commits its letter and gives tap feedbac
 ## Test 5: screens (L235–L276)
 Nukta opens the nukta screen; the next key commits its letter, normalized to NFC, and the keyboard is back on `main`. Trakar works the same way with its combined forms; its screen is generated from `main`, so क्र sits where क is. A physical backspace on the nukta screen deletes but keeps the screen open; the next letter comes from the nukta screen, and then `main` returns.
 
-## Action keys, pressed state, swipe arrangement (L278–L312)
-Space commits a space, enter a newline, and the English layout's next-layout key is handled by the engine itself: it only asks for a redraw, never sends `NextLayout`, and with a single layout the layout stays English. The pressed key's ID (`rafar`) shows in the state while touched and is cleared on release. A touch outside every key does nothing. With swipe on, Urdu uses its swipe arrangement, whose first key differs from the chakra arrangement's.
+## Action keys, pressed state, swipe arrangement (L278–L332)
+Space commits a space, enter a newline, and the English layout's next-layout key is handled by the engine itself: it only asks for a redraw, never sends `NextLayout`, and with a single layout the layout stays English. The pressed key's ID (`rafar`) shows in the state while touched and is cleared on release. A touch outside every key does nothing. With swipe on, Urdu uses its swipe arrangement, whose keys (and so their IDs and geometry) differ from the chakra arrangement's.
 
-## Test 30: repeat escalation (L314–L339)
+## Test 30: repeat escalation (L334–L359)
 Held for 12 repeats with escalation on, touch backspace deletes one letter on touch-down and one per repeat up to repeat 10, then a whole word per repeat: "de" (what is left of "delta") and then "gamma ". Without escalation every repeat deletes one letter. The physical key behaves the same, counting its auto-repeats. With `code_point` backspace the escalation works the same way.
 
-## Text mirror (L341–L355)
+## Text mirror (L361–L375)
 Holding backspace on स्कूल without any new `Context` deletes ल, then स्कू, then nothing: each unit goes once, and an empty mirror deletes nothing. A committed letter enters the mirror, so the next backspace deletes it, and the one after deletes nothing.
 
-## Timers, pass-through, labels (L357–L384)
+## Timers, pass-through, labels (L377–L404)
 A timer before the repeat is due does nothing. A physical backspace with no known text passes through to the app. Action keys have translatable default labels: `label-backspace`, and "Hide keyboard" in English.
 
-## Tests 6 and 7: chakra selection and cancel (L386–L411)
+## Tests 6 and 7: chakra selection and cancel (L406–L431)
 Touching क opens a chakra at the touch point. Moving 50 pixels right (beyond the 20-pixel dead zone, slot 3 of the 10-slot ring) and releasing commits की; moving only 10 pixels and releasing commits क. A cancelled touch commits nothing and closes the chakra.
 
-## Test 8: moved chakra with hysteresis (L413–L439)
+## Test 8: moved chakra with hysteresis (L433–L459)
 With a tight keyboard area, the top-left key's chakra moves to the optical centre. A move to the right of the touch-down point, far from the moved chakra, selects slot 3 by direction. Moving into the chakra at 200° selects slot 6 by position. Jitter to the boundary band (distance 80, between 72 and 88) keeps the finger inside and slot 6 selected. Leaving beyond 88 switches back to direction from the touch-down point (slot 4). Returning to the band does not re-enter. Back deep inside, the chakra's own dead zone highlights nothing.
 
-## Test 9: both rules agree for an at-touch chakra (L441–L467)
+## Test 9: both rules agree for an at-touch chakra (L461–L487)
 For a chakra centred at the touch point, along a path of moves, the engine's highlight equals rule 1 (direction from the touch-down point) and rule 2 (segment under the finger from the chakra centre), both for the 10-slot ring at −18°.
 
-## Test 29 (rest): last_input (L469–L486)
+## Test 29 (rest): last_input (L489–L506)
 With `last_input` backspace, after the chakra typed कि (slot 2, at 54°), backspace deletes exactly कि; the next backspace falls back to the default mode and deletes the space before it. After typing कि again and a `Context` with different text, backspace falls back and deletes the last character of the new text.

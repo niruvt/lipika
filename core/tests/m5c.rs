@@ -369,7 +369,7 @@ fn layouts_follow_settings_order_limited_to_enabled() {
     let mut e = layout_engine(THREE, &all, settings);
     assert_eq!(e.state().layout, "en");
     add_geometry(&mut e, "main");
-    tap(&mut e, 3, 0, 0);
+    tap(&mut e, 2, 6, 0);
     assert_eq!(e.state().layout, "mr");
     let limited = "format_version = 1\n[global]\nlayout_order = [\"en\", \"zz\"]\nenabled = [\"kn\", \"en\"]\n";
     let mut e = layout_engine(THREE, &all, limited);
@@ -378,7 +378,7 @@ fn layouts_follow_settings_order_limited_to_enabled() {
         .iter()
         .any(|m| m.id == ids::SETTINGS_UNKNOWN_LAYOUT));
     add_geometry(&mut e, "main");
-    tap(&mut e, 3, 0, 0);
+    tap(&mut e, 2, 6, 0);
     assert_eq!(e.state().layout, "kn");
     let none = "format_version = 1\n[global]\nenabled = [\"zz\"]\n";
     let found = engine_errors(THREE, &all, none);
@@ -403,6 +403,9 @@ fn backspace_modes_depend_on_the_script() {
     let found = engine_errors(THREE, &all, asks);
     assert!(found.contains(&ids::SETTINGS_BACKSPACE_UNAVAILABLE));
     let kn_text = std::str::from_utf8(KN).expect("utf-8");
-    let declared = kn_text.replace("directions = 4", "directions = 4\nbackspace = \"grapheme\"");
+    let declared = kn_text.replace(
+        "script = \"Knda\"",
+        "script = \"Knda\"\nbackspace = \"grapheme\"",
+    );
     assert!(layout_errors(&declared).contains(&ids::LAYOUT_BACKSPACE_UNAVAILABLE));
 }

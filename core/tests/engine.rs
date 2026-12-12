@@ -307,7 +307,27 @@ fn swipe_setting_selects_the_swipe_arrangement() {
     add_geometry(&mut chakra, "main");
     assert_eq!(commits(&tap(&mut chakra, 0, 0, 0)), ["ا"]);
     let mut swipe = engine(UR, URDU_SWIPE);
-    add_geometry(&mut swipe, "main");
+    let arrangement = swipe
+        .layout()
+        .swipe_screens
+        .clone()
+        .expect("swipe arrangement");
+    let keys = arrangement["main"].keys.iter().enumerate().map(|(i, key)| {
+        let rect = RectPx {
+            x: OFFSET + (i % ROW) as f32 * KEY_SIZE,
+            y: OFFSET + (i / ROW) as f32 * KEY_SIZE,
+            width: KEY_SIZE,
+            height: KEY_SIZE,
+        };
+        (key.id.clone(), rect)
+    });
+    swipe.handle_event(Event::SetGeometry {
+        screen: "main".to_string(),
+        keyboard_rect: KEYBOARD,
+        optical_center: OPTICAL,
+        keys: keys.collect(),
+        chakra_radius_px: RADIUS,
+    });
     assert_eq!(commits(&tap(&mut swipe, 0, 0, 0)), ["ط"]);
 }
 
