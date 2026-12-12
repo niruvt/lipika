@@ -209,10 +209,12 @@ fn coverage_accepts_sequences_of_outputs() {
     assert!(missing.contains(&"അം".to_string()), "{missing:?}");
     let mut singles: Vec<String> = missing
         .iter()
-        .filter(|t| t.chars().count() == 1)
-        .cloned()
+        .flat_map(|t| t.chars())
+        .map(String::from)
         .collect();
     singles.push("ക".to_string());
+    singles.sort();
+    singles.dedup();
     let full = base.replace("KEYS", &toml_list(&singles));
     let left: Vec<String> = warnings(&full, ids::LAYOUT_COVERAGE_MISSING)
         .iter()
