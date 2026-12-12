@@ -146,6 +146,10 @@ fn suffixes_attach_to_a_known_word() {
 #[test]
 fn next_words_follow_a_space() {
     let mut e = engine(ON_SPACED);
+    let lexicon = e.lexicon("x").expect("lexicon");
+    assert_eq!(lexicon.ngram_frequency(&["मी", "घरी"]), Some(50));
+    assert_eq!(swarachakra_core::text::words("मी "), ["मी"]);
+    assert_eq!(lexicon.next_words(&["मी"], 3).len(), 3);
     context(&mut e, "मी ", FieldPurpose::Normal);
     assert_eq!(texts(&e), ["घरी", "जातो", "पाणी"]);
     assert!(shown(&e)
