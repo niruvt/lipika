@@ -55,16 +55,16 @@ swarachakra/
 
 ### 3.1 Rules
 - `format_version` is required; unknown versions are refused.
-- A row entry is either **literal text** (a key that types that text) or **`@id`**, a reference to a `[key.id]` table. Every `@id` needs its own `[key.id]` table. A lone `@` is ordinary text; an empty entry `""` is rejected.
+- A screen lists its keys in `keys = [ … ]`. An entry is either **literal text** (a key that types that text) or **`@id`**, a reference to a `[key.id]` table. Every `@id` needs its own `[key.id]` table. A lone `@` is ordinary text; an empty entry `""` is rejected.
+- **Key IDs.** Every key has an ID: a literal key's ID is its text (`ന`), a `[key.id]` key's ID is `id` (`chillu`, `bksp`). IDs are unique within a screen. The **same ID on two screens means the same place**: the shell draws both at one spot. Shells, settings and tests refer to keys only by ID.
 - `[layout]` requires `id`, `name` and `script`; `direction` defaults to `ltr`.
 - Every arrangement (`screen.*` and, if present, `swipe_screen.*`) needs a screen named `main`.
 - A key's `opens` target must exist in every arrangement that uses the key.
 - `chakra` is a template name, an inline ring table, or `false`; `chakra = true` is invalid.
-- Attribute precedence: `[key.id]` > row-level attributes > `[defaults]`. When no level sets it, `swipeable` defaults to `true`.
+- Attribute precedence: `[key.id]` > screen-level attributes > `[defaults]`. When no level sets it, `swipeable` defaults to `true`.
 - All text is NFC-normalized on load (ICU4X `icu_normalizer`, see §6).
 - **Swipe is a global switch.** When the user enables swipe and the layout has `swipe_allowed = true`: `swipe_screen.*` is used if present, else `screen.*`; all chakra attributes are ignored (both features use the same gestures).
-- **No visual elements in layout files.** A layout says only what keys exist, where they sit in rows, and what they type. Sizes, colours, shapes and styles (key widths, shades, hive or rectangle) belong to the shells' own configuration files. `label` stays: it is content (what the key shows), passed through to the shell.
-- The number of keys per row is free and may differ per row and per language.
+- **No visual elements in layout files.** A layout says only what keys exist and what they do. There are no rows, no order and no gaps: a screen's `keys` list is an unordered set. Placement, sizes, colours, shapes and styles (hive or rectangle) belong to the shell's **geometry file**, keyed by key ID (shell stage), e.g. "move `chillu` slightly left". A place with no key on a screen is a true blank: nothing is drawn there and nothing happens. `label` stays: it is content (what the key shows), passed through to the shell.
 - Each layout declares its own backspace mode with `backspace` in `[layout]` (optional; when absent, the default from Unicode data applies, §6.1). The validator rejects a layout that declares `grapheme` where Unicode does not keep its conjuncts together. There is no global backspace setting.
 
 ### 3.1a Rings (chakras)
@@ -78,10 +78,9 @@ swarachakra/
 - Rings are defined as shared **templates** (`[chakra.name]`, used by many keys) or **inline** on one key (`chakra = { … }`). Both have the same fields: `ring`, and optional `directions`, `start_angle`, `mode`, `physical`; `directions` and `start_angle` default to the layout's.
 - Rafar, trakar, nukta and similar forms are ordinary **screens** whose keys are the combined forms (क्र, र्क, क़ …), opened by a key with `opens`. They act forwards only; nothing changes text already typed.
 
-### 3.1b Groups, gaps, generated screens, preview, long-press
-- **Gaps.** The reserved row entry `"@gap"` is a position that holds space and does nothing (no output, no chakra, never swipeable). It lets every script keep the same grid shape when a slot has no letter. A key may not be named `gap`.
+### 3.1b Groups, generated screens, preview, long-press
 - **Groups.** `[groups]` names sets of key texts: `consonants = ["क","ख", …]`. Group expressions combine names with `+` and `-`, left to right: `"$consonants - $ra"`. Unknown names are rejected.
-- **Generated screens.** Instead of rows, a screen may say `generate = { base = "main", keys = "<group expression>", prefix = "…", suffix = "…", others = "keep" | "blank" }`. The base screen is copied; every key whose text is in the group becomes `prefix + text + suffix` **in place** (same position, same ring and mode); keys outside the group are kept (`keep`) or turned into gaps (`blank`). With `blank`, only plain text keys become gaps: keys with an `action` or `opens` (backspace, enter, space, shift, emoji, screen keys) are always kept. At least one of `prefix` / `suffix` is required. A screen is either written by hand or generated, never both. Example: trakar = `{ base = "main", keys = "$consonants - $ra", suffix = "्र", others = "keep" }`.
+- **Generated screens.** Instead of `keys`, a screen may say `generate = { base = "main", keys = "<group expression>", prefix = "…", suffix = "…", map = { "<base key text>" = "<new text>", … }, others = "keep" | "drop" }`. The base screen is copied. Every key whose text is in the group becomes `prefix + text + suffix`; every key named in `map` types its mapped text instead. Changed keys **keep their base ID** (so the shell draws them in the same place) and their ring and mode. Unchanged keys are kept (`keep`) or left out (`drop`, leaving true blanks). With `drop`, only plain text keys are left out: keys with an `action` or `opens` (backspace, enter, space, shift, emoji, screen keys) are always kept. At least one of `prefix`, `suffix`, `transform` (§3.1d) or `map` is required; a `map` entry must name a key on the base screen. A screen is either written by hand or generated, never both. Examples: trakar = `{ base = "main", keys = "$consonants - $ra", suffix = "्र", others = "keep" }`; Malayalam chillus = `{ base = "main", map = { "ന" = "ൻ", "ര" = "ർ", … }, others = "drop" }`.
 - **Preview.** A layout may have one `[preview]` table: `starts_after = ["…", …]` (one or more triggers) and `keys = "<group expression>"`. The preview starts when the text just typed ends with a trigger; while it lasts, `state()` reports its **prefix** (everything typed since it started) and its key group, and the shell shows the prefix before those keys' labels. Each further output that also ends with a trigger extends the prefix (क् → क्ष्); any other output, any action key or any `Context` change ends it. Preview only: what is typed never changes. Within `starts_after`, a trigger equal to, or the ending of, another is **rejected** as redundant (e.g. `्` with `र्`), so the author must clean it up. A genuinely different kind of preview would be a new field, designed when needed. Example (halant): `[preview] starts_after = ["्"] keys = "$consonants"`.
 - **Long-press.** A key may have one `long_press`: `{ action = "<action>" }` (e.g. `next_input_method`); `{ lock = true }` for a key with `opens`: opens its screen and keeps it until that key is pressed again (shift, nukta); or `{ keys = ["…", …] }`: a one-key page of these keys. Long-press fires after `long_press_ms` without leaving the dead zone, and **never on a key whose chakra is open**. Long-press for Indic keys is still to be designed; the mechanism is general.
 
@@ -154,17 +153,17 @@ chakra = { directions = 2, start_angle = 90, ring = ["”","“"] }   # own coun
 [key.nukta]
 label = "़"
 chakra = false
-opens = { screen = "nukta", return = "after_one" }   # after_one | stay | toggle
+opens = { screen = "nukta" }   # return: after_one (default) | stay | toggle
 
 [key.trakar]
 label = "्र"
 chakra = false
-opens = { screen = "trakar", return = "after_one" }
+opens = { screen = "trakar" }
 
 [key.rafar]
 label = "र्"
 chakra = false
-opens = { screen = "rafar", return = "after_one" }
+opens = { screen = "rafar" }
 
 [key.bksp]
 action = "backspace"      # backspace | enter | space | next_layout | next_input_method | hide
@@ -182,20 +181,18 @@ action = "enter"
 chakra = false
 swipeable = false
 
-[[screen.main.row]]
-keys = ["@a","क","ख","ग","घ","ङ","च","छ","ज","झ"]   # no vowel row: vowels come from अ's chakra
+[screen.main]                                     # unordered; placement is the shell's (geometry file, by key ID)
+keys = ["@a","क","ख","ग","घ","ङ","च","छ","ज","झ",   # no vowel keys: vowels come from अ's chakra
+        "@nukta","@trakar","@rafar","@dquote","@space","@bksp","@enter"]
 
-[[screen.main.row]]
-keys = ["@nukta","@trakar","@rafar","@dquote","@space","@bksp","@enter"]
+[screen.nukta]
+generate = { base = "main", map = { "क" = "क़", "ख" = "ख़", "ग" = "ग़", "ज" = "ज़" }, others = "drop" }   # …each keeps its ring
 
-[[screen.nukta.row]]
-keys = ["क़","ख़","ग़","ज़","ड़","ढ़","फ़","य़"]               # each with the matra ring
+[screen.trakar]
+generate = { base = "main", keys = "$consonants - $ra", suffix = "्र", others = "keep" }
 
-[[screen.trakar.row]]
-keys = ["क्र","ख्र","ग्र","घ्र"]                         # …all consonants + ्र
-
-[[screen.rafar.row]]
-keys = ["र्क","र्ख","र्ग","र्घ"]                         # …र् + all consonants
+[screen.rafar]
+generate = { base = "main", keys = "$consonants", prefix = "र्", others = "keep" }
 
 [physical]
 source = "map"            # "os" = characters from the OS keyboard layout; "map" = W3C UI Events `code` names
@@ -216,7 +213,7 @@ Same structure with `swipe_allowed = true`; chakra-mode arrangement in `screen.*
 - The core exposes IPA through `layout()` and does not otherwise use it. A layout without `[ipa]` behaves identically.
 
 ### 3.5 Validator
-**Rejects:** unknown fields; missing required `[layout]` fields; an arrangement without a `main` screen; undefined `@id`, screen or chakra template; an `opens` target missing from an arrangement that uses the key; `chakra = true`; empty entries `""`; a key named `gap`; unknown group names; a screen both written and generated; a generated screen without prefix or suffix; `long_press = { lock = true }` on a key without `opens`, or whose key does not appear on the screen it opens (a locked screen is left only by pressing that key again); redundant preview triggers (one equal to, or the ending of, another); duplicate layout ids in the master file; `directions` outside 2–12; ring length ≠ `directions`; a ring with every slot empty; empty rows/screens; invalid enum values; settings values out of range; files over the size limit.
+**Rejects:** unknown fields; missing required `[layout]` fields; an arrangement without a `main` screen; undefined `@id`, screen or chakra template; duplicate key IDs on one screen; a `map` entry naming no key on the base screen; an `opens` target missing from an arrangement that uses the key; `chakra = true`; empty entries `""`; unknown group names; a screen both written and generated; a generated screen without `prefix`, `suffix`, `transform` or `map`; `long_press = { lock = true }` on a key without `opens`, or whose key does not appear on the screen it opens (a locked screen is left only by pressing that key again); redundant preview triggers (one equal to, or the ending of, another); duplicate layout ids in the master file; `directions` outside 2–12; ring length ≠ `directions`; a ring with every slot empty; empty screens; invalid enum values; settings values out of range; files over the size limit.
 **Warns:** direction ties (physical keys); IPA for absent text.
 All messages are message IDs with arguments (§10).
 
@@ -258,7 +255,7 @@ enum Event {
     screen: ScreenId,
     keyboard_rect: RectPx,              // the keyboard area
     optical_center: PointPx,            // where moved chakras are drawn (shell decides)
-    keys: Vec<(KeyRef, RectPx)>,        // used for hit-testing and swipe decoding only
+    keys: Vec<(KeyId, RectPx)>,         // by key ID; used for hit-testing and swipe decoding only
     chakra_radius_px: f32,
   },
   TouchDown   { id: u32, x: f32, y: f32, t: u64 },   // mouse drag uses these too
@@ -348,7 +345,7 @@ enum Action {
 
 ### 7.1 Taps and screens
 - A tap types the key's text or performs its action.
-- `opens`: `after_one` returns after one key (nukta, shift); `stay` remains; `toggle` switches back and forth.
+- `opens`: `after_one` (**default**) returns after one key (nukta, shift, chillu); `stay` remains; `toggle` switches back and forth.
 - An `after_one` screen is used up only by a key that **types text** (character keys, chakra outputs, space, enter). Backspace and other actions (`hide`, `next_layout`, `next_input_method`) leave it open, so correcting a typo does not lose shift or nukta.
 - In chakra mode the space key always types a space (touch has no confirm step).
 
@@ -458,7 +455,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 ## 13. Acceptance tests
 
 **Layout and settings**
-1. Marathi, Latin and Urdu fixtures parse; each validator rejection rule has its own failing fixture; attribute precedence key > row > defaults holds.
+1. Marathi, Latin and Urdu fixtures parse; each validator rejection rule has its own failing fixture; attribute precedence key > screen > defaults holds.
 2. Missing or unknown `format_version` is rejected (layout and settings).
 3. A layout without `[ipa]` behaves identically to the same layout with it; IPA for absent text yields a warning, not an error.
 
@@ -515,12 +512,12 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 39. `state()` reports consecutive empty slots as one merged empty range.
 40. Mode: an `append` template on क gives `कि`; the inline `replace` ring on अ gives `आ`; a key's `mode` overrides its template's; with no mode set, `replace` applies.
 41. Inline rings and templates behave identically for the same contents.
-42. Layouts containing `width` or `shade` are rejected as unknown fields; rows of any length are accepted without warnings.
+42. Layouts containing `width`, `shade`, `row` or `@gap` are rejected (unknown field / undefined key); a screen's `keys` order changes nothing; duplicate key IDs on one screen are rejected.
 
-**Grid, screens, modes, long-press, layouts (milestone 5c)**
-43. `"@gap"` takes a position, types nothing, opens no chakra and is not swipeable; a key named `gap` is rejected.
+**Key IDs, screens, preview, long-press, layouts (milestone 5c)**
+43. Key IDs: a literal key's ID is its text, a `[key.id]` key's is `id`; `opens` without `return` behaves as `after_one`.
 44. Group expressions: `$consonants - $ra` excludes र; unknown names are rejected.
-45. A generated trakar screen puts क्र exactly where क is on `main`, with the same ring; र stays (`keep`) or becomes a gap (`blank`); with `blank`, backspace, space and screen keys are kept; a screen both written and generated is rejected.
+45. A generated trakar screen gives क्र the ID of क on `main`, with the same ring; र stays (`keep`) or is absent (`drop`); with `drop`, backspace, space and screen keys are kept. A `map` screen (Malayalam chillus) gives ൻ the ID of ന and leaves unmapped letters out; a `map` entry for a key not on the base screen is rejected; a screen both written and generated is rejected.
 46. Redundant preview triggers (`्` with `र्`) are rejected. Preview: after क् the state reports prefix क् on the consonant group; after ष् it becomes क्ष्; typing ा, an action key, or a `Context` change ends it; outputs are unchanged by the mode.
 47. Long-press: `next_input_method` action fires after `long_press_ms`; `lock` keeps the shift (or nukta) screen until the key is pressed again; `keys` opens a one-key page; no long-press while a chakra is open; a `lock` key missing from its own screen is rejected.
 48. Master file: `next_layout` follows settings `layout_order` limited to `enabled`; missing ids follow in master order; duplicate ids are rejected; `state()` reports the active layout.
@@ -557,7 +554,7 @@ One milestone per session; done only when its tests pass.
 | 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | 4–5, 30 |
 | 5 | Touch chakra incl. moved chakras; `last_input` | 6–9, 29 (rest) |
 | 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | 36–42 |
-| 5c | Gaps, groups, generated screens, preview, long-press, master file and layout order, per-script backspace availability | 43–49 |
+| 5c | Groups, generated screens, preview, long-press, master file and layout order, per-script backspace availability | 43–49 |
 | 5d | First real layouts, designed fresh; gap report | layouts validate |
 | 5e | Case transform, script and coverage checks, combining-mark flags, spoken names, Hangul via NFC | 50–54, 57 |
 | 6 | Physical keyboard chakra, chords, timers | 10–16 |

@@ -51,13 +51,28 @@ Besides its own tasks, replace the `unicode-normalization` crate with ICU4X `icu
 - Validator: a `lock` key must appear on the screen it opens.
 - Update tests 45–47.
 
+## Milestone 5d: follow-up (key IDs, no positions)
+
+Spec §3.1, §3.1b, §3.5, §5.1, §7.1, tests 1, 42, 43, 45.
+
+1. **Parser:** a screen is `keys = [ … ]` (unordered) instead of `[[screen.x.row]]`; remove rows, row-level attributes (screen-level attributes replace them) and `"@gap"`. Key IDs: literal text, or the `[key.id]` name; reject duplicate IDs on one screen. `SetGeometry` keys are by ID.
+2. **Generated screens:** add `map` (base key text → new text; mapped keys keep their base ID, ring and mode; an entry naming no base key is rejected); `others = "keep" | "drop"` replaces `blank` (function keys always kept).
+3. **`opens`** without `return` means `after_one`.
+4. **Layouts:** convert every layout in `layouts/` and every fixture; drop all `@gap`s and row order (placement goes to the shell's geometry file later; the hive grid is reproduced there, see "Later: shell stage").
+5. **Malayalam:**
+   - Remove the `short_vowels`, `short_signs` and old `chillu` ring keys.
+   - New key `[key.e]`: label/text `എ`, inline ring `directions = 12, start_angle = 15`, mode `replace`, vowels on the right half (slots 0–5), their signs mirrored on the left half (slot 11 − i): `ring = ["എ","ഒ","ഋ","ൠ","ഌ","ൡ","ൣ","ൢ","ൄ","ൃ","ൊ","െ"]`.
+   - New key `[key.chillu]`: label `ർ`, `opens = { screen = "chillu" }`.
+   - `[screen.chillu]`: `generate = { base = "main", map = { "ക" = "ൿ", "ണ" = "ൺ", "ന" = "ൻ", "ര" = "ർ", "ല" = "ൽ", "ള" = "ൾ", "മ" = "ൔ", "യ" = "ൕ", "ഴ" = "ൖ" }, others = "drop" }`; chillu keys have no ring (`chakra = false`).
+6. Update tests 1, 42, 43, 45 and the code docs.
+
 ## Milestone 5d: tasks
 
 Goal: the first real layouts, written **fresh in our model**, using the old project only as inspiration. Nothing is copied or converted mechanically.
 
 1. **Learn the old project** (`niruvt/swarachakra`, read access): its `README.md` first, then only what is needed, narrowly (grep the `*Language.java` key tables, one `hex_port_phone_main_default_themea_1.xml`, the exception handler's rafar/trakar/eyelash-ra/nukta pages, halant mode). Do not read whole large files.
-2. **Design each layout** as a TOML file in `layouts/`, with the master file `layouts/keyboards.toml`: Devanagari first, then Asomiya, Odia, Kannada, Telugu, Gujarati, Punjabi (Gurmukhi), Bangla, Malayalam, and Latin. Use our features where they fit: groups, generated screens (trakar, rafar, eyelash-ra, nukta), the `[preview]` table (halant), `"@gap"`, inline rings, `append`/`replace`, `lock` on shift and nukta, the symbols screen.
-3. **Keep the grid identical**: rows and key positions must match the old hive grid exactly (the user's muscle memory depends on it); use `"@gap"` where the old grid has blank slots. Visual sizes are not part of layouts (shell stage).
+2. **Design each layout** as a TOML file in `layouts/`, with the master file `layouts/keyboards.toml`: Devanagari first, then Asomiya, Odia, Kannada, Telugu, Gujarati, Punjabi (Gurmukhi), Bangla, Malayalam, and Latin. Use our features where they fit: groups, generated screens (trakar, rafar, eyelash-ra, nukta), the `[preview]` table (halant), inline rings, `append`/`replace`, `lock` on shift and nukta, the symbols screen.
+3. ~~Keep the grid identical~~: superseded; positions are no longer in layouts (see the follow-up above). The hive grid is reproduced in the shell's geometry file.
 4. Move test fixtures to `core/tests/fixtures/` if needed, so `layouts/` holds only real layouts.
 5. **Gap report**: whenever our model cannot express something the old project does, or expresses it awkwardly, **do not work around it**. Record it in `docs/gaps.md` (what, where in the old code, why it matters) and tell the user. Linguistic doubts (e.g. repha forms in non-Devanagari scripts) also go there.
 6. Tests: every layout and the master file parse and validate without errors; a smoke test per script (a consonant + matra, the vowel key, one generated screen).
@@ -66,7 +81,7 @@ Goal: the first real layouts, written **fresh in our model**, using the old proj
 
 
 
-1. **Gaps** (`"@gap"`), **groups** with `+`/`-` expressions, **generated screens** (spec §3.1b).
+1. **Groups** with `+`/`-` expressions, **generated screens** (spec §3.1b).
 2. **Preview** (§3.1b) with prefix growth and ending rules; report in `state()` (§5.3).
 3. **Long-press** (§3.1b): `action`, `lock`, `keys`; `long_press_ms` setting; never while a chakra is open. Uses the existing timer mechanism.
 4. **Master file and layout order** (§3.1c, §4): `Engine::new(master, layouts, settings)`; `layout_order`, `enabled`; `next_layout` cycles; `state()` reports the active layout. Adapt existing tests and fixtures (add a master fixture).
