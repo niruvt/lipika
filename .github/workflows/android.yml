@@ -64,7 +64,7 @@ jobs:
         id: ndk
         run: >-
           cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 21
-          build -p swarachakra-ffi --release --message-format=short
+          build -p swarachakra-ffi --release
           2>&1 | tee "$RUNNER_TEMP/ndk.log"
 
       - name: APK
