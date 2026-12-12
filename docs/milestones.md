@@ -44,6 +44,13 @@ Besides its own tasks, replace the `unicode-normalization` crate with ICU4X `icu
 
 **Housekeeping, first push of M3: `Cargo.lock` refresh workflow.** Add a separate workflow `.github/workflows/lockfile.yml`, triggered on pushes to `main` that change any `Cargo.toml`, and manually (`workflow_dispatch`). It runs `cargo generate-lockfile` (dependency resolution only) and, if `Cargo.lock` changed, commits and pushes only that file. It is the only workflow with `contents: write`; the main CI stays read-only. This also refreshes the currently stale lock file (`fluent-bundle`, `unic-langid`).
 
+## Milestone 5c: follow-up (same push as the Clippy fix)
+
+- Drop the `preserve_order` feature of `toml` (and with it `indexmap`); instead reject overlapping mode triggers (spec §3.1b, §3.5).
+- `others = "blank"` keeps keys with an `action` or `opens`.
+- Validator: a `lock` key must appear on the screen it opens.
+- Update tests 45–47.
+
 ## Milestone 5d: tasks
 
 Goal: the first real layouts, written **fresh in our model**, using the old project only as inspiration. Nothing is copied or converted mechanically.

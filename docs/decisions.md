@@ -83,3 +83,6 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Spoken names for screen readers for every key, ring slot and action: the output itself by default (कि), `[speech]` overrides, CLDR annotations / Unicode names only for unpronounceable outputs (5e).
 - Scripts with their own digits include them as keys in their layouts (5d); no digit conversion and no warning for scripts without native digits.
 - Compose sequences per layout (`[compose]`), mainly for physical keyboards (6).
+- Preview modes must not overlap (no trigger equal to, or the ending of, another); file order never matters; no `preserve_order`/`indexmap` dependency. (Alternative under consideration: allow overlaps, longest trigger wins.)
+- Generated screens with `others = "blank"` keep every key with an `action` or `opens`; only plain text keys become gaps. Function keys need no separate marker.
+- A `lock` key must appear on the screen it opens.
