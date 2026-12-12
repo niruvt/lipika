@@ -26,38 +26,41 @@ The engine's memory: every parsed layout, the loaded spoken-name sources, one le
 ## new, layout, backspace_modes, warnings, state (L256–L348)
 `new` takes the master file, the bytes of every layout it names (in the same order), and the settings (spec §5.4). It parses the master file first; if the number of layouts given differs from the number it names, that is the only error. Each layout is parsed; its errors and warnings carry the file name, and a layout id seen before is rejected. If any layout failed, all errors come back together and no engine is made. Then the settings are parsed, the layout order is worked out, and settings that ask for a backspace mode a layout's script cannot offer are rejected. Otherwise the warnings are kept, the translations get the user's UI locales, and the engine starts on the first layout of the order, on its `main` screen. `layout` gives shells read-only access to the active parsed layout, so they never parse TOML. `backspace_modes` lists a layout's available modes, its default first, for a settings screen (spec §6.1). `state` reports the logical state of spec §5.3: the active layout, screen, the pressed key's ID, the open array and the running preview; suggestions come with milestone 8.
 
-## load_translations and message (L350–L352, L434–L436)
+## load_translations and message (L350–L352, L444–L446)
 Pass-throughs to the engine's `Translations`, so a shell can load catalogs and render messages through the engine as spec §5.4 lists.
 
 ## add_word_source, lexicon, compile_lexicon, load_compiled_lexicon (L363–L391)
 The lexicon calls of spec §5.4. `add_word_source` takes the layout it is for, the format, the role and the bytes, and adds the source to that layout's lexicon (created empty the first time); an unknown layout ID gives `word-source-unknown-layout`, and a bad source leaves the lexicon unchanged. `lexicon` gives read-only access to one layout's lexicon. `compile_lexicon` writes all lexicons as one cache, and `load_compiled_lexicon` replaces them from such a cache, ignoring lexicons of layouts the engine does not have.
 
-## add_speech_source, spoken_name, spoken_key_name, fallback_name (L354–L361, L393–L432)
+## load_user_data, export_user_data, wipe_user_data (L393–L401)
+The learning-store calls of §5.4, present now so the C interface has its final shape (milestone 11). Until milestone 9 they do nothing: loading accepts any blob and key, exporting gives empty text, wiping has nothing to remove. The underscores mark parameters that are not used yet.
+
+## add_speech_source, spoken_name, spoken_key_name, fallback_name (L354–L361, L403–L442)
 Spoken names for screen readers (spec §3.1d). `add_speech_source` takes one TSV of names for a locale (CLDR annotations, or Unicode character names under `und`) and merges it with what was loaded before for that locale. `spoken_name` names an output in the user's UI locales: first the layout's own `[speech.<locale>]` entry; otherwise the output itself, which the screen reader's voice pronounces; only text made of combining marks and invisible characters (ZWJ, ZWNJ) looks further, through the loaded sources, the UI locales first and Unicode names last, and if the whole text has no name, each character is named and the names are joined. `spoken_key_name` names a key on a screen: an action key by its translated default label (`Backspace`), any other key by its label or text. `fallback_name` is the lookup through the loaded sources.
 
-## handle_event and dispatch (L438–L496)
+## handle_event and dispatch (L448–L506)
 The single entry point for events. `dispatch` routes each event: geometry is stored per layout and screen, and the wheel per layout, so a shell can report each layout's values as it shows it; `PickElement` commits an element directly; touch, physical-key and timer events go to their handlers. `Context` replaces the mirrored text; if the reported text differs from the mirror, the cursor moved or the text changed, so the last input is forgotten and any preview ends. Suggestion picks and the field information do nothing yet (milestone 8). Before the actions go back to the shell, `handle_event` updates the text mirror with them.
 
-## swipe_active, screens, open_array_state, key_id, start_angle (L498–L541)
+## swipe_active, screens, open_array_state, key_id, start_angle (L508–L551)
 Swipe is active when the layout allows it and the user switched it on for this layout. `screens` then picks the swipe arrangement if the layout defines one, otherwise the chakra arrangement (spec §3.1). `open_array_state` describes the first finger's open array for `state()`: the key's ID, the highlighted element, the elements as merged angle ranges, each with its combining flag and, for a single element, the spoken name of what it types (कि for the ि element of क), and the wheel's centre and placement. `key_id` turns an internal key position into its ID. `start_angle` finds a key's wheel angle: its per-key override from `SetWheel`, else the layout's angle, else 0.
 
-## layout_settings, key, key_ref (L543–L556)
+## layout_settings, key, key_ref (L553–L566)
 `layout_settings` finds the user's settings for the active layout, if any. `key` looks up a key of the active screen by its position; `key_ref` finds that position from a key's ID, or nothing when the key is not on this screen (a dropped key does not exist there).
 
-## backspace_mode, escalated, delete (L558–L585)
+## backspace_mode, escalated, delete (L568–L595)
 The backspace mode is the user's choice for this layout from the settings, or else the layout's own default. There is no global backspace mode: what is available depends on each layout's script (spec §6.1). A repeat is *escalated* when escalation is switched on and the repeat count is past the threshold; it then deletes a word, whatever the mode. With `last_input`, the deletion is exactly the last committed input, as long as the mirror still ends with it (spec §6.1). Once that input was deleted, the context changed, or the mirror no longer ends with it, `last_input` falls back to the layout's default mode. `delete` returns the result as one `DeleteBefore` action. When the mirror is empty, nothing is deleted: the shell may still have text the core does not know about, and the core never guesses (spec §6, "Text mirror").
 
-## mirror (L587–L608)
+## mirror (L597–L618)
 The core keeps its own copy of the text before the cursor. After every event, each `Commit` the engine emits is appended to the copy, becomes the last input and is shown to the preview tracking; each `DeleteBefore` is cut off its end, clears the last input and ends any preview. Switching the input method or hiding the keyboard also ends a preview. A held backspace therefore deletes successive units even if the shell reports nothing in between. Every `Context` from the shell replaces the copy, because the shell is the authority.
 
-## follow_preview and preview_state (L610–L637)
+## follow_preview and preview_state (L620–L647)
 The preview only changes what the shell shows, never what is typed (spec §3.1b). After each commit, if the output ends with one of the layout's triggers, the preview starts with the output as its prefix, or, if it was already running, the output is added to the prefix (क् then ख् gives क्ख्). Any other output ends it. `preview_state` turns the running preview into what `state()` reports: its prefix and the layout's key group.
 
-## geometry, next_layout, set_before_cursor (L639–L662)
+## geometry, next_layout, set_before_cursor (L649–L672)
 `geometry` finds the reported geometry for the active layout's active screen. `next_layout` moves to the next layout of the order, wrapping round, and starts it fresh: `main` screen, nothing to return to, no lock, no preview, no touches. `set_before_cursor` keeps at most the last 256 characters (spec §11), the part nearest the cursor; the mirror goes through it too.
 
-## layout_order (L665–L704)
+## layout_order (L675–L714)
 Works out which layouts `next_layout` visits, and in what order (spec §3.1c). The ids in the user's `layout_order` come first, each once; every other layout follows in the master file's order. If the user set `enabled`, only those layouts stay. An id that names no layout is ignored with a warning naming the setting. If nothing is left, the settings are rejected: at least one layout must be enabled.
 
-## check_backspace (L706–L720)
+## check_backspace (L716–L730)
 A user may pick a backspace mode per layout, but only one that layout's script offers. Asking for `grapheme` on a script whose conjuncts Unicode does not keep together (Kannada, for example) is rejected, with the setting's path and the mode.

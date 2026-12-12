@@ -11,14 +11,14 @@ Picks the error lines from short-form compiler output (`file:line:col: error[E03
 ## failed_tests (L13–L20)
 Test output prints a block per failed test, starting `---- name stdout ----`. For each block the script prints the test name and up to five non-empty lines (the panic location and message), skipping the note about backtraces. It then adds the final "test result: FAILED" lines.
 
-## extract (L22–L40)
-Chooses what to keep from one step's log. Format keeps the diff, which shows the expected layout. Clippy and build keep the error lines. Test keeps compile errors plus failed tests. cargo-deny keeps each error with three lines of context. If nothing matched (for example, a setup step), the last 15 lines are used instead.
+## extract (L22–L41)
+Chooses what to keep from one step's log. Format keeps the diff, which shows the expected layout. Clippy and build keep the error lines. Test keeps compile errors plus failed tests. The C header step keeps compiler errors and warnings and the smoke program's own messages. cargo-deny keeps each error with three lines of context. If nothing matched (for example, a setup step), the last 15 lines are used instead.
 
-## Collect failed steps (L42–L49)
+## Collect failed steps (L43–L50)
 Reads the `OUTCOME_*` variables the workflow passed in and keeps the steps whose outcome is `failure`.
 
-## Write the summary (L51–L62)
+## Write the summary (L52–L63)
 Shares the 60 lines evenly between the failed steps. Each section starts with `== Failed step: … ==`, followed by its extract with the runner's workspace path removed so paths read like `core/src/lib.rs`. The whole output is cut at 60 lines once more and written to `failure-summary.txt`.
 
-## Publish (L64–L76)
+## Publish (L65–L77)
 Appends the summary as a text block to the job's Summary page. It then emits the same text as one error annotation titled `failure-summary`, using a GitHub *workflow command*: a line starting `::error` that the runner turns into an annotation. The command must fit on one line, so `%`, carriage returns and newlines are encoded as `%25`, `%0D` and `%0A`, and GitHub decodes them back. The script always ends successfully, so the summary step itself never adds a failure.

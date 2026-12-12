@@ -448,10 +448,11 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 
 ## 12. C ABI
 
-- Opaque engine pointer; plain `#[repr(C)]` structs; strings as UTF-8 pointer + length, owned by the engine, valid until the next call.
+- Opaque engine pointer; events in and actions out as plain `#[repr(C)]` structs; state, layout, warnings, errors, backspace modes and completions out as UTF-8 JSON; strings as UTF-8 pointer + length, owned by the engine, valid until the next call; byte buffers handed over as `ScBuffer` and released with `sc_free_buffer`. The header `ffi/include/swarachakra.h` is written by hand and compiled against the library in CI.
+- `sc_engine_new` always returns a handle when given a valid output pointer; if creation failed, the handle holds only the errors (read with `sc_last_error`) and must still be freed. After a caught panic the handle loses its engine.
 - Every function returns a status code and is wrapped in `catch_unwind`. Errors carry a message ID, arguments and the rendered text.
 - Not thread-safe: one engine per keyboard instance, called from one thread.
-- Functions: `sc_engine_new`, `sc_engine_free`, `sc_handle_event`, `sc_state`, `sc_layout`, `sc_add_word_source`, `sc_compile_lexicon`, `sc_load_compiled_lexicon`, `sc_load_user_data`, `sc_export_user_data`, `sc_wipe_user_data`, `sc_load_translations`, `sc_message`, `sc_unicode_version`, `sc_free_buffer`, `sc_last_error`.
+- Functions: `sc_engine_new`, `sc_engine_free`, `sc_handle_event`, `sc_state`, `sc_layout`, `sc_add_word_source`, `sc_compile_lexicon`, `sc_load_compiled_lexicon`, `sc_load_user_data`, `sc_export_user_data`, `sc_wipe_user_data`, `sc_load_translations`, `sc_message`, `sc_unicode_version`, `sc_free_buffer`, `sc_last_error`; and, to cover all of §5: `sc_warnings`, `sc_backspace_modes`, `sc_lexicon_complete`, `sc_add_speech_source`, `sc_spoken_name`, `sc_spoken_key_name`. Until their milestones, the user-data calls accept their input and return empty results.
 - Android and iOS builds must include 32-bit ARM targets (Replicant devices); minimum Android API is the lowest the Rust toolchain supports (to be verified, target API 21–23).
 
 ## 13. Acceptance tests

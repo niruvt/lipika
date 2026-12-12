@@ -102,3 +102,6 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Word segmentation uses `WordSegmenter::new_lstm`: LSTM for Thai, Lao, Khmer and Burmese, and no Chinese/Japanese dictionary, which stays disabled (§6). (User-approved search, M7.)
 - Compiled lexicon: `SCLX` signature, format version 1, variable-length numbers; another version or damaged data is refused and the shell rebuilds it. Lexicons of unknown layouts in a cache are ignored. (M7 implementation choice.)
 - A1 comes right after 11 (C ABI); 8, 8b, 8c, 9, 10 and 12 follow it, each adding its Android part. The ABI exposes the full §5 API from the start (later features return empty), so nothing in A1 is reworked.
+- C ABI data: events and actions as `#[repr(C)]` structs; state, layout, warnings, errors, modes and completions as JSON written with `serde_json` (ffi crate only). (User decision, M11.)
+- The C header is hand-written; CI compiles and runs a C smoke program against it and the static library. (User decision, M11.)
+- The ABI also exposes `sc_warnings`, `sc_backspace_modes`, `sc_lexicon_complete`, `sc_add_speech_source`, `sc_spoken_name`, `sc_spoken_key_name`; the core has stub user-data calls until M9. (User decision, M11.)

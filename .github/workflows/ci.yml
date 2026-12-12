@@ -64,6 +64,14 @@ jobs:
           cargo test --workspace --no-fail-fast --message-format=short
           2>&1 | tee "$RUNNER_TEMP/test.log"
 
+      - name: C header
+        id: c_abi
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >-
+          cc -std=c11 -Wall -Wextra -Werror -Iffi/include ffi/tests/c/smoke.c
+          target/debug/libswarachakra_ffi.a -lpthread -ldl -lm -o "$RUNNER_TEMP/smoke"
+          2>&1 | tee "$RUNNER_TEMP/c_abi.log" && "$RUNNER_TEMP/smoke" 2>&1 | tee -a "$RUNNER_TEMP/c_abi.log"
+
       - name: Install cargo-deny
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         uses: taiki-e/install-action@v2
@@ -85,6 +93,7 @@ jobs:
           OUTCOME_CLIPPY: ${{ steps.clippy.outcome }}
           OUTCOME_BUILD: ${{ steps.build.outcome }}
           OUTCOME_TEST: ${{ steps.test.outcome }}
+          OUTCOME_C_ABI: ${{ steps.c_abi.outcome }}
           OUTCOME_DENY: ${{ steps.deny.outcome }}
         run: |
           if [ -f .github/scripts/failure-summary.sh ]; then

@@ -69,6 +69,10 @@ pub mod ids {
     pub const WORD_SOURCE_UNKNOWN_LAYOUT: &str = "word-source-unknown-layout";
     pub const LEXICON_CACHE_INVALID: &str = "lexicon-cache-invalid";
     pub const LEXICON_CACHE_VERSION: &str = "lexicon-cache-version";
+    pub const FFI_NULL_ARGUMENT: &str = "ffi-null-argument";
+    pub const FFI_INVALID_ARGUMENT: &str = "ffi-invalid-argument";
+    pub const FFI_NO_ENGINE: &str = "ffi-no-engine";
+    pub const FFI_PANIC: &str = "ffi-panic";
 
     pub const MASTER_LAYOUT_COUNT: &str = "master-layout-count";
     pub const MASTER_DUPLICATE_LAYOUT: &str = "master-duplicate-layout";
@@ -119,6 +123,10 @@ pub mod ids {
         WORD_SOURCE_UNKNOWN_LAYOUT,
         LEXICON_CACHE_INVALID,
         LEXICON_CACHE_VERSION,
+        FFI_NULL_ARGUMENT,
+        FFI_INVALID_ARGUMENT,
+        FFI_NO_ENGINE,
+        FFI_PANIC,
         MASTER_LAYOUT_COUNT,
         MASTER_DUPLICATE_LAYOUT,
         SETTINGS_UNKNOWN_LAYOUT,

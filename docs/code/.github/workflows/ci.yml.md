@@ -20,8 +20,11 @@ Installs the Rust version named in `rust-toolchain.toml` and shows what is activ
 ## Format, Clippy, Build, Test (L41–L65)
 Four checks, each run only when the toolchain step succeeded, but regardless of whether an earlier check failed, so one run reports every kind of problem at once. Format checks that the code matches `rustfmt`'s layout. Clippy, the linter, treats every warning as an error. Build compiles everything, tests included. Test runs all tests, continuing past failures (`--no-fail-fast`). `--message-format=short` prints each compiler diagnostic on one line, which keeps the failure summary compact.
 
-## cargo-deny (L67–L76)
+## C header (L67–L73)
+Runs once the build succeeded. It compiles `ffi/tests/c/smoke.c` as strict C11 (all warnings are errors) against the hand-written header `ffi/include/swarachakra.h`, links it with the static library the build produced, and runs it. A header that no longer matches the Rust structs or functions fails here, either when compiling or when the program checks a real tap through the ABI.
+
+## cargo-deny (L75–L84)
 Installs a prebuilt `cargo-deny` and checks licences, advisories, bans and sources as configured in `deny.toml`. It needs only the checked-out files.
 
-## Failure summary and upload (L78–L108)
+## Failure summary and upload (L86–L117)
 Only when something failed. Each check's outcome is handed to `.github/scripts/failure-summary.sh`, which writes a summary of at most 60 lines. If even the checkout failed, the script itself is missing, so the step falls back to the last lines of the checkout log and emits the same annotation itself. The summary appears on the run's Summary page, is uploaded as the `failure-summary` artifact, and is attached to the run as an error annotation titled `failure-summary`. Implementation sessions cannot download artifacts, so they read that annotation through GitHub's API instead of full logs.

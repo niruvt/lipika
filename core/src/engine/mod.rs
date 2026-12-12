@@ -390,6 +390,16 @@ impl Engine {
         Ok(())
     }
 
+    pub fn load_user_data(&mut self, _blob: &[u8], _key: &[u8; 32]) -> Result<(), Vec<Message>> {
+        Ok(())
+    }
+
+    pub fn export_user_data(&self) -> String {
+        String::new()
+    }
+
+    pub fn wipe_user_data(&mut self) {}
+
     pub fn spoken_name(&self, output: &str) -> String {
         let output = text::nfc(output);
         let chain = speech::locale_chain(&self.settings.global.ui_locales);
