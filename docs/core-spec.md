@@ -78,11 +78,11 @@ swarachakra/
 - Rings are defined as shared **templates** (`[chakra.name]`, used by many keys) or **inline** on one key (`chakra = { … }`). Both have the same fields: `ring`, and optional `directions`, `start_angle`, `mode`, `physical`; `directions` and `start_angle` default to the layout's.
 - Rafar, trakar, nukta and similar forms are ordinary **screens** whose keys are the combined forms (क्र, र्क, क़ …), opened by a key with `opens`. They act forwards only; nothing changes text already typed.
 
-### 3.1b Groups, gaps, generated screens, preview modes, long-press
+### 3.1b Groups, gaps, generated screens, preview, long-press
 - **Gaps.** The reserved row entry `"@gap"` is a position that holds space and does nothing (no output, no chakra, never swipeable). It lets every script keep the same grid shape when a slot has no letter. A key may not be named `gap`.
 - **Groups.** `[groups]` names sets of key texts: `consonants = ["क","ख", …]`. Group expressions combine names with `+` and `-`, left to right: `"$consonants - $ra"`. Unknown names are rejected.
 - **Generated screens.** Instead of rows, a screen may say `generate = { base = "main", keys = "<group expression>", prefix = "…", suffix = "…", others = "keep" | "blank" }`. The base screen is copied; every key whose text is in the group becomes `prefix + text + suffix` **in place** (same position, same ring and mode); keys outside the group are kept (`keep`) or turned into gaps (`blank`). With `blank`, only plain text keys become gaps: keys with an `action` or `opens` (backspace, enter, space, shift, emoji, screen keys) are always kept. At least one of `prefix` / `suffix` is required. A screen is either written by hand or generated, never both. Example: trakar = `{ base = "main", keys = "$consonants - $ra", suffix = "्र", others = "keep" }`.
-- **Preview modes.** `[mode.<name>]` with `starts_after = ["…"]`, `keys = "<group expression>"`, `preview = "prefix"`. A mode starts when the text just typed ends with one of `starts_after`; while it lasts, `state()` reports it with its **prefix** (everything typed since it started) and its key group, and the shell shows the prefix before those keys' labels. Each further output that also ends with a `starts_after` text extends the prefix (क् → क्ष्); any other output, any action key or any `Context` change ends it. Preview only: what is typed never changes. Several modes may exist, but no two may overlap: a trigger that equals, or is the ending of, another mode's trigger (e.g. `्` and `र्`) is rejected, so at most one mode can ever match and file order never matters. Example (halant): `[mode.conjunct] starts_after = ["्"] keys = "$consonants" preview = "prefix"`.
+- **Preview.** A layout may have one `[preview]` table: `starts_after = ["…", …]` (one or more triggers) and `keys = "<group expression>"`. The preview starts when the text just typed ends with a trigger; while it lasts, `state()` reports its **prefix** (everything typed since it started) and its key group, and the shell shows the prefix before those keys' labels. Each further output that also ends with a trigger extends the prefix (क् → क्ष्); any other output, any action key or any `Context` change ends it. Preview only: what is typed never changes. Within `starts_after`, a trigger equal to, or the ending of, another is **rejected** as redundant (e.g. `्` with `र्`), so the author must clean it up. A genuinely different kind of preview would be a new field, designed when needed. Example (halant): `[preview] starts_after = ["्"] keys = "$consonants"`.
 - **Long-press.** A key may have one `long_press`: `{ action = "<action>" }` (e.g. `next_input_method`); `{ lock = true }` for a key with `opens`: opens its screen and keeps it until that key is pressed again (shift, nukta); or `{ keys = ["…", …] }`: a one-key page of these keys. Long-press fires after `long_press_ms` without leaving the dead zone, and **never on a key whose chakra is open**. Long-press for Indic keys is still to be designed; the mechanism is general.
 
 ### 3.1c Master file and layout order
@@ -216,7 +216,7 @@ Same structure with `swipe_allowed = true`; chakra-mode arrangement in `screen.*
 - The core exposes IPA through `layout()` and does not otherwise use it. A layout without `[ipa]` behaves identically.
 
 ### 3.5 Validator
-**Rejects:** unknown fields; missing required `[layout]` fields; an arrangement without a `main` screen; undefined `@id`, screen or chakra template; an `opens` target missing from an arrangement that uses the key; `chakra = true`; empty entries `""`; a key named `gap`; unknown group names; a screen both written and generated; a generated screen without prefix or suffix; `long_press = { lock = true }` on a key without `opens`, or whose key does not appear on the screen it opens (a locked screen is left only by pressing that key again); overlapping mode triggers; duplicate layout ids in the master file; `directions` outside 2–12; ring length ≠ `directions`; a ring with every slot empty; empty rows/screens; invalid enum values; settings values out of range; files over the size limit.
+**Rejects:** unknown fields; missing required `[layout]` fields; an arrangement without a `main` screen; undefined `@id`, screen or chakra template; an `opens` target missing from an arrangement that uses the key; `chakra = true`; empty entries `""`; a key named `gap`; unknown group names; a screen both written and generated; a generated screen without prefix or suffix; `long_press = { lock = true }` on a key without `opens`, or whose key does not appear on the screen it opens (a locked screen is left only by pressing that key again); redundant preview triggers (one equal to, or the ending of, another); duplicate layout ids in the master file; `directions` outside 2–12; ring length ≠ `directions`; a ring with every slot empty; empty rows/screens; invalid enum values; settings values out of range; files over the size limit.
 **Warns:** direction ties (physical keys); IPA for absent text.
 All messages are message IDs with arguments (§10).
 
@@ -304,7 +304,7 @@ enum Action {
 
 ### 5.3 `state()`: logical state only
 - active layout id, active screen id, pressed key
-- active preview mode (if any): its name, prefix, and key group
+- active preview (if any): its prefix and key group
 - open chakra: key, `center_px`, `placement: AtTouch | Moved`, highlighted slot (or none), and its slots as angle ranges with their text; consecutive empty slots are reported as one merged empty range
 - suggestions (≤ 3), each with kind `Completion | Suffix | NextWord`
 
@@ -521,7 +521,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 43. `"@gap"` takes a position, types nothing, opens no chakra and is not swipeable; a key named `gap` is rejected.
 44. Group expressions: `$consonants - $ra` excludes र; unknown names are rejected.
 45. A generated trakar screen puts क्र exactly where क is on `main`, with the same ring; र stays (`keep`) or becomes a gap (`blank`); with `blank`, backspace, space and screen keys are kept; a screen both written and generated is rejected.
-46. Overlapping mode triggers (`्` and `र्`) are rejected. Preview mode: after क् the state reports prefix क् on the consonant group; after ष् it becomes क्ष्; typing ा, an action key, or a `Context` change ends it; outputs are unchanged by the mode.
+46. Redundant preview triggers (`्` with `र्`) are rejected. Preview: after क् the state reports prefix क् on the consonant group; after ष् it becomes क्ष्; typing ा, an action key, or a `Context` change ends it; outputs are unchanged by the mode.
 47. Long-press: `next_input_method` action fires after `long_press_ms`; `lock` keeps the shift (or nukta) screen until the key is pressed again; `keys` opens a one-key page; no long-press while a chakra is open; a `lock` key missing from its own screen is rejected.
 48. Master file: `next_layout` follows settings `layout_order` limited to `enabled`; missing ids follow in master order; duplicate ids are rejected; `state()` reports the active layout.
 49. Backspace availability: a Devanagari layout offers `grapheme` (default); a Kannada fixture does not, defaults to `akshara`, and settings asking for `grapheme` on it are rejected; a Latin layout offers `grapheme`.
@@ -557,7 +557,7 @@ One milestone per session; done only when its tests pass.
 | 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | 4–5, 30 |
 | 5 | Touch chakra incl. moved chakras; `last_input` | 6–9, 29 (rest) |
 | 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | 36–42 |
-| 5c | Gaps, groups, generated screens, preview modes, long-press, master file and layout order, per-script backspace availability | 43–49 |
+| 5c | Gaps, groups, generated screens, preview, long-press, master file and layout order, per-script backspace availability | 43–49 |
 | 5d | First real layouts, designed fresh; gap report | layouts validate |
 | 5e | Case transform, script and coverage checks, combining-mark flags, spoken names, Hangul via NFC | 50–54, 57 |
 | 6 | Physical keyboard chakra, chords, timers | 10–16 |

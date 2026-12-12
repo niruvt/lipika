@@ -12,7 +12,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | §5, §6.2, §7.1, §13 | 4–5, 30 | done |
 | 5 | Touch chakra incl. moved chakras; `last_input` | §5, §6.1, §7.2, §13 | 6–9, 29 (rest) | done |
 | 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | §3.1, §3.1a, §3.2, §3.5, §5.3, §7.2, §13 (tests 6, 36–42) | 36–42 (incl. 37a) | done |
-| 5c | Gaps, groups, generated screens, preview modes, long-press, master file and layout order, per-script backspace availability | §3.1b, §3.1c, §3.5, §4, §5.3, §5.4, §6.1, §13 (tests 43–49) | 43–49 | todo |
+| 5c | Gaps, groups, generated screens, preview, long-press, master file and layout order, per-script backspace availability | §3.1b, §3.1c, §3.5, §4, §5.3, §5.4, §6.1, §13 (tests 43–49) | 43–49 | todo |
 | 5d | First real layouts: 9 Indic scripts + Latin, designed fresh from the old Swarachakra; gap report | §3 (all), §6.1, this file | all layouts parse and validate | todo |
 | 5e | Unicode-driven layout features: case transform, script check, coverage check, combining-mark flags, spoken names, Hangul via NFC | §3.1d, §13 (tests 50–54, 57) | 50–54, 57 | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo |
@@ -46,7 +46,7 @@ Besides its own tasks, replace the `unicode-normalization` crate with ICU4X `icu
 
 ## Milestone 5c: follow-up (same push as the Clippy fix)
 
-- Drop the `preserve_order` feature of `toml` (and with it `indexmap`); instead reject overlapping mode triggers (spec §3.1b, §3.5).
+- Drop the `preserve_order` feature of `toml` (and with it `indexmap`). Replace named `[mode.*]` tables with a single `[preview]` table per layout; reject redundant triggers (equal to, or the ending of, another) (spec §3.1b, §3.5, §5.3).
 - `others = "blank"` keeps keys with an `action` or `opens`.
 - Validator: a `lock` key must appear on the screen it opens.
 - Update tests 45–47.
@@ -67,11 +67,11 @@ Goal: the first real layouts, written **fresh in our model**, using the old proj
 
 
 1. **Gaps** (`"@gap"`), **groups** with `+`/`-` expressions, **generated screens** (spec §3.1b).
-2. **Preview modes** (§3.1b) with prefix growth and ending rules; report in `state()` (§5.3).
+2. **Preview** (§3.1b) with prefix growth and ending rules; report in `state()` (§5.3).
 3. **Long-press** (§3.1b): `action`, `lock`, `keys`; `long_press_ms` setting; never while a chakra is open. Uses the existing timer mechanism.
 4. **Master file and layout order** (§3.1c, §4): `Engine::new(master, layouts, settings)`; `layout_order`, `enabled`; `next_layout` cycles; `state()` reports the active layout. Adapt existing tests and fixtures (add a master fixture).
 5. **Per-script backspace availability** (§6.1): derive from Unicode data whether `grapheme` is available; default `akshara` otherwise; reject settings asking for an unavailable mode; `backspace_modes(layout_id)`. Add a Kannada fixture.
-6. Tests 43–49; update the Marathi fixture: consonant group, trakar and rafar as generated screens, the conjunct preview mode, nukta and shift with `lock`.
+6. Tests 43–49; update the Marathi fixture: consonant group, trakar and rafar as generated screens, the halant `[preview]`, nukta and shift with `lock`.
 
 ## Milestone 5b: tasks
 

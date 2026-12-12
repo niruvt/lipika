@@ -43,7 +43,7 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Hive or rectangle is purely a shell setting; no per-language symbol (a globe key comes later).
 - `"@gap"` row entries keep grid positions empty so all scripts can share one grid shape.
 - Named key groups with `+`/`-` expressions; optional generated screens (copy a base screen, transform a group in place with prefix/suffix, keep or blank the rest). Hand-written screens remain the norm.
-- Preview modes: started when typed text ends with a given string (e.g. halant), they show the accumulated prefix on a key group until another output, action or context change; preview only.
+- Preview: one `[preview]` table per layout (triggers + key group), no named modes; it shows the accumulated prefix on the key group until another output, action or context change; preview only. Redundant triggers (one equal to, or the ending of, another) are rejected so the author resolves them. No file-order dependency, no `indexmap`.
 - Long-press: one per key, as an action, a `lock` of the key's screen (shift, nukta), or a one-key page of keys; never while a chakra is open; Indic long-press use still to be designed (remind the user once the rest of the core is settled).
 - A master file lists the layout files; user settings `layout_order` and `enabled` (edited by front ends) override its order; the engine holds all layouts and switches itself.
 - Backspace `grapheme` is offered only for scripts whose virama clusters are kept together by Unicode (decided from Unicode data, not hard-coded); elsewhere the default is `akshara`, and asking for `grapheme` is rejected.
@@ -83,6 +83,5 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Spoken names for screen readers for every key, ring slot and action: the output itself by default (कि), `[speech]` overrides, CLDR annotations / Unicode names only for unpronounceable outputs (5e).
 - Scripts with their own digits include them as keys in their layouts (5d); no digit conversion and no warning for scripts without native digits.
 - Compose sequences per layout (`[compose]`), mainly for physical keyboards (6).
-- Preview modes must not overlap (no trigger equal to, or the ending of, another); file order never matters; no `preserve_order`/`indexmap` dependency. (Alternative under consideration: allow overlaps, longest trigger wins.)
 - Generated screens with `others = "blank"` keep every key with an `action` or `opens`; only plain text keys become gaps. Function keys need no separate marker.
 - A `lock` key must appear on the screen it opens.
