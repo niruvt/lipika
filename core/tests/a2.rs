@@ -81,7 +81,7 @@ fn a_conjunct_cluster_waits_then_offers_partial_deletions() {
         index: index_of(&e, "उष्"),
         t: 400,
     });
-    assert_eq!(deleted(&picked), ["्ट्या"]);
+    assert_eq!(deleted(&picked), ["ट्या"]);
     assert!(e.state().preview.is_some());
     assert!(choices(&e).is_empty());
 
