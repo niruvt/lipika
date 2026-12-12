@@ -65,7 +65,7 @@ swarachakra/
 - **Swipe is a global switch.** When the user enables swipe and the layout has `swipe_allowed = true`: `swipe_screen.*` is used if present, else `screen.*`; all chakra attributes are ignored (both features use the same gestures).
 - **No visual elements in layout files.** A layout says only what keys exist, where they sit in rows, and what they type. Sizes, colours, shapes and styles (key widths, shades, hive or rectangle) belong to the shells' own configuration files. `label` stays: it is content (what the key shows), passed through to the shell.
 - The number of keys per row is free and may differ per row and per language.
-- Layouts never set backspace behaviour: that follows Unicode by default and is only a user override (§6).
+- Each layout declares its own backspace mode with `backspace` in `[layout]` (optional; when absent, the default from Unicode data applies, §6.1). The validator rejects a layout that declares `grapheme` where Unicode does not keep its conjuncts together. There is no global backspace setting.
 
 ### 3.1a Rings (chakras)
 - **Global slot count.** `[layout]` sets `directions` (2–12) and `start_angle` (degrees, default 0) for the whole layout, e.g. 10 for Devanagari, 12 for Malayalam, 5 for Japanese. Every ring uses them unless it sets its own.
@@ -222,7 +222,6 @@ incognito = false
 chord_window_ms = 50                # 20–150
 dead_zone = 0.25                    # fraction of chakra radius, range 0–0.9
 hysteresis = 0.10                   # fraction of chakra radius (moved chakras), range 0–0.5
-backspace = "grapheme"              # per-script default and availability: §6.1
 backspace_repeat_escalation = false # global switch; works with any backspace mode
 
 [layout.mr]
@@ -230,7 +229,7 @@ learning = false                    # opt-in
 suggestions = false                 # opt-in; works from dictionaries even with learning off
 auto_space = false                  # opt-in
 swipe = false                       # ignored when swipe_allowed = false
-# backspace = "peel"                # optional per-layout user override
+# backspace = "peel"                # optional per-layout user override (no global backspace setting)
 ```
 
 ## 5. Engine API
@@ -325,7 +324,7 @@ enum Action {
 
 **Availability per script, decided by Unicode data.** For each layout the core checks, from its script's characters (`Indic_Syllabic_Category`), whether the script has a virama and, if so, whether the latest UAX #29 rules keep consonant + virama + consonant in one cluster. Nothing is hard-coded.
 - Script without a virama (Latin, …), or with a virama that Unicode clusters (Devanagari and the other scripts covered by the conjunct rule): `grapheme` is available and is the default.
-- Script with a virama that Unicode does **not** cluster (e.g. Kannada, Gurmukhi today): `grapheme` is **not available**; the default is `akshara`; a settings file asking for `grapheme` on that layout is **rejected** with a message; `backspace_modes()` omits it, so front ends never show it. When Unicode extends the rule to such a script, it switches over by itself.
+- Script with a virama that Unicode does **not** cluster (e.g. Kannada, Gurmukhi today): `grapheme` is **not available**; the default is `akshara`; a layout file declaring `grapheme`, or a settings file asking for `grapheme` on that layout, is **rejected** with a message; `backspace_modes()` omits it, so front ends never show it. When Unicode extends the rule to such a script, it switches over by itself.
 
 ### 6.2 Repeat escalation
 `backspace_repeat_escalation` (global, default off): while backspace is held (touch hold via `RequestTimer`, or physical `repeat = true`), after a threshold (default 10 repeats) each further repeat deletes a `word`. Works with every mode.

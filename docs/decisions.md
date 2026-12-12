@@ -62,6 +62,8 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Backspace default: latest UAX #29 extended grapheme cluster (`grapheme`).
 - Overrides: `code_point`, `word`, `akshara` (from Unicode data), `peel` (never default), `last_input` (falls back to the default mode).
 - Repeat escalation to word deletion: global switch, off by default, works with any mode.
+- No global backspace setting: each layout declares its own mode (`[layout] backspace`), defaulting from Unicode data; the validator rejects `grapheme` for scripts Unicode does not cluster. Users may still override per layout. (User decision, M5c.)
+- A long-press `keys` page is a generated screen `long_press.<key id>` (one row of those keys) opened for one key. A `next_layout` key switches the engine's layout and returns `StateChanged`; `Action::NextLayout` is not used. In generated screens, group membership uses a key's own text; key tables change their label. (User decisions, M5c.)
 
 ## Suggestions and learning
 - Learning and suggestions are both opt-in and independent; auto-space is opt-in.
