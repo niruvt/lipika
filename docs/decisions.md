@@ -74,7 +74,6 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 
 ## Open
 - Long-press behaviour.
-- **Letters with no slot (must be added; user to decide where):** the old grid never showed code 38, so प्र (Devanagari), પ્ર (Gujarati), ৎ khanda ta (Bangla, Asomiya), ୟ yya (Odia) and ੍ਹ pairin ha (Punjabi) have no place in the 5d layouts (`docs/gaps.md`, item 12).
 - Real layouts are designed fresh in our model, using the old Swarachakra only as inspiration; nothing is copied or converted mechanically. IIT Bombay IDC is credited in the README. Gaps found go to `docs/gaps.md`, never worked around.
 - The hive grid must match `niruvt/swarachakra` exactly (positions in layouts; sizes, heights and widths in the Android/iOS shells). A simpler straight style, inspired by the original IIT Bombay rectangular layout, is designed at the shell stage.
 - Inclusive Unicode features (all ICU4X/CLDR data, Unicode-3.0, GPLv3-compatible): case-transformed generated screens, script and CLDR coverage checks (warnings), combining-mark flags for ◌ display, Hangul via NFC (5e); word segmentation for Thai, Lao, Khmer, Burmese (7); bidi and mirroring in shells; LDML Keyboard 3.0 export later. Chinese/Japanese segmentation dictionary disabled until its third-party licences (IPADIC) are confirmed.
@@ -105,3 +104,4 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - C ABI data: events and actions as `#[repr(C)]` structs; state, layout, warnings, errors, modes and completions as JSON written with `serde_json` (ffi crate only). (User decision, M11.)
 - The C header is hand-written; CI compiles and runs a C smoke program against it and the static library. (User decision, M11.)
 - The ABI also exposes `sc_warnings`, `sc_backspace_modes`, `sc_lexicon_complete`, `sc_add_speech_source`, `sc_spoken_name`, `sc_spoken_key_name`; the core has stub user-data calls until M9. (User decision, M11.)
+- Missing letters placed (5d follow-up 3): ऍ on a ॅ key array (element 6); Bangla ৗ on ৃ (element 7); ৎ a main key in Bangla and Asomiya; Odia ୟ a main key and ଵ via the nukta map ୱ → ଵ; Punjabi ੴ on । (element 1), ੳ ੲ ੍ਹ on ੍ (elements 3–5); Kannada and Telugu vowel signs only on the ೆ/ె key, the ೃ/ృ key removed. प्र and પ્ર are not added (the trakar screen types them). The coverage check accepts exemplars typed as a sequence of outputs. (User decisions.)

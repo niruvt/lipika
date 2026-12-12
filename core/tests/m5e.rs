@@ -198,6 +198,30 @@ fn coverage_warns_for_exemplars_no_key_can_type() {
 }
 
 #[test]
+fn coverage_accepts_sequences_of_outputs() {
+    let base = "format_version = 1\n[layout]\nid = \"m\"\nname = \"M\"\nscript = \"Mlym\"\n\
+                languages = [\"ml\"]\n[screen.main]\nkeys = [KEYS]\n";
+    let one = base.replace("KEYS", "\"ക\"");
+    let missing: Vec<String> = warnings(&one, ids::LAYOUT_COVERAGE_MISSING)
+        .iter()
+        .filter_map(|m| m.get("text").map(str::to_string))
+        .collect();
+    assert!(missing.contains(&"അം".to_string()), "{missing:?}");
+    let mut singles: Vec<String> = missing
+        .iter()
+        .filter(|t| t.chars().count() == 1)
+        .cloned()
+        .collect();
+    singles.push("ക".to_string());
+    let full = base.replace("KEYS", &toml_list(&singles));
+    let left: Vec<String> = warnings(&full, ids::LAYOUT_COVERAGE_MISSING)
+        .iter()
+        .filter_map(|m| m.get("text").map(str::to_string))
+        .collect();
+    assert!(left.is_empty(), "{left:?}");
+}
+
+#[test]
 fn labels_starting_with_a_mark_are_flagged() {
     let mr = parse(std::str::from_utf8(MR).expect("utf-8"));
     let main = &mr.screens["main"];

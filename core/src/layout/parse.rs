@@ -1033,7 +1033,11 @@ impl Parser {
         if languages.is_empty() {
             return;
         }
-        let outputs = outputs(sets, physical);
+        let outputs: Vec<String> = outputs(sets, physical)
+            .iter()
+            .map(|o| text::nfd(o))
+            .filter(|o| !o.is_empty())
+            .collect();
         for tag in languages {
             let Ok(locale) = tag.parse::<Locale>() else {
                 continue;
@@ -1044,10 +1048,10 @@ impl Parser {
             let chars = exemplars.code_points().iter_chars().map(String::from);
             let strings = exemplars.strings().iter().map(str::to_string);
             for exemplar in chars.chain(strings) {
-                let exemplar = nfc(&exemplar);
-                if outputs.iter().any(|o| o.contains(exemplar.as_str())) {
+                if typable(&text::nfd(&exemplar), &outputs) {
                     continue;
                 }
+                let exemplar = nfc(&exemplar);
                 let m = Message::new(ids::LAYOUT_COVERAGE_MISSING)
                     .arg("language", tag)
                     .arg("text", exemplar);
@@ -1108,6 +1112,25 @@ fn all_texts(sets: &[&ScreenSet], physical: Option<&Physical>) -> Vec<String> {
         texts.extend(p.map.values().cloned());
     }
     texts
+}
+
+fn typable(target: &str, outputs: &[String]) -> bool {
+    if outputs.iter().any(|o| o.contains(target)) {
+        return true;
+    }
+    let mut reachable = vec![false; target.len() + 1];
+    reachable[0] = true;
+    for start in 0..target.len() {
+        if !reachable[start] || !target.is_char_boundary(start) {
+            continue;
+        }
+        for o in outputs {
+            if target[start..].starts_with(o.as_str()) {
+                reachable[start + o.len()] = true;
+            }
+        }
+    }
+    reachable[target.len()]
 }
 
 fn outputs(sets: &[&ScreenSet], physical: Option<&Physical>) -> Vec<String> {

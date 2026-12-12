@@ -56,7 +56,7 @@ array = false
 
 [key."ॅ"]
 label = "ॅ"
-array = false
+array = ["", "", "", "", "", "", "ऍ", "", "", ""]
 
 [key."ॉ"]
 label = "ॉ"

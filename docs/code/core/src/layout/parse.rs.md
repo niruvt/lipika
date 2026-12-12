@@ -61,14 +61,14 @@ A `lock` long-press keeps its screen until the same key is pressed again, so tha
 ## speech (L1005–L1025)
 Reads the optional `[speech.<locale>]` tables: each locale must parse as a language tag, and each table maps an output text to the name a screen reader should say for it, both normalized to NFC (spec §3.1d).
 
-## check_coverage (L1027–L1057)
-The coverage check of spec §3.1d, also a warning only, and only when `languages` is set. Everything the layout can type is gathered (`outputs`). For each language, CLDR's main exemplar characters come from ICU4X, code points and multi-character strings alike; each exemplar that appears in no output gives `layout-coverage-missing` with the language and the text (e.g. "this layout can't type ळ for mr").
+## check_coverage (L1027–L1061)
+The coverage check of spec §3.1d, also a warning only, and only when `languages` is set. Everything the layout can type is gathered (`outputs`). For each language, CLDR's main exemplar characters come from ICU4X, code points and multi-character strings alike; everything is decomposed (NFD) so composed and decomposed spellings compare equal; an exemplar counts as typable if one output contains it or if it can be typed as a sequence of outputs (Malayalam അം as അ then ം); any other exemplar gives `layout-coverage-missing` with the language and the text (e.g. "this layout can't type ळ for mr").
 
-## check_ipa (L1059–L1088)
+## check_ipa (L1063–L1092)
 Collects all text the layout can produce: every key's own text and the physical map values (the "bases"), and every array element of every key. An IPA entry is fine if it is one of these, or a base followed by an element (such as consonant + vowel sign, "का"). Anything else produces `layout-ipa-absent-text`, only a warning (spec §3.4).
 
-## is_plain, all_texts and outputs (L1091–L1133)
-`is_plain` says a key has no action and opens no screen, so `drop` may leave it out. `all_texts` gathers every key text and array element of every screen, and the physical map values, for the backspace check. `outputs` gathers what can actually be typed for the coverage check: each key's text, each element, for `append` arrays the key's text followed by each element, and the physical map values.
+## is_plain, all_texts, typable and outputs (L1095–L1156)
+`is_plain` says a key has no action and opens no screen, so `drop` may leave it out. `all_texts` gathers every key text and array element of every screen, and the physical map values, for the backspace check. `typable` decides the sequence case: walking through the exemplar, it marks every position reachable by appending whole outputs from the start; the exemplar is typable if its end is reachable. `outputs` gathers what can actually be typed for the coverage check: each key's text, each element, for `append` arrays the key's text followed by each element, and the physical map values.
 
-## reference, is_present, is_script_code, message helpers (L1135–L1164)
+## reference, is_present, is_script_code, message helpers (L1158–L1187)
 `reference` splits `@id` into `id`. `is_present` is the IPA test described above. `is_script_code` checks the four-letter shape. The last two build the reference-error messages with the path and the missing name.

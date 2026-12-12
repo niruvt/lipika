@@ -18,7 +18,7 @@ What the old project (`niruvt/swarachakra`) does that our model cannot express, 
 
 ## Letters the old grid cannot reach
 
-12. **Code 38 is not on the grid.** The shared hex grid comments out code 38, so these letters were unreachable in the old app and have no key in ours yet: प्र (Devanagari), પ્ર (Gujarati), ৎ khanda ta (Bangla, Asomiya), ୟ yya (Odia), ੍ਹ pairin ha (Punjabi). ৎ and ୟ are common letters; they need a place (a ring slot, a long-press, or a grid change), which is a design decision.
+12. **Code 38 is not on the grid.** Resolved (5d follow-up 3): ৎ is a main-screen key in Bangla and Asomiya, ୟ in Odia, ੍ਹ is on Punjabi's ੍ array. प्र and પ્ર are not added: the trakar screen types them.
 13. **Currency ring.** The old `$` ring lists 11 currencies on a 10-arc wheel, so ฿ was never reachable. Our ring keeps the ten reachable ones.
 
 ## Linguistic doubts
@@ -29,9 +29,12 @@ What the old project (`niruvt/swarachakra`) does that our model cannot express, 
 17. **Bangla va.** The old table has ব at both the ba and the va place. Key IDs must be unique on a screen, so Bangla has one ব key; a shell may draw the same key definition twice (user decision).
 18. **Gujarati ZHA.** The old nukta page maps ja to ૹ (U+0AF9, GUJARATI LETTER ZHA). ZHA is an independent letter, not ja + nukta; whether it belongs on the nukta screen needs checking.
 19. **Odia ଶ୍ରୀ.** The old ଶ୍ରୀ key had the matra ring, which would append a second vowel sign. Our key has no ring.
-20. **Kannada and Telugu nukta.** Both scripts have a nukta sign (U+0CBC, U+0C3C) for loanwords; the old layouts offered none, and neither do ours.
+20. **Kannada and Telugu nukta.** Both scripts have a nukta sign (U+0CBC, U+0C3C) for loanwords; the old layouts offered none. Kannada's ಼ is now element 8 of the ೆ array (5d follow-up 3); Telugu's U+0C3C is still absent.
 21. **Punjabi virama.** Gurmukhi has no halant on the ring (slot 0 is addak); the bare virama is only on the rare-signs ring, as in the old layout. No halant preview is defined for Punjabi.
 22. **Malayalam danda.** The old Malayalam layout replaced the danda key with the au length mark ൌ; ours keeps that.
+
+26. **Odia ୟ and ଵ need an Odia speaker's review.** ୟ is a main-screen key; ଵ is typed through the nukta screen, which maps ୱ to ଵ (5d follow-up 3).
+27. **Punjabi ੴ, ੳ, ੲ, ੍ਹ need a Punjabi speaker's review.** ੴ is element 1 of the । array; ੳ, ੲ and ੍ਹ are elements 3–5 of the ੍ array (5d follow-up 3).
 
 ## Shell-stage items
 

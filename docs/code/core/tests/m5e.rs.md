@@ -14,11 +14,14 @@ Test 50. On the generated `shifted` screen, `a` became `A` and records `a` as it
 ## coverage_warns_for_exemplars_no_key_can_type (L180–L198)
 Test 52. A Marathi layout with only `क` is missing many exemplars, `ळ` among them. A layout with every reported text gets no coverage warning, which shows that the check reports exactly what is missing. Without `languages`, nothing is checked.
 
-## labels_starting_with_a_mark_are_flagged (L200–L215)
+## coverage_accepts_sequences_of_outputs (L200–L222)
+5d follow-up 3. A Malayalam layout with one consonant reports അം as missing. Once every missing single character is a key, nothing is reported: multi-character exemplars such as അം are typed as a sequence of keys (അ then ം) and no longer warn.
+
+## labels_starting_with_a_mark_are_flagged (L224–L239)
 Test 53. In the Marathi fixture the nukta and the trakar keys are flagged combining, while `क` and the vowel `a` are not. When क's matra wheel opens, the halant element is flagged, and so is every non-empty element, since all are vowel signs.
 
-## hangul_jamo_compose_and_delete_as_one_syllable (L217–L227)
+## hangul_jamo_compose_and_delete_as_one_syllable (L241–L251)
 Test 54. Tapping ᄒ, ᅡ and ᆫ types text whose NFC form is the single syllable 한, and one backspace deletes all three jamo at once.
 
-## spoken_names_default_to_the_output (L229–L269)
+## spoken_names_default_to_the_output (L253–L293)
 Test 57. A plain key is spoken as its text; the layout's `[speech.mr]` entry wins for ख; backspace is spoken by its translated label. In क's open wheel, the ि element is spoken as what it types, कि. The anusvara key alone is unpronounceable: with no sources it falls back to its own text, after the Unicode names are loaded it is spoken as DEVANAGARI SIGN ANUSVARA, and after a Marathi CLDR source it is अनुस्वार, since the UI locale comes before `und`. ZWJ, with no Marathi name, gets its Unicode name. A line without a tab is a `speech-source-syntax` error, and an invalid locale is `i18n-invalid-locale`.
