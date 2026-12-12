@@ -17,41 +17,41 @@ Everything the shell can tell the engine, as an enum with data in each variant (
 ## Feedback and Action (L149–L171)
 Everything the engine can ask of the shell (spec §5.2). Several variants (composing text, suggestions, user data) are defined now and used by later milestones. `NextLayout` stays in the list of spec §5.2 but is never emitted: the engine switches layouts itself.
 
-## Geometry, Touch, ActivePreview, TouchHold (L173–L202)
-`Geometry` is what the shell reported for one screen: the keyboard area, the optical centre for moved chakras, the key rectangles and the chakra radius. A `Touch` is one finger: the key it went down on, its chakra if that key opened one, where it went down, the dead-zone radius, when its long-press is due (if the key has one and it is still pending), and whether the long-press already fired. `ActivePreview` is a running preview mode: which of the layout's modes it is and the prefix typed since it started. `TouchHold` is a held touch backspace: which touch holds it, how many repeats have happened, and when the next one is due.
+## Geometry, Touch, ActivePreview, TouchHold (L173–L201)
+`Geometry` is what the shell reported for one screen: the keyboard area, the optical centre for moved chakras, the key rectangles and the chakra radius. A `Touch` is one finger: the key it went down on, its chakra if that key opened one, where it went down, the dead-zone radius, when its long-press is due (if the key has one and it is still pending), and whether the long-press already fired. `ActivePreview` is a running preview: the prefix typed since it started. `TouchHold` is a held touch backspace: which touch holds it, how many repeats have happened, and when the next one is due.
 
-## Engine (L204–L223)
-The engine's memory: every parsed layout, the order in which `next_layout` visits them and which one is active, the settings, any warnings from parsing, the translations, the active screen with the screen to return to, whether that return happens after one key and whether the screen is locked, the running preview mode, the geometry per layout and screen, the touches in progress, the pressed key, the mirrored text before the cursor with the last input, and the backspace repeat counters.
+## Engine (L203–L222)
+The engine's memory: every parsed layout, the order in which `next_layout` visits them and which one is active, the settings, any warnings from parsing, the translations, the active screen with the screen to return to, whether that return happens after one key and whether the screen is locked, the running preview, the geometry per layout and screen, the touches in progress, the pressed key, the mirrored text before the cursor with the last input, and the backspace repeat counters.
 
-## new, layout, backspace_modes, warnings, state (L226–L315)
-`new` takes the master file, the bytes of every layout it names (in the same order), and the settings (spec §5.4). It parses the master file first; if the number of layouts given differs from the number it names, that is the only error. Each layout is parsed; its errors and warnings carry the file name, and a layout id seen before is rejected. If any layout failed, all errors come back together and no engine is made. Then the settings are parsed, the layout order is worked out, and settings that ask for a backspace mode a layout's script cannot offer are rejected. Otherwise the warnings are kept, the translations get the user's UI locales, and the engine starts on the first layout of the order, on its `main` screen. `layout` gives shells read-only access to the active parsed layout, so they never parse TOML. `backspace_modes` lists a layout's available modes, its default first, for a settings screen (spec §6.1). `state` reports the logical state of spec §5.3: the active layout, screen, pressed key, open chakra and running preview mode; suggestions come with milestone 8.
+## new, layout, backspace_modes, warnings, state (L225–L314)
+`new` takes the master file, the bytes of every layout it names (in the same order), and the settings (spec §5.4). It parses the master file first; if the number of layouts given differs from the number it names, that is the only error. Each layout is parsed; its errors and warnings carry the file name, and a layout id seen before is rejected. If any layout failed, all errors come back together and no engine is made. Then the settings are parsed, the layout order is worked out, and settings that ask for a backspace mode a layout's script cannot offer are rejected. Otherwise the warnings are kept, the translations get the user's UI locales, and the engine starts on the first layout of the order, on its `main` screen. `layout` gives shells read-only access to the active parsed layout, so they never parse TOML. `backspace_modes` lists a layout's available modes, its default first, for a settings screen (spec §6.1). `state` reports the logical state of spec §5.3: the active layout, screen, pressed key, open chakra and running preview; suggestions come with milestone 8.
 
-## load_translations and message (L317–L323)
+## load_translations and message (L316–L322)
 Pass-throughs to the engine's `Translations`, so a shell can load catalogs and render messages through the engine as spec §5.4 lists.
 
-## handle_event and dispatch (L325–L368)
-The single entry point for events. `dispatch` routes each event: geometry is stored per layout and screen, so a shell can report each layout's screens as it shows them, and touch, physical-key and timer events go to their handlers. `Context` replaces the mirrored text; if the reported text differs from the mirror, the cursor moved or the text changed, so the last input is forgotten and any preview mode ends. Suggestion picks and the field information do nothing yet (milestone 8). Before the actions go back to the shell, `handle_event` updates the text mirror with them.
+## handle_event and dispatch (L324–L367)
+The single entry point for events. `dispatch` routes each event: geometry is stored per layout and screen, so a shell can report each layout's screens as it shows them, and touch, physical-key and timer events go to their handlers. `Context` replaces the mirrored text; if the reported text differs from the mirror, the cursor moved or the text changed, so the last input is forgotten and any preview ends. Suggestion picks and the field information do nothing yet (milestone 8). Before the actions go back to the shell, `handle_event` updates the text mirror with them.
 
-## swipe_active, screens, open_chakra_state (L370–L393)
+## swipe_active, screens, open_chakra_state (L369–L392)
 Swipe is active when the layout allows it and the user switched it on for this layout. `screens` then picks the swipe arrangement if the layout defines one, otherwise the chakra arrangement (spec §3.1). `open_chakra_state` describes the first finger's chakra for `state()`, with its slots as merged angle ranges.
 
-## layout_settings and key (L395–L402)
+## layout_settings and key (L394–L401)
 `layout_settings` finds the user's settings for the active layout, if any. `key` looks up a key of the active screen by row and column.
 
-## backspace_mode, escalated, delete (L404–L431)
+## backspace_mode, escalated, delete (L403–L430)
 The backspace mode is the user's choice for this layout from the settings, or else the layout's own default. There is no global backspace mode: what is available depends on each layout's script (spec §6.1). A repeat is *escalated* when escalation is switched on and the repeat count is past the threshold; it then deletes a word, whatever the mode. With `last_input`, the deletion is exactly the last committed input, as long as the mirror still ends with it (spec §6.1). Once that input was deleted, the context changed, or the mirror no longer ends with it, `last_input` falls back to the layout's default mode. `delete` returns the result as one `DeleteBefore` action. When the mirror is empty, nothing is deleted: the shell may still have text the core does not know about, and the core never guesses (spec §6, "Text mirror").
 
-## mirror (L433–L454)
+## mirror (L432–L453)
 The core keeps its own copy of the text before the cursor. After every event, each `Commit` the engine emits is appended to the copy, becomes the last input and is shown to the preview tracking; each `DeleteBefore` is cut off its end, clears the last input and ends any preview. Switching the input method or hiding the keyboard also ends a preview. A held backspace therefore deletes successive units even if the shell reports nothing in between. Every `Context` from the shell replaces the copy, because the shell is the authority.
 
-## follow_preview and preview_state (L456–L480)
-Preview modes only change what the shell shows, never what is typed (spec §3.1b). After each commit: if a mode is running and the output again ends with one of its `starts_after` texts, the output is added to its prefix (क् then ख् gives क्ख्). Otherwise the running mode ends, and the layout's modes are checked in the order they were defined: the first whose `starts_after` ends the output starts, with the output as its prefix. `preview_state` turns the running mode into what `state()` reports: its name, its prefix, and its key group.
+## follow_preview and preview_state (L455–L482)
+The preview only changes what the shell shows, never what is typed (spec §3.1b). After each commit, if the output ends with one of the layout's triggers, the preview starts with the output as its prefix, or, if it was already running, the output is added to the prefix (क् then ख् gives क्ख्). Any other output ends it. `preview_state` turns the running preview into what `state()` reports: its prefix and the layout's key group.
 
-## geometry, next_layout, set_before_cursor (L482–L505)
+## geometry, next_layout, set_before_cursor (L484–L507)
 `geometry` finds the reported geometry for the active layout's active screen. `next_layout` moves to the next layout of the order, wrapping round, and starts it fresh: `main` screen, nothing to return to, no lock, no preview, no touches. `set_before_cursor` keeps at most the last 256 characters (spec §11), the part nearest the cursor; the mirror goes through it too.
 
-## layout_order (L508–L547)
+## layout_order (L510–L549)
 Works out which layouts `next_layout` visits, and in what order (spec §3.1c). The ids in the user's `layout_order` come first, each once; every other layout follows in the master file's order. If the user set `enabled`, only those layouts stay. An id that names no layout is ignored with a warning naming the setting. If nothing is left, the settings are rejected: at least one layout must be enabled.
 
-## check_backspace (L549–L563)
+## check_backspace (L551–L565)
 A user may pick a backspace mode per layout, but only one that layout's script offers. Asking for `grapheme` on a script whose conjuncts Unicode does not keep together (Kannada, for example) is rejected, with the setting's path and the mode.

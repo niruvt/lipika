@@ -19,10 +19,9 @@ word_sources = [
 consonants = ["क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ", "र"]
 ra = ["र"]
 
-[mode.conjunct]
+[preview]
 starts_after = ["्"]
 keys = "$consonants"
-preview = "prefix"
 
 [defaults]
 chakra = "deva_matras"

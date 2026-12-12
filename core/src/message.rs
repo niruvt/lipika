@@ -55,6 +55,8 @@ pub mod ids {
     pub const LAYOUT_SCREEN_BOTH: &str = "layout-screen-both";
     pub const LAYOUT_GENERATE_NEEDS_AFFIX: &str = "layout-generate-needs-affix";
     pub const LAYOUT_LOCK_WITHOUT_OPENS: &str = "layout-lock-without-opens";
+    pub const LAYOUT_PREVIEW_REDUNDANT: &str = "layout-preview-redundant";
+    pub const LAYOUT_LOCK_NOT_ON_SCREEN: &str = "layout-lock-not-on-screen";
     pub const LAYOUT_BACKSPACE_UNAVAILABLE: &str = "layout-backspace-unavailable";
 
     pub const LAYOUT_DIRECTION_TIE: &str = "layout-direction-tie";
@@ -99,6 +101,8 @@ pub mod ids {
         LAYOUT_SCREEN_BOTH,
         LAYOUT_GENERATE_NEEDS_AFFIX,
         LAYOUT_LOCK_WITHOUT_OPENS,
+        LAYOUT_PREVIEW_REDUNDANT,
+        LAYOUT_LOCK_NOT_ON_SCREEN,
         LAYOUT_BACKSPACE_UNAVAILABLE,
         LAYOUT_DIRECTION_TIE,
         LAYOUT_IPA_ABSENT_TEXT,

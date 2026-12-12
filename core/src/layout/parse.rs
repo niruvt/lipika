@@ -23,7 +23,7 @@ const TOP_FIELDS: &[&str] = &[
     "swipe_screen",
     "physical",
     "groups",
-    "mode",
+    "preview",
     "ipa",
 ];
 const LAYOUT_FIELDS: &[&str] = &[
@@ -44,7 +44,7 @@ const ROW_EXTRA: &[&str] = &["keys"];
 const KEY_EXTRA: &[&str] = &["label", "opens", "action", "mode", "long_press"];
 const LONG_PRESS_FIELDS: &[&str] = &["action", "lock", "keys"];
 const GENERATE_FIELDS: &[&str] = &["base", "keys", "prefix", "suffix", "others"];
-const MODE_FIELDS: &[&str] = &["starts_after", "keys", "preview"];
+const PREVIEW_FIELDS: &[&str] = &["starts_after", "keys"];
 const OPENS_FIELDS: &[&str] = &["screen", "return"];
 const RING_FIELDS: &[&str] = &["directions", "start_angle", "mode", "ring", "physical"];
 const PHYSICAL_FIELDS: &[&str] = &["source", "map"];
@@ -58,7 +58,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     p.directions = header.directions;
     p.start_angle = header.start_angle;
     p.groups(&root);
-    let modes = p.modes(&root);
+    let preview = p.preview(&root);
     let defaults = p.defaults(&root);
     p.chakras(&root);
     let keys = p.keys(&root);
@@ -72,6 +72,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     p.check_chakra_refs();
     let sets: Vec<&ScreenSet> = main.iter().chain(swipe.iter()).collect();
     p.check_opens(&keys, &sets);
+    p.check_locks(&keys, &sets);
     p.check_ipa(&ipa, &sets, physical.as_ref());
     let texts = all_texts(&sets, physical.as_ref());
     let grapheme_ok = text::conjuncts_cluster(texts.iter().map(String::as_str));
@@ -96,7 +97,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         backspace_modes,
         word_sources: header.word_sources,
         groups: std::mem::take(&mut p.groups),
-        modes,
+        preview,
         chakras: std::mem::take(&mut p.templates),
         screens: main.map(|s| s.screens).unwrap_or_default(),
         swipe_screens: swipe.map(|s| s.screens),
@@ -366,9 +367,7 @@ impl Parser {
         let mut add = true;
         let mut rest = expr;
         loop {
-            let end = rest
-                .find(|c: char| c == '+' || c == '-')
-                .unwrap_or(rest.len());
+            let end = rest.find(['+', '-']).unwrap_or(rest.len());
             let term = rest[..end].trim();
             let members = term.strip_prefix('$').and_then(|n| self.groups.get(n));
             match members.cloned() {
@@ -395,41 +394,34 @@ impl Parser {
         valid.then_some(result)
     }
 
-    fn modes(&mut self, root: &Table) -> Vec<PreviewMode> {
-        let mut out = Vec::new();
-        let Some(t) = opt_table(root, "mode", "", &mut self.d) else {
-            return out;
+    fn preview(&mut self, root: &Table) -> Option<Preview> {
+        let t = opt_table(root, "preview", "", &mut self.d)?;
+        let base = "preview";
+        check_fields(t, base, &[PREVIEW_FIELDS], &mut self.d);
+        let starts = require(t, "starts_after", base, &mut self.d, opt_array);
+        let starts_path = join(base, "starts_after");
+        let starts_after: Vec<String> = match starts {
+            Some(list) => self.strings(list, &starts_path),
+            None => Vec::new(),
         };
-        for (name, v) in t {
-            let base = join("mode", name);
-            let Value::Table(mt) = v else {
-                self.d.error(invalid_type(base, "table"));
-                continue;
-            };
-            check_fields(mt, &base, &[MODE_FIELDS], &mut self.d);
-            let starts = require(mt, "starts_after", &base, &mut self.d, opt_array);
-            let starts_after = match starts {
-                Some(list) => self.strings(list, &join(&base, "starts_after")),
-                None => Vec::new(),
-            };
-            if starts.is_some() && starts_after.iter().all(String::is_empty) {
-                let path = join(&base, "starts_after");
-                self.d.error(invalid_value(path, ""));
-            }
-            let expr = require(mt, "keys", &base, &mut self.d, opt_str);
-            let keys_path = join(&base, "keys");
-            let keys = expr.and_then(|e| self.group_expr(&e, &keys_path));
-            require_enum(mt, "preview", &base, &mut self.d, preview_kind);
-            if let Some(keys) = keys {
-                let starts_after = starts_after.iter().map(String::as_str).map(nfc);
-                out.push(PreviewMode {
-                    name: name.clone(),
-                    starts_after: starts_after.filter(|s| !s.is_empty()).collect(),
-                    keys,
-                });
+        let starts_after: Vec<String> = starts_after.iter().map(String::as_str).map(nfc).collect();
+        let empty = starts_after.is_empty() || starts_after.iter().any(String::is_empty);
+        if starts.is_some() && empty {
+            self.d.error(invalid_value(starts_path.clone(), ""));
+        }
+        for (i, trigger) in starts_after.iter().enumerate() {
+            let other = starts_after
+                .iter()
+                .enumerate()
+                .find(|(j, o)| *j != i && !o.is_empty() && trigger.ends_with(o.as_str()));
+            if let Some((_, other)) = other {
+                let m = with_path(ids::LAYOUT_PREVIEW_REDUNDANT, &index(&starts_path, i));
+                self.d.error(m.arg("trigger", trigger).arg("other", other));
             }
         }
-        out
+        let expr = require(t, "keys", base, &mut self.d, opt_str)?;
+        let keys = self.group_expr(&expr, &join(base, "keys"))?;
+        Some(Preview { starts_after, keys })
     }
 
     fn chakras(&mut self, root: &Table) {
@@ -919,6 +911,29 @@ impl Parser {
         }
     }
 
+    fn check_locks(&mut self, keys: &BTreeMap<String, KeyDef>, sets: &[&ScreenSet]) {
+        for (id, def) in keys {
+            if !matches!(def.long_press, Some(LongPressDef::Lock)) {
+                continue;
+            }
+            let Some(opens) = &def.opens else {
+                continue;
+            };
+            for set in sets.iter().filter(|s| s.used.contains(id)) {
+                let Some(screen) = set.screens.get(&opens.screen) else {
+                    continue;
+                };
+                let own = KeyContent::Defined(id.clone());
+                let mut keys_on_screen = screen.rows.iter().flat_map(|r| &r.keys);
+                if !keys_on_screen.any(|k| k.content == own) {
+                    let path = format!("key.{id}.long_press");
+                    let m = with_path(ids::LAYOUT_LOCK_NOT_ON_SCREEN, &path);
+                    self.d.error(m.arg("screen", &opens.screen));
+                }
+            }
+        }
+    }
+
     fn check_ipa(
         &mut self,
         ipa: &BTreeMap<String, Vec<String>>,
@@ -953,10 +968,6 @@ impl Parser {
 
 const GAP_ENTRY: &str = "@gap";
 
-fn preview_kind(name: &str) -> Option<()> {
-    (name == "prefix").then_some(())
-}
-
 fn gap_key() -> Key {
     Key {
         content: KeyContent::Gap,
@@ -981,11 +992,15 @@ fn generated(base: &Screen, generate: &Generate) -> Screen {
                     _ => key.label = Some(text),
                 }
             }
-            _ if generate.others == Others::Blank => *key = gap_key(),
+            _ if generate.others == Others::Blank && is_plain(key) => *key = gap_key(),
             _ => {}
         }
     }
     screen
+}
+
+fn is_plain(key: &Key) -> bool {
+    key.action.is_none() && key.opens.is_none()
 }
 
 fn all_texts(sets: &[&ScreenSet], physical: Option<&Physical>) -> Vec<String> {

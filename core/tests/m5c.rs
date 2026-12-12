@@ -57,8 +57,11 @@ script = "Deva"
 consonants = ["क", "ख", "र"]
 ra = ["र"]
 
+[key.bksp]
+action = "backspace"
+
 [[screen.main.row]]
-keys = ["क", "र", "ख"]
+keys = ["क", "र", "ख", "@bksp"]
 
 [screen.trakar]
 generate = { base = "main", keys = "$consonants - $ra", suffix = "्र", others = "blank" }
@@ -94,6 +97,10 @@ fn parse(bytes: &[u8]) -> layout::Layout {
         Ok(parsed) => parsed.value,
         Err(errors) => panic!("layout rejected: {errors:?}"),
     }
+}
+
+fn mr_text() -> String {
+    String::from_utf8(MR.to_vec()).expect("utf-8")
 }
 
 fn add_geometry(engine: &mut Engine, screen: &str) {
@@ -228,6 +235,7 @@ fn generated_screens_replace_keys_in_place() {
     assert_eq!(keys[0].text(), Some("क्र"));
     assert_eq!(keys[1].content, KeyContent::Gap);
     assert_eq!(keys[2].text(), Some("ख्र"));
+    assert_eq!(keys[3].action, Some(layout::KeyAction::Backspace));
     let both = format!("{GENERATED}[[screen.trakar.row]]\nkeys = [\"क\"]\n");
     assert!(layout_errors(&both).contains(&ids::LAYOUT_SCREEN_BOTH));
     let bare = GENERATED.replace(", suffix = \"्र\"", "");
@@ -235,12 +243,19 @@ fn generated_screens_replace_keys_in_place() {
 }
 
 #[test]
-fn preview_mode_follows_the_halant() {
+fn redundant_preview_triggers_are_rejected() {
+    let text = mr_text().replace("starts_after = [\"्\"]", "starts_after = [\"्\", \"र्\"]");
+    assert!(layout_errors(&text).contains(&ids::LAYOUT_PREVIEW_REDUNDANT));
+    let same = mr_text().replace("starts_after = [\"्\"]", "starts_after = [\"्\", \"्\"]");
+    assert!(layout_errors(&same).contains(&ids::LAYOUT_PREVIEW_REDUNDANT));
+}
+
+#[test]
+fn preview_follows_the_halant() {
     let mut e = engine(MR);
     add_geometry(&mut e, "main");
     assert_eq!(commits(&swipe(&mut e, 0, 1, -18.0, 0)), ["क्"]);
     let preview = e.state().preview.expect("conjunct preview");
-    assert_eq!(preview.name, "conjunct");
     assert_eq!(preview.prefix, "क्");
     assert!(preview.keys.contains(&"ख".to_string()));
     assert_eq!(commits(&swipe(&mut e, 0, 2, -18.0, 100)), ["ख्"]);
@@ -281,6 +296,12 @@ fn long_press_lock_keeps_the_screen_until_pressed_again() {
     assert_eq!(commits(&tap(&mut e, 0, 1, 600)), ["ख\u{93c}"]);
     tap(&mut e, 0, 8, 700);
     assert_eq!(e.state().screen, "main");
+}
+
+#[test]
+fn a_lock_key_must_be_on_its_screen() {
+    let text = mr_text().replace(", \"@nukta\"]", "]");
+    assert!(layout_errors(&text).contains(&ids::LAYOUT_LOCK_NOT_ON_SCREEN));
 }
 
 #[test]

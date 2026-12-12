@@ -5,7 +5,7 @@ mod touch;
 use std::collections::BTreeMap;
 
 use crate::i18n::Translations;
-use crate::layout::{Key, Layout, PreviewMode, Screen};
+use crate::layout::{Key, Layout, Screen};
 use crate::limits::BEFORE_CURSOR_MAX_CHARS;
 use crate::message::{ids, Message};
 use crate::settings::{BackspaceMode, LayoutSettings, Settings};
@@ -190,7 +190,6 @@ struct Touch {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct ActivePreview {
-    mode: usize,
     prefix: String,
 }
 
@@ -454,28 +453,31 @@ impl Engine {
     }
 
     fn follow_preview(&mut self, output: &str) {
-        let matches = |mode: &PreviewMode| mode.starts_after.iter().any(|s| output.ends_with(s));
-        if let Some(active) = &mut self.preview {
-            let layout = &self.layouts[self.order[self.active]];
-            if layout.modes.get(active.mode).is_some_and(matches) {
-                active.prefix.push_str(output);
-                return;
+        let triggered = self
+            .layout()
+            .preview
+            .as_ref()
+            .is_some_and(|p| p.starts_after.iter().any(|s| output.ends_with(s.as_str())));
+        if !triggered {
+            self.preview = None;
+            return;
+        }
+        match &mut self.preview {
+            Some(active) => active.prefix.push_str(output),
+            None => {
+                self.preview = Some(ActivePreview {
+                    prefix: output.to_string(),
+                })
             }
         }
-        let mode = self.layout().modes.iter().position(matches);
-        self.preview = mode.map(|mode| ActivePreview {
-            mode,
-            prefix: output.to_string(),
-        });
     }
 
     fn preview_state(&self) -> Option<Preview> {
         let active = self.preview.as_ref()?;
-        let mode = self.layout().modes.get(active.mode)?;
+        let preview = self.layout().preview.as_ref()?;
         Some(Preview {
-            name: mode.name.clone(),
             prefix: active.prefix.clone(),
-            keys: mode.keys.clone(),
+            keys: preview.keys.clone(),
         })
     }
 

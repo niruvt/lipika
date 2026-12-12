@@ -12,7 +12,6 @@ pub struct State {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Preview {
-    pub name: String,
     pub prefix: String,
     pub keys: Vec<String>,
 }

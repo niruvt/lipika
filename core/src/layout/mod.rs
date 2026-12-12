@@ -35,7 +35,7 @@ pub struct Layout {
     pub backspace_modes: Vec<BackspaceMode>,
     pub word_sources: Vec<WordSource>,
     pub groups: BTreeMap<String, Vec<String>>,
-    pub modes: Vec<PreviewMode>,
+    pub preview: Option<Preview>,
     pub chakras: BTreeMap<String, Ring>,
     pub screens: BTreeMap<String, Screen>,
     pub swipe_screens: Option<BTreeMap<String, Screen>>,
@@ -158,8 +158,7 @@ pub enum LongPress {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PreviewMode {
-    pub name: String,
+pub struct Preview {
     pub starts_after: Vec<String>,
     pub keys: Vec<String>,
 }
