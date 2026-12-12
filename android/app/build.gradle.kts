@@ -53,6 +53,7 @@ val copyCoreAssets by tasks.registering(Copy::class) {
     from(File(repoRoot, "layouts")) { into("layouts") }
     from(File(repoRoot, "i18n")) { into("i18n") }
     from(File(repoRoot, "speech")) { into("speech") }
+    from(File(repoRoot, "words")) { into("words") }
     into(coreAssets)
 }
 

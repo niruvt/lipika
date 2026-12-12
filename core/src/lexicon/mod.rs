@@ -12,6 +12,8 @@ use crate::text;
 pub use compiled::{compile, load};
 pub use read::read_source;
 
+const MAX_CONTEXT: usize = 4;
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Lexicon {
     words: BTreeMap<String, u64>,
@@ -78,6 +80,35 @@ impl Lexicon {
             .collect();
         found.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
         found.truncate(limit);
+        found
+    }
+
+    pub fn top_suffixes(&self, limit: usize) -> Vec<(&str, u64)> {
+        let mut found: Vec<(&str, u64)> = self.suffixes().collect();
+        found.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+        found.truncate(limit);
+        found
+    }
+
+    pub fn next_words(&self, context: &[&str], limit: usize) -> Vec<(&str, u64)> {
+        let context: Vec<String> = context.iter().map(|w| text::nfc(w)).collect();
+        let mut found: Vec<(&str, u64)> = Vec::new();
+        for k in (1..=context.len().min(MAX_CONTEXT)).rev() {
+            let prefix = &context[context.len() - k..];
+            let mut level: Vec<(&str, u64)> = self
+                .ngrams
+                .range::<[String], _>((Bound::Included(prefix), Bound::Unbounded))
+                .take_while(|(words, _)| words.starts_with(prefix))
+                .filter(|(words, _)| words.len() == k + 1)
+                .map(|(words, frequency)| (words[k].as_str(), *frequency))
+                .collect();
+            level.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));
+            for (word, frequency) in level {
+                if found.len() < limit && !found.iter().any(|(w, _)| *w == word) {
+                    found.push((word, frequency));
+                }
+            }
+        }
         found
     }
 

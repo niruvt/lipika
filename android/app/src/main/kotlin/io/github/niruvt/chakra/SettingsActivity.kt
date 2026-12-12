@@ -47,6 +47,9 @@ class SettingsActivity : Activity() {
                 }
             })
         }
+        column.addView(heading(R.string.typing))
+        column.addView(flag(R.string.suggestions, Prefs.SUGGESTIONS_FLAG, Prefs.suggestions(this)))
+        column.addView(flag(R.string.auto_space, Prefs.AUTO_SPACE_FLAG, Prefs.autoSpace(this)))
         column.addView(heading(R.string.keyboard_height))
         val hive = runCatching { Hive(Engine.tomlToJson(Prefs.asset(this, "shell/hive.toml"))) }.getOrNull()
         val levels = hive?.levels ?: 5
@@ -64,6 +67,12 @@ class SettingsActivity : Activity() {
         val version = Native.unicodeVersion().joinToString(".")
         column.addView(TextView(this).apply { text = getString(R.string.unicode_version, version) })
         setContentView(ScrollView(this).apply { addView(column) })
+    }
+
+    private fun flag(text: Int, name: String, value: Boolean): CheckBox = CheckBox(this).apply {
+        setText(text)
+        isChecked = value
+        setOnCheckedChangeListener { _, checked -> Prefs.setFlag(this@SettingsActivity, name, checked) }
     }
 
     private fun heading(text: Int): TextView = TextView(this).apply {

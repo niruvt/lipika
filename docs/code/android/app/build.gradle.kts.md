@@ -11,5 +11,5 @@ The package name, the Android versions (runs on Android 5.0, API 21, and later),
 ## kotlin (L49–L53)
 Kotlin compiles for Java 17.
 
-## copyCoreAssets (L55–L65)
-Before every build, the repository's `layouts/`, `i18n/` and `speech/` folders are copied into the app's assets, so the app always ships exactly the files the core is tested with, without keeping copies in `android/`.
+## copyCoreAssets (L55–L66)
+Before every build, the repository's `layouts/`, `i18n/`, `speech/` and `words/` folders are copied (a folder that does not exist yet, such as `words/` before you add dictionaries, is skipped) into the app's assets, so the app always ships exactly the files the core is tested with, without keeping copies in `android/`.

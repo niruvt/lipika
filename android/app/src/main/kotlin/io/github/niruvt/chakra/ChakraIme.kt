@@ -21,6 +21,8 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         private set
     override var level: Int = 1
         private set
+    override var suggestionsOn: Boolean = false
+        private set
 
     private lateinit var hive: Hive
     private var keyboard: KeyboardView? = null
@@ -45,11 +47,13 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         engine = null
         builtVersion = Prefs.version(this)
         level = Prefs.level(this, hive.defaultLevel).coerceIn(1, hive.levels)
+        suggestionsOn = Prefs.suggestions(this)
         try {
             val all = Prefs.layouts(this)
             val files = all.map { Prefs.asset(this, "layouts/${it.file}") }
             val created = Engine.create(Prefs.master(this), files, Prefs.settingsToml(this, all))
             loadOptional(created)
+            loadWords(created, all)
             engine = created
         } catch (e: Exception) {
             report(e)
@@ -61,6 +65,21 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         val locale = Locale.getDefault().language
         runCatching { Prefs.asset(this, "i18n/$locale/core.ftl") }.onSuccess { engine.loadTranslations(locale, it) }
         runCatching { Prefs.asset(this, "speech/und.tsv") }.onSuccess { engine.addSpeechSource("und", it) }
+    }
+
+    private fun loadWords(engine: Engine, all: List<LayoutInfo>) {
+        if (!suggestionsOn) {
+            return
+        }
+        for (layout in all) {
+            for (source in layout.wordSources) {
+                val data = runCatching { Prefs.asset(this, "words/${source.file}") }.getOrNull() ?: continue
+                val status = engine.addWordSource(layout.id, source.format, source.role, data)
+                if (status != Status.OK) {
+                    Log.w(TAG, "${source.file}: ${engine.lastError()}")
+                }
+            }
+        }
     }
 
     override fun onCreateInputView(): View {

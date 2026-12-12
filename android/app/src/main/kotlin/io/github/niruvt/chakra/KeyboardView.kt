@@ -29,6 +29,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     interface Host {
         val engine: Engine?
         val level: Int
+        val suggestionsOn: Boolean
         fun apply(actions: List<Action>)
         fun report(error: Throwable)
     }
@@ -39,6 +40,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private var keys: List<DrawnKey> = emptyList()
     private var state: JSONObject? = null
     private var gridHeight = 0f
+    private var stripPointer = -1
+    private var stripIndex = -1
 
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = KEY }
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -52,6 +55,10 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         strokeWidth = 2f
     }
     private val arcBounds = RectF()
+    private val dividerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = SPECIAL
+        strokeWidth = 2f
+    }
 
     init {
         setBackgroundColor(BACKGROUND)
@@ -60,6 +67,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val screenWidth: Float get() = resources.displayMetrics.widthPixels.toFloat()
     private val screenHeight: Float get() = resources.displayMetrics.heightPixels.toFloat()
     private val tablet: Boolean get() = resources.configuration.smallestScreenWidthDp >= TABLET_DP
+    private val stripHeight: Float get() = if (host.suggestionsOn) screenHeight * STRIP else 0f
 
     fun reset() {
         layouts.clear()
@@ -110,7 +118,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val slots = grid?.slots?.associateBy { it.id } ?: emptyMap()
         val viewWidth = currentWidth()
         val height = screenHeight
-        gridHeight = (grid?.height ?: 0f) * height
+        val top = stripHeight
+        gridHeight = (grid?.height ?: 0f) * height + top
         val out = ArrayList<DrawnKey>()
         for (i in 0 until screenKeys.length()) {
             val key = screenKeys.getJSONObject(i)
@@ -118,7 +127,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             val source = key.str("source")
             val slotId = slotOfKey[id] ?: slotOfKey[source] ?: continue
             val slot = slots[slotId] ?: continue
-            val rect = RectF(slot.x * viewWidth, slot.y * height, (slot.x + slot.w) * viewWidth, (slot.y + slot.h) * height)
+            val rect = RectF(slot.x * viewWidth, top + slot.y * height, (slot.x + slot.w) * viewWidth, top + (slot.y + slot.h) * height)
             out.add(drawn(id, rect, key))
         }
         keys = out
@@ -161,6 +170,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     override fun onTouchEvent(event: MotionEvent): Boolean {
         val engine = host.engine ?: return false
         val t = event.eventTime
+        if (strip(event, engine, t)) {
+            return true
+        }
         try {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
@@ -194,8 +206,52 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         return true
     }
 
+    private fun strip(event: MotionEvent, engine: Engine, t: Long): Boolean {
+        val i = event.actionIndex
+        val down = event.actionMasked == MotionEvent.ACTION_DOWN || event.actionMasked == MotionEvent.ACTION_POINTER_DOWN
+        if (down && event.getY(i) < stripHeight) {
+            stripPointer = event.getPointerId(i)
+            stripIndex = (event.getX(i) / (currentWidth() / SUGGESTIONS)).toInt().coerceIn(0, SUGGESTIONS - 1)
+            return true
+        }
+        if (stripPointer < 0 || event.getPointerId(i) != stripPointer) {
+            return false
+        }
+        val up = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_POINTER_UP
+        if (up && event.getY(i) < stripHeight) {
+            try {
+                host.apply(engine.pickSuggestion(stripIndex, t))
+            } catch (e: CoreException) {
+                host.report(e)
+            }
+        }
+        if (up || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+            stripPointer = -1
+        }
+        return true
+    }
+
+    private fun drawStrip(canvas: Canvas) {
+        val height = stripHeight
+        if (height <= 0f) {
+            return
+        }
+        val list = state?.optJSONArray("suggestions") ?: JSONArray()
+        val cell = currentWidth() / SUGGESTIONS
+        for (i in 0 until SUGGESTIONS) {
+            if (i > 0) {
+                canvas.drawLine(cell * i, height * 0.2f, cell * i, height * 0.8f, dividerPaint)
+            }
+            if (i < list.length()) {
+                val text = list.getJSONObject(i).str("text")
+                drawLabel(canvas, text, cell * i + cell / 2f, height / 2f, cell, height)
+            }
+        }
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        drawStrip(canvas)
         val pressed = state?.str("pressed") ?: ""
         val corner = resources.displayMetrics.density * CORNER_DP
         for (key in keys) {
@@ -279,6 +335,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val WHEEL_INNER = 0.22f
         private const val FALLBACK_HEIGHT = 0.4f
         private const val TABLET_DP = 600
+        private const val STRIP = 0.05f
+        private const val SUGGESTIONS = 3
         private const val SHIFT_GLYPH = "⇧"
         private val ACTION_GLYPHS = mapOf(
             "backspace" to "⌫",

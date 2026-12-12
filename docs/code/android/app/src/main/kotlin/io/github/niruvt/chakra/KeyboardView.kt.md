@@ -5,26 +5,29 @@ The keyboard on screen: draws the current screen's keys and the open wheel, and 
 ## DrawnKey (L17–L24)
 A key as drawn: ID, rectangle, the text to show, whether it is a function key, whether its array appends to its text, and its text.
 
-## Host and fields (L26–L62)
-The view talks to the input method through `Host`: the engine, the size level, applying actions and reporting errors. It caches each layout's JSON and remembers for which layouts the wheel and for which screens and sizes the geometry were already sent.
+## Host and fields (L26–L70)
+The view talks to the input method through `Host`: the engine, the size level, whether suggestions are on, applying actions and reporting errors. With suggestions on, a bar 5% of the screen height sits above the keys. It caches each layout's JSON and remembers for which layouts the wheel and for which screens and sizes the geometry were already sent.
 
-## reset and refresh (L64–L95)
+## reset and refresh (L72–L103)
 `refresh` reads the state, places the active screen's keys, sends `SetWheel` once per layout and `SetGeometry` once per layout, screen, width and size level, then asks Android to measure and redraw. `reset` forgets everything after the engine was rebuilt.
 
-## place and drawn (L97–L143)
-Finds the grid for the screen (the symbols grid on the layout's symbols screen) and puts each key in the slot of its ID, or, for a generated key, in the slot of its source key (spec §3.1b), so a nukta or rafar screen keeps every letter where its base letter was. Keys without a slot are not shown. Rectangles are in pixels: fractions of the view width and the screen height. The label is the key's label, else its text, else a symbol for its action or ⇧ for a screen key; a label starting with a combining mark gets a dotted circle ◌ (spec §3.1d).
+## place and drawn (L105–L152)
+Finds the grid for the screen (the symbols grid on the layout's symbols screen) and puts each key in the slot of its ID, or, for a generated key, in the slot of its source key (spec §3.1b), so a nukta or rafar screen keeps every letter where its base letter was. Keys without a slot are not shown. Rectangles are in pixels: fractions of the view width and the screen height, moved down by the suggestion bar. The label is the key's label, else its text, else a symbol for its action or ⇧ for a screen key; a label starting with a combining mark gets a dotted circle ◌ (spec §3.1d).
 
-## Measuring (L145–L158)
+## Measuring (L154–L167)
 The view is as tall as the grid; a change of width sends the geometry again.
 
-## onTouchEvent (L160–L195)
-Every pointer goes to the core as down, move, up or cancel with Android's pointer ID and event time (the same clock timers use). The returned actions are applied, then the view reads the state again and redraws.
+## onTouchEvent (L169–L207)
+A touch that starts in the suggestion bar is handled by `strip`. Every other pointer goes to the core as down, move, up or cancel with Android's pointer ID and event time (the same clock timers use). The returned actions are applied, then the view reads the state again and redraws.
 
-## onDraw and drawLabel (L197–L226)
+## strip and drawStrip (L209–L250)
+The bar has three equal cells. A finger that goes down in a cell and comes up still in the bar picks that suggestion (`PickSuggestion`); the core decides what the pick types. The bar draws the texts from the state, divided by short lines.
+
+## onDraw and drawLabel (L252–L282)
 Keys are rounded rectangles: darker for function keys, lighter for the pressed key. Labels are sized to the key and shrunk to fit its width.
 
-## drawWheel (L228–L264)
+## drawWheel (L284–L320)
 Draws the open array as a wheel around the centre the core chose. Angles follow the core: 0° is up and angles grow clockwise; Android's arcs start at the right, so 90° is subtracted. Each element range gets a dividing line and its text halfway out; for an appending array the key's text is shown in front (क with ा shows का). The highlighted range is filled, and the key's label sits in the centre.
 
-## companion and str (L266–L294)
+## companion and str (L322–L352)
 Colours, sizes and the action symbols. `str` reads a JSON field as text, treating null as empty; Android's `optString` would return the word "null".

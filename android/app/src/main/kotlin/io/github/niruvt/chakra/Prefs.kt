@@ -5,13 +5,17 @@ import android.content.SharedPreferences
 import org.json.JSONObject
 import java.util.Locale
 
-class LayoutInfo(val id: String, val name: String, val file: String)
+class WordSourceInfo(val file: String, val format: String, val role: String)
+
+class LayoutInfo(val id: String, val name: String, val file: String, val wordSources: List<WordSourceInfo>)
 
 object Prefs {
     private const val NAME = "chakra"
     private const val ENABLED = "enabled"
     private const val LEVEL = "level"
     private const val VERSION = "version"
+    private const val SUGGESTIONS = "suggestions"
+    private const val AUTO_SPACE = "auto_space"
     private const val MASTER = "layouts/keyboards.toml"
 
     fun of(context: Context): SharedPreferences = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
@@ -24,7 +28,12 @@ object Prefs {
         return (0 until files.length()).map { i ->
             val file = files.getString(i)
             val header = Engine.tomlToJson(asset(context, "layouts/$file")).getJSONObject("layout")
-            LayoutInfo(header.getString("id"), header.getString("name"), file)
+            val list = header.optJSONArray("word_sources")
+            val sources = (0 until (list?.length() ?: 0)).map { k ->
+                val w = list!!.getJSONObject(k)
+                WordSourceInfo(w.getString("file"), w.getString("format"), w.optString("role", "words"))
+            }
+            LayoutInfo(header.getString("id"), header.getString("name"), file, sources)
         }
     }
 
@@ -46,12 +55,29 @@ object Prefs {
         of(context).edit().putInt(LEVEL, level).putInt(VERSION, version(context) + 1).apply()
     }
 
+    fun suggestions(context: Context): Boolean = of(context).getBoolean(SUGGESTIONS, false)
+
+    fun autoSpace(context: Context): Boolean = of(context).getBoolean(AUTO_SPACE, false)
+
+    fun setFlag(context: Context, name: String, value: Boolean) {
+        of(context).edit().putBoolean(name, value).putInt(VERSION, version(context) + 1).apply()
+    }
+
+    const val SUGGESTIONS_FLAG = SUGGESTIONS
+    const val AUTO_SPACE_FLAG = AUTO_SPACE
+
     fun version(context: Context): Int = of(context).getInt(VERSION, 0)
 
     fun settingsToml(context: Context, all: List<LayoutInfo>): ByteArray {
         val enabled = enabled(context, all).joinToString(", ") { JSONObject.quote(it) }
         val locale = JSONObject.quote(Locale.getDefault().language.ifEmpty { "en" })
-        val text = "format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$enabled]\n"
-        return text.toByteArray(Charsets.UTF_8)
+        val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$enabled]\n")
+        if (suggestions(context)) {
+            for (layout in all) {
+                text.append("\n[layout.${JSONObject.quote(layout.id)}]\nsuggestions = true\n")
+                text.append("auto_space = ${autoSpace(context)}\n")
+            }
+        }
+        return text.toString().toByteArray(Charsets.UTF_8)
     }
 }

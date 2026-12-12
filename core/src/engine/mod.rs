@@ -1,5 +1,6 @@
 pub mod chakra;
 mod physical;
+mod suggest;
 mod touch;
 
 use std::collections::BTreeMap;
@@ -11,7 +12,7 @@ use crate::limits::BEFORE_CURSOR_MAX_CHARS;
 use crate::message::{ids, Message};
 use crate::settings::{BackspaceMode, LayoutSettings, Settings};
 use crate::speech;
-use crate::state::{OpenArray, Preview, State};
+use crate::state::{OpenArray, Preview, State, Suggestion};
 use crate::text;
 
 use chakra::ChakraTouch;
@@ -247,6 +248,7 @@ pub struct Engine {
     touches: BTreeMap<u32, Touch>,
     pressed: Option<KeyRef>,
     before_cursor: String,
+    field: FieldInfo,
     last_input: Option<String>,
     touch_hold: Option<TouchHold>,
     physical_repeats: u32,
@@ -315,6 +317,7 @@ impl Engine {
             touches: BTreeMap::new(),
             pressed: None,
             before_cursor: String::new(),
+            field: FieldInfo::default(),
             last_input: None,
             touch_hold: None,
             physical_repeats: 0,
@@ -343,7 +346,7 @@ impl Engine {
             pressed: self.pressed.and_then(|k| self.key_id(k)),
             array: self.open_array_state(),
             preview: self.preview_state(),
-            suggestions: Vec::new(),
+            suggestions: self.suggestions(),
         }
     }
 
@@ -492,17 +495,62 @@ impl Engine {
             Event::KeyDown { key, repeat, .. } => self.key_down(&key, repeat),
             Event::KeyUp { key, .. } => self.key_up(&key),
             Event::Timer { t } => self.timer(t),
-            Event::Context { before_cursor, .. } => {
+            Event::Context {
+                field,
+                before_cursor,
+            } => {
+                let shown = self.suggestions();
                 let previous = std::mem::take(&mut self.before_cursor);
+                self.field = field;
                 self.set_before_cursor(&before_cursor);
                 if self.before_cursor != previous {
                     self.last_input = None;
                     self.preview = None;
                 }
-                Vec::new()
+                if self.suggestions() == shown {
+                    Vec::new()
+                } else {
+                    vec![Action::StateChanged]
+                }
             }
-            Event::PickSuggestion { .. } => Vec::new(),
+            Event::PickSuggestion { index, .. } => self.pick_suggestion(index),
         }
+    }
+
+    fn candidates(&self) -> Vec<suggest::Candidate> {
+        let on = self.layout_settings().is_some_and(|s| s.suggestions);
+        if !on || self.field.purpose == FieldPurpose::Password {
+            return Vec::new();
+        }
+        match self.lexicons.get(&self.layout().id) {
+            Some(lexicon) => suggest::candidates(lexicon, &self.before_cursor),
+            None => Vec::new(),
+        }
+    }
+
+    fn suggestions(&self) -> Vec<Suggestion> {
+        self.candidates()
+            .iter()
+            .map(suggest::Candidate::suggestion)
+            .collect()
+    }
+
+    fn pick_suggestion(&mut self, index: u8) -> Vec<Action> {
+        let Some(chosen) = self.candidates().into_iter().nth(usize::from(index)) else {
+            return Vec::new();
+        };
+        let auto_space = self.layout_settings().is_some_and(|s| s.auto_space);
+        let mut actions = Vec::new();
+        if !chosen.delete.is_empty() {
+            actions.push(Action::DeleteBefore(chosen.delete));
+        }
+        let mut commit = chosen.commit;
+        if auto_space {
+            commit.push(' ');
+        }
+        actions.push(Action::Commit(commit));
+        actions.push(Action::StateChanged);
+        actions
     }
 
     fn swipe_active(&self) -> bool {
