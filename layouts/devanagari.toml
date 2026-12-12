@@ -5,6 +5,7 @@ id = "devanagari"
 name = "देवनागरी"
 display_names = { en = "Devanagari" }
 script = "Deva"
+languages = ["mr", "hi"]
 direction = "ltr"
 swipe_allowed = false
 

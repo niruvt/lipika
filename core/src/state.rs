@@ -32,6 +32,8 @@ pub struct ElementRange {
     pub first: u8,
     pub last: u8,
     pub text: String,
+    pub combining: bool,
+    pub spoken: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

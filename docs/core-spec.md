@@ -97,7 +97,7 @@ All data below comes from ICU4X / CLDR (Unicode-3.0 licence, GPLv3-compatible).
 - **Script check.** Every output text is checked against the layout's `script` using Unicode `Script` / `Script_Extensions`; characters from another script (other than common punctuation, digits, symbols and inherited marks) give a **warning** naming the key.
 - **Coverage check.** Optional `[layout] languages = ["mr", "hi", …]` (BCP-47). For each, CLDR's main exemplar characters that no key, array element or generated screen can type give a **warning** (e.g. "this layout can't type ळ for mr"). Without `languages`, no coverage check.
 - **Combining marks.** `layout()` and `state()` flag every label that starts with a combining mark (`General_Category` Mn, Mc, Me), so every shell can draw it on a dotted circle ◌ (U+25CC), e.g. ◌ि.
-- **Spoken names.** Every key, array element and action has a spoken name for screen readers, exposed by `layout()` and `state()` in the UI locale. By default the spoken name is **the output itself** (क for the key, कि for its ि element), pronounced by the screen reader's voice. The layout's optional `[speech.<locale>]` table overrides any entry. Only outputs a voice cannot pronounce (a lone combining mark, ZWJ/ZWNJ and other invisible characters, unusual symbols) fall back to CLDR annotations, then the Unicode character name. Actions use their message IDs. CLDR data is added by the user.
+- **Spoken names.** Every key, array element and action has a spoken name for screen readers, exposed by `layout()` and `state()` in the UI locale. By default the spoken name is **the output itself** (क for the key, कि for its ि element), pronounced by the screen reader's voice. The layout's optional `[speech.<locale>]` table overrides any entry. Only outputs a voice cannot pronounce (text made only of combining marks and invisible characters, i.e. General_Category Mn/Mc/Me or Default_Ignorable_Code_Point, such as ZWJ/ZWNJ) fall back to CLDR annotations, then the Unicode character name; symbols are spoken as themselves. Actions use their message IDs. CLDR data is added by the user.
 - **Hangul.** Conjoining jamo typed one by one are composed into syllables by the NFC normalization already applied to all output (ᄒ + ᅡ + ᆫ = 한), so Korean layouts need no special code.
 
 ### 3.1e Conversion engines (Chinese, Japanese, and similar)
@@ -312,6 +312,7 @@ enum Action {
 - `backspace_modes(layout_id)`: the modes available for that layout's script, default first (§6.1)
 - `layout()`: read-only parsed layout (keys, screens, arrays, each generated key's source, hints, IPA, display names); shells never parse TOML
 - `add_word_source(format, role, bytes)`
+- `add_speech_source(locale, bytes)`: spoken-name data for the fallbacks of §3.1d, one TSV per locale (`output<TAB>name` per line, `#` comments); CLDR annotations under their locale, Unicode character names under `und`. `spoken_name(output)` and `spoken_key_name(screen, key)` return names in the UI locale; `state()` gives each open element's spoken name.
 - `compile_lexicon() -> bytes`, `load_compiled_lexicon(bytes)`: startup cache for slow devices
 - `load_user_data(blob, key: [u8; 32])`, `export_user_data() -> TSV` (explicit user request only), `wipe_user_data()`
 - `load_translations(locale, ftl_bytes)`, `message(id, args) -> String` (§10)

@@ -5,6 +5,7 @@ id = "malayalam"
 name = "മലയാളം"
 display_names = { en = "Malayalam" }
 script = "Mlym"
+languages = ["ml"]
 direction = "ltr"
 swipe_allowed = false
 

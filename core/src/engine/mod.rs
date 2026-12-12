@@ -9,6 +9,7 @@ use crate::layout::{Key, Layout, Screen};
 use crate::limits::BEFORE_CURSOR_MAX_CHARS;
 use crate::message::{ids, Message};
 use crate::settings::{BackspaceMode, LayoutSettings, Settings};
+use crate::speech;
 use crate::state::{OpenArray, Preview, State};
 use crate::text;
 
@@ -233,6 +234,7 @@ pub struct Engine {
     settings: Settings,
     warnings: Vec<Message>,
     translations: Translations,
+    speech_sources: BTreeMap<String, BTreeMap<String, String>>,
     screen: String,
     previous: Option<String>,
     one_shot: bool,
@@ -299,6 +301,7 @@ impl Engine {
             settings,
             warnings,
             translations,
+            speech_sources: BTreeMap::new(),
             screen: MAIN_SCREEN.to_string(),
             previous: None,
             one_shot: false,
@@ -343,6 +346,56 @@ impl Engine {
 
     pub fn load_translations(&mut self, locale: &str, bytes: &[u8]) -> Result<(), Vec<Message>> {
         self.translations.load_translations(locale, bytes)
+    }
+
+    pub fn add_speech_source(&mut self, locale: &str, bytes: &[u8]) -> Result<(), Vec<Message>> {
+        let names = speech::parse_speech_source(locale, bytes)?;
+        self.speech_sources
+            .entry(locale.to_string())
+            .or_default()
+            .extend(names);
+        Ok(())
+    }
+
+    pub fn spoken_name(&self, output: &str) -> String {
+        let output = text::nfc(output);
+        let chain = speech::locale_chain(&self.settings.global.ui_locales);
+        let own = &self.layout().speech;
+        if let Some(name) = chain.iter().find_map(|l| own.get(l)?.get(&output)) {
+            return name.clone();
+        }
+        if !text::unpronounceable(&output) {
+            return output;
+        }
+        if let Some(name) = self.fallback_name(&chain, &output) {
+            return name;
+        }
+        let parts: Vec<String> = output
+            .chars()
+            .map(|c| {
+                let single = c.to_string();
+                self.fallback_name(&chain, &single).unwrap_or(single)
+            })
+            .collect();
+        parts.join(" ")
+    }
+
+    pub fn spoken_key_name(&self, screen: &str, id: &str) -> Option<String> {
+        let key = self.screens().get(screen)?.key(id)?;
+        if let Some(action) = key.action {
+            return Some(self.translations.message(action.label_id(), &[]));
+        }
+        let shown = key.label.as_deref().or_else(|| key.text())?;
+        Some(self.spoken_name(shown))
+    }
+
+    fn fallback_name(&self, chain: &[String], output: &str) -> Option<String> {
+        let mut locales = chain
+            .iter()
+            .map(String::as_str)
+            .chain([speech::UNICODE_NAMES_LOCALE]);
+        let found = locales.find_map(|l| self.speech_sources.get(l)?.get(output));
+        found.cloned()
     }
 
     pub fn message(&self, id: &str, args: &[(&str, String)]) -> String {
@@ -426,10 +479,17 @@ impl Engine {
         let chakra = self.touches.values().find_map(|t| t.chakra)?;
         let key = self.key(chakra.key)?;
         let array = key.array.as_ref()?;
+        let mut elements = chakra::element_ranges(array, chakra.start_angle);
+        for range in &mut elements {
+            if range.first == range.last && !range.text.is_empty() {
+                let output = chakra::element_output(key, range.first);
+                range.spoken = output.map(|o| self.spoken_name(&o)).unwrap_or_default();
+            }
+        }
         Some(OpenArray {
             key: key.id.clone(),
             highlighted: chakra.highlighted,
-            elements: chakra::element_ranges(array, chakra.start_angle),
+            elements,
             center_px: chakra.center,
             placement: chakra.placement,
         })

@@ -1,4 +1,6 @@
+use std::collections::BTreeMap;
 use swarachakra_core::engine::*;
+
 use swarachakra_core::layout;
 
 const KEYBOARDS: &[u8] = include_bytes!("../../layouts/keyboards.toml");
@@ -207,7 +209,21 @@ fn every_layout_and_the_master_file_validate() {
     let all: Vec<&[u8]> = FILES.iter().map(|(_, bytes)| *bytes).collect();
     let e = engine(KEYBOARDS, &all);
     assert_eq!(e.state().layout, "asomiya");
-    assert!(e.warnings().is_empty(), "{:?}", e.warnings());
+    let mut report: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for m in e.warnings() {
+        let file = m.get("file").unwrap_or("?");
+        let line = report.entry(format!("{file} {}", m.id)).or_default();
+        let what: Vec<&str> = ["key", "character", "language", "text"]
+            .iter()
+            .filter_map(|a| m.get(a))
+            .collect();
+        line.push(what.join("="));
+    }
+    let lines: Vec<String> = report
+        .iter()
+        .map(|(k, v)| format!("{k}: {}", v.join(" ")))
+        .collect();
+    assert!(lines.is_empty(), "\n{}", lines.join("\n"));
     for (id, bytes) in FILES {
         match layout::parse_layout(bytes) {
             Ok(parsed) => assert_eq!(parsed.value.id, id),

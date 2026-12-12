@@ -2,23 +2,23 @@
 
 The Telugu layout (milestones 5d and its follow-up): designed fresh in our model after the old Swarachakra. It lists which keys each screen has and what they type; placement is the shell's.
 
-## [layout] (L3–L9)
-ID `telugu`, the native name with an English display name, the ISO 15924 script code, left to right, no swipe. No `backspace` is declared, so the default comes from Unicode (spec §6.1). Wheel angles are not part of the layout: the shell sends them with `SetWheel` (the original orientation is 0°, element 0 straight up).
+## [layout] (L3–L10)
+ID `telugu`, the native name with an English display name, the ISO 15924 script code, left to right, no swipe. No `backspace` is declared, so the default comes from Unicode (spec §6.1). Wheel angles are not part of the layout: the shell sends them with `SetWheel` (the original orientation is 0°, element 0 straight up). `languages = ["te"]` names the languages whose CLDR exemplar characters the coverage check looks for (spec §3.1d).
 
-## [groups] and [preview] (L11–L23)
+## [groups] and [preview] (L12–L24)
 `consonants` lists the single consonants, `conjuncts` the conjunct keys, and `ra` the letter ra, so trakar and rafar can leave it out. The preview starts after a virama and shows the typed prefix over every consonant and conjunct (spec §3.1b).
 
-## [defaults] and [array.matras] (L25–L30)
+## [defaults] and [array.matras] (L26–L31)
 Every key gets the `matras` array unless it says otherwise: the old wheel's ten signs in `append` mode, so a swipe types the consonant followed by the sign, and a tap the bare consonant.
 
-## Key tables (L32–L126)
+## Key tables (L33–L127)
 Keys whose text is clear are named by that text (`[key."."]`, `[key."।"]`); the screens and the keys that open them have native names where a native speaker confirmed them, English ones otherwise (`docs/gaps.md`, "Names for native-speaker review"). Punctuation and signs have `array = false`, so they type their label and open no wheel. The matra key types the aa sign alone and offers every sign of the consonant array; the vowel key types the first independent vowel and offers the others. The `ృ` key types ృ; its array holds ౢ ఋ ృ ౠ ఽ and ఌ. The danda and quote keys keep the old 10-element arrays with their few entries first. Trakar, rafar and the other screen keys open their screens for one key (`after_one`, the default). The symbols key toggles the symbols screen. Dash and currency carry their arrays on the symbols screen. Backspace, space (long-press: next input method), enter and the globe key (next layout) are action keys.
 
-## Main screen (L128–L129)
+## Main screen (L129–L130)
 The set of keys on the starting screen: punctuation and quotes, the vowel and matra keys, the five vargas, the remaining consonants, the signs, the conjunct keys, the screen keys and the action keys. There are no rows or gaps: where each key sits, in the old hive grid, is the shell's geometry file's business (spec §3.1). There is no nukta and no eyelash-ra. The signs are ం and ః; the short-vowel key ఎ and the short-sign key ె carry what Telugu adds; the conjunct keys are క్ష and జ్ఞ, and ఱ is a letter.
 
-## Generated screens (L131–L135)
+## Generated screens (L132–L136)
 All are generated from `main`: every key gets its own ID, records the base key it came from as its source (so the shell draws it there) and keeps that key's array; keys with an action or a screen to open always stay. `trakar` (trakar) appends virama + ra to every consonant and conjunct except ra; `rafar` (rafar) puts ra + virama before them. Trakar and rafar keep the other keys; the screens that drop keys show only what they make plus the function keys, as intended.
 
-## Symbols screen `symbols` (L137–L139)
+## Symbols screen `symbols` (L138–L140)
 The old symbols page as a set of keys, without arrays except on dash, currency: the ASCII digits beside the script's own digits, arithmetic signs, brackets and other symbols, then the symbols key (back to the letters), the globe, space and enter. Symbols this script lacks are simply absent.

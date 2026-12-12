@@ -7,9 +7,12 @@ use super::*;
 use crate::config::*;
 use crate::limits::LAYOUT_FILE_MAX_BYTES;
 use crate::settings::BackspaceMode;
-use crate::text::{self, nfc};
+use crate::text::{self, nfc, CaseTransform};
 
 use crate::message::ids;
+
+use icu_locale::exemplar_chars::ExemplarCharacters;
+use icu_locale_core::{LanguageIdentifier, Locale};
 
 use crate::message::{Message, Parsed};
 
@@ -24,6 +27,7 @@ const TOP_FIELDS: &[&str] = &[
     "physical",
     "groups",
     "preview",
+    "speech",
     "ipa",
 ];
 const LAYOUT_FIELDS: &[&str] = &[
@@ -35,12 +39,22 @@ const LAYOUT_FIELDS: &[&str] = &[
     "swipe_allowed",
     "backspace",
     "word_sources",
+    "languages",
 ];
 const WORD_SOURCE_FIELDS: &[&str] = &["file", "format", "role"];
 const ATTR_FIELDS: &[&str] = &["array", "swipeable"];
 const KEY_EXTRA: &[&str] = &["label", "opens", "action", "mode", "long_press"];
 const LONG_PRESS_FIELDS: &[&str] = &["action", "lock", "keys"];
-const GENERATE_FIELDS: &[&str] = &["base", "keys", "prefix", "suffix", "map", "add", "others"];
+const GENERATE_FIELDS: &[&str] = &[
+    "base",
+    "keys",
+    "prefix",
+    "suffix",
+    "transform",
+    "map",
+    "add",
+    "others",
+];
 const PREVIEW_FIELDS: &[&str] = &["starts_after", "keys"];
 const OPENS_FIELDS: &[&str] = &["screen", "return"];
 const ARRAY_FIELDS: &[&str] = &["elements", "mode"];
@@ -64,11 +78,14 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let swipe = p.screen_set(&root, "swipe_screen", &keys, &defaults);
     let physical = p.physical(&root);
     let ipa = p.ipa(&root);
+    let speech = p.speech(&root);
     p.check_array_refs();
     let sets: Vec<&ScreenSet> = main.iter().chain(swipe.iter()).collect();
     p.check_opens(&keys, &sets);
     p.check_locks(&keys, &sets);
     p.check_ipa(&ipa, &sets, physical.as_ref());
+    p.check_script(&header.script, &sets);
+    p.check_coverage(&header.languages, &sets, physical.as_ref());
     let texts = all_texts(&sets, physical.as_ref());
     let grapheme_ok = text::conjuncts_cluster(texts.iter().map(String::as_str));
     let backspace_modes = text::backspace_modes(grapheme_ok);
@@ -78,6 +95,14 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     }
     if !p.d.errors.is_empty() {
         return Err(p.d.errors);
+    }
+    let mut main = main;
+    let mut swipe = swipe;
+    for set in main.iter_mut().chain(swipe.iter_mut()) {
+        for key in set.screens.values_mut().flat_map(|s| s.keys.iter_mut()) {
+            let shown = key.label.as_deref().or_else(|| key.text()).unwrap_or("");
+            key.combining = text::starts_with_mark(shown);
+        }
     }
     let layout = Layout {
         id: header.id,
@@ -89,6 +114,8 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         backspace: header.backspace.unwrap_or(backspace_modes[0]),
         backspace_modes,
         word_sources: header.word_sources,
+        languages: header.languages,
+        speech,
         groups: std::mem::take(&mut p.groups),
         preview,
         arrays: std::mem::take(&mut p.templates),
@@ -156,10 +183,21 @@ struct Generate {
     group: Vec<String>,
     prefix: String,
     suffix: String,
+    transform: Option<CaseTransform>,
     map: Vec<(String, MapTarget)>,
     add: Vec<Value>,
     others: Others,
     attrs: Attrs,
+}
+
+impl Generate {
+    fn change(&self, own: &str) -> String {
+        let affixed = nfc(&format!("{}{own}{}", self.prefix, self.suffix));
+        match self.transform {
+            Some(transform) => text::case_transform(&affixed, transform),
+            None => affixed,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -178,6 +216,7 @@ struct Header {
     swipe_allowed: bool,
     backspace: Option<BackspaceMode>,
     word_sources: Vec<WordSource>,
+    languages: Vec<String>,
 }
 
 #[derive(Debug, Default)]
@@ -216,6 +255,16 @@ impl Parser {
         let swipe = opt_bool(t, "swipe_allowed", b, &mut self.d);
         h.swipe_allowed = swipe.unwrap_or(false);
         h.backspace = opt_enum(t, "backspace", b, &mut self.d, BackspaceMode::named);
+        if let Some(list) = opt_array(t, "languages", b, &mut self.d) {
+            let lb = join(b, "languages");
+            for (i, tag) in self.strings(list, &lb).into_iter().enumerate() {
+                if tag.parse::<LanguageIdentifier>().is_err() {
+                    self.d.error(invalid_value(index(&lb, i), &tag));
+                    continue;
+                }
+                h.languages.push(tag);
+            }
+        }
         if let Some(list) = opt_array(t, "word_sources", b, &mut self.d) {
             let lb = join(b, "word_sources");
             for (i, v) in list.iter().enumerate() {
@@ -626,6 +675,7 @@ impl Parser {
         let prefix = opt_str(t, "prefix", path, &mut self.d).unwrap_or_default();
         let suffix = opt_str(t, "suffix", path, &mut self.d).unwrap_or_default();
         let others = opt_enum(t, "others", path, &mut self.d, Others::named);
+        let transform = opt_enum(t, "transform", path, &mut self.d, CaseTransform::named);
         let map = match opt_table(t, "map", path, &mut self.d) {
             Some(mt) => self.map(mt, &join(path, "map")),
             None => Vec::new(),
@@ -634,7 +684,8 @@ impl Parser {
             Some(list) => list.clone(),
             None => Vec::new(),
         };
-        if prefix.is_empty() && suffix.is_empty() && map.is_empty() && add.is_empty() {
+        let unchanged = prefix.is_empty() && suffix.is_empty() && transform.is_none();
+        if unchanged && map.is_empty() && add.is_empty() {
             self.d
                 .error(with_path(ids::LAYOUT_GENERATE_NEEDS_CHANGE, path));
         }
@@ -648,6 +699,7 @@ impl Parser {
             group,
             prefix: nfc(&prefix),
             suffix: nfc(&suffix),
+            transform,
             map,
             add,
             others: others.unwrap_or(Others::Keep),
@@ -760,8 +812,9 @@ impl Parser {
                     continue;
                 }
                 (Some((_, MapTarget::Text(text))), _) => Some(text.clone()),
-                (None, Some(own)) if generate.group.contains(&own) => {
-                    Some(nfc(&format!("{}{own}{}", generate.prefix, generate.suffix)))
+                (None, Some(own)) if generate.group.contains(&own) => Some(generate.change(&own)),
+                (None, Some(own)) if generate.transform.is_some() && generate.group.is_empty() => {
+                    Some(generate.change(&own)).filter(|new| *new != own)
                 }
                 _ => None,
             };
@@ -845,6 +898,7 @@ impl Parser {
             source: None,
             content,
             label: def.and_then(|d| d.label.clone()),
+            combining: false,
             array,
             swipeable: swipeable.unwrap_or(DEFAULT_SWIPEABLE),
             opens: def.and_then(|d| d.opens.clone()),
@@ -949,6 +1003,85 @@ impl Parser {
         }
     }
 
+    fn speech(&mut self, root: &Table) -> BTreeMap<String, BTreeMap<String, String>> {
+        let mut out = BTreeMap::new();
+        let Some(t) = opt_table(root, "speech", "", &mut self.d) else {
+            return out;
+        };
+        for (locale, v) in t {
+            let base = join("speech", locale);
+            if locale.parse::<LanguageIdentifier>().is_err() {
+                self.d.error(invalid_value(base, locale));
+                continue;
+            }
+            let Value::Table(names) = v else {
+                self.d.error(invalid_type(base, "table"));
+                continue;
+            };
+            let names = self.string_map(names, &base);
+            let names = names.iter().map(|(k, v)| (nfc(k), nfc(v))).collect();
+            out.insert(locale.clone(), names);
+        }
+        out
+    }
+
+    fn check_script(&mut self, code: &str, sets: &[&ScreenSet]) {
+        let Some(script) = text::script_named(code) else {
+            return;
+        };
+        let mut seen: BTreeSet<(String, char)> = BTreeSet::new();
+        for set in sets {
+            for (name, screen) in &set.screens {
+                for key in &screen.keys {
+                    let elements = key.array.iter().flat_map(|a| a.elements.iter());
+                    let texts = key.text().into_iter().chain(elements.map(String::as_str));
+                    for c in texts.flat_map(str::chars) {
+                        if text::fits_script(c, script) || !seen.insert((key.id.clone(), c)) {
+                            continue;
+                        }
+                        let m = Message::new(ids::LAYOUT_FOREIGN_SCRIPT)
+                            .arg("screen", name)
+                            .arg("key", &key.id)
+                            .arg("character", c);
+                        self.d.warn(m);
+                    }
+                }
+            }
+        }
+    }
+
+    fn check_coverage(
+        &mut self,
+        languages: &[String],
+        sets: &[&ScreenSet],
+        physical: Option<&Physical>,
+    ) {
+        if languages.is_empty() {
+            return;
+        }
+        let outputs = outputs(sets, physical);
+        for tag in languages {
+            let Ok(locale) = tag.parse::<Locale>() else {
+                continue;
+            };
+            let Ok(exemplars) = ExemplarCharacters::try_new_main(&locale.into()) else {
+                continue;
+            };
+            let chars = exemplars.code_points().iter_chars().map(String::from);
+            let strings = exemplars.strings().iter().map(str::to_string);
+            for exemplar in chars.chain(strings) {
+                let exemplar = nfc(&exemplar);
+                if outputs.iter().any(|o| o.contains(exemplar.as_str())) {
+                    continue;
+                }
+                let m = Message::new(ids::LAYOUT_COVERAGE_MISSING)
+                    .arg("language", tag)
+                    .arg("text", exemplar);
+                self.d.warn(m);
+            }
+        }
+    }
+
     fn check_ipa(
         &mut self,
         ipa: &BTreeMap<String, Vec<String>>,
@@ -1001,6 +1134,28 @@ fn all_texts(sets: &[&ScreenSet], physical: Option<&Physical>) -> Vec<String> {
         texts.extend(p.map.values().cloned());
     }
     texts
+}
+
+fn outputs(sets: &[&ScreenSet], physical: Option<&Physical>) -> Vec<String> {
+    let mut out = Vec::new();
+    for set in sets {
+        for key in set.screens.values().flat_map(|s| &s.keys) {
+            let own = key.text().unwrap_or("");
+            out.push(own.to_string());
+            if let Some(array) = &key.array {
+                for element in &array.elements {
+                    out.push(element.clone());
+                    if array.mode == ArrayMode::Append {
+                        out.push(nfc(&format!("{own}{element}")));
+                    }
+                }
+            }
+        }
+    }
+    if let Some(p) = physical {
+        out.extend(p.map.values().cloned());
+    }
+    out
 }
 
 fn reference(entry: &str) -> Option<&str> {

@@ -59,9 +59,12 @@ pub mod ids {
     pub const LAYOUT_LOCK_NOT_ON_SCREEN: &str = "layout-lock-not-on-screen";
     pub const LAYOUT_BACKSPACE_UNAVAILABLE: &str = "layout-backspace-unavailable";
     pub const LAYOUT_IPA_ABSENT_TEXT: &str = "layout-ipa-absent-text";
+    pub const LAYOUT_FOREIGN_SCRIPT: &str = "layout-foreign-script";
+    pub const LAYOUT_COVERAGE_MISSING: &str = "layout-coverage-missing";
 
     pub const I18N_INVALID_LOCALE: &str = "i18n-invalid-locale";
     pub const I18N_CATALOG_SYNTAX: &str = "i18n-catalog-syntax";
+    pub const SPEECH_SOURCE_SYNTAX: &str = "speech-source-syntax";
 
     pub const MASTER_LAYOUT_COUNT: &str = "master-layout-count";
     pub const MASTER_DUPLICATE_LAYOUT: &str = "master-duplicate-layout";
@@ -103,8 +106,11 @@ pub mod ids {
         LAYOUT_LOCK_NOT_ON_SCREEN,
         LAYOUT_BACKSPACE_UNAVAILABLE,
         LAYOUT_IPA_ABSENT_TEXT,
+        LAYOUT_FOREIGN_SCRIPT,
+        LAYOUT_COVERAGE_MISSING,
         I18N_INVALID_LOCALE,
         I18N_CATALOG_SYNTAX,
+        SPEECH_SOURCE_SYNTAX,
         MASTER_LAYOUT_COUNT,
         MASTER_DUPLICATE_LAYOUT,
         SETTINGS_UNKNOWN_LAYOUT,

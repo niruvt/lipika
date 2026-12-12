@@ -5,6 +5,7 @@ id = "odia"
 name = "ଓଡ଼ିଆ"
 display_names = { en = "Odia" }
 script = "Orya"
+languages = ["or"]
 direction = "ltr"
 swipe_allowed = false
 

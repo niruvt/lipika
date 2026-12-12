@@ -8,6 +8,9 @@ publish.workspace = true
 
 [dependencies]
 fluent-bundle.workspace = true
+icu_casemap.workspace = true
+icu_locale.workspace = true
+icu_locale_core.workspace = true
 icu_normalizer.workspace = true
 icu_properties.workspace = true
 icu_segmenter.workspace = true

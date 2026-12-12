@@ -1,10 +1,16 @@
 use icu_normalizer::ComposingNormalizerBorrowed;
 
+use icu_casemap::options::TitlecaseOptions;
+use icu_casemap::CaseMapper;
+
+use icu_locale_core::LanguageIdentifier;
+
 use icu_properties::props::GeneralCategory;
 use icu_properties::props::IndicSyllabicCategory as Insc;
-use icu_properties::props::Script;
+use icu_properties::props::{DefaultIgnorableCodePoint, NamedEnumeratedProperty, Script};
+use icu_properties::script::ScriptWithExtensions;
 
-use icu_properties::CodePointMapData;
+use icu_properties::{CodePointMapData, CodePointSetData};
 
 use icu_segmenter::options::WordBreakInvariantOptions;
 
@@ -173,4 +179,64 @@ fn is_stacker(c: char) -> bool {
 
 fn insc(c: char) -> Insc {
     CodePointMapData::<Insc>::new().get(c)
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CaseTransform {
+    Uppercase,
+    Lowercase,
+    Titlecase,
+}
+
+impl CaseTransform {
+    pub(crate) fn named(name: &str) -> Option<Self> {
+        match name {
+            "uppercase" => Some(Self::Uppercase),
+            "lowercase" => Some(Self::Lowercase),
+            "titlecase" => Some(Self::Titlecase),
+            _ => None,
+        }
+    }
+}
+
+pub fn case_transform(text: &str, transform: CaseTransform) -> String {
+    let mapper = CaseMapper::new();
+    let root = LanguageIdentifier::default();
+    let mapped = match transform {
+        CaseTransform::Uppercase => mapper.uppercase_to_string(text, &root),
+        CaseTransform::Lowercase => mapper.lowercase_to_string(text, &root),
+        CaseTransform::Titlecase => {
+            let options = TitlecaseOptions::default();
+            mapper.titlecase_segment_with_only_case_data_to_string(text, &root, options)
+        }
+    };
+    nfc(&mapped)
+}
+
+pub fn is_mark(c: char) -> bool {
+    matches!(
+        CodePointMapData::<GeneralCategory>::new().get(c),
+        GeneralCategory::NonspacingMark
+            | GeneralCategory::SpacingMark
+            | GeneralCategory::EnclosingMark
+    )
+}
+
+pub fn starts_with_mark(text: &str) -> bool {
+    text.chars().next().is_some_and(is_mark)
+}
+
+pub fn unpronounceable(text: &str) -> bool {
+    let ignorable = CodePointSetData::new::<DefaultIgnorableCodePoint>();
+    !text.is_empty() && text.chars().all(|c| is_mark(c) || ignorable.contains(c))
+}
+
+pub fn script_named(code: &str) -> Option<Script> {
+    Script::try_from_str(code)
+}
+
+pub fn fits_script(c: char, script: Script) -> bool {
+    let extensions = ScriptWithExtensions::new();
+    let own = extensions.get_script_val(c);
+    own == Script::Common || own == Script::Inherited || extensions.has_script(c, script)
 }

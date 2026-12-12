@@ -5,6 +5,7 @@ id = "telugu"
 name = "తెలుగు"
 display_names = { en = "Telugu" }
 script = "Telu"
+languages = ["te"]
 direction = "ltr"
 swipe_allowed = false
 

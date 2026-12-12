@@ -58,6 +58,8 @@ pub fn element_ranges(array: &Array, start_angle: f32) -> Vec<ElementRange> {
             first: slot,
             last: slot,
             text: text.clone(),
+            combining: text::starts_with_mark(text),
+            spoken: String::new(),
         });
     }
     let wraps = out.len() > 1 && out[0].text.is_empty() && out[out.len() - 1].text.is_empty();

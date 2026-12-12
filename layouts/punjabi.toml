@@ -5,6 +5,7 @@ id = "punjabi"
 name = "ਪੰਜਾਬੀ"
 display_names = { en = "Punjabi" }
 script = "Guru"
+languages = ["pa"]
 direction = "ltr"
 swipe_allowed = false
 

@@ -9,6 +9,7 @@ pub mod limits;
 pub mod master;
 pub mod message;
 pub mod settings;
+pub mod speech;
 pub mod state;
 pub mod text;
 

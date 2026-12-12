@@ -5,6 +5,7 @@ id = "gujarati"
 name = "ગુજરાતી"
 display_names = { en = "Gujarati" }
 script = "Gujr"
+languages = ["gu"]
 direction = "ltr"
 swipe_allowed = false
 

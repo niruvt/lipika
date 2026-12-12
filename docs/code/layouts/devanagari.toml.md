@@ -2,23 +2,23 @@
 
 The Devanagari layout (milestones 5d and its follow-up): designed fresh in our model after the old Swarachakra. It lists which keys each screen has and what they type; placement is the shell's.
 
-## [layout] (L3–L9)
-ID `devanagari`, the native name with an English display name, the ISO 15924 script code, left to right, no swipe. No `backspace` is declared, so the default comes from Unicode (spec §6.1). Wheel angles are not part of the layout: the shell sends them with `SetWheel` (the original orientation is 0°, element 0 straight up).
+## [layout] (L3–L10)
+ID `devanagari`, the native name with an English display name, the ISO 15924 script code, left to right, no swipe. No `backspace` is declared, so the default comes from Unicode (spec §6.1). Wheel angles are not part of the layout: the shell sends them with `SetWheel` (the original orientation is 0°, element 0 straight up). `languages = ["mr", "hi"]` names the languages whose CLDR exemplar characters the coverage check looks for (spec §3.1d).
 
-## [groups] and [preview] (L11–L23)
+## [groups] and [preview] (L12–L24)
 `consonants` lists the single consonants, `conjuncts` the conjunct keys, and `ra` the letter ra, so trakar and rafar can leave it out. The preview starts after a virama and shows the typed prefix over every consonant and conjunct (spec §3.1b).
 
-## [defaults] and [array.matras] (L25–L30)
+## [defaults] and [array.matras] (L26–L31)
 Every key gets the `matras` array unless it says otherwise: the old wheel's ten signs in `append` mode, so a swipe types the consonant followed by the sign, and a tap the bare consonant.
 
-## Key tables (L32–L145)
+## Key tables (L33–L146)
 Keys whose text is clear are named by that text (`[key."."]`, `[key."।"]`); the screens and the keys that open them have native names where a native speaker confirmed them, English ones otherwise (`docs/gaps.md`, "Names for native-speaker review"). Punctuation and signs have `array = false`, so they type their label and open no wheel. The matra key types the aa sign alone and offers every sign of the consonant array; the vowel key types the first independent vowel and offers the others. The `ृ` key types ृ; its array holds the vocalic and loanword letters and signs (ॢ ऋ ॄ ॠ ॲ ऑ ऽ ॆ ॊ ऌ). The danda and quote keys keep the old 10-element arrays with their few entries first. Trakar, rafar and the other screen keys open their screens for one key (`after_one`, the default), and a long-press locks the nukta screen until nukta is pressed again. The symbols key toggles the symbols screen. Dash and currency carry their arrays on the symbols screen. Backspace, space (long-press: next input method), enter and the globe key (next layout) are action keys.
 
-## Main screen (L147–L148)
+## Main screen (L148–L149)
 The set of keys on the starting screen: punctuation and quotes, the vowel and matra keys, the five vargas, the remaining consonants, the signs, the conjunct keys, the screen keys and the action keys. There are no rows or gaps: where each key sits, in the old hive grid, is the shell's geometry file's business (spec §3.1). The right-column signs are anusvara ं, chandrabindu ँ and the candra signs ॅ and ॉ, plus visarga ः; the conjunct keys are क्ष, ज्ञ, श्र and त्र (प्र has no key, see `docs/gaps.md`).
 
-## Generated screens (L150–L160)
+## Generated screens (L151–L161)
 All are generated from `main`: every key gets its own ID, records the base key it came from as its source (so the shell draws it there) and keeps that key's array; keys with an action or a screen to open always stay. `नुक्ता` (nukta) maps each consonant that has a nukta form to that form and adds the bare nukta key (`add = ["@़"]`), and drops every other plain key; `ऱ्य` (eyelash-ra) maps य and ह to र्‍य and र्‍ह (ra, virama, zero width joiner, consonant) and drops every other plain key; `रकार` (trakar) appends virama + ra to every consonant and conjunct except ra; `रफार` (rafar) puts ra + virama before them. Trakar and rafar keep the other keys; the screens that drop keys show only what they make plus the function keys, as intended.
 
-## Symbols screen `चिन्हे` (L162–L164)
+## Symbols screen `चिन्हे` (L163–L165)
 The old symbols page as a set of keys, without arrays except on dash, currency: the ASCII digits beside the script's own digits, arithmetic signs, brackets and other symbols, then the symbols key (back to the letters), the globe, space and enter. Symbols this script lacks are simply absent.

@@ -5,6 +5,7 @@ id = "asomiya"
 name = "অসমীয়া"
 display_names = { en = "Asomiya" }
 script = "Beng"
+languages = ["as"]
 direction = "ltr"
 swipe_allowed = false
 

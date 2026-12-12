@@ -36,7 +36,7 @@ What the old project (`niruvt/swarachakra`) does that our model cannot express, 
 ## Shell-stage items
 
 23. **Malayalam എ wheel angle.** The 12-element എ key puts the vowels on the right half and their signs mirrored on the left when its wheel starts at 15°. That `start_angle` is shell data now: the shell's geometry file must send it with `SetWheel` as a per-key override for `എ`.
-24. **Latin shifted screen.** The shifted Latin screen is still written by hand, so its capitals record no source key and the geometry file must place them itself. The case transform of milestone 5e will generate it from `main`, so each capital records its lower-case source.
+24. **Latin shifted screen.** Resolved in 5e: the shifted screen is generated from `main` with `transform = "uppercase"`, so each capital records its lower-case source.
 25. ~~Shared punctuation IDs.~~ Obsolete: key IDs never decide placement (spec §3.1), so `.`, `,` and `"` are literal IDs again on every screen.
 
 ## Names for native-speaker review

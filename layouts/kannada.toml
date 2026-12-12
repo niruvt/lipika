@@ -5,6 +5,7 @@ id = "kannada"
 name = "ಕನ್ನಡ"
 display_names = { en = "Kannada" }
 script = "Knda"
+languages = ["kn"]
 direction = "ltr"
 swipe_allowed = false
 

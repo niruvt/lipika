@@ -5,6 +5,7 @@ id = "bangla"
 name = "বাংলা"
 display_names = { en = "Bangla" }
 script = "Beng"
+languages = ["bn"]
 direction = "ltr"
 swipe_allowed = false
 
