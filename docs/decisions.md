@@ -14,7 +14,7 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - No local compiling, building or testing; GitHub Actions only.
 - No waiting for or polling CI; the user says "proceed" or "failed"; on failure the implementation session fetches only the trimmed failure summary itself, from the run's `failure-summary` error annotation (fallback: the user pastes it).
 - CI runs with read-only repository permissions; the one exception is the lock-file workflow, which may commit only `Cargo.lock`.
-- The implementation session owns code and build files (incl. `Cargo.lock`) and marks its milestones `done` in `docs/milestones.md` once the user reports CI passed.
+- The implementation session owns code and build files (incl. `Cargo.lock`) and either session marks a milestone `done` as soon as it sees CI passed on its last commit.
 - The English message catalog is compiled into the library as the final fallback; shells may load a newer one over it.
 - Default labels of action keys get message IDs in M4.
 - One-key screens (`after_one`, e.g. shift, nukta) are used up only by a key that types text; backspace and other actions leave them open.

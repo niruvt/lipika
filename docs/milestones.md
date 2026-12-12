@@ -11,7 +11,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 3 | Text utilities and backspace modes (except `last_input`) | §6, §13 (tests 29, 31) | 29 (partly), 31 | done |
 | 4 | Engine: taps, screens, `state()`, `layout()`, repeat escalation | §5, §6.2, §7.1, §13 | 4–5, 30 | done |
 | 5 | Touch chakra incl. moved chakras; `last_input` | §5, §6.1, §7.2, §13 | 6–9, 29 (rest) | done |
-| 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | §3.1, §3.1a, §3.2, §3.5, §5.3, §7.2, §13 (tests 6, 36–42) | 36–42 (incl. 37a) | todo |
+| 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | §3.1, §3.1a, §3.2, §3.5, §5.3, §7.2, §13 (tests 6, 36–42) | 36–42 (incl. 37a) | done |
 | 6 | Physical keyboard chakra, chords, timers | §5, §8, §13 | 10–16 | todo |
 | 7 | Lexicon, v1 readers, compiled cache | §9.1, §11, §13 | 20–21 | todo |
 | 8 | Suggestions (completions, suffixes, next word) | §9.2, §13 | 22–24 | todo |
