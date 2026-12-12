@@ -93,6 +93,14 @@ layouts = ["devanagari.toml", "malayalam.toml", "bangla.toml", "latin.toml"]
 ```
 - The engine is created from the master file plus the bytes of every layout it names; layout `id`s must be unique. User settings `layout_order` and `enabled` (lists of layout ids, edited by the front ends) override the master's order; layouts missing from `layout_order` follow at the end in master order; unknown ids are ignored with a warning. `next_layout` cycles through the enabled layouts in that order. At least one layout must be enabled.
 
+### 3.1d Unicode-driven layout features
+All data below comes from ICU4X / CLDR (Unicode-3.0 licence, GPLv3-compatible).
+- **Case transform.** A generated screen may use `transform = "uppercase" | "lowercase" | "titlecase"` instead of (or with) `prefix`/`suffix`. Keys are transformed with Unicode full case mapping (e.g. ß → SS, ﬁ → FI); keys whose text has no case are kept. Typical use: the shift screen of any cased script (Latin, Greek, Cyrillic, Armenian, Georgian, …) is generated from `main`.
+- **Script check.** Every output text is checked against the layout's `script` using Unicode `Script` / `Script_Extensions`; characters from another script (other than common punctuation, digits, symbols and inherited marks) give a **warning** naming the key.
+- **Coverage check.** Optional `[layout] languages = ["mr", "hi", …]` (BCP-47). For each, CLDR's main exemplar characters that no key, ring or generated screen can type give a **warning** (e.g. "this layout can't type ळ for mr"). Without `languages`, no coverage check.
+- **Combining marks.** `layout()` and `state()` flag every label that starts with a combining mark (`General_Category` Mn, Mc, Me), so every shell can draw it on a dotted circle ◌ (U+25CC), e.g. ◌ि.
+- **Hangul.** Conjoining jamo typed one by one are composed into syllables by the NFC normalization already applied to all output (ᄒ + ᅡ + ᆫ = 한), so Korean layouts need no special code.
+
 ### 3.2 Example: Marathi (chakra only)
 
 ```toml
@@ -299,6 +307,7 @@ enum Action {
 ## 6. Text handling and backspace
 
 - All output is NFC-normalized.
+- Word boundaries for scripts written without spaces (Thai, Lao, Khmer, Burmese) use the ICU4X word segmenter's LSTM or dictionary data (Unicode-3.0). The Chinese/Japanese dictionary stays **disabled** until the licence of its third-party sources (notably IPADIC) is confirmed GPLv3-compatible.
 - Segmentation follows the latest UAX #29. Recommended implementation: **ICU4X** (`icu_segmenter`, `icu_properties`, `icu_normalizer`; Unicode-3.0 licence, maintained by the Unicode Consortium, tracks the latest Unicode). Claude Code verifies availability of each needed property before relying on it. Normalization also uses ICU4X (`icu_normalizer`), so all Unicode behaviour comes from one source and one Unicode version; milestone 3 replaces the `unicode-normalization` crate used in milestone 1.
 - The core computes **what** to delete from `before_cursor` and returns `DeleteBefore(text)`; shells never count characters.
 - **Text mirror.** The core keeps its own copy of the text before the cursor and updates it after every `Commit` and `DeleteBefore` it emits. Every `Context` event from the shell replaces the copy: the shell is the authority. If the copy is empty while the shell may still have more text, the core deletes nothing until the shell reports again; it never guesses.
@@ -502,6 +511,14 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 48. Master file: `next_layout` follows settings `layout_order` limited to `enabled`; missing ids follow in master order; duplicate ids are rejected; `state()` reports the active layout.
 49. Backspace availability: a Devanagari layout offers `grapheme` (default); a Kannada fixture does not, defaults to `akshara`, and settings asking for `grapheme` on it are rejected; a Latin layout offers `grapheme`.
 
+**Unicode-driven features (milestone 5e; 55 in milestone 7)**
+50. A generated shift screen with `transform = "uppercase"` turns a → A and ß → SS in place; digits and punctuation are kept.
+51. A Devanagari layout containing a Bengali letter warns, naming the key; common punctuation and digits do not warn.
+52. With `languages = ["mr"]`, a layout missing ळ warns; with every exemplar covered, no warning; without `languages`, no check.
+53. Labels starting with a combining mark (ि, ं, ्) are flagged in `layout()` and `state()`; base letters are not.
+54. Typing conjoining jamo ᄒ, ᅡ, ᆫ commits text that normalizes to 한; backspace by `grapheme` removes the whole syllable.
+55. (Milestone 7) Word boundaries for Thai, Lao, Khmer and Burmese text come from the ICU4X segmenter: `word` backspace, lexicon tokenizing and learning split such text into words although it has no spaces.
+
 **Robustness**
 33. Inputs over every size limit are rejected without a panic; FFI functions return errors instead of unwinding.
 34. Fuzz targets (layout parser, settings parser, every format reader, catalog loader, user-data loader, event stream) run without panics.
@@ -520,8 +537,10 @@ One milestone per session; done only when its tests pass.
 | 5 | Touch chakra incl. moved chakras; `last_input` | 6–9, 29 (rest) |
 | 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | 36–42 |
 | 5c | Gaps, groups, generated screens, preview modes, long-press, master file and layout order, per-script backspace availability | 43–49 |
+| 5d | First real layouts, designed fresh; gap report | layouts validate |
+| 5e | Case transform, script and coverage checks, combining-mark flags, Hangul via NFC | 50–54 |
 | 6 | Physical keyboard chakra, chords, timers | 10–16 |
-| 7 | Lexicon, v1 readers, compiled cache | 20–21 |
+| 7 | Lexicon, v1 readers, compiled cache; word segmentation for scripts without spaces | 20–21, 55 |
 | 8 | Suggestions (completions, suffixes, next word) | 22–24 |
 | 9 | Learning store and encryption | 25–28 |
 | 10 | Swipe capture and decoding | 17–19 |

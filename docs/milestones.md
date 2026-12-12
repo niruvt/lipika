@@ -14,8 +14,9 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | §3.1, §3.1a, §3.2, §3.5, §5.3, §7.2, §13 (tests 6, 36–42) | 36–42 (incl. 37a) | done |
 | 5c | Gaps, groups, generated screens, preview modes, long-press, master file and layout order, per-script backspace availability | §3.1b, §3.1c, §3.5, §4, §5.3, §5.4, §6.1, §13 (tests 43–49) | 43–49 | todo |
 | 5d | First real layouts: 9 Indic scripts + Latin, designed fresh from the old Swarachakra; gap report | §3 (all), §6.1, this file | all layouts parse and validate | todo |
+| 5e | Unicode-driven layout features: case transform, script check, coverage check, combining-mark flags, Hangul via NFC | §3.1d, §13 (tests 50–54) | 50–54 | todo |
 | 6 | Physical keyboard chakra, chords, timers | §5, §8, §13 | 10–16 | todo |
-| 7 | Lexicon, v1 readers, compiled cache | §9.1, §11, §13 | 20–21 | todo |
+| 7 | Lexicon, v1 readers, compiled cache; word segmentation for scripts without spaces | §6, §9.1, §11, §13 | 20–21, 55 | todo |
 | 8 | Suggestions (completions, suffixes, next word) | §9.2, §13 | 22–24 | todo |
 | 9 | Learning store and encryption | §9.4, §11, §13 | 25–28 | todo |
 | 10 | Swipe capture and decoding | §7.3, §9.3, §13 | 17–19 | todo |
@@ -70,9 +71,28 @@ Goal: the first real layouts, written **fresh in our model**, using the old proj
 4. **Remove visual fields**: `width` and `shade` are no longer layout fields (they become unknown fields); remove the row-width warning. Update all fixtures and the Marathi fixture to the §3.2 example (no vowel row; अ with an inline whole-vowel ring; nukta, trakar and rafar screens; 10-slot matra template in `append` mode). Ring contents may stay placeholders until the original files are in `reference/`.
 5. Update existing tests that depended on the old 8-slot ring or on `width`; add tests 36–42.
 
+## Milestone 5e: tasks
+
+1. Case transform for generated screens; use it for the Latin shift screen from 5d.
+2. Script check and optional `languages` coverage check (CLDR exemplar characters) as validator warnings; add `languages` to the real layouts from 5d.
+3. Combining-mark flags in `layout()` and `state()`.
+4. Hangul composition test via NFC (no new code expected).
+5. Check that every ICU4X data set used is under Unicode-3.0 and allowed by `deny.toml`.
+6. Tests 50–54.
+
+## Milestone 7: note
+
+Also: word boundaries via the ICU4X word segmenter for Thai, Lao, Khmer and Burmese (LSTM or dictionary data) in `word` backspace, lexicon tokenizing and learning; test 55. Keep the Chinese/Japanese dictionary disabled until its third-party licences (notably IPADIC) are confirmed GPLv3-compatible.
+
 ## Later: shell stage (not core)
 
 Visual configuration lives in the shells' own TOML files, designed when the shells are built: key widths and sizes, shades and colours, hive or rectangle style, how empty ring slots and merged blanks are drawn, chakra radius.
+
+**Shell-stage items from Unicode:** right-to-left layouts follow the Unicode Bidirectional Algorithm, and bracket labels are mirrored using Unicode `Bidi_Mirrored` data (via ICU4X or the MIT/Apache `unicode-bidi` crate); labels flagged as combining marks are drawn on ◌.
+
+## Later: after the core
+
+- Export layouts to Unicode's CLDR keyboard format (LDML Keyboard 3.0), so other systems can use them.
 
 **Learning task, first step of the shell stage (Android/iOS):**
 - Study `niruvt/swarachakra`'s hive geometry and reproduce it **identically**: row offsets, key widths and gaps (`hex_*_themea_1..5.xml`), the five keyboard heights (`INDIC_KEY_HEIGHT_FRACTIONS`, `LATIN_KEY_HEIGHT_FRACTIONS`), portrait/landscape and phone/tablet variants, chakra size and placement. The user's ten years of muscle memory depend on it.
