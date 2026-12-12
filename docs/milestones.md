@@ -59,14 +59,15 @@ Besides its own tasks, replace the `unicode-normalization` crate with ICU4X `icu
 Spec §3.1, §3.1b, §3.5, §5.1, §7.1, tests 1, 42, 43, 45.
 
 1. **Parser:** a screen is `keys = [ … ]` (unordered) instead of `[[screen.x.row]]`; remove rows, row-level attributes (screen-level attributes replace them) and `"@gap"`. Key IDs: literal text, or the `[key.id]` name; reject duplicate IDs on one screen. `SetGeometry` keys are by ID.
-2. **Generated screens:** add `map` (base key text → new text; mapped keys keep their base ID, ring and mode; an entry naming no base key is rejected); `others = "keep" | "drop"` replaces `blank` (function keys always kept).
+2. **Generated screens:** add `map` (base key text → new text; mapped keys keep their base ID, array and mode; an entry naming no base key is rejected); `others = "keep" | "drop"` replaces `blank` (function keys always kept).
 3. **`opens`** without `return` means `after_one`.
 4. **Layouts:** convert every layout in `layouts/` and every fixture; drop all `@gap`s and row order (placement goes to the shell's geometry file later; the hive grid is reproduced there, see "Later: shell stage").
 5. **Malayalam:**
-   - Remove the `short_vowels`, `short_signs` and old `chillu` ring keys.
-   - New key `[key."എ"]`: label/text `എ`, inline ring `directions = 12, start_angle = 15`, mode `replace`, vowels on the right half (slots 0–5), their signs mirrored on the left half (slot 11 − i): `ring = ["എ","ഒ","ഋ","ൠ","ഌ","ൡ","ൣ","ൢ","ൄ","ൃ","ൊ","െ"]`.
+   - Remove the `short_vowels`, `short_signs` and old `chillu` array keys.
+   - New key `[key."എ"]`: label/text `എ`, 12-element array (mode `replace`); with the shell's `start_angle = 15`, vowels sit on the right half (elements 0–5) and their signs mirrored on the left half (element 11 − i): `array = ["എ","ഒ","ഋ","ൠ","ഌ","ൡ","ൣ","ൢ","ൄ","ൃ","ൊ","െ"]`.
    - New key `[key."ചില്ല്"]`: label `ർ`, `opens = { screen = "ചില്ല്" }`.
-   - `[screen."ചില്ല്"]`: `generate = { base = "main", map = { "ക" = "ൿ", "ണ" = "ൺ", "ന" = "ൻ", "ര" = "ർ", "ല" = "ൽ", "ള" = "ൾ", "മ" = "ൔ", "യ" = "ൕ", "ഴ" = "ൖ" }, others = "drop" }`; chillu keys have no ring (`chakra = false`).
+   - `[screen."ചില്ല്"]`: `generate = { base = "main", map = { "ക" = "ൿ", "ണ" = "ൺ", "ന" = "ൻ", "ര" = "ർ", "ല" = "ൽ", "ള" = "ൾ", "മ" = "ൔ", "യ" = "ൕ", "ഴ" = "ൖ" }, others = "drop" }`; chillu keys have no array (`array = false`).
+5a. **Arrays** (spec §3.1a, §3.5, §5.1, §5.3, §7.2, §8, tests 36–42): rename rings to arrays (`[array.name]`, `elements`, key attribute `array` = template | inline table | plain list | `false`); remove `directions`, `start_angle` and the ring-level `physical` from layouts; array length is the count (2–12). Add events `SetWheel` (start_angle default and per-key overrides, compass table) and `PickElement`. In the Malayalam എ key, drop `start_angle = 15` (it goes to the shell's geometry file in A1; note it in `docs/gaps.md` as a shell-stage item).
 6. **Native names:** in every layout, rename script-specific key IDs and screen names to the layout's language (`नुक्ता`, `ऱ्य`, `ചില്ല്`, …); keep `main` and the shared action keys neutral (spec §3.1).
 7. Update tests 1, 42, 43, 45 and the code docs.
 
@@ -116,7 +117,7 @@ Also: word boundaries via the ICU4X word segmenter for Thai, Lao, Khmer and Burm
 
 ## Later: shell stage (not core)
 
-Visual configuration lives in the shells' own TOML files, designed when the shells are built: key widths and sizes, shades and colours, hive or rectangle style, how empty ring slots and merged blanks are drawn, chakra radius.
+Visual configuration lives in the shells' own TOML files, designed when the shells are built: key widths and sizes, shades and colours, hive or rectangle style, wheel angles (`start_angle`, per-key overrides, compass ties; sent with `SetWheel`), how empty elements and merged blanks are drawn, chakra radius.
 
 **Shell-stage items from Unicode:** right-to-left layouts follow the Unicode Bidirectional Algorithm, and bracket labels are mirrored using Unicode `Bidi_Mirrored` data (via ICU4X or the MIT/Apache `unicode-bidi` crate); labels flagged as combining marks are drawn on ◌.
 
