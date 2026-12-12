@@ -28,6 +28,8 @@ const LAO: &str = "ພາສາລາວງ່າຍດາຍ";
 const KHMER: &str = "ភាសាខ្មែរងាយស្រួល";
 const BURMESE: &str = "မြန်မာဘာသာစကား";
 
+type Case = (WordFormat, &'static [u8], Vec<(String, u64)>);
+
 fn layout(script: &str, keys: &[String]) -> String {
     let list: Vec<String> = keys.iter().map(|k| format!("\"{k}\"")).collect();
     format!(
@@ -94,7 +96,7 @@ fn unique_chars(texts: &[&str]) -> Vec<String> {
 
 #[test]
 fn every_v1_reader_yields_its_pairs() {
-    let cases: Vec<(WordFormat, &[u8], Vec<(String, u64)>)> = vec![
+    let cases: Vec<Case> = vec![
         (
             WordFormat::Plain,
             PLAIN,
