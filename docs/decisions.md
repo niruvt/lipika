@@ -80,6 +80,6 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - Transliteration input is rejected for every script.
 - Conversion engines (Chinese, Japanese, …) are supported through one core interface declared per layout (`conversion = { engine, sources }`); built-in `table` engine now (8b); Rime, Mozc or others later behind the same interface.
 - Emoji screen (8c): switched on/off in the master file, overridable by the user setting; categories, variants, recents (encrypted, learning only) and search; data from Unicode/CLDR added by the user.
-- Spoken names for screen readers for every key, ring slot and action (layout `[speech]`, CLDR annotations, Unicode names) (5e).
-- Every script shows its native digits: `native_digits` transform and a missing-digits warning (5e).
+- Spoken names for screen readers for every key, ring slot and action: the output itself by default (कि), `[speech]` overrides, CLDR annotations / Unicode names only for unpronounceable outputs (5e).
+- Scripts with their own digits include them as keys in their layouts (5d); no digit conversion and no warning for scripts without native digits.
 - Compose sequences per layout (`[compose]`), mainly for physical keyboards (6).

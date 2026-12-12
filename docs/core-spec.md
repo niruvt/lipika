@@ -100,8 +100,7 @@ All data below comes from ICU4X / CLDR (Unicode-3.0 licence, GPLv3-compatible).
 - **Script check.** Every output text is checked against the layout's `script` using Unicode `Script` / `Script_Extensions`; characters from another script (other than common punctuation, digits, symbols and inherited marks) give a **warning** naming the key.
 - **Coverage check.** Optional `[layout] languages = ["mr", "hi", …]` (BCP-47). For each, CLDR's main exemplar characters that no key, ring or generated screen can type give a **warning** (e.g. "this layout can't type ळ for mr"). Without `languages`, no coverage check.
 - **Combining marks.** `layout()` and `state()` flag every label that starts with a combining mark (`General_Category` Mn, Mc, Me), so every shell can draw it on a dotted circle ◌ (U+25CC), e.g. ◌ि.
-- **Native digits.** `transform = "native_digits"` on a generated screen replaces ASCII digits 0–9 with the digits of the layout script's CLDR numbering system (e.g. ० १ २ … for Devanagari). A layout whose script has native digits but cannot type them gets a **warning**: every script shows its native digits.
-- **Spoken names.** Every key, ring slot and action has a spoken name for screen readers, exposed by `layout()` and `state()` in the UI locale. Sources, first match wins: the layout's optional `[speech.<locale>]` table (`"क" = "क"`, `"ि" = "इ की मात्रा"`); CLDR annotations; the Unicode character name. A ring slot is spoken with a translatable pattern combining key and slot (e.g. "क, ि"); actions use their message IDs. Data from CLDR is added by the user.
+- **Spoken names.** Every key, ring slot and action has a spoken name for screen readers, exposed by `layout()` and `state()` in the UI locale. By default the spoken name is **the output itself** (क for the key, कि for its ि slot), pronounced by the screen reader's voice. The layout's optional `[speech.<locale>]` table overrides any entry. Only outputs a voice cannot pronounce (a lone combining mark, ZWJ/ZWNJ and other invisible characters, unusual symbols) fall back to CLDR annotations, then the Unicode character name. Actions use their message IDs. CLDR data is added by the user.
 - **Hangul.** Conjoining jamo typed one by one are composed into syllables by the NFC normalization already applied to all output (ᄒ + ᅡ + ᆫ = 한), so Korean layouts need no special code.
 
 ### 3.1e Conversion engines (Chinese, Japanese, and similar)
@@ -535,9 +534,8 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 54. Typing conjoining jamo ᄒ, ᅡ, ᆫ commits text that normalizes to 한; backspace by `grapheme` removes the whole syllable.
 55. (Milestone 7) Word boundaries for Thai, Lao, Khmer and Burmese text come from the ICU4X segmenter: `word` backspace, lexicon tokenizing and learning split such text into words although it has no spaces.
 
-**Digits, speech, conversion, emoji, compose**
-56. `transform = "native_digits"` turns 0–9 into ०–९ on a Devanagari layout; a Devanagari layout without native digits warns.
-57. Spoken names: a `[speech.mr]` entry wins; without it, the CLDR annotation, then the Unicode name; a ring slot uses the pattern; actions use message IDs.
+**Speech, conversion, emoji, compose**
+57. Spoken names: by default the output itself (क; कि for its ि slot); a `[speech.mr]` entry overrides; a lone mark or ZWJ falls back to the CLDR annotation, then the Unicode name; actions use message IDs.
 58. Conversion with the `table` engine: typed keys build the reading as composing text; candidates appear ranked; picking commits; backspace edits the reading; an unknown engine is rejected.
 59. Emoji: enabled by master or setting, the emoji key opens the screen; categories and variants come from the data; search routes keys to the query, not the app; recents are stored only with learning on; disabled → emoji keys hidden.
 60. Compose: `` ` `` then `e` commits è; `` ` `` then `q` (no sequence) commits `` `q ``.
@@ -561,7 +559,7 @@ One milestone per session; done only when its tests pass.
 | 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | 36–42 |
 | 5c | Gaps, groups, generated screens, preview modes, long-press, master file and layout order, per-script backspace availability | 43–49 |
 | 5d | First real layouts, designed fresh; gap report | layouts validate |
-| 5e | Case transform, native digits, script and coverage checks, combining-mark flags, spoken names, Hangul via NFC | 50–54, 56–57 |
+| 5e | Case transform, script and coverage checks, combining-mark flags, spoken names, Hangul via NFC | 50–54, 57 |
 | 6 | Physical keyboard chakra, chords, timers | 10–16 |
 | 6 | (also) compose sequences | 60 |
 | 7 | Lexicon, v1 readers, compiled cache; word segmentation for scripts without spaces | 20–21, 55 |

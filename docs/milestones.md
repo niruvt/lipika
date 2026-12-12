@@ -14,7 +14,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | §3.1, §3.1a, §3.2, §3.5, §5.3, §7.2, §13 (tests 6, 36–42) | 36–42 (incl. 37a) | done |
 | 5c | Gaps, groups, generated screens, preview modes, long-press, master file and layout order, per-script backspace availability | §3.1b, §3.1c, §3.5, §4, §5.3, §5.4, §6.1, §13 (tests 43–49) | 43–49 | todo |
 | 5d | First real layouts: 9 Indic scripts + Latin, designed fresh from the old Swarachakra; gap report | §3 (all), §6.1, this file | all layouts parse and validate | todo |
-| 5e | Unicode-driven layout features: case transform, native digits, script check, coverage check, combining-mark flags, spoken names, Hangul via NFC | §3.1d, §13 (tests 50–54, 56–57) | 50–54, 56–57 | todo |
+| 5e | Unicode-driven layout features: case transform, script check, coverage check, combining-mark flags, spoken names, Hangul via NFC | §3.1d, §13 (tests 50–54, 57) | 50–54, 57 | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo |
 | 7 | Lexicon, v1 readers, compiled cache; word segmentation for scripts without spaces | §6, §9.1, §11, §13 | 20–21, 55 | todo |
 | 8 | Suggestions (completions, suffixes, next word) | §9.2, §13 | 22–24 | todo |
@@ -54,6 +54,7 @@ Goal: the first real layouts, written **fresh in our model**, using the old proj
 4. Move test fixtures to `core/tests/fixtures/` if needed, so `layouts/` holds only real layouts.
 5. **Gap report**: whenever our model cannot express something the old project does, or expresses it awkwardly, **do not work around it**. Record it in `docs/gaps.md` (what, where in the old code, why it matters) and tell the user. Linguistic doubts (e.g. repha forms in non-Devanagari scripts) also go there.
 6. Tests: every layout and the master file parse and validate without errors; a smoke test per script (a consonant + matra, the vowel key, one generated screen).
+6a. Every script that has its own digits gets them as keys (as in the old project's symbols page); scripts without native digits need nothing.
 7. Latin swipe dictionaries and the Latin variants list are data the user adds; leave clear placeholders and say exactly what to add.
 
 
@@ -79,9 +80,9 @@ Goal: the first real layouts, written **fresh in our model**, using the old proj
 2. Script check and optional `languages` coverage check (CLDR exemplar characters) as validator warnings; add `languages` to the real layouts from 5d.
 3. Combining-mark flags in `layout()` and `state()`.
 4. Hangul composition test via NFC (no new code expected).
-4a. Native digits transform and missing-digits warning; spoken names (`[speech.<locale>]`, CLDR annotations, Unicode names); add native digits and `[speech]` where useful to the real layouts.
+4a. Spoken names: the output itself by default; `[speech.<locale>]` overrides; CLDR annotations and Unicode names only for outputs a voice cannot pronounce.
 5. Check that every ICU4X data set used is under Unicode-3.0 and allowed by `deny.toml`.
-6. Tests 50–54, 56–57. CLDR annotation data is added by the user; if missing, tests use small fixtures.
+6. Tests 50–54, 57. CLDR annotation data is added by the user; if missing, tests use small fixtures.
 
 ## Milestone 7: note
 
