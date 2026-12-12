@@ -93,25 +93,44 @@ pub fn nfd(text: &str) -> String {
 
 pub fn current_word(text: &str) -> Option<&str> {
     let segmenter = WordSegmenter::new_lstm(WordBreakInvariantOptions::default());
-    let mut breaks = segmenter.segment_str(text);
     let mut previous = 0;
     let mut found = None;
-    while let Some(end) = breaks.next() {
+    for end in segmenter.segment_str(text) {
         if end > previous {
-            found = breaks.is_word_like().then(|| &text[previous..end]);
+            let segment = &text[previous..end];
+            found = is_wordish(segment).then_some(segment);
         }
         previous = end;
     }
     found
 }
 
+fn is_wordish(segment: &str) -> bool {
+    let categories = CodePointMapData::<GeneralCategory>::new();
+    segment.chars().any(|c| {
+        matches!(
+            categories.get(c),
+            GeneralCategory::UppercaseLetter
+                | GeneralCategory::LowercaseLetter
+                | GeneralCategory::TitlecaseLetter
+                | GeneralCategory::ModifierLetter
+                | GeneralCategory::OtherLetter
+                | GeneralCategory::NonspacingMark
+                | GeneralCategory::SpacingMark
+                | GeneralCategory::EnclosingMark
+                | GeneralCategory::DecimalNumber
+                | GeneralCategory::LetterNumber
+                | GeneralCategory::OtherNumber
+        )
+    })
+}
+
 pub fn words(text: &str) -> Vec<&str> {
     let segmenter = WordSegmenter::new_lstm(WordBreakInvariantOptions::default());
-    let mut breaks = segmenter.segment_str(text);
     let mut found = Vec::new();
     let mut previous = 0;
-    while let Some(end) = breaks.next() {
-        if end > previous && breaks.is_word_like() {
+    for end in segmenter.segment_str(text) {
+        if end > previous && is_wordish(&text[previous..end]) {
             found.push(&text[previous..end]);
         }
         previous = end;
