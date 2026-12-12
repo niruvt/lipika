@@ -13,6 +13,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 5 | Touch chakra incl. moved chakras; `last_input` | §5, §6.1, §7.2, §13 | 6–9, 29 (rest) | done |
 | 5b | Flexible rings: 2–12 slots, start angle, empty slots, append/replace, inline rings; visual fields removed | §3.1, §3.1a, §3.2, §3.5, §5.3, §7.2, §13 (tests 6, 36–42) | 36–42 (incl. 37a) | done |
 | 5c | Gaps, groups, generated screens, preview modes, long-press, master file and layout order, per-script backspace availability | §3.1b, §3.1c, §3.5, §4, §5.3, §5.4, §6.1, §13 (tests 43–49) | 43–49 | todo |
+| 5d | First real layouts: 9 Indic scripts + Latin, designed fresh from the old Swarachakra; gap report | §3 (all), §6.1, this file | all layouts parse and validate | todo |
 | 6 | Physical keyboard chakra, chords, timers | §5, §8, §13 | 10–16 | todo |
 | 7 | Lexicon, v1 readers, compiled cache | §9.1, §11, §13 | 20–21 | todo |
 | 8 | Suggestions (completions, suffixes, next word) | §9.2, §13 | 22–24 | todo |
@@ -40,7 +41,19 @@ Besides its own tasks, replace the `unicode-normalization` crate with ICU4X `icu
 
 **Housekeeping, first push of M3: `Cargo.lock` refresh workflow.** Add a separate workflow `.github/workflows/lockfile.yml`, triggered on pushes to `main` that change any `Cargo.toml`, and manually (`workflow_dispatch`). It runs `cargo generate-lockfile` (dependency resolution only) and, if `Cargo.lock` changed, commits and pushes only that file. It is the only workflow with `contents: write`; the main CI stays read-only. This also refreshes the currently stale lock file (`fluent-bundle`, `unic-langid`).
 
-## Milestone 5c: tasks
+## Milestone 5d: tasks
+
+Goal: the first real layouts, written **fresh in our model**, using the old project only as inspiration. Nothing is copied or converted mechanically.
+
+1. **Learn the old project** (`niruvt/swarachakra`, read access): its `README.md` first, then only what is needed, narrowly (grep the `*Language.java` key tables, one `hex_port_phone_main_default_themea_1.xml`, the exception handler's rafar/trakar/eyelash-ra/nukta pages, halant mode). Do not read whole large files.
+2. **Design each layout** as a TOML file in `layouts/`, with the master file `layouts/keyboards.toml`: Devanagari first, then Asomiya, Odia, Kannada, Telugu, Gujarati, Punjabi (Gurmukhi), Bangla, Malayalam, and Latin. Use our features where they fit: groups, generated screens (trakar, rafar, eyelash-ra, nukta), preview modes (halant), `"@gap"`, inline rings, `append`/`replace`, `lock` on shift and nukta, the symbols screen.
+3. **Keep the grid identical**: rows and key positions must match the old hive grid exactly (the user's muscle memory depends on it); use `"@gap"` where the old grid has blank slots. Visual sizes are not part of layouts (shell stage).
+4. Move test fixtures to `core/tests/fixtures/` if needed, so `layouts/` holds only real layouts.
+5. **Gap report**: whenever our model cannot express something the old project does, or expresses it awkwardly, **do not work around it**. Record it in `docs/gaps.md` (what, where in the old code, why it matters) and tell the user. Linguistic doubts (e.g. repha forms in non-Devanagari scripts) also go there.
+6. Tests: every layout and the master file parse and validate without errors; a smoke test per script (a consonant + matra, the vowel key, one generated screen).
+7. Latin swipe dictionaries and the Latin variants list are data the user adds; leave clear placeholders and say exactly what to add.
+
+
 
 1. **Gaps** (`"@gap"`), **groups** with `+`/`-` expressions, **generated screens** (spec §3.1b).
 2. **Preview modes** (§3.1b) with prefix growth and ending rules; report in `state()` (§5.3).
@@ -60,6 +73,11 @@ Besides its own tasks, replace the `unicode-normalization` crate with ICU4X `icu
 ## Later: shell stage (not core)
 
 Visual configuration lives in the shells' own TOML files, designed when the shells are built: key widths and sizes, shades and colours, hive or rectangle style, how empty ring slots and merged blanks are drawn, chakra radius.
+
+**Learning task, first step of the shell stage (Android/iOS):**
+- Study `niruvt/swarachakra`'s hive geometry and reproduce it **identically**: row offsets, key widths and gaps (`hex_*_themea_1..5.xml`), the five keyboard heights (`INDIC_KEY_HEIGHT_FRACTIONS`, `LATIN_KEY_HEIGHT_FRACTIONS`), portrait/landscape and phone/tablet variants, chakra size and placement. The user's ten years of muscle memory depend on it.
+- With a targeted search (ask the user first), study the original IIT Bombay Swarachakra's sizes and its simpler non-hive (rectangular) layout, only to learn it, not to reuse its implementation. Then design a straight, simple, basic style for people who prefer it (name to be decided).
+
 
 ## Milestone 5: note
 

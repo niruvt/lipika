@@ -72,3 +72,5 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 
 ## Open
 - Long-press behaviour.
+- Real layouts are designed fresh in our model, using the old Swarachakra only as inspiration; nothing is copied or converted mechanically. IIT Bombay IDC is credited in the README. Gaps found go to `docs/gaps.md`, never worked around.
+- The hive grid must match `niruvt/swarachakra` exactly (positions in layouts; sizes, heights and widths in the Android/iOS shells). A simpler straight style, inspired by the original IIT Bombay rectangular layout, is designed at the shell stage.
