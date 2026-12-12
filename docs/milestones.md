@@ -20,7 +20,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 5d | First real layouts: 9 Indic scripts + Latin, designed fresh from the old Swarachakra; gap report | §3 (all), §6.1, this file | all layouts parse and validate | done |
 | 5e | Unicode-driven layout features: case transform, coverage check, combining-mark flags, spoken names, Hangul via NFC | §3.1d, §13 (tests 50, 52–54, 57) | 50, 52–54, 57 | done |
 | 7 | Lexicon, v1 readers, compiled cache; word segmentation for scripts without spaces | §6, §9.1, §11, §13 | 20–21, 55 | done |
-| 11 | C ABI, header, panic safety | §12, §13 | 33 | todo |
+| 11 | C ABI, header, panic safety | §12, §13 | 33 | done |
 | A1 | **Android shell** emulating `niruvt/swarachakra` with our spec (see "Milestone A1") | "Milestone A1" below, §5, §12 | runs on a device | todo |
 | 8 | Suggestions (completions, suffixes, next word) | §9.2, §13 | 22–24 | todo |
 | 8b | Conversion interface and built-in `table` engine | §3.1e, §13 (test 58) | 58 | todo |
