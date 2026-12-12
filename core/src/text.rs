@@ -2,6 +2,7 @@ use icu_normalizer::ComposingNormalizerBorrowed;
 
 use icu_properties::props::GeneralCategory;
 use icu_properties::props::IndicSyllabicCategory as Insc;
+use icu_properties::props::Script;
 
 use icu_properties::CodePointMapData;
 
@@ -27,6 +28,50 @@ pub fn unicode_version() -> (u8, u8, u8) {
         }
     }
     (14, 0, 0)
+}
+
+pub fn conjuncts_cluster<'a>(texts: impl IntoIterator<Item = &'a str>) -> bool {
+    let mut viramas = Vec::new();
+    let mut consonants = Vec::new();
+    for text in texts {
+        for c in text.chars() {
+            let category = insc(c);
+            if category == Insc::Virama && !viramas.contains(&c) {
+                viramas.push(c);
+            } else if category == Insc::Consonant && !consonants.contains(&c) {
+                consonants.push(c);
+            }
+        }
+    }
+    let scripts = CodePointMapData::<Script>::new();
+    for virama in viramas {
+        let script = scripts.get(virama);
+        let Some(&consonant) = consonants.iter().find(|c| scripts.get(**c) == script) else {
+            continue;
+        };
+        let sample: String = [consonant, virama, consonant].iter().collect();
+        if grapheme_boundaries(&sample).len() > 2 {
+            return false;
+        }
+    }
+    true
+}
+
+pub fn backspace_modes(grapheme_available: bool) -> Vec<BackspaceMode> {
+    let mut modes = Vec::new();
+    if grapheme_available {
+        modes.push(BackspaceMode::Grapheme);
+    } else {
+        modes.push(BackspaceMode::Akshara);
+    }
+    modes.push(BackspaceMode::CodePoint);
+    modes.push(BackspaceMode::Word);
+    if grapheme_available {
+        modes.push(BackspaceMode::Akshara);
+    }
+    modes.push(BackspaceMode::Peel);
+    modes.push(BackspaceMode::LastInput);
+    modes
 }
 
 pub fn nfc(text: &str) -> String {

@@ -38,12 +38,13 @@ backspace_repeat_escalation = true
 
 const ESCALATION_CODE_POINT: &str = r#"format_version = 1
 [global]
-backspace = "code_point"
 backspace_repeat_escalation = true
+[layout.mr]
+backspace = "code_point"
 "#;
 
 const LAST_INPUT: &str = r#"format_version = 1
-[global]
+[layout.mr]
 backspace = "last_input"
 "#;
 
@@ -61,8 +62,10 @@ const URDU_SWIPE: &str = r#"format_version = 1
 swipe = true
 "#;
 
+const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
+
 fn engine(layout: &[u8], settings: &str) -> Engine {
-    match Engine::new(layout, settings.as_bytes()) {
+    match Engine::new(MASTER, &[layout], settings.as_bytes()) {
         Ok(engine) => engine,
         Err(errors) => panic!("engine rejected: {errors:?}"),
     }
@@ -235,7 +238,7 @@ fn trakar_then_a_key_commits_the_combined_form_and_returns() {
     add_geometry(&mut e, "trakar");
     tap(&mut e, 1, 1, 0);
     assert_eq!(e.state().screen, "trakar");
-    assert_eq!(commits(&tap(&mut e, 0, 0, 100)), ["क्र"]);
+    assert_eq!(commits(&tap(&mut e, 0, 1, 100)), ["क्र"]);
     assert_eq!(e.state().screen, "main");
 }
 
@@ -266,7 +269,10 @@ fn action_keys() {
     assert_eq!(commits(&tap(&mut e, 1, 6, 100)), ["\n"]);
     let mut en = engine(EN, DEFAULTS);
     add_geometry(&mut en, "main");
-    assert!(tap(&mut en, 3, 0, 0).contains(&Action::NextLayout));
+    let actions = tap(&mut en, 3, 0, 0);
+    assert!(actions.contains(&Action::StateChanged));
+    assert!(!actions.contains(&Action::NextLayout));
+    assert_eq!(en.state().layout, "en");
 }
 
 #[test]

@@ -14,5 +14,5 @@ icu_normalizer = "2"
 icu_properties = "2"
 icu_segmenter = "2"
 swarachakra-core = { path = "core" }
-toml = "0.8"
+toml = { version = "0.8", features = ["preserve_order"] }
 unic-langid = "0.9"

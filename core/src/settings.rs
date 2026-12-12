@@ -15,14 +15,18 @@ pub const DEAD_ZONE: RangeInclusive<f64> = 0.0..=0.9;
 
 pub const HYSTERESIS: RangeInclusive<f64> = 0.0..=0.5;
 
+pub const LONG_PRESS_MS: RangeInclusive<u32> = 200..=1500;
+
 const TOP_FIELDS: &[&str] = &["format_version", "global", "layout"];
 const GLOBAL_FIELDS: &[&str] = &[
     "ui_locales",
+    "layout_order",
+    "enabled",
+    "long_press_ms",
     "incognito",
     "chord_window_ms",
     "dead_zone",
     "hysteresis",
-    "backspace",
     "backspace_repeat_escalation",
 ];
 const LAYOUT_FIELDS: &[&str] = &[
@@ -42,11 +46,13 @@ pub struct Settings {
 #[derive(Debug, Clone, PartialEq)]
 pub struct GlobalSettings {
     pub ui_locales: Vec<String>,
+    pub layout_order: Vec<String>,
+    pub enabled: Option<Vec<String>>,
+    pub long_press_ms: u32,
     pub incognito: bool,
     pub chord_window_ms: u32,
     pub dead_zone: f64,
     pub hysteresis: f64,
-    pub backspace: BackspaceMode,
     pub backspace_repeat_escalation: bool,
 }
 
@@ -54,11 +60,13 @@ impl Default for GlobalSettings {
     fn default() -> Self {
         Self {
             ui_locales: Vec::new(),
+            layout_order: Vec::new(),
+            enabled: None,
+            long_press_ms: 400,
             incognito: false,
             chord_window_ms: 50,
             dead_zone: 0.25,
             hysteresis: 0.10,
-            backspace: BackspaceMode::Grapheme,
             backspace_repeat_escalation: false,
         }
     }
@@ -85,7 +93,18 @@ pub enum BackspaceMode {
 }
 
 impl BackspaceMode {
-    fn named(name: &str) -> Option<Self> {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Grapheme => "grapheme",
+            Self::CodePoint => "code_point",
+            Self::Word => "word",
+            Self::Akshara => "akshara",
+            Self::Peel => "peel",
+            Self::LastInput => "last_input",
+        }
+    }
+
+    pub(crate) fn named(name: &str) -> Option<Self> {
         match name {
             "grapheme" => Some(Self::Grapheme),
             "code_point" => Some(Self::CodePoint),
@@ -133,7 +152,16 @@ fn global(t: &Table, d: &mut Diag) -> GlobalSettings {
     check_fields(t, b, &[GLOBAL_FIELDS], d);
     let mut g = GlobalSettings::default();
     if let Some(list) = opt_array(t, "ui_locales", b, d) {
-        g.ui_locales = locales(list, d);
+        g.ui_locales = strings(list, "global.ui_locales", d);
+    }
+    if let Some(list) = opt_array(t, "layout_order", b, d) {
+        g.layout_order = strings(list, "global.layout_order", d);
+    }
+    if let Some(list) = opt_array(t, "enabled", b, d) {
+        g.enabled = Some(strings(list, "global.enabled", d));
+    }
+    if let Some(v) = millis_in(t, "long_press_ms", d, LONG_PRESS_MS) {
+        g.long_press_ms = v;
     }
     g.incognito = flag(t, "incognito", b, d);
     if let Some(v) = millis_in(t, "chord_window_ms", d, CHORD_WINDOW_MS) {
@@ -144,9 +172,6 @@ fn global(t: &Table, d: &mut Diag) -> GlobalSettings {
     }
     if let Some(v) = fraction_in(t, "hysteresis", d, HYSTERESIS) {
         g.hysteresis = v;
-    }
-    if let Some(v) = opt_enum(t, "backspace", b, d, BackspaceMode::named) {
-        g.backspace = v;
     }
     g.backspace_repeat_escalation = flag(t, "backspace_repeat_escalation", b, d);
     g
@@ -167,10 +192,10 @@ fn flag(t: &Table, key: &str, b: &str, d: &mut Diag) -> bool {
     opt_bool(t, key, b, d).unwrap_or(false)
 }
 
-fn locales(list: &[Value], d: &mut Diag) -> Vec<String> {
+fn strings(list: &[Value], base: &str, d: &mut Diag) -> Vec<String> {
     let mut out = Vec::new();
     for (i, v) in list.iter().enumerate() {
-        let path = index("global.ui_locales", i);
+        let path = index(base, i);
         match v {
             Value::String(s) if !s.is_empty() => out.push(s.clone()),
             Value::String(_) => d.error(invalid_value(path, "")),

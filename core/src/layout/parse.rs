@@ -6,7 +6,8 @@ use super::*;
 
 use crate::config::*;
 use crate::limits::LAYOUT_FILE_MAX_BYTES;
-use crate::text::nfc;
+use crate::settings::BackspaceMode;
+use crate::text::{self, nfc};
 
 use crate::message::ids;
 
@@ -21,6 +22,8 @@ const TOP_FIELDS: &[&str] = &[
     "screen",
     "swipe_screen",
     "physical",
+    "groups",
+    "mode",
     "ipa",
 ];
 const LAYOUT_FIELDS: &[&str] = &[
@@ -32,16 +35,20 @@ const LAYOUT_FIELDS: &[&str] = &[
     "swipe_allowed",
     "directions",
     "start_angle",
+    "backspace",
     "word_sources",
 ];
 const WORD_SOURCE_FIELDS: &[&str] = &["file", "format", "role"];
 const ATTR_FIELDS: &[&str] = &["chakra", "swipeable"];
 const ROW_EXTRA: &[&str] = &["keys"];
-const KEY_EXTRA: &[&str] = &["label", "opens", "action", "mode"];
+const KEY_EXTRA: &[&str] = &["label", "opens", "action", "mode", "long_press"];
+const LONG_PRESS_FIELDS: &[&str] = &["action", "lock", "keys"];
+const GENERATE_FIELDS: &[&str] = &["base", "keys", "prefix", "suffix", "others"];
+const MODE_FIELDS: &[&str] = &["starts_after", "keys", "preview"];
 const OPENS_FIELDS: &[&str] = &["screen", "return"];
 const RING_FIELDS: &[&str] = &["directions", "start_angle", "mode", "ring", "physical"];
 const PHYSICAL_FIELDS: &[&str] = &["source", "map"];
-const SCREEN_FIELDS: &[&str] = &["row"];
+const SCREEN_FIELDS: &[&str] = &["row", "generate"];
 
 pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let root = open(bytes, LAYOUT_FILE_MAX_BYTES, FORMAT_VERSION)?;
@@ -50,6 +57,8 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let header = p.header(&root);
     p.directions = header.directions;
     p.start_angle = header.start_angle;
+    p.groups(&root);
+    let modes = p.modes(&root);
     let defaults = p.defaults(&root);
     p.chakras(&root);
     let keys = p.keys(&root);
@@ -64,6 +73,13 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let sets: Vec<&ScreenSet> = main.iter().chain(swipe.iter()).collect();
     p.check_opens(&keys, &sets);
     p.check_ipa(&ipa, &sets, physical.as_ref());
+    let texts = all_texts(&sets, physical.as_ref());
+    let grapheme_ok = text::conjuncts_cluster(texts.iter().map(String::as_str));
+    let backspace_modes = text::backspace_modes(grapheme_ok);
+    if header.backspace == Some(BackspaceMode::Grapheme) && !grapheme_ok {
+        let m = with_path(ids::LAYOUT_BACKSPACE_UNAVAILABLE, "layout.backspace");
+        p.d.error(m.arg("mode", "grapheme"));
+    }
     if !p.d.errors.is_empty() {
         return Err(p.d.errors);
     }
@@ -76,7 +92,11 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         swipe_allowed: header.swipe_allowed,
         directions: header.directions,
         start_angle: header.start_angle,
+        backspace: header.backspace.unwrap_or(backspace_modes[0]),
+        backspace_modes,
         word_sources: header.word_sources,
+        groups: std::mem::take(&mut p.groups),
+        modes,
         chakras: std::mem::take(&mut p.templates),
         screens: main.map(|s| s.screens).unwrap_or_default(),
         swipe_screens: swipe.map(|s| s.screens),
@@ -109,6 +129,40 @@ struct KeyDef {
     opens: Option<Opens>,
     action: Option<KeyAction>,
     mode: Option<RingMode>,
+    long_press: Option<LongPressDef>,
+}
+
+#[derive(Debug, Clone)]
+enum LongPressDef {
+    Action(KeyAction),
+    Lock,
+    Keys(Vec<String>),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Others {
+    Keep,
+    Blank,
+}
+
+impl Others {
+    fn named(name: &str) -> Option<Self> {
+        match name {
+            "keep" => Some(Self::Keep),
+            "blank" => Some(Self::Blank),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+struct Generate {
+    path: String,
+    base: String,
+    group: Vec<String>,
+    prefix: String,
+    suffix: String,
+    others: Others,
 }
 
 #[derive(Debug, Default)]
@@ -121,6 +175,7 @@ struct Header {
     swipe_allowed: bool,
     directions: Option<u8>,
     start_angle: f64,
+    backspace: Option<BackspaceMode>,
     word_sources: Vec<WordSource>,
 }
 
@@ -137,6 +192,7 @@ struct Parser {
     directions: Option<u8>,
     start_angle: f64,
     templates: BTreeMap<String, Ring>,
+    groups: BTreeMap<String, Vec<String>>,
 }
 
 impl Parser {
@@ -162,6 +218,7 @@ impl Parser {
         h.swipe_allowed = swipe.unwrap_or(false);
         h.directions = self.directions(t, b);
         h.start_angle = self.start_angle(t, b).unwrap_or(0.0);
+        h.backspace = opt_enum(t, "backspace", b, &mut self.d, BackspaceMode::named);
         if let Some(list) = opt_array(t, "word_sources", b, &mut self.d) {
             let lb = join(b, "word_sources");
             for (i, v) in list.iter().enumerate() {
@@ -285,6 +342,94 @@ impl Parser {
             chakra,
             swipeable: opt_bool(t, "swipeable", base, &mut self.d),
         }
+    }
+
+    fn groups(&mut self, root: &Table) {
+        let Some(t) = opt_table(root, "groups", "", &mut self.d) else {
+            return;
+        };
+        for (name, v) in t {
+            let path = join("groups", name);
+            let Value::Array(list) = v else {
+                self.d.error(invalid_type(path, "array"));
+                continue;
+            };
+            let members = self.strings(list, &path);
+            let members = members.iter().map(String::as_str).map(nfc).collect();
+            self.groups.insert(name.clone(), members);
+        }
+    }
+
+    fn group_expr(&mut self, expr: &str, path: &str) -> Option<Vec<String>> {
+        let mut result: Vec<String> = Vec::new();
+        let mut valid = true;
+        let mut add = true;
+        let mut rest = expr;
+        loop {
+            let end = rest
+                .find(|c: char| c == '+' || c == '-')
+                .unwrap_or(rest.len());
+            let term = rest[..end].trim();
+            let members = term.strip_prefix('$').and_then(|n| self.groups.get(n));
+            match members.cloned() {
+                Some(members) if add => {
+                    for member in members {
+                        if !result.contains(&member) {
+                            result.push(member);
+                        }
+                    }
+                }
+                Some(members) => result.retain(|m| !members.contains(m)),
+                None => {
+                    let m = with_path(ids::LAYOUT_UNDEFINED_GROUP, path);
+                    self.d.error(m.arg("group", term));
+                    valid = false;
+                }
+            }
+            if end == rest.len() {
+                break;
+            }
+            add = rest[end..].starts_with('+');
+            rest = &rest[end + 1..];
+        }
+        valid.then_some(result)
+    }
+
+    fn modes(&mut self, root: &Table) -> Vec<PreviewMode> {
+        let mut out = Vec::new();
+        let Some(t) = opt_table(root, "mode", "", &mut self.d) else {
+            return out;
+        };
+        for (name, v) in t {
+            let base = join("mode", name);
+            let Value::Table(mt) = v else {
+                self.d.error(invalid_type(base, "table"));
+                continue;
+            };
+            check_fields(mt, &base, &[MODE_FIELDS], &mut self.d);
+            let starts = require(mt, "starts_after", &base, &mut self.d, opt_array);
+            let starts_after = match starts {
+                Some(list) => self.strings(list, &join(&base, "starts_after")),
+                None => Vec::new(),
+            };
+            if starts.is_some() && starts_after.iter().all(String::is_empty) {
+                let path = join(&base, "starts_after");
+                self.d.error(invalid_value(path, ""));
+            }
+            let expr = require(mt, "keys", &base, &mut self.d, opt_str);
+            let keys_path = join(&base, "keys");
+            let keys = expr.and_then(|e| self.group_expr(&e, &keys_path));
+            require_enum(mt, "preview", &base, &mut self.d, preview_kind);
+            if let Some(keys) = keys {
+                let starts_after = starts_after.iter().map(String::as_str).map(nfc);
+                out.push(PreviewMode {
+                    name: name.clone(),
+                    starts_after: starts_after.filter(|s| !s.is_empty()).collect(),
+                    keys,
+                });
+            }
+        }
+        out
     }
 
     fn chakras(&mut self, root: &Table) {
@@ -412,6 +557,10 @@ impl Parser {
         };
         for (id, v) in t {
             let base = join("key", id);
+            if id == GAP {
+                self.d.error(with_path(ids::LAYOUT_RESERVED_KEY, &base));
+                continue;
+            }
             let Value::Table(kt) = v else {
                 self.d.error(invalid_type(base, "table"));
                 continue;
@@ -425,13 +574,47 @@ impl Parser {
     fn key_def(&mut self, t: &Table, base: &str) -> KeyDef {
         check_fields(t, base, &[ATTR_FIELDS, KEY_EXTRA], &mut self.d);
         let label = opt_str(t, "label", base, &mut self.d);
-        KeyDef {
+        let def = KeyDef {
             attrs: self.attrs(t, base, true),
             label: label.map(|s| nfc(&s)),
             opens: self.opens(t, base),
             action: opt_enum(t, "action", base, &mut self.d, KeyAction::named),
             mode: opt_enum(t, "mode", base, &mut self.d, RingMode::named),
+            long_press: self.long_press(t, base),
+        };
+        if matches!(def.long_press, Some(LongPressDef::Lock)) && def.opens.is_none() {
+            let path = join(base, "long_press");
+            self.d
+                .error(with_path(ids::LAYOUT_LOCK_WITHOUT_OPENS, &path));
         }
+        def
+    }
+
+    fn long_press(&mut self, t: &Table, base: &str) -> Option<LongPressDef> {
+        let lt = opt_table(t, "long_press", base, &mut self.d)?;
+        let lb = join(base, "long_press");
+        check_fields(lt, &lb, &[LONG_PRESS_FIELDS], &mut self.d);
+        if lt.len() != 1 {
+            self.d.error(invalid_value(lb, ""));
+            return None;
+        }
+        if let Some(action) = opt_enum(lt, "action", &lb, &mut self.d, KeyAction::named) {
+            return Some(LongPressDef::Action(action));
+        }
+        if let Some(lock) = opt_bool(lt, "lock", &lb, &mut self.d) {
+            if !lock {
+                self.d.error(invalid_value(join(&lb, "lock"), "false"));
+                return None;
+            }
+            return Some(LongPressDef::Lock);
+        }
+        let list = opt_array(lt, "keys", &lb, &mut self.d)?;
+        let keys = self.strings(list, &join(&lb, "keys"));
+        if keys.is_empty() || keys.iter().any(String::is_empty) {
+            self.d.error(invalid_value(join(&lb, "keys"), ""));
+            return None;
+        }
+        Some(LongPressDef::Keys(keys))
     }
 
     fn opens(&mut self, t: &Table, base: &str) -> Option<Opens> {
@@ -456,6 +639,7 @@ impl Parser {
     ) -> Option<ScreenSet> {
         let t = opt_table(root, field, "", &mut self.d)?;
         let mut set = ScreenSet::default();
+        let mut pending = Vec::new();
         for (name, v) in t {
             let base = join(field, name);
             let Value::Table(st) = v else {
@@ -463,15 +647,82 @@ impl Parser {
                 continue;
             };
             check_fields(st, &base, &[SCREEN_FIELDS], &mut self.d);
+            if let Some(gt) = opt_table(st, "generate", &base, &mut self.d) {
+                if st.contains_key("row") {
+                    self.d.error(with_path(ids::LAYOUT_SCREEN_BOTH, &base));
+                } else if let Some(generate) = self.generate(gt, &join(&base, "generate")) {
+                    pending.push((name.clone(), generate));
+                }
+                continue;
+            }
             let rows = self.rows(st, &base, keys, defaults, &mut set.used);
             if !rows.is_empty() {
                 set.screens.insert(name.clone(), Screen { rows });
             }
         }
+        while !pending.is_empty() {
+            let before = pending.len();
+            pending.retain(|(name, generate)| match set.screens.get(&generate.base) {
+                Some(base) => {
+                    let screen = generated(base, generate);
+                    set.screens.insert(name.clone(), screen);
+                    false
+                }
+                None => true,
+            });
+            if pending.len() == before {
+                break;
+            }
+        }
+        for (_, generate) in pending {
+            let path = join(&generate.path, "base");
+            self.d.error(undefined_screen(path, &generate.base));
+        }
+        let pages: Vec<(String, Vec<String>)> = set
+            .used
+            .iter()
+            .filter_map(|id| match keys.get(id)?.long_press.as_ref()? {
+                LongPressDef::Keys(list) => Some((id.clone(), list.clone())),
+                _ => None,
+            })
+            .collect();
+        for (id, list) in pages {
+            let entries: Vec<Value> = list.into_iter().map(Value::String).collect();
+            let path = format!("key.{id}.long_press.keys");
+            let none = Attrs::default();
+            let row = self.row(&entries, &path, &none, defaults, keys, &mut set.used);
+            let name = format!("{LONG_PRESS_SCREEN_PREFIX}{id}");
+            let screen = Screen { rows: vec![row] };
+            set.screens.insert(name, screen);
+        }
         if !t.contains_key("main") {
             self.d.error(undefined_screen(field.to_string(), "main"));
         }
         Some(set)
+    }
+
+    fn generate(&mut self, t: &Table, path: &str) -> Option<Generate> {
+        check_fields(t, path, &[GENERATE_FIELDS], &mut self.d);
+        let base = require(t, "base", path, &mut self.d, opt_str);
+        let expr = require(t, "keys", path, &mut self.d, opt_str);
+        let prefix = opt_str(t, "prefix", path, &mut self.d).unwrap_or_default();
+        let suffix = opt_str(t, "suffix", path, &mut self.d).unwrap_or_default();
+        let others = opt_enum(t, "others", path, &mut self.d, Others::named);
+        if prefix.is_empty() && suffix.is_empty() {
+            self.d
+                .error(with_path(ids::LAYOUT_GENERATE_NEEDS_AFFIX, path));
+        }
+        let keys_path = join(path, "keys");
+        let group = self.group_expr(&expr?, &keys_path)?;
+        let generate = Generate {
+            path: path.to_string(),
+            base: base?,
+            group,
+            prefix: nfc(&prefix),
+            suffix: nfc(&suffix),
+            others: others.unwrap_or(Others::Keep),
+        };
+        Some(generate)
     }
 
     fn rows(
@@ -533,7 +784,9 @@ impl Parser {
                 self.d.error(invalid_type(kb, "string"));
                 continue;
             };
-            let key = if let Some(id) = reference(entry) {
+            let key = if entry == GAP_ENTRY {
+                gap_key()
+            } else if let Some(id) = reference(entry) {
                 let Some(def) = keys.get(id) else {
                     self.d.error(undefined_key(kb, id));
                     continue;
@@ -572,6 +825,14 @@ impl Parser {
         if let (Some(ring), Some(mode)) = (ring.as_mut(), def.and_then(|d| d.mode)) {
             ring.mode = mode;
         }
+        let long_press = match (def.and_then(|d| d.long_press.as_ref()), &content) {
+            (Some(LongPressDef::Action(action)), _) => Some(LongPress::Action(*action)),
+            (Some(LongPressDef::Lock), _) => Some(LongPress::Lock),
+            (Some(LongPressDef::Keys(_)), KeyContent::Defined(id)) => {
+                Some(LongPress::Keys(format!("{LONG_PRESS_SCREEN_PREFIX}{id}")))
+            }
+            _ => None,
+        };
         Key {
             content,
             label: def.and_then(|d| d.label.clone()),
@@ -579,6 +840,7 @@ impl Parser {
             swipeable: swipeable.unwrap_or(DEFAULT_SWIPEABLE),
             opens: def.and_then(|d| d.opens.clone()),
             action: def.and_then(|d| d.action),
+            long_press,
         }
     }
 
@@ -687,6 +949,61 @@ impl Parser {
             }
         }
     }
+}
+
+const GAP_ENTRY: &str = "@gap";
+
+fn preview_kind(name: &str) -> Option<()> {
+    (name == "prefix").then_some(())
+}
+
+fn gap_key() -> Key {
+    Key {
+        content: KeyContent::Gap,
+        label: None,
+        chakra: None,
+        swipeable: false,
+        opens: None,
+        action: None,
+        long_press: None,
+    }
+}
+
+fn generated(base: &Screen, generate: &Generate) -> Screen {
+    let mut screen = base.clone();
+    for key in screen.rows.iter_mut().flat_map(|r| r.keys.iter_mut()) {
+        let own = key.text().map(str::to_string);
+        match own {
+            Some(own) if generate.group.contains(&own) => {
+                let text = nfc(&format!("{}{own}{}", generate.prefix, generate.suffix));
+                match &mut key.content {
+                    KeyContent::Text(content) => *content = text,
+                    _ => key.label = Some(text),
+                }
+            }
+            _ if generate.others == Others::Blank => *key = gap_key(),
+            _ => {}
+        }
+    }
+    screen
+}
+
+fn all_texts(sets: &[&ScreenSet], physical: Option<&Physical>) -> Vec<String> {
+    let mut texts = Vec::new();
+    for set in sets {
+        for screen in set.screens.values() {
+            for key in screen.rows.iter().flat_map(|r| &r.keys) {
+                texts.extend(key.text().map(str::to_string));
+                if let Some(ring) = &key.chakra {
+                    texts.extend(ring.ring.iter().cloned());
+                }
+            }
+        }
+    }
+    if let Some(p) = physical {
+        texts.extend(p.map.values().cloned());
+    }
+    texts
 }
 
 fn reference(entry: &str) -> Option<&str> {

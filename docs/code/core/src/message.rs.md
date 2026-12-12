@@ -8,11 +8,11 @@ A message has an `id` and a list of `args`, each a name and a value as text. The
 ## impl Message (L7–L26)
 An `impl` block attaches functions (methods) to a type. `new` creates a message with no arguments. `arg` adds one argument and hands the message back, so calls can be chained: `Message::new(id).arg("path", p).arg("value", v)`. It accepts any value that can be turned into text (`impl ToString`), so numbers and strings both work. `get` looks up an argument by name, which tests use to check what a message says.
 
-## Parsed (L27–L32)
+## Parsed (L28–L32)
 The result of reading a file successfully: the model itself (`value`) plus any warnings. Warnings never stop a file from loading. `Parsed<T>` is *generic*: `T` stands for the model type, so the same wrapper serves layouts (`Parsed<Layout>`) and settings (`Parsed<Settings>`).
 
-## ids (L34–L96)
-All message IDs as constants, in five groups. Generic `config-*` IDs are shared by layout and settings files: file too large, not UTF-8, TOML syntax error, missing or unsupported `format_version`, unknown field, missing field, wrong type, invalid value, and number out of range. `layout-*` errors are the layout-specific rejections from spec §3.5: an undefined key, screen or ring template, a wrong ring length, a ring whose every slot is empty, an empty row or screen. The next two are warnings: a direction tie and IPA for text the layout cannot produce. `i18n-*` errors come from loading a translation catalog: an invalid locale tag or a catalog syntax error. `label-*` IDs are the default labels of action keys, for keys whose layout gives no `label`.
+## ids (L34–L119)
+All message IDs as constants, in six groups. Generic `config-*` IDs are shared by layout and settings files: file too large, not UTF-8, TOML syntax error, missing or unsupported `format_version`, unknown field, missing field, wrong type, invalid value, and number out of range. `layout-*` errors are the layout-specific rejections from spec §3.5: an undefined key, screen or ring template, a wrong ring length, a ring whose every slot is empty, an empty row or screen, a key named `gap`, an unknown group name, a screen both written and generated, a generated screen without prefix or suffix, a `lock` long-press on a key that opens nothing, and a backspace mode the script cannot offer. The next two are warnings: a direction tie and IPA for text the layout cannot produce. `i18n-*` errors come from loading a translation catalog: an invalid locale tag or a catalog syntax error. `master-*` and the M5c `settings-*` IDs come from creating the engine: the master file names a different number of layouts than were given, a layout id is used twice, a settings entry names an unknown layout (a warning), no layout is enabled, or a setting asks for a backspace mode a layout cannot offer. `label-*` IDs are the default labels of action keys, for keys whose layout gives no `label`.
 
 The module ends with `ALL`, the list of every ID. Tests use it to check that the English catalog has every ID and nothing else, and that the pseudo-locale renders them all. A test also reads this file's source and compares the declared constants with `ALL`, so an ID added without being listed fails CI. Each message carries the arguments in the table below; the catalog (milestone 2) will use their names as placeholders in the translated text.
 
@@ -32,10 +32,20 @@ The module ends with `ALL`, the list of every ID. Tests use it to check that the
 | layout-undefined-chakra | path, chakra |
 | layout-ring-length | path, expected, actual |
 | layout-empty-row, layout-empty-screen, layout-ring-all-empty | path |
+| layout-reserved-key, layout-screen-both, layout-generate-needs-affix, layout-lock-without-opens | path |
+| layout-undefined-group | path, group |
+| layout-backspace-unavailable | path, mode |
 | layout-direction-tie (warning) | chakra, direction, slot |
 | layout-ipa-absent-text (warning) | text |
 | i18n-invalid-locale | locale |
 | i18n-catalog-syntax | locale, line, column |
+| master-layout-count | expected, actual |
+| master-duplicate-layout | id, file |
+| settings-unknown-layout (warning) | path, id |
+| settings-no-layout-enabled | – |
+| settings-backspace-unavailable | path, mode |
 | label-backspace, label-enter, label-space, label-next-layout, label-next-input-method, label-hide | – |
 
 A `path` is the dotted location in the TOML file, such as `screen.main.row[2].keys[0]`. `expected` is a type token: `string`, `boolean`, `integer`, `number`, `table`, `array`, `string-or-false` or `string-or-array`.
+
+When the engine is created, every error and warning of a layout file also carries a `file` argument naming that file as the master file lists it.

@@ -9,6 +9,7 @@ type ParsedLayout = swarachakra_core::Parsed<layout::Layout>;
 const MR: &[u8] = include_bytes!("../../layouts/mr.toml");
 const EN: &[u8] = include_bytes!("../../layouts/en.toml");
 const UR: &[u8] = include_bytes!("../../layouts/ur.toml");
+const KN: &[u8] = include_bytes!("../../layouts/kn.toml");
 
 const MINIMAL: &str = r#"format_version = 1
 
@@ -81,7 +82,9 @@ incognito = false
 chord_window_ms = 50
 dead_zone = 0.25
 hysteresis = 0.10
-backspace = "grapheme"
+long_press_ms = 500
+layout_order = ["mr", "en"]
+enabled = ["mr"]
 backspace_repeat_escalation = false
 
 [layout.mr]
@@ -92,7 +95,9 @@ swipe = false
 backspace = "peel"
 "#;
 
-const INSIDE_RANGE: [&str; 6] = [
+const INSIDE_RANGE: [&str; 8] = [
+    "long_press_ms = 200",
+    "long_press_ms = 1500",
     "chord_window_ms = 20",
     "chord_window_ms = 150",
     "dead_zone = 0",
@@ -101,7 +106,9 @@ const INSIDE_RANGE: [&str; 6] = [
     "hysteresis = 0.5",
 ];
 
-const OUTSIDE_RANGE: [&str; 6] = [
+const OUTSIDE_RANGE: [&str; 8] = [
+    "long_press_ms = 199",
+    "long_press_ms = 1501",
     "chord_window_ms = 19",
     "chord_window_ms = 151",
     "dead_zone = -0.1",
@@ -145,7 +152,7 @@ fn assert_rejects(bytes: &[u8], id: &str) {
 
 #[test]
 fn fixtures_parse_with_only_the_expected_warnings() {
-    for bytes in [EN, UR] {
+    for bytes in [EN, UR, KN] {
         let warnings = warning_ids(&accept(bytes));
         assert!(warnings.is_empty(), "{warnings:?}");
     }
@@ -317,7 +324,9 @@ fn settings_example_parses() {
     let s = accept_settings(SETTINGS);
     assert_eq!(s.global.ui_locales, ["mr", "en"]);
     assert_eq!(s.global.chord_window_ms, 50);
-    assert_eq!(s.global.backspace, settings::BackspaceMode::Grapheme);
+    assert_eq!(s.global.long_press_ms, 500);
+    assert_eq!(s.global.layout_order, ["mr", "en"]);
+    assert_eq!(s.global.enabled, Some(vec!["mr".to_string()]));
     let mr = &s.layouts["mr"];
     assert!(mr.suggestions && !mr.learning);
     assert_eq!(mr.backspace, Some(settings::BackspaceMode::Peel));
@@ -329,7 +338,8 @@ fn settings_defaults_apply() {
     assert_eq!(s, settings::Settings::default());
     let g = &s.global;
     assert!(!g.incognito && !g.backspace_repeat_escalation);
-    assert_eq!(g.backspace, settings::BackspaceMode::Grapheme);
+    assert_eq!(g.long_press_ms, 400);
+    assert!(g.layout_order.is_empty() && g.enabled.is_none());
 }
 
 #[test]
@@ -348,7 +358,7 @@ fn settings_ranges_are_enforced() {
 fn settings_reject_unknown_fields_and_values() {
     let unknown = settings::parse_settings(b"format_version = 1\ncolour = 1\n");
     assert_eq!(first_error(unknown), ids::UNKNOWN_FIELD);
-    let text = "format_version = 1\n[global]\nbackspace = \"x\"\n";
+    let text = "format_version = 1\n[layout.mr]\nbackspace = \"x\"\n";
     let mode = settings::parse_settings(text.as_bytes());
     assert_eq!(first_error(mode), ids::INVALID_VALUE);
 }

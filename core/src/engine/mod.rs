@@ -5,11 +5,11 @@ mod touch;
 use std::collections::BTreeMap;
 
 use crate::i18n::Translations;
-use crate::layout::{Key, Layout, Screen};
+use crate::layout::{Key, Layout, PreviewMode, Screen};
 use crate::limits::BEFORE_CURSOR_MAX_CHARS;
-use crate::message::Message;
+use crate::message::{ids, Message};
 use crate::settings::{BackspaceMode, LayoutSettings, Settings};
-use crate::state::{OpenChakra, State};
+use crate::state::{OpenChakra, Preview, State};
 use crate::text;
 
 use chakra::ChakraTouch;
@@ -182,6 +182,16 @@ struct Geometry {
 struct Touch {
     key: Option<KeyRef>,
     chakra: Option<ChakraTouch>,
+    down: PointPx,
+    dead_radius: f32,
+    long_press_at: Option<u64>,
+    long_pressed: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct ActivePreview {
+    mode: usize,
+    prefix: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -192,14 +202,18 @@ struct TouchHold {
 }
 
 pub struct Engine {
-    layout: Layout,
+    layouts: Vec<Layout>,
+    order: Vec<usize>,
+    active: usize,
     settings: Settings,
     warnings: Vec<Message>,
     translations: Translations,
     screen: String,
     previous: Option<String>,
     one_shot: bool,
-    geometry: BTreeMap<String, Geometry>,
+    locked: bool,
+    preview: Option<ActivePreview>,
+    geometry: BTreeMap<(String, String), Geometry>,
     touches: BTreeMap<u32, Touch>,
     pressed: Option<KeyRef>,
     before_cursor: String,
@@ -209,21 +223,61 @@ pub struct Engine {
 }
 
 impl Engine {
-    pub fn new(layout_bytes: &[u8], settings_bytes: &[u8]) -> Result<Self, Vec<Message>> {
-        let layout = crate::layout::parse_layout(layout_bytes)?;
+    pub fn new(
+        master_bytes: &[u8],
+        layout_bytes: &[&[u8]],
+        settings_bytes: &[u8],
+    ) -> Result<Self, Vec<Message>> {
+        let master = crate::master::parse_master(master_bytes)?;
+        let files = &master.value.layouts;
+        if files.len() != layout_bytes.len() {
+            let m = Message::new(ids::MASTER_LAYOUT_COUNT)
+                .arg("expected", files.len())
+                .arg("actual", layout_bytes.len());
+            return Err(vec![m]);
+        }
+        let mut warnings = master.warnings;
+        let mut errors = Vec::new();
+        let mut layouts: Vec<Layout> = Vec::new();
+        for (file, bytes) in files.iter().zip(layout_bytes) {
+            match crate::layout::parse_layout(bytes) {
+                Ok(parsed) => {
+                    let id = parsed.value.id.clone();
+                    if layouts.iter().any(|l| l.id == id) {
+                        let m = Message::new(ids::MASTER_DUPLICATE_LAYOUT);
+                        errors.push(m.arg("id", id).arg("file", file));
+                    }
+                    warnings.extend(parsed.warnings.into_iter().map(|m| m.arg("file", file)));
+                    layouts.push(parsed.value);
+                }
+                Err(found) => errors.extend(found.into_iter().map(|m| m.arg("file", file))),
+            }
+        }
+        if !errors.is_empty() {
+            return Err(errors);
+        }
         let settings = crate::settings::parse_settings(settings_bytes)?;
-        let mut warnings = layout.warnings;
         warnings.extend(settings.warnings);
+        let settings = settings.value;
+        let order = layout_order(&layouts, &settings, &mut warnings, &mut errors);
+        check_backspace(&layouts, &settings, &mut errors);
+        if !errors.is_empty() {
+            return Err(errors);
+        }
         let mut translations = Translations::new();
-        translations.set_ui_locales(&settings.value.global.ui_locales);
+        translations.set_ui_locales(&settings.global.ui_locales);
         Ok(Self {
-            layout: layout.value,
-            settings: settings.value,
+            layouts,
+            order,
+            active: 0,
+            settings,
             warnings,
             translations,
             screen: MAIN_SCREEN.to_string(),
             previous: None,
             one_shot: false,
+            locked: false,
+            preview: None,
             geometry: BTreeMap::new(),
             touches: BTreeMap::new(),
             pressed: None,
@@ -235,7 +289,14 @@ impl Engine {
     }
 
     pub fn layout(&self) -> &Layout {
-        &self.layout
+        &self.layouts[self.order[self.active]]
+    }
+
+    pub fn backspace_modes(&self, layout_id: &str) -> Vec<BackspaceMode> {
+        let layout = self.layouts.iter().find(|l| l.id == layout_id);
+        layout
+            .map(|l| l.backspace_modes.clone())
+            .unwrap_or_default()
     }
 
     pub fn warnings(&self) -> &[Message] {
@@ -244,9 +305,11 @@ impl Engine {
 
     pub fn state(&self) -> State {
         State {
+            layout: self.layout().id.clone(),
             screen: self.screen.clone(),
             pressed: self.pressed,
             chakra: self.open_chakra_state(),
+            preview: self.preview_state(),
             suggestions: Vec::new(),
         }
     }
@@ -280,7 +343,8 @@ impl Engine {
                     keys,
                     chakra_radius_px,
                 };
-                self.geometry.insert(screen, geometry);
+                let layout = self.layout().id.clone();
+                self.geometry.insert((layout, screen), geometry);
                 Vec::new()
             }
             Event::TouchDown { id, x, y, t } => self.touch_down(id, x, y, t),
@@ -295,6 +359,7 @@ impl Engine {
                 self.set_before_cursor(&before_cursor);
                 if self.before_cursor != previous {
                     self.last_input = None;
+                    self.preview = None;
                 }
                 Vec::new()
             }
@@ -304,13 +369,14 @@ impl Engine {
 
     fn swipe_active(&self) -> bool {
         let swipe_on = self.layout_settings().is_some_and(|s| s.swipe);
-        self.layout.swipe_allowed && swipe_on
+        self.layout().swipe_allowed && swipe_on
     }
 
     fn screens(&self) -> &BTreeMap<String, Screen> {
-        match &self.layout.swipe_screens {
+        let layout = self.layout();
+        match &layout.swipe_screens {
             Some(screens) if self.swipe_active() => screens,
-            _ => &self.layout.screens,
+            _ => &layout.screens,
         }
     }
 
@@ -327,7 +393,7 @@ impl Engine {
     }
 
     fn layout_settings(&self) -> Option<&LayoutSettings> {
-        self.settings.layouts.get(&self.layout.id)
+        self.settings.layouts.get(&self.layout().id)
     }
 
     fn key(&self, key_ref: KeyRef) -> Option<&Key> {
@@ -337,7 +403,7 @@ impl Engine {
 
     fn backspace_mode(&self) -> BackspaceMode {
         let own = self.layout_settings().and_then(|s| s.backspace);
-        own.unwrap_or(self.settings.global.backspace)
+        own.unwrap_or(self.layout().backspace)
     }
 
     fn escalated(&self, repeats: u32) -> bool {
@@ -370,18 +436,64 @@ impl Engine {
                 Action::Commit(text) => {
                     self.before_cursor.push_str(text);
                     self.last_input = Some(text.clone());
+                    self.follow_preview(text);
                 }
                 Action::DeleteBefore(text) => {
                     if let Some(rest) = self.before_cursor.strip_suffix(text.as_str()) {
                         self.before_cursor = rest.to_string();
                     }
                     self.last_input = None;
+                    self.preview = None;
                 }
+                Action::NextInputMethod | Action::Hide => self.preview = None,
                 _ => {}
             }
         }
         let text = std::mem::take(&mut self.before_cursor);
         self.set_before_cursor(&text);
+    }
+
+    fn follow_preview(&mut self, output: &str) {
+        let matches = |mode: &PreviewMode| mode.starts_after.iter().any(|s| output.ends_with(s));
+        if let Some(active) = &mut self.preview {
+            let layout = &self.layouts[self.order[self.active]];
+            if layout.modes.get(active.mode).is_some_and(matches) {
+                active.prefix.push_str(output);
+                return;
+            }
+        }
+        let mode = self.layout().modes.iter().position(matches);
+        self.preview = mode.map(|mode| ActivePreview {
+            mode,
+            prefix: output.to_string(),
+        });
+    }
+
+    fn preview_state(&self) -> Option<Preview> {
+        let active = self.preview.as_ref()?;
+        let mode = self.layout().modes.get(active.mode)?;
+        Some(Preview {
+            name: mode.name.clone(),
+            prefix: active.prefix.clone(),
+            keys: mode.keys.clone(),
+        })
+    }
+
+    fn geometry(&self) -> Option<&Geometry> {
+        let key = (self.layout().id.clone(), self.screen.clone());
+        self.geometry.get(&key)
+    }
+
+    fn next_layout(&mut self) {
+        self.active = (self.active + 1) % self.order.len();
+        self.screen = MAIN_SCREEN.to_string();
+        self.previous = None;
+        self.one_shot = false;
+        self.locked = false;
+        self.preview = None;
+        self.touches.clear();
+        self.pressed = None;
+        self.touch_hold = None;
     }
 
     fn set_before_cursor(&mut self, text: &str) {
@@ -390,5 +502,62 @@ impl Engine {
         let first = text.char_indices().nth(skip);
         let start = first.map_or(text.len(), |(i, _)| i);
         self.before_cursor = text[start..].to_string();
+    }
+}
+
+fn layout_order(
+    layouts: &[Layout],
+    settings: &Settings,
+    warnings: &mut Vec<Message>,
+    errors: &mut Vec<Message>,
+) -> Vec<usize> {
+    let global = &settings.global;
+    let known = |id: &String, path: &str, warnings: &mut Vec<Message>| {
+        let found = layouts.iter().position(|l| &l.id == id);
+        if found.is_none() {
+            let m = Message::new(ids::SETTINGS_UNKNOWN_LAYOUT);
+            warnings.push(m.arg("path", path).arg("id", id));
+        }
+        found
+    };
+    let mut order = Vec::new();
+    for id in &global.layout_order {
+        if let Some(i) = known(id, "global.layout_order", warnings) {
+            if !order.contains(&i) {
+                order.push(i);
+            }
+        }
+    }
+    for i in 0..layouts.len() {
+        if !order.contains(&i) {
+            order.push(i);
+        }
+    }
+    if let Some(enabled) = &global.enabled {
+        let mut allowed = Vec::new();
+        for id in enabled {
+            allowed.extend(known(id, "global.enabled", warnings));
+        }
+        order.retain(|i| allowed.contains(i));
+    }
+    if order.is_empty() {
+        errors.push(Message::new(ids::SETTINGS_NO_LAYOUT_ENABLED));
+    }
+    order
+}
+
+fn check_backspace(layouts: &[Layout], settings: &Settings, errors: &mut Vec<Message>) {
+    for layout in layouts {
+        let Some(own) = settings.layouts.get(&layout.id) else {
+            continue;
+        };
+        if let Some(mode) = own.backspace {
+            if !layout.backspace_modes.contains(&mode) {
+                let m = Message::new(ids::SETTINGS_BACKSPACE_UNAVAILABLE)
+                    .arg("path", format!("layout.{}.backspace", layout.id))
+                    .arg("mode", mode.name());
+                errors.push(m);
+            }
+        }
     }
 }

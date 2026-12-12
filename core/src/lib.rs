@@ -6,6 +6,7 @@ pub mod engine;
 pub mod i18n;
 pub mod layout;
 pub mod limits;
+pub mod master;
 pub mod message;
 pub mod settings;
 pub mod state;

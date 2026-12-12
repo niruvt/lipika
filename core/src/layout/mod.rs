@@ -3,6 +3,7 @@ mod parse;
 use std::collections::BTreeMap;
 
 use crate::message::ids;
+use crate::settings::BackspaceMode;
 
 pub use parse::parse_layout;
 
@@ -13,6 +14,10 @@ pub const MIN_DIRECTIONS: u8 = 2;
 pub const MAX_DIRECTIONS: u8 = 12;
 
 pub const DEFAULT_SWIPEABLE: bool = true;
+
+pub const GAP: &str = "gap";
+
+pub const LONG_PRESS_SCREEN_PREFIX: &str = "long_press.";
 
 pub const COMPASS: [&str; 8] = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
 
@@ -26,7 +31,11 @@ pub struct Layout {
     pub swipe_allowed: bool,
     pub directions: Option<u8>,
     pub start_angle: f64,
+    pub backspace: BackspaceMode,
+    pub backspace_modes: Vec<BackspaceMode>,
     pub word_sources: Vec<WordSource>,
+    pub groups: BTreeMap<String, Vec<String>>,
+    pub modes: Vec<PreviewMode>,
     pub chakras: BTreeMap<String, Ring>,
     pub screens: BTreeMap<String, Screen>,
     pub swipe_screens: Option<BTreeMap<String, Screen>>,
@@ -118,6 +127,7 @@ pub struct Key {
     pub swipeable: bool,
     pub opens: Option<Opens>,
     pub action: Option<KeyAction>,
+    pub long_press: Option<LongPress>,
 }
 
 impl Key {
@@ -128,6 +138,7 @@ impl Key {
         match &self.content {
             KeyContent::Text(text) => Some(text),
             KeyContent::Defined(_) => self.label.as_deref(),
+            KeyContent::Gap => None,
         }
     }
 }
@@ -136,6 +147,21 @@ impl Key {
 pub enum KeyContent {
     Text(String),
     Defined(String),
+    Gap,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum LongPress {
+    Action(KeyAction),
+    Lock,
+    Keys(String),
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PreviewMode {
+    pub name: String,
+    pub starts_after: Vec<String>,
+    pub keys: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

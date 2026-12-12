@@ -31,8 +31,10 @@ fn rejected_with(text: &str, id: &str) {
     }
 }
 
+const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
+
 fn engine(text: &str) -> Engine {
-    let mut e = match Engine::new(text.as_bytes(), b"format_version = 1\n") {
+    let mut e = match Engine::new(MASTER, &[text.as_bytes()], b"format_version = 1\n") {
         Ok(e) => e,
         Err(errors) => panic!("engine rejected: {errors:?}"),
     };

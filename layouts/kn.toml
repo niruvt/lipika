@@ -1,0 +1,25 @@
+format_version = 1
+
+[layout]
+id = "kn"
+name = "ಕನ್ನಡ"
+display_names = { en = "Kannada" }
+script = "Knda"
+direction = "ltr"
+swipe_allowed = false
+directions = 4
+
+[defaults]
+chakra = "kn_signs"
+
+[chakra.kn_signs]
+mode = "append"
+ring = ["್", "ಾ", "ಿ", "ೀ"]
+physical = { n = 0, ne = 0, e = 1, se = 1, s = 2, sw = 2, w = 3, nw = 3 }
+
+[key.bksp]
+action = "backspace"
+chakra = false
+
+[[screen.main.row]]
+keys = ["ಕ", "ಖ", "ಗ", "ಘ", "@bksp"]

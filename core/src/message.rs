@@ -50,12 +50,24 @@ pub mod ids {
     pub const LAYOUT_EMPTY_ROW: &str = "layout-empty-row";
     pub const LAYOUT_EMPTY_SCREEN: &str = "layout-empty-screen";
     pub const LAYOUT_RING_ALL_EMPTY: &str = "layout-ring-all-empty";
+    pub const LAYOUT_RESERVED_KEY: &str = "layout-reserved-key";
+    pub const LAYOUT_UNDEFINED_GROUP: &str = "layout-undefined-group";
+    pub const LAYOUT_SCREEN_BOTH: &str = "layout-screen-both";
+    pub const LAYOUT_GENERATE_NEEDS_AFFIX: &str = "layout-generate-needs-affix";
+    pub const LAYOUT_LOCK_WITHOUT_OPENS: &str = "layout-lock-without-opens";
+    pub const LAYOUT_BACKSPACE_UNAVAILABLE: &str = "layout-backspace-unavailable";
 
     pub const LAYOUT_DIRECTION_TIE: &str = "layout-direction-tie";
     pub const LAYOUT_IPA_ABSENT_TEXT: &str = "layout-ipa-absent-text";
 
     pub const I18N_INVALID_LOCALE: &str = "i18n-invalid-locale";
     pub const I18N_CATALOG_SYNTAX: &str = "i18n-catalog-syntax";
+
+    pub const MASTER_LAYOUT_COUNT: &str = "master-layout-count";
+    pub const MASTER_DUPLICATE_LAYOUT: &str = "master-duplicate-layout";
+    pub const SETTINGS_UNKNOWN_LAYOUT: &str = "settings-unknown-layout";
+    pub const SETTINGS_NO_LAYOUT_ENABLED: &str = "settings-no-layout-enabled";
+    pub const SETTINGS_BACKSPACE_UNAVAILABLE: &str = "settings-backspace-unavailable";
 
     pub const LABEL_BACKSPACE: &str = "label-backspace";
     pub const LABEL_ENTER: &str = "label-enter";
@@ -82,10 +94,21 @@ pub mod ids {
         LAYOUT_EMPTY_ROW,
         LAYOUT_EMPTY_SCREEN,
         LAYOUT_RING_ALL_EMPTY,
+        LAYOUT_RESERVED_KEY,
+        LAYOUT_UNDEFINED_GROUP,
+        LAYOUT_SCREEN_BOTH,
+        LAYOUT_GENERATE_NEEDS_AFFIX,
+        LAYOUT_LOCK_WITHOUT_OPENS,
+        LAYOUT_BACKSPACE_UNAVAILABLE,
         LAYOUT_DIRECTION_TIE,
         LAYOUT_IPA_ABSENT_TEXT,
         I18N_INVALID_LOCALE,
         I18N_CATALOG_SYNTAX,
+        MASTER_LAYOUT_COUNT,
+        MASTER_DUPLICATE_LAYOUT,
+        SETTINGS_UNKNOWN_LAYOUT,
+        SETTINGS_NO_LAYOUT_ENABLED,
+        SETTINGS_BACKSPACE_UNAVAILABLE,
         LABEL_BACKSPACE,
         LABEL_ENTER,
         LABEL_SPACE,

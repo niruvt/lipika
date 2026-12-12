@@ -97,7 +97,7 @@ impl Engine {
             return None;
         }
         let ring = key.chakra.as_ref()?;
-        let geometry = self.geometry.get(&self.screen)?;
+        let geometry = self.geometry()?;
         let radius = geometry.chakra_radius_px;
         let mut chakra = ChakraTouch {
             key: key_ref,

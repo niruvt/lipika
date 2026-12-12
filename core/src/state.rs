@@ -2,10 +2,19 @@ use crate::engine::{KeyRef, PointPx};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct State {
+    pub layout: String,
     pub screen: String,
     pub pressed: Option<KeyRef>,
     pub chakra: Option<OpenChakra>,
+    pub preview: Option<Preview>,
     pub suggestions: Vec<Suggestion>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Preview {
+    pub name: String,
+    pub prefix: String,
+    pub keys: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]

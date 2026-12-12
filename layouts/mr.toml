@@ -15,6 +15,15 @@ word_sources = [
   { file = "mr-bigrams.tsv", format = "ngram", role = "ngrams" },
 ]
 
+[groups]
+consonants = ["क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ", "र"]
+ra = ["र"]
+
+[mode.conjunct]
+starts_after = ["्"]
+keys = "$consonants"
+preview = "prefix"
+
 [defaults]
 chakra = "deva_matras"
 swipeable = true
@@ -35,6 +44,7 @@ chakra = { directions = 2, start_angle = 90, ring = ["”", "“"] }
 label = "़"
 chakra = false
 opens = { screen = "nukta", return = "after_one" }
+long_press = { lock = true }
 
 [key.trakar]
 label = "्र"
@@ -53,6 +63,7 @@ swipeable = false
 
 [key.space]
 action = "space"
+long_press = { action = "next_input_method" }
 chakra = false
 swipeable = false
 
@@ -62,19 +73,19 @@ chakra = false
 swipeable = false
 
 [[screen.main.row]]
-keys = ["@a", "क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ"]
+keys = ["@a", "क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ", "र"]
 
 [[screen.main.row]]
 keys = ["@nukta", "@trakar", "@rafar", "@dquote", "@space", "@bksp", "@enter"]
 
 [[screen.nukta.row]]
-keys = ["क़", "ख़", "ग़", "ज़", "ड़", "ढ़", "फ़", "य़"]
+keys = ["क़", "ख़", "ग़", "ज़", "ड़", "ढ़", "फ़", "य़", "@nukta"]
 
-[[screen.trakar.row]]
-keys = ["क्र", "ख्र", "ग्र", "घ्र"]
+[screen.trakar]
+generate = { base = "main", keys = "$consonants - $ra", suffix = "्र", others = "keep" }
 
-[[screen.rafar.row]]
-keys = ["र्क", "र्ख", "र्ग", "र्घ"]
+[screen.rafar]
+generate = { base = "main", keys = "$consonants - $ra", prefix = "र्", others = "keep" }
 
 [physical]
 source = "map"
