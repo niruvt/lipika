@@ -19,6 +19,7 @@ const FILES: [(&str, &[u8]); 10] = [
     ("malayalam", include_bytes!("../../layouts/malayalam.toml")),
     ("latin", include_bytes!("../../layouts/latin.toml")),
 ];
+const UNICODE_NAMES: &[u8] = include_bytes!("../../speech/und.tsv");
 const ROW: usize = 11;
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const DEFAULTS: &[u8] = b"format_version = 1\n";
@@ -264,4 +265,14 @@ fn latin_types_and_shifts() {
     add_geometry(&mut e, "shifted");
     assert_eq!(swipe(&mut e, "Q", None), ["Q"]);
     assert_eq!(e.state().screen, "main");
+}
+
+#[test]
+fn the_unicode_names_load_and_name_marks() {
+    let all: Vec<&[u8]> = FILES.iter().map(|(_, bytes)| *bytes).collect();
+    let mut e = engine(KEYBOARDS, &all);
+    assert!(e.add_speech_source("und", UNICODE_NAMES).is_ok());
+    assert_eq!(e.spoken_name("\u{94d}"), "DEVANAGARI SIGN VIRAMA");
+    assert_eq!(e.spoken_name("\u{200c}"), "ZERO WIDTH NON-JOINER");
+    assert_eq!(e.spoken_name("क"), "क");
 }

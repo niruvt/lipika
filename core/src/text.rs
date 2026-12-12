@@ -3,7 +3,7 @@ use icu_normalizer::ComposingNormalizerBorrowed;
 use icu_casemap::options::TitlecaseOptions;
 use icu_casemap::CaseMapper;
 
-use icu_locale_core::LanguageIdentifier;
+use icu_locale_core::langid;
 
 use icu_properties::props::GeneralCategory;
 use icu_properties::props::IndicSyllabicCategory as Insc;
@@ -201,7 +201,7 @@ impl CaseTransform {
 
 pub fn case_transform(text: &str, transform: CaseTransform) -> String {
     let mapper = CaseMapper::new();
-    let root = LanguageIdentifier::default();
+    let root = langid!("und");
     let mapped = match transform {
         CaseTransform::Uppercase => mapper.uppercase_to_string(text, &root),
         CaseTransform::Lowercase => mapper.lowercase_to_string(text, &root),
