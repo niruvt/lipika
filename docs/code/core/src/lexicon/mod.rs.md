@@ -17,14 +17,17 @@ Lookups. The text asked for is normalized to NFC first, as the stored entries ar
 ## complete (L72–L84)
 Prefix search: every word starting with the prefix, most frequent first, alphabetical among equal frequencies, cut to `limit`. Because the map is sorted, the search starts at the prefix and stops at the first word that no longer starts with it, so it never walks the whole lexicon.
 
-## top_suffixes and next_words (L86–L113)
+## starting_with (L86–L94)
+Lists the words that begin with a prefix, with their frequencies, in alphabetical order. The words are kept sorted, so this jumps to the first word not smaller than the prefix and reads on while the words still start with it. The swipe decoder uses it to find candidates for each key near the start of a path.
+
+## top_suffixes and next_words (L96–L123)
 `top_suffixes` lists the most frequent suffixes. `next_words` predicts what follows the given words (user decision, M8): it first looks for n-grams that continue the last four words, then the last three, down to the last word alone, and fills the list in that order, so a longer, more specific match always comes before a shorter one. Within one length the most frequent come first, and a word already found is not repeated. The sorted n-gram map lets each lookup start right at the matching words.
 
-## words, suffixes, ngrams (L115–L125)
+## words, suffixes, ngrams (L125–L136)
 Read-only walks over the three maps in alphabetical order, for inspection and tests.
 
-## merge and prune (L128–L146)
+## merge and prune (L138–L156)
 `merge` adds kept pairs into a map, summing frequencies. `prune` enforces the 500k-entry limit (§11): if a map grew past it, entries are ranked by frequency and only the most frequent are kept; ties go alphabetically, so the result never depends on reading order.
 
-## fits and typable (L148–L170)
+## fits and typable (L158–L180)
 `typable` collects every character a layout can produce: the text of every key on every screen (and the swipe screens), every array element, and the physical-keyboard map. Everything is decomposed (NFD) first, so a composed letter such as ৌ counts as typable when its parts are. `fits` says whether a decomposed entry uses only those characters.

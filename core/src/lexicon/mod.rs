@@ -83,6 +83,16 @@ impl Lexicon {
         found
     }
 
+    pub fn starting_with<'a>(
+        &'a self,
+        prefix: &'a str,
+    ) -> impl Iterator<Item = (&'a str, u64)> + 'a {
+        self.words
+            .range::<str, _>((Bound::Included(prefix), Bound::Unbounded))
+            .take_while(move |(word, _)| word.starts_with(prefix))
+            .map(|(word, frequency)| (word.as_str(), *frequency))
+    }
+
     pub fn top_suffixes(&self, limit: usize) -> Vec<(&str, u64)> {
         let mut found: Vec<(&str, u64)> = self.suffixes().collect();
         found.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));

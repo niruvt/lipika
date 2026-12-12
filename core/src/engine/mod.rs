@@ -1,6 +1,7 @@
 pub mod chakra;
 mod physical;
 mod suggest;
+mod swipe;
 mod touch;
 
 use std::collections::BTreeMap;
@@ -272,6 +273,8 @@ pub struct Engine {
     day: u32,
     unsaved: u32,
     save_pending: bool,
+    swipes: BTreeMap<u32, swipe::Path>,
+    swipe_result: Option<(String, Vec<String>)>,
     screen: String,
     previous: Option<String>,
     one_shot: bool,
@@ -360,6 +363,8 @@ impl Engine {
             day: 0,
             unsaved: 0,
             save_pending: false,
+            swipes: BTreeMap::new(),
+            swipe_result: None,
             screen: MAIN_SCREEN.to_string(),
             previous: None,
             one_shot: false,
@@ -886,6 +891,19 @@ impl Engine {
     }
 
     fn candidates(&self) -> Vec<suggest::Candidate> {
+        if let Some((committed, alternatives)) = &self.swipe_result {
+            if self.before_cursor.ends_with(committed.as_str()) && !alternatives.is_empty() {
+                return alternatives
+                    .iter()
+                    .map(|alternative| suggest::Candidate {
+                        shown: alternative.clone(),
+                        kind: SuggestionKind::Completion,
+                        delete: committed.clone(),
+                        commit: alternative.clone(),
+                    })
+                    .collect();
+            }
+        }
         if !self.reading.is_empty() {
             return self
                 .conversion_candidates()
@@ -929,6 +947,47 @@ impl Engine {
         actions.push(Action::Commit(commit));
         actions.push(Action::StateChanged);
         actions
+    }
+
+    fn swipe_board(&self) -> swipe::Board {
+        let keys: Vec<(String, RectPx)> = self
+            .geometry()
+            .map(|g| {
+                g.keys
+                    .iter()
+                    .filter_map(|(id, rect)| {
+                        let key = self.key(self.key_ref(id)?)?;
+                        let usable = key.swipeable && key.action.is_none() && key.opens.is_none();
+                        usable.then(|| key.text().map(|t| (t.to_string(), *rect)))?
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        swipe::Board::new(&keys)
+    }
+
+    pub(super) fn swipe_key(&self, x: f32, y: f32) -> Option<String> {
+        let key_ref = self.hit(x, y)?;
+        let key = self.key(key_ref)?;
+        let usable = key.swipeable && key.action.is_none() && key.opens.is_none();
+        usable.then(|| self.key_id(key_ref)).flatten()
+    }
+
+    pub(super) fn finish_swipe(&mut self, path: &swipe::Path) -> Vec<Action> {
+        let board = self.swipe_board();
+        let empty = Lexicon::default();
+        let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
+        let mut words = swipe::decode(&board, lexicon, path).into_iter();
+        let Some(top) = words.next() else {
+            return vec![
+                Action::StateChanged,
+                Action::Feedback(Feedback::SwipeFailed),
+            ];
+        };
+        let auto_space = self.layout_settings().is_some_and(|s| s.auto_space);
+        let committed = if auto_space { format!("{top} ") } else { top };
+        self.swipe_result = Some((committed.clone(), words.collect()));
+        vec![Action::Commit(committed), Action::StateChanged]
     }
 
     fn swipe_active(&self) -> bool {

@@ -5,6 +5,14 @@ use crate::layout::{KeyAction, LongPress, Opens, ScreenReturn};
 impl Engine {
     pub(super) fn touch_down(&mut self, id: u32, x: f32, y: f32, t: u64) -> Vec<Action> {
         let hit = self.hit(x, y);
+        self.swipe_result = None;
+        if self.swipe_active() {
+            if let Some(key) = self.swipe_key(x, y) {
+                let mut path = swipe::Path::default();
+                path.add(PointPx { x, y }, Some(&key));
+                self.swipes.insert(id, path);
+            }
+        }
         let down = PointPx { x, y };
         let radius = self.geometry().map_or(0.0, |g| g.chakra_radius_px);
         let mut touch = Touch {
@@ -51,6 +59,16 @@ impl Engine {
             return Vec::new();
         };
         let at = PointPx { x, y };
+        if self.swipes.contains_key(&id) {
+            let key = self.swipe_key(x, y);
+            if let Some(path) = self.swipes.get_mut(&id) {
+                path.add(at, key.as_deref());
+                if path.is_swipe() {
+                    touch.long_press_at = None;
+                    self.touches.insert(id, touch);
+                }
+            }
+        }
         if touch.long_press_at.is_some() && chakra::distance(touch.down, at) > touch.dead_radius {
             touch.long_press_at = None;
             self.touches.insert(id, touch);
@@ -77,6 +95,10 @@ impl Engine {
             return Vec::new();
         };
         self.release(touch.key);
+        let path = self.swipes.remove(&id);
+        if let Some(path) = path.filter(|p| p.is_swipe() && p.length() > touch.dead_radius) {
+            return self.finish_swipe(&path);
+        }
         if self.touch_hold.is_some_and(|h| h.id == id) {
             self.touch_hold = None;
             return vec![Action::StateChanged];
@@ -105,6 +127,7 @@ impl Engine {
     }
 
     pub(super) fn touch_cancel(&mut self, id: u32) -> Vec<Action> {
+        self.swipes.remove(&id);
         let Some(touch) = self.touches.remove(&id) else {
             return Vec::new();
         };
@@ -177,7 +200,7 @@ impl Engine {
         actions
     }
 
-    fn hit(&self, x: f32, y: f32) -> Option<KeyRef> {
+    pub(super) fn hit(&self, x: f32, y: f32) -> Option<KeyRef> {
         let geometry = self.geometry()?;
         let found = geometry.keys.iter().find(|(_, rect)| rect.contains(x, y));
         let id = found.map(|(id, _)| id)?;

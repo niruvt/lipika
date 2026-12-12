@@ -50,6 +50,7 @@ class SettingsActivity : Activity() {
         column.addView(heading(R.string.typing))
         column.addView(flag(R.string.suggestions, Prefs.SUGGESTIONS_FLAG, Prefs.suggestions(this)))
         column.addView(flag(R.string.auto_space, Prefs.AUTO_SPACE_FLAG, Prefs.autoSpace(this)))
+        column.addView(flag(R.string.swipe, Prefs.SWIPE_FLAG, Prefs.swipe(this)))
         column.addView(flag(R.string.learning, Prefs.LEARNING_FLAG, Prefs.learning(this)))
         column.addView(Button(this).apply {
             text = getString(R.string.forget_learning)

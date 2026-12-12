@@ -65,6 +65,16 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         strokeWidth = 2f
     }
 
+    private val trail = android.graphics.Path()
+    private var trailPointer = -1
+    private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = SPECIAL
+        style = Paint.Style.STROKE
+        strokeWidth = TRAIL_WIDTH
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+
     init {
         setBackgroundColor(BACKGROUND)
     }
@@ -201,18 +211,32 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                     val i = event.actionIndex
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN && Prefs.swipe(context)) {
+                        trail.reset()
+                        trail.moveTo(event.getX(i), event.getY(i))
+                        trailPointer = event.getPointerId(i)
+                    }
                     host.apply(engine.touch(EventKind.TOUCH_DOWN, event.getPointerId(i), event.getX(i), event.getY(i), t))
                 }
                 MotionEvent.ACTION_MOVE -> {
                     for (i in 0 until event.pointerCount) {
+                        if (event.getPointerId(i) == trailPointer) {
+                            trail.lineTo(event.getX(i), event.getY(i))
+                        }
                         host.apply(engine.touch(EventKind.TOUCH_MOVE, event.getPointerId(i), event.getX(i), event.getY(i), t))
                     }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                     val i = event.actionIndex
+                    if (event.getPointerId(i) == trailPointer) {
+                        trailPointer = -1
+                        trail.reset()
+                    }
                     host.apply(engine.touch(EventKind.TOUCH_UP, event.getPointerId(i), event.getX(i), event.getY(i), t))
                 }
                 MotionEvent.ACTION_CANCEL -> {
+                    trailPointer = -1
+                    trail.reset()
                     for (i in 0 until event.pointerCount) {
                         host.apply(engine.cancel(event.getPointerId(i), t))
                     }
@@ -331,6 +355,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             drawLabel(canvas, key.label, inset.centerX(), inset.centerY(), inset.width(), inset.height())
         }
         state?.optJSONObject("array")?.let { drawWheel(canvas, it) }
+        if (trailPointer >= 0) {
+            canvas.drawPath(trail, trailPaint)
+        }
     }
 
     private fun drawLabel(canvas: Canvas, label: String, cx: Float, cy: Float, w: Float, h: Float) {
@@ -404,6 +431,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val CELL_PAD = 0.4f
         private const val MIN_CELLS_DIVISOR = 6f
         private const val SHIFT_GLYPH = "⇧"
+        private const val TRAIL_WIDTH = 8f
         private val ACTION_GLYPHS = mapOf(
             "backspace" to "⌫",
             "enter" to "↵",

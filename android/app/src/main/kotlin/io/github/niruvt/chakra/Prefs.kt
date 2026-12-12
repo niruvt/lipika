@@ -23,6 +23,7 @@ object Prefs {
     private const val SUGGESTIONS = "suggestions"
     private const val AUTO_SPACE = "auto_space"
     private const val LEARNING = "learning"
+    private const val SWIPE = "swipe"
     private const val MASTER = "layouts/keyboards.toml"
 
     fun of(context: Context): SharedPreferences = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
@@ -75,6 +76,9 @@ object Prefs {
     const val SUGGESTIONS_FLAG = SUGGESTIONS
     const val AUTO_SPACE_FLAG = AUTO_SPACE
     const val LEARNING_FLAG = LEARNING
+    const val SWIPE_FLAG = SWIPE
+
+    fun swipe(context: Context): Boolean = of(context).getBoolean(SWIPE, false)
 
     fun learning(context: Context): Boolean = of(context).getBoolean(LEARNING, false)
 
@@ -88,12 +92,13 @@ object Prefs {
         val enabled = enabled(context, all).joinToString(", ") { JSONObject.quote(it) }
         val locale = JSONObject.quote(Locale.getDefault().language.ifEmpty { "en" })
         val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$enabled]\n")
-        if (suggestions(context) || learning(context)) {
+        if (suggestions(context) || learning(context) || swipe(context)) {
             for (layout in all) {
                 text.append("\n[layout.${JSONObject.quote(layout.id)}]\n")
                 text.append("suggestions = ${suggestions(context)}\n")
                 text.append("auto_space = ${autoSpace(context)}\n")
                 text.append("learning = ${learning(context)}\n")
+                text.append("swipe = ${swipe(context)}\n")
             }
         }
         return text.toString().toByteArray(Charsets.UTF_8)
