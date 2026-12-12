@@ -24,7 +24,6 @@ layout-preview-redundant = { $path }: the trigger “{ $trigger }” is redundan
 layout-lock-not-on-screen = { $path } locks the screen “{ $screen }”, but the key is not on it, so the screen could never be left.
 layout-backspace-unavailable = { $path }: the backspace mode “{ $mode }” is not available for this script.
 layout-ipa-absent-text = IPA is given for “{ $text }”, which this layout cannot produce.
-layout-foreign-script = On screen “{ $screen }”, key “{ $key }” types “{ $character }”, which belongs to another script.
 layout-coverage-missing = This layout cannot type “{ $text }”, which { $language } uses.
 i18n-invalid-locale = “{ $locale }” is not a valid locale tag.
 i18n-catalog-syntax = Translation catalog { $locale }: syntax error at line { $line }, column { $column }.

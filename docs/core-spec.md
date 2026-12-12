@@ -94,7 +94,6 @@ emoji = true                        # emoji screen on or off by default
 ### 3.1d Unicode-driven layout features
 All data below comes from ICU4X / CLDR (Unicode-3.0 licence, GPLv3-compatible).
 - **Case transform.** A generated screen may use `transform = "uppercase" | "lowercase" | "titlecase"` instead of (or with) `prefix`/`suffix`. Keys are transformed with Unicode full case mapping (e.g. ß → SS, ﬁ → FI); keys whose text has no case are kept. Typical use: the shift screen of any cased script (Latin, Greek, Cyrillic, Armenian, Georgian, …) is generated from `main`.
-- **Script check.** Every output text is checked against the layout's `script` using Unicode `Script` / `Script_Extensions`; characters from another script (other than common punctuation, digits, symbols and inherited marks) give a **warning** naming the key.
 - **Coverage check.** Optional `[layout] languages = ["mr", "hi", …]` (BCP-47). For each, CLDR's main exemplar characters that no key, array element or generated screen can type give a **warning** (e.g. "this layout can't type ळ for mr"). Without `languages`, no coverage check.
 - **Combining marks.** `layout()` and `state()` flag every label that starts with a combining mark (`General_Category` Mn, Mc, Me), so every shell can draw it on a dotted circle ◌ (U+25CC), e.g. ◌ि.
 - **Spoken names.** Every key, array element and action has a spoken name for screen readers, exposed by `layout()` and `state()` in the UI locale. By default the spoken name is **the output itself** (क for the key, कि for its ि element), pronounced by the screen reader's voice. The layout's optional `[speech.<locale>]` table overrides any entry. Only outputs a voice cannot pronounce (text made only of combining marks and invisible characters, i.e. General_Category Mn/Mc/Me or Default_Ignorable_Code_Point, such as ZWJ/ZWNJ) fall back to CLDR annotations, then the Unicode character name; symbols are spoken as themselves. Actions use their message IDs. CLDR data is added by the user.
@@ -528,7 +527,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 
 **Unicode-driven features (milestone 5e; 55 in milestone 7)**
 50. A generated shift screen with `transform = "uppercase"` turns a → A and ß → SS in place; digits and punctuation are kept.
-51. A Devanagari layout containing a Bengali letter warns, naming the key; common punctuation and digits do not warn.
+51. *(Removed in 5e: the script check was dropped, see `docs/decisions.md`.)*
 52. With `languages = ["mr"]`, a layout missing ळ warns; with every exemplar covered, no warning; without `languages`, no check.
 53. Labels starting with a combining mark (ि, ं, ्) are flagged in `layout()` and `state()`; base letters are not.
 54. Typing conjoining jamo ᄒ, ᅡ, ᆫ commits text that normalizes to 한; backspace by `grapheme` removes the whole syllable.

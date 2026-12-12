@@ -7,8 +7,7 @@ use icu_locale_core::langid;
 
 use icu_properties::props::GeneralCategory;
 use icu_properties::props::IndicSyllabicCategory as Insc;
-use icu_properties::props::{DefaultIgnorableCodePoint, NamedEnumeratedProperty, Script};
-use icu_properties::script::ScriptWithExtensions;
+use icu_properties::props::{DefaultIgnorableCodePoint, Script};
 
 use icu_properties::{CodePointMapData, CodePointSetData};
 
@@ -229,14 +228,4 @@ pub fn starts_with_mark(text: &str) -> bool {
 pub fn unpronounceable(text: &str) -> bool {
     let ignorable = CodePointSetData::new::<DefaultIgnorableCodePoint>();
     !text.is_empty() && text.chars().all(|c| is_mark(c) || ignorable.contains(c))
-}
-
-pub fn script_named(code: &str) -> Option<Script> {
-    Script::try_from_str(code)
-}
-
-pub fn fits_script(c: char, script: Script) -> bool {
-    let extensions = ScriptWithExtensions::new();
-    let own = extensions.get_script_val(c);
-    own == Script::Common || own == Script::Inherited || extensions.has_script(c, script)
 }

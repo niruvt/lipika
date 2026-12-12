@@ -59,7 +59,6 @@ pub mod ids {
     pub const LAYOUT_LOCK_NOT_ON_SCREEN: &str = "layout-lock-not-on-screen";
     pub const LAYOUT_BACKSPACE_UNAVAILABLE: &str = "layout-backspace-unavailable";
     pub const LAYOUT_IPA_ABSENT_TEXT: &str = "layout-ipa-absent-text";
-    pub const LAYOUT_FOREIGN_SCRIPT: &str = "layout-foreign-script";
     pub const LAYOUT_COVERAGE_MISSING: &str = "layout-coverage-missing";
 
     pub const I18N_INVALID_LOCALE: &str = "i18n-invalid-locale";
@@ -106,7 +105,6 @@ pub mod ids {
         LAYOUT_LOCK_NOT_ON_SCREEN,
         LAYOUT_BACKSPACE_UNAVAILABLE,
         LAYOUT_IPA_ABSENT_TEXT,
-        LAYOUT_FOREIGN_SCRIPT,
         LAYOUT_COVERAGE_MISSING,
         I18N_INVALID_LOCALE,
         I18N_CATALOG_SYNTAX,

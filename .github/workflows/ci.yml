@@ -101,7 +101,7 @@ jobs:
 
       - name: Upload failure summary
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: failure-summary
           path: ${{ runner.temp }}/failure-summary.txt

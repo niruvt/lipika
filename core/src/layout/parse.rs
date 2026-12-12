@@ -84,7 +84,6 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     p.check_opens(&keys, &sets);
     p.check_locks(&keys, &sets);
     p.check_ipa(&ipa, &sets, physical.as_ref());
-    p.check_script(&header.script, &sets);
     p.check_coverage(&header.languages, &sets, physical.as_ref());
     let texts = all_texts(&sets, physical.as_ref());
     let grapheme_ok = text::conjuncts_cluster(texts.iter().map(String::as_str));
@@ -1023,31 +1022,6 @@ impl Parser {
             out.insert(locale.clone(), names);
         }
         out
-    }
-
-    fn check_script(&mut self, code: &str, sets: &[&ScreenSet]) {
-        let Some(script) = text::script_named(code) else {
-            return;
-        };
-        let mut seen: BTreeSet<(String, char)> = BTreeSet::new();
-        for set in sets {
-            for (name, screen) in &set.screens {
-                for key in &screen.keys {
-                    let elements = key.array.iter().flat_map(|a| a.elements.iter());
-                    let texts = key.text().into_iter().chain(elements.map(String::as_str));
-                    for c in texts.flat_map(str::chars) {
-                        if text::fits_script(c, script) || !seen.insert((key.id.clone(), c)) {
-                            continue;
-                        }
-                        let m = Message::new(ids::LAYOUT_FOREIGN_SCRIPT)
-                            .arg("screen", name)
-                            .arg("key", &key.id)
-                            .arg("character", c);
-                        self.d.warn(m);
-                    }
-                }
-            }
-        }
     }
 
     fn check_coverage(

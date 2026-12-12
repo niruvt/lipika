@@ -178,19 +178,6 @@ fn case_transform_generates_the_shift_screen() {
 }
 
 #[test]
-fn a_letter_from_another_script_warns() {
-    let foreign = CASED
-        .replace("script = \"Latn\"", "script = \"Deva\"")
-        .replace("\"a\", \"ß\", \"ǆ\"", "\"क\", \"ক\", \"।\"");
-    let found = warnings(&foreign, ids::LAYOUT_FOREIGN_SCRIPT);
-    let keys: Vec<&str> = found.iter().filter_map(|m| m.get("key")).collect();
-    assert!(keys.contains(&"ক"), "{found:?}");
-    assert!(!keys.contains(&"क") && !keys.contains(&"।") && !keys.contains(&"1"));
-    assert!(!keys.contains(&"!"));
-    assert!(warnings(CASED, ids::LAYOUT_FOREIGN_SCRIPT).is_empty());
-}
-
-#[test]
 fn coverage_warns_for_exemplars_no_key_can_type() {
     let base = "format_version = 1\n[layout]\nid = \"m\"\nname = \"M\"\nscript = \"Deva\"\nLANG\n[screen.main]\nkeys = [KEYS]\n";
     let marathi = base.replace("LANG", "languages = [\"mr\"]");

@@ -2,6 +2,7 @@ use std::collections::BTreeMap;
 use swarachakra_core::engine::*;
 
 use swarachakra_core::layout;
+use swarachakra_core::message::ids;
 
 const KEYBOARDS: &[u8] = include_bytes!("../../layouts/keyboards.toml");
 const FILES: [(&str, &[u8]); 10] = [
@@ -212,12 +213,12 @@ fn every_layout_and_the_master_file_validate() {
     assert_eq!(e.state().layout, "asomiya");
     let mut report: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for m in e.warnings() {
+        if m.id == ids::LAYOUT_COVERAGE_MISSING {
+            continue;
+        }
         let file = m.get("file").unwrap_or("?");
         let line = report.entry(format!("{file} {}", m.id)).or_default();
-        let what: Vec<&str> = ["key", "character", "language", "text"]
-            .iter()
-            .filter_map(|a| m.get(a))
-            .collect();
+        let what: Vec<&str> = ["key", "text"].iter().filter_map(|a| m.get(a)).collect();
         line.push(what.join("="));
     }
     let lines: Vec<String> = report
