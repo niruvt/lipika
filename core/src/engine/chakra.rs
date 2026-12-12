@@ -1,7 +1,7 @@
 use super::*;
 
-use crate::layout::{Ring, RingMode};
-use crate::state::{Placement, SlotRange};
+use crate::layout::{Array, ArrayMode};
+use crate::state::{ElementRange, Placement};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) struct ChakraTouch {
@@ -10,39 +10,39 @@ pub(super) struct ChakraTouch {
     pub(super) center: PointPx,
     pub(super) placement: Placement,
     pub(super) radius: f32,
-    pub(super) directions: u8,
+    pub(super) count: u8,
     pub(super) start_angle: f32,
     pub(super) inside: bool,
     pub(super) highlighted: Option<u8>,
 }
 
-pub fn slot_at(
+pub fn element_at(
     from: PointPx,
     to: PointPx,
-    directions: u8,
+    count: u8,
     start_angle: f32,
     dead_radius: f32,
 ) -> Option<u8> {
     let dx = to.x - from.x;
     let dy = to.y - from.y;
-    if directions == 0 || dx.hypot(dy) < dead_radius {
+    if count == 0 || dx.hypot(dy) < dead_radius {
         return None;
     }
     let angle = dx.atan2(-dy).to_degrees() - start_angle;
-    let step = 360.0 / f32::from(directions);
-    let slot = (angle / step).round().rem_euclid(f32::from(directions));
-    u8::try_from(slot as u32).ok()
+    let step = 360.0 / f32::from(count);
+    let element = (angle / step).round().rem_euclid(f32::from(count));
+    u8::try_from(element as u32).ok()
 }
 
-pub fn slot_ranges(ring: &Ring) -> Vec<SlotRange> {
-    let n = ring.ring.len();
+pub fn element_ranges(array: &Array, start_angle: f32) -> Vec<ElementRange> {
+    let n = array.elements.len();
     if n == 0 {
         return Vec::new();
     }
     let step = 360.0 / n as f32;
-    let start = ring.start_angle as f32;
-    let mut out: Vec<SlotRange> = Vec::new();
-    for (i, text) in ring.ring.iter().enumerate() {
+    let start = start_angle;
+    let mut out: Vec<ElementRange> = Vec::new();
+    for (i, text) in array.elements.iter().enumerate() {
         let slot = i as u8;
         if let Some(last) = out.last_mut() {
             if text.is_empty() && last.text.is_empty() {
@@ -52,7 +52,7 @@ pub fn slot_ranges(ring: &Ring) -> Vec<SlotRange> {
             }
         }
         let from = start + i as f32 * step - step / 2.0;
-        out.push(SlotRange {
+        out.push(ElementRange {
             from_deg: from,
             to_deg: from + step,
             first: slot,
@@ -96,7 +96,7 @@ impl Engine {
         if key.action.is_some() || key.opens.is_some() {
             return None;
         }
-        let ring = key.chakra.as_ref()?;
+        let array = key.array.as_ref()?;
         let geometry = self.geometry()?;
         let radius = geometry.chakra_radius_px;
         let mut chakra = ChakraTouch {
@@ -105,8 +105,8 @@ impl Engine {
             center: down,
             placement: Placement::AtTouch,
             radius,
-            directions: ring.directions,
-            start_angle: ring.start_angle as f32,
+            count: u8::try_from(array.elements.len()).ok()?,
+            start_angle: self.start_angle(&key.id),
             inside: false,
             highlighted: None,
         };
@@ -134,35 +134,40 @@ impl Engine {
             chakra.down
         };
         let dead = self.settings.global.dead_zone as f32 * chakra.radius;
-        let (n, start) = (chakra.directions, chakra.start_angle);
-        chakra.highlighted = slot_at(from, at, n, start, dead);
+        let (n, start) = (chakra.count, chakra.start_angle);
+        chakra.highlighted = element_at(from, at, n, start, dead);
     }
 
     pub(super) fn chakra_output(&self, chakra: &ChakraTouch) -> Option<String> {
         let key = self.key(chakra.key)?;
-        let own = key.text().unwrap_or("");
-        let output = match chakra.highlighted {
-            None => own.to_string(),
-            Some(slot) => {
-                let ring = key.chakra.as_ref()?;
-                let entry = ring.ring.get(usize::from(slot))?;
-                if entry.is_empty() {
-                    return None;
-                }
-                match ring.mode {
-                    RingMode::Append => format!("{own}{entry}"),
-                    RingMode::Replace => entry.clone(),
-                }
+        match chakra.highlighted {
+            None => {
+                let own = text::nfc(key.text().unwrap_or(""));
+                (!own.is_empty()).then_some(own)
             }
-        };
-        let output = text::nfc(&output);
-        if output.is_empty() {
-            return None;
+            Some(index) => element_output(key, index),
         }
-        Some(output)
     }
 
     fn hysteresis(&self) -> f32 {
         self.settings.global.hysteresis as f32
     }
+}
+
+pub(super) fn element_output(key: &Key, index: u8) -> Option<String> {
+    let own = key.text().unwrap_or("");
+    let array = key.array.as_ref()?;
+    let element = array.elements.get(usize::from(index))?;
+    if element.is_empty() {
+        return None;
+    }
+    let output = match array.mode {
+        ArrayMode::Append => format!("{own}{element}"),
+        ArrayMode::Replace => element.clone(),
+    };
+    let output = text::nfc(&output);
+    if output.is_empty() {
+        return None;
+    }
+    Some(output)
 }

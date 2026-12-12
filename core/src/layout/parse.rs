@@ -17,7 +17,7 @@ const TOP_FIELDS: &[&str] = &[
     "format_version",
     "layout",
     "defaults",
-    "chakra",
+    "array",
     "key",
     "screen",
     "swipe_screen",
@@ -33,34 +33,29 @@ const LAYOUT_FIELDS: &[&str] = &[
     "script",
     "direction",
     "swipe_allowed",
-    "directions",
-    "start_angle",
     "backspace",
     "word_sources",
 ];
 const WORD_SOURCE_FIELDS: &[&str] = &["file", "format", "role"];
-const ATTR_FIELDS: &[&str] = &["chakra", "swipeable"];
-const ROW_EXTRA: &[&str] = &["keys"];
+const ATTR_FIELDS: &[&str] = &["array", "swipeable"];
 const KEY_EXTRA: &[&str] = &["label", "opens", "action", "mode", "long_press"];
 const LONG_PRESS_FIELDS: &[&str] = &["action", "lock", "keys"];
-const GENERATE_FIELDS: &[&str] = &["base", "keys", "prefix", "suffix", "others"];
+const GENERATE_FIELDS: &[&str] = &["base", "keys", "prefix", "suffix", "map", "others"];
 const PREVIEW_FIELDS: &[&str] = &["starts_after", "keys"];
 const OPENS_FIELDS: &[&str] = &["screen", "return"];
-const RING_FIELDS: &[&str] = &["directions", "start_angle", "mode", "ring", "physical"];
+const ARRAY_FIELDS: &[&str] = &["elements", "mode"];
 const PHYSICAL_FIELDS: &[&str] = &["source", "map"];
-const SCREEN_FIELDS: &[&str] = &["row", "generate"];
+const SCREEN_EXTRA: &[&str] = &["keys", "generate"];
 
 pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let root = open(bytes, LAYOUT_FILE_MAX_BYTES, FORMAT_VERSION)?;
     let mut p = Parser::default();
     check_fields(&root, "", &[TOP_FIELDS], &mut p.d);
     let header = p.header(&root);
-    p.directions = header.directions;
-    p.start_angle = header.start_angle;
     p.groups(&root);
     let preview = p.preview(&root);
     let defaults = p.defaults(&root);
-    p.chakras(&root);
+    p.arrays(&root);
     let keys = p.keys(&root);
     let main = p.screen_set(&root, "screen", &keys, &defaults);
     if !root.contains_key("screen") {
@@ -69,7 +64,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let swipe = p.screen_set(&root, "swipe_screen", &keys, &defaults);
     let physical = p.physical(&root);
     let ipa = p.ipa(&root);
-    p.check_chakra_refs();
+    p.check_array_refs();
     let sets: Vec<&ScreenSet> = main.iter().chain(swipe.iter()).collect();
     p.check_opens(&keys, &sets);
     p.check_locks(&keys, &sets);
@@ -91,14 +86,12 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         script: header.script,
         direction: header.direction.unwrap_or(TextDirection::Ltr),
         swipe_allowed: header.swipe_allowed,
-        directions: header.directions,
-        start_angle: header.start_angle,
         backspace: header.backspace.unwrap_or(backspace_modes[0]),
         backspace_modes,
         word_sources: header.word_sources,
         groups: std::mem::take(&mut p.groups),
         preview,
-        chakras: std::mem::take(&mut p.templates),
+        arrays: std::mem::take(&mut p.templates),
         screens: main.map(|s| s.screens).unwrap_or_default(),
         swipe_screens: swipe.map(|s| s.screens),
         physical,
@@ -111,15 +104,15 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
 }
 
 #[derive(Debug, Clone)]
-enum ChakraAttr {
+enum ArrayAttr {
     Off,
     Template(String),
-    Inline(Ring),
+    Inline(Array),
 }
 
 #[derive(Debug, Clone, Default)]
 struct Attrs {
-    chakra: Option<ChakraAttr>,
+    array: Option<ArrayAttr>,
     swipeable: Option<bool>,
 }
 
@@ -129,7 +122,7 @@ struct KeyDef {
     label: Option<String>,
     opens: Option<Opens>,
     action: Option<KeyAction>,
-    mode: Option<RingMode>,
+    mode: Option<ArrayMode>,
     long_press: Option<LongPressDef>,
 }
 
@@ -143,14 +136,14 @@ enum LongPressDef {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Others {
     Keep,
-    Blank,
+    Drop,
 }
 
 impl Others {
     fn named(name: &str) -> Option<Self> {
         match name {
             "keep" => Some(Self::Keep),
-            "blank" => Some(Self::Blank),
+            "drop" => Some(Self::Drop),
             _ => None,
         }
     }
@@ -163,7 +156,15 @@ struct Generate {
     group: Vec<String>,
     prefix: String,
     suffix: String,
+    map: Vec<(String, MapTarget)>,
     others: Others,
+    attrs: Attrs,
+}
+
+#[derive(Debug, Clone)]
+enum MapTarget {
+    Text(String),
+    Key(String),
 }
 
 #[derive(Debug, Default)]
@@ -174,8 +175,6 @@ struct Header {
     script: String,
     direction: Option<TextDirection>,
     swipe_allowed: bool,
-    directions: Option<u8>,
-    start_angle: f64,
     backspace: Option<BackspaceMode>,
     word_sources: Vec<WordSource>,
 }
@@ -189,10 +188,8 @@ struct ScreenSet {
 #[derive(Debug, Default)]
 struct Parser {
     d: Diag,
-    chakra_refs: Vec<(String, String)>,
-    directions: Option<u8>,
-    start_angle: f64,
-    templates: BTreeMap<String, Ring>,
+    array_refs: Vec<(String, String)>,
+    templates: BTreeMap<String, Array>,
     groups: BTreeMap<String, Vec<String>>,
 }
 
@@ -217,8 +214,6 @@ impl Parser {
         h.direction = opt_enum(t, "direction", b, &mut self.d, TextDirection::named);
         let swipe = opt_bool(t, "swipe_allowed", b, &mut self.d);
         h.swipe_allowed = swipe.unwrap_or(false);
-        h.directions = self.directions(t, b);
-        h.start_angle = self.start_angle(t, b).unwrap_or(0.0);
         h.backspace = opt_enum(t, "backspace", b, &mut self.d, BackspaceMode::named);
         if let Some(list) = opt_array(t, "word_sources", b, &mut self.d) {
             let lb = join(b, "word_sources");
@@ -229,28 +224,6 @@ impl Parser {
             }
         }
         h
-    }
-
-    fn directions(&mut self, t: &Table, base: &str) -> Option<u8> {
-        let n = opt_int(t, "directions", base, &mut self.d)?;
-        let allowed = i64::from(MIN_DIRECTIONS)..=i64::from(MAX_DIRECTIONS);
-        if !allowed.contains(&n) {
-            let path = join(base, "directions");
-            let m = out_of_range(path, n, MIN_DIRECTIONS, MAX_DIRECTIONS);
-            self.d.error(m);
-            return None;
-        }
-        u8::try_from(n).ok()
-    }
-
-    fn start_angle(&mut self, t: &Table, base: &str) -> Option<f64> {
-        let angle = opt_num(t, "start_angle", base, &mut self.d)?;
-        if !angle.is_finite() {
-            let m = invalid_value(join(base, "start_angle"), &angle.to_string());
-            self.d.error(m);
-            return None;
-        }
-        Some(angle)
     }
 
     fn required_text(&mut self, t: &Table, key: &str, base: &str) -> String {
@@ -313,17 +286,23 @@ impl Parser {
     }
 
     fn attrs(&mut self, t: &Table, base: &str, inline_allowed: bool) -> Attrs {
-        let path = join(base, "chakra");
-        let chakra = match t.get("chakra") {
+        let path = join(base, "array");
+        let array = match t.get("array") {
             None => None,
-            Some(Value::Boolean(false)) => Some(ChakraAttr::Off),
+            Some(Value::Boolean(false)) => Some(ArrayAttr::Off),
             Some(Value::String(name)) => {
-                self.chakra_refs.push((path, name.clone()));
-                Some(ChakraAttr::Template(name.clone()))
+                self.array_refs.push((path, name.clone()));
+                Some(ArrayAttr::Template(name.clone()))
             }
-            Some(Value::Table(ring)) if inline_allowed => {
-                let inline = self.ring(base, ring, &path);
-                inline.map(ChakraAttr::Inline)
+            Some(Value::Table(at)) if inline_allowed => {
+                self.array(at, &path).map(ArrayAttr::Inline)
+            }
+            Some(Value::Array(list)) if inline_allowed => {
+                let elements = self.elements(list, &path);
+                Some(ArrayAttr::Inline(Array {
+                    mode: ArrayMode::Replace,
+                    elements,
+                }))
             }
             Some(Value::Boolean(true)) => {
                 self.d.error(invalid_value(path, "true"));
@@ -331,7 +310,7 @@ impl Parser {
             }
             Some(_) => {
                 let expected = if inline_allowed {
-                    "string-table-or-false"
+                    "string-table-array-or-false"
                 } else {
                     "string-or-false"
                 };
@@ -340,7 +319,7 @@ impl Parser {
             }
         };
         Attrs {
-            chakra,
+            array,
             swipeable: opt_bool(t, "swipeable", base, &mut self.d),
         }
     }
@@ -424,122 +403,55 @@ impl Parser {
         Some(Preview { starts_after, keys })
     }
 
-    fn chakras(&mut self, root: &Table) {
-        let Some(t) = opt_table(root, "chakra", "", &mut self.d) else {
+    fn arrays(&mut self, root: &Table) {
+        let Some(t) = opt_table(root, "array", "", &mut self.d) else {
             return;
         };
         for (name, v) in t {
-            let base = join("chakra", name);
-            let Value::Table(ct) = v else {
+            let base = join("array", name);
+            let Value::Table(at) = v else {
                 self.d.error(invalid_type(base, "table"));
                 continue;
             };
-            if let Some(ring) = self.ring(name, ct, &base) {
-                self.templates.insert(name.clone(), ring);
+            if let Some(array) = self.array(at, &base) {
+                self.templates.insert(name.clone(), array);
             }
         }
     }
 
-    fn ring(&mut self, name: &str, t: &Table, base: &str) -> Option<Ring> {
-        check_fields(t, base, &[RING_FIELDS], &mut self.d);
-        let entries = self.ring_entries(t, base);
-        let own = self.directions(t, base);
-        let start_angle = self.start_angle(t, base).unwrap_or(self.start_angle);
-        let mode = opt_enum(t, "mode", base, &mut self.d, RingMode::named);
-        let directions = match (own, t.contains_key("directions")) {
-            (Some(n), _) => n,
-            (None, true) => return None,
-            (None, false) => {
-                let Some(n) = self.directions else {
-                    let m = with_path(ids::MISSING_FIELD, "layout.directions");
-                    self.d.error(m.arg("ring", base));
-                    return None;
-                };
-                n
-            }
-        };
-        let entries = entries?;
-        let n = usize::from(directions);
-        if entries.len() != n {
-            let m = Message::new(ids::LAYOUT_RING_LENGTH)
-                .arg("path", join(base, "ring"))
-                .arg("expected", n)
-                .arg("actual", entries.len());
-            self.d.error(m);
-        } else if entries.iter().all(String::is_empty) {
-            let path = join(base, "ring");
-            self.d.error(with_path(ids::LAYOUT_RING_ALL_EMPTY, &path));
-        }
-        let physical = self.physical_slots(name, t, base, directions, start_angle);
-        let ring = Ring {
-            directions,
-            start_angle,
-            mode: mode.unwrap_or(RingMode::Replace),
-            ring: entries,
-            physical,
-        };
-        Some(ring)
+    fn array(&mut self, t: &Table, base: &str) -> Option<Array> {
+        check_fields(t, base, &[ARRAY_FIELDS], &mut self.d);
+        let mode = opt_enum(t, "mode", base, &mut self.d, ArrayMode::named);
+        let list = require(t, "elements", base, &mut self.d, opt_array)?;
+        let elements = self.elements(list, &join(base, "elements"));
+        Some(Array {
+            mode: mode.unwrap_or(ArrayMode::Replace),
+            elements,
+        })
     }
 
-    fn ring_entries(&mut self, t: &Table, base: &str) -> Option<Vec<String>> {
-        let list = require(t, "ring", base, &mut self.d, opt_array)?;
-        let rb = join(base, "ring");
-        let mut ring = Vec::new();
+    fn elements(&mut self, list: &[Value], path: &str) -> Vec<String> {
+        let mut elements = Vec::new();
         for (i, v) in list.iter().enumerate() {
             match v {
-                Value::String(s) => ring.push(nfc(s)),
+                Value::String(s) => elements.push(nfc(s)),
                 _ => {
-                    self.d.error(invalid_type(index(&rb, i), "string"));
-                    ring.push(String::new());
+                    self.d.error(invalid_type(index(path, i), "string"));
+                    elements.push(String::new());
                 }
             }
         }
-        Some(ring)
-    }
-
-    fn physical_slots(
-        &mut self,
-        name: &str,
-        t: &Table,
-        base: &str,
-        directions: u8,
-        start_angle: f64,
-    ) -> [u8; 8] {
-        let n = usize::from(directions);
-        let mut slots = [0u8; 8];
-        let mut mapped = [false; 8];
-        if let Some(pt) = opt_table(t, "physical", base, &mut self.d) {
-            let pb = join(base, "physical");
-            check_fields(pt, &pb, &[COMPASS.as_slice()], &mut self.d);
-            for (ci, dir) in COMPASS.iter().enumerate() {
-                let Some(slot) = opt_int(pt, dir, &pb, &mut self.d) else {
-                    continue;
-                };
-                let in_range = usize::try_from(slot).is_ok_and(|s| s < n);
-                if !in_range {
-                    self.d.error(out_of_range(join(&pb, dir), slot, 0, n - 1));
-                    continue;
-                }
-                slots[ci] = slot as u8;
-                mapped[ci] = true;
-            }
+        let n = elements.len();
+        if !(MIN_ELEMENTS..=MAX_ELEMENTS).contains(&n) {
+            let m = with_path(ids::LAYOUT_ARRAY_LENGTH, path)
+                .arg("actual", n)
+                .arg("min", MIN_ELEMENTS)
+                .arg("max", MAX_ELEMENTS);
+            self.d.error(m);
+        } else if elements.iter().all(String::is_empty) {
+            self.d.error(with_path(ids::LAYOUT_ARRAY_ALL_EMPTY, path));
         }
-        for (ci, slot) in slots.iter_mut().enumerate() {
-            if mapped[ci] {
-                continue;
-            }
-            let position = (45.0 * ci as f64 - start_angle) * f64::from(directions) / 360.0;
-            let nearest = (position + 0.5).floor();
-            *slot = (nearest.rem_euclid(f64::from(directions))) as u8;
-            if (position - position.floor() - 0.5).abs() < 1e-9 {
-                let m = Message::new(ids::LAYOUT_DIRECTION_TIE)
-                    .arg("chakra", name)
-                    .arg("direction", COMPASS[ci])
-                    .arg("slot", *slot);
-                self.d.warn(m);
-            }
-        }
-        slots
+        elements
     }
 
     fn keys(&mut self, root: &Table) -> BTreeMap<String, KeyDef> {
@@ -549,10 +461,6 @@ impl Parser {
         };
         for (id, v) in t {
             let base = join("key", id);
-            if id == GAP {
-                self.d.error(with_path(ids::LAYOUT_RESERVED_KEY, &base));
-                continue;
-            }
             let Value::Table(kt) = v else {
                 self.d.error(invalid_type(base, "table"));
                 continue;
@@ -571,7 +479,7 @@ impl Parser {
             label: label.map(|s| nfc(&s)),
             opens: self.opens(t, base),
             action: opt_enum(t, "action", base, &mut self.d, KeyAction::named),
-            mode: opt_enum(t, "mode", base, &mut self.d, RingMode::named),
+            mode: opt_enum(t, "mode", base, &mut self.d, ArrayMode::named),
             long_press: self.long_press(t, base),
         };
         if matches!(def.long_press, Some(LongPressDef::Lock)) && def.opens.is_none() {
@@ -614,10 +522,13 @@ impl Parser {
         let ob = join(base, "opens");
         check_fields(ot, &ob, &[OPENS_FIELDS], &mut self.d);
         let screen = require(ot, "screen", &ob, &mut self.d, opt_str);
-        let ret = require_enum(ot, "return", &ob, &mut self.d, ScreenReturn::named);
+        let ret = opt_enum(ot, "return", &ob, &mut self.d, ScreenReturn::named);
+        if ot.contains_key("return") && ret.is_none() {
+            return None;
+        }
         let o = Opens {
             screen: screen?,
-            return_mode: ret?,
+            return_mode: ret.unwrap_or(ScreenReturn::AfterOne),
         };
         Some(o)
     }
@@ -638,30 +549,45 @@ impl Parser {
                 self.d.error(invalid_type(base, "table"));
                 continue;
             };
-            check_fields(st, &base, &[SCREEN_FIELDS], &mut self.d);
+            check_fields(st, &base, &[ATTR_FIELDS, SCREEN_EXTRA], &mut self.d);
+            let attrs = self.attrs(st, &base, false);
             if let Some(gt) = opt_table(st, "generate", &base, &mut self.d) {
-                if st.contains_key("row") {
+                if st.contains_key("keys") {
                     self.d.error(with_path(ids::LAYOUT_SCREEN_BOTH, &base));
-                } else if let Some(generate) = self.generate(gt, &join(&base, "generate")) {
+                } else if let Some(generate) = self.generate(gt, &join(&base, "generate"), attrs) {
                     pending.push((name.clone(), generate));
                 }
                 continue;
             }
-            let rows = self.rows(st, &base, keys, defaults, &mut set.used);
-            if !rows.is_empty() {
-                set.screens.insert(name.clone(), Screen { rows });
-            }
+            let entries = match st.get("keys") {
+                Some(Value::Array(list)) if !list.is_empty() => list,
+                Some(Value::Array(_)) | None => {
+                    self.d.error(with_path(ids::LAYOUT_EMPTY_SCREEN, &base));
+                    continue;
+                }
+                Some(_) => {
+                    self.d.error(invalid_type(join(&base, "keys"), "array"));
+                    continue;
+                }
+            };
+            let path = join(&base, "keys");
+            let screen = self.screen(entries, &path, &attrs, defaults, keys, &mut set.used);
+            set.screens.insert(name.clone(), screen);
         }
         while !pending.is_empty() {
             let before = pending.len();
-            pending.retain(|(name, generate)| match set.screens.get(&generate.base) {
-                Some(base) => {
-                    let screen = generated(base, generate);
-                    set.screens.insert(name.clone(), screen);
-                    false
+            let mut still = Vec::new();
+            for (name, generate) in pending {
+                match set.screens.get(&generate.base).cloned() {
+                    Some(base) => {
+                        let screen =
+                            self.generated(&base, &generate, defaults, keys, &mut set.used);
+                        set.screens.insert(name, screen);
+                    }
+                    None => still.push((name, generate)),
                 }
-                None => true,
-            });
+            }
+            pending = still;
             if pending.len() == before {
                 break;
             }
@@ -682,9 +608,8 @@ impl Parser {
             let entries: Vec<Value> = list.into_iter().map(Value::String).collect();
             let path = format!("key.{id}.long_press.keys");
             let none = Attrs::default();
-            let row = self.row(&entries, &path, &none, defaults, keys, &mut set.used);
+            let screen = self.screen(&entries, &path, &none, defaults, keys, &mut set.used);
             let name = format!("{LONG_PRESS_SCREEN_PREFIX}{id}");
-            let screen = Screen { rows: vec![row] };
             set.screens.insert(name, screen);
         }
         if !t.contains_key("main") {
@@ -693,142 +618,210 @@ impl Parser {
         Some(set)
     }
 
-    fn generate(&mut self, t: &Table, path: &str) -> Option<Generate> {
+    fn generate(&mut self, t: &Table, path: &str, attrs: Attrs) -> Option<Generate> {
         check_fields(t, path, &[GENERATE_FIELDS], &mut self.d);
         let base = require(t, "base", path, &mut self.d, opt_str);
-        let expr = require(t, "keys", path, &mut self.d, opt_str);
+        let expr = opt_str(t, "keys", path, &mut self.d);
         let prefix = opt_str(t, "prefix", path, &mut self.d).unwrap_or_default();
         let suffix = opt_str(t, "suffix", path, &mut self.d).unwrap_or_default();
         let others = opt_enum(t, "others", path, &mut self.d, Others::named);
-        if prefix.is_empty() && suffix.is_empty() {
+        let map = match opt_table(t, "map", path, &mut self.d) {
+            Some(mt) => self.map(mt, &join(path, "map")),
+            None => Vec::new(),
+        };
+        if prefix.is_empty() && suffix.is_empty() && map.is_empty() {
             self.d
-                .error(with_path(ids::LAYOUT_GENERATE_NEEDS_AFFIX, path));
+                .error(with_path(ids::LAYOUT_GENERATE_NEEDS_CHANGE, path));
         }
-        let keys_path = join(path, "keys");
-        let group = self.group_expr(&expr?, &keys_path)?;
+        let group = match expr {
+            Some(expr) => self.group_expr(&expr, &join(path, "keys"))?,
+            None => Vec::new(),
+        };
         let generate = Generate {
             path: path.to_string(),
             base: base?,
             group,
             prefix: nfc(&prefix),
             suffix: nfc(&suffix),
+            map,
             others: others.unwrap_or(Others::Keep),
+            attrs,
         };
         Some(generate)
     }
 
-    fn rows(
-        &mut self,
-        t: &Table,
-        base: &str,
-        keys: &BTreeMap<String, KeyDef>,
-        defaults: &Attrs,
-        used: &mut BTreeSet<String>,
-    ) -> Vec<Row> {
-        let list = match t.get("row") {
-            Some(Value::Array(list)) if !list.is_empty() => list,
-            Some(Value::Array(_)) | None => {
-                self.d.error(with_path(ids::LAYOUT_EMPTY_SCREEN, base));
-                return Vec::new();
-            }
-            Some(_) => {
-                self.d.error(invalid_type(join(base, "row"), "array"));
-                return Vec::new();
-            }
-        };
-        let rows_base = join(base, "row");
-        let mut rows = Vec::new();
-        for (ri, rv) in list.iter().enumerate() {
-            let rb = index(&rows_base, ri);
-            let Value::Table(rt) = rv else {
-                self.d.error(invalid_type(rb, "table"));
+    fn map(&mut self, t: &Table, path: &str) -> Vec<(String, MapTarget)> {
+        let mut out = Vec::new();
+        for (from, v) in t {
+            let Value::String(to) = v else {
+                self.d.error(invalid_type(join(path, from), "string"));
                 continue;
             };
-            check_fields(rt, &rb, &[ATTR_FIELDS, ROW_EXTRA], &mut self.d);
-            let attrs = self.attrs(rt, &rb, false);
-            let Some(entries) = require(rt, "keys", &rb, &mut self.d, opt_array) else {
-                continue;
-            };
-            if entries.is_empty() {
-                self.d.error(with_path(ids::LAYOUT_EMPTY_ROW, &rb));
+            if to.is_empty() {
+                self.d.error(invalid_value(join(path, from), ""));
                 continue;
             }
-            let row = self.row(entries, &rb, &attrs, defaults, keys, used);
-            rows.push(row);
+            let target = match reference(to) {
+                Some(id) => MapTarget::Key(id.to_string()),
+                None => MapTarget::Text(nfc(to)),
+            };
+            out.push((nfc(from), target));
         }
-        rows
+        out
     }
 
-    fn row(
+    fn screen(
         &mut self,
         entries: &[Value],
-        base: &str,
+        path: &str,
         attrs: &Attrs,
         defaults: &Attrs,
         keys: &BTreeMap<String, KeyDef>,
         used: &mut BTreeSet<String>,
-    ) -> Row {
-        let keys_base = join(base, "keys");
-        let mut row = Row { keys: Vec::new() };
+    ) -> Screen {
+        let mut screen = Screen { keys: Vec::new() };
         for (ki, v) in entries.iter().enumerate() {
-            let kb = index(&keys_base, ki);
+            let kb = index(path, ki);
             let Value::String(entry) = v else {
                 self.d.error(invalid_type(kb, "string"));
                 continue;
             };
-            let key = if entry == GAP_ENTRY {
-                gap_key()
-            } else if let Some(id) = reference(entry) {
+            let key = if let Some(id) = reference(entry) {
                 let Some(def) = keys.get(id) else {
                     self.d.error(undefined_key(kb, id));
                     continue;
                 };
                 used.insert(id.to_string());
                 let content = KeyContent::Defined(id.to_string());
-                self.resolve(content, Some(def), attrs, defaults)
+                self.resolve(id.to_string(), content, Some(def), attrs, defaults)
             } else if entry.is_empty() {
                 self.d.error(invalid_value(kb, ""));
                 continue;
             } else {
-                self.resolve(KeyContent::Text(nfc(entry)), None, attrs, defaults)
+                let text = nfc(entry);
+                self.resolve(text.clone(), KeyContent::Text(text), None, attrs, defaults)
             };
-            row.keys.push(key);
+            if screen.key(&key.id).is_some() {
+                let m = with_path(ids::LAYOUT_DUPLICATE_KEY, &kb);
+                self.d.error(m.arg("key", &key.id));
+                continue;
+            }
+            screen.keys.push(key);
         }
-        row
+        screen
+    }
+
+    fn generated(
+        &mut self,
+        base: &Screen,
+        generate: &Generate,
+        defaults: &Attrs,
+        keys: &BTreeMap<String, KeyDef>,
+        used: &mut BTreeSet<String>,
+    ) -> Screen {
+        for (from, _) in &generate.map {
+            let named = base
+                .keys
+                .iter()
+                .any(|k| k.id == *from || k.text() == Some(from.as_str()));
+            if !named {
+                let path = join(&join(&generate.path, "map"), from);
+                let m = with_path(ids::LAYOUT_MAP_UNKNOWN_KEY, &path);
+                self.d.error(m.arg("key", from));
+            }
+        }
+        let mut screen = Screen { keys: Vec::new() };
+        for key in &base.keys {
+            let own = key.text().map(str::to_string);
+            let mapped = generate
+                .map
+                .iter()
+                .find(|(from, _)| *from == key.id || Some(from) == own.as_ref());
+            let changed = match (mapped, own) {
+                (Some((_, MapTarget::Key(id))), _) => {
+                    let Some(def) = keys.get(id) else {
+                        let path = join(&join(&generate.path, "map"), &key.id);
+                        self.d.error(undefined_key(path, id));
+                        continue;
+                    };
+                    used.insert(id.clone());
+                    let content = KeyContent::Defined(id.clone());
+                    let none = Attrs::default();
+                    let mut placed =
+                        self.resolve(key.id.clone(), content, Some(def), &none, defaults);
+                    self.apply(&mut placed, &generate.attrs);
+                    screen.keys.push(placed);
+                    continue;
+                }
+                (Some((_, MapTarget::Text(text))), _) => Some(text.clone()),
+                (None, Some(own)) if generate.group.contains(&own) => {
+                    Some(nfc(&format!("{}{own}{}", generate.prefix, generate.suffix)))
+                }
+                _ => None,
+            };
+            let mut key = key.clone();
+            match changed {
+                Some(text) => {
+                    match &mut key.content {
+                        KeyContent::Text(content) => *content = text,
+                        KeyContent::Defined(_) => key.label = Some(text),
+                    }
+                    self.apply(&mut key, &generate.attrs);
+                }
+                None if generate.others == Others::Drop && is_plain(&key) => continue,
+                None => {}
+            }
+            screen.keys.push(key);
+        }
+        screen
+    }
+
+    fn apply(&self, key: &mut Key, attrs: &Attrs) {
+        match &attrs.array {
+            Some(ArrayAttr::Off) => key.array = None,
+            Some(ArrayAttr::Template(name)) => key.array = self.templates.get(name).cloned(),
+            Some(ArrayAttr::Inline(array)) => key.array = Some(array.clone()),
+            None => {}
+        }
+        if let Some(swipeable) = attrs.swipeable {
+            key.swipeable = swipeable;
+        }
     }
 
     fn resolve(
         &self,
+        id: String,
         content: KeyContent,
         def: Option<&KeyDef>,
-        row: &Attrs,
+        screen: &Attrs,
         defaults: &Attrs,
     ) -> Key {
         let none = Attrs::default();
         let key = def.map_or(&none, |d| &d.attrs);
-        let chakra = key.chakra.as_ref().or(row.chakra.as_ref());
-        let chakra = chakra.or(defaults.chakra.as_ref());
-        let swipeable = key.swipeable.or(row.swipeable).or(defaults.swipeable);
-        let mut ring = match chakra {
-            Some(ChakraAttr::Template(name)) => self.templates.get(name).cloned(),
-            Some(ChakraAttr::Inline(ring)) => Some(ring.clone()),
-            Some(ChakraAttr::Off) | None => None,
+        let array = key.array.as_ref().or(screen.array.as_ref());
+        let array = array.or(defaults.array.as_ref());
+        let swipeable = key.swipeable.or(screen.swipeable).or(defaults.swipeable);
+        let mut array = match array {
+            Some(ArrayAttr::Template(name)) => self.templates.get(name).cloned(),
+            Some(ArrayAttr::Inline(array)) => Some(array.clone()),
+            Some(ArrayAttr::Off) | None => None,
         };
-        if let (Some(ring), Some(mode)) = (ring.as_mut(), def.and_then(|d| d.mode)) {
-            ring.mode = mode;
+        if let (Some(array), Some(mode)) = (array.as_mut(), def.and_then(|d| d.mode)) {
+            array.mode = mode;
         }
         let long_press = match (def.and_then(|d| d.long_press.as_ref()), &content) {
             (Some(LongPressDef::Action(action)), _) => Some(LongPress::Action(*action)),
             (Some(LongPressDef::Lock), _) => Some(LongPress::Lock),
-            (Some(LongPressDef::Keys(_)), KeyContent::Defined(id)) => {
-                Some(LongPress::Keys(format!("{LONG_PRESS_SCREEN_PREFIX}{id}")))
-            }
+            (Some(LongPressDef::Keys(_)), KeyContent::Defined(table)) => Some(LongPress::Keys(
+                format!("{LONG_PRESS_SCREEN_PREFIX}{table}"),
+            )),
             _ => None,
         };
         Key {
+            id,
             content,
             label: def.and_then(|d| d.label.clone()),
-            chakra: ring,
+            array,
             swipeable: swipeable.unwrap_or(DEFAULT_SWIPEABLE),
             opens: def.and_then(|d| d.opens.clone()),
             action: def.and_then(|d| d.action),
@@ -877,12 +870,12 @@ impl Parser {
         out
     }
 
-    fn check_chakra_refs(&mut self) {
-        for (path, name) in std::mem::take(&mut self.chakra_refs) {
+    fn check_array_refs(&mut self) {
+        for (path, name) in std::mem::take(&mut self.array_refs) {
             if !self.templates.contains_key(&name) {
-                let m = Message::new(ids::LAYOUT_UNDEFINED_CHAKRA)
+                let m = Message::new(ids::LAYOUT_UNDEFINED_ARRAY)
                     .arg("path", path)
-                    .arg("chakra", name);
+                    .arg("array", name);
                 self.d.error(m);
             }
         }
@@ -923,9 +916,7 @@ impl Parser {
                 let Some(screen) = set.screens.get(&opens.screen) else {
                     continue;
                 };
-                let own = KeyContent::Defined(id.clone());
-                let mut keys_on_screen = screen.rows.iter().flat_map(|r| &r.keys);
-                if !keys_on_screen.any(|k| k.content == own) {
+                if screen.key(id).is_none() {
                     let path = format!("key.{id}.long_press");
                     let m = with_path(ids::LAYOUT_LOCK_NOT_ON_SCREEN, &path);
                     self.d.error(m.arg("screen", &opens.screen));
@@ -944,12 +935,12 @@ impl Parser {
         let mut ring: BTreeSet<&str> = BTreeSet::new();
         for set in sets {
             for screen in set.screens.values() {
-                for key in screen.rows.iter().flat_map(|r| &r.keys) {
+                for key in &screen.keys {
                     if let Some(own) = key.text() {
                         bases.insert(own);
                     }
-                    if let Some(r) = &key.chakra {
-                        ring.extend(r.ring.iter().map(String::as_str));
+                    if let Some(a) = &key.array {
+                        ring.extend(a.elements.iter().map(String::as_str));
                     }
                 }
             }
@@ -966,39 +957,6 @@ impl Parser {
     }
 }
 
-const GAP_ENTRY: &str = "@gap";
-
-fn gap_key() -> Key {
-    Key {
-        content: KeyContent::Gap,
-        label: None,
-        chakra: None,
-        swipeable: false,
-        opens: None,
-        action: None,
-        long_press: None,
-    }
-}
-
-fn generated(base: &Screen, generate: &Generate) -> Screen {
-    let mut screen = base.clone();
-    for key in screen.rows.iter_mut().flat_map(|r| r.keys.iter_mut()) {
-        let own = key.text().map(str::to_string);
-        match own {
-            Some(own) if generate.group.contains(&own) => {
-                let text = nfc(&format!("{}{own}{}", generate.prefix, generate.suffix));
-                match &mut key.content {
-                    KeyContent::Text(content) => *content = text,
-                    _ => key.label = Some(text),
-                }
-            }
-            _ if generate.others == Others::Blank && is_plain(key) => *key = gap_key(),
-            _ => {}
-        }
-    }
-    screen
-}
-
 fn is_plain(key: &Key) -> bool {
     key.action.is_none() && key.opens.is_none()
 }
@@ -1007,10 +965,10 @@ fn all_texts(sets: &[&ScreenSet], physical: Option<&Physical>) -> Vec<String> {
     let mut texts = Vec::new();
     for set in sets {
         for screen in set.screens.values() {
-            for key in screen.rows.iter().flat_map(|r| &r.keys) {
+            for key in &screen.keys {
                 texts.extend(key.text().map(str::to_string));
-                if let Some(ring) = &key.chakra {
-                    texts.extend(ring.ring.iter().cloned());
+                if let Some(array) = &key.array {
+                    texts.extend(array.elements.iter().cloned());
                 }
             }
         }

@@ -1,6 +1,6 @@
 use super::*;
 
-use crate::layout::{KeyAction, KeyContent, LongPress, Opens, ScreenReturn};
+use crate::layout::{KeyAction, LongPress, Opens, ScreenReturn};
 
 impl Engine {
     pub(super) fn touch_down(&mut self, id: u32, x: f32, y: f32, t: u64) -> Vec<Action> {
@@ -180,9 +180,23 @@ impl Engine {
     fn hit(&self, x: f32, y: f32) -> Option<KeyRef> {
         let geometry = self.geometry()?;
         let found = geometry.keys.iter().find(|(_, rect)| rect.contains(x, y));
-        let key_ref = found.map(|(key_ref, _)| *key_ref)?;
-        let key = self.key(key_ref)?;
-        (key.content != KeyContent::Gap).then_some(key_ref)
+        let id = found.map(|(id, _)| id)?;
+        self.key_ref(id)
+    }
+
+    pub(super) fn pick_element(&mut self, id: &str, index: u8) -> Vec<Action> {
+        let Some(key_ref) = self.key_ref(id) else {
+            return Vec::new();
+        };
+        let Some(key) = self.key(key_ref) else {
+            return Vec::new();
+        };
+        let mut actions = vec![Action::Feedback(Feedback::KeyTap)];
+        if let Some(output) = chakra::element_output(key, index) {
+            actions.push(Action::Commit(output));
+            self.end_one_shot(&mut actions);
+        }
+        actions
     }
 
     fn release(&mut self, hit: Option<KeyRef>) {

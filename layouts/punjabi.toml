@@ -7,177 +7,120 @@ display_names = { en = "Punjabi" }
 script = "Guru"
 direction = "ltr"
 swipe_allowed = false
-directions = 10
-start_angle = 0
 
 [defaults]
-chakra = "matras"
+array = "matras"
 
-[chakra.matras]
+[array.matras]
 mode = "append"
-ring = ["ੱ", "ਾ", "ਿ", "ੀ", "ੁ", "ੂ", "ੇ", "ੈ", "ੋ", "ੌ"]
+elements = ["ੱ", "ਾ", "ਿ", "ੀ", "ੁ", "ੂ", "ੇ", "ੈ", "ੋ", "ੌ"]
 
 [key.stop]
 label = "."
-chakra = false
+array = false
 
 [key.comma]
 label = ","
-chakra = false
+array = false
 
-[key.exclaim]
+[key."!"]
 label = "!"
-chakra = false
+array = false
 
-[key.question]
+[key."?"]
 label = "?"
-chakra = false
+array = false
 
-[key.bindi]
+[key."ਂ"]
 label = "ਂ"
-chakra = false
+array = false
 
-[key.adhak_bindi]
+[key."ਁ"]
 label = "ਁ"
-chakra = false
+array = false
 
-[key.tippi]
+[key."ੰ"]
 label = "ੰ"
-chakra = false
+array = false
 
-[key.visarga]
+[key."ਃ"]
 label = "ਃ"
-chakra = false
+array = false
 
-[key.nukta_sign]
+[key."਼"]
 label = "਼"
-chakra = false
+array = false
 
-[key.pairin_ya]
+[key."੍ਯ"]
 label = "੍ਯ"
-chakra = false
+array = false
 
-[key.pairin_ra]
+[key."੍ਰ"]
 label = "੍ਰ"
-chakra = false
+array = false
 
-[key.pairin_va]
+[key."੍ਵ"]
 label = "੍ਵ"
-chakra = false
+array = false
 
-[key.matra]
+[key."ਾ"]
 label = "ਾ"
-chakra = { ring = ["ੱ", "ਾ", "ਿ", "ੀ", "ੁ", "ੂ", "ੇ", "ੈ", "ੋ", "ੌ"] }
+array = ["ੱ", "ਾ", "ਿ", "ੀ", "ੁ", "ੂ", "ੇ", "ੈ", "ੋ", "ੌ"]
 
-[key.vowel]
+[key."ਅ"]
 label = "ਅ"
-chakra = { ring = ["ਅ", "ਆ", "ਇ", "ਈ", "ਉ", "ਊ", "ਏ", "ਐ", "ਓ", "ਔ"] }
+array = ["ਅ", "ਆ", "ਇ", "ਈ", "ਉ", "ਊ", "ਏ", "ਐ", "ਓ", "ਔ"]
 
-[key.rare_signs]
+[key."੍"]
 label = "੍"
-chakra = { ring = ["੍", "ੑ", "ੵ", "", "", "", "", "", "", ""] }
+array = ["੍", "ੑ", "ੵ", "", "", "", "", "", "", ""]
 
-[key.danda]
+[key."।"]
 label = "।"
-chakra = { ring = ["॥", "", "", "", "", "", "", "", "", ""] }
+array = ["॥", "", "", "", "", "", "", "", "", ""]
 
 [key.dquote]
 label = "\""
-chakra = { ring = ["“", "”", "", "", "", "", "", "", "", ""] }
+array = ["“", "”", "", "", "", "", "", "", "", ""]
 
-[key.squote]
+[key."'"]
 label = "'"
-chakra = { ring = ["‘", "’", "", "", "", "", "", "", "", ""] }
+array = ["‘", "’", "", "", "", "", "", "", "", ""]
 
-[key.symbols]
+[key."ਚਿੰਨ੍ਹ"]
 label = "੧੨੩"
-chakra = false
-opens = { screen = "symbols", return = "toggle" }
+array = false
+opens = { screen = "ਚਿੰਨ੍ਹ", return = "toggle" }
 
-[key.dash]
+[key."-"]
 label = "-"
-chakra = { ring = ["–", "—", "", "", "", "", "", "", "", ""] }
+array = ["–", "—", "", "", "", "", "", "", "", ""]
 
-[key.currency]
+[key."$"]
 label = "$"
-chakra = { ring = ["৳", "௹", "€", "₤", "¢", "£", "¥", "₰", "﷼", "₽"] }
+array = ["৳", "௹", "€", "₤", "¢", "£", "¥", "₰", "﷼", "₽"]
 
 [key.bksp]
 action = "backspace"
-chakra = false
+array = false
 
 [key.space]
 action = "space"
-chakra = false
+array = false
 long_press = { action = "next_input_method" }
 
 [key.enter]
 action = "enter"
-chakra = false
+array = false
 
 [key.globe]
 action = "next_layout"
-chakra = false
+array = false
 
-[[screen.main.row]]
-keys = ["@stop", "ਕ", "ਖ", "ਗ", "ਘ", "ਙ", "@bksp"]
+[screen.main]
+keys = ["@stop", "ਕ", "ਖ", "ਗ", "ਘ", "ਙ", "@bksp", "@comma", "@ਾ", "ਚ", "ਛ", "ਜ", "ਝ", "ਞ", "@!", "ਟ", "ਠ", "ਡ", "ਢ", "ਣ", "@ਂ", "@?", "@ਅ", "ਤ", "ਥ", "ਦ", "ਧ", "ਨ", "@ਁ", "@।", "ਪ", "ਫ", "ਬ", "ਭ", "ਮ", "@ੰ", "@dquote", "@੍", "ਯ", "ਰ", "ਲ", "ਵ", "ਸ਼", "@'", "ੜ", "ਸ", "ਹ", "ਲ਼", "@੍ਯ", "@ਃ", "@ਚਿੰਨ੍ਹ", "@੍ਰ", "@੍ਵ", "@਼", "@globe", "@space", "@enter"]
 
-[[screen.main.row]]
-keys = ["@comma", "@matra", "ਚ", "ਛ", "ਜ", "ਝ", "ਞ", "@gap"]
+[screen."ਚਿੰਨ੍ਹ"]
+keys = ["1", "2", "3", "੧", "੨", "੩", "+", "@bksp", "4", "5", "6", "੪", "੫", "੬", "−", "7", "8", "9", "੭", "੮", "੯", "÷", "=", "#", "0", "*", ",", "੦", ".", "×", "%", "₹", "@$", "√", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", "\"", "॥", "_", "@-", "^", "`", "|", "@ਚਿੰਨ੍ਹ", "@", "™", "©", "®", "&", "¶", "@globe", "@space", "@enter"]
+array = false
 
-[[screen.main.row]]
-keys = ["@exclaim", "ਟ", "ਠ", "ਡ", "ਢ", "ਣ", "@bindi"]
-
-[[screen.main.row]]
-keys = ["@question", "@vowel", "ਤ", "ਥ", "ਦ", "ਧ", "ਨ", "@adhak_bindi"]
-
-[[screen.main.row]]
-keys = ["@danda", "ਪ", "ਫ", "ਬ", "ਭ", "ਮ", "@tippi"]
-
-[[screen.main.row]]
-keys = ["@dquote", "@rare_signs", "ਯ", "ਰ", "ਲ", "ਵ", "ਸ਼", "@gap"]
-
-[[screen.main.row]]
-keys = ["@squote", "ੜ", "ਸ", "ਹ", "ਲ਼", "@pairin_ya", "@visarga"]
-
-[[screen.main.row]]
-keys = ["@symbols", "@pairin_ra", "@pairin_va", "@gap", "@nukta_sign", "@gap", "@gap", "@gap"]
-
-[[screen.main.row]]
-keys = ["@globe", "@space", "@enter"]
-
-[[screen.symbols.row]]
-keys = ["1", "2", "3", "੧", "੨", "੩", "+", "@bksp"]
-chakra = false
-
-[[screen.symbols.row]]
-keys = ["4", "5", "6", "੪", "੫", "੬", "−"]
-chakra = false
-
-[[screen.symbols.row]]
-keys = ["7", "8", "9", "੭", "੮", "੯", "÷", "="]
-chakra = false
-
-[[screen.symbols.row]]
-keys = ["#", "0", "*", ",", "੦", ".", "×", "%"]
-chakra = false
-
-[[screen.symbols.row]]
-keys = ["₹", "@currency", "√", "π", "~", "@gap", "<", ">"]
-chakra = false
-
-[[screen.symbols.row]]
-keys = ["/", "\\", "{", "}", "(", ")", "[", "]"]
-chakra = false
-
-[[screen.symbols.row]]
-keys = [":", "\"", "॥", "_", "@dash", "^", "`", "|"]
-chakra = false
-
-[[screen.symbols.row]]
-keys = ["@symbols", "@", "™", "©", "®", "&", "@gap", "¶"]
-chakra = false
-
-[[screen.symbols.row]]
-keys = ["@globe", "@space", "@enter"]
-chakra = false

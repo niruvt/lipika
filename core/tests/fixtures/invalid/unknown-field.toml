@@ -6,5 +6,5 @@ name = "Test"
 script = "Latn"
 colour = "red"
 
-[[screen.main.row]]
+[screen.main]
 keys = ["a"]

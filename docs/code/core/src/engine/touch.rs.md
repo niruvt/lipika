@@ -26,11 +26,11 @@ Every touch whose long-press time has come is marked as long-pressed (so its rel
 ## repeat_backspace (L165–L178)
 If backspace is still held and the repeat is due, the repeat counter goes up, the next repeat is scheduled, and the engine deletes: a word once the repeat is escalated, otherwise per the backspace mode. A timer that arrives early, or after the hold ended, does nothing. Counters and times use saturating arithmetic, which stops at the largest value instead of overflowing, so no input can make the engine panic.
 
-## hit, release, is_backspace (L180–L197)
-`hit` finds the key whose rectangle contains a point; a gap is never hit, so touching it does nothing at all. `release` clears the pressed key if it belongs to the released touch. `is_backspace` tells whether a key's action is backspace.
+## hit, pick_element, release, is_backspace (L180–L211)
+`hit` finds the key ID whose rectangle contains a point and then that key on the active screen; a key absent from the screen is never hit, so touching where it would be does nothing. `pick_element` serves list shells (`PickElement`): it finds the key by ID and commits the chosen element of its array by its mode, which uses up a one-key screen like any typed text; an empty element commits nothing. `release` clears the pressed key if it belongs to the released touch. `is_backspace` tells whether a key's action is backspace.
 
-## tap, perform and action (L199–L241)
+## tap, perform and action (L213–L255)
 A tap first gives tap feedback. A key that opens a screen switches screens and does nothing else. A key with an action performs it; any other key commits its own text (for a key table, its label). Every action key ends a preview mode. Space commits a space, enter a newline (the shell may turn it into the field's editor action), backspace deletes, and the input-method and hide keys become their own actions. `next_layout` is handled inside the engine: it switches to the next enabled layout and only tells the shell to redraw. Only a key that types text (a commit) uses up a one-key screen; backspace and the other actions leave it open, so correcting a typo does not lose shift or nukta (spec §7.1).
 
-## open_screen, lock_screen, open_page, go_back, end_one_shot (L243–L284)
+## open_screen, lock_screen, open_page, go_back, end_one_shot (L257–L298)
 Opening a screen remembers the current one and switches. With `after_one` the next typed text returns. With `stay` the screen remains. Pressing the key of the screen already shown goes back for `after_one` and `toggle`, and does nothing for `stay`, unless the screen is locked: a locked screen always goes back when its key is pressed again. Locking opens the screen if needed and keeps it there whatever is typed. A one-key page is opened like an `after_one` screen. Going back returns to the remembered screen, or to `main` if there is none, and clears any lock.

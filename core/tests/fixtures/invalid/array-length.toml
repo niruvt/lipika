@@ -6,11 +6,10 @@ name = "Test"
 script = "Latn"
 
 [defaults]
-chakra = "short"
+array = "short"
 
-[chakra.short]
-directions = 8
-ring = ["a", "b", "c"]
+[array.short]
+elements = ["a"]
 
-[[screen.main.row]]
+[screen.main]
 keys = ["x"]

@@ -12,6 +12,7 @@ const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const THREE: &[u8] = b"format_version = 1\nlayouts = [\"mr.toml\", \"en.toml\", \"kn.toml\"]\n";
 const DEFAULTS: &str = "format_version = 1\n";
 const KEY_SIZE: f32 = 100.0;
+const ROW: usize = 11;
 const OFFSET: f32 = 100.0;
 const KEYBOARD: RectPx = RectPx {
     x: 0.0,
@@ -26,25 +27,24 @@ const TEST_LAYOUT: &str = r#"format_version = 1
 id = "t"
 name = "Test"
 script = "Latn"
-directions = 2
 
 [defaults]
-chakra = "r"
+array = "r"
 
-[chakra.r]
-ring = ["a", "b"]
+[array.r]
+elements = ["a", "b"]
 
 [key.dot]
 label = "."
-chakra = false
+array = false
 long_press = { keys = ["!", "?"] }
 
 [key.y]
 label = "y"
 long_press = { action = "hide" }
 
-[[screen.main.row]]
-keys = ["x", "@gap", "@y", "@dot"]
+[screen.main]
+keys = ["x", "@y", "@dot"]
 "#;
 
 const GENERATED: &str = r#"format_version = 1
@@ -57,14 +57,31 @@ script = "Deva"
 consonants = ["क", "ख", "र"]
 ra = ["र"]
 
+[defaults]
+array = "m"
+
+[array.m]
+elements = ["ा", "ि"]
+
 [key.bksp]
 action = "backspace"
 
-[[screen.main.row]]
+[key.mark]
+label = "़"
+array = false
+
+[screen.main]
 keys = ["क", "र", "ख", "@bksp"]
 
 [screen.trakar]
-generate = { base = "main", keys = "$consonants - $ra", suffix = "्र", others = "blank" }
+generate = { base = "main", keys = "$consonants - $ra", suffix = "्र", others = "drop" }
+
+[screen.mapped]
+generate = { base = "main", map = { "क" = "क़", "ख" = "@mark" }, others = "drop" }
+
+[screen.plain]
+generate = { base = "main", keys = "$consonants", prefix = "र्" }
+array = false
 "#;
 
 fn layout_engine(master: &[u8], layouts: &[&[u8]], settings: &str) -> Engine {
@@ -75,7 +92,13 @@ fn layout_engine(master: &[u8], layouts: &[&[u8]], settings: &str) -> Engine {
 }
 
 fn engine(layout: &[u8]) -> Engine {
-    layout_engine(ONE, &[layout], DEFAULTS)
+    let mut engine = layout_engine(ONE, &[layout], DEFAULTS);
+    engine.handle_event(Event::SetWheel {
+        start_angle: -18.0,
+        per_key: Vec::new(),
+        compass: Vec::new(),
+    });
+    engine
 }
 
 fn engine_errors(master: &[u8], layouts: &[&[u8]], settings: &str) -> Vec<&'static str> {
@@ -105,16 +128,14 @@ fn mr_text() -> String {
 
 fn add_geometry(engine: &mut Engine, screen: &str) {
     let mut keys = Vec::new();
-    for (row, keys_in_row) in engine.layout().screens[screen].rows.iter().enumerate() {
-        for column in 0..keys_in_row.keys.len() {
-            let rect = RectPx {
-                x: OFFSET + column as f32 * KEY_SIZE,
-                y: OFFSET + row as f32 * KEY_SIZE,
-                width: KEY_SIZE,
-                height: KEY_SIZE,
-            };
-            keys.push((KeyRef { row, column }, rect));
-        }
+    for (i, key) in engine.layout().screens[screen].keys.iter().enumerate() {
+        let rect = RectPx {
+            x: OFFSET + (i % ROW) as f32 * KEY_SIZE,
+            y: OFFSET + (i / ROW) as f32 * KEY_SIZE,
+            width: KEY_SIZE,
+            height: KEY_SIZE,
+        };
+        keys.push((key.id.clone(), rect));
     }
     engine.handle_event(Event::SetGeometry {
         screen: screen.to_string(),
@@ -197,49 +218,64 @@ fn prefix(engine: &Engine) -> Option<String> {
 }
 
 #[test]
-fn a_gap_holds_space_and_does_nothing() {
-    let mut e = engine(TEST_LAYOUT.as_bytes());
-    add_geometry(&mut e, "main");
-    let gap = &e.layout().screens["main"].rows[0].keys[1];
-    assert_eq!(gap.content, KeyContent::Gap);
-    assert!(!gap.swipeable && gap.chakra.is_none());
-    assert!(e.handle_event(down(0, 1, 0)).is_empty());
-    assert!(e.state().chakra.is_none() && e.state().pressed.is_none());
-    assert!(e.handle_event(up(0, 1, 50)).is_empty());
-    let named = TEST_LAYOUT.replace("[key.dot]", "[key.gap]\nlabel = \"g\"\n\n[key.dot]");
-    assert!(layout_errors(&named).contains(&ids::LAYOUT_RESERVED_KEY));
+fn key_ids_and_the_default_return() {
+    let mr = parse(MR);
+    let main = &mr.screens["main"];
+    assert_eq!(
+        main.key("क").map(|k| k.content.clone()),
+        Some(KeyContent::Text("क".into()))
+    );
+    let nukta = main.key("nukta").expect("nukta key");
+    assert_eq!(nukta.content, KeyContent::Defined("nukta".into()));
+    let opens = nukta.opens.as_ref().expect("opens");
+    assert_eq!(opens.return_mode, layout::ScreenReturn::AfterOne);
 }
 
 #[test]
 fn group_expressions_combine_left_to_right() {
     let mr = parse(MR);
     assert!(mr.groups["consonants"].contains(&"र".to_string()));
-    let trakar = &mr.screens["trakar"].rows[0].keys;
-    assert_eq!(trakar[10].text(), Some("र"));
-    assert_eq!(trakar[2].text(), Some("ख्र"));
+    let trakar = &mr.screens["trakar"];
+    assert_eq!(trakar.key("र").and_then(|k| k.text()), Some("र"));
+    assert_eq!(trakar.key("ख").and_then(|k| k.text()), Some("ख्र"));
     let unknown = GENERATED.replace("$consonants - $ra", "$consonants - $nope");
     assert!(layout_errors(&unknown).contains(&ids::LAYOUT_UNDEFINED_GROUP));
 }
 
 #[test]
-fn generated_screens_replace_keys_in_place() {
+fn generated_screens_keep_the_base_ids() {
     let mr = parse(MR);
-    let main = &mr.screens["main"].rows[0].keys;
-    let trakar = &mr.screens["trakar"].rows[0].keys;
-    assert_eq!(trakar[1].text(), Some("क्र"));
-    assert_eq!(trakar[1].chakra, main[1].chakra);
-    assert_eq!(trakar[0].text(), Some("अ"));
-    assert_eq!(mr.screens["rafar"].rows[0].keys[1].text(), Some("र्क"));
-    let blank = parse(GENERATED.as_bytes());
-    let keys = &blank.screens["trakar"].rows[0].keys;
-    assert_eq!(keys[0].text(), Some("क्र"));
-    assert_eq!(keys[1].content, KeyContent::Gap);
-    assert_eq!(keys[2].text(), Some("ख्र"));
-    assert_eq!(keys[3].action, Some(layout::KeyAction::Backspace));
-    let both = format!("{GENERATED}[[screen.trakar.row]]\nkeys = [\"क\"]\n");
+    let main = &mr.screens["main"];
+    let trakar = &mr.screens["trakar"];
+    let ka = trakar.key("क").expect("क place");
+    assert_eq!(ka.text(), Some("क्र"));
+    assert_eq!(ka.array, main.key("क").and_then(|k| k.array.clone()));
+    assert_eq!(trakar.key("a").and_then(|k| k.text()), Some("अ"));
+    let rafar = &mr.screens["rafar"];
+    assert_eq!(rafar.key("क").and_then(|k| k.text()), Some("र्क"));
+    let g = parse(GENERATED.as_bytes());
+    let dropped = &g.screens["trakar"];
+    assert_eq!(dropped.key("क").and_then(|k| k.text()), Some("क्र"));
+    assert!(dropped.key("र").is_none());
+    assert_eq!(dropped.key("ख").and_then(|k| k.text()), Some("ख्र"));
+    let bksp = dropped.key("bksp").expect("backspace kept");
+    assert_eq!(bksp.action, Some(layout::KeyAction::Backspace));
+    let mapped = &g.screens["mapped"];
+    assert_eq!(mapped.key("क").and_then(|k| k.text()), Some("क\u{93c}"));
+    assert!(mapped.key("क").is_some_and(|k| k.array.is_some()));
+    let mark = mapped.key("ख").expect("mark at the ख place");
+    assert_eq!(mark.content, KeyContent::Defined("mark".into()));
+    assert!(mark.array.is_none());
+    assert!(mapped.key("र").is_none());
+    let plain = &g.screens["plain"];
+    let rka = plain.key("क").expect("र्क");
+    assert_eq!((rka.text(), rka.array.is_none()), (Some("र्क"), true));
+    let unknown = GENERATED.replace("\"ख\" = \"@mark\"", "\"ज\" = \"x\"");
+    assert!(layout_errors(&unknown).contains(&ids::LAYOUT_MAP_UNKNOWN_KEY));
+    let both = GENERATED.replace("[screen.plain]\n", "[screen.plain]\nkeys = [\"क\"]\n");
     assert!(layout_errors(&both).contains(&ids::LAYOUT_SCREEN_BOTH));
     let bare = GENERATED.replace(", suffix = \"्र\"", "");
-    assert!(layout_errors(&bare).contains(&ids::LAYOUT_GENERATE_NEEDS_AFFIX));
+    assert!(layout_errors(&bare).contains(&ids::LAYOUT_GENERATE_NEEDS_CHANGE));
 }
 
 #[test]
@@ -308,7 +344,7 @@ fn a_lock_key_must_be_on_its_screen() {
 fn long_press_keys_open_a_one_key_page() {
     let mut e = engine(TEST_LAYOUT.as_bytes());
     add_geometry(&mut e, "main");
-    hold(&mut e, 0, 3);
+    hold(&mut e, 0, 2);
     assert_eq!(e.state().screen, "long_press.dot");
     add_geometry(&mut e, "long_press.dot");
     assert_eq!(commits(&tap(&mut e, 0, 1, 500)), ["?"]);
@@ -319,7 +355,7 @@ fn long_press_keys_open_a_one_key_page() {
 fn long_press_never_fires_on_an_open_chakra() {
     let mut e = engine(TEST_LAYOUT.as_bytes());
     add_geometry(&mut e, "main");
-    let actions = hold(&mut e, 0, 2);
+    let actions = hold(&mut e, 0, 1);
     assert!(!actions.contains(&Action::Hide));
     assert_eq!(commits(&actions), ["y"]);
 }

@@ -7,8 +7,6 @@ display_names = { en = "Marathi" }
 script = "Deva"
 direction = "ltr"
 swipe_allowed = false
-directions = 10
-start_angle = -18
 word_sources = [
   { file = "mr-words.tsv", format = "freq", role = "words" },
   { file = "mr-suffixes.tsv", format = "freq", role = "suffixes" },
@@ -24,60 +22,57 @@ starts_after = ["्"]
 keys = "$consonants"
 
 [defaults]
-chakra = "deva_matras"
+array = "deva_matras"
 swipeable = true
 
-[chakra.deva_matras]
+[array.deva_matras]
 mode = "append"
-ring = ["्", "ा", "ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ"]
+elements = ["्", "ा", "ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ"]
 
 [key.a]
 label = "अ"
-chakra = { ring = ["", "आ", "इ", "ई", "उ", "ऊ", "ए", "ऐ", "ओ", "औ"] }
+array = ["", "आ", "इ", "ई", "उ", "ऊ", "ए", "ऐ", "ओ", "औ"]
 
 [key.dquote]
 label = "\""
-chakra = { directions = 2, start_angle = 90, ring = ["”", "“"] }
+array = ["”", "“"]
 
 [key.nukta]
 label = "़"
-chakra = false
-opens = { screen = "nukta", return = "after_one" }
+array = false
+opens = { screen = "nukta" }
 long_press = { lock = true }
 
 [key.trakar]
 label = "्र"
-chakra = false
-opens = { screen = "trakar", return = "after_one" }
+array = false
+opens = { screen = "trakar" }
 
 [key.rafar]
 label = "र्"
-chakra = false
-opens = { screen = "rafar", return = "after_one" }
+array = false
+opens = { screen = "rafar" }
 
 [key.bksp]
 action = "backspace"
-chakra = false
+array = false
 swipeable = false
 
 [key.space]
 action = "space"
 long_press = { action = "next_input_method" }
-chakra = false
+array = false
 swipeable = false
 
 [key.enter]
 action = "enter"
-chakra = false
+array = false
 swipeable = false
 
-[[screen.main.row]]
-keys = ["@a", "क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ", "र"]
+[screen.main]
+keys = ["@a", "क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ", "र", "@nukta", "@trakar", "@rafar", "@dquote", "@space", "@bksp", "@enter"]
 
-[[screen.main.row]]
-keys = ["@nukta", "@trakar", "@rafar", "@dquote", "@space", "@bksp", "@enter"]
-
-[[screen.nukta.row]]
+[screen.nukta]
 keys = ["क़", "ख़", "ग़", "ज़", "ड़", "ढ़", "फ़", "य़", "@nukta"]
 
 [screen.trakar]

@@ -1,30 +1,24 @@
 # layouts/devanagari.toml
 
-The Devanagari, the reference layout of the old project layout (milestone 5d): designed fresh in our model on the grid of the old Swarachakra, so that keys sit where the user's hands expect them.
+The Devanagari layout (milestones 5d and its follow-up): designed fresh in our model after the old Swarachakra. It lists which keys each screen has and what they type; placement is the shell's.
 
-## [layout] (L3–L11)
-ID `devanagari`, the native name with an English display name, the ISO 15924 script code, left to right, no swipe. Every ring has the 10 slots of the original with slot 0 straight up (`start_angle = 0`, spec §3.1a). No `backspace` is declared, so the default comes from Unicode (spec §6.1).
+## [layout] (L3–L9)
+ID `devanagari`, the native name with an English display name, the ISO 15924 script code, left to right, no swipe. No `backspace` is declared, so the default comes from Unicode (spec §6.1). Wheel angles are not part of the layout: the shell sends them with `SetWheel` (the original orientation is 0°, element 0 straight up).
 
-## [groups] and [preview] (L13–L25)
+## [groups] and [preview] (L11–L23)
 `consonants` lists the single consonants, `conjuncts` the conjunct keys, and `ra` the letter ra, so trakar and rafar can leave it out. The preview starts after a virama and shows the typed prefix over every consonant and conjunct (spec §3.1b).
 
-## [defaults] and [chakra.matras] (L27–L32)
-Every key gets the `matras` ring unless it says otherwise: the old wheel's ten signs in `append` mode, so a swipe types the consonant followed by the sign, and a tap the bare consonant.
+## [defaults] and [array.matras] (L25–L30)
+Every key gets the `matras` array unless it says otherwise: the old wheel's ten signs in `append` mode, so a swipe types the consonant followed by the sign, and a tap the bare consonant.
 
-## Key tables (L34–L147)
-Punctuation and the signs in the right column are key tables with `chakra = false`, so they type their label and open no ring. The matra key types the aa sign alone and offers every sign of the consonant ring on its own ring; the vowel key types the first independent vowel and offers the others. The `ru` key types ृ and its ring holds the vocalic and loanword letters and signs (ॢ ऋ ॄ ॠ ॲ ऑ ऽ ॆ ॊ ऌ). The danda and quote keys keep the old 10-slot rings with their few entries in the top slots. Trakar, rafar and the other screen keys open their screens for one key (`after_one`), and a long-press locks the nukta screen until nukta is pressed again. The symbols key toggles the symbols screen. Dash and currency carry their rings on the symbols screen. Backspace, space (long-press: next input method), enter and the globe key (next layout) are action keys.
+## Key tables (L32–L145)
+Keys whose text is clear are named by that text (`[key."ं"]`); the screens and the keys that open them have native names (`docs/gaps.md`, "Names for native-speaker review"). `stop`, `comma` and `dquote` keep neutral names because the symbols screen has literal `.`, `,` and `"` keys at other places. Punctuation and signs have `array = false`, so they type their label and open no wheel. The matra key types the aa sign alone and offers every sign of the consonant array; the vowel key types the first independent vowel and offers the others. The `ृ` key types ृ; its array holds the vocalic and loanword letters and signs (ॢ ऋ ॄ ॠ ॲ ऑ ऽ ॆ ॊ ऌ). The danda and quote keys keep the old 10-element arrays with their few entries first. Trakar, rafar and the other screen keys open their screens for one key (`after_one`, the default), and a long-press locks the nukta screen until nukta is pressed again. The symbols key toggles the symbols screen. Dash and currency carry their arrays on the symbols screen. Backspace, space (long-press: next input method), enter and the globe key (next layout) are action keys.
 
-## Main screen (L149–L174)
-The old hive grid, position for position (`docs/gaps.md`, item 12, lists what it cannot reach): rows alternate seven and eight positions, with punctuation and quotes down the left, the five vargas in the middle and signs down the right. The second row's last position is empty in the old grid and is a gap here. The right column holds anusvara ं, chandrabindu ँ, the candra signs ॅ and ॉ, and visarga ः. The bottom letter row has ज्ञ, श्र and त्र (प्र has no slot, see `docs/gaps.md`), then nukta, trakar, eyelash-ra and rafar. The last row holds the globe, space and enter.
+## Main screen (L147–L148)
+The set of keys on the starting screen: punctuation and quotes, the vowel and matra keys, the five vargas, the remaining consonants, the signs, the conjunct keys, the screen keys and the action keys. There are no rows or gaps: where each key sits, in the old hive grid, is the shell's geometry file's business (spec §3.1). The right-column signs are anusvara ं, chandrabindu ँ and the candra signs ॅ and ॉ, plus visarga ः; the conjunct keys are क्ष, ज्ञ, श्र and त्र (प्र has no key, see `docs/gaps.md`).
 
-## nukta screen (L176–L201)
-The nukta screen is written by hand: it keeps the grid, replaces each consonant that has a nukta form with that form (with the matra ring), turns the other consonant and conjunct positions into gaps, and keeps every other key, the nukta key included, so a locked nukta screen can be left. A generated screen cannot express this (`docs/gaps.md`, items 1–2).
+## Generated screens (L150–L160)
+All are generated from `main`, so every changed key keeps its base key's ID (and is drawn in the same place) and its array; keys with an action or a screen to open always stay. `नुक्ता` (nukta) maps each consonant that has a nukta form to that form and puts the bare nukta key at the त्र place (`"@़"` in the map), and drops every other plain key; `ऱ्य` (eyelash-ra) maps य and ह to र्‍य and र्‍ह (ra, virama, zero width joiner, consonant) and drops every other plain key; `रकार` (trakar) appends virama + ra to every consonant and conjunct except ra; `रफार` (rafar) puts ra + virama before them. Trakar and rafar keep the other keys; the screens that drop keys show only what they change plus the function keys (`docs/gaps.md`, items 1–2).
 
-## eyelash screen (L203–L228)
-The eyelash-ra screen is written by hand like the nukta screen: only य and ह become र्‍य and र्‍ह (ra, virama, zero width joiner, consonant); the other consonant and conjunct positions are gaps. A generated screen cannot express this (`docs/gaps.md`, items 1–2).
-
-## Trakar and rafar (L230–L234)
-Both are generated from `main`: every consonant and conjunct except ra gets virama + ra appended (trakar) or ra + virama put before it (rafar), in place and with its ring; every other key stays.
-
-## Symbols screen (L236–L270)
-The old symbols page, row for row, without rings except on dash and currency: the ASCII digits beside the script's own digits, arithmetic signs, brackets and other symbols, then the symbols key (back to the letters) and the bottom row. Positions whose symbol this script lacks are gaps.
+## Symbols screen `चिन्हे` (L162–L164)
+The old symbols page as a set of keys, without arrays except on dash, currency: the ASCII digits beside the script's own digits, arithmetic signs, brackets and other symbols, then the symbols key (back to the letters), the globe, space and enter. Symbols this script lacks are simply absent.

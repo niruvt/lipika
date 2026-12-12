@@ -3,5 +3,5 @@ id = "t"
 name = "Test"
 script = "Latn"
 
-[[screen.main.row]]
+[screen.main]
 keys = ["a"]

@@ -45,21 +45,19 @@ pub mod ids {
 
     pub const LAYOUT_UNDEFINED_KEY: &str = "layout-undefined-key";
     pub const LAYOUT_UNDEFINED_SCREEN: &str = "layout-undefined-screen";
-    pub const LAYOUT_UNDEFINED_CHAKRA: &str = "layout-undefined-chakra";
-    pub const LAYOUT_RING_LENGTH: &str = "layout-ring-length";
-    pub const LAYOUT_EMPTY_ROW: &str = "layout-empty-row";
+    pub const LAYOUT_UNDEFINED_ARRAY: &str = "layout-undefined-array";
+    pub const LAYOUT_ARRAY_LENGTH: &str = "layout-array-length";
+    pub const LAYOUT_DUPLICATE_KEY: &str = "layout-duplicate-key";
     pub const LAYOUT_EMPTY_SCREEN: &str = "layout-empty-screen";
-    pub const LAYOUT_RING_ALL_EMPTY: &str = "layout-ring-all-empty";
-    pub const LAYOUT_RESERVED_KEY: &str = "layout-reserved-key";
+    pub const LAYOUT_ARRAY_ALL_EMPTY: &str = "layout-array-all-empty";
+    pub const LAYOUT_MAP_UNKNOWN_KEY: &str = "layout-map-unknown-key";
     pub const LAYOUT_UNDEFINED_GROUP: &str = "layout-undefined-group";
     pub const LAYOUT_SCREEN_BOTH: &str = "layout-screen-both";
-    pub const LAYOUT_GENERATE_NEEDS_AFFIX: &str = "layout-generate-needs-affix";
+    pub const LAYOUT_GENERATE_NEEDS_CHANGE: &str = "layout-generate-needs-change";
     pub const LAYOUT_LOCK_WITHOUT_OPENS: &str = "layout-lock-without-opens";
     pub const LAYOUT_PREVIEW_REDUNDANT: &str = "layout-preview-redundant";
     pub const LAYOUT_LOCK_NOT_ON_SCREEN: &str = "layout-lock-not-on-screen";
     pub const LAYOUT_BACKSPACE_UNAVAILABLE: &str = "layout-backspace-unavailable";
-
-    pub const LAYOUT_DIRECTION_TIE: &str = "layout-direction-tie";
     pub const LAYOUT_IPA_ABSENT_TEXT: &str = "layout-ipa-absent-text";
 
     pub const I18N_INVALID_LOCALE: &str = "i18n-invalid-locale";
@@ -91,20 +89,19 @@ pub mod ids {
         OUT_OF_RANGE,
         LAYOUT_UNDEFINED_KEY,
         LAYOUT_UNDEFINED_SCREEN,
-        LAYOUT_UNDEFINED_CHAKRA,
-        LAYOUT_RING_LENGTH,
-        LAYOUT_EMPTY_ROW,
+        LAYOUT_UNDEFINED_ARRAY,
+        LAYOUT_ARRAY_LENGTH,
+        LAYOUT_DUPLICATE_KEY,
         LAYOUT_EMPTY_SCREEN,
-        LAYOUT_RING_ALL_EMPTY,
-        LAYOUT_RESERVED_KEY,
+        LAYOUT_ARRAY_ALL_EMPTY,
+        LAYOUT_MAP_UNKNOWN_KEY,
         LAYOUT_UNDEFINED_GROUP,
         LAYOUT_SCREEN_BOTH,
-        LAYOUT_GENERATE_NEEDS_AFFIX,
+        LAYOUT_GENERATE_NEEDS_CHANGE,
         LAYOUT_LOCK_WITHOUT_OPENS,
         LAYOUT_PREVIEW_REDUNDANT,
         LAYOUT_LOCK_NOT_ON_SCREEN,
         LAYOUT_BACKSPACE_UNAVAILABLE,
-        LAYOUT_DIRECTION_TIE,
         LAYOUT_IPA_ABSENT_TEXT,
         I18N_INVALID_LOCALE,
         I18N_CATALOG_SYNTAX,

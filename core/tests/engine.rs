@@ -53,7 +53,7 @@ const PLAIN: &str = r#"format_version = 1
 id = "t"
 name = "Test"
 script = "Latn"
-[[screen.main.row]]
+[screen.main]
 keys = ["x", "y"]
 "#;
 
@@ -64,11 +64,19 @@ swipe = true
 
 const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 
+const ROW: usize = 11;
+
 fn engine(layout: &[u8], settings: &str) -> Engine {
-    match Engine::new(MASTER, &[layout], settings.as_bytes()) {
+    let mut engine = match Engine::new(MASTER, &[layout], settings.as_bytes()) {
         Ok(engine) => engine,
         Err(errors) => panic!("engine rejected: {errors:?}"),
-    }
+    };
+    engine.handle_event(Event::SetWheel {
+        start_angle: -18.0,
+        per_key: vec![("dquote".to_string(), 90.0)],
+        compass: Vec::new(),
+    });
+    engine
 }
 
 fn add_geometry(engine: &mut Engine, screen: &str) {
@@ -77,16 +85,15 @@ fn add_geometry(engine: &mut Engine, screen: &str) {
 
 fn add_geometry_with(engine: &mut Engine, screen: &str, offset: f32, keyboard: RectPx) {
     let mut keys = Vec::new();
-    for (row, keys_in_row) in engine.layout().screens[screen].rows.iter().enumerate() {
-        for column in 0..keys_in_row.keys.len() {
-            let rect = RectPx {
-                x: offset + column as f32 * KEY_SIZE,
-                y: offset + row as f32 * KEY_SIZE,
-                width: KEY_SIZE,
-                height: KEY_SIZE,
-            };
-            keys.push((KeyRef { row, column }, rect));
-        }
+    for (i, key) in engine.layout().screens[screen].keys.iter().enumerate() {
+        let (row, column) = (i / ROW, i % ROW);
+        let rect = RectPx {
+            x: offset + column as f32 * KEY_SIZE,
+            y: offset + row as f32 * KEY_SIZE,
+            width: KEY_SIZE,
+            height: KEY_SIZE,
+        };
+        keys.push((key.id.clone(), rect));
     }
     let event = Event::SetGeometry {
         screen: screen.to_string(),
@@ -116,7 +123,14 @@ fn touch_move(x: f32, y: f32) -> Event {
 }
 
 fn highlighted(engine: &Engine) -> Option<u8> {
-    engine.state().chakra.and_then(|c| c.highlighted)
+    engine.state().array.and_then(|c| c.highlighted)
+}
+
+fn tap_id(engine: &mut Engine, id: &str, t: u64) -> Vec<Action> {
+    let screen = engine.state().screen;
+    let keys = &engine.layout().screens[&screen].keys;
+    let i = keys.iter().position(|k| k.id == id).expect("key on screen");
+    tap(engine, i / ROW, i % ROW, t)
 }
 
 fn down(x: f32, y: f32, t: u64) -> Event {
@@ -269,7 +283,7 @@ fn action_keys() {
     assert_eq!(commits(&tap(&mut e, 1, 6, 100)), ["\n"]);
     let mut en = engine(EN, DEFAULTS);
     add_geometry(&mut en, "main");
-    let actions = tap(&mut en, 3, 0, 0);
+    let actions = tap_id(&mut en, "next", 0);
     assert!(actions.contains(&Action::StateChanged));
     assert!(!actions.contains(&Action::NextLayout));
     assert_eq!(en.state().layout, "en");
@@ -281,7 +295,7 @@ fn pressed_key_is_in_the_state_while_touched() {
     add_geometry(&mut e, "main");
     let (x, y) = center(1, 2);
     e.handle_event(down(x, y, 0));
-    assert_eq!(e.state().pressed, Some(KeyRef { row: 1, column: 2 }));
+    assert_eq!(e.state().pressed.as_deref(), Some("rafar"));
     e.handle_event(up(x, y, 10));
     assert_eq!(e.state().pressed, None);
     assert!(e.handle_event(down(-5.0, -5.0, 20)).is_empty());
@@ -375,7 +389,7 @@ fn chakra_slot_appends_its_matra_and_the_dead_zone_selects_nothing() {
     add_geometry(&mut e, "main");
     let (x, y) = center(0, 1);
     e.handle_event(down(x, y, 0));
-    let chakra = e.state().chakra.expect("chakra opens");
+    let chakra = e.state().array.expect("chakra opens");
     assert_eq!(chakra.placement, Placement::AtTouch);
     e.handle_event(touch_move(x + 50.0, y));
     assert_eq!(commits(&e.handle_event(up(x + 50.0, y, 10))), ["की"]);
@@ -393,7 +407,7 @@ fn touch_cancel_during_a_chakra_commits_nothing() {
     e.handle_event(touch_move(x + 50.0, y));
     let cancelled = e.handle_event(Event::TouchCancel { id: 1, t: 10 });
     assert!(commits(&cancelled).is_empty());
-    assert!(e.state().chakra.is_none());
+    assert!(e.state().array.is_none());
 }
 
 #[test]
@@ -401,7 +415,7 @@ fn edge_chakra_moves_to_the_optical_center_with_hysteresis() {
     let mut e = engine(MR, DEFAULTS);
     add_geometry_with(&mut e, "main", 0.0, TIGHT);
     e.handle_event(down(50.0, 50.0, 0));
-    let chakra = e.state().chakra.expect("chakra opens");
+    let chakra = e.state().array.expect("chakra opens");
     assert_eq!(chakra.placement, Placement::Moved);
     assert_eq!(chakra.center_px, OPTICAL);
     e.handle_event(touch_move(90.0, 50.0));
@@ -431,7 +445,7 @@ fn at_touch_chakra_gives_the_same_selection_by_both_rules() {
     let (x, y) = center(0, 4);
     let start = PointPx { x, y };
     e.handle_event(down(x, y, 0));
-    let chakra = e.state().chakra.expect("chakra opens");
+    let chakra = e.state().array.expect("chakra opens");
     assert_eq!(chakra.center_px, start);
     for (dx, dy) in [
         (10.0, -30.0),
@@ -445,8 +459,8 @@ fn at_touch_chakra_gives_the_same_selection_by_both_rules() {
             y: y + dy,
         };
         e.handle_event(touch_move(at.x, at.y));
-        let rule1 = chakra::slot_at(start, at, 10, -18.0, DEAD);
-        let rule2 = chakra::slot_at(chakra.center_px, at, 10, -18.0, DEAD);
+        let rule1 = chakra::element_at(start, at, 10, -18.0, DEAD);
+        let rule2 = chakra::element_at(chakra.center_px, at, 10, -18.0, DEAD);
         assert_eq!(highlighted(&e), rule1);
         assert_eq!(rule1, rule2);
     }

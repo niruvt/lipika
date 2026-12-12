@@ -1,11 +1,11 @@
-use crate::engine::{KeyRef, PointPx};
+use crate::engine::{KeyId, PointPx};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct State {
     pub layout: String,
     pub screen: String,
-    pub pressed: Option<KeyRef>,
-    pub chakra: Option<OpenChakra>,
+    pub pressed: Option<KeyId>,
+    pub array: Option<OpenArray>,
     pub preview: Option<Preview>,
     pub suggestions: Vec<Suggestion>,
 }
@@ -17,16 +17,16 @@ pub struct Preview {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct OpenChakra {
-    pub key: KeyRef,
+pub struct OpenArray {
+    pub key: KeyId,
+    pub highlighted: Option<u8>,
+    pub elements: Vec<ElementRange>,
     pub center_px: PointPx,
     pub placement: Placement,
-    pub highlighted: Option<u8>,
-    pub slots: Vec<SlotRange>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct SlotRange {
+pub struct ElementRange {
     pub from_deg: f32,
     pub to_deg: f32,
     pub first: u8,

@@ -5,8 +5,5 @@ id = "t"
 name = "Test"
 script = "Latn"
 
-[defaults]
-chakra = "nope"
-
-[[screen.main.row]]
-keys = ["a"]
+[screen.main]
+keys = ["a", "b", "a"]

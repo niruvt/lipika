@@ -1,18 +1,15 @@
 # core/tests/fixtures/ur.toml
 
-The Urdu fixture, for a layout with both modes (spec §3.3). Ring contents and arrangements are placeholders.
+The Urdu fixture, with both arrangements.
 
-## [layout] (L3–L10)
-Arabic script, right to left, swipe allowed, rings of 8 slots.
+## [layout] (L3–L9)
+Arabic script, right to left, swipe allowed.
 
-## [defaults] and [chakra.arab_harakat] (L12–L16)
-An 8-slot ring of Arabic vowel marks as the default for every key.
+## [defaults] and [array.arab_harakat] (L11–L15)
+Every key gets an 8-element array of Arabic vowel marks (harakat).
 
-## Key tables (L18–L28)
-Space, backspace and enter.
+## Key tables (L17–L27)
+Space, backspace and enter, as action keys without an array.
 
-## screen.main (L30–L37)
-The chakra-mode arrangement.
-
-## swipe_screen.main (L39–L46)
-The swipe-mode arrangement, used instead of `screen.*` when the user turns swipe on. In swipe mode, rings are ignored.
+## Screens (L29–L34)
+The chakra arrangement `screen.main` and the swipe arrangement `swipe_screen.main` hold different letters, so a test can tell which one is in use.

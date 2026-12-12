@@ -18,7 +18,7 @@ id = "t"
 name = "Test"
 script = "Latn"
 
-[[screen.main.row]]
+[screen.main]
 keys = ["KEY"]
 "#;
 
@@ -30,48 +30,26 @@ name = "Test"
 script = "Latn"
 
 [defaults]
-chakra = "c"
+array = "c"
 swipeable = false
 
-[chakra.c]
-directions = 4
-ring = ["1", "2", "3", "4"]
-physical = { n = 0, ne = 0, e = 1, se = 1, s = 2, sw = 2, w = 3, nw = 3 }
+[array.c]
+elements = ["1", "2", "3", "4"]
 
-[chakra.d]
-directions = 4
-ring = ["5", "6", "7", "8"]
-physical = { n = 0, ne = 0, e = 1, se = 1, s = 2, sw = 2, w = 3, nw = 3 }
+[array.d]
+elements = ["5", "6", "7", "8"]
 
 [key.k]
-chakra = false
+array = false
 swipeable = false
 
-[[screen.main.row]]
+[screen.main]
 keys = ["a", "@k"]
-chakra = "d"
+array = "d"
 swipeable = true
 
-[[screen.main.row]]
+[screen.other]
 keys = ["b"]
-"#;
-
-const TIES: &str = r#"format_version = 1
-
-[layout]
-id = "t"
-name = "Test"
-script = "Latn"
-
-[defaults]
-chakra = "twelve"
-
-[chakra.twelve]
-directions = 12
-ring = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]
-
-[[screen.main.row]]
-keys = ["x"]
 "#;
 
 const SETTINGS: &str = r#"format_version = 1
@@ -151,13 +129,11 @@ fn assert_rejects(bytes: &[u8], id: &str) {
 }
 
 #[test]
-fn fixtures_parse_with_only_the_expected_warnings() {
-    for bytes in [EN, UR, KN] {
+fn fixtures_parse_without_warnings() {
+    for bytes in [MR, EN, UR, KN] {
         let warnings = warning_ids(&accept(bytes));
         assert!(warnings.is_empty(), "{warnings:?}");
     }
-    let marathi = warning_ids(&accept(MR));
-    assert_eq!(marathi, [ids::LAYOUT_DIRECTION_TIE; 6]);
 }
 
 #[test]
@@ -169,28 +145,26 @@ fn marathi_fixture_model() {
     assert!(!mr.swipe_allowed);
     assert!(mr.swipe_screens.is_none());
     assert_eq!(mr.word_sources.len(), 3);
-    assert_eq!(mr.directions, Some(10));
-    assert_eq!(mr.start_angle, -18.0);
-    let matras = &mr.chakras["deva_matras"];
-    assert_eq!(matras.mode, layout::RingMode::Append);
-    assert_eq!(matras.physical, [1, 2, 3, 4, 6, 7, 8, 9]);
+    let matras = &mr.arrays["deva_matras"];
+    assert_eq!(matras.mode, layout::ArrayMode::Append);
+    assert_eq!(matras.elements.len(), 10);
     let main = &mr.screens["main"];
-    let a = &main.rows[0].keys[0];
+    let a = main.key("a").expect("अ key");
     assert_eq!(a.text(), Some("अ"));
-    let a_ring = a.chakra.as_ref().expect("अ has a ring");
-    assert_eq!(a_ring.mode, layout::RingMode::Replace);
-    assert_eq!(a_ring.ring[0], "");
-    let consonant = &main.rows[0].keys[1];
-    assert_eq!(consonant.chakra.as_ref(), Some(matras));
-    let quote = main.rows[1].keys[3].chakra.as_ref().expect("quote ring");
-    assert_eq!((quote.directions, quote.start_angle), (2, 90.0));
-    let nukta = &main.rows[1].keys[0];
+    let a_array = a.array.as_ref().expect("अ has an array");
+    assert_eq!(a_array.mode, layout::ArrayMode::Replace);
+    assert_eq!(a_array.elements[0], "");
+    let consonant = main.key("क").expect("क key");
+    assert_eq!(consonant.array.as_ref(), Some(matras));
+    let quote = main.key("dquote").and_then(|k| k.array.as_ref());
+    assert_eq!(quote.map(|q| q.elements.len()), Some(2));
+    let nukta = main.key("nukta").expect("nukta key");
     let expected = layout::KeyContent::Defined("nukta".to_string());
     assert_eq!(nukta.content, expected);
     let opens = nukta.opens.as_ref().expect("nukta opens a screen");
     assert_eq!(opens.screen, "nukta");
     assert_eq!(opens.return_mode, layout::ScreenReturn::AfterOne);
-    let bksp = &main.rows[1].keys[5];
+    let bksp = main.key("bksp").expect("backspace key");
     assert_eq!(bksp.action, Some(layout::KeyAction::Backspace));
 }
 
@@ -198,8 +172,7 @@ fn marathi_fixture_model() {
 fn latin_fixture_model() {
     let en = accept(EN).value;
     assert_eq!(en.script, "Latn");
-    let slots = en.chakras["latin_marks"].physical;
-    assert_eq!(slots, [0, 0, 1, 1, 2, 2, 3, 3]);
+    assert_eq!(en.arrays["latin_marks"].elements.len(), 4);
     let physical = en.physical.expect("physical section");
     assert_eq!(physical.source, layout::PhysicalSource::Os);
 }
@@ -215,20 +188,20 @@ fn urdu_fixture_has_both_arrangements() {
 }
 
 #[test]
-fn attribute_precedence_key_row_defaults() {
+fn attribute_precedence_key_screen_defaults() {
     let parsed = accept(PRECEDENCE.as_bytes());
-    let main = &parsed.value.screens["main"];
-    let a = &main.rows[0].keys[0];
-    let k = &main.rows[0].keys[1];
-    let b = &main.rows[1].keys[0];
-    let ring_of = |key: &layout::Key| key.chakra.as_ref().map(|r| r.ring.clone());
+    let screens = &parsed.value.screens;
+    let a = screens["main"].key("a").expect("a");
+    let k = screens["main"].key("k").expect("k");
+    let b = screens["other"].key("b").expect("b");
+    let elements = |key: &layout::Key| key.array.as_ref().map(|r| r.elements.clone());
     assert_eq!(
-        ring_of(a),
+        elements(a),
         Some(vec!["5".into(), "6".into(), "7".into(), "8".into()])
     );
-    assert_eq!(ring_of(k), None);
+    assert_eq!(elements(k), None);
     assert_eq!(
-        ring_of(b),
+        elements(b),
         Some(vec!["1".into(), "2".into(), "3".into(), "4".into()])
     );
     assert!(a.swipeable && !k.swipeable && !b.swipeable);
@@ -238,28 +211,31 @@ fn attribute_precedence_key_row_defaults() {
 fn text_is_nfc_normalized() {
     let text = MINIMAL.replace("KEY", "e\u{301}");
     let parsed = accept(text.as_bytes());
-    let key = &parsed.value.screens["main"].rows[0].keys[0];
+    let key = &parsed.value.screens["main"].keys[0];
     let expected = layout::KeyContent::Text("\u{e9}".to_string());
     assert_eq!(key.content, expected);
+    assert_eq!(key.id, "\u{e9}");
 }
 
 #[test]
-fn direction_ties_warn_and_go_clockwise() {
-    let parsed = accept(TIES.as_bytes());
-    assert_eq!(warning_ids(&parsed), [ids::LAYOUT_DIRECTION_TIE; 4]);
-    let slots = parsed.value.chakras["twelve"].physical;
-    assert_eq!(slots, [0, 2, 3, 5, 6, 8, 9, 11]);
-}
-
-#[test]
-fn visual_fields_are_rejected_and_rows_have_any_length() {
+fn positions_are_not_part_of_a_layout() {
     for field in ["width = 1.5", "shade = \"light\""] {
         let text = MINIMAL.replace("keys = [", &format!("{field}\nkeys = ["));
         assert_rejects(text.as_bytes(), ids::UNKNOWN_FIELD);
     }
-    let keys = ["x"; 30].join("\", \"");
-    let text = MINIMAL.replace("KEY", &keys);
-    assert!(accept(text.as_bytes()).warnings.is_empty());
+    let rows = MINIMAL.replace("[screen.main]", "[[screen.main.row]]");
+    assert_rejects(rows.as_bytes(), ids::UNKNOWN_FIELD);
+    let gap = MINIMAL.replace("\"KEY\"", "\"KEY\", \"@gap\"");
+    assert_rejects(gap.as_bytes(), ids::LAYOUT_UNDEFINED_KEY);
+    let forward = MINIMAL.replace("\"KEY\"", "\"x\", \"y\"");
+    let backward = MINIMAL.replace("\"KEY\"", "\"y\", \"x\"");
+    let ids_of = |text: &str| {
+        let screen = &accept(text.as_bytes()).value.screens["main"];
+        let mut found: Vec<String> = screen.keys.iter().map(|k| k.id.clone()).collect();
+        found.sort();
+        found
+    };
+    assert_eq!(ids_of(&forward), ids_of(&backward));
 }
 
 #[test]
@@ -281,21 +257,21 @@ fn rejects_undefined_screen() {
 }
 
 #[test]
-fn rejects_undefined_chakra() {
-    let bytes = include_bytes!("fixtures/invalid/undefined-chakra.toml");
-    assert_rejects(bytes, ids::LAYOUT_UNDEFINED_CHAKRA);
+fn rejects_undefined_array() {
+    let bytes = include_bytes!("fixtures/invalid/undefined-array.toml");
+    assert_rejects(bytes, ids::LAYOUT_UNDEFINED_ARRAY);
 }
 
 #[test]
-fn rejects_ring_length() {
-    let bytes = include_bytes!("fixtures/invalid/ring-length.toml");
-    assert_rejects(bytes, ids::LAYOUT_RING_LENGTH);
+fn rejects_array_length() {
+    let bytes = include_bytes!("fixtures/invalid/array-length.toml");
+    assert_rejects(bytes, ids::LAYOUT_ARRAY_LENGTH);
 }
 
 #[test]
-fn rejects_empty_row() {
-    let bytes = include_bytes!("fixtures/invalid/empty-row.toml");
-    assert_rejects(bytes, ids::LAYOUT_EMPTY_ROW);
+fn rejects_duplicate_key() {
+    let bytes = include_bytes!("fixtures/invalid/duplicate-key.toml");
+    assert_rejects(bytes, ids::LAYOUT_DUPLICATE_KEY);
 }
 
 #[test]

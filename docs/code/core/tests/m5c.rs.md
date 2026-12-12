@@ -1,30 +1,30 @@
 # core/tests/m5c.rs
 
-The acceptance tests of milestone 5c (spec §13, tests 43–49): gaps, groups, generated screens, preview, long-press, the master file with layout order, and per-script backspace availability.
+The acceptance tests of milestone 5c (spec §13, tests 43–49), as revised by the 5d follow-up: key IDs, groups, generated screens, preview, long-press, the master file with layout order, and per-script backspace availability.
 
-## Fixtures and inline documents (L1–L68)
-The fixture layouts and master file, a one-layout master file (`ONE`) and a three-layout one (`THREE`, Marathi, Latin, Kannada), empty settings, and the same pixel geometry as the other engine tests. `TEST_LAYOUT` is a tiny Latin layout with a 2-slot ring on every key: a gap between `x` and `y`, a `y` key whose long-press would hide the keyboard (but which has a ring), and a `.` key without a ring whose long-press opens a page of ! and ?. `GENERATED` is a tiny Devanagari layout with a backspace key, whose trakar screen is generated with `others = "blank"`.
+## Fixtures and inline documents (L1–L85)
+The fixture layouts and master file, a one-layout master file (`ONE`) and a three-layout one (`THREE`, Marathi, Latin, Kannada), empty settings, and the same pixel geometry as the other engine tests. `TEST_LAYOUT` is a tiny Latin layout with a 2-element array on every key: `x`, a `y` key whose long-press would hide the keyboard (but which has an array), and a `.` key without an array whose long-press opens a page of ! and ?. `GENERATED` is a tiny Devanagari layout with a matra array, a backspace key and a `mark` key table (a bare nukta without an array), and three generated screens: trakar with `others = "drop"`, a `mapped` screen whose `map` gives क the text क़ and puts `mark` at the ख place, and a `plain` rafar-like screen that sets `array = false` for the keys it changes.
 
-## Helpers (L70–L197)
-`layout_engine` builds an engine from a master file, layouts and settings and fails the test if it is rejected; `engine` does this for a single layout. `engine_errors` and `layout_errors` expect a rejection and return its message IDs; `parse` expects a layout to parse, and `mr_text` gives the Marathi fixture as text, for tests that change one line of it. `add_geometry` lays out a screen's keys as a grid of 100-pixel squares. `tap` presses and releases a key, `swipe` presses, moves 50 pixels at a given angle and releases, and `hold` presses, lets the timer reach 399 and then 400 ms, and releases. `commits` collects typed text, `context` reports new text before the cursor, and `prefix` reads the preview prefix from the state.
+## Helpers (L87–L218)
+`layout_engine` builds an engine from a master file, layouts and settings and fails the test if it is rejected; `engine` does this for a single layout and sends `SetWheel` with −18°, the Marathi fixture's old angle, so the swipe directions below stay as they were. `engine_errors` and `layout_errors` expect a rejection and return its message IDs; `parse` expects a layout to parse, and `mr_text` gives the Marathi fixture as text, for tests that change one line of it. `add_geometry` lays out a screen's keys as a grid of 100-pixel squares, eleven per row in listed order. `tap` presses and releases a key, `swipe` presses, moves 50 pixels at a given angle and releases, and `hold` presses, lets the timer reach 399 and then 400 ms, and releases. `commits` collects typed text, `context` reports new text before the cursor, and `prefix` reads the preview prefix from the state.
 
-## Test 43: gaps (L198–L211)
-A gap is in the model as a gap, not swipeable and without a ring. Touching it gives no actions at all, opens no chakra and presses nothing. A key table named `gap` is rejected.
+## Test 43: key IDs and the default return (L220–L232)
+A literal key's ID is its text (क); a key table's ID is its name (`nukta`), and its content records that name. Nukta's `opens` has no `return`, so it means `after_one`.
 
-## Test 44: group expressions (L213–L222)
-The Marathi consonant group includes र, yet the generated trakar screen leaves र alone, because it uses `$consonants - $ra`; ख becomes ख्र. An unknown group name is rejected.
+## Test 44: group expressions (L234–L243)
+The Marathi consonant group includes र, yet the generated trakar screen leaves the key at र's place as र, because it uses `$consonants - $ra`; the key at ख's place becomes ख्र. An unknown group name is rejected.
 
-## Test 45: generated screens (L224–L243)
-On Marathi trakar, क्र sits exactly where क is on `main`, with the same ring, and अ (not in the group) is kept; rafar gives र्क. With `blank`, र becomes a gap while its neighbours become क्र and ख्र, and the backspace key stays. A screen with both rows and `generate` is rejected, and so is a `generate` without prefix or suffix.
+## Test 45: generated screens (L245–L279)
+On Marathi trakar, the key with क's ID types क्र and has the same array as क on `main`; अ (not in the group) is kept; rafar gives र्क at क's place. With `drop`, र's place has no key at all while क and ख become क्र and ख्र, and the backspace key stays. On the mapped screen, क types क़ and keeps its array, the `mark` key table sits at ख's place without an array, and unmapped र is left out. On the plain screen, the screen-level `array = false` removes the array from the changed key र्क. A `map` entry naming a key the base screen does not have is rejected, and so are a screen that is both written and generated and a generated screen with neither prefix, suffix nor map.
 
-## Test 46: preview (L245–L272)
+## Test 46: preview (L281–L308)
 In the Marathi fixture, adding र् as a second trigger next to ् is rejected as redundant, and so is the same trigger twice. Swiping क to halant types क् and starts the preview with prefix क् on the consonant group. ख् extends it to क्ख्. खा (not ending in halant) ends it. It also ends after an action key (space) and after a `Context` change. Throughout, the typed text is exactly what the keys type.
 
-## Test 47: long-press (L274–L325)
-Holding space asks for a timer at 400 ms; nothing happens at 399, the input-method switch happens at 400, and the release types no space. Holding nukta locks its screen: two nukta letters are typed and the screen stays, until the nukta key on that screen is pressed. Removing the nukta key from the nukta screen is rejected, because its lock could never be released. Holding `.` opens its page `long_press.dot`, where one key is typed and the page closes. Holding `y`, whose ring is open, never fires its long-press; the release types `y`.
+## Test 47: long-press (L310–L361)
+Holding space asks for a timer at 400 ms; nothing happens at 399, the input-method switch happens at 400, and the release types no space. Holding nukta locks its screen: two nukta letters are typed and the screen stays, until the nukta key on that screen is pressed. Removing the nukta key from the nukta screen is rejected, because its lock could never be released. Holding `.` opens its page `long_press.dot`, where one key is typed and the page closes. Holding `y`, whose array is open, never fires its long-press; the release types `y`.
 
-## Test 48: master file and layout order (L327–L354)
+## Test 48: master file and layout order (L363–L390)
 The fixture master file starts on Marathi. With `layout_order = ["en"]`, English comes first, and its `next_layout` key moves to Marathi, the next in master order. With `enabled` limited to Kannada and English, the same key moves to Kannada instead, and the unknown id `zz` in `layout_order` gives a warning. Enabling only unknown ids, using one layout id twice, or giving fewer layouts than the master file names are rejected.
 
-## Test 49: backspace availability (L356–L372)
+## Test 49: backspace availability (L392–L408)
 Marathi and Latin offer `grapheme` as their default; Kannada offers `akshara` as default and no `grapheme`, both from the engine and from the parsed layout. Settings asking for `grapheme` on Kannada are rejected, and so is a Kannada layout that declares it.

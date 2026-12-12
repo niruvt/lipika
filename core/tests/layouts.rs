@@ -1,6 +1,5 @@
 use swarachakra_core::engine::*;
 use swarachakra_core::layout;
-use swarachakra_core::message::ids;
 
 const KEYBOARDS: &[u8] = include_bytes!("../../layouts/keyboards.toml");
 const FILES: [(&str, &[u8]); 10] = [
@@ -18,6 +17,7 @@ const FILES: [(&str, &[u8]); 10] = [
     ("malayalam", include_bytes!("../../layouts/malayalam.toml")),
     ("latin", include_bytes!("../../layouts/latin.toml")),
 ];
+const ROW: usize = 11;
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const DEFAULTS: &[u8] = b"format_version = 1\n";
 const KEY_SIZE: f32 = 100.0;
@@ -33,8 +33,10 @@ struct Script {
     id: &'static str,
     consonant: &'static str,
     sign_i: &'static str,
+    vowel: &'static str,
     vowel_aa: &'static str,
-    trakar: Option<&'static str>,
+    trakar: Option<(&'static str, &'static str)>,
+    symbols: &'static str,
     digit_one: &'static str,
 }
 
@@ -43,72 +45,90 @@ const SCRIPTS: [Script; 9] = [
         id: "devanagari",
         consonant: "क",
         sign_i: "ि",
+        vowel: "अ",
         vowel_aa: "आ",
-        trakar: Some("क्र"),
+        trakar: Some(("रकार", "क्र")),
+        symbols: "चिन्हे",
         digit_one: "१",
     },
     Script {
         id: "asomiya",
         consonant: "ক",
         sign_i: "ি",
+        vowel: "অ",
         vowel_aa: "আ",
-        trakar: Some("ক্ৰ"),
+        trakar: Some(("ৰ-ফলা", "ক্ৰ")),
+        symbols: "চিহ্ন",
         digit_one: "১",
     },
     Script {
         id: "bangla",
         consonant: "ক",
         sign_i: "ি",
+        vowel: "অ",
         vowel_aa: "আ",
-        trakar: Some("ক্র"),
+        trakar: Some(("র-ফলা", "ক্র")),
+        symbols: "চিহ্ন",
         digit_one: "১",
     },
     Script {
         id: "odia",
         consonant: "କ",
         sign_i: "ି",
+        vowel: "ଅ",
         vowel_aa: "ଆ",
-        trakar: Some("କ୍ର"),
+        trakar: Some(("ର-ଫଳା", "କ୍ର")),
+        symbols: "ଚିହ୍ନ",
         digit_one: "୧",
     },
     Script {
         id: "kannada",
         consonant: "ಕ",
         sign_i: "ಿ",
+        vowel: "ಅ",
         vowel_aa: "ಆ",
-        trakar: Some("ಕ್ರ"),
+        trakar: Some(("ರ-ಒತ್ತು", "ಕ್ರ")),
+        symbols: "ಚಿಹ್ನೆಗಳು",
         digit_one: "೧",
     },
     Script {
         id: "telugu",
         consonant: "క",
         sign_i: "ి",
+        vowel: "అ",
         vowel_aa: "ఆ",
-        trakar: Some("క్ర"),
+        trakar: Some(("ర-వత్తు", "క్ర")),
+        symbols: "గుర్తులు",
         digit_one: "౧",
     },
     Script {
         id: "gujarati",
         consonant: "ક",
         sign_i: "િ",
+        vowel: "અ",
         vowel_aa: "આ",
-        trakar: Some("ક્ર"),
+        trakar: Some(("રકાર", "ક્ર")),
+        symbols: "ચિહ્નો",
         digit_one: "૧",
     },
     Script {
         id: "punjabi",
         consonant: "ਕ",
         sign_i: "ਿ",
+        vowel: "ਅ",
         vowel_aa: "ਆ",
         trakar: None,
+        symbols: "ਚਿੰਨ੍ਹ",
         digit_one: "੧",
     },
     Script {
         id: "malayalam",
         consonant: "ക",
         sign_i: "ി",
+        vowel: "അ",
         vowel_aa: "ആ",
         trakar: None,
+        symbols: "ചിഹ്നങ്ങൾ",
         digit_one: "൧",
     },
 ];
@@ -129,16 +149,14 @@ fn engine(master: &[u8], layouts: &[&[u8]]) -> Engine {
 
 fn add_geometry(engine: &mut Engine, screen: &str) {
     let mut keys = Vec::new();
-    for (row, keys_in_row) in engine.layout().screens[screen].rows.iter().enumerate() {
-        for column in 0..keys_in_row.keys.len() {
-            let rect = RectPx {
-                x: OFFSET + column as f32 * KEY_SIZE,
-                y: OFFSET + row as f32 * KEY_SIZE,
-                width: KEY_SIZE,
-                height: KEY_SIZE,
-            };
-            keys.push((KeyRef { row, column }, rect));
-        }
+    for (i, key) in engine.layout().screens[screen].keys.iter().enumerate() {
+        let rect = RectPx {
+            x: OFFSET + (i % ROW) as f32 * KEY_SIZE,
+            y: OFFSET + (i / ROW) as f32 * KEY_SIZE,
+            width: KEY_SIZE,
+            height: KEY_SIZE,
+        };
+        keys.push((key.id.clone(), rect));
     }
     engine.handle_event(Event::SetGeometry {
         screen: screen.to_string(),
@@ -149,9 +167,12 @@ fn add_geometry(engine: &mut Engine, screen: &str) {
     });
 }
 
-fn swipe(engine: &mut Engine, row: usize, column: usize, degrees: Option<f32>) -> Vec<String> {
-    let x = OFFSET + (column as f32 + 0.5) * KEY_SIZE;
-    let y = OFFSET + (row as f32 + 0.5) * KEY_SIZE;
+fn swipe(engine: &mut Engine, id: &str, degrees: Option<f32>) -> Vec<String> {
+    let screen = engine.state().screen;
+    let keys = &engine.layout().screens[&screen].keys;
+    let i = keys.iter().position(|k| k.id == id).expect("key on screen");
+    let x = OFFSET + ((i % ROW) as f32 + 0.5) * KEY_SIZE;
+    let y = OFFSET + ((i / ROW) as f32 + 0.5) * KEY_SIZE;
     let (ex, ey) = match degrees {
         Some(d) => (
             x + 50.0 * d.to_radians().sin(),
@@ -186,9 +207,7 @@ fn every_layout_and_the_master_file_validate() {
     let all: Vec<&[u8]> = FILES.iter().map(|(_, bytes)| *bytes).collect();
     let e = engine(KEYBOARDS, &all);
     assert_eq!(e.state().layout, "asomiya");
-    for warning in e.warnings() {
-        assert_eq!(warning.id, ids::LAYOUT_DIRECTION_TIE, "{warning:?}");
-    }
+    assert!(e.warnings().is_empty(), "{:?}", e.warnings());
     for (id, bytes) in FILES {
         match layout::parse_layout(bytes) {
             Ok(parsed) => assert_eq!(parsed.value.id, id),
@@ -203,21 +222,19 @@ fn every_indic_script_types_its_letters() {
         let mut e = engine(ONE, &[file(script.id)]);
         add_geometry(&mut e, "main");
         let id = script.id;
-        assert_eq!(swipe(&mut e, 0, 1, None), [script.consonant], "{id} tap");
-        let with_sign = format!("{}{}", script.consonant, script.sign_i);
-        assert_eq!(swipe(&mut e, 0, 1, Some(72.0)), [with_sign], "{id} matra");
-        assert_eq!(
-            swipe(&mut e, 3, 1, Some(36.0)),
-            [script.vowel_aa],
-            "{id} vowel"
-        );
+        let ka = script.consonant;
+        assert_eq!(swipe(&mut e, ka, None), [ka], "{id} tap");
+        let with_sign = format!("{ka}{}", script.sign_i);
+        assert_eq!(swipe(&mut e, ka, Some(72.0)), [with_sign], "{id} matra");
+        let aa = swipe(&mut e, script.vowel, Some(36.0));
+        assert_eq!(aa, [script.vowel_aa], "{id} vowel");
         let layout = e.layout();
-        if let Some(trakar) = script.trakar {
-            let generated = &layout.screens["trakar"].rows[0].keys[1];
-            assert_eq!(generated.text(), Some(trakar), "{id} trakar");
+        if let Some((screen, trakar)) = script.trakar {
+            let generated = layout.screens[screen].key(ka).and_then(|k| k.text());
+            assert_eq!(generated, Some(trakar), "{id} trakar");
         }
-        let digit = &layout.screens["symbols"].rows[0].keys[3];
-        assert_eq!(digit.text(), Some(script.digit_one), "{id} digits");
+        let digit = layout.screens[script.symbols].key(script.digit_one);
+        assert!(digit.is_some(), "{id} digits");
     }
 }
 
@@ -225,10 +242,10 @@ fn every_indic_script_types_its_letters() {
 fn latin_types_and_shifts() {
     let mut e = engine(ONE, &[file("latin")]);
     add_geometry(&mut e, "main");
-    assert_eq!(swipe(&mut e, 0, 0, None), ["q"]);
-    swipe(&mut e, 2, 0, None);
+    assert_eq!(swipe(&mut e, "q", None), ["q"]);
+    swipe(&mut e, "shift", None);
     assert_eq!(e.state().screen, "shifted");
     add_geometry(&mut e, "shifted");
-    assert_eq!(swipe(&mut e, 0, 0, None), ["Q"]);
+    assert_eq!(swipe(&mut e, "Q", None), ["Q"]);
     assert_eq!(e.state().screen, "main");
 }

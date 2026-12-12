@@ -9,17 +9,13 @@ pub use parse::parse_layout;
 
 pub const FORMAT_VERSION: i64 = 1;
 
-pub const MIN_DIRECTIONS: u8 = 2;
+pub const MIN_ELEMENTS: usize = 2;
 
-pub const MAX_DIRECTIONS: u8 = 12;
+pub const MAX_ELEMENTS: usize = 12;
 
 pub const DEFAULT_SWIPEABLE: bool = true;
 
-pub const GAP: &str = "gap";
-
 pub const LONG_PRESS_SCREEN_PREFIX: &str = "long_press.";
-
-pub const COMPASS: [&str; 8] = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Layout {
@@ -29,14 +25,12 @@ pub struct Layout {
     pub script: String,
     pub direction: TextDirection,
     pub swipe_allowed: bool,
-    pub directions: Option<u8>,
-    pub start_angle: f64,
     pub backspace: BackspaceMode,
     pub backspace_modes: Vec<BackspaceMode>,
     pub word_sources: Vec<WordSource>,
     pub groups: BTreeMap<String, Vec<String>>,
     pub preview: Option<Preview>,
-    pub chakras: BTreeMap<String, Ring>,
+    pub arrays: BTreeMap<String, Array>,
     pub screens: BTreeMap<String, Screen>,
     pub swipe_screens: Option<BTreeMap<String, Screen>>,
     pub physical: Option<Physical>,
@@ -85,21 +79,18 @@ impl WordRole {
 }
 
 #[derive(Debug, Clone, PartialEq)]
-pub struct Ring {
-    pub directions: u8,
-    pub start_angle: f64,
-    pub mode: RingMode,
-    pub ring: Vec<String>,
-    pub physical: [u8; 8],
+pub struct Array {
+    pub mode: ArrayMode,
+    pub elements: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum RingMode {
+pub enum ArrayMode {
     Replace,
     Append,
 }
 
-impl RingMode {
+impl ArrayMode {
     pub(crate) fn named(name: &str) -> Option<Self> {
         match name {
             "replace" => Some(Self::Replace),
@@ -111,19 +102,21 @@ impl RingMode {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Screen {
-    pub rows: Vec<Row>,
+    pub keys: Vec<Key>,
 }
 
-#[derive(Debug, Clone, PartialEq)]
-pub struct Row {
-    pub keys: Vec<Key>,
+impl Screen {
+    pub fn key(&self, id: &str) -> Option<&Key> {
+        self.keys.iter().find(|k| k.id == id)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Key {
+    pub id: String,
     pub content: KeyContent,
     pub label: Option<String>,
-    pub chakra: Option<Ring>,
+    pub array: Option<Array>,
     pub swipeable: bool,
     pub opens: Option<Opens>,
     pub action: Option<KeyAction>,
@@ -138,7 +131,6 @@ impl Key {
         match &self.content {
             KeyContent::Text(text) => Some(text),
             KeyContent::Defined(_) => self.label.as_deref(),
-            KeyContent::Gap => None,
         }
     }
 }
@@ -147,7 +139,6 @@ impl Key {
 pub enum KeyContent {
     Text(String),
     Defined(String),
-    Gap,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

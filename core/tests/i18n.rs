@@ -73,22 +73,22 @@ fn english_renders_arguments() {
 #[test]
 fn missing_translation_falls_back_along_ui_locales_to_english() {
     let mut t = Translations::new();
-    let english_empty_row = t.message(ids::LAYOUT_EMPTY_ROW, &[]);
+    let english_duplicate = t.message(ids::LAYOUT_DUPLICATE_KEY, &[]);
     let mr = "layout-empty-screen = पडद्यावर ओळी नाहीत.\n";
     let loaded = t.load_translations("mr", mr.as_bytes());
     assert!(loaded.is_ok());
-    let hi = "layout-empty-row = पंक्ति में कुंजियाँ नहीं हैं।\n";
+    let hi = "layout-duplicate-key = यह कुंजी पहले से है।\n";
     let loaded = t.load_translations("hi", hi.as_bytes());
     assert!(loaded.is_ok());
     t.set_ui_locales(&locales(&["mr-IN", "hi"]));
     let screen = t.message(ids::LAYOUT_EMPTY_SCREEN, &[]);
     assert!(screen.contains("पडद्यावर"), "{screen}");
-    let row = t.message(ids::LAYOUT_EMPTY_ROW, &[]);
-    assert!(row.contains("पंक्ति"), "{row}");
+    let duplicate = t.message(ids::LAYOUT_DUPLICATE_KEY, &[]);
+    assert!(duplicate.contains("कुंजी"), "{duplicate}");
     t.set_ui_locales(&locales(&["mr"]));
-    assert_eq!(t.message(ids::LAYOUT_EMPTY_ROW, &[]), english_empty_row);
-    let tie = t.message(ids::LAYOUT_DIRECTION_TIE, &[]);
-    assert!(tie.starts_with("In chakra"), "{tie}");
+    assert_eq!(t.message(ids::LAYOUT_DUPLICATE_KEY, &[]), english_duplicate);
+    let none = t.message(ids::SETTINGS_NO_LAYOUT_ENABLED, &[]);
+    assert!(none.starts_with("No layout"), "{none}");
 }
 
 #[test]

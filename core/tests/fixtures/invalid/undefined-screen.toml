@@ -8,5 +8,5 @@ script = "Latn"
 [key.go]
 opens = { screen = "nowhere", return = "stay" }
 
-[[screen.main.row]]
+[screen.main]
 keys = ["a", "@go"]

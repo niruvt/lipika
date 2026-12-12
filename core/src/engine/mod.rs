@@ -9,7 +9,7 @@ use crate::layout::{Key, Layout, Screen};
 use crate::limits::BEFORE_CURSOR_MAX_CHARS;
 use crate::message::{ids, Message};
 use crate::settings::{BackspaceMode, LayoutSettings, Settings};
-use crate::state::{OpenChakra, Preview, State};
+use crate::state::{OpenArray, Preview, State};
 use crate::text;
 
 use chakra::ChakraTouch;
@@ -39,10 +39,26 @@ impl RectPx {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
-pub struct KeyRef {
-    pub row: usize,
-    pub column: usize,
+pub type KeyId = String;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct KeyRef {
+    index: usize,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Compass {
+    pub north: Option<u8>,
+    pub east: Option<u8>,
+    pub south: Option<u8>,
+    pub west: Option<u8>,
+}
+
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Wheel {
+    pub start_angle: f32,
+    pub per_key: Vec<(KeyId, f32)>,
+    pub compass: Vec<(KeyId, Compass)>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -97,8 +113,18 @@ pub enum Event {
         screen: String,
         keyboard_rect: RectPx,
         optical_center: PointPx,
-        keys: Vec<(KeyRef, RectPx)>,
+        keys: Vec<(KeyId, RectPx)>,
         chakra_radius_px: f32,
+    },
+    SetWheel {
+        start_angle: f32,
+        per_key: Vec<(KeyId, f32)>,
+        compass: Vec<(KeyId, Compass)>,
+    },
+    PickElement {
+        key: KeyId,
+        index: u8,
+        t: u64,
     },
     TouchDown {
         id: u32,
@@ -174,7 +200,7 @@ pub enum Action {
 struct Geometry {
     keyboard_rect: RectPx,
     optical_center: PointPx,
-    keys: Vec<(KeyRef, RectPx)>,
+    keys: Vec<(KeyId, RectPx)>,
     chakra_radius_px: f32,
 }
 
@@ -213,6 +239,7 @@ pub struct Engine {
     locked: bool,
     preview: Option<ActivePreview>,
     geometry: BTreeMap<(String, String), Geometry>,
+    wheels: BTreeMap<String, Wheel>,
     touches: BTreeMap<u32, Touch>,
     pressed: Option<KeyRef>,
     before_cursor: String,
@@ -278,6 +305,7 @@ impl Engine {
             locked: false,
             preview: None,
             geometry: BTreeMap::new(),
+            wheels: BTreeMap::new(),
             touches: BTreeMap::new(),
             pressed: None,
             before_cursor: String::new(),
@@ -306,8 +334,8 @@ impl Engine {
         State {
             layout: self.layout().id.clone(),
             screen: self.screen.clone(),
-            pressed: self.pressed,
-            chakra: self.open_chakra_state(),
+            pressed: self.pressed.and_then(|k| self.key_id(k)),
+            array: self.open_array_state(),
             preview: self.preview_state(),
             suggestions: Vec::new(),
         }
@@ -346,6 +374,21 @@ impl Engine {
                 self.geometry.insert((layout, screen), geometry);
                 Vec::new()
             }
+            Event::SetWheel {
+                start_angle,
+                per_key,
+                compass,
+            } => {
+                let wheel = Wheel {
+                    start_angle,
+                    per_key,
+                    compass,
+                };
+                let layout = self.layout().id.clone();
+                self.wheels.insert(layout, wheel);
+                Vec::new()
+            }
+            Event::PickElement { key, index, .. } => self.pick_element(&key, index),
             Event::TouchDown { id, x, y, t } => self.touch_down(id, x, y, t),
             Event::TouchMove { id, x, y, .. } => self.touch_move(id, x, y),
             Event::TouchUp { id, .. } => self.touch_up(id),
@@ -379,16 +422,29 @@ impl Engine {
         }
     }
 
-    fn open_chakra_state(&self) -> Option<OpenChakra> {
+    fn open_array_state(&self) -> Option<OpenArray> {
         let chakra = self.touches.values().find_map(|t| t.chakra)?;
-        let ring = self.key(chakra.key)?.chakra.as_ref()?;
-        Some(OpenChakra {
-            key: chakra.key,
+        let key = self.key(chakra.key)?;
+        let array = key.array.as_ref()?;
+        Some(OpenArray {
+            key: key.id.clone(),
+            highlighted: chakra.highlighted,
+            elements: chakra::element_ranges(array, chakra.start_angle),
             center_px: chakra.center,
             placement: chakra.placement,
-            highlighted: chakra.highlighted,
-            slots: chakra::slot_ranges(ring),
         })
+    }
+
+    fn key_id(&self, key_ref: KeyRef) -> Option<KeyId> {
+        self.key(key_ref).map(|k| k.id.clone())
+    }
+
+    fn start_angle(&self, id: &str) -> f32 {
+        let Some(wheel) = self.wheels.get(&self.layout().id) else {
+            return 0.0;
+        };
+        let own = wheel.per_key.iter().find(|(key, _)| key == id);
+        own.map_or(wheel.start_angle, |(_, angle)| *angle)
     }
 
     fn layout_settings(&self) -> Option<&LayoutSettings> {
@@ -397,7 +453,13 @@ impl Engine {
 
     fn key(&self, key_ref: KeyRef) -> Option<&Key> {
         let screen = self.screens().get(&self.screen)?;
-        screen.rows.get(key_ref.row)?.keys.get(key_ref.column)
+        screen.keys.get(key_ref.index)
+    }
+
+    fn key_ref(&self, id: &str) -> Option<KeyRef> {
+        let screen = self.screens().get(&self.screen)?;
+        let index = screen.keys.iter().position(|k| k.id == id)?;
+        Some(KeyRef { index })
     }
 
     fn backspace_mode(&self) -> BackspaceMode {

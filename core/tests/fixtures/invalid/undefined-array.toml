@@ -5,8 +5,8 @@ id = "t"
 name = "Test"
 script = "Latn"
 
-[[screen.main.row]]
-keys = ["a"]
+[defaults]
+array = "nope"
 
-[[screen.main.row]]
-keys = []
+[screen.main]
+keys = ["a"]
