@@ -25,7 +25,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 8 | Suggestions (completions, suffixes, next word) | §9.2, §13 | 22–24 | done |
 | 8b | Conversion interface and built-in `table` engine | §3.1e, §13 (test 58) | 58 | done |
 | 8c | Emoji screen with categories, variants, recents, search | §3.1f, §13 (test 59) | 59 | done |
-| 9 | Learning store and encryption | §9.4, §11, §13 | 25–28 | todo |
+| 9 | Learning store and encryption | §9.4, §11, §13 | 25–28 | done |
 | 10 | Swipe capture and decoding | §7.3, §9.3, §13 | 17–19 | todo |
 | 12 | Fuzzing, determinism, benchmarks | §11, §13 | 34–35 | todo |
 | A2 | **Android shell corrections** after testing on a device (see "Milestone A2") | "Milestone A2" below | user's checklist | todo |
