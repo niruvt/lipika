@@ -231,6 +231,7 @@ chord_window_ms = 50                # 20–150
 dead_zone = 0.25                    # fraction of chakra radius, range 0–0.9
 hysteresis = 0.10                   # fraction of chakra radius (moved chakras), range 0–0.5
 backspace_repeat_escalation = false # global switch; works with any backspace mode
+backspace_quick_ms = 300            # §6.3: taps closer than this count as a quick series; range 100–1000
 
 [layout.mr]
 learning = false                    # opt-in
@@ -268,6 +269,7 @@ enum Event {
   Timer { t: u64 },                                   // fired by the shell when requested
   Context { field: FieldInfo, before_cursor: String, has_selection: bool },// ≤ 256 chars; has_selection: the app has selected text
   PickSuggestion { index: u8, t: u64 },              // replaces the current word with the suggestion, always followed by a space
+  Dismiss { t: u64 },                                 // close the current choice list unchanged (generic)
 }
 
 enum PhysKey {
@@ -305,7 +307,7 @@ enum Action {
 - active layout id, active screen id, pressed key
 - active preview (if any): its prefix and key group
 - open array: key, its elements with their text (consecutive empty elements merged into one range), highlighted element (or none); for wheel shells also `center_px`, `placement: AtTouch | Moved` and each element's angle range (from `SetWheel`)
-- suggestions, ranked (at most 16, or 64 conversion candidates), each with kind `Completion | Suffix | NextWord | Conversion`; the shell shows as many as fit its width
+- suggestions, ranked (at most 16, or 64 conversion candidates), each with kind `Completion | Suffix | NextWord | Conversion | DeleteChoice`; the shell shows as many as fit its width A `DeleteChoice` list (§6.3) replaces all other suggestions while it is open; the shell decides how to show it (a screen, a popup, a bar).
 
 ### 5.4 Other calls
 - `Engine::new(master_bytes, [layout_bytes…], settings_bytes)`; the engine switches layouts itself
@@ -345,6 +347,15 @@ enum Action {
 
 ### 6.2 Repeat escalation
 `backspace_repeat_escalation` (global, default off): while backspace is held (touch hold via `RequestTimer`, or physical `repeat = true`), after a threshold (default 10 repeats) each further repeat deletes a `word`. Works with every mode.
+
+### 6.3 Choice on backspace (grapheme mode)
+Applies only in `grapheme` mode and only when no text is selected (§6: `DeleteSelection` comes first). Timing uses event times and `RequestTimer`; the core has no clock.
+- **Conjunct cluster:** a last grapheme cluster that contains two or more consonants joined by a virama (UAX #29 conjunct rule), unless it is a **standard conjunct** with or without following signs. Standard conjuncts are the conjunct texts typed by keys on the layout's **hand-written** screens (e.g. क्ष ज्ञ त्र श्र in Devanagari); keys of generated screens do not count. Inside a longer cluster, a standard conjunct is one unit (क्ष्म offers क्ष, क्ष्, never क or क्).
+- **Single tap on a conjunct cluster:** nothing is deleted at once. If no further backspace tap comes within `backspace_quick_ms`, a `DeleteChoice` list opens: the text before the cursor with one more unit of the cluster removed each time, from the whole cluster gone to only its last unit gone (उष्ट्या → उ, उष, उष्, उष्ट, उष्ट्, उष्ट्य). A unit is a code point, except a standard conjunct (one unit) and the invisible characters ZWJ, ZWNJ, variation selectors (U+FE00–FE0F, U+180B–U+180F) and the combining grapheme joiner (U+034F), which never end an option (they join the unit before them). Picking an option emits `DeleteBefore` for the removed text; it counts as typed output, so an option ending in a virama starts the preview. Each option's spoken name is its text.
+- **Leaving the list:** `Dismiss`, any `Context` change or another layout closes it and **changes nothing**. Another backspace tap while it is open deletes the whole cluster and closes it.
+- **Quick series:** a backspace tap within `backspace_quick_ms` of the previous one makes every tap of the series delete one **code point** (with the same invisible-character joining), whatever the cluster; a deferred first tap is deleted together with the second. The series ends when the gap exceeds `backspace_quick_ms`.
+- **Ordinary cluster** (not a conjunct cluster, including standard conjuncts and कि, धू, न): a single tap deletes the whole cluster at once, with no waiting.
+- **Hold:** once key repeat starts, every repeat deletes a whole cluster (no list); repeat escalation (§6.2) still applies. A list never opens from a hold.
 
 ## 7. Touch behaviour
 
@@ -545,6 +556,11 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 59. Emoji: enabled by master or setting, the emoji key opens the screen; categories and variants come from the data; search routes keys to the query, not the app; recents are stored only with learning on; disabled → emoji keys hidden.
 60. Compose: `` ` `` then `e` commits è; `` ` `` then `q` (no sequence) commits `` `q ``.
 61. With `has_selection = true`, backspace in any mode emits only `DeleteSelection`; the next repeat (selection gone, new `Context`) deletes by the active mode.
+62. Grapheme mode, one tap on उष्ट्या: nothing deleted; after `backspace_quick_ms` a `DeleteChoice` list उ, उष, उष्, उष्ट, उष्ट्, उष्ट्य opens; picking उष् deletes `्ट्या` and starts the preview; `Dismiss` or a `Context` change leaves the text unchanged; another backspace while open deletes ष्ट्या.
+63. Standard conjuncts: one tap on क्ष or क्षा (Devanagari layout has a क्ष key) deletes it at once; on क्ष्म the list is क्ष, क्ष् ; a trakar form क्रि is not standard.
+64. Quick series on उष्ट्यामधून: taps within the window delete न, ू, ध, then ा, य, ् … one code point each; र्‍य never stops after the ZWJ.
+65. Hold on उष्ट्यामधून: repeats delete न, धू, ष्ट्या (whole clusters), never a list.
+66. With text selected, one tap emits only `DeleteSelection` and no list; in `peel`, `code_point`, `akshara` and `word` modes no list ever opens.
 
 **Robustness**
 33. Inputs over every size limit are rejected without a panic; FFI functions return errors instead of unwinding.

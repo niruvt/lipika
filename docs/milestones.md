@@ -162,7 +162,8 @@ The user tested the A1 app on a device. Reference for "as in Swarachakra": the u
 9. **Moved chakra under the finger** (core, spec §7.2 rule 2, test 8): implement the movement gate, so nothing is selected until the finger has moved beyond the dead zone from its touch-down point. In the shell, add Swarachakra's short delay before the chakra is shown (`DELAY_BEFORE_SHOW`, 70 ms) as a setting with that default, so quick taps don't flash a chakra.
 10. **Backspace with selected text** (core and shell; spec §5.1 `Context.has_selection`, §5.2 `DeleteSelection`, §6, test 61): backspace deletes the selection. The shell reports whether text is selected in every `Context` and performs `DeleteSelection`. This changes the ABI (one field, one action); update the header and the Android bridge.
 11. **No `auto_space`** (core and shell; spec §4, §7.3, §5.1, test 19): remove the setting and the Android switch; a picked suggestion or decoded swipe word is always followed by a space.
-12. Update the code docs and `docs/gaps.md`.
+12. **Choice on backspace** (core and shell; spec §4 `backspace_quick_ms`, §5.1 `Dismiss`, §5.3 kind `DeleteChoice`, §6.3, tests 62–66): implement the rules of §6.3 in the core. Android shows a `DeleteChoice` list as its own screen with the options, a backspace key and a keep key (`Dismiss`); add the `backspace_quick_ms` setting to the settings screen. Generic vocabulary only; nothing Android-specific in the core.
+13. Update the code docs and `docs/gaps.md`.
 
 ## Milestone A3: Swarachakra comparison (after A2)
 
