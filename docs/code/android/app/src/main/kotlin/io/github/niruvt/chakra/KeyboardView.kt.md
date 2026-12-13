@@ -5,26 +5,26 @@ The keyboard on screen: draws the current screen's keys in the chosen colour the
 ## DrawnKey (L20–L28)
 A key as drawn: ID, rectangle, the text to show, whether it is a function key, whether its array appends to its text, its text and its action (the space key is found by its action).
 
-## Host and fields (L30–L105)
+## Host and fields (L30–L106)
 The view talks to the input method through `Host`: the engine, the size level, whether suggestions are on, applying actions, reporting errors and opening the system's keyboard list. With suggestions on, while an emoji search is typed, or on a layout with a conversion engine (whose candidates appear there), a bar 5% of the screen height sits above the keys. It caches each layout's JSON and remembers for which layouts the wheel and for which screens, sizes and positions the geometry were already sent. It holds the colour theme, the chakra popup (`WheelPopup`), when the current chakra opened, the finger held on the space bar, the paints for keys, key outlines and labels, and the swipe trail (a drawing path, the finger it follows, a thick round-ended stroke). `applyTheme` reads the chosen theme and colours the background, the bar's dividers, the trail and the popup.
 
-## reset and refresh (L107–L145)
+## reset and refresh (L108–L147)
 `refresh` reads the state, places the active screen's keys, sends `SetWheel` once per layout and `SetGeometry` once per layout, screen, width, size level and position, then asks Android to measure and redraw. The area a chakra may use (`keyboard_rect`, spec §7.2) is not only the keyboard: as in Swarachakra, the chakra is drawn in a popup over the app, so the area reaches up to the top of the screen (the view's distance from the screen top, found with `getLocationOnScreen`) and may spill past the left, right and bottom edges by `overflow` (from the shell geometry file) times the radius. So only chakras that would lose more than that off the screen move to the keyboard's centre. `reset` re-reads the theme and forgets everything after the engine was rebuilt.
 
-## place and drawn (L147–L197)
+## place and drawn (L149–L199)
 Finds the grid for the screen (the symbols grid on the layout's symbols screen) and puts each key in the slot of its ID, or, for a generated key, in the slot of its source key (spec §3.1b), so a nukta or rafar screen keeps every letter where its base letter was. Keys without a slot are not shown, nor is the emoji key while the emoji screen is switched off. Rectangles are in pixels: fractions of the view width and the screen height, moved down by the suggestion bar. The label is the key's label, else its text, else a symbol for its action or ⇧ for a screen key; a label starting with a combining mark gets a dotted circle ◌ (spec §3.1d).
 
-## Measuring, updateWheel, the space bar (L199–L302)
+## Measuring, updateWheel, the space bar (L201–L304)
 The view is as tall as the grid; a change of size sends the geometry again, and leaving the window hides the popup and stops pending timers. `updateWheel` follows the state: with no open array the popup is hidden; otherwise it waits until the chakra has been open for the delay chosen in the settings (70 ms by default, as in Swarachakra, so quick taps don't flash a chakra), then shows it at the centre the core reports, with the key's label in the middle and, for an appending array, the key's text in front of each element. `watchSpace` times a finger held still on the space bar (Android's long-press time, within its touch slop); when it fires, `pickInputMethod` cancels that touch in the core (so no space is typed), remembers the finger so its lift is ignored, and asks the input method to show the system's list of keyboards.
 
-## onTouchEvent (L304–L389)
+## onTouchEvent (L306–L398)
 While the emoji screen is open (and no search is being typed), every touch goes to `EmojiPanel`. A touch that starts in the suggestion bar is handled by `strip`. Every touch is shown to `watchSpace`; the lift of a finger whose space press opened the keyboard list goes nowhere. Every other pointer goes to the core as down, move, up or cancel with Android's pointer ID and event time (the same clock timers use). The returned actions are applied, then the view reads the state again, updates the chakra popup and redraws. When swipe typing is switched on in the settings, the first finger down starts a fresh trail, its moves extend it, and lifting or cancelling clears it. The trail is only drawn; the core decides alone whether the movement was a swipe. While a choice list for backspace is open, touches go only to its screen: a lift on a cell runs that cell.
 
-## strip, drawStrip, stripItems (L391–L471)
+## strip, drawStrip, stripItems (L400–L480)
 The bar shows the items of `stripItems`: normally the suggestions; during an emoji search a ✕ that ends the search, the query, and the results, which a tap picks. It shows the suggestions in ranked order, each in a cell as wide as its text (but at least a sixth of the width), as many as fit the width (user decision); the rest are not shown. A finger that goes down in a cell and comes up still in the bar picks that suggestion (`PickSuggestion`); the core decides what the pick types. The bar draws the texts from the state in a colour readable on the theme's background, divided by short lines. The bar stays empty while a choice list is open, since the list has its own screen.
 
-## onDraw, drawLabel, choices, choiceCells, drawChoices, drawKeyLabel (L473–L585)
+## onDraw, drawLabel, choices, choiceCells, drawChoices, drawKeyLabel (L482–L594)
 With the emoji screen open, the view draws the panel instead of the keys, in the theme's function-key colours. Keys are drawn as in Swarachakra: square tiles in the theme's key colour (function keys in its derived "special" colour), a pressed key slightly darker, each with a 1.5 dp outline in the background colour (or a contrasting shade when the two are too close). Label colours are chosen for contrast with the fill. Key labels use Swarachakra's text sizes: 24 sp for a single character and 21 sp for longer labels (21 and 18 sp on a tablet held upright), shrunk only when a label is wider than its key. The bar's labels (`drawLabel`) are sized to the bar. While a finger is being followed, its trail is drawn over the keys. A `DeleteChoice` list (spec §6.3) replaces the keys with its own screen: `choices` reads the options from the suggestions, `choiceCells` lays them out three to a row below the bar, with a last row of a backspace key (another tap deletes the whole cluster) and a "Keep" key (`Dismiss`); `drawChoices` draws them as keys, the two action keys in the function-key colour.
 
-## companion and str (L587–L616)
+## companion and str (L596–L625)
 Sizes and the action symbols. `str` reads a JSON field as text, treating null as empty; Android's `optString` would return the word "null".

@@ -41,7 +41,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
 
     private val layouts = HashMap<String, JSONObject>()
     private val wheelSent = HashSet<String>()
-    private val geometrySent = HashSet<String>()
+    private val geometrySent = HashMap<String, String>()
+    private var sentTop = Int.MIN_VALUE
     private var keys: List<DrawnKey> = emptyList()
     private var state: JSONObject? = null
     private var gridHeight = 0f
@@ -130,8 +131,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             val origin = IntArray(2)
             getLocationOnScreen(origin)
             val above = origin[1].toFloat()
-            val tag = "$layoutId/$screen/${viewWidth.toInt()}/${host.level}/${above.toInt()}"
-            if (geometrySent.add(tag)) {
+            sentTop = origin[1]
+            val tag = "${viewWidth.toInt()}/${gridHeight.toInt()}/${host.level}/${above.toInt()}"
+            if (geometrySent.put("$layoutId/$screen", tag) != tag) {
                 val places = keys.map { KeyPlace(it.id, it.rect.left, it.rect.top, it.rect.width(), it.rect.height()) }
                 val spill = radius * hive.overflow
                 val area = RectF(-spill, -above, viewWidth + spill, gridHeight + spill)
@@ -329,6 +331,13 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         }
         if (strip(event, engine, t)) {
             return true
+        }
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+            val origin = IntArray(2)
+            getLocationOnScreen(origin)
+            if (origin[1] != sentTop) {
+                refresh()
+            }
         }
         watchSpace(event)
         val lifted = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_POINTER_UP

@@ -69,8 +69,12 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val shown = wheel ?: return
-        val cx = shown.centerX
-        val cy = shown.centerY + above
+        val anchorAt = IntArray(2)
+        val selfAt = IntArray(2)
+        anchor.getLocationOnScreen(anchorAt)
+        getLocationOnScreen(selfAt)
+        val cx = shown.centerX + anchorAt[0] - selfAt[0]
+        val cy = shown.centerY + anchorAt[1] - selfAt[1]
         val r = shown.radius
         val array = shown.array
         val highlighted = if (array.isNull("highlighted")) -1 else array.getInt("highlighted")
