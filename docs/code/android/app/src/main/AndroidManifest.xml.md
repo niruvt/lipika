@@ -1,4 +1,4 @@
 # android/app/src/main/AndroidManifest.xml
 
-## Manifest (L1–L38)
-Declares the settings screen as the app's launcher entry and the input method service, which only the system may bind to (`BIND_INPUT_METHOD`) and which is described by `res/xml/method.xml`. Backups are off, since user data will be encrypted per device. The settings screens use the `ChakraSettings` style. The theme picker (`ThemeActivity`) is an internal screen, opened only from the settings.
+## Manifest (L1–L65)
+Declares the settings screen as the app's launcher entry and the input method service, which only the system may bind to (`BIND_INPUT_METHOD`) and which is described by `res/xml/method.xml`. Backups are off, since user data will be encrypted per device. The settings screens use the `ChakraSettings` style. The theme picker (`ThemeActivity`) is an internal screen, opened only from the settings. Since P3, `InstallActivity` (see-through, so only its dialogs show) opens language packs: one filter takes files typed `application/vnd.chakra.pack`, the other any file whose name ends in `.chakra` (browsers often give downloads a generic type). The manifest asks for no permissions at all, in particular not `INTERNET`: the app never touches the network, and packs come only through the browser or the file picker.

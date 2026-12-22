@@ -46,5 +46,14 @@ object Native {
     external fun tomlToJson(toml: ByteArray): ByteArray
 
     @JvmStatic
+    external fun checkPack(
+        manifest: ByteArray,
+        signature: ByteArray,
+        paths: Array<ByteArray>,
+        contents: Array<ByteArray>,
+        keys: ByteArray,
+    ): ByteArray
+
+    @JvmStatic
     external fun unicodeVersion(): IntArray
 }

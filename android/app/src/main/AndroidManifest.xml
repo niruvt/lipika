@@ -18,6 +18,33 @@
         </activity>
 
         <activity
+            android:name=".InstallActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/pack_install"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:mimeType="application/vnd.chakra.pack" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:scheme="file" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.chakra" />
+                <data android:pathPattern=".*\\..*\\.chakra" />
+                <data android:pathPattern=".*\\..*\\..*\\.chakra" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name=".ThemeActivity"
             android:exported="false"
             android:label="@string/color_theme" />

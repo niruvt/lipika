@@ -10,7 +10,7 @@ on:
       - "layouts/**"
       - "words/**"
       - "i18n/**"
-      - "packs/**"
+      - "keys/**"
       - "speech/**"
       - "Cargo.toml"
       - "Cargo.lock"

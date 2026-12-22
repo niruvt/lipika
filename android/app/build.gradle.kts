@@ -74,28 +74,13 @@ kotlin {
     }
 }
 
-val packsDir = File(repoRoot, "packs")
-
 val copyCoreAssets by tasks.registering(Copy::class) {
     includeEmptyDirs = false
     from(File(repoRoot, "layouts")) { into("layouts") }
-    from(packsDir) {
-        include("*/*.toml")
-        exclude("*/licences.toml", "emoji/**")
-        eachFile { path = "layouts/$name" }
-    }
     from(File(repoRoot, "i18n")) { into("i18n") }
     from(File(repoRoot, "speech")) { into("speech") }
     from(File(repoRoot, "words")) { into("words") }
-    from(packsDir) {
-        include("*/*")
-        exclude("*/*.toml", "*/version", "emoji/**")
-        eachFile { path = "words/$name" }
-    }
-    from(File(packsDir, "emoji")) {
-        exclude("version", "licences.toml")
-        into("emoji")
-    }
+    from(File(repoRoot, "keys")) { into("keys") }
     into(coreAssets)
 }
 

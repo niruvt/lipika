@@ -3,7 +3,7 @@
 Builds the Android app on pushes to `main` that can change it, and publishes it (user decision, A1).
 
 ## Trigger, permissions, concurrency (L1–L30)
-Runs on pushes to `main` that touch something the APK is built from: the app, the core and ffi crates, the data folders packed into the app (`layouts`, `words`, `i18n`, `packs`, `speech`), the Cargo files, the toolchain pin, or this workflow and its failure script. A documentation-only push skips it. `workflow_dispatch` adds a "Run workflow" button on the Actions tab for a manual build. It may write releases. A newer push cancels a running build.
+Runs on pushes to `main` that touch something the APK is built from: the app, the core and ffi crates, the data folders packed into the app (`layouts`, `words`, `i18n`, `keys`, `speech`), the Cargo files, the toolchain pin, or this workflow and its failure script. A documentation-only push skips it. `workflow_dispatch` adds a "Run workflow" button on the Actions tab for a manual build. It may write releases. A newer push cancels a running build.
 
 ## Setup (L32–L76)
 Clones the pushed branch with plain `git` (the repository uses SHA-256 object names, which `actions/checkout` cannot fetch; the CI workflow does the same), uses the pinned Rust toolchain with the 64-bit ARM Android target, points to the runner's newest NDK, caches Cargo's work, and installs `cargo-ndk`, Java 17 and Gradle 8.11.1.

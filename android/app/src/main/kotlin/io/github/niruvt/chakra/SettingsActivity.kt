@@ -2,12 +2,16 @@ package io.github.niruvt.chakra
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
@@ -47,8 +51,13 @@ class SettingsActivity : Activity() {
             manager.showInputMethodPicker()
         })
 
+        val packs = Packs.installed(this)
+        if (packs.isEmpty()) {
+            column.addView(filled(R.string.add_your_language) { openPackPage() })
+        }
         val all = runCatching { Prefs.layouts(this) }.getOrDefault(emptyList())
         column.addView(card(R.string.layouts, listOf(hint(R.string.layouts_hint), orderList(all))))
+        column.addView(card(R.string.language_packs, packRows(packs)))
 
         column.addView(card(R.string.typing, listOf(
             flag(R.string.suggestions, Prefs.SUGGESTIONS_FLAG, Prefs.suggestions(this)),
@@ -309,10 +318,89 @@ class SettingsActivity : Activity() {
         return row
     }
 
+    private fun packRows(packs: List<InstalledPack>): List<View> {
+        val rows = ArrayList<View>()
+        if (packs.isEmpty()) {
+            rows.add(hint(R.string.no_packs))
+        }
+        for (pack in packs) {
+            val size = String.format(java.util.Locale.ROOT, "%.1f", pack.size / BYTES_PER_MB)
+            rows.add(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(TextView(context).apply {
+                    text = getString(R.string.pack_row, pack.name, pack.version, size)
+                    textSize = BODY_SP
+                }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                addView(
+                    outlined(R.string.pack_remove) { confirmRemove(pack) },
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT),
+                )
+            })
+        }
+        rows.add(outlined(R.string.add_layout) { openPackPage() })
+        rows.add(outlined(R.string.install_from_file) { pickPackFile() })
+        return rows
+    }
+
+    private fun confirmRemove(pack: InstalledPack) {
+        AlertDialog.Builder(this)
+            .setMessage(getString(R.string.pack_remove_question, pack.name))
+            .setPositiveButton(R.string.pack_remove) { _, _ ->
+                runCatching { Packs.remove(this, pack) }
+                build()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun openPackPage() {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Packs.pageUrl(this)))) }
+    }
+
+    private fun pickPackFile() {
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(Packs.MIME, "application/octet-stream", "application/zip"))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                putExtra(DocumentsContract.EXTRA_INITIAL_URI, DOWNLOADS)
+            }
+        }
+        runCatching { startActivityForResult(intent, PICK_PACK) }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val uri = data?.data
+        if (requestCode != PICK_PACK || resultCode != RESULT_OK || uri == null) {
+            return
+        }
+        if (!uri.toString().endsWith(".chakra") && !(DocumentsContract.isDocumentUri(this, uri) && named(uri))) {
+            AlertDialog.Builder(this).setMessage(R.string.pack_not_a_pack).setPositiveButton(android.R.string.ok, null).show()
+            return
+        }
+        startActivity(Intent(this, InstallActivity::class.java).apply {
+            setData(uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        })
+    }
+
+    private fun named(uri: Uri): Boolean {
+        val cursor = runCatching {
+            contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
+        }.getOrNull() ?: return false
+        return cursor.use { it.moveToFirst() && it.getString(0).orEmpty().endsWith(".chakra") }
+    }
+
     private fun dp(value: Float): Int = (density * value).toInt()
 
     companion object {
         private const val PADDING_DP = 16f
+        private const val PICK_PACK = 7
+        private const val BODY_SP = 16f
+        private const val BYTES_PER_MB = 1048576.0
+        private val DOWNLOADS: Uri = Uri.parse("content://com.android.providers.downloads.documents/root/downloads")
         private const val GAP_DP = 8f
         private const val ROW_DP = 48f
         private const val CARD_CORNER_DP = 16f

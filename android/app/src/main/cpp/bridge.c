@@ -352,6 +352,35 @@ JNIEXPORT jbyteArray JNICALL NATIVE(tomlToJson)(JNIEnv *env, jclass cls, jbyteAr
     return result;
 }
 
+JNIEXPORT jbyteArray JNICALL NATIVE(checkPack)(JNIEnv *env, jclass cls, jbyteArray manifest,
+                                               jbyteArray signature, jobjectArray paths,
+                                               jobjectArray contents, jbyteArray keys) {
+    (void)cls;
+    Bytes *path_storage = NULL;
+    Bytes *content_storage = NULL;
+    jsize path_count = 0;
+    jsize content_count = 0;
+    ScStr *path_views = names(env, paths, &path_storage, &path_count);
+    ScStr *content_views = names(env, contents, &content_storage, &content_count);
+    Bytes m = take(env, manifest);
+    Bytes s = take(env, signature);
+    Bytes k = take(env, keys);
+    ScBuffer buffer = {NULL, 0, 0};
+    size_t count = (size_t)(path_count < content_count ? path_count : content_count);
+    int32_t status = sc_check_pack(view(m), view(s), path_views, content_views, count,
+                                   k.data, k.len / 32, &buffer);
+    jbyteArray result = with_status(env, status, buffer.ptr, buffer.len);
+    sc_free_buffer(buffer);
+    free(m.data);
+    free(s.data);
+    free(k.data);
+    release(path_storage, path_count);
+    release(content_storage, content_count);
+    free(path_views);
+    free(content_views);
+    return result;
+}
+
 JNIEXPORT jintArray JNICALL NATIVE(unicodeVersion)(JNIEnv *env, jclass cls) {
     (void)cls;
     uint32_t major = 0, minor = 0, patch = 0;

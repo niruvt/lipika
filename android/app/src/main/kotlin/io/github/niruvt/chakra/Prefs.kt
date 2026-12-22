@@ -15,11 +15,14 @@ class LayoutInfo(
     val wordSources: List<WordSourceInfo>,
     val conversionSources: List<String>,
     val shortName: String = "",
+    val pack: String? = null,
 )
+
+class LayoutSource(val file: String, val pack: String?)
 
 class Startup(
     val master: ByteArray,
-    val files: Map<String, String>,
+    val files: Map<String, LayoutSource>,
     val layouts: List<ByteArray>,
     val order: List<String>,
 )
@@ -40,59 +43,97 @@ object Prefs {
     const val DEFAULT_CHAKRA_DELAY = 70
     private const val MASTER = "layouts/keyboards.toml"
     private const val LAYOUT_FILES = "layout_files"
-    private const val LAYOUT_FILES_STAMP = "layout_files_stamp"
+    private const val LAYOUT_FILES_STAMP = "layout_files_key"
+    private const val PACKS_GENERATION = "packs_generation"
 
     fun of(context: Context): SharedPreferences = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
 
     fun asset(context: Context, path: String): ByteArray = context.assets.open(path).use { it.readBytes() }
 
-    fun layouts(context: Context): List<LayoutInfo> {
-        val master = Engine.tomlToJson(asset(context, MASTER))
-        val files = master.getJSONArray("layouts")
-        return (0 until files.length()).map { i ->
-            val file = files.getString(i)
-            val root = Engine.tomlToJson(asset(context, "layouts/$file"))
-            val header = root.getJSONObject("layout")
-            val list = header.optJSONArray("word_sources")
-            val listed = (0 until (list?.length() ?: 0)).map { k ->
-                val w = list!!.getJSONObject(k)
-                WordSourceInfo(w.getString("file"), w.getString("format"), w.optString("role", "words"))
-            }
-            val affixes = root.optJSONObject("inflection")?.optString("affixes", "") ?: ""
-            val rules = if (affixes.isEmpty()) emptyList() else listOf(WordSourceInfo(affixes, "hunspell", "affixes"))
-            val sources = rules + listed
-            val table = header.optJSONObject("conversion")?.optJSONArray("sources")
-            val conversion = (0 until (table?.length() ?: 0)).map { k -> table!!.getJSONObject(k).getString("file") }
-            LayoutInfo(header.getString("id"), header.getString("name"), file, sources, conversion)
+    fun layoutBytes(context: Context, source: LayoutSource): ByteArray =
+        if (source.pack == null) {
+            asset(context, "layouts/${source.file}")
+        } else {
+            Packs.file(context, source.pack, source.file) ?: throw java.io.FileNotFoundException(source.file)
         }
-    }
 
-    fun layoutFiles(context: Context): Map<String, String> {
+    fun wordData(context: Context, pack: String?, file: String): ByteArray? =
+        if (pack == null) data(context, "words/$file") else Packs.file(context, pack, file)
+
+    fun layouts(context: Context): List<LayoutInfo> =
+        layoutFiles(context).mapNotNull { (id, source) ->
+            runCatching {
+                val root = Engine.tomlToJson(layoutBytes(context, source))
+                val header = root.getJSONObject("layout")
+                val list = header.optJSONArray("word_sources")
+                val listed = (0 until (list?.length() ?: 0)).map { k ->
+                    val w = list!!.getJSONObject(k)
+                    WordSourceInfo(w.getString("file"), w.getString("format"), w.optString("role", "words"))
+                }
+                val affixes = root.optJSONObject("inflection")?.optString("affixes", "") ?: ""
+                val rules = if (affixes.isEmpty()) emptyList() else listOf(WordSourceInfo(affixes, "hunspell", "affixes"))
+                val table = header.optJSONObject("conversion")?.optJSONArray("sources")
+                val conversion = (0 until (table?.length() ?: 0)).map { k -> table!!.getJSONObject(k).getString("file") }
+                LayoutInfo(id, header.getString("name"), source.file, rules + listed, conversion, "", source.pack)
+            }.getOrNull()
+        }
+
+    fun layoutFiles(context: Context): Map<String, LayoutSource> {
         val prefs = of(context)
-        val stamp = installStamp(context)
+        val key = "${installStamp(context)}/${prefs.getLong(PACKS_GENERATION, 0L)}"
         val saved = prefs.getString(LAYOUT_FILES, null)
-        if (saved != null && prefs.getLong(LAYOUT_FILES_STAMP, -1L) == stamp) {
-            val pairs = runCatching { JSONArray(saved) }.getOrNull()
-            if (pairs != null) {
-                val out = LinkedHashMap<String, String>()
-                for (i in 0 until pairs.length()) {
-                    val pair = pairs.getJSONArray(i)
-                    out[pair.getString(0)] = pair.getString(1)
+        if (saved != null && prefs.getString(LAYOUT_FILES_STAMP, null) == key) {
+            val rows = runCatching { JSONArray(saved) }.getOrNull()
+            if (rows != null) {
+                val out = LinkedHashMap<String, LayoutSource>()
+                for (i in 0 until rows.length()) {
+                    val row = rows.getJSONArray(i)
+                    out[row.getString(0)] = LayoutSource(row.getString(1), row.getString(2).ifEmpty { null })
                 }
                 return out
             }
         }
-        val files = Engine.tomlToJson(asset(context, MASTER)).getJSONArray("layouts")
-        val out = LinkedHashMap<String, String>()
-        val pairs = JSONArray()
-        for (i in 0 until files.length()) {
-            val file = files.getString(i)
-            val id = Engine.tomlToJson(asset(context, "layouts/$file")).getJSONObject("layout").getString("id")
-            out[id] = file
-            pairs.put(JSONArray().put(id).put(file))
+        val found = ArrayList<LayoutSource>()
+        val listed = Engine.tomlToJson(asset(context, MASTER)).optJSONArray("layouts") ?: JSONArray()
+        for (i in 0 until listed.length()) {
+            val file = listed.getString(i)
+            if (runCatching { context.assets.open("layouts/$file").close() }.isSuccess) {
+                found.add(LayoutSource(file, null))
+            }
         }
-        prefs.edit().putString(LAYOUT_FILES, pairs.toString()).putLong(LAYOUT_FILES_STAMP, stamp).apply()
+        for (pack in Packs.installed(context)) {
+            pack.layoutFiles.forEach { found.add(LayoutSource(it, pack.id)) }
+        }
+        val out = LinkedHashMap<String, LayoutSource>()
+        val rows = JSONArray()
+        for (source in found) {
+            val id = runCatching {
+                Engine.tomlToJson(layoutBytes(context, source)).getJSONObject("layout").getString("id")
+            }.getOrNull() ?: continue
+            if (id in out) {
+                continue
+            }
+            out[id] = source
+            rows.put(JSONArray().put(id).put(source.file).put(source.pack ?: ""))
+        }
+        prefs.edit().putString(LAYOUT_FILES, rows.toString()).putString(LAYOUT_FILES_STAMP, key).apply()
         return out
+    }
+
+    fun packsChanged(context: Context) {
+        val prefs = of(context)
+        prefs.edit().putLong(PACKS_GENERATION, prefs.getLong(PACKS_GENERATION, 0L) + 1).apply()
+        touch(context)
+    }
+
+    fun disable(context: Context, ids: Set<String>) {
+        if (ids.isEmpty()) {
+            return
+        }
+        val all = layoutFiles(context).keys.toList()
+        val kept = enabledIds(context, all).filter { it !in ids }.toSet()
+        of(context).edit().putStringSet(ENABLED, kept).apply()
+        touch(context)
     }
 
     fun startup(context: Context): Startup {
@@ -100,26 +141,15 @@ object Prefs {
         val ids = files.keys.toList()
         val enabled = enabledIds(context, ids)
         val loaded = ids.filter { it in enabled }
-        val names = loaded.map { files.getValue(it) }
         return Startup(
-            masterFor(context, names),
+            master(context),
             files,
-            names.map { asset(context, "layouts/$it") },
+            loaded.map { layoutBytes(context, files.getValue(it)) },
             orderedIds(context, ids).filter { it in enabled },
         )
     }
 
-    fun masterFor(context: Context, files: List<String>): ByteArray {
-        val master = Engine.tomlToJson(asset(context, MASTER))
-        val text = StringBuilder("format_version = 1\nlayouts = [")
-        text.append(files.joinToString(", ") { JSONObject.quote(it) }).append("]\n")
-        if (master.has("emoji")) {
-            text.append("emoji = ${master.getBoolean("emoji")}\n")
-        }
-        return text.toString().toByteArray(Charsets.UTF_8)
-    }
-
-    fun fromInfo(info: JSONArray, files: Map<String, String>): List<LayoutInfo> =
+    fun fromInfo(info: JSONArray, files: Map<String, LayoutSource>): List<LayoutInfo> =
         (0 until info.length()).map { i ->
             val layout = info.getJSONObject(i)
             val id = layout.getString("id")
@@ -132,7 +162,16 @@ object Prefs {
             val rules = if (affixes.isEmpty()) emptyList() else listOf(WordSourceInfo(affixes, "hunspell", "affixes"))
             val table = layout.optJSONArray("conversion_sources")
             val conversion = (0 until (table?.length() ?: 0)).map { k -> table!!.getJSONObject(k).getString("file") }
-            LayoutInfo(id, layout.getString("name"), files[id] ?: "", rules + listed, conversion, layout.optString("short_name", ""))
+            val source = files[id]
+            LayoutInfo(
+                id,
+                layout.getString("name"),
+                source?.file ?: "",
+                rules + listed,
+                conversion,
+                layout.optString("short_name", ""),
+                source?.pack,
+            )
         }
 
     private fun installStamp(context: Context): Long =

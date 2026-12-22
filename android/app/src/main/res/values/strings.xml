@@ -24,4 +24,23 @@
     <string name="learning_forgotten">Learned data deleted</string>
     <string name="keyboard_height">Keyboard height</string>
     <string name="unicode_version">Unicode %1$s</string>
+    <string name="pack_page_url" translatable="false">https://niruvt.github.io/chakra/</string>
+    <string name="language_packs">Language packs</string>
+    <string name="no_packs">Only English is installed. Add a language pack to type in your language.</string>
+    <string name="add_your_language">Add your language</string>
+    <string name="add_layout">Add a layout (opens the pack page in your browser)</string>
+    <string name="install_from_file">Install from file</string>
+    <string name="pack_row">%1$s · version %2$d · %3$s MB</string>
+    <string name="pack_remove">Remove</string>
+    <string name="pack_remove_question">Remove %1$s? Its layouts are switched off first.</string>
+    <string name="pack_install">Install</string>
+    <string name="pack_install_question">Install %1$s (%2$s MB)?</string>
+    <string name="pack_update_question">Update %1$s from version %2$d to %3$d (%4$s MB)?</string>
+    <string name="pack_installed">%1$s installed</string>
+    <string name="pack_install_failed">The pack could not be stored.</string>
+    <string name="pack_refused">This pack cannot be installed</string>
+    <string name="pack_not_a_pack">This file is not a Chakra language pack.</string>
+    <string name="pack_no_key">This copy of Chakra has no pack key built in, so it cannot check packs.</string>
+    <string name="pack_delete_download">Delete the downloaded file? The installed pack is not affected.</string>
+    <string name="pack_delete">Delete</string>
 </resources>

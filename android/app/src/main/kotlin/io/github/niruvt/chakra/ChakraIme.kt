@@ -124,9 +124,9 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         emojiLoading = true
         Thread({
             val locale = Locale.getDefault().language
-            val list = Prefs.data(this, "emoji/emoji-test.txt.gz")
+            val list = Packs.file(this, EMOJI_PACK, "emoji-test.txt.gz")
             val names = setOf(locale, "en").mapNotNull { name ->
-                Prefs.data(this, "emoji/names-$name.tsv.gz")?.let { name to it }
+                Packs.file(this, EMOJI_PACK, "names-$name.tsv.gz")?.let { name to it }
             }
             val data = EmojiData(list, names)
             handler.post {
@@ -148,7 +148,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
     private fun loadWords(engine: Engine, all: List<LayoutInfo>) {
         for (layout in all) {
             for (file in layout.conversionSources) {
-                val data = Prefs.data(this, "words/$file") ?: continue
+                val data = Prefs.wordData(this, layout.pack, file) ?: continue
                 if (engine.addConversionSource(layout.id, data) != Status.OK) {
                     Log.w(TAG, "$file: ${engine.lastError()}")
                 }
@@ -160,7 +160,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         val kept = HashSet<String>()
         for (layout in all) {
             val sources = layout.wordSources.mapNotNull { source ->
-                val data = Prefs.data(this, "words/${source.file}")
+                val data = Prefs.wordData(this, layout.pack, source.file)
                 if (data == null) {
                     Log.w(TAG, "${source.file}: missing from the app")
                 }
@@ -169,7 +169,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
             if (sources.isEmpty() || layout.file.isEmpty()) {
                 continue
             }
-            val layoutBytes = Prefs.asset(this, "layouts/${layout.file}")
+            val layoutBytes = Prefs.layoutBytes(this, LayoutSource(layout.file, layout.pack))
             val name = cacheName(layout.id, layoutBytes, sources)
             kept.add(name)
             val cache = File(filesDir, name)
@@ -186,7 +186,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
     }
 
     private fun compileAlone(layout: LayoutInfo, layoutBytes: ByteArray, sources: List<Pair<WordSourceInfo, ByteArray>>): ByteArray? {
-        val alone = Engine.create(Prefs.masterFor(this, listOf(layout.file)), listOf(layoutBytes), PLAIN_SETTINGS)
+        val alone = Engine.create(Prefs.master(this), listOf(layoutBytes), PLAIN_SETTINGS)
         try {
             for ((source, data) in sources) {
                 if (alone.addWordSource(layout.id, source.format, source.role, data) != Status.OK) {
@@ -368,6 +368,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         private const val HIVE = "shell/hive.toml"
         private const val DAY_MS = 86_400_000L
         private const val CONTEXT_CHARS = 256
+        private const val EMOJI_PACK = "emoji"
         private val PLAIN_SETTINGS = "format_version = 1\n".toByteArray(Charsets.UTF_8)
     }
 }
