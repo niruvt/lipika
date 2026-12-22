@@ -545,11 +545,10 @@ pub unsafe extern "C" fn sc_check_pack(
                 .checked_mul(PUBLIC_KEY_BYTES)
                 .ok_or(Bad::Value("keys"))?;
             let raw = unsafe { list(keys, key_bytes, "keys") }?;
-            let trusted: Vec<[u8; PUBLIC_KEY_BYTES]> = raw
-                .chunks_exact(PUBLIC_KEY_BYTES)
-                .map(|c| {
+            let trusted: Vec<[u8; PUBLIC_KEY_BYTES]> = (0..key_count)
+                .map(|i| {
                     let mut key = [0u8; PUBLIC_KEY_BYTES];
-                    key.copy_from_slice(c);
+                    key.copy_from_slice(&raw[i * PUBLIC_KEY_BYTES..(i + 1) * PUBLIC_KEY_BYTES]);
                     key
                 })
                 .collect();

@@ -59,11 +59,11 @@ The Unicode version the core follows, as three numbers.
 ## sc_toml_to_json (L489–L516)
 Converts a shell configuration file to JSON for shells without a TOML reader (user decision, A1). It needs no engine. On success the buffer holds the file as a JSON object; on failure it holds the error list (in English, as there is no engine with translations) and the status is an error. Either way the caller frees the buffer.
 
-## sc_check_pack (L518–L579)
+## sc_check_pack (L518–L578)
 Checks a language pack (spec §3.1g) without an engine: the shell passes `pack.toml`, `pack.sig`, the pack's files as two parallel lists (paths and contents, `file_count` of each) and the trusted public keys as 32-byte keys one after another (`key_count` of them; the multiplication is checked so a huge count cannot overflow). Missing pointers or a path that is not UTF-8 become the usual argument errors. The core's `check_pack` decides; the answer is a buffer holding either the accepted pack as JSON (id, name, version, format, layout IDs, files with role, hash and licence) with `SC_OK`, or the errors as JSON with `SC_ERROR`. A panic becomes `SC_PANIC`.
 
-## sc_free_buffer and sc_last_error (L581–L603)
+## sc_free_buffer and sc_last_error (L580–L602)
 Freeing a buffer this library returned, and the errors of the last failed call as JSON, each with ID, arguments and the text in the user's language (English if the engine could not be created).
 
-## tests (L605–L617)
+## tests (L604–L616)
 A unit test, inside the crate because it needs the private `guard`: a call body that panics returns the panic status, records `ffi-panic` and leaves the handle without an engine.
