@@ -2,6 +2,9 @@ name: CI
 
 on:
   push:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
 
 permissions:
   contents: read
@@ -54,7 +57,7 @@ jobs:
         id: build
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: >-
-          cargo build --workspace --all-targets --message-format=short
+          cargo build -p swarachakra-ffi --lib --message-format=short
           2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Test

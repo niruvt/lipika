@@ -24,3 +24,6 @@ zeroize = "1"
 swarachakra-core = { path = "core" }
 toml = "0.8"
 unic-langid = "0.9"
+
+[profile.dev]
+debug = "line-tables-only"

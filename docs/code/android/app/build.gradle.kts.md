@@ -6,7 +6,7 @@ The app module: a Kotlin input method with a small native library.
 `repoRoot` is the repository above `android/`; generated assets go to a build folder.
 
 ## android (L13–L57)
-Debug builds are signed with the committed `debug.keystore` (a debug key with the public password "android"), so every CI build has the same signature and installs over the previous one; Android refuses an update signed with a different key. The package name, the Android versions (runs on Android 5.0, API 21, and later), the three processor types (64-bit and 32-bit ARM, 64-bit x86 for emulators), and Java 17. The NDK version comes from the environment CI sets, with a fixed fallback. The native part is built with CMake from `src/main/cpp/CMakeLists.txt`, which is told where Cargo put the core (`target/` at the repository root). The generated asset folder is added to the app's assets. The `.gz` data files are packed as they are, without a second compression.
+Debug builds are signed with the committed `debug.keystore` (a debug key with the public password "android"), so every CI build has the same signature and installs over the previous one; Android refuses an update signed with a different key. The package name, the Android versions (runs on Android 5.0, API 21, and later), one processor type, 64-bit ARM (the only one CI builds the core for), and Java 17. The NDK version comes from the environment CI sets, with a fixed fallback. The native part is built with CMake from `src/main/cpp/CMakeLists.txt`, which is told where Cargo put the core (`target/` at the repository root). The generated asset folder is added to the app's assets. The `.gz` data files are packed as they are, without a second compression.
 
 ## kotlin (L59–L63)
 Kotlin compiles for Java 17.

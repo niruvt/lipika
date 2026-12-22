@@ -3,7 +3,7 @@
 Two kinds of sessions work on this repository:
 
 - **Discussion session:** plans with the user; mainly edits `README.md`, `CLAUDE.md` and `docs/`.
-- **Implementation session:** implements one milestone at a time; owns all code and build files, including `Cargo.lock` (kept fresh by the lock-file workflow, see `docs/milestones.md`). Either session may mark a milestone `done` in `docs/milestones.md` as soon as it sees CI passed on the milestone's last commit (`gh run list --branch main --limit 3 --json headSha,conclusion`), without waiting for the user; commit as `MN: done` and push.
+- **Implementation session:** implements one milestone at a time; owns all code and build files, including `Cargo.lock` (kept fresh by the lock-file workflow, see `docs/milestones.md`). Either session may mark a milestone `done` in `docs/milestones.md` as soon as it sees CI passed on the milestone's last commit that CI ran on (pushes that change only `docs/` or Markdown files skip CI) (`gh run list --branch main --limit 3 --json headSha,conclusion`), without waiting for the user; commit as `MN: done` and push.
 
 **Both sessions may edit any file in the repository.** Anything beyond the current task (rules, spec, docs, other milestones) needs the user's approval first: ask, then act. Both commit directly to `main`.
 
