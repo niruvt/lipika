@@ -276,6 +276,10 @@ impl Engine {
                 self.next_layout();
                 vec![Action::StateChanged]
             }
+            KeyAction::PreviousLayout => {
+                self.previous_layout();
+                vec![Action::StateChanged]
+            }
             KeyAction::NextInputMethod => vec![Action::NextInputMethod],
             KeyAction::Layouts => vec![Action::ShowLayouts],
             KeyAction::Emoji => self.open_emoji(),

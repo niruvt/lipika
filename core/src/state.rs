@@ -9,6 +9,7 @@ pub struct State {
     pub preview: Option<Preview>,
     pub suggestions: Vec<Suggestion>,
     pub emoji_enabled: bool,
+    pub layout_count: usize,
     pub emoji: Option<EmojiState>,
 }
 

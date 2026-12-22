@@ -17,5 +17,5 @@ Geometry and a tap on `b` commit `b`. State, layout, layout headers (`sc_layout_
 ## toml_converts_to_json (L380–L408)
 `sc_toml_to_json` turns a small shell file into JSON and a broken one into an error list naming `config-toml-syntax`.
 
-## the_android_hive_places_existing_keys (L410–L434)
-Checks the generated `hive.toml` against the layouts: it has a placement for every layout, and every key on each layout's main and symbols screen has exactly one slot, all naming keys that exist. A layout change that the hive file does not follow fails here, before it reaches a phone. The globe key (`next_layout`) is not counted: the Android shell has no globe key since A4.
+## the_android_hive_places_existing_keys (L410–L429)
+Checks the generated `hive.toml` against the layouts: it has a placement for every layout, and every key on each layout's main and symbols screen, the layout arrows included, has exactly one slot, all naming keys that exist. A layout change that the hive file does not follow fails here, before it reaches a phone. The globe key (`next_layout`) is not counted: the Android shell has no globe key since A4.

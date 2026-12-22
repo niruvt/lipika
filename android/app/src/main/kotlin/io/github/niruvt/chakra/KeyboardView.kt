@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.SystemClock
 import android.util.TypedValue
@@ -14,7 +15,9 @@ import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowInsets
-import android.widget.PopupMenu
+import android.widget.ArrayAdapter
+import android.widget.ListView
+import android.widget.PopupWindow
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.min
@@ -103,11 +106,15 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val screenHeight: Float get() = resources.displayMetrics.heightPixels.toFloat()
     private val tablet: Boolean get() = resources.configuration.smallestScreenWidthDp >= TABLET_DP
     private var converting = false
+    private var latinScript = true
     private val emoji: JSONObject? get() = state?.optJSONObject("emoji")
     private val searching: Boolean get() = emoji?.isNull("query") == false
     private val panelOpen: Boolean get() = emoji?.isNull("query") == true
     private val stripHeight: Float
-        get() = if (host.suggestionsOn || converting || searching) screenHeight * STRIP else 0f
+        get() = if (host.suggestionsOn || converting || searching) dp(STRIP_DP) else 0f
+
+    private fun dp(value: Float): Float =
+        TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics)
 
     fun reset() {
         applyTheme()
@@ -129,6 +136,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             val screen = current.getString("screen")
             val layout = layouts.getOrPut(layoutId) { engine.layout() }
             converting = !layout.isNull("conversion")
+            latinScript = layout.str("script") == "Latn"
             place(layoutId, screen, layout)
             val viewWidth = currentWidth()
             val radius = hive.radius(tablet) * min(screenWidth, screenHeight)
@@ -177,16 +185,27 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val previewKeys = HashSet<String>()
         preview?.optJSONArray("keys")?.let { list -> for (k in 0 until list.length()) previewKeys.add(list.getString(k)) }
         val out = ArrayList<DrawnKey>()
+        val oneLayout = (state?.optInt("layout_count", 2) ?: 2) < 2
         for (i in 0 until screenKeys.length()) {
             val key = screenKeys.getJSONObject(i)
             val id = key.getString("id")
             val source = key.str("source")
-            if (key.str("action") == "emoji" && state?.optBoolean("emoji_enabled", true) == false) {
+            val action = key.str("action")
+            if (action == "emoji" && state?.optBoolean("emoji_enabled", true) == false) {
+                continue
+            }
+            if (oneLayout && (action == "next_layout" || action == "previous_layout")) {
                 continue
             }
             val slotId = slotOfKey[id] ?: slotOfKey[source] ?: continue
             val slot = slots[slotId] ?: continue
             val rect = RectF(slot.x * viewWidth, top + slot.y * height, (slot.x + slot.w) * viewWidth, top + (slot.y + slot.h) * height)
+            if (oneLayout && action == "space") {
+                for (arrow in ARROW_SLOTS) {
+                    val a = slots[arrow] ?: continue
+                    rect.union(a.x * viewWidth, top + a.y * height, (a.x + a.w) * viewWidth, top + (a.y + a.h) * height)
+                }
+            }
             val drawnKey = drawn(id, rect, key)
             val previewed = previewPrefix.isNotEmpty() && drawnKey.text in previewKeys
             out.add(if (previewed) drawnKey.copy(label = previewPrefix + drawnKey.text, lead = previewPrefix) else drawnKey)
@@ -284,15 +303,28 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val shown = host.layouts
         val active = state?.str("layout") ?: ""
         val themed = ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_Light)
-        val menu = PopupMenu(themed, this, Gravity.CENTER_HORIZONTAL)
-        shown.forEachIndexed { i, layout ->
-            val item = menu.menu.add(0, i, i, layout.name)
-            item.isCheckable = true
-            item.isChecked = layout.id == active
+        val names = shown.map { it.name } + context.getString(R.string.other_keyboards)
+        val list = ListView(themed)
+        list.choiceMode = ListView.CHOICE_MODE_SINGLE
+        list.adapter = ArrayAdapter(themed, android.R.layout.simple_list_item_single_choice, names)
+        val checked = shown.indexOfFirst { it.id == active }
+        if (checked >= 0) {
+            list.setItemChecked(checked, true)
         }
-        menu.menu.add(0, shown.size, shown.size, context.getString(R.string.other_keyboards))
-        menu.setOnMenuItemClickListener { item ->
-            val chosen = shown.getOrNull(item.itemId)
+        val menuWidth = min(width * MENU_WIDTH, dp(MENU_MAX_DP)).toInt()
+        list.measure(
+            MeasureSpec.makeMeasureSpec(menuWidth, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+        )
+        val rows = list.measuredHeight * names.size + list.dividerHeight * (names.size - 1)
+        val menuHeight = min(rows, (screenHeight * MENU_MAX_HEIGHT).toInt())
+        val popup = PopupWindow(list, menuWidth, menuHeight, false)
+        popup.setBackgroundDrawable(ColorDrawable(Color.WHITE))
+        popup.isOutsideTouchable = true
+        popup.elevation = dp(MENU_ELEVATION_DP)
+        list.setOnItemClickListener { _, _, position, _ ->
+            popup.dismiss()
+            val chosen = shown.getOrNull(position)
             if (chosen == null) {
                 host.pickInputMethod()
             } else {
@@ -305,9 +337,13 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
                     }
                 }
             }
-            true
         }
-        runCatching { menu.show() }
+        val origin = IntArray(2)
+        getLocationOnScreen(origin)
+        val x = origin[0] + (width - menuWidth) / 2
+        val keyboardHeight = if (gridHeight > 0f) gridHeight else height.toFloat()
+        val y = origin[1] + (keyboardHeight * MENU_CENTRE - menuHeight / 2f).toInt()
+        runCatching { popup.showAtLocation(this, Gravity.NO_GRAVITY, x, y) }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -434,9 +470,14 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         }
         val items = stripItems()
         val total = currentWidth()
-        val pad = height * CELL_PAD
+        val pad = dp(CELL_PAD_DP)
         val minimum = total / MIN_CELLS_DIVISOR
-        textPaint.textSize = height * LABEL_SIZE
+        val stripText = TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_SP,
+            if (latinScript) STRIP_SP else STRIP_INDIC_SP,
+            resources.displayMetrics,
+        )
+        textPaint.textSize = stripText
         textPaint.color = theme.textOn(theme.background)
         var x = 0f
         val shown = ArrayList<StripItem>()
@@ -452,7 +493,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             if (x > 0f) {
                 canvas.drawLine(x, height * 0.2f, x, height * 0.8f, dividerPaint)
             }
-            drawLabel(canvas, text, cell.centerX(), height / 2f, cell.width() - pad, height)
+            drawLabel(canvas, text, cell.centerX(), height / 2f, cell.width() - pad, stripText)
             x += width
         }
         cellItems = shown
@@ -486,7 +527,13 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val open = emoji
         if (open != null && open.isNull("query")) {
             val colors = intArrayOf(theme.special, Theme.pressed(theme.special), theme.textOn(theme.special))
-            emojiPanel.draw(canvas, open, width.toFloat(), (height - bottomInset).toFloat(), screenHeight * STRIP, colors)
+            val bar = EmojiPanel.Bar(
+                keys.firstOrNull { it.action == "emoji" }?.rect,
+                keys.firstOrNull { it.action == "backspace" }?.rect,
+                keys.firstOrNull { it.action == "space" }?.rect,
+                host.layouts.firstOrNull { it.id == state?.str("layout") }?.shortName ?: "",
+            )
+            emojiPanel.draw(canvas, open, width.toFloat(), (height - bottomInset).toFloat(), dp(STRIP_DP), bar, colors)
             return
         }
         drawStrip(canvas)
@@ -506,18 +553,21 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             edge.inset(half, half)
             canvas.drawRect(edge, strokePaint)
             textPaint.color = if (key.action.isNotEmpty()) theme.textOn(theme.neutral) else theme.textOn(fill)
-            drawKeyLabel(canvas, key.label, edge)
+            val bigIcon = key.action == "emoji" || key.action == "enter"
+            textPaint.isFakeBoldText = bigIcon
+            drawKeyLabel(canvas, key.label, edge, if (bigIcon) BIG_ICON else 1f)
+            textPaint.isFakeBoldText = false
         }
         if (trailPointer >= 0) {
             canvas.drawPath(trail, trailPaint)
         }
     }
 
-    private fun drawLabel(canvas: Canvas, label: String, cx: Float, cy: Float, w: Float, h: Float) {
+    private fun drawLabel(canvas: Canvas, label: String, cx: Float, cy: Float, w: Float, size: Float) {
         if (label.isEmpty()) {
             return
         }
-        textPaint.textSize = h * LABEL_SIZE
+        textPaint.textSize = size
         val measured = textPaint.measureText(label)
         if (measured > w * LABEL_FILL) {
             textPaint.textSize *= w * LABEL_FILL / measured
@@ -573,7 +623,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         }
     }
 
-    private fun drawKeyLabel(canvas: Canvas, label: String, rect: RectF) {
+    private fun drawKeyLabel(canvas: Canvas, label: String, rect: RectF, scale: Float = 1f) {
         if (label.isEmpty()) {
             return
         }
@@ -585,7 +635,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             single -> KEY_SP
             else -> LABEL_SP
         }
-        textPaint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics)
+        textPaint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics) * scale
         val room = rect.width() * LABEL_FILL
         val measured = textPaint.measureText(label)
         if (measured > room) {
@@ -603,20 +653,29 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val LABEL_SP = 21f
         private const val TABLET_KEY_SP = 21f
         private const val TABLET_LABEL_SP = 18f
-        private const val LABEL_SIZE = 0.45f
         private const val LABEL_FILL = 0.9f
         private const val FALLBACK_HEIGHT = 0.4f
         private const val TABLET_DP = 600
-        private const val STRIP = 0.05f
-        private const val CELL_PAD = 0.4f
-        private const val MIN_CELLS_DIVISOR = 6f
+        private const val STRIP_DP = 40f
+        private const val STRIP_SP = 16f
+        private const val STRIP_INDIC_SP = 17f
+        private const val CELL_PAD_DP = 10f
+        private const val MIN_CELLS_DIVISOR = 8f
+        private const val BIG_ICON = 1.22f
+        private const val MENU_WIDTH = 0.7f
+        private const val MENU_MAX_DP = 320f
+        private const val MENU_MAX_HEIGHT = 0.6f
+        private const val MENU_CENTRE = 0.42f
+        private const val MENU_ELEVATION_DP = 8f
+        private val ARROW_SLOTS = listOf("@string/previous_layout", "@string/next_layout")
         private const val SHIFT_GLYPH = "⇧"
         private const val TRAIL_WIDTH = 8f
         private val ACTION_GLYPHS = mapOf(
             "backspace" to "⌫",
             "enter" to "↵",
             "space" to "",
-            "next_layout" to "🌐",
+            "next_layout" to "▸",
+            "previous_layout" to "◂",
             "next_input_method" to "⌨",
             "hide" to "▼",
             "emoji" to "☺\uFE0E",

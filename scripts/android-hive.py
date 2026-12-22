@@ -25,7 +25,10 @@ SPECIAL = {
     "@string/space": "space",
     "@string/enter": "enter",
     "@string/emoji": "emoji",
+    "@string/previous_layout": "previous",
+    "@string/next_layout": "globe",
 }
+ARROW_W = 0.06
 OVERRIDES = {
     "marathi": {"51": "ऱ्य"},
     "hindi": {"51": "ऱ्य"},
@@ -39,6 +42,7 @@ COMPACT = {
         "43": "ー", "11": "ん", "12": "っ", "13": "濁点", "14": "半濁点", "15": "小", "48": "拗音",
         "@string/symbols": "記号", "36": "かな",
         "@string/emoji": "emoji", "@string/space": "space", "@string/enter": "enter",
+        "@string/previous_layout": "previous", "@string/next_layout": "globe",
     },
     "korean": {
         "41": ".", "1": "ㄱ", "2": "ㄴ", "3": "ㄷ", "4": "ㄹ", "5": "ㅁ", "@string/backspace": "bksp",
@@ -46,6 +50,7 @@ COMPACT = {
         "43": "?", "11": "ㅋ", "12": "ㅌ", "13": "ㅍ", "14": "ㅎ", "15": "받침", "48": "된소리",
         "@string/symbols": "기호",
         "@string/emoji": "emoji", "@string/space": "space", "@string/enter": "enter",
+        "@string/previous_layout": "previous", "@string/next_layout": "globe",
     },
 }
 COMPACT_ROWS = [0, 1, 2, 7, 8]
@@ -93,9 +98,17 @@ def split_space(slots):
     placed = []
     for s in row:
         slot = "@string/emoji" if s["slot"] == "@string/english" else s["slot"]
-        w = space_w if slot == "@string/space" else s["w"]
-        placed.append(dict(s, slot=slot, x=x, w=w))
-        x += w + gap
+        if slot == "@string/space":
+            placed.append(dict(s, slot="@string/previous_layout", x=x, w=ARROW_W))
+            x += ARROW_W + gap
+            w = space_w - 2 * (ARROW_W + gap)
+            placed.append(dict(s, slot=slot, x=x, w=w))
+            x += w + gap
+            placed.append(dict(s, slot="@string/next_layout", x=x, w=ARROW_W))
+            x += ARROW_W + gap
+            continue
+        placed.append(dict(s, slot=slot, x=x, w=s["w"]))
+        x += s["w"] + gap
     return [s for s in slots if s not in row] + placed
 
 
@@ -143,8 +156,6 @@ def keys_of(layout, screen):
     for entry in layout["screen"][screen]["keys"]:
         key_id = entry[1:] if entry.startswith("@") and len(entry) > 1 else entry
         spec = table.get(key_id, {})
-        if spec.get("action") == "next_layout":
-            continue
         out[key_id] = {spec.get("label"), key_id}
     return out
 
@@ -249,7 +260,6 @@ def main(old_repo, layouts_dir, out_path):
     layout = tomllib.loads((Path(layouts_dir) / "latin.toml").read_text(encoding="utf-8"))
     order = [s["slot"] for s in latin["slots"]]
     lists = {n: [e[1:] if e.startswith("@") and len(e) > 1 else e for e in layout["screen"][n]["keys"]] for n in ("main", "symbols")}
-    lists = {n: [k for k in keys if k != "globe"] for n, keys in lists.items()}
     placement["latin"] = {
         "main_grid": "latin",
         "symbols_grid": "latin",

@@ -56,6 +56,7 @@ label-backspace = Backspace
 label-enter = Enter
 label-space = Space
 label-next-layout = Next layout
+label-previous-layout = Previous layout
 label-next-input-method = Next input method
 label-layouts = Layouts
 label-hide = Hide keyboard

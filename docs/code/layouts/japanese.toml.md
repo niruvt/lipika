@@ -23,20 +23,20 @@ Keys have no array unless they say so. The 拗音 (contracted sound) arrays are 
 ## Screen keys (L194–L249)
 Keys that open screens. 拗音 and its 濁点, 半濁点 and katakana variants open the matching 拗音 screens. 濁点 (゛), 半濁点 (゜) and 小 open their screens for one letter (`after_one`), each with a katakana twin. かな toggles between hiragana and katakana, and 記号 (labelled 123) toggles the symbols screen.
 
-## Function keys (L250–L265)
-Backspace, space (long-press shows the layout list), enter, next layout and emoji.
+## Function keys (L250–L268)
+Backspace, space (long-press shows the layout list), enter, the previous- and next-layout arrows beside space (A6), and emoji.
 
-## [screen.main] (L266–L268)
+## [screen.main] (L269–L271)
 The ten rows, ん, っ and ー as direct keys (they are frequent), the punctuation, marks and ligature keys, the screen keys and the function keys.
 
-## 拗音 and 記号 (L269–L274)
+## 拗音 and 記号 (L272–L277)
 The 拗音 screen is generated from the main screen: each 拗音 letter takes the place of its row's first key (き at か, し at さ, … り at ら) and all other text keys are dropped. 記号 is written by hand: digits, full-width punctuation and brackets, arithmetic signs, arrows and shapes.
 
-## 拗音 variants (L275–L290)
+## 拗音 variants (L278–L293)
 拗音濁 and 拗音半濁 are generated from the 拗音 screen with the combining 濁点 or 半濁点 and `compose = true`, so only ぎ じ ぢ び (or ぴ) remain, each still with its ゃ ゅ ょ array. 拗音カナ maps the letters to katakana, drops the rest and gives them the katakana array; its 濁点 and 半濁点 screens are generated from it in turn.
 
-## 濁点, 半濁点 and 小 (L291–L299)
+## 濁点, 半濁点 and 小 (L294–L302)
 濁点 and 半濁点 are generated from the main screen with the combining mark as suffix, `elements = true` and `compose = true`: only letters that compose into one character remain, in the keys' own texts and in their arrays (が … ぼ, ゔ on あ; ぱ … ぽ). Their `map` replaces the 拗音 key by the key opening the matching 拗音 screen. 小 maps letters to small kana, in keys and elements, and drops everything else: ぁ ぃ ぅ ぇ ぉ, ゕ ゖ, っ, ゃ ゅ ょ, ゎ and the small archaic ゐ ゑ を.
 
-## カナ and its variants (L300–L310)
+## カナ and its variants (L303–L313)
 The katakana screen maps every hiragana letter to katakana, in keys and elements, places the ヤ key at や, and replaces each screen key by its katakana twin. Its 濁点 and 半濁点 screens are generated from it the same way as the hiragana ones (ヴ, ヷ ヸ ヹ ヺ appear by composition), and 小カナ maps to small katakana, with ヵ ヶ ヮ and the small archaic ヰ ヱ ヲ ン.

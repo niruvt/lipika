@@ -47,6 +47,7 @@ pub fn state(s: &State) -> Value {
         "preview": s.preview.as_ref().map(|p| json!({ "prefix": p.prefix, "keys": p.keys })),
         "suggestions": suggestions,
         "emoji_enabled": s.emoji_enabled,
+        "layout_count": s.layout_count,
         "emoji": s.emoji.as_ref().map(|e| {
             let emojis: Vec<Value> = e
                 .emojis
@@ -234,6 +235,7 @@ fn action_name(a: KeyAction) -> &'static str {
         KeyAction::Enter => "enter",
         KeyAction::Space => "space",
         KeyAction::NextLayout => "next_layout",
+        KeyAction::PreviousLayout => "previous_layout",
         KeyAction::NextInputMethod => "next_input_method",
         KeyAction::Layouts => "layouts",
         KeyAction::Hide => "hide",

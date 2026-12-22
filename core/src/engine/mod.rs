@@ -439,6 +439,7 @@ impl Engine {
             preview: self.preview_state(),
             suggestions: self.suggestions(),
             emoji_enabled: self.emoji_enabled(),
+            layout_count: self.order.len(),
             emoji: self.emoji_state(),
         }
     }
@@ -1297,6 +1298,11 @@ impl Engine {
 
     fn next_layout(&mut self) {
         self.active = (self.active + 1) % self.order.len();
+        self.reset_layout_state();
+    }
+
+    fn previous_layout(&mut self) {
+        self.active = (self.active + self.order.len() - 1) % self.order.len();
         self.reset_layout_state();
     }
 

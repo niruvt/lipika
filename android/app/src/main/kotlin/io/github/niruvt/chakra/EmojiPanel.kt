@@ -8,6 +8,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 class EmojiPanel(private val owner: KeyboardView) {
 
@@ -34,12 +36,12 @@ class EmojiPanel(private val owner: KeyboardView) {
         showRecents = false
     }
 
-    fun draw(canvas: Canvas, emoji: JSONObject, width: Float, height: Float, bar: Float, colors: IntArray) {
+    class Bar(val back: RectF?, val backspace: RectF?, val space: RectF?, val label: String)
+
+    fun draw(canvas: Canvas, emoji: JSONObject, width: Float, height: Float, tabHeight: Float, bar: Bar, colors: IntArray) {
         header.clear()
         grid.clear()
         val labels = ArrayList<Pair<String, (Engine, Long) -> List<Action>>>()
-        labels.add("ABC" to act { e, _ -> e.closeEmoji() })
-        labels.add("🔍" to act { e, _ -> e.emojiSearch(true) })
         val recents = emoji.optJSONArray("recents") ?: JSONArray()
         if (recents.length() > 0) {
             labels.add(
@@ -59,16 +61,36 @@ class EmojiPanel(private val owner: KeyboardView) {
                 e.emojiCategory(i)
             })
         }
-        labels.add("⌫" to act { e, t -> e.backspace(t) })
-        val tab = width / labels.size
+        val tab = if (labels.isEmpty()) width else width / labels.size
         val current = if (showRecents) -1 else emoji.optInt("category", 0)
+        val offset = if (recents.length() > 0) 1 else 0
         labels.forEachIndexed { i, (label, tap) ->
-            val rect = RectF(i * tab, 0f, (i + 1) * tab, bar)
+            val rect = RectF(i * tab, 0f, (i + 1) * tab, tabHeight)
             header.add(Cell(rect, label, tap))
-            val category = i - 2 - (if (recents.length() > 0) 1 else 0)
-            tabPaint.color = if (category == current) colors[1] else colors[0]
+            tabPaint.color = if (i - offset == current) colors[1] else colors[0]
             canvas.drawRect(rect, tabPaint)
-            label(canvas, label, rect, colors[2])
+            label(canvas, label, rect, colors[2], TAB_SIZE)
+        }
+        val cell = width / columns(width)
+        val back = bar.back ?: RectF(0f, height - cell, cell * 2, height)
+        val barTop = min(back.top, bar.backspace?.takeIf { overlaps(it, back) }?.top ?: back.top)
+        tabPaint.color = colors[0]
+        canvas.drawRect(0f, barTop, width, max(back.bottom, height), tabPaint)
+        val erase = bar.backspace?.takeIf { overlaps(it, back) } ?: RectF(width - back.width(), back.top, width, back.bottom)
+        val search = bar.space?.takeIf { overlaps(it, back) }
+            ?: RectF(back.right, back.top, erase.left, back.bottom)
+        val bottom = listOf(
+            Cell(back, bar.label.ifEmpty { "ABC" }, act { e, _ -> e.closeEmoji() }),
+            Cell(search, "🔍", act { e, _ -> e.emojiSearch(true) }),
+            Cell(erase, "⌫", act { e, t -> e.backspace(t) }),
+        )
+        for (button in bottom) {
+            header.add(button)
+            tabPaint.color = colors[1]
+            val inset = RectF(button.rect)
+            inset.inset(BAR_GAP, BAR_GAP)
+            canvas.drawRect(inset, tabPaint)
+            label(canvas, button.text, button.rect, colors[2], BAR_SIZE)
         }
         val items: List<JSONObject> = if (showRecents) {
             (0 until recents.length()).map { JSONObject().put("text", recents.getString(it)).put("variants", JSONArray()) }
@@ -76,29 +98,37 @@ class EmojiPanel(private val owner: KeyboardView) {
             val list = emoji.optJSONArray("emojis") ?: JSONArray()
             (0 until list.length()).map { list.getJSONObject(it) }
         }
-        val cell = width / COLUMNS
-        val rows = (items.size + COLUMNS - 1) / COLUMNS
-        val maxScroll = max(0f, rows * cell - (height - bar))
+        val columns = columns(width)
+        val rows = (items.size + columns - 1) / columns
+        val maxScroll = max(0f, rows * cell - (barTop - tabHeight))
         scroll = scroll.coerceIn(0f, maxScroll)
         canvas.save()
-        canvas.clipRect(0f, bar, width, height)
+        canvas.clipRect(0f, tabHeight, width, barTop)
         items.forEachIndexed { i, item ->
-            val top = bar + (i / COLUMNS) * cell - scroll
-            if (top + cell < bar || top > height) {
+            val top = tabHeight + (i / columns) * cell - scroll
+            if (top + cell < tabHeight || top > barTop) {
                 return@forEachIndexed
             }
-            val rect = RectF((i % COLUMNS) * cell, top, (i % COLUMNS + 1) * cell, top + cell)
+            val rect = RectF((i % columns) * cell, top, (i % columns + 1) * cell, top + cell)
             grid.add(rect to item)
-            label(canvas, item.str("text"), rect, colors[2])
+            label(canvas, item.str("text"), rect, colors[2], TEXT_SIZE)
         }
         canvas.restore()
         if (popup.isNotEmpty()) {
             tabPaint.color = colors[1]
-            val first = popup.first().rect
-            canvas.drawRect(0f, first.top, width, first.bottom, tabPaint)
-            popup.forEach { label(canvas, it.text, it.rect, colors[2]) }
+            val box = RectF(popup.first().rect)
+            popup.forEach { box.union(it.rect) }
+            canvas.drawRect(box, tabPaint)
+            popup.forEach { label(canvas, it.text, it.rect, colors[2], TEXT_SIZE) }
         }
     }
+
+    private fun columns(width: Float): Int {
+        val target = CELL_DP * owner.resources.displayMetrics.density
+        return max(MIN_COLUMNS, (width / target).roundToInt())
+    }
+
+    private fun overlaps(a: RectF, b: RectF): Boolean = a.top < b.bottom && b.top < a.bottom
 
     fun touch(event: MotionEvent, engine: Engine): List<Action> {
         val x = event.x
@@ -161,23 +191,27 @@ class EmojiPanel(private val owner: KeyboardView) {
             return
         }
         longPressed = true
+        val pressed = grid.firstOrNull { it.second === item }?.first ?: return
         val all = listOf(item.str("text")) + (0 until variants.length()).map { variants.getString(it) }
-        val bar = header.firstOrNull()?.rect?.bottom ?: 0f
         val width = owner.width.toFloat()
-        val cell = width / COLUMNS
+        val cell = pressed.width()
+        val perRow = max(1, min(all.size, (width / cell).toInt()))
+        val rows = (all.size + perRow - 1) / perRow
+        val left = (pressed.centerX() - perRow * cell / 2f).coerceIn(0f, max(0f, width - perRow * cell))
+        val top = max(0f, pressed.top - rows * cell)
         popup = ArrayList(all.mapIndexed { i, text ->
-            val row = i / COLUMNS
-            val rect = RectF((i % COLUMNS) * cell, bar + row * cell, (i % COLUMNS + 1) * cell, bar + (row + 1) * cell)
-            Cell(rect, text) { e, t -> e.pickEmoji(text, t) }
+            val x = left + (i % perRow) * cell
+            val y = top + (i / perRow) * cell
+            Cell(RectF(x, y, x + cell, y + cell), text) { e, t -> e.pickEmoji(text, t) }
         })
         owner.invalidate()
     }
 
     private fun act(f: (Engine, Long) -> List<Action>): (Engine, Long) -> List<Action> = f
 
-    private fun label(canvas: Canvas, text: String, rect: RectF, color: Int) {
+    private fun label(canvas: Canvas, text: String, rect: RectF, color: Int, size: Float) {
         textPaint.color = color
-        textPaint.textSize = rect.height() * TEXT_SIZE
+        textPaint.textSize = rect.height() * size
         val measured = textPaint.measureText(text)
         if (measured > rect.width() * TEXT_FILL) {
             textPaint.textSize *= rect.width() * TEXT_FILL / measured
@@ -187,7 +221,11 @@ class EmojiPanel(private val owner: KeyboardView) {
     }
 
     companion object {
-        private const val COLUMNS = 8
+        private const val CELL_DP = 44f
+        private const val MIN_COLUMNS = 6
+        private const val TAB_SIZE = 0.5f
+        private const val BAR_SIZE = 0.4f
+        private const val BAR_GAP = 2f
         private const val LONG_PRESS_MS = 450L
         private const val SLOP = 8f
         private const val TEXT_SIZE = 0.6f

@@ -17,8 +17,8 @@ The fourteen initials again (IDs ending in `+`), each with an eleven-element arr
 ## Final consonant keys (L147–L193)
 The fourteen finals as conjoining jamo. Those that start clusters carry them: ᆨ (ᆩ ᆪ), ᆫ (ᆬ ᆭ), ᆯ (ᆰ ᆱ ᆲ ᆳ ᆴ ᆵ ᆶ), ᆸ (ᆹ) and ᆺ (ᆻ); arrays need two elements, so the last two have an empty second place. A final typed after a syllable composes with it (가 + ᆨ → 각), by the core's composing with the text before the cursor.
 
-## Screen keys and function keys (L194–L225)
-복모음 (labelled ㅘ) opens the complex-vowel screen, 된소리 (ㄲ) the tense screen and 받침 the finals screen, each for one letter; 기호 (123) toggles the symbols screen. Then backspace, space (long-press shows the layout list), enter, next layout and emoji.
+## Screen keys and function keys (L194–L228)
+복모음 (labelled ㅘ) opens the complex-vowel screen, 된소리 (ㄲ) the tense screen and 받침 the finals screen, each for one letter; 기호 (123) toggles the symbols screen. Then backspace, space (long-press shows the layout list), enter, the previous- and next-layout arrows beside space (A6), and emoji.
 
-## Screens (L226–L239)
+## Screens (L229–L241)
 The main screen has `.`, `,` and `?`, the fourteen initials, the screen keys and the function keys. 복모음 maps each initial to its complex-vowel key and drops the punctuation; 된소리 maps ㄱ ㄷ ㅂ ㅅ ㅈ to the tense keys and keeps the rest; 받침 maps each initial to the final of the same consonant and drops the punctuation. 기호 is written by hand: digits, punctuation, brackets, arithmetic signs, ₩ and shapes.
