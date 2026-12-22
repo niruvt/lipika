@@ -1,0 +1,24 @@
+# layouts/korean.toml
+
+The Korean prototype layout of milestone L1. It lists which keys each screen has and what they type; placement is the shell's. The file was produced once by a small script and is now edited by hand.
+
+## [layout] and [defaults] (L3–L13)
+ID `korean`, native name 한국어 with the English display name Korean, script code `Kore`, language `ko`, left to right, no swipe, no word source. Keys have no array unless they say so.
+
+## Initial consonant keys (L15–L70)
+The fourteen basic initials ㄱ ㄴ ㄷ ㄹ ㅁ ㅂ ㅅ ㅇ ㅈ ㅊ ㅋ ㅌ ㅍ ㅎ. A tap types the compatibility letter (ㄱ, as in ㅋㅋ); this is still open for the user to decide. Each has a ten-element `replace` array of the syllables with the basic vowels ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ, so a swipe up on ㄱ types 가. Syllables are used rather than separate vowel jamo because the compatibility letter typed by a tap does not combine with a vowel (see `docs/gaps.md`).
+
+## Tense consonant keys (L71–L90)
+ㄲ ㄸ ㅃ ㅆ ㅉ with the same ten-vowel arrays (꼬 for ㅗ).
+
+## Complex-vowel keys (L91–L146)
+The fourteen initials again (IDs ending in `+`), each with an eleven-element array of the syllables with ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ.
+
+## Final consonant keys (L147–L166)
+Finals that start clusters: ᆨ (ᆩ ᆪ), ᆫ (ᆬ ᆭ), ᆯ (ᆰ ᆱ ᆲ ᆳ ᆴ ᆵ ᆶ), ᆸ (ᆹ) and ᆺ (ᆻ). Arrays need two elements, so the last two have an empty second place. A final typed after a syllable composes with it (가 + ᆨ → 각), by the core's composing with the text before the cursor.
+
+## Screen keys and function keys (L167–L194)
+복모음 (labelled ㅘ) opens the complex-vowel screen, 된소리 (ㄲ) the tense screen and 받침 the finals screen, each for one letter. Then backspace, space (long-press shows the layout list), enter, next layout and emoji.
+
+## Screens (L195–L205)
+The main screen has the fourteen initials, the three screen keys and the function keys. 복모음 has the complex-vowel keys, 된소리 the tense keys, and 받침 all fourteen finals: the five cluster keys and the other nine as plain text keys.

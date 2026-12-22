@@ -69,6 +69,8 @@ const GENERATE_FIELDS: &[&str] = &[
     "map",
     "add",
     "others",
+    "elements",
+    "compose",
 ];
 const PREVIEW_FIELDS: &[&str] = &["starts_after", "keys"];
 const OPENS_FIELDS: &[&str] = &["screen", "return"];
@@ -220,9 +222,42 @@ struct Generate {
     add: Vec<Value>,
     others: Others,
     attrs: Attrs,
+    elements: bool,
+    compose: bool,
 }
 
 impl Generate {
+    fn mapped_text(&self, text: &str) -> Option<&str> {
+        self.map.iter().find_map(|(from, to)| match to {
+            MapTarget::Text(to) if from == text => Some(to.as_str()),
+            _ => None,
+        })
+    }
+
+    fn affixes(&self) -> bool {
+        !self.prefix.is_empty() || !self.suffix.is_empty() || self.transform.is_some()
+    }
+
+    fn composes(&self, text: &str) -> bool {
+        !self.compose || text.chars().count() == 1
+    }
+
+    fn element(&self, element: &str) -> String {
+        if element.is_empty() {
+            return String::new();
+        }
+        let changed = match self.mapped_text(element) {
+            Some(to) => to.to_string(),
+            None if self.affixes() => self.change(element),
+            None => element.to_string(),
+        };
+        if self.composes(&changed) {
+            changed
+        } else {
+            String::new()
+        }
+    }
+
     fn change(&self, own: &str) -> String {
         let affixed = nfc(&format!("{}{own}{}", self.prefix, self.suffix));
         match self.transform {
@@ -814,6 +849,8 @@ impl Parser {
         let prefix = opt_str(t, "prefix", path, &mut self.d).unwrap_or_default();
         let suffix = opt_str(t, "suffix", path, &mut self.d).unwrap_or_default();
         let others = opt_enum(t, "others", path, &mut self.d, Others::named);
+        let elements = opt_bool(t, "elements", path, &mut self.d).unwrap_or(false);
+        let compose = opt_bool(t, "compose", path, &mut self.d).unwrap_or(false);
         let transform = opt_enum(t, "transform", path, &mut self.d, CaseTransform::named);
         let map = match opt_table(t, "map", path, &mut self.d) {
             Some(mt) => self.map(mt, &join(path, "map")),
@@ -843,6 +880,8 @@ impl Parser {
             add,
             others: others.unwrap_or(Others::Keep),
             attrs,
+            elements,
+            compose,
         };
         Some(generate)
     }
@@ -917,10 +956,11 @@ impl Parser {
         used: &mut BTreeSet<String>,
     ) -> Screen {
         for (from, _) in &generate.map {
-            let named = base
-                .keys
-                .iter()
-                .any(|k| k.id == *from || k.text() == Some(from.as_str()));
+            let named = base.keys.iter().any(|k| {
+                k.id == *from
+                    || k.text() == Some(from.as_str())
+                    || (generate.elements && has_element(k, from))
+            });
             if !named {
                 let path = join(&join(&generate.path, "map"), from);
                 let m = with_path(ids::LAYOUT_MAP_UNKNOWN_KEY, &path);
@@ -929,6 +969,12 @@ impl Parser {
         }
         let mut screen = Screen { keys: Vec::new() };
         for key in &base.keys {
+            if generate.elements || generate.compose {
+                if let Some(key) = self.generated_key(key, generate, defaults, keys, used) {
+                    self.push_unique(&mut screen, key, &generate.path);
+                }
+                continue;
+            }
             let own = key.text().map(str::to_string);
             let mapped = generate
                 .map
@@ -980,6 +1026,89 @@ impl Parser {
             self.push_unique(&mut screen, key, &path);
         }
         screen
+    }
+
+    fn generated_key(
+        &mut self,
+        base: &Key,
+        generate: &Generate,
+        defaults: &Attrs,
+        keys: &BTreeMap<String, KeyDef>,
+        used: &mut BTreeSet<String>,
+    ) -> Option<Key> {
+        let own = base.text().map(str::to_string);
+        let target = generate
+            .map
+            .iter()
+            .find(|(from, _)| *from == base.id || Some(from) == own.as_ref());
+        if let Some((_, MapTarget::Key(id))) = target {
+            let Some(def) = keys.get(id) else {
+                let path = join(&join(&generate.path, "map"), &base.id);
+                self.d.error(undefined_key(path, id));
+                return None;
+            };
+            used.insert(id.clone());
+            let content = KeyContent::Defined(id.clone());
+            let none = Attrs::default();
+            let mut placed = self.resolve(id.clone(), content, Some(def), &none, defaults);
+            placed.source = Some(base.id.clone());
+            self.apply(&mut placed, &generate.attrs);
+            return Some(placed);
+        }
+        let mut key = base.clone();
+        key.source = Some(base.id.clone());
+        let Some(own) = own.filter(|_| is_plain(base)) else {
+            return Some(key);
+        };
+        let drop = generate.others == Others::Drop;
+        let by_group =
+            generate.affixes() && (generate.group.contains(&own) || generate.group.is_empty());
+        let own_changed = generate.mapped_text(&own).is_some() || by_group;
+        let mut text = match generate.mapped_text(&own) {
+            Some(to) => to.to_string(),
+            None if by_group => generate.change(&own),
+            None => own.clone(),
+        };
+        if (own_changed && !generate.composes(&text)) || (!own_changed && drop) {
+            text = String::new();
+        }
+        let mut changed = own_changed;
+        let mut any_element = false;
+        if generate.elements {
+            if let Some(array) = key.array.as_mut().filter(|a| a.mode == ArrayMode::Replace) {
+                for element in &mut array.elements {
+                    let mapped = generate.mapped_text(element).is_some();
+                    let element_changed = mapped || (by_group && !element.is_empty());
+                    changed |= element_changed;
+                    *element = if element_changed {
+                        generate.element(element)
+                    } else if drop {
+                        String::new()
+                    } else {
+                        element.clone()
+                    };
+                    any_element |= !element.is_empty();
+                }
+                if !any_element {
+                    key.array = None;
+                }
+            }
+        }
+        if !changed {
+            return (!drop).then_some(key);
+        }
+        if text.is_empty() && !any_element {
+            return None;
+        }
+        if !text.is_empty() {
+            key.id = text.clone();
+        }
+        match &mut key.content {
+            KeyContent::Text(content) => *content = text,
+            KeyContent::Defined(_) => key.label = Some(text),
+        }
+        self.apply(&mut key, &generate.attrs);
+        Some(key)
     }
 
     fn push_unique(&mut self, screen: &mut Screen, key: Key, path: &str) {
@@ -1230,6 +1359,12 @@ impl Parser {
             }
         }
     }
+}
+
+fn has_element(key: &Key, text: &str) -> bool {
+    key.array
+        .as_ref()
+        .is_some_and(|a| a.mode == ArrayMode::Replace && a.elements.iter().any(|e| e == text))
 }
 
 fn is_plain(key: &Key) -> bool {

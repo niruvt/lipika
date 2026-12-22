@@ -75,6 +75,7 @@ fn engine(layout: &[u8], settings: &str) -> Engine {
         start_angle: -18.0,
         per_key: vec![("dquote".to_string(), 90.0)],
         compass: Vec::new(),
+        share_empty: Vec::new(),
     });
     engine
 }

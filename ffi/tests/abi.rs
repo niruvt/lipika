@@ -107,6 +107,8 @@ fn blank_event(kind: u32) -> ScEvent {
         angles_len: 0,
         compass: ptr::null(),
         compass_len: 0,
+        share_empty: ptr::null(),
+        share_empty_len: 0,
     }
 }
 

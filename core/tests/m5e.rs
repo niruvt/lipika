@@ -245,9 +245,15 @@ fn hangul_jamo_compose_and_delete_as_one_syllable() {
     let mut e = engine(HANGUL.as_bytes(), DEFAULTS);
     let mut typed = String::new();
     for jamo in ["ᄒ", "ᅡ", "ᆫ"] {
-        typed.extend(texts(&tap(&mut e, jamo), false));
+        for action in tap(&mut e, jamo) {
+            match action {
+                Action::DeleteBefore(gone) => typed.truncate(typed.len() - gone.len()),
+                Action::Commit(text) => typed.push_str(&text),
+                _ => {}
+            }
+        }
     }
-    assert_eq!(text::nfc(&typed), "한");
+    assert_eq!(typed, "한");
     let deleted = texts(&tap(&mut e, "bksp"), true);
     assert_eq!(deleted, [typed]);
 }

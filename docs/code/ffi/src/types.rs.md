@@ -11,20 +11,20 @@ Numbers for event kinds (including the four emoji-screen events and `SetDay`, wh
 ## Geometry and wheel entries (L88–L126)
 A point, a rectangle, and the per-key lists of `SetGeometry` and `SetWheel`: a key's rectangle, a key's start-angle override, and a key's compass (element per direction, −1 for none).
 
-## ScEvent and ScAction (L128–L164)
-One flat struct for every event, read according to `kind`: touches use `id`, `x`, `y` and `t`; `text` is the screen, key, physical key code or text before the cursor; `index` the element or suggestion; `phys`, `value` and `mods` describe a physical key; `purpose` and `no_learning` a text field. Booleans are bytes, since any non-zero byte is safe to read as "true" while a Rust `bool` must be exactly 0 or 1. An action has a kind, a feedback code, a timer time and a text (also used for the bytes of `SaveUserData`). `has_selection` (one byte, after `no_learning`, filling what was padding, so the struct keeps its size) says whether the app has text selected.
+## ScEvent and ScAction (L128–L166)
+One flat struct for every event, read according to `kind`: touches use `id`, `x`, `y` and `t`; `text` is the screen, key, physical key code or text before the cursor; `index` the element or suggestion; `phys`, `value` and `mods` describe a physical key; `purpose` and `no_learning` a text field. Booleans are bytes, since any non-zero byte is safe to read as "true" while a Rust `bool` must be exactly 0 or 1. An action has a kind, a feedback code, a timer time and a text (also used for the bytes of `SaveUserData`). `has_selection` (one byte, after `no_learning`, filling what was padding, so the struct keeps its size) says whether the app has text selected. For `SetWheel`, `share_empty` and `share_empty_len` (the last fields) list the key IDs whose empty elements give their angle to their neighbours.
 
-## Bad, arg_bytes, arg_text, list (L166–L196)
+## Bad, arg_bytes, arg_text, list (L168–L198)
 Reading caller memory safely. An empty `ScStr` is fine even with a null pointer; a non-empty one with a null pointer is `Null`, text that is not UTF-8 is `Utf8`, and an impossible value is `Value`, each with the argument's name for the error message.
 
-## rect, slot, small (L198–L216)
+## rect, slot, small (L200–L218)
 Small conversions: a rectangle, a compass entry (−1 is none, other values must fit a byte), and a number that must fit a byte.
 
-## event and phys (L218–L352)
-Builds the core's `Event` from the C struct. Lists are copied into owned Rust values, so nothing points into caller memory after the call. An unknown kind, physical key, arrow direction, numpad digit (only 1–9), code point or field purpose is an invalid argument rather than a guess. A context event carries `has_selection` through. `SC_EVENT_DISMISS` becomes `Dismiss` with the event time. `SC_EVENT_SELECT_LAYOUT` becomes `SelectLayout`, with the layout ID as the event text.
+## event and phys (L220–L359)
+Builds the core's `Event` from the C struct. Lists are copied into owned Rust values, so nothing points into caller memory after the call. An unknown kind, physical key, arrow direction, numpad digit (only 1–9), code point or field purpose is an invalid argument rather than a guess. A context event carries `has_selection` through. `SC_EVENT_DISMISS` becomes `Dismiss` with the event time. `SC_EVENT_SELECT_LAYOUT` becomes `SelectLayout`, with the layout ID as the event text. `SetWheel` also copies the `share_empty` key IDs.
 
-## mods and purpose (L354–L374)
+## mods and purpose (L361–L381)
 Modifier bits to the four flags, and the field purpose number to its kind.
 
-## action (L376–L412)
+## action (L383–L419)
 The C form of one action. Its text points into the action kept in the engine handle, so it stays valid until the next call. `DeleteSelection` becomes `SC_ACTION_DELETE_SELECTION`. `ShowLayouts` becomes `SC_ACTION_SHOW_LAYOUTS`.

@@ -64,6 +64,7 @@ fn wheel(e: &mut Engine, start_angle: f32, per_key: &[(&str, f32)]) {
         start_angle,
         per_key,
         compass: Vec::new(),
+        share_empty: Vec::new(),
     });
 }
 

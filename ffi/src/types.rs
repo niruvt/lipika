@@ -152,6 +152,8 @@ pub struct ScEvent {
     pub angles_len: usize,
     pub compass: *const ScKeyCompass,
     pub compass_len: usize,
+    pub share_empty: *const ScStr,
+    pub share_empty_len: usize,
 }
 
 #[repr(C)]
@@ -251,10 +253,15 @@ pub(crate) unsafe fn event(e: &ScEvent) -> Result<Event, Bad> {
                 };
                 compass.push((unsafe { arg_text(c.key, "key") }?.to_string(), points));
             }
+            let mut share_empty = Vec::new();
+            for k in unsafe { list(e.share_empty, e.share_empty_len, "share_empty") }? {
+                share_empty.push(unsafe { arg_text(*k, "share_empty") }?.to_string());
+            }
             Event::SetWheel {
                 start_angle: e.start_angle,
                 per_key,
                 compass,
+                share_empty,
             }
         }
         SC_EVENT_PICK_ELEMENT => Event::PickElement {

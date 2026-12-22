@@ -14,6 +14,7 @@ pub(super) struct ChakraTouch {
     pub(super) start_angle: f32,
     pub(super) inside: bool,
     pub(super) moved: bool,
+    pub(super) shared: bool,
     pub(super) highlighted: Option<u8>,
 }
 
@@ -33,6 +34,83 @@ pub fn element_at(
     let step = 360.0 / f32::from(count);
     let element = (angle / step).round().rem_euclid(f32::from(count));
     u8::try_from(element as u32).ok()
+}
+
+pub fn shared_ranges(array: &Array, start_angle: f32) -> Vec<ElementRange> {
+    let n = array.elements.len();
+    let filled: Vec<usize> = (0..n).filter(|&i| !array.elements[i].is_empty()).collect();
+    if filled.is_empty() || filled.len() == n {
+        return element_ranges(array, start_angle);
+    }
+    let step = 360.0 / n as f32;
+    let slot = |i: usize| {
+        let from = start_angle + i as f32 * step - step / 2.0;
+        (from, from + step)
+    };
+    let width = 360.0 / filled.len() as f32;
+    let mut low = f32::MIN;
+    let mut high = f32::MAX;
+    for (j, &i) in filled.iter().enumerate() {
+        let (from, to) = slot(i);
+        low = low.max(to - (j as f32 + 1.0) * width);
+        high = high.min(from - j as f32 * width);
+    }
+    let spans: Vec<(f32, f32)> = if low <= high + 1e-3 {
+        let a = (low + high) / 2.0;
+        (0..filled.len())
+            .map(|j| (a + j as f32 * width, a + (j as f32 + 1.0) * width))
+            .collect()
+    } else {
+        filled
+            .iter()
+            .enumerate()
+            .map(|(j, &i)| {
+                let previous = filled[(j + filled.len() - 1) % filled.len()];
+                let next = filled[(j + 1) % filled.len()];
+                let before = (i + n - previous - 1) % n;
+                let after = (next + n - i - 1) % n;
+                let (from, to) = slot(i);
+                (
+                    from - before as f32 * step / 2.0,
+                    to + after as f32 * step / 2.0,
+                )
+            })
+            .collect()
+    };
+    filled
+        .iter()
+        .zip(spans)
+        .map(|(&i, (from, to))| {
+            let text = array.elements[i].clone();
+            ElementRange {
+                from_deg: from.rem_euclid(360.0),
+                to_deg: from.rem_euclid(360.0) + (to - from),
+                first: i as u8,
+                last: i as u8,
+                combining: text::starts_with_mark(&text),
+                text,
+                spoken: String::new(),
+            }
+        })
+        .collect()
+}
+
+pub fn range_at(
+    ranges: &[ElementRange],
+    from: PointPx,
+    to: PointPx,
+    dead_radius: f32,
+) -> Option<u8> {
+    let dx = to.x - from.x;
+    let dy = to.y - from.y;
+    if dx.hypot(dy) < dead_radius {
+        return None;
+    }
+    let angle = dx.atan2(-dy).to_degrees();
+    ranges
+        .iter()
+        .find(|r| (angle - r.from_deg).rem_euclid(360.0) < r.to_deg - r.from_deg)
+        .map(|r| r.first)
 }
 
 pub fn element_ranges(array: &Array, start_angle: f32) -> Vec<ElementRange> {
@@ -112,6 +190,7 @@ impl Engine {
             start_angle: self.start_angle(&key.id),
             inside: false,
             moved: false,
+            shared: self.shares_empty(&key.id),
             highlighted: None,
         };
         if !fits(geometry.keyboard_rect, down, radius) {
@@ -146,7 +225,15 @@ impl Engine {
             return;
         }
         let (n, start) = (chakra.count, chakra.start_angle);
-        chakra.highlighted = element_at(from, at, n, start, dead);
+        let shared = self
+            .key(chakra.key)
+            .and_then(|k| k.array.as_ref())
+            .filter(|_| chakra.shared)
+            .map(|array| shared_ranges(array, start));
+        chakra.highlighted = match shared {
+            Some(ranges) => range_at(&ranges, from, at, dead),
+            None => element_at(from, at, n, start, dead),
+        };
     }
 
     pub(super) fn chakra_output(&self, chakra: &ChakraTouch) -> Option<String> {

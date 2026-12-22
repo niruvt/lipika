@@ -137,6 +137,8 @@ typedef struct {
     size_t angles_len;
     const ScKeyCompass *compass;
     size_t compass_len;
+    const ScStr *share_empty;
+    size_t share_empty_len;
 } ScEvent;
 
 typedef struct {

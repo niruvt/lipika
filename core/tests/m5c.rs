@@ -101,6 +101,7 @@ fn engine(layout: &[u8]) -> Engine {
         start_angle: -18.0,
         per_key: Vec::new(),
         compass: Vec::new(),
+        share_empty: Vec::new(),
     });
     engine
 }

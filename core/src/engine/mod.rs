@@ -68,6 +68,7 @@ pub struct Wheel {
     pub start_angle: f32,
     pub per_key: Vec<(KeyId, f32)>,
     pub compass: Vec<(KeyId, Compass)>,
+    pub share_empty: Vec<KeyId>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -129,6 +130,7 @@ pub enum Event {
         start_angle: f32,
         per_key: Vec<(KeyId, f32)>,
         compass: Vec<(KeyId, Compass)>,
+        share_empty: Vec<KeyId>,
     },
     PickElement {
         key: KeyId,
@@ -658,6 +660,9 @@ impl Engine {
                 }
             }
         }
+        if !picked && !searching && !converting {
+            actions = self.compose_with_before(actions);
+        }
         let actions = if searching {
             self.search_input(actions)
         } else if converting {
@@ -675,6 +680,37 @@ impl Engine {
         }
         self.save_if_due(&mut actions);
         actions
+    }
+
+    fn compose_with_before(&self, actions: Vec<Action>) -> Vec<Action> {
+        let mut before = self.before_cursor.clone();
+        let mut out = Vec::with_capacity(actions.len());
+        for action in actions {
+            match action {
+                Action::Commit(text) if !text.is_empty() => {
+                    let cluster = before[text::last_cluster(&before)..].to_string();
+                    let joined = text::nfc(&format!("{cluster}{text}"));
+                    let parts = cluster.chars().count() + text.chars().count();
+                    if !cluster.is_empty() && joined.chars().count() < parts {
+                        before.truncate(before.len() - cluster.len());
+                        before.push_str(&joined);
+                        out.push(Action::DeleteBefore(cluster));
+                        out.push(Action::Commit(joined));
+                    } else {
+                        before.push_str(&text);
+                        out.push(Action::Commit(text));
+                    }
+                }
+                Action::DeleteBefore(text) => {
+                    if let Some(rest) = before.strip_suffix(text.as_str()) {
+                        before = rest.to_string();
+                    }
+                    out.push(Action::DeleteBefore(text));
+                }
+                other => out.push(other),
+            }
+        }
+        out
     }
 
     fn provisional_word(&self) -> Option<&str> {
@@ -872,11 +908,13 @@ impl Engine {
                 start_angle,
                 per_key,
                 compass,
+                share_empty,
             } => {
                 let wheel = Wheel {
                     start_angle,
                     per_key,
                     compass,
+                    share_empty,
                 };
                 let layout = self.layout().id.clone();
                 self.wheels.insert(layout, wheel);
@@ -1081,7 +1119,11 @@ impl Engine {
         let chakra = self.touches.values().find_map(|t| t.chakra)?;
         let key = self.key(chakra.key)?;
         let array = key.array.as_ref()?;
-        let mut elements = chakra::element_ranges(array, chakra.start_angle);
+        let mut elements = if chakra.shared {
+            chakra::shared_ranges(array, chakra.start_angle)
+        } else {
+            chakra::element_ranges(array, chakra.start_angle)
+        };
         for range in &mut elements {
             if range.first == range.last && !range.text.is_empty() {
                 let output = chakra::element_output(key, range.first);
@@ -1099,6 +1141,12 @@ impl Engine {
 
     fn key_id(&self, key_ref: KeyRef) -> Option<KeyId> {
         self.key(key_ref).map(|k| k.id.clone())
+    }
+
+    fn shares_empty(&self, id: &str) -> bool {
+        self.wheels
+            .get(&self.layout().id)
+            .is_some_and(|w| w.share_empty.iter().any(|k| k == id))
     }
 
     fn start_angle(&self, id: &str) -> f32 {
