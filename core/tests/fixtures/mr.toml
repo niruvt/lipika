@@ -60,12 +60,13 @@ swipeable = false
 
 [key.space]
 action = "space"
-long_press = { action = "next_input_method" }
+long_press = { action = "layouts" }
 array = false
 swipeable = false
 
 [key.enter]
 action = "enter"
+long_press = { action = "next_input_method" }
 array = false
 swipeable = false
 

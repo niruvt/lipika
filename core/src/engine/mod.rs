@@ -225,6 +225,7 @@ pub enum Action {
     NextInputMethod,
     Hide,
     DeleteSelection,
+    ShowLayouts,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -1187,7 +1188,7 @@ impl Engine {
                     self.last_input = None;
                     self.preview = None;
                 }
-                Action::NextInputMethod | Action::Hide => self.preview = None,
+                Action::NextInputMethod | Action::Hide | Action::ShowLayouts => self.preview = None,
                 _ => {}
             }
         }

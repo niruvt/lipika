@@ -32,8 +32,8 @@ A key's long-press (spec §3.1b) is an action to perform, a lock of the screen t
 ## Opens and ScreenReturn (L252–L263)
 A screen switch: the target screen and when to come back: `after_one` (the default), `stay` or `toggle`.
 
-## KeyAction (L276–L285)
-The special actions a key can perform: backspace, enter, space, next layout, next input method, hide. A key without a `label` shows a default label, and `label_id` gives the message ID of that label for each action (`label-backspace`, `label-enter`, …), so the shell renders it in the user's language.
+## KeyAction (L276–L286)
+The special actions a key can perform: backspace, enter, space, next layout, next input method, hide. A key without a `label` shows a default label, and `label_id` gives the message ID of that label for each action (`label-backspace`, `label-enter`, …), so the shell renders it in the user's language. `layouts` (A4b) asks for the shell's list of layouts; it is what every bundled space key does on a long press. `layouts` (A4b) asks for the shell's list of layouts; it is what every bundled space key does on a long press.
 
-## Physical and PhysicalSource (L314–L324)
+## Physical and PhysicalSource (L317–L327)
 The physical keyboard section. Characters come either from the operating system's keyboard layout (`os`) or from `map`, which maps W3C key codes such as `KeyK` to text.

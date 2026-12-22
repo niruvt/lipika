@@ -50,6 +50,7 @@ pub const SC_ACTION_NEXT_LAYOUT: u32 = 9;
 pub const SC_ACTION_NEXT_INPUT_METHOD: u32 = 10;
 pub const SC_ACTION_HIDE: u32 = 11;
 pub const SC_ACTION_DELETE_SELECTION: u32 = 12;
+pub const SC_ACTION_SHOW_LAYOUTS: u32 = 13;
 
 pub const SC_COMPASS_NONE: i32 = -1;
 
@@ -405,6 +406,7 @@ pub(crate) fn action(a: &Action) -> ScAction {
         Action::NextInputMethod => out.kind = SC_ACTION_NEXT_INPUT_METHOD,
         Action::Hide => out.kind = SC_ACTION_HIDE,
         Action::DeleteSelection => out.kind = SC_ACTION_DELETE_SELECTION,
+        Action::ShowLayouts => out.kind = SC_ACTION_SHOW_LAYOUTS,
     }
     out
 }

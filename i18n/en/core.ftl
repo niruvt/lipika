@@ -57,5 +57,6 @@ label-enter = Enter
 label-space = Space
 label-next-layout = Next layout
 label-next-input-method = Next input method
+label-layouts = Layouts
 label-hide = Hide keyboard
 label-emoji = Emoji

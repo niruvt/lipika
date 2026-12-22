@@ -203,6 +203,7 @@ fn action_name(a: KeyAction) -> &'static str {
         KeyAction::Space => "space",
         KeyAction::NextLayout => "next_layout",
         KeyAction::NextInputMethod => "next_input_method",
+        KeyAction::Layouts => "layouts",
         KeyAction::Hide => "hide",
         KeyAction::Emoji => "emoji",
     }

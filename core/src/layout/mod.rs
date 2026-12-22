@@ -280,6 +280,7 @@ pub enum KeyAction {
     Space,
     NextLayout,
     NextInputMethod,
+    Layouts,
     Hide,
     Emoji,
 }
@@ -292,6 +293,7 @@ impl KeyAction {
             "space" => Some(Self::Space),
             "next_layout" => Some(Self::NextLayout),
             "next_input_method" => Some(Self::NextInputMethod),
+            "layouts" => Some(Self::Layouts),
             "hide" => Some(Self::Hide),
             "emoji" => Some(Self::Emoji),
             _ => None,
@@ -305,6 +307,7 @@ impl KeyAction {
             Self::Space => ids::LABEL_SPACE,
             Self::NextLayout => ids::LABEL_NEXT_LAYOUT,
             Self::NextInputMethod => ids::LABEL_NEXT_INPUT_METHOD,
+            Self::Layouts => ids::LABEL_LAYOUTS,
             Self::Hide => ids::LABEL_HIDE,
             Self::Emoji => ids::LABEL_EMOJI,
         }

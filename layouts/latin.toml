@@ -32,7 +32,7 @@ swipeable = false
 action = "space"
 array = false
 swipeable = false
-long_press = { action = "next_input_method" }
+long_press = { action = "layouts" }
 
 [key.enter]
 action = "enter"

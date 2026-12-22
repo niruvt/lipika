@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.PointF
 import android.graphics.RectF
 import android.os.Build
 import android.os.SystemClock
@@ -14,12 +13,10 @@ import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
-import android.view.ViewConfiguration
 import android.view.WindowInsets
 import android.widget.PopupMenu
 import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.hypot
 import kotlin.math.min
 
 data class DrawnKey(
@@ -66,9 +63,6 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val wheel = WheelPopup(context, this)
     private var wheelSince = 0L
     private val showWheel = Runnable { updateWheel() }
-    private var spacePointer = -1
-    private var spaceDown = PointF()
-    private val spaceLongPress = Runnable { pickInputMethod() }
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -245,7 +239,6 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
 
     override fun onDetachedFromWindow() {
         removeCallbacks(showWheel)
-        removeCallbacks(spaceLongPress)
         wheel.hide()
         super.onDetachedFromWindow()
     }
@@ -282,55 +275,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         wheel.show(shown)
     }
 
-    private fun watchSpace(event: MotionEvent) {
-        val i = event.actionIndex
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                val x = event.getX(i)
-                val y = event.getY(i)
-                if (spacePointer < 0 && keys.any { it.action == "space" && it.rect.contains(x, y) }) {
-                    spacePointer = event.getPointerId(i)
-                    spaceDown = PointF(x, y)
-                    postDelayed(spaceLongPress, ViewConfiguration.getLongPressTimeout().toLong())
-                }
-            }
-            MotionEvent.ACTION_MOVE -> {
-                val k = event.findPointerIndex(spacePointer)
-                val slop = ViewConfiguration.get(context).scaledTouchSlop
-                if (k >= 0 && hypot(event.getX(k) - spaceDown.x, event.getY(k) - spaceDown.y) > slop) {
-                    endSpace()
-                }
-            }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
-                if (event.getPointerId(i) == spacePointer) {
-                    endSpace()
-                }
-            }
-            MotionEvent.ACTION_CANCEL -> endSpace()
-        }
-    }
-
-    private fun endSpace() {
-        spacePointer = -1
-        removeCallbacks(spaceLongPress)
-    }
-
-    private fun pickInputMethod() {
-        val pointer = spacePointer
-        endSpace()
-        val engine = host.engine ?: return
-        try {
-            host.apply(engine.cancel(pointer, SystemClock.uptimeMillis()))
-            state = engine.state()
-        } catch (e: CoreException) {
-            host.report(e)
-        }
-        spaceCancelled = pointer
-        invalidate()
-        showLayoutMenu()
-    }
-
-    private fun showLayoutMenu() {
+    fun showLayoutMenu() {
         val all = runCatching { Prefs.layouts(context) }.getOrDefault(emptyList())
         val enabled = Prefs.enabled(context, all)
         val shown = Prefs.ordered(context, all).filter { it.id in enabled }
@@ -361,8 +306,6 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         }
         runCatching { menu.show() }
     }
-
-    private var spaceCancelled = -1
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -399,16 +342,6 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             getLocationOnScreen(origin)
             if (origin[1] != sentTop) {
                 refresh()
-            }
-        }
-        watchSpace(event)
-        val lifted = event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_POINTER_UP
-        if (spaceCancelled >= 0 && event.getPointerId(event.actionIndex) == spaceCancelled) {
-            if (lifted || event.actionMasked == MotionEvent.ACTION_CANCEL) {
-                spaceCancelled = -1
-            }
-            if (lifted) {
-                return true
             }
         }
         try {

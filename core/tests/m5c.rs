@@ -327,10 +327,17 @@ fn long_press_runs_its_action_after_the_delay() {
     let first = e.handle_event(down(1, 4, 0));
     assert!(first.contains(&Action::RequestTimer { at: 400 }));
     assert!(e.handle_event(Event::Timer { t: 399 }).is_empty());
-    assert!(e
-        .handle_event(Event::Timer { t: 400 })
-        .contains(&Action::NextInputMethod));
+    let fired = e.handle_event(Event::Timer { t: 400 });
+    assert!(fired.contains(&Action::ShowLayouts), "{fired:?}");
+    assert!(!fired.contains(&Action::NextInputMethod) && !fired.contains(&Action::NextLayout));
     assert!(commits(&e.handle_event(up(1, 4, 450))).is_empty());
+    assert_eq!(e.state().layout, "mr");
+
+    e.handle_event(down(1, 6, 1000));
+    let fired = e.handle_event(Event::Timer { t: 1400 });
+    assert!(fired.contains(&Action::NextInputMethod), "{fired:?}");
+    assert!(!fired.contains(&Action::ShowLayouts));
+    e.handle_event(up(1, 6, 1450));
 }
 
 #[test]

@@ -213,6 +213,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
                 ActionKind.NEXT_INPUT_METHOD -> nextInputMethod()
                 ActionKind.HIDE -> requestHideSelf(0)
                 ActionKind.DELETE_SELECTION -> ic?.commitText("", 1)
+                ActionKind.SHOW_LAYOUTS -> keyboard?.showLayoutMenu()
                 ActionKind.PASS_THROUGH -> Unit
             }
         }

@@ -95,6 +95,7 @@ pub mod ids {
     pub const LABEL_SPACE: &str = "label-space";
     pub const LABEL_NEXT_LAYOUT: &str = "label-next-layout";
     pub const LABEL_NEXT_INPUT_METHOD: &str = "label-next-input-method";
+    pub const LABEL_LAYOUTS: &str = "label-layouts";
     pub const LABEL_HIDE: &str = "label-hide";
     pub const LABEL_EMOJI: &str = "label-emoji";
 
@@ -158,6 +159,7 @@ pub mod ids {
         LABEL_SPACE,
         LABEL_NEXT_LAYOUT,
         LABEL_NEXT_INPUT_METHOD,
+        LABEL_LAYOUTS,
         LABEL_HIDE,
         LABEL_EMOJI,
     ];

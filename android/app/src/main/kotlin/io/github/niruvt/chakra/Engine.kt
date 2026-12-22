@@ -48,6 +48,7 @@ object ActionKind {
     const val NEXT_INPUT_METHOD = 10
     const val HIDE = 11
     const val DELETE_SELECTION = 12
+    const val SHOW_LAYOUTS = 13
 }
 
 object FieldPurpose {

@@ -20,11 +20,11 @@ On Marathi trakar, क्र has its own ID and records क as its source, with 
 ## Test 46: preview (L294–L321)
 In the Marathi fixture, adding र् as a second trigger next to ् is rejected as redundant, and so is the same trigger twice. Swiping क to halant types क् and starts the preview with prefix क् on the consonant group. ख् extends it to क्ख्. खा (not ending in halant) ends it. It also ends after an action key (space) and after a `Context` change. Throughout, the typed text is exactly what the keys type.
 
-## Test 47: long-press (L323–L374)
-Holding space asks for a timer at 400 ms; nothing happens at 399, the input-method switch happens at 400, and the release types no space. Holding nukta locks its screen: two nukta letters are typed and the screen stays, until the nukta key on that screen is pressed. Removing the nukta key from the nukta screen is rejected, because its lock could never be released. Holding `.` opens its page `long_press.dot`, where one key is typed and the page closes. Holding `y`, whose array is open, never fires its long-press; the release types `y`.
+## Test 47: long-press (L323–L381)
+Holding space asks for a timer at 400 ms; nothing happens at 399; at 400 only `ShowLayouts` is emitted (no input-method switch, no layout switch, A4b), and the release types no space. Holding enter, whose long press is `next_input_method`, still fires `NextInputMethod`. Holding nukta locks its screen: two nukta letters are typed and the screen stays, until the nukta key on that screen is pressed. Removing the nukta key from the nukta screen is rejected, because its lock could never be released. Holding `.` opens its page `long_press.dot`, where one key is typed and the page closes. Holding `y`, whose array is open, never fires its long-press; the release types `y`.
 
-## Test 48: master file and layout order (L376–L403)
+## Test 48: master file and layout order (L383–L410)
 The fixture master file starts on Marathi. With `layout_order = ["en"]`, English comes first, and its `next_layout` key moves to Marathi, the next in master order. With `enabled` limited to Kannada and English, the same key moves to Kannada instead, and the unknown id `zz` in `layout_order` gives a warning. Enabling only unknown ids, using one layout id twice, or giving fewer layouts than the master file names are rejected.
 
-## Test 49: backspace availability (L405–L424)
+## Test 49: backspace availability (L412–L431)
 Marathi and Latin offer `grapheme` as their default; Kannada offers `akshara` as default and no `grapheme`, both from the engine and from the parsed layout. Settings asking for `grapheme` on Kannada are rejected, and so is a Kannada layout that declares it.

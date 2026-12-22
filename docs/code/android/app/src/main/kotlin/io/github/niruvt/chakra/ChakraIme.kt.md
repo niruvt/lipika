@@ -14,8 +14,8 @@ Creates the keyboard view. When a text field gets focus, settings changed since 
 ## sendContext and purpose (L164–L194)
 Sends up to 256 characters before the cursor, the field's purpose (password, number, phone, email, address, normal) from Android's input type, and the field's no-personalised-learning flag. Each context also says whether the app has text selected (`getSelectedText`), so backspace can delete the selection (spec §6).
 
-## apply and fire (L196–L241)
-Carries out actions in order: commit, composing text, deletion (by the text's length in UTF-16 units, Android's unit), redrawing after a state change, timers at the time the core asked for, a haptic tap, storing the encrypted learning data (written to a temporary file and renamed, so a crash never leaves half a file), switching input method and hiding. A timer sends a `Timer` event when it fires. `DELETE_SELECTION` commits empty text, which replaces the selection with nothing.
+## apply and fire (L196–L242)
+Carries out actions in order: commit, composing text, deletion (by the text's length in UTF-16 units, Android's unit), redrawing after a state change, timers at the time the core asked for, a haptic tap, storing the encrypted learning data (written to a temporary file and renamed, so a crash never leaves half a file), switching input method and hiding. A timer sends a `Timer` event when it fires. `DELETE_SELECTION` commits empty text, which replaces the selection with nothing. `SHOW_LAYOUTS` opens the keyboard view's layout menu; `NEXT_INPUT_METHOD` still switches directly (for keys or physical keyboards that ask for it).
 
-## pickInputMethod, nextInputMethod and report (L243–L268)
+## pickInputMethod, nextInputMethod and report (L244–L269)
 Switches to the next keyboard the way each Android version allows. Errors are logged.
