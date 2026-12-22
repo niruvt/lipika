@@ -9,7 +9,8 @@ from pathlib import Path
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 LEVELS = [5, 4, 3, 2, 1]
 LANGUAGES = {
-    "devanagari": "MainLanguage",
+    "marathi": "MainLanguage",
+    "hindi": "MainLanguage",
     "bangla": "BanglaLanguage",
     "asomiya": "AsomiyaLanguage",
     "gujarati": "GujaratiLanguage",
@@ -26,7 +27,8 @@ SPECIAL = {
     "@string/emoji": "emoji",
 }
 OVERRIDES = {
-    "devanagari": {"51": "ऱ्य"},
+    "marathi": {"51": "ऱ्य"},
+    "hindi": {"51": "ऱ्य"},
     "asomiya": {"36": "শ্ৰ", "37": "ত্ৰ"},
     "malayalam": {"49": "഻"},
 }

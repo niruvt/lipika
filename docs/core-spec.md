@@ -86,7 +86,7 @@ swarachakra/
 - A master file lists the layout files in their default order:
 ```toml
 format_version = 1
-layouts = ["devanagari.toml", "malayalam.toml", "bangla.toml", "latin.toml"]
+layouts = ["marathi.toml", "hindi.toml", "malayalam.toml", "bangla.toml", "latin.toml"]
 emoji = true                        # emoji screen on or off by default
 ```
 - The engine is created from the master file plus the bytes of every layout it names; layout `id`s must be unique. User settings `layout_order` and `enabled` (lists of layout ids, edited by the front ends) override the master's order; layouts missing from `layout_order` follow at the end in master order; unknown ids are ignored with a warning. `next_layout` cycles through the enabled layouts in that order. At least one layout must be enabled.

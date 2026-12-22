@@ -163,5 +163,9 @@ fn next_words_follow_a_space() {
         picked,
         [Action::Commit("येतो ".to_string()), Action::StateChanged]
     );
-    assert!(texts(&e).is_empty());
+    let endings = texts(&e);
+    assert!(
+        !endings.is_empty() && endings.iter().all(|t| t.starts_with('+')),
+        "{endings:?}"
+    );
 }

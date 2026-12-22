@@ -1,12 +1,12 @@
 format_version = 1
 
 [layout]
-id = "devanagari"
-name = "देवनागरी"
-display_names = { en = "Devanagari" }
+id = "marathi"
+name = "मराठी"
+display_names = { en = "Marathi" }
 script = "Deva"
-languages = ["mr", "hi"]
-word_sources = [{ file = "hi-hunspell.dic.gz", format = "hunspell", role = "words" }]
+languages = ["mr"]
+word_sources = [{ file = "mr-hunspell.dic.gz", format = "hunspell", role = "words" }]
 direction = "ltr"
 swipe_allowed = false
 
@@ -171,7 +171,7 @@ array = false
 
 
 [inflection]
-affixes = "hi-hunspell.aff"
+affixes = "mr-hunspell.aff"
 
 [[inflection.class]]
 name = "mr-consonant"

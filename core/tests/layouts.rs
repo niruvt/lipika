@@ -5,16 +5,14 @@ use swarachakra_core::layout;
 use swarachakra_core::message::ids;
 
 const KEYBOARDS: &[u8] = include_bytes!("../../layouts/keyboards.toml");
-const FILES: [(&str, &[u8]); 10] = [
+const FILES: [(&str, &[u8]); 11] = [
     ("asomiya", include_bytes!("../../layouts/asomiya.toml")),
     ("odia", include_bytes!("../../layouts/odia.toml")),
     ("kannada", include_bytes!("../../layouts/kannada.toml")),
     ("gujarati", include_bytes!("../../layouts/gujarati.toml")),
     ("telugu", include_bytes!("../../layouts/telugu.toml")),
-    (
-        "devanagari",
-        include_bytes!("../../layouts/devanagari.toml"),
-    ),
+    ("marathi", include_bytes!("../../layouts/marathi.toml")),
+    ("hindi", include_bytes!("../../layouts/hindi.toml")),
     ("punjabi", include_bytes!("../../layouts/punjabi.toml")),
     ("bangla", include_bytes!("../../layouts/bangla.toml")),
     ("malayalam", include_bytes!("../../layouts/malayalam.toml")),
@@ -44,9 +42,19 @@ struct Script {
     digit_one: &'static str,
 }
 
-const SCRIPTS: [Script; 9] = [
+const SCRIPTS: [Script; 10] = [
     Script {
-        id: "devanagari",
+        id: "marathi",
+        consonant: "क",
+        sign_i: "ि",
+        vowel: "अ",
+        vowel_aa: "आ",
+        trakar: Some(("रकार", "क्र")),
+        symbols: "चिन्हे",
+        digit_one: "१",
+    },
+    Script {
+        id: "hindi",
         consonant: "क",
         sign_i: "ि",
         vowel: "अ",
@@ -294,6 +302,19 @@ fn the_bundled_dictionaries_load_into_their_layouts() {
             assert!(size > 1000, "{}: only {size} typable words", source.file);
             loaded += 1;
         }
+        if let Some(file) = &parsed.inflection.affixes {
+            let path = format!("{}/../words/{file}", env!("CARGO_MANIFEST_DIR"));
+            let data = std::fs::read(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+            let added = e.add_word_source(
+                &parsed.id,
+                layout::WordFormat::Hunspell,
+                layout::WordRole::Affixes,
+                &data,
+            );
+            assert!(added.is_ok(), "{file}: {added:?}");
+        }
     }
-    assert!(loaded >= 7);
+    assert!(loaded >= 8);
+    let marathi = e.lexicon("marathi").expect("marathi lexicon");
+    assert!(marathi.is_known("घराला"));
 }

@@ -1,8 +1,8 @@
 use swarachakra_core::engine::*;
 use swarachakra_core::state::SuggestionKind;
 
-const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"devanagari.toml\"]\n";
-const DEVANAGARI: &[u8] = include_bytes!("../../layouts/devanagari.toml");
+const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\"]\n";
+const DEVANAGARI: &[u8] = include_bytes!("../../layouts/marathi.toml");
 const DEFAULTS: &str = "format_version = 1\n";
 const QUICK: u64 = 300;
 
@@ -173,7 +173,7 @@ fn a_selection_or_another_mode_never_opens_a_list() {
     e.handle_event(Event::Timer { t: 1000 });
     assert!(choices(&e).is_empty());
     for mode in ["peel", "code_point", "akshara", "word"] {
-        let settings = format!("format_version = 1\n[layout.devanagari]\nbackspace = \"{mode}\"\n");
+        let settings = format!("format_version = 1\n[layout.marathi]\nbackspace = \"{mode}\"\n");
         let mut e = engine(&settings);
         context(&mut e, "उष्ट्या", false);
         assert!(!deleted(&tap(&mut e, 0)).is_empty(), "{mode}");

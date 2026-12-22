@@ -14,17 +14,15 @@ const LAYOUT: &str = "format_version = 1\n[layout]\nid = \"x\"\nname = \"X\"\n\
                       [screen.main]\nkeys = [\"a\", \"b\", \"@bksp\"]\n";
 const SETTINGS: &str = "format_version = 1\n";
 const HIVE: &[u8] = include_bytes!("../../android/app/src/main/assets/shell/hive.toml");
-const LAYOUT_FILES: [(&str, &[u8]); 10] = [
+const LAYOUT_FILES: [(&str, &[u8]); 11] = [
     ("asomiya", include_bytes!("../../layouts/asomiya.toml")),
     ("bangla", include_bytes!("../../layouts/bangla.toml")),
-    (
-        "devanagari",
-        include_bytes!("../../layouts/devanagari.toml"),
-    ),
     ("gujarati", include_bytes!("../../layouts/gujarati.toml")),
+    ("hindi", include_bytes!("../../layouts/hindi.toml")),
     ("kannada", include_bytes!("../../layouts/kannada.toml")),
     ("latin", include_bytes!("../../layouts/latin.toml")),
     ("malayalam", include_bytes!("../../layouts/malayalam.toml")),
+    ("marathi", include_bytes!("../../layouts/marathi.toml")),
     ("odia", include_bytes!("../../layouts/odia.toml")),
     ("punjabi", include_bytes!("../../layouts/punjabi.toml")),
     ("telugu", include_bytes!("../../layouts/telugu.toml")),
