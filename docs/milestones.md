@@ -33,7 +33,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | A4 | Android bottom row and space bar (see "Milestone A4") | "Milestone A4" below | user's checklist | todo |
 | I1 | Inflection: stems and ending classes; provisional space (see "Milestone I1") | §9.1a, §9.2, tests 23, 71–74 | tests pass | done |
 | A4b | Space long-press really opens the layout list (see "Milestone A4b") | "Milestone A4b" below | test 47; on device | todo |
-| L1 | Korean and Japanese prototype layouts; core gaps they need (see "Milestone L1") | "Milestone L1" below | tests 67–70, layouts validate | todo |
+| L1 | Korean and Japanese prototype layouts; core gaps they need (see "Milestone L1") | "Milestone L1" below | tests 67–70, layouts validate | done |
 | A5 | Android: keyboard opens at once (see "Milestone A5") | "Milestone A5" below; §3.1, §5 (`layout_info()`, engine hand-over), §3.1f data line; tests 75–76 | tests pass; on device | todo |
 | A6 | Android: emoji tray, layout short name, icons, centred layout menu, layout arrows (see "Milestone A6") | "Milestone A6" below; §3.1 (`short_name`), §3.1f, §3.1b key actions; test 48 | tests 48, 75, 77; on device | todo |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below | tests to be planned | todo |
