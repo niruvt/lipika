@@ -4,6 +4,7 @@ use swarachakra_core::layout::{
     LongPress, Physical, PhysicalSource, Screen, ScreenReturn, TextDirection, WordFormat, WordRole,
 };
 use swarachakra_core::lexicon::Lexicon;
+use swarachakra_core::pack::Pack;
 use swarachakra_core::settings::BackspaceMode;
 use swarachakra_core::state::{OpenArray, Placement, State, SuggestionKind};
 use swarachakra_core::{Engine, Message, Translations};
@@ -165,6 +166,22 @@ fn conversion_source(s: &ConversionSource) -> Value {
         ConversionFormat::Skk => "skk",
     };
     json!({ "file": s.file, "format": format })
+}
+
+pub fn pack(p: &Pack) -> Value {
+    let files: Vec<Value> = p
+        .files
+        .iter()
+        .map(|f| json!({ "path": f.path, "role": f.role.name(), "sha256": f.sha256, "licence": f.licence }))
+        .collect();
+    json!({
+        "id": p.id,
+        "name": p.name,
+        "version": p.version,
+        "format": p.format,
+        "layouts": p.layouts,
+        "files": files,
+    })
 }
 
 pub fn modes(list: &[BackspaceMode]) -> Value {

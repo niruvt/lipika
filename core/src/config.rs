@@ -31,7 +31,7 @@ pub(crate) fn open(bytes: &[u8], limit: usize, version: i64) -> Result<Table, Ve
     }
 }
 
-fn load(bytes: &[u8], limit: usize) -> Result<Table, Message> {
+pub(crate) fn load(bytes: &[u8], limit: usize) -> Result<Table, Message> {
     if bytes.len() > limit {
         let m = Message::new(ids::FILE_TOO_LARGE)
             .arg("limit", limit)

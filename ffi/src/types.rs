@@ -187,7 +187,11 @@ pub(crate) unsafe fn arg_text<'a>(s: ScStr, name: &'static str) -> Result<&'a st
     std::str::from_utf8(raw).map_err(|_| Bad::Utf8(name))
 }
 
-unsafe fn list<'a, T>(ptr: *const T, len: usize, name: &'static str) -> Result<&'a [T], Bad> {
+pub(crate) unsafe fn list<'a, T>(
+    ptr: *const T,
+    len: usize,
+    name: &'static str,
+) -> Result<&'a [T], Bad> {
     if len == 0 {
         return Ok(&[]);
     }

@@ -407,7 +407,8 @@ fn layouts_follow_settings_order_limited_to_enabled() {
     let twice = b"format_version = 1\nlayouts = [\"a.toml\", \"b.toml\"]\n";
     let found = engine_errors(twice, &[MR, MR], DEFAULTS);
     assert!(found.contains(&ids::MASTER_DUPLICATE_LAYOUT));
-    assert!(engine_errors(THREE, &[MR], DEFAULTS).contains(&ids::MASTER_LAYOUT_COUNT));
+    let installed = layout_engine(THREE, &[MR], DEFAULTS);
+    assert_eq!(installed.state().layout, "mr");
 }
 
 #[test]

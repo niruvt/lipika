@@ -23,8 +23,8 @@ In the Marathi fixture, adding र् as a second trigger next to ् is rejecte
 ## Test 47: long-press (L324–L382)
 Holding space asks for a timer at 400 ms; nothing happens at 399; at 400 only `ShowLayouts` is emitted (no input-method switch, no layout switch, A4b), and the release types no space. Holding enter, whose long press is `next_input_method`, still fires `NextInputMethod`. Holding nukta locks its screen: two nukta letters are typed and the screen stays, until the nukta key on that screen is pressed. Removing the nukta key from the nukta screen is rejected, because its lock could never be released. Holding `.` opens its page `long_press.dot`, where one key is typed and the page closes. Holding `y`, whose array is open, never fires its long-press; the release types `y`.
 
-## Test 48: master file and layout order (L384–L411)
-The fixture master file starts on Marathi. With `layout_order = ["en"]`, English comes first, and its `next_layout` key moves to Marathi, the next in master order. With `enabled` limited to Kannada and English, the same key moves to Kannada instead, and the unknown id `zz` in `layout_order` gives a warning. Enabling only unknown ids, using one layout id twice, or giving fewer layouts than the master file names are rejected.
+## Test 48: master file and layout order (L384–L412)
+The fixture master file starts on Marathi. With `layout_order = ["en"]`, English comes first, and its `next_layout` key moves to Marathi, the next in master order. With `enabled` limited to Kannada and English, the same key moves to Kannada instead, and the unknown id `zz` in `layout_order` gives a warning. Enabling only unknown ids or using one layout id twice is rejected. Since P1, giving fewer layouts than the master file names is fine: the master only orders the layouts that are installed, so an engine with Marathi alone starts on Marathi.
 
-## Test 49: backspace availability (L413–L432)
+## Test 49: backspace availability (L414–L433)
 Marathi and Latin offer `grapheme` as their default; Kannada offers `akshara` as default and no `grapheme`, both from the engine and from the parsed layout. Settings asking for `grapheme` on Kannada are rejected, and so is a Kannada layout that declares it.

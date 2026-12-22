@@ -177,6 +177,8 @@ int32_t sc_load_translations(ScEngine *engine, ScStr locale, ScStr data);
 int32_t sc_message(ScEngine *engine, ScStr id, ScStr args_json, ScStr *out);
 int32_t sc_unicode_version(uint32_t *major, uint32_t *minor, uint32_t *patch);
 int32_t sc_toml_to_json(ScStr toml, ScBuffer *out);
+int32_t sc_check_pack(ScStr manifest, ScStr signature, const ScStr *paths, const ScStr *contents,
+                      size_t file_count, const uint8_t *keys, size_t key_count, ScBuffer *out);
 void sc_free_buffer(ScBuffer buffer);
 int32_t sc_last_error(ScEngine *engine, ScStr *out);
 

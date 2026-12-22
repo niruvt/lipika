@@ -84,8 +84,13 @@ pub mod ids {
     pub const FFI_NO_ENGINE: &str = "ffi-no-engine";
     pub const FFI_PANIC: &str = "ffi-panic";
 
-    pub const MASTER_LAYOUT_COUNT: &str = "master-layout-count";
     pub const MASTER_DUPLICATE_LAYOUT: &str = "master-duplicate-layout";
+    pub const PACK_UNTRUSTED_KEY: &str = "pack-untrusted-key";
+    pub const PACK_BAD_SIGNATURE: &str = "pack-bad-signature";
+    pub const PACK_FILE_MISSING: &str = "pack-file-missing";
+    pub const PACK_FILE_EXTRA: &str = "pack-file-extra";
+    pub const PACK_HASH_MISMATCH: &str = "pack-hash-mismatch";
+    pub const PACK_FORMAT_NEWER: &str = "pack-format-newer";
     pub const SETTINGS_UNKNOWN_LAYOUT: &str = "settings-unknown-layout";
     pub const SETTINGS_NO_LAYOUT_ENABLED: &str = "settings-no-layout-enabled";
     pub const SETTINGS_BACKSPACE_UNAVAILABLE: &str = "settings-backspace-unavailable";
@@ -150,8 +155,13 @@ pub mod ids {
         FFI_INVALID_ARGUMENT,
         FFI_NO_ENGINE,
         FFI_PANIC,
-        MASTER_LAYOUT_COUNT,
         MASTER_DUPLICATE_LAYOUT,
+        PACK_UNTRUSTED_KEY,
+        PACK_BAD_SIGNATURE,
+        PACK_FILE_MISSING,
+        PACK_FILE_EXTRA,
+        PACK_HASH_MISMATCH,
+        PACK_FORMAT_NEWER,
         SETTINGS_UNKNOWN_LAYOUT,
         SETTINGS_NO_LAYOUT_ENABLED,
         SETTINGS_BACKSPACE_UNAVAILABLE,

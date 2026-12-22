@@ -12,6 +12,7 @@ pub mod lexicon;
 pub mod limits;
 pub mod master;
 pub mod message;
+pub mod pack;
 pub mod settings;
 pub mod shell;
 pub mod speech;

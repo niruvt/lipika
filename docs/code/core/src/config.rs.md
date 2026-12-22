@@ -12,7 +12,7 @@ A collector with two lists, errors and warnings. Every reading function receives
 The front door for both file kinds. It takes the raw bytes, the size limit and the supported format version. It returns either the parsed tree or a list of errors. That is Rust's `Result` type: a value that holds either `Ok(...)` or `Err(...)`, never both. A failure here (too large, not text, broken TOML, wrong version) means nothing else can be checked, so it returns at once with that single error.
 
 ## load (L34–L49)
-Checks the size before looking at the content, so an oversized file costs nothing. It then requires UTF-8 text, drops a leading byte-order mark if an editor added one, and hands the text to the toml crate. If the TOML is broken, the crate's error becomes a `config-toml-syntax` message.
+Also used directly for files without `format_version`, such as a pack's `pack.toml`. Checks the size before looking at the content, so an oversized file costs nothing. It then requires UTF-8 text, drops a leading byte-order mark if an editor added one, and hands the text to the toml crate. If the TOML is broken, the crate's error becomes a `config-toml-syntax` message.
 
 ## line_column (L51–L59)
 Parsers report an error position as a byte offset. People think in lines and columns, so this turns the offset into both. It counts the newlines before the offset to get the line, then counts the characters (not bytes, because Devanagari and Arabic letters take several bytes each) from the start of that line to get the column. The i18n module uses it for catalog syntax errors too.

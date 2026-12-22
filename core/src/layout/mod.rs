@@ -8,6 +8,7 @@ use crate::settings::BackspaceMode;
 pub use parse::parse_layout;
 
 pub const FORMAT_VERSION: i64 = 1;
+pub const LAYOUT_FORMAT: i64 = FORMAT_VERSION;
 
 pub const MIN_ELEMENTS: usize = 2;
 

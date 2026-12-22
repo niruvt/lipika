@@ -20,10 +20,7 @@ pub fn parse_master(bytes: &[u8]) -> Result<Parsed<Master>, Vec<Message>> {
     let mut d = Diag::default();
     check_fields(&root, "", &[TOP_FIELDS], &mut d);
     let mut layouts = Vec::new();
-    if let Some(list) = require(&root, "layouts", "", &mut d, opt_array) {
-        if list.is_empty() {
-            d.error(invalid_value("layouts".to_string(), ""));
-        }
+    if let Some(list) = opt_array(&root, "layouts", "", &mut d) {
         for (i, v) in list.iter().enumerate() {
             match v {
                 Value::String(name) if !name.is_empty() => layouts.push(name.clone()),

@@ -319,30 +319,32 @@ impl Engine {
     ) -> Result<Self, Vec<Message>> {
         let master = crate::master::parse_master(master_bytes)?;
         let master_emoji = master.value.emoji;
-        let files = &master.value.layouts;
-        if files.len() != layout_bytes.len() {
-            let m = Message::new(ids::MASTER_LAYOUT_COUNT)
-                .arg("expected", files.len())
-                .arg("actual", layout_bytes.len());
-            return Err(vec![m]);
-        }
+        let named = &master.value.layouts;
         let mut warnings = master.warnings;
         let mut errors = Vec::new();
         let mut layouts: Vec<Layout> = Vec::new();
-        for (file, bytes) in files.iter().zip(layout_bytes) {
+        for (i, bytes) in layout_bytes.iter().enumerate() {
+            let file = format!("#{}", i + 1);
             match crate::layout::parse_layout(bytes) {
                 Ok(parsed) => {
                     let id = parsed.value.id.clone();
                     if layouts.iter().any(|l| l.id == id) {
                         let m = Message::new(ids::MASTER_DUPLICATE_LAYOUT);
-                        errors.push(m.arg("id", id).arg("file", file));
+                        errors.push(m.arg("id", id).arg("file", &file));
                     }
-                    warnings.extend(parsed.warnings.into_iter().map(|m| m.arg("file", file)));
+                    warnings.extend(parsed.warnings.into_iter().map(|m| m.arg("file", &file)));
                     layouts.push(parsed.value);
                 }
-                Err(found) => errors.extend(found.into_iter().map(|m| m.arg("file", file))),
+                Err(found) => errors.extend(found.into_iter().map(|m| m.arg("file", &file))),
             }
         }
+        let rank = |id: &str| {
+            named
+                .iter()
+                .position(|n| n == id || n.strip_suffix(".toml") == Some(id))
+                .unwrap_or(usize::MAX)
+        };
+        layouts.sort_by(|a, b| rank(&a.id).cmp(&rank(&b.id)).then_with(|| a.id.cmp(&b.id)));
         if !errors.is_empty() {
             return Err(errors);
         }

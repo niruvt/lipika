@@ -8,9 +8,10 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use serde_json::Value;
 use swarachakra_core::layout::{WordFormat, WordRole};
 use swarachakra_core::message::ids;
+use swarachakra_core::pack::{check_pack, PUBLIC_KEY_BYTES};
 use swarachakra_core::shell::read_shell_config;
 use swarachakra_core::{text, Action, Engine, Message};
-use types::{arg_bytes, arg_text, Bad};
+use types::{arg_bytes, arg_text, list, Bad};
 
 pub use types::*;
 
@@ -501,6 +502,69 @@ pub unsafe extern "C" fn sc_toml_to_json(toml: ScStr, out: *mut ScBuffer) -> i32
         };
         match parsed {
             Ok(table) => (SC_OK, Value::from(serde_json::to_value(table).ok())),
+            Err(errors) => (SC_ERROR, json::messages(&errors, None)),
+        }
+    }));
+    let (code, value) = match result {
+        Ok(pair) => pair,
+        Err(_) => return SC_PANIC,
+    };
+    match buffer(value.to_string().into_bytes(), out) {
+        Ok(()) => code,
+        Err(_) => SC_NULL_ARGUMENT,
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn sc_check_pack(
+    manifest: ScStr,
+    signature: ScStr,
+    paths: *const ScStr,
+    contents: *const ScStr,
+    file_count: usize,
+    keys: *const u8,
+    key_count: usize,
+    out: *mut ScBuffer,
+) -> i32 {
+    if out.is_null() {
+        return SC_NULL_ARGUMENT;
+    }
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let read = || -> Result<_, Bad> {
+            let manifest = unsafe { arg_bytes(manifest, "manifest") }?;
+            let signature = unsafe { arg_bytes(signature, "signature") }?;
+            let paths = unsafe { list(paths, file_count, "paths") }?;
+            let contents = unsafe { list(contents, file_count, "contents") }?;
+            let mut files = Vec::with_capacity(file_count);
+            for (path, bytes) in paths.iter().zip(contents) {
+                files.push((unsafe { arg_text(*path, "paths") }?, unsafe {
+                    arg_bytes(*bytes, "contents")
+                }?));
+            }
+            let key_bytes = key_count
+                .checked_mul(PUBLIC_KEY_BYTES)
+                .ok_or(Bad::Value("keys"))?;
+            let raw = unsafe { list(keys, key_bytes, "keys") }?;
+            let trusted: Vec<[u8; PUBLIC_KEY_BYTES]> = raw
+                .chunks_exact(PUBLIC_KEY_BYTES)
+                .map(|c| {
+                    let mut key = [0u8; PUBLIC_KEY_BYTES];
+                    key.copy_from_slice(c);
+                    key
+                })
+                .collect();
+            Ok((manifest, signature, files, trusted))
+        };
+        let (manifest, signature, files, trusted) = match read() {
+            Ok(parts) => parts,
+            Err(bad) => {
+                let mut errors = Vec::new();
+                let code = status(Fail::Bad(bad), &mut errors);
+                return (code, json::messages(&errors, None));
+            }
+        };
+        match check_pack(manifest, signature, &files, &trusted) {
+            Ok(pack) => (SC_OK, json::pack(&pack)),
             Err(errors) => (SC_ERROR, json::messages(&errors, None)),
         }
     }));
