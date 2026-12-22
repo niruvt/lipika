@@ -34,6 +34,8 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | I1 | Inflection: stems and ending classes; provisional space (see "Milestone I1") | §9.1a, §9.2, tests 23, 71–74 | tests pass | done |
 | A4b | Space long-press really opens the layout list (see "Milestone A4b") | "Milestone A4b" below | test 47; on device | todo |
 | L1 | Korean and Japanese prototype layouts; core gaps they need (see "Milestone L1") | "Milestone L1" below | tests 67–70, layouts validate | todo |
+| A5 | Android: keyboard opens at once (see "Milestone A5") | "Milestone A5" below; §3.1, §5 (`layout_info()`, engine hand-over), §3.1f data line; tests 75–76 | tests pass; on device | todo |
+| A6 | Android: emoji tray, layout symbol, icons, centred layout menu (see "Milestone A6") | "Milestone A6" below; §3.1 (`symbol`), §3.1f | test 75; on device | todo |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below | tests to be planned | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
@@ -216,7 +218,28 @@ Purpose: test how far the spec carries new scripts. Report anything that still d
 3. **Korean** (`layouts/korean.toml`): main screen of the 14 initial consonants (conjoining jamo U+1100…, labels in compatibility jamo ㄱ ㄴ …), each with a 10-element `append` array of the basic vowels ㅏ ㅑ ㅓ ㅕ ㅗ ㅛ ㅜ ㅠ ㅡ ㅣ (conjoining forms), so ㄱ + ㅏ commits 가. A **complex-vowel screen** (same consonants, screen-level `array` with ㅐ ㅒ ㅔ ㅖ ㅘ ㅙ ㅚ ㅝ ㅞ ㅟ ㅢ, 11 elements). A **tense screen** (`map` ᄀ→ᄁ, ᄃ→ᄄ, ᄇ→ᄈ, ᄉ→ᄊ, ᄌ→ᄍ, arrays kept). A **받침 (finals) screen** (`map` to final jamo U+11A8…, `array` with cluster finals on the keys they start with, e.g. ᆨ: ᆩ ᆪ; ᆯ: ᆰ ᆱ ᆲ ᆳ ᆴ ᆵ ᆶ), relying on composing with the text before the cursor (가 + ᆨ → 각). **Open:** what a tap on a bare initial consonant types (nothing, the compatibility jamo ㄱ as in ㅋㅋ, or something else); the user decides after trying it. Use compatibility jamo for now and record it.
 4. Tests for both layouts (validation, a few typed words: 가, 각, 꽃; きゃ, ぎゃ, ぱ, ヴァ, ゟ), code docs, and the report in `docs/gaps.md`.
 
-## Milestone J1: whole-sentence Japanese conversion (after L1)
+## Milestone A5: keyboard opens at once (after L1)
+
+**Why it is slow:** `ChakraIme.onCreate` does everything on the main thread before the first draw: it parses all bundled layouts twice (`Prefs.layouts` for headers, then `Engine.create`), loads the dictionaries of every layout, even disabled ones (about 4.5 MB compressed), decompresses the whole emoji list and names, reads conversion tables and decrypts learning data. The compiled-lexicon cache is keyed by the app's update time and the settings version, so every installed CI build and every settings change rebuilds all dictionaries. The published APK is a debug build.
+
+1. **Show first, load after.** At start the core is created with the enabled layouts only, and the keyboard is drawn at once. Dictionaries, conversion tables and learning data are loaded into a second engine on a background thread, which then replaces the first on the main thread (spec §5: engine hand-over); events typed meanwhile go to the first engine, and the context is sent again after the swap. Suggestions may appear a moment later.
+2. **Only enabled layouts** and their data are loaded; changing the enabled set rebuilds as now.
+3. **One lexicon cache per dictionary file,** keyed by a hash of that file's bytes (and the core's lexicon format version), not by app update time or settings version. A settings change or an app update reuses the caches.
+4. **Emoji data on demand:** passed in only when the emoji screen first opens (or emoji suggestions are first needed), on the background thread (spec §3.1f, test 76).
+5. **Read each layout once:** the keyboard reads the master file and the enabled layouts once; headers come from `layout_info()` (test 75). The settings screen may still parse all layouts, as it does not run when the keyboard opens.
+6. **Release build:** the Android workflow builds a release APK (not debuggable, R8 shrinking on), signed with the committed `debug.keystore` so it still installs over the current app.
+7. Report time-to-first-draw as **not checked on a device**.
+
+## Milestone A6: emoji tray, layout symbol, icons, layout menu (after A5)
+
+1. **Smaller emojis, WhatsApp-style tray.** Cell width about 44 dp, so a phone shows about 9 columns (8–9 in WhatsApp, Telegram and Signal; tune by eye against them); the emoji glyph about 70 % of the cell. Category tabs stay at the top as small icons; the grid scrolls vertically.
+2. **The way back sits where the way in was.** The tray gets a bottom bar, one row high, which costs one row of emojis. The key back to text sits in exactly the rectangle of the layout's emoji key; backspace sits in the backspace key's rectangle if that key is in the bottom row, otherwise at the bar's right end; search goes into this bar too. The top `ABC` tab is removed.
+3. **Its label is the layout's `symbol`** (spec §3.1, test 75): हि, म, മ, and so on, so each layout shows its own sign. Default: the first akshara of the native name; layouts may set it explicitly.
+4. **Emoji and enter icons** about 20–25 % larger and bolder than now (the other action icons keep their size).
+5. **The layout menu** (space long-press, A4b) opens centred on the keyboard's optical centre (horizontally centred, a little above the vertical middle), not at the top of the keyboard. Emoji skin-tone variants still open just above the pressed emoji.
+6. Report all of it as **not checked on a device**.
+
+## Milestone J1: whole-sentence Japanese conversion (after A6)
 
 Typing a whole phrase (きょうはいいてんきです) converts to 今日はいい天気です. Planned with the user before it starts.
 - Data: **NAIST-jdic** in its MeCab form (BSD-style licence; word costs, word types and the connection-cost table), fetched with the user's approval, plus SKK-JISYO.L for vocabulary. Mozc's dictionary is not used: it is IPAdic-based and IPAdic's GPL compatibility is unclear.

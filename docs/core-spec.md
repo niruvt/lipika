@@ -57,7 +57,7 @@ swarachakra/
 - `format_version` is required; unknown versions are refused.
 - A screen lists its keys in `keys = [ … ]`. An entry is either **literal text** (a key that types that text) or **`@id`**, a reference to a `[key.id]` table. Every `@id` needs its own `[key.id]` table. A lone `@` is ordinary text; an empty entry `""` is rejected.
 - **Key IDs.** Every key has an ID: a literal key's ID is its text (`ന`), a `[key.id]` key's ID is `id` (`chillu`, `bksp`). IDs are unique within a screen. **An ID only identifies a key; it never decides placement.** The same ID may appear on several screens at different places (e.g. `.` on main and on symbols). Shells, settings and tests refer to keys only by ID. **IDs and screen names are written in the layout's own language** once a native speaker has confirmed them; until then they stay in English (quoted TOML keys: `[key."ചില്ല്"]`, `[screen."नुक्ता"]`, `"@ऱ्य"`). Only `main` (required screen) and the shared action keys (`bksp`, `space`, `enter`, `shift`, `globe`, `emoji`, …), which are the same in every layout, keep neutral names.
-- `[layout]` requires `id`, `name` and `script`; `direction` defaults to `ltr`.
+- `[layout]` requires `id`, `name` and `script`; `direction` defaults to `ltr`. Optional `symbol`: the layout's short label, shown wherever a shell needs one small sign for the layout (e.g. the emoji screen's key back to this layout). Default: the first akshara of `name` (the first grapheme cluster for scripts without aksharas), e.g. हिन्दी → हि, मराठी → म, മലയാളം → മ. At most 3 grapheme clusters (validator).
 - Every arrangement (`screen.*` and, if present, `swipe_screen.*`) needs a screen named `main`.
 - A key's `opens` target must exist in every arrangement that uses the key.
 - Attribute precedence: `[key.id]` > screen-level attributes > `[defaults]`. When no level sets it, `swipeable` defaults to `true`.
@@ -110,7 +110,7 @@ All data below comes from ICU4X / CLDR (Unicode-3.0 licence, GPLv3-compatible).
 - When enabled, an `action = "emoji"` key opens a built-in emoji screen, not tied to any layout: categories and order from Unicode's emoji data; skin-tone and other variants by long-press; recently used emojis, kept only in the encrypted store and only when learning is on; **search**: while the search box is active, typed keys go into the screen's query (reported in `state()`), not to the app, and results come from CLDR emoji names in the UI locale. Emoji sequences are single graphemes for backspace.
 - When disabled, `emoji` keys are hidden from `state()` (`state().emoji_enabled` is false; shells hide keys whose action is `emoji`).
 - Engine interface: `add_emoji_list(bytes)` (Unicode's `emoji-test.txt`, fully-qualified forms only; `name: qualifier` entries following their base become its variants; the `Component` group is no category) and `add_emoji_names(locale, bytes)` (TSV `emoji<TAB>name<TAB>keyword | keyword`, from CLDR annotations). Events `EmojiCategory { index }`, `PickEmoji { text, t }` (the base or a variant), `EmojiSearch { active }`, `CloseEmoji`. `state().emoji`: categories, chosen category, its emojis (or up to 64 search results) with names in the UI locales then English and their variants, the query, and up to 32 recents. Search matches name prefixes first, then keyword prefixes, then name substrings. While searching, enter ends the search.
-- Data: Unicode's emoji list and CLDR emoji annotations (Unicode-3.0), added by the user and passed in by the shell like word sources.
+- Data: Unicode's emoji list and CLDR emoji annotations (Unicode-3.0), added by the user and passed in by the shell like word sources. The shell may pass them in at any time, e.g. only when the emoji screen first opens; until then `state().emoji.loaded` is false and the screen has no categories.
 
 ### 3.2 Example: Marathi (chakra only)
 
@@ -315,7 +315,8 @@ enum Action {
 ### 5.4 Other calls
 - `Engine::new(master_bytes, [layout_bytes…], settings_bytes)`; the engine switches layouts itself
 - `backspace_modes(layout_id)`: the modes available for that layout's script, default first (§6.1)
-- `layout()`: read-only parsed layout (keys, screens, arrays, each generated key's source, hints, IPA, display names); shells never parse TOML
+- `layout()`: read-only parsed layout (keys, screens, arrays, each generated key's source, hints, IPA, display names, `symbol`); shells never parse TOML
+- `layout_info()`: the header of every loaded layout (id, name, display names, `symbol`, word sources, conversion sources, inflection affix file), so a shell needs no second parse to find which data files to pass in
 - `add_conversion_source(layout_id, bytes)`: a `table` source (`reading<TAB>candidate<TAB>frequency`) for a layout that declares `conversion`
 - `add_word_source(layout_id, format, role, bytes)`: adds a source to that layout's lexicon; `lexicon(layout_id)` gives read-only access (frequencies, prefix completion)
 - `add_speech_source(locale, bytes)`: spoken-name data for the fallbacks of §3.1d, one TSV per locale (`output<TAB>name` per line, `#` comments); CLDR annotations under their locale, Unicode character names under `und`. `spoken_name(output)` and `spoken_key_name(screen, key)` return names in the UI locale; `state()` gives each open element's spoken name.
@@ -480,7 +481,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 - Opaque engine pointer; events in and actions out as plain `#[repr(C)]` structs; state, layout, warnings, errors, backspace modes and completions out as UTF-8 JSON; strings as UTF-8 pointer + length, owned by the engine, valid until the next call; byte buffers handed over as `ScBuffer` and released with `sc_free_buffer`. The header `ffi/include/swarachakra.h` is written by hand and compiled against the library in CI.
 - `sc_engine_new` always returns a handle when given a valid output pointer; if creation failed, the handle holds only the errors (read with `sc_last_error`) and must still be freed. After a caught panic the handle loses its engine.
 - Every function returns a status code and is wrapped in `catch_unwind`. Errors carry a message ID, arguments and the rendered text.
-- Not thread-safe: one engine per keyboard instance, called from one thread.
+- Not thread-safe: one engine per keyboard instance, called from one thread. A shell may build a second engine on another thread (e.g. with dictionaries) and then hand it over to replace the first; each engine is still used by only one thread at a time.
 - Functions: `sc_engine_new`, `sc_engine_free`, `sc_handle_event`, `sc_state`, `sc_layout`, `sc_add_word_source`, `sc_compile_lexicon`, `sc_load_compiled_lexicon`, `sc_load_user_data`, `sc_export_user_data`, `sc_wipe_user_data`, `sc_load_translations`, `sc_message`, `sc_unicode_version`, `sc_free_buffer`, `sc_last_error`; and, to cover all of §5: `sc_warnings`, `sc_backspace_modes`, `sc_lexicon_complete`, `sc_add_speech_source`, `sc_spoken_name`, `sc_spoken_key_name`; `sc_add_conversion_source`, and `sc_toml_to_json`, which reads a shell's own configuration file (same checks as other files: 1 MiB, UTF-8, TOML, `format_version = 1`) and returns it as JSON, for shells without a TOML reader. Until their milestones, the user-data calls accept their input and return empty results.
 - Android and iOS builds must include 32-bit ARM targets (Replicant devices); minimum Android API is the lowest the Rust toolchain supports (to be verified, target API 21–23).
 
@@ -581,6 +582,8 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 71. Inflection: with a class `oblique-aa` (`strip = "ा"`, `add = "्या"`, endings ला ने …) on मुलगा, typing मुलग्याला is recognised as a known word; completions of मुल include मुलग्याला; learning मुलग्याला raises मुलगा and its other forms.
 72. Hunspell rules from a `.aff` file produce the same forms as the matching hand-written class; a `starts` class accepts any ending beginning with a listed character.
 73. Conversion with an SKK source: おくらなかった offers 送らなかった; おくる offers 送る; an ending not allowed by the entry's class offers nothing for that split.
+75. Layout symbol: `symbol` defaults to the first akshara of `name` (हिन्दी → हि, मराठी → म, മലയാളം → മ); an explicit `symbol` wins; one longer than 3 grapheme clusters is rejected. `layout_info()` lists every loaded layout's header, including word and conversion sources.
+76. Emoji data added after the emoji screen opened: before it, `state().emoji.loaded` is false with no categories; after `add_emoji_list`, the categories appear without reopening.
 74. Provisional space: after picking घर, picking +ला gives `घराला ` (one space); typing ा after a pick removes the space; typing `.` removes it; typing क keeps it; backspace right after a pick removes only the space.
 
 **Robustness**
