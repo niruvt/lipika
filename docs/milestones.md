@@ -35,7 +35,10 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | A4b | Space long-press really opens the layout list (see "Milestone A4b") | "Milestone A4b" below | test 47; on device | todo |
 | L1 | Korean and Japanese prototype layouts; core gaps they need (see "Milestone L1") | "Milestone L1" below | tests 67–70, layouts validate | done |
 | A5 | Android: keyboard opens at once (see "Milestone A5") | "Milestone A5" below; §3.1, §5 (`layout_info()`, engine hand-over), §3.1f data line; tests 75–76 | tests pass; on device | todo |
-| A6 | Android: emoji tray, layout short name, icons, centred layout menu, layout arrows (see "Milestone A6") | "Milestone A6" below; §3.1 (`short_name`), §3.1f, §3.1b key actions; test 48 | tests 48, 75, 77; on device | todo |
+| A6 | Android: emoji tray, layout short name, icons, centred layout menu, layout arrows, smaller suggestions (see "Milestone A6") | "Milestone A6" below; §3.1 (`short_name`), §3.1f, §3.1b key actions; test 48 | tests 48, 75, 77; on device | todo |
+| P1 | Language packs: core (see "Milestone P1") | §3.1c, §3.1g, §5; tests 78–79 | tests pass | todo |
+| P2 | Language packs: repository and CI (see "Milestone P2") | "Milestone P2" below, §3.1g | packs and page built by CI | todo |
+| P3 | Language packs: Android (see "Milestone P3") | "Milestone P3" below, §3.1g | on device | todo |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below | tests to be planned | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
@@ -238,9 +241,36 @@ Purpose: test how far the spec carries new scripts. Report anything that still d
 4. **Emoji and enter icons** about 20–25 % larger and bolder than now (the other action icons keep their size).
 5. **The layout menu** (space long-press, A4b) opens centred on the keyboard's optical centre (horizontally centred, a little above the vertical middle), not at the top of the keyboard. Emoji skin-tone variants still open just above the pressed emoji.
 6. **Layout arrows beside space.** Every layout's main screen gets two small keys, `previous_layout` (◂) left of space and `next_layout` (▸) right of it (spec §3.1b actions, tests 48, 77); the shell's geometry places them and narrows space accordingly. With only one layout enabled the core hides them from `state()`, and space takes their room back.
-7. Report all of it as **not checked on a device**.
+7. **Smaller suggestions.** The suggestion strip (also used for conversion candidates, emoji search results and the choice on backspace) now scales with the screen: strip 5 % of the screen height, text 45 % of the strip (about 20 sp on a phone), 40 % of the strip as padding on each side, and no cell narrower than a sixth of the width, so only 3–4 suggestions fit. Instead, use fixed sizes: text about 16 sp (Indic scripts may need about 17 sp so matras stay legible; tune by eye), strip about 40 dp high, about 10 dp padding on each side, minimum cell an eighth of the width. About 5–7 suggestions then fit.
+8. Report all of it as **not checked on a device**.
 
-## Milestone J1: whole-sentence Japanese conversion (after A6)
+## Milestone P1: language packs, core (after A6)
+
+1. Master file: `layouts` becomes the default order only; the engine takes every installed layout's bytes (§3.1c).
+2. `check_pack` (§3.1g): `pack.toml` parsing, Ed25519 signature check, SHA-256 per file, exact file set, `format` against `LAYOUT_FORMAT`, layout validation; one error per kind. Dependencies `ed25519-dalek` and `sha2` (both BSD-3-Clause or MIT/Apache-2.0, GPL-compatible; add to `deny.toml` if needed).
+3. FFI: `check_pack` through the C interface (files passed as a list of path/bytes pairs; result as JSON like `layout()`).
+4. Tests 78–79, with a test key pair generated inside the test (no key in the repository).
+
+## Milestone P2: language packs, repository and CI (after P1)
+
+1. **One folder per pack:** `packs/<id>/` holds the layout, its word sources, affix and conversion files, and their notices (moved from `layouts/`, `words/`, `words/notices/`); `packs/emoji/` holds the emoji data. The Latin `En` layout and its word list stay in the app (`layouts/`, `words/`). Tests and the Android asset copy follow the new paths.
+2. **Pack builder:** a script writes `pack.toml` (file list, roles, SHA-256, licences taken from the notices) and zips `<id>.chakra`; `version` comes from `packs/<id>/version` (raised by hand on any change).
+3. **CI workflow `packs.yml`:** on changes under `packs/`, builds every pack, signs each `pack.toml` with the key in the secret `PACK_SIGNING_KEY`, uploads the packs to a release `packs` with the MIME type `application/vnd.chakra.pack`, and publishes the pack page.
+4. **Pack page:** a static HTML page listing each pack's native name, version, size and licences, with a download link. It reads an optional `?installed=marathi:3,hindi:2` query and marks packs with newer versions as updates.
+5. **Things the user adds:** the signing key pair (the private key as the repository secret `PACK_SIGNING_KEY`, the public key committed for the app; a script `scripts/pack-key.sh` explains how to make them), and the choice of the public repository that hosts the release and page (open).
+
+## Milestone P3: language packs, Android (after P2)
+
+1. **No network permission, ever:** the manifest has no `INTERNET` permission. Downloads happen only in the browser.
+2. **Add a layout:** Settings opens the pack page in the browser, with `?installed=…` for the installed packs.
+3. **Install:** an activity handles `ACTION_VIEW` for `application/vnd.chakra.pack` (and `.chakra` files), so "Open" in the browser's download notification leads straight to "Install Marathi (2.1 MB)?". It unzips in memory, calls `check_pack` with the built-in public key, and only then stores the pack under the app's own storage (`files/packs/<id>/`). A newer version replaces the older one.
+4. **Fallback:** Settings has "Install from file", opening the system file picker in Downloads with only `.chakra` files shown.
+5. **Cleanup:** after installing, offer to delete the downloaded file (Android's own confirmation dialog).
+6. **Use:** the keyboard reads layouts and data from the app (Latin) and from installed packs (A5's loading and caches unchanged otherwise); Settings lists installed packs with version, size and a remove button; removing an enabled layout disables it first.
+7. **First run:** with only `En` installed, Settings offers "Add your language".
+8. Report all of it as **not checked on a device**.
+
+## Milestone J1: whole-sentence Japanese conversion (after P3)
 
 Typing a whole phrase (きょうはいいてんきです) converts to 今日はいい天気です. Planned with the user before it starts.
 - Data: **NAIST-jdic** in its MeCab form (BSD-style licence; word costs, word types and the connection-cost table), fetched with the user's approval, plus SKK-JISYO.L for vocabulary. Mozc's dictionary is not used: it is IPAdic-based and IPAdic's GPL compatibility is unclear.

@@ -89,7 +89,26 @@ format_version = 1
 layouts = ["marathi.toml", "hindi.toml", "malayalam.toml", "bangla.toml", "latin.toml"]
 emoji = true                        # emoji screen on or off by default
 ```
-- The engine is created from the master file plus the bytes of every layout it names; layout `id`s must be unique. User settings `layout_order` and `enabled` (lists of layout ids, edited by the front ends) override the master's order; layouts missing from `layout_order` follow at the end in master order; unknown ids are ignored with a warning. `next_layout` cycles through the enabled layouts in that order. At least one layout must be enabled.
+- The engine is created from the master file plus the bytes of every **installed** layout (bundled with the app or from packs, §3.1g); the master's `layouts` list only gives the default order of layouts it names, and installed layouts it does not name follow in id order; layout `id`s must be unique. User settings `layout_order` and `enabled` (lists of layout ids, edited by the front ends) override the master's order; layouts missing from `layout_order` follow at the end in master order; unknown ids are ignored with a warning. `next_layout` cycles through the enabled layouts in that order. At least one layout must be enabled.
+
+### 3.1g Language packs
+- Layouts and their data are distributed as **packs**, one file per language (`<id>.chakra`), so an app installs only what its user wants. The app itself carries only what it needs to work alone (on Android: the Latin `En` layout and its word list, the UI translations, the speech names).
+- A pack is a zip file holding `pack.toml`, `pack.sig` and the pack's files. `pack.toml`:
+```toml
+id = "marathi"                       # unique pack id
+name = "मराठी"                        # native name, for the pack list
+version = 3                          # integer, raised on every change
+format = 1                           # layout format version the pack is written for
+[[file]]
+path = "marathi.toml"
+role = "layout"                      # layout | words | affixes | conversion | emoji_list | emoji_names | notice
+sha256 = "…"
+licence = "GPL-3.0-or-later"         # SPDX expression of this file
+```
+- `pack.sig` is an Ed25519 signature of the exact bytes of `pack.toml`. Shells pass the trusted public keys (built into the app) to the core; the private key is held only by the project's CI.
+- Core interface (pure, no I/O): `check_pack(manifest, signature, [(path, bytes)…], trusted_keys)` checks the signature, every file's hash, that the files are exactly those listed, that `format` is not newer than the core's `LAYOUT_FORMAT`, and validates every layout (§3.5); it returns the pack's id, version, name, layouts and files by role, or an error naming what failed. Shells unzip and store; they never trust a pack the core has not accepted.
+- An emoji pack (`role = emoji_list`, `emoji_names`) supplies the emoji data (§3.1f); without it, the shell treats the emoji screen as disabled.
+- Packs are installed, updated (a higher `version` replaces a lower one) and removed by the shell; learning data stays keyed by layout id and survives an update or reinstall.
 
 ### 3.1d Unicode-driven layout features
 All data below comes from ICU4X / CLDR (Unicode-3.0 licence, GPLv3-compatible).
@@ -314,6 +333,7 @@ enum Action {
 - suggestions, ranked (at most 16, or 64 conversion candidates), each with kind `Completion | Suffix | NextWord | Conversion | DeleteChoice`; the shell shows as many as fit its width A `DeleteChoice` list (§6.3) replaces all other suggestions while it is open; the shell decides how to show it (a screen, a popup, a bar).
 
 ### 5.4 Other calls
+- `check_pack(…)` (§3.1g)
 - `Engine::new(master_bytes, [layout_bytes…], settings_bytes)`; the engine switches layouts itself
 - `backspace_modes(layout_id)`: the modes available for that layout's script, default first (§6.1)
 - `layout()`: read-only parsed layout (keys, screens, arrays, each generated key's source, hints, IPA, display names, `short_name`); shells never parse TOML
@@ -585,8 +605,10 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 73. Conversion with an SKK source: おくらなかった offers 送らなかった; おくる offers 送る; an ending not allowed by the entry's class offers nothing for that split.
 74. Provisional space: after picking घर, picking +ला gives `घराला ` (one space); typing ा after a pick removes the space; typing `.` removes it; typing क keeps it; backspace right after a pick removes only the space.
 75. Layout short name: `short_name` defaults to the first akshara of `name` (हिन्दी → हि, मराठी → म, മലയാളം → മ); an explicit `short_name` wins (`En`); one longer than 3 grapheme clusters is rejected. `layout_info()` lists every loaded layout's header, including word and conversion sources.
-77. Layout arrows: with two or more layouts enabled, `previous_layout` and `next_layout` keys are in `state()` and switch backward and forward; with one layout enabled they are absent from `state()`.
 76. Emoji data added after the emoji screen opened: before it, `state().emoji.loaded` is false with no categories; after `add_emoji_list`, the categories appear without reopening.
+77. Layout arrows: with two or more layouts enabled, `previous_layout` and `next_layout` keys are in `state()` and switch backward and forward; with one layout enabled they are absent from `state()`.
+78. Pack check: `check_pack` accepts a pack whose `pack.toml` is signed by a trusted key and whose files match their hashes, and reports its id, version and layouts; it rejects a bad signature, an unknown key, a hash mismatch, a missing or extra file, a `format` newer than the core's, and a layout that fails validation, each with its own error.
+79. Installed layouts: an engine created from the bytes of installed layouts, without a master `layouts` list, orders them by `layout_order`, then by master order for named ones, then by id; a pack-installed layout behaves exactly as the same layout bundled.
 
 **Robustness**
 33. Inputs over every size limit are rejected without a panic; FFI functions return errors instead of unwinding.

@@ -6,6 +6,8 @@ Licence: GPL-3.0-or-later.
 
 Inspired by Swarachakra, created by the Industrial Design Centre (IDC), IIT Bombay, and by the author's earlier rework of it. This project is written fresh; no code or data is copied from them.
 
+Privacy: the keyboard never has network permission. Languages are added as pack files, which you download in your browser and open with the app.
+
 Status: the core is being built. See `docs/milestones.md`.
 
 ## Documents
