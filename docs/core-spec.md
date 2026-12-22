@@ -269,7 +269,7 @@ enum Event {
   KeyUp   { key: PhysKey, mods: Mods, t: u64 },
   Timer { t: u64 },                                   // fired by the shell when requested
   Context { field: FieldInfo, before_cursor: String, has_selection: bool },// ≤ 256 chars; has_selection: the app has selected text
-  PickSuggestion { index: u8, t: u64 },              // replaces the current word with the suggestion, always followed by a space
+  PickSuggestion { index: u8, t: u64 },              // replaces the current word with the suggestion, followed by a provisional space (§9.2)
   Dismiss { t: u64 },                                 // close the current choice list unchanged (generic)
 }
 
@@ -410,7 +410,7 @@ Format is declared explicitly (`format`); extension-based detection is only a fa
 | Plain list, one entry per line | `plain` | v1 |
 | Entry + frequency (TSV, CSV, space-separated) | `freq` | v1 |
 | Hunspell `.dic` (stems) | `hunspell` | v1 |
-| Hunspell with `.aff` affix expansion | `hunspell` + `expand = true` | v2 |
+| Hunspell with `.aff` affix rules | `hunspell` + `[inflection] affixes` (§9.1a) | I1 |
 | AOSP/LatinIME combined text (`word=…,f=…`) | `aosp` | v1 |
 | Princeton-style WordNet files (`index.*`/`data.*`); lemmas, multi-word entries split | `wordnet` | v1 |
 | Raw UTF-8 corpus, tokenized and counted | `corpus` | v1 |
@@ -422,11 +422,19 @@ Format is declared explicitly (`format`); extension-based detection is only a fa
 
 Note: WordNets list base forms without frequencies; for inflected languages, suffix data, corpora and learned usage compensate.
 
+### 9.1a Inflection (stems and ending classes)
+One language-agnostic model: a word is a **stem** plus an **ending** from an **ending class**. The linguistic knowledge lives in data, never in code.
+- A layout declares classes in `[inflection]`: `affixes = "<Hunspell .aff file>"` (strip / add / condition rules, prefixes and suffixes, as in LibreOffice dictionaries) and/or hand-written `[[inflection.class]]` tables: `name`, optional `strip` (letters removed from the stem), optional `add` (letters added before the ending), optional `condition` (the stem must end with one of these), and either `endings = [ … ]` (the full endings allowed) or `starts = [ … ]` (open endings that must begin with one of these, as Japanese okurigana: 送 + らなかった).
+- `attached = true | false` per class (default `true`): attached endings join the word (Marathi घराला); separate ones are words of their own (Hindi postpositions are modelled as next-word predictions, not classes).
+- Dictionary entries name their classes by Hunspell flags in a `.dic` file, by SKK's okurigana letter (`table` conversion sources in SKK format), or by a third column in `freq` files (`word<TAB>freq<TAB>class,class`).
+- **Uses:** recognising a typed word as stem + ending (a known word even if only the stem is listed); completing to inflected forms with the right stem changes; learning stems, so using one form strengthens all; conversion: the reading is split into stem + ending, the ending must fit the entry's class, and the candidate is the converted stem plus the ending as typed (おくらなかった → 送らなかった).
+- Hunspell expansion (formerly the v2 `expand = true`) is delivered by this model.
+
 ### 9.2 Suggestions (opt-in)
 Driven by the text before the cursor:
-- **Previous character is part of a word:** completions of the current prefix; if the current word is a known word, also **suffix attachments** (word + suffix, ranked by suffix frequency and learned usage). Picking a completion replaces the partial word (`DeleteBefore` + `Commit`); picking a suffix commits only the suffix.
+- **Previous character is part of a word:** completions of the current prefix, including inflected forms (§9.1a); if the current word is a known word, also **endings** of its ending classes (shown as attachments, e.g. +ला, +ात; ranked by frequency and learned usage). Picking a completion replaces the partial word (`DeleteBefore` + `Commit`); picking an ending attaches it, applying the class's `strip`/`add` (मुलगा + ला → मुलग्याला).
 - **Previous character is a space:** next-word predictions from n-grams (supplied and/or learned).
-- Merged and ranked (at most 16; the shell shows as many as fit its width): completions and suffix attachments alternate by rank (each list in its own frequency order), duplicates once; next-word predictions use the longest matching n-gram context first, then shorter ones. Nothing in password fields. A space follows a pick only if `auto_space` is on.
+- Merged and ranked (at most 16; the shell shows as many as fit its width): completions and suffix attachments alternate by rank (each list in its own frequency order), duplicates once; next-word predictions use the longest matching n-gram context first, then shorter ones. Nothing in password fields. **Provisional space:** every pick is followed by a space that the core remembers as provisional. While it is the last thing typed: the suggestion bar shows the endings of the word just picked (if it has attached ending classes); picking an ending removes the provisional space, attaches the ending and adds a new provisional space; typing output that begins with a combining mark (General Category M, e.g. ा) also removes it first; punctuation that attaches to the previous word (Unicode line-break classes CL, CP, EX, IS, QU-closing, e.g. . , ? ! ) also removes it first; anything else keeps it. Backspace right after a pick removes only the provisional space. This serves attached endings (Marathi घराला, दुकानातून) and separate words (Hindi घर में: में is a next-word prediction) alike, without a language switch.
 - No long-lived composing text (fragile in many Linux apps).
 
 ### 9.3 Swipe decoding
@@ -509,7 +517,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 20. Every v1 reader loads its fixture and yields the expected pairs; untypable entries are dropped; gzip variants load identically.
 21. Compiled lexicon round-trips with identical search results.
 22. Suggestions on: prefix "कर" returns completions ranked by frequency; off: none.
-23. Current word `घर` known and suffixes loaded: suffix attachments appear ranked by suffix frequency; picking one commits only the suffix.
+23. Current word `घर` known with an attached ending class: endings appear ranked; picking +ला gives घराला; for मुलगा (class with `strip = "ा"`, `add = "्या"`) picking +ला gives मुलग्याला.
 24. After a space, with n-grams loaded, next-word predictions appear.
 
 **Learning**
@@ -568,6 +576,10 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 68. `elements = true, compose = true, suffix = "\u3099"` on a kana main screen: か's array becomes が ぎ ぐ げ ご; は's ば … ぼ; な, ま, ら are dropped; あ keeps an empty own text with only ゔ; the same with U+309A keeps only は (ぱ … ぽ).
 69. A generated screen based on a generated screen (拗音 → 拗音+濁点) gives ぎ + ゃ = ぎゃ; a cycle of bases is rejected; `map = { "拗音" = "@拗音濁" }` replaces a function key in place.
 70. Composing with the text before the cursor: after 가, committing ᆨ leaves 각 in the app (DeleteBefore 가, Commit 각); after か, U+3099 leaves が; outputs that do not compose are committed as they are.
+71. Inflection: with a class `oblique-aa` (`strip = "ा"`, `add = "्या"`, endings ला ने …) on मुलगा, typing मुलग्याला is recognised as a known word; completions of मुल include मुलग्याला; learning मुलग्याला raises मुलगा and its other forms.
+72. Hunspell rules from a `.aff` file produce the same forms as the matching hand-written class; a `starts` class accepts any ending beginning with a listed character.
+73. Conversion with an SKK source: おくらなかった offers 送らなかった; おくる offers 送る; an ending not allowed by the entry's class offers nothing for that split.
+74. Provisional space: after picking घर, picking +ला gives `घराला ` (one space); typing ा after a pick removes the space; typing `.` removes it; typing क keeps it; backspace right after a pick removes only the space.
 
 **Robustness**
 33. Inputs over every size limit are rejected without a panic; FFI functions return errors instead of unwinding.
