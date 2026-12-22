@@ -177,14 +177,15 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
         return send(ints, floats, 0L, utf8(screen), ids, rects)
     }
 
-    fun setWheel(startAngle: Float, perKey: Map<String, Float>): List<Action> {
+    fun setWheel(startAngle: Float, perKey: Map<String, Float>, shareEmpty: List<String>): List<Action> {
         val floats = FloatArray(10)
         floats[9] = startAngle
         val entries = perKey.entries.toList()
         val ids = Array(entries.size) { utf8(entries[it].key) }
         val angles = FloatArray(entries.size) { entries[it].value }
         val ints = intArrayOf(EventKind.SET_WHEEL, 0, 0, 0, 0, 0, 0, 0, 0)
-        return send(ints, floats, 0L, null, null, null, ids, angles)
+        val shared = Array(shareEmpty.size) { utf8(shareEmpty[it]) }
+        return send(ints, floats, 0L, null, shared, null, ids, angles)
     }
 
     override fun close() {

@@ -32,6 +32,25 @@ OVERRIDES = {
     "asomiya": {"36": "শ্ৰ", "37": "ত্ৰ"},
     "malayalam": {"49": "഻"},
 }
+COMPACT = {
+    "japanese": {
+        "41": "、", "1": "あ", "2": "か", "3": "さ", "4": "た", "5": "な", "@string/backspace": "bksp",
+        "42": "々", "107": "ゟ", "6": "は", "7": "ま", "8": "や", "9": "ら", "10": "わ",
+        "43": "ー", "11": "ん", "12": "っ", "13": "濁点", "14": "半濁点", "15": "小", "48": "拗音",
+        "@string/symbols": "記号", "36": "かな",
+        "@string/emoji": "emoji", "@string/space": "space", "@string/enter": "enter",
+    },
+    "korean": {
+        "41": ".", "1": "ㄱ", "2": "ㄴ", "3": "ㄷ", "4": "ㄹ", "5": "ㅁ", "@string/backspace": "bksp",
+        "42": ",", "107": "복모음", "6": "ㅂ", "7": "ㅅ", "8": "ㅇ", "9": "ㅈ", "10": "ㅊ",
+        "43": "?", "11": "ㅋ", "12": "ㅌ", "13": "ㅍ", "14": "ㅎ", "15": "받침", "48": "된소리",
+        "@string/symbols": "기호",
+        "@string/emoji": "emoji", "@string/space": "space", "@string/enter": "enter",
+    },
+}
+COMPACT_ROWS = [0, 1, 2, 7, 8]
+SHARE_EMPTY = {"japanese": ["や", "ヤ", "き", "し", "ち", "に", "ひ", "み", "り", "ぎ", "じ", "ぢ", "び", "ぴ", "キ", "シ", "チ", "ニ", "ヒ", "ミ", "リ", "ギ", "ジ", "ヂ", "ビ", "ピ"]}
+DIGIT_SLOTS = {str(code): d for code, d in zip([110, 111, 112, 113, 114, 115, 116, 117, 118, 119], "1234567890")}
 LATIN_BASE = 0.084218
 SYMBOLS = {"71": "×", "66": "\""}
 
@@ -97,6 +116,14 @@ def common_gap(slots, row):
             if g >= 0:
                 gaps[g] = gaps.get(g, 0) + 1
     return max(gaps, key=gaps.get) if gaps else 0.0
+
+
+def compact(g):
+    ys = sorted({round(s["y"], 6) for s in g["slots"]})
+    step = ys[1] - ys[0]
+    moved = {ys[r]: ys[0] + i * step for i, r in enumerate(COMPACT_ROWS)}
+    slots = [dict(s, y=moved[round(s["y"], 6)]) for s in g["slots"] if round(s["y"], 6) in moved]
+    return {"height": g["height"] - (len(ys) - len(COMPACT_ROWS)) * step, "slots": slots}
 
 
 def labels(java):
@@ -187,6 +214,7 @@ def main(old_repo, layouts_dir, out_path):
     for screen in ("default", "symbols"):
         name = f"indic_{'main' if screen == 'default' else 'symbols'}_port_phone"
         grids[name] = [grid(hex_dir / f"hex_port_phone_main_{screen}_themea_{n}.xml") for n in LEVELS]
+    grids["compact_port_phone"] = [compact(g) for g in grids["indic_main_port_phone"]]
     latin = grid(old / "main/res/layout/port_english_default_themea.xml")
     grids["latin_port_phone"] = [latin]
     report, placement = [], {}
@@ -205,6 +233,18 @@ def main(old_repo, layouts_dir, out_path):
             "symbols_screen": symbols,
             "main": place(main_slots, keys_of(layout, "main"), names, extra, report, f"{layout_id} main"),
             "symbols": place(sym_slots, keys_of(layout, symbols), names, {**SYMBOLS, "@string/symbols": extra["@string/symbols"]}, report, f"{layout_id} {symbols}"),
+        }
+    for layout_id, main_slots in COMPACT.items():
+        layout = tomllib.loads((Path(layouts_dir) / f"{layout_id}.toml").read_text(encoding="utf-8"))
+        symbols = symbols_screen(layout)
+        sym_slots = grids["indic_symbols_port_phone"][2]["slots"]
+        sym_extra = {**DIGIT_SLOTS, "@string/symbols": opener(layout, symbols)}
+        placement[layout_id] = {
+            "main_grid": "compact",
+            "symbols_grid": "indic_symbols",
+            "symbols_screen": symbols,
+            "main": main_slots,
+            "symbols": place(sym_slots, keys_of(layout, symbols), {}, sym_extra, report, f"{layout_id} {symbols}"),
         }
     layout = tomllib.loads((Path(layouts_dir) / "latin.toml").read_text(encoding="utf-8"))
     order = [s["slot"] for s in latin["slots"]]
@@ -249,6 +289,8 @@ def write(out_path, grids, placement):
         'per_key = { "എ" = 15.0 }',
         "",
     ]
+    for layout_id, keys in SHARE_EMPTY.items():
+        lines += [f"[wheel.{layout_id}]", f"share_empty = [{', '.join(quote(k) for k in keys)}]", ""]
     for name, levels in grids.items():
         for g in levels:
             lines.append(f"[[grid.{name}]]")

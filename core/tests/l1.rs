@@ -1,4 +1,6 @@
+use swarachakra_core::conversion::converter;
 use swarachakra_core::engine::*;
+use swarachakra_core::layout::ConversionEngine;
 use swarachakra_core::layout::{self, Key};
 use swarachakra_core::message::ids;
 
@@ -116,17 +118,40 @@ fn tap(e: &mut Engine, id: &str) -> Vec<Action> {
     swipe(e, id, None)
 }
 
-fn apply(text: &mut String, actions: &[Action]) {
+#[derive(Default)]
+struct Typed {
+    done: String,
+    reading: String,
+}
+
+impl PartialEq<&str> for Typed {
+    fn eq(&self, other: &&str) -> bool {
+        format!("{}{}", self.done, self.reading) == *other
+    }
+}
+
+impl std::fmt::Debug for Typed {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{}[{}]", self.done, self.reading)
+    }
+}
+
+fn apply(text: &mut Typed, actions: &[Action]) {
     for action in actions {
         match action {
             Action::DeleteBefore(gone) => {
+                let done = &mut text.done;
                 assert!(
-                    text.ends_with(gone.as_str()),
-                    "{text} does not end with {gone}"
+                    done.ends_with(gone.as_str()),
+                    "{done} does not end with {gone}"
                 );
-                text.truncate(text.len() - gone.len());
+                done.truncate(done.len() - gone.len());
             }
-            Action::Commit(new) => text.push_str(new),
+            Action::Commit(new) => {
+                text.reading.clear();
+                text.done.push_str(new);
+            }
+            Action::SetComposing(reading) => text.reading = reading.clone(),
             _ => {}
         }
     }
@@ -205,14 +230,14 @@ fn test_67_shared_empty_slices() {
             "slot {first} in {got:?}"
         );
     }
-    let mut out = String::new();
+    let mut out = Typed::default();
     apply(&mut out, &swipe(&mut shared, "k", Some(72.0)));
     assert_eq!(out, "や");
     let mut plain = engine(WHEEL.as_bytes(), &[]);
     let got = ranges(&mut plain);
     assert_eq!(got.len(), 5, "{got:?}");
     assert!(got.iter().any(|(_, text, _, _)| text.is_empty()));
-    let mut out = String::new();
+    let mut out = Typed::default();
     apply(&mut out, &swipe(&mut plain, "k", Some(72.0)));
     assert_eq!(out, "");
     let mut ya = engine(JAPANESE, &["や"]);
@@ -255,7 +280,7 @@ fn test_68_compose_screens_keep_only_valid_letters() {
     );
     assert_eq!(elements(key(&e, "小", "た")), ["", "", "っ", "", ""]);
     let mut e = engine(JAPANESE, &[]);
-    let mut out = String::new();
+    let mut out = Typed::default();
     apply(&mut out, &tap(&mut e, "半濁点"));
     apply(&mut out, &tap(&mut e, "ぱ"));
     assert_eq!(out, "ぱ");
@@ -280,7 +305,7 @@ fn test_69_chained_screens_and_function_keys_in_map() {
         .iter()
         .any(|k| k.id == "ギ"));
     let mut e = engine(JAPANESE, &[]);
-    let mut out = String::new();
+    let mut out = Typed::default();
     apply(&mut out, &tap(&mut e, "拗音"));
     apply(&mut out, &swipe(&mut e, "き", Some(0.0)));
     apply(&mut out, &tap(&mut e, "濁点"));
@@ -300,7 +325,7 @@ fn test_69_chained_screens_and_function_keys_in_map() {
 #[test]
 fn test_70_composing_with_the_text_before_the_cursor() {
     let mut e = engine(KOREAN, &[]);
-    let mut out = String::new();
+    let mut out = Typed::default();
     let first = swipe(&mut e, "ㄱ", Some(0.0));
     apply(&mut out, &first);
     assert_eq!(out, "가");
@@ -318,7 +343,7 @@ fn test_70_composing_with_the_text_before_the_cursor() {
     apply(&mut out, &tap(&mut e, "ᆾ"));
     assert_eq!(out, "각꽃");
     let mut e = engine(WHEEL.as_bytes(), &[]);
-    let mut out = String::new();
+    let mut out = Typed::default();
     apply(&mut out, &tap(&mut e, "か"));
     let mark = tap(&mut e, "゙");
     assert!(
@@ -336,7 +361,7 @@ fn test_70_composing_with_the_text_before_the_cursor() {
 #[test]
 fn japanese_types_kana_and_loanword_sounds() {
     let mut e = engine(JAPANESE, &["や"]);
-    let mut out = String::new();
+    let mut out = Typed::default();
     apply(&mut out, &tap(&mut e, "かな"));
     assert_eq!(e.state().screen, "カナ");
     apply(&mut out, &tap(&mut e, "濁点カナ"));
@@ -352,4 +377,41 @@ fn japanese_types_kana_and_loanword_sounds() {
         elements(key(&e, "main", "わ")),
         ["わ", "ゐ", "\u{1B11F}", "ゑ", "を"]
     );
+}
+
+#[test]
+fn japanese_converts_with_the_bundled_skk_dictionary() {
+    let parsed = layout::parse_layout(JAPANESE).expect("layout").value;
+    let conversion = parsed.conversion.expect("conversion");
+    let path = format!(
+        "{}/../words/{}",
+        env!("CARGO_MANIFEST_DIR"),
+        conversion.sources[0].file
+    );
+    let data = std::fs::read(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
+    let mut table = converter(ConversionEngine::Table, &parsed.inflection);
+    table.add_source(&data).expect("dictionary");
+    assert!(table.candidates("かんじ", 64).iter().any(|c| c == "漢字"));
+    assert!(table
+        .candidates("おくった", 64)
+        .iter()
+        .any(|c| c == "送った"));
+    assert!(table.candidates("かいた", 64).iter().any(|c| c == "書いた"));
+    let mut e = engine(JAPANESE, &[]);
+    e.add_conversion_source("japanese", &data).expect("source");
+    let mut out = Typed::default();
+    apply(&mut out, &swipe(&mut e, "か", Some(0.0)));
+    apply(&mut out, &tap(&mut e, "ん"));
+    apply(&mut out, &tap(&mut e, "濁点"));
+    apply(&mut out, &swipe(&mut e, "ざ", Some(72.0)));
+    assert_eq!(out, "かんじ");
+    assert!(out.done.is_empty());
+    let picked = e
+        .state()
+        .suggestions
+        .first()
+        .map(|s| s.text.clone())
+        .expect("candidates");
+    apply(&mut out, &tap(&mut e, "space"));
+    assert_eq!(out.done, picked);
 }

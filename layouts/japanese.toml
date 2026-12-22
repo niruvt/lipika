@@ -8,6 +8,93 @@ script = "Jpan"
 languages = ["ja"]
 direction = "ltr"
 swipe_allowed = false
+conversion = { engine = "table", sources = [{ file = "ja-skk-jisyo-l.txt.gz", format = "skk" }] }
+
+[inflection]
+
+[[inflection.class]]
+name = "a"
+starts = ["あ"]
+
+[[inflection.class]]
+name = "b"
+starts = ["ば", "び", "ぶ", "べ", "ぼ", "ん"]
+
+[[inflection.class]]
+name = "c"
+starts = ["ち", "っ"]
+
+[[inflection.class]]
+name = "d"
+starts = ["だ", "ぢ", "づ", "で", "ど"]
+
+[[inflection.class]]
+name = "e"
+starts = ["え"]
+
+[[inflection.class]]
+name = "g"
+starts = ["が", "ぎ", "ぐ", "げ", "ご", "い"]
+
+[[inflection.class]]
+name = "h"
+starts = ["は", "ひ", "ふ", "へ", "ほ"]
+
+[[inflection.class]]
+name = "i"
+starts = ["い"]
+
+[[inflection.class]]
+name = "j"
+starts = ["じ"]
+
+[[inflection.class]]
+name = "k"
+starts = ["か", "き", "く", "け", "こ", "い", "っ"]
+
+[[inflection.class]]
+name = "m"
+starts = ["ま", "み", "む", "め", "も", "ん"]
+
+[[inflection.class]]
+name = "n"
+starts = ["な", "に", "ぬ", "ね", "の", "ん"]
+
+[[inflection.class]]
+name = "o"
+starts = ["お"]
+
+[[inflection.class]]
+name = "p"
+starts = ["ぱ", "ぴ", "ぷ", "ぺ", "ぽ"]
+
+[[inflection.class]]
+name = "r"
+starts = ["ら", "り", "る", "れ", "ろ", "っ"]
+
+[[inflection.class]]
+name = "s"
+starts = ["さ", "し", "す", "せ", "そ"]
+
+[[inflection.class]]
+name = "t"
+starts = ["た", "ち", "つ", "て", "と", "っ"]
+
+[[inflection.class]]
+name = "u"
+starts = ["う"]
+
+[[inflection.class]]
+name = "w"
+starts = ["わ", "い", "う", "え", "お", "っ"]
+
+[[inflection.class]]
+name = "y"
+starts = ["や", "ゆ", "よ"]
+
+[[inflection.class]]
+name = "z"
+starts = ["ざ", "じ", "ず", "ぜ", "ぞ"]
 
 [defaults]
 array = false
@@ -156,6 +243,10 @@ opens = { screen = "小カナ", return = "after_one" }
 label = "カナ"
 opens = { screen = "カナ", return = "toggle" }
 
+[key."記号"]
+label = "123"
+opens = { screen = "記号", return = "toggle" }
+
 [key.bksp]
 action = "backspace"
 
@@ -173,10 +264,13 @@ action = "next_layout"
 action = "emoji"
 
 [screen.main]
-keys = ["@あ", "@か", "@さ", "@た", "@な", "@は", "@ま", "@や", "@ら", "@わ", "ん", "っ", "ー", "@、", "@々", "@ゟ", "@拗音", "@濁点", "@半濁点", "@小", "@かな", "@bksp", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@あ", "@か", "@さ", "@た", "@な", "@は", "@ま", "@や", "@ら", "@わ", "ん", "っ", "ー", "@、", "@々", "@ゟ", "@拗音", "@濁点", "@半濁点", "@小", "@かな", "@記号", "@bksp", "@globe", "@emoji", "@space", "@enter"]
 
 [screen."拗音"]
-keys = ["@き", "@し", "@ち", "@に", "@ひ", "@み", "@り", "@bksp", "@globe", "@space", "@enter"]
+generate = { base = "main", map = { "か" = "@き", "さ" = "@し", "た" = "@ち", "な" = "@に", "は" = "@ひ", "ま" = "@み", "ら" = "@り" }, others = "drop" }
+
+[screen."記号"]
+keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "！", "？", "・", "〜", "…", "（", "）", "『", "』", "【", "】", "〈", "〉", "《", "》", "〔", "〕", "＋", "－", "＝", "×", "÷", "％", "＃", "＆", "＊", "＠", "／", "：", "；", "￥", "〒", "※", "→", "←", "↑", "↓", "○", "△", "□", "@記号", "@bksp", "@globe", "@emoji", "@space", "@enter"]
 
 [screen."拗音濁"]
 generate = { base = "拗音", suffix = "゙", compose = true }

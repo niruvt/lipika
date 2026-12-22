@@ -168,7 +168,7 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
     jsize key_count = 0;
     ScStr *key_names = names(env, key_ids, &key_storage, &key_count);
     ScKeyRect *rects = calloc(key_count > 0 ? (size_t)key_count : 1, sizeof(ScKeyRect));
-    if (key_count > 0) {
+    if (key_count > 0 && key_rects != NULL) {
         jfloat *r = calloc((size_t)key_count * 4, sizeof(jfloat));
         (*env)->GetFloatArrayRegion(env, key_rects, 0, key_count * 4, r);
         for (jsize k = 0; k < key_count; k++) {
@@ -179,6 +179,10 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
     }
     e.keys = rects;
     e.keys_len = (size_t)key_count;
+    if (e.kind == SC_EVENT_SET_WHEEL) {
+        e.share_empty = key_names;
+        e.share_empty_len = (size_t)key_count;
+    }
 
     Bytes *angle_storage = NULL;
     jsize angle_count = 0;

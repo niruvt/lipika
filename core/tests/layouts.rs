@@ -5,7 +5,7 @@ use swarachakra_core::layout;
 use swarachakra_core::message::ids;
 
 const KEYBOARDS: &[u8] = include_bytes!("../../layouts/keyboards.toml");
-const FILES: [(&str, &[u8]); 11] = [
+const FILES: [(&str, &[u8]); 13] = [
     ("asomiya", include_bytes!("../../layouts/asomiya.toml")),
     ("odia", include_bytes!("../../layouts/odia.toml")),
     ("kannada", include_bytes!("../../layouts/kannada.toml")),
@@ -16,6 +16,8 @@ const FILES: [(&str, &[u8]); 11] = [
     ("punjabi", include_bytes!("../../layouts/punjabi.toml")),
     ("bangla", include_bytes!("../../layouts/bangla.toml")),
     ("malayalam", include_bytes!("../../layouts/malayalam.toml")),
+    ("japanese", include_bytes!("../../layouts/japanese.toml")),
+    ("korean", include_bytes!("../../layouts/korean.toml")),
     ("latin", include_bytes!("../../layouts/latin.toml")),
 ];
 const UNICODE_NAMES: &[u8] = include_bytes!("../../speech/und.tsv");

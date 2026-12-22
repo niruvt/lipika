@@ -8,11 +8,11 @@ A slot is one place on a grid: its name and its rectangle as fractions of the sc
 ## Hive (L17–L32)
 Takes the JSON of the file and reads the chakra radius (a fraction of the smaller screen side, smaller on tablets), the start angle, the number of size levels and the default, and the Latin height table. `overflow` says how far, in radii, a chakra may reach past the screen edges before the core moves it (0 when the file does not say).
 
-## placement and perKeyAngles (L33–L49)
-Look up one layout's placement and its per-key wheel angles (Malayalam's എ wheel turned by 15°).
+## placement, perKeyAngles and shareEmpty (L35–L54)
+Look up one layout's placement, its per-key wheel angles (Malayalam's എ wheel turned by 15°) and the keys whose empty wheel slots are shared (Japanese や and the 拗音 letters).
 
-## grid and latinScale (L51–L77)
+## grid and latinScale (L56–L82)
 Indic grids have one version per size level. The Latin grid has one version; for other levels it is stretched vertically so its key height matches that level's Latin key height, as the old app scaled it.
 
-## strings (L79–L80)
+## strings (L84–L86)
 Turns a JSON object into a map of texts.

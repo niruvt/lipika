@@ -48,6 +48,11 @@ class Hive(json: JSONObject) {
         return table.keys().asSequence().associateWith { table.getDouble(it).toFloat() }
     }
 
+    fun shareEmpty(layout: String): List<String> {
+        val list = wheels.optJSONObject(layout)?.optJSONArray("share_empty") ?: return emptyList()
+        return (0 until list.length()).map { list.getString(it) }
+    }
+
     fun grid(name: String, level: Int): Grid? {
         val list = grids.optJSONArray("${name}_port_phone") ?: return null
         val single = list.length() == 1

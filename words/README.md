@@ -14,7 +14,8 @@ Word lists the layouts name in `word_sources`, gzip-compressed (the core unpacks
 | `as-hunspell.dic.gz` | asomiya | hunspell | LibreOffice dictionaries, `as_IN/as_IN.dic` (Lachit) | GPL-3.0 (`notices/as_IN-README.txt`) |
 | `gu-hunspell.dic.gz` | gujarati | hunspell | LibreOffice dictionaries, `gu_IN/gu_IN.dic` (Utkarsh) | GPL, no version named, so any version may be chosen (`notices/gu_IN-README.txt`) |
 | `te-hunspell.dic.gz` | telugu | hunspell | LibreOffice dictionaries, `te_IN/te_IN.dic` | GPL-2.0-or-later (`notices/te_IN-README.txt`) |
+| `ja-skk-jisyo-l.txt.gz` | japanese | conversion source, SKK format | `skk-dev/dict`, `SKK-JISYO.L`, converted by `scripts/skk-dict.py` | GPL-2.0-or-later (`notices/ja-skk-README.txt`) |
 
-Sources: <https://github.com/hermitdave/FrequencyWords>, <https://github.com/LibreOffice/dictionaries>, <https://github.com/shantanuo/marathi_spell_check>.
+Sources: <https://github.com/hermitdave/FrequencyWords>, <https://github.com/LibreOffice/dictionaries>, <https://github.com/shantanuo/marathi_spell_check>, <https://github.com/skk-dev/dict>.
 
 Not included, for want of a clearly compatible licence: LibreOffice's Marathi and Bengali Hunspell lists (they ship a GPL-2.0 text but state no "or later"), and Kannada, Odia and Punjabi (no licence statement found). Malayalam and Bengali use the frequency lists instead.

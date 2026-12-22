@@ -991,7 +991,7 @@ impl Parser {
                     let content = KeyContent::Defined(id.clone());
                     let none = Attrs::default();
                     let mut placed = self.resolve(id.clone(), content, Some(def), &none, defaults);
-                    placed.source = Some(key.id.clone());
+                    placed.source = key.source.clone().or_else(|| Some(key.id.clone()));
                     self.apply(&mut placed, &generate.attrs);
                     self.push_unique(&mut screen, placed, &generate.path);
                     continue;
@@ -1004,7 +1004,7 @@ impl Parser {
                 _ => None,
             };
             let mut key = key.clone();
-            key.source = Some(key.id.clone());
+            key.source = key.source.clone().or_else(|| Some(key.id.clone()));
             match changed {
                 Some(text) => {
                     key.id = text.clone();
@@ -1051,12 +1051,12 @@ impl Parser {
             let content = KeyContent::Defined(id.clone());
             let none = Attrs::default();
             let mut placed = self.resolve(id.clone(), content, Some(def), &none, defaults);
-            placed.source = Some(base.id.clone());
+            placed.source = base.source.clone().or_else(|| Some(base.id.clone()));
             self.apply(&mut placed, &generate.attrs);
             return Some(placed);
         }
         let mut key = base.clone();
-        key.source = Some(base.id.clone());
+        key.source = base.source.clone().or_else(|| Some(base.id.clone()));
         let Some(own) = own.filter(|_| is_plain(base)) else {
             return Some(key);
         };

@@ -128,7 +128,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             val viewWidth = currentWidth()
             val radius = hive.radius(tablet) * min(screenWidth, screenHeight)
             if (wheelSent.add(layoutId)) {
-                host.apply(engine.setWheel(hive.startAngle, hive.perKeyAngles(layoutId)))
+                host.apply(engine.setWheel(hive.startAngle, hive.perKeyAngles(layoutId), hive.shareEmpty(layoutId)))
             }
             val origin = IntArray(2)
             getLocationOnScreen(origin)

@@ -10,5 +10,7 @@ layouts = [
   "punjabi.toml",
   "bangla.toml",
   "malayalam.toml",
+  "japanese.toml",
+  "korean.toml",
   "latin.toml",
 ]
