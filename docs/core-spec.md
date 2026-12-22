@@ -582,9 +582,9 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 71. Inflection: with a class `oblique-aa` (`strip = "ा"`, `add = "्या"`, endings ला ने …) on मुलगा, typing मुलग्याला is recognised as a known word; completions of मुल include मुलग्याला; learning मुलग्याला raises मुलगा and its other forms.
 72. Hunspell rules from a `.aff` file produce the same forms as the matching hand-written class; a `starts` class accepts any ending beginning with a listed character.
 73. Conversion with an SKK source: おくらなかった offers 送らなかった; おくる offers 送る; an ending not allowed by the entry's class offers nothing for that split.
+74. Provisional space: after picking घर, picking +ला gives `घराला ` (one space); typing ा after a pick removes the space; typing `.` removes it; typing क keeps it; backspace right after a pick removes only the space.
 75. Layout symbol: `symbol` defaults to the first akshara of `name` (हिन्दी → हि, मराठी → म, മലയാളം → മ); an explicit `symbol` wins; one longer than 3 grapheme clusters is rejected. `layout_info()` lists every loaded layout's header, including word and conversion sources.
 76. Emoji data added after the emoji screen opened: before it, `state().emoji.loaded` is false with no categories; after `add_emoji_list`, the categories appear without reopening.
-74. Provisional space: after picking घर, picking +ला gives `घराला ` (one space); typing ा after a pick removes the space; typing `.` removes it; typing क keeps it; backspace right after a pick removes only the space.
 
 **Robustness**
 33. Inputs over every size limit are rejected without a panic; FFI functions return errors instead of unwinding.
