@@ -88,6 +88,7 @@ val copyCoreAssets by tasks.registering(Copy::class) {
     from(File(repoRoot, "speech")) { into("speech") }
     from(File(repoRoot, "words")) { into("words") }
     from(packsDir) {
+        include("*/*")
         exclude("*/*.toml", "*/version", "emoji/**")
         eachFile { path = "words/$name" }
     }

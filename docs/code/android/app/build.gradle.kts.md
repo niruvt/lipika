@@ -11,5 +11,5 @@ Debug builds, and since A5 release builds too, are signed with the committed `de
 ## kotlin (L71–L75)
 Kotlin compiles for Java 17.
 
-## copyCoreAssets (L77–L88)
-Before every build, the repository's `layouts/`, `i18n/`, `speech/` and `words/` folders are copied into the app's assets, and so are the pack folders under `packs/` (P2): each pack's layout file goes to `layouts/`, its other files (word lists, affix rules, conversion tables, notices) to `words/`, and the emoji pack to `emoji/`, leaving out each pack's `version` and `licences.toml`; empty folders are skipped. Until P3 the app keeps carrying every pack this way, so the app always ships exactly the files the core is tested with, without keeping copies in `android/`.
+## packsDir and copyCoreAssets (L77–L100)
+Before every build, the repository's `layouts/`, `i18n/`, `speech/` and `words/` folders are copied into the app's assets, and so are the pack folders under `packs/` (P2): each pack's layout file goes to `layouts/`, its other files (word lists, affix rules, conversion tables, notices) to `words/`, and the emoji pack to `emoji/`, leaving out each pack's `version` and `licences.toml` and the `packs/README.md` beside the folders; empty folders are skipped. Until P3 the app keeps carrying every pack this way, so the app always ships exactly the files the core is tested with, without keeping copies in `android/`.
