@@ -57,7 +57,7 @@ swarachakra/
 - `format_version` is required; unknown versions are refused.
 - A screen lists its keys in `keys = [ … ]`. An entry is either **literal text** (a key that types that text) or **`@id`**, a reference to a `[key.id]` table. Every `@id` needs its own `[key.id]` table. A lone `@` is ordinary text; an empty entry `""` is rejected.
 - **Key IDs.** Every key has an ID: a literal key's ID is its text (`ന`), a `[key.id]` key's ID is `id` (`chillu`, `bksp`). IDs are unique within a screen. **An ID only identifies a key; it never decides placement.** The same ID may appear on several screens at different places (e.g. `.` on main and on symbols). Shells, settings and tests refer to keys only by ID. **IDs and screen names are written in the layout's own language** once a native speaker has confirmed them; until then they stay in English (quoted TOML keys: `[key."ചില്ല്"]`, `[screen."नुक्ता"]`, `"@ऱ्य"`). Only `main` (required screen) and the shared action keys (`bksp`, `space`, `enter`, `shift`, `globe`, `emoji`, …), which are the same in every layout, keep neutral names.
-- `[layout]` requires `id`, `name` and `script`; `direction` defaults to `ltr`. Optional `symbol`: the layout's short label, shown wherever a shell needs one small sign for the layout (e.g. the emoji screen's key back to this layout). Default: the first akshara of `name` (the first grapheme cluster for scripts without aksharas), e.g. हिन्दी → हि, मराठी → म, മലയാളം → മ. At most 3 grapheme clusters (validator).
+- `[layout]` requires `id`, `name` and `script`; `direction` defaults to `ltr`. Optional `short_name`: the layout's representative text, shown wherever a shell needs a small sign for the layout (e.g. the emoji screen's key back to this layout). Default: the first akshara of `name` (the first grapheme cluster for scripts without aksharas), e.g. हिन्दी → हि, मराठी → म, മലയാളം → മ. Latin-script layouts set it explicitly with the language, e.g. `short_name = "En"` (later `De`, `Fr`, `Es`). At most 3 grapheme clusters (validator).
 - Every arrangement (`screen.*` and, if present, `swipe_screen.*`) needs a screen named `main`.
 - A key's `opens` target must exist in every arrangement that uses the key.
 - Attribute precedence: `[key.id]` > screen-level attributes > `[defaults]`. When no level sets it, `swipeable` defaults to `true`.
@@ -109,6 +109,7 @@ All data below comes from ICU4X / CLDR (Unicode-3.0 licence, GPLv3-compatible).
 - The master file has `emoji = true | false` (default `true`); the user setting `emoji` overrides it, edited by the front ends.
 - When enabled, an `action = "emoji"` key opens a built-in emoji screen, not tied to any layout: categories and order from Unicode's emoji data; skin-tone and other variants by long-press; recently used emojis, kept only in the encrypted store and only when learning is on; **search**: while the search box is active, typed keys go into the screen's query (reported in `state()`), not to the app, and results come from CLDR emoji names in the UI locale. Emoji sequences are single graphemes for backspace.
 - When disabled, `emoji` keys are hidden from `state()` (`state().emoji_enabled` is false; shells hide keys whose action is `emoji`).
+- Likewise, keys whose action is `next_layout` or `previous_layout` are hidden from `state()` while fewer than two layouts are enabled (`state().layout_count`).
 - Engine interface: `add_emoji_list(bytes)` (Unicode's `emoji-test.txt`, fully-qualified forms only; `name: qualifier` entries following their base become its variants; the `Component` group is no category) and `add_emoji_names(locale, bytes)` (TSV `emoji<TAB>name<TAB>keyword | keyword`, from CLDR annotations). Events `EmojiCategory { index }`, `PickEmoji { text, t }` (the base or a variant), `EmojiSearch { active }`, `CloseEmoji`. `state().emoji`: categories, chosen category, its emojis (or up to 64 search results) with names in the UI locales then English and their variants, the query, and up to 32 recents. Search matches name prefixes first, then keyword prefixes, then name substrings. While searching, enter ends the search.
 - Data: Unicode's emoji list and CLDR emoji annotations (Unicode-3.0), added by the user and passed in by the shell like word sources. The shell may pass them in at any time, e.g. only when the emoji screen first opens; until then `state().emoji.loaded` is false and the screen has no categories.
 
@@ -162,7 +163,7 @@ array = false
 opens = { screen = "rafar" }
 
 [key.bksp]
-action = "backspace"      # backspace | enter | space | next_layout | next_input_method | hide
+action = "backspace"      # backspace | enter | space | next_layout | previous_layout | next_input_method | hide
 array = false
 swipeable = false
 # no label → the shell uses the translatable default label for this action
@@ -315,8 +316,8 @@ enum Action {
 ### 5.4 Other calls
 - `Engine::new(master_bytes, [layout_bytes…], settings_bytes)`; the engine switches layouts itself
 - `backspace_modes(layout_id)`: the modes available for that layout's script, default first (§6.1)
-- `layout()`: read-only parsed layout (keys, screens, arrays, each generated key's source, hints, IPA, display names, `symbol`); shells never parse TOML
-- `layout_info()`: the header of every loaded layout (id, name, display names, `symbol`, word sources, conversion sources, inflection affix file), so a shell needs no second parse to find which data files to pass in
+- `layout()`: read-only parsed layout (keys, screens, arrays, each generated key's source, hints, IPA, display names, `short_name`); shells never parse TOML
+- `layout_info()`: the header of every loaded layout (id, name, display names, `short_name`, word sources, conversion sources, inflection affix file), so a shell needs no second parse to find which data files to pass in
 - `add_conversion_source(layout_id, bytes)`: a `table` source (`reading<TAB>candidate<TAB>frequency`) for a layout that declares `conversion`
 - `add_word_source(layout_id, format, role, bytes)`: adds a source to that layout's lexicon; `lexicon(layout_id)` gives read-only access (frequencies, prefix completion)
 - `add_speech_source(locale, bytes)`: spoken-name data for the fallbacks of §3.1d, one TSV per locale (`output<TAB>name` per line, `#` comments); CLDR annotations under their locale, Unicode character names under `und`. `spoken_name(output)` and `spoken_key_name(screen, key)` return names in the UI locale; `state()` gives each open element's spoken name.
@@ -553,7 +554,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 45. A generated trakar screen has क्र (ID क्र) with source क on `main`, with the same array; र stays (`keep`) or is absent (`drop`); with `drop`, backspace, space and screen keys are kept. A `map` screen (Malayalam chillus) has ൻ (ID ൻ) with source ന and leaves unmapped letters out; a `map` entry for a key not on the base screen is rejected; `add = ["@़"]` puts the bare nukta on the nukta screen, and adding an ID already there is rejected; a screen both written and generated is rejected.
 46. Redundant preview triggers (`्` with `र्`) are rejected. Preview: after क् the state reports prefix क् on the consonant group; after ष् it becomes क्ष्; typing ा, an action key, or a `Context` change ends it; outputs are unchanged by the mode.
 47. Long-press: a `layouts` action emits only `ShowLayouts` after `long_press_ms` (no `NextInputMethod`, no switch); `next_input_method` fires after `long_press_ms`; `lock` keeps the shift (or nukta) screen until the key is pressed again; `keys` opens a one-key page; no long-press while an array is open; a `lock` key missing from its own screen is rejected.
-48. Master file: `next_layout` follows settings `layout_order` limited to `enabled`; missing ids follow in master order; duplicate ids are rejected; `state()` reports the active layout.
+48. Master file: `next_layout` follows settings `layout_order` limited to `enabled`, `previous_layout` goes the other way, both wrapping around; missing ids follow in master order; duplicate ids are rejected; `state()` reports the active layout.
 49. Backspace availability: a Devanagari layout offers `grapheme` (default); a Kannada fixture does not, defaults to `akshara`, and settings asking for `grapheme` on it are rejected; a Latin layout offers `grapheme`.
 
 **Unicode-driven features (milestone 5e; 55 in milestone 7)**
@@ -583,7 +584,8 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 72. Hunspell rules from a `.aff` file produce the same forms as the matching hand-written class; a `starts` class accepts any ending beginning with a listed character.
 73. Conversion with an SKK source: おくらなかった offers 送らなかった; おくる offers 送る; an ending not allowed by the entry's class offers nothing for that split.
 74. Provisional space: after picking घर, picking +ला gives `घराला ` (one space); typing ा after a pick removes the space; typing `.` removes it; typing क keeps it; backspace right after a pick removes only the space.
-75. Layout symbol: `symbol` defaults to the first akshara of `name` (हिन्दी → हि, मराठी → म, മലയാളം → മ); an explicit `symbol` wins; one longer than 3 grapheme clusters is rejected. `layout_info()` lists every loaded layout's header, including word and conversion sources.
+75. Layout short name: `short_name` defaults to the first akshara of `name` (हिन्दी → हि, मराठी → म, മലയാളം → മ); an explicit `short_name` wins (`En`); one longer than 3 grapheme clusters is rejected. `layout_info()` lists every loaded layout's header, including word and conversion sources.
+77. Layout arrows: with two or more layouts enabled, `previous_layout` and `next_layout` keys are in `state()` and switch backward and forward; with one layout enabled they are absent from `state()`.
 76. Emoji data added after the emoji screen opened: before it, `state().emoji.loaded` is false with no categories; after `add_emoji_list`, the categories appear without reopening.
 
 **Robustness**

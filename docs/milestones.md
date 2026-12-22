@@ -35,7 +35,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | A4b | Space long-press really opens the layout list (see "Milestone A4b") | "Milestone A4b" below | test 47; on device | todo |
 | L1 | Korean and Japanese prototype layouts; core gaps they need (see "Milestone L1") | "Milestone L1" below | tests 67–70, layouts validate | todo |
 | A5 | Android: keyboard opens at once (see "Milestone A5") | "Milestone A5" below; §3.1, §5 (`layout_info()`, engine hand-over), §3.1f data line; tests 75–76 | tests pass; on device | todo |
-| A6 | Android: emoji tray, layout symbol, icons, centred layout menu (see "Milestone A6") | "Milestone A6" below; §3.1 (`symbol`), §3.1f | test 75; on device | todo |
+| A6 | Android: emoji tray, layout short name, icons, centred layout menu, layout arrows (see "Milestone A6") | "Milestone A6" below; §3.1 (`short_name`), §3.1f, §3.1b key actions; test 48 | tests 48, 75, 77; on device | todo |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below | tests to be planned | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
@@ -230,14 +230,15 @@ Purpose: test how far the spec carries new scripts. Report anything that still d
 6. **Release build:** the Android workflow builds a release APK (not debuggable, R8 shrinking on), signed with the committed `debug.keystore` so it still installs over the current app.
 7. Report time-to-first-draw as **not checked on a device**.
 
-## Milestone A6: emoji tray, layout symbol, icons, layout menu (after A5)
+## Milestone A6: emoji tray, layout short name, icons, layout menu, layout arrows (after A5)
 
-1. **Smaller emojis, WhatsApp-style tray.** Cell width about 44 dp, so a phone shows about 9 columns (8–9 in WhatsApp, Telegram and Signal; tune by eye against them); the emoji glyph about 70 % of the cell. Category tabs stay at the top as small icons; the grid scrolls vertically.
+1. **Smaller emojis, WhatsApp-style tray.** Now 8 columns with the glyph at 60 % of the cell (about 31 dp on a 412 dp-wide phone). Target: cell width about 44 dp, so about 9 columns on a phone, glyph about 28 dp; rows as tall as they are wide. (Only Gboard's count could be confirmed: it moved from 9 to 8 columns in late 2025. WhatsApp, Telegram and Signal sizes were not found; tune by eye against them on the device.) Category tabs stay at the top as small icons; the grid scrolls vertically.
 2. **The way back sits where the way in was.** The tray gets a bottom bar, one row high, which costs one row of emojis. The key back to text sits in exactly the rectangle of the layout's emoji key; backspace sits in the backspace key's rectangle if that key is in the bottom row, otherwise at the bar's right end; search goes into this bar too. The top `ABC` tab is removed.
-3. **Its label is the layout's `symbol`** (spec §3.1, test 75): हि, म, മ, and so on, so each layout shows its own sign. Default: the first akshara of the native name; layouts may set it explicitly.
+3. **Its label is the layout's `short_name`** (spec §3.1, test 75): हि, म, മ, and so on, so each layout shows its own sign. Default: the first akshara of the native name; the Latin layout sets `short_name = "En"` (other Latin-script languages added later get `De`, `Fr`, `Es`, …).
 4. **Emoji and enter icons** about 20–25 % larger and bolder than now (the other action icons keep their size).
 5. **The layout menu** (space long-press, A4b) opens centred on the keyboard's optical centre (horizontally centred, a little above the vertical middle), not at the top of the keyboard. Emoji skin-tone variants still open just above the pressed emoji.
-6. Report all of it as **not checked on a device**.
+6. **Layout arrows beside space.** Every layout's main screen gets two small keys, `previous_layout` (◂) left of space and `next_layout` (▸) right of it (spec §3.1b actions, tests 48, 77); the shell's geometry places them and narrows space accordingly. With only one layout enabled the core hides them from `state()`, and space takes their room back.
+7. Report all of it as **not checked on a device**.
 
 ## Milestone J1: whole-sentence Japanese conversion (after A6)
 
