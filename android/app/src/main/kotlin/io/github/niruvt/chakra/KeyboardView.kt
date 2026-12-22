@@ -17,7 +17,7 @@ import org.json.JSONObject
 import kotlin.math.hypot
 import kotlin.math.min
 
-class DrawnKey(
+data class DrawnKey(
     val id: String,
     val rect: RectF,
     val label: String,
@@ -25,6 +25,7 @@ class DrawnKey(
     val appendArray: Boolean,
     val text: String,
     val action: String,
+    val lead: String = "",
 )
 
 @SuppressLint("ViewConstructor")
@@ -43,6 +44,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val wheelSent = HashSet<String>()
     private val geometrySent = HashMap<String, String>()
     private var sentTop = Int.MIN_VALUE
+    private var shownPreview = ""
     private var keys: List<DrawnKey> = emptyList()
     private var state: JSONObject? = null
     private var gridHeight = 0f
@@ -164,6 +166,11 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val height = screenHeight
         val top = stripHeight
         gridHeight = (grid?.height ?: 0f) * height + top
+        val preview = state?.optJSONObject("preview")
+        shownPreview = preview?.toString() ?: ""
+        val previewPrefix = preview?.str("prefix") ?: ""
+        val previewKeys = HashSet<String>()
+        preview?.optJSONArray("keys")?.let { list -> for (k in 0 until list.length()) previewKeys.add(list.getString(k)) }
         val out = ArrayList<DrawnKey>()
         for (i in 0 until screenKeys.length()) {
             val key = screenKeys.getJSONObject(i)
@@ -175,7 +182,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             val slotId = slotOfKey[id] ?: slotOfKey[source] ?: continue
             val slot = slots[slotId] ?: continue
             val rect = RectF(slot.x * viewWidth, top + slot.y * height, (slot.x + slot.w) * viewWidth, top + (slot.y + slot.h) * height)
-            out.add(drawn(id, rect, key))
+            val drawnKey = drawn(id, rect, key)
+            val previewed = previewPrefix.isNotEmpty() && drawnKey.text in previewKeys
+            out.add(if (previewed) drawnKey.copy(label = previewPrefix + drawnKey.text, lead = previewPrefix) else drawnKey)
         }
         keys = out
     }
@@ -240,7 +249,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val center = array.getJSONObject("center_px")
         val key = keys.firstOrNull { it.id == array.getString("key") }
         val radius = hive.radius(tablet) * min(screenWidth, screenHeight)
-        val prefix = if (key != null && key.appendArray) key.text else ""
+        val prefix = if (key != null && key.appendArray) key.lead + key.text else ""
         val shown = Wheel(
             array,
             center.getDouble("x").toFloat(),
@@ -391,6 +400,10 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             engine.state()
         } catch (e: CoreException) {
             null
+        }
+        val preview = state?.optJSONObject("preview")?.toString() ?: ""
+        if (preview != shownPreview) {
+            refresh()
         }
         updateWheel()
         invalidate()
