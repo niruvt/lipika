@@ -1,4 +1,4 @@
-use swarachakra_core::conversion::{converter, Converter};
+use swarachakra_core::conversion::converter;
 use swarachakra_core::engine::*;
 use swarachakra_core::layout::{
     ConversionEngine, Inflection, InflectionClass, WordFormat, WordRole,
