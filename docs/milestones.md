@@ -36,7 +36,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | L1 | Korean and Japanese prototype layouts; core gaps they need (see "Milestone L1") | "Milestone L1" below | tests 67–70, layouts validate | done |
 | A5 | Android: keyboard opens at once (see "Milestone A5") | "Milestone A5" below; §3.1, §5 (`layout_info()`, engine hand-over), §3.1f data line; tests 75–76 | tests pass; on device | todo |
 | A6 | Android: emoji tray, layout short name, icons, centred layout menu, layout arrows, smaller suggestions (see "Milestone A6") | "Milestone A6" below; §3.1 (`short_name`), §3.1f, §3.1b key actions; test 48 | tests 48, 75, 77; on device | todo |
-| P1 | Language packs: core (see "Milestone P1") | §3.1c, §3.1g, §5; tests 78–79 | tests pass | todo |
+| P1 | Language packs: core (see "Milestone P1") | §3.1c, §3.1g, §5; tests 78–79 | tests pass | done |
 | P2 | Language packs: repository and CI (see "Milestone P2") | "Milestone P2" below, §3.1g | packs and page built by CI | todo |
 | P3 | Language packs: Android (see "Milestone P3") | "Milestone P3" below, §3.1g | on device | todo |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below | tests to be planned | todo |
