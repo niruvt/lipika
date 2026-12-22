@@ -218,6 +218,13 @@ def screen_openers(layout):
     return found
 
 
+def layout_file(layouts_dir, layout_id):
+    bundled = Path(layouts_dir) / f"{layout_id}.toml"
+    if bundled.exists():
+        return bundled
+    return Path(layouts_dir).parent / "packs" / layout_id / f"{layout_id}.toml"
+
+
 def main(old_repo, layouts_dir, out_path):
     old = Path(old_repo) / "app/src"
     hex_dir = old / "swarachakra/res/layout"
@@ -230,7 +237,7 @@ def main(old_repo, layouts_dir, out_path):
     grids["latin_port_phone"] = [latin]
     report, placement = [], {}
     for layout_id, java in LANGUAGES.items():
-        layout = tomllib.loads((Path(layouts_dir) / f"{layout_id}.toml").read_text(encoding="utf-8"))
+        layout = tomllib.loads(layout_file(layouts_dir, layout_id).read_text(encoding="utf-8"))
         names = labels(old / f"swarachakra/java/iit/android/language/{java}.java")
         symbols = symbols_screen(layout)
         extra = dict(screen_openers(layout))
@@ -246,7 +253,7 @@ def main(old_repo, layouts_dir, out_path):
             "symbols": place(sym_slots, keys_of(layout, symbols), names, {**SYMBOLS, "@string/symbols": extra["@string/symbols"]}, report, f"{layout_id} {symbols}"),
         }
     for layout_id, main_slots in COMPACT.items():
-        layout = tomllib.loads((Path(layouts_dir) / f"{layout_id}.toml").read_text(encoding="utf-8"))
+        layout = tomllib.loads(layout_file(layouts_dir, layout_id).read_text(encoding="utf-8"))
         symbols = symbols_screen(layout)
         sym_slots = grids["indic_symbols_port_phone"][2]["slots"]
         sym_extra = {**DIGIT_SLOTS, "@string/symbols": opener(layout, symbols)}

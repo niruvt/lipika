@@ -23,8 +23,11 @@ Matches slots to keys: special codes first, then by character, also without a le
 ## screen_openers (L205–L218)
 Finds our nukta, trakar and rafar keys from the screens they open (a mapped screen, a suffix screen, a prefix screen) for the old codes 121, 52 and 53.
 
-## main (L221–L271)
+## layout_file (L221–L225)
+Finds a layout's file: in the given layouts folder if it is bundled there (Latin), else in its pack folder `packs/<id>/<id>.toml` beside it (P2).
+
+## main (L228–L278)
 Reads the grids, places every Indic layout's main and symbols screens, places Japanese and Korean main screens from `COMPACT` on the compact grid and their symbols screens on the hive's symbols grid (digits in the digit slots, the rest in free slots, as reported), and places Latin by list order on the QWERTY grid, whose order our Latin lists follow once the globe key is taken out of them. It also writes `overflow = 0.5` in the chakra section.
 
-## number, quote, write (L274–L325)
+## number, quote, write (L281–L332)
 Writes the TOML: compact numbers, JSON-style quoted strings (valid TOML), the chakra, size and wheel sections (a `share_empty` list per layout in `SHARE_EMPTY`), every grid level and every placement.

@@ -4,8 +4,8 @@ use swarachakra_core::layout::ConversionEngine;
 use swarachakra_core::layout::{self, Key};
 use swarachakra_core::message::ids;
 
-const JAPANESE: &[u8] = include_bytes!("../../layouts/japanese.toml");
-const KOREAN: &[u8] = include_bytes!("../../layouts/korean.toml");
+const JAPANESE: &[u8] = include_bytes!("../../packs/japanese/japanese.toml");
+const KOREAN: &[u8] = include_bytes!("../../packs/korean/korean.toml");
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const DEFAULTS: &[u8] = b"format_version = 1\n";
 const ROW: usize = 11;
@@ -384,7 +384,7 @@ fn japanese_converts_with_the_bundled_skk_dictionary() {
     let parsed = layout::parse_layout(JAPANESE).expect("layout").value;
     let conversion = parsed.conversion.expect("conversion");
     let path = format!(
-        "{}/../words/{}",
+        "{}/../packs/japanese/{}",
         env!("CARGO_MANIFEST_DIR"),
         conversion.sources[0].file
     );

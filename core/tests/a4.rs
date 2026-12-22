@@ -1,7 +1,7 @@
 use swarachakra_core::engine::*;
 
 const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\", \"latin.toml\"]\n";
-const DEVANAGARI: &[u8] = include_bytes!("../../layouts/marathi.toml");
+const DEVANAGARI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");
 const LATIN: &[u8] = include_bytes!("../../layouts/latin.toml");
 
 fn engine(settings: &str) -> Engine {

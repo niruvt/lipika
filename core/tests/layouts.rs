@@ -6,18 +6,39 @@ use swarachakra_core::message::ids;
 
 const KEYBOARDS: &[u8] = include_bytes!("../../layouts/keyboards.toml");
 const FILES: [(&str, &[u8]); 13] = [
-    ("asomiya", include_bytes!("../../layouts/asomiya.toml")),
-    ("odia", include_bytes!("../../layouts/odia.toml")),
-    ("kannada", include_bytes!("../../layouts/kannada.toml")),
-    ("gujarati", include_bytes!("../../layouts/gujarati.toml")),
-    ("telugu", include_bytes!("../../layouts/telugu.toml")),
-    ("marathi", include_bytes!("../../layouts/marathi.toml")),
-    ("hindi", include_bytes!("../../layouts/hindi.toml")),
-    ("punjabi", include_bytes!("../../layouts/punjabi.toml")),
-    ("bangla", include_bytes!("../../layouts/bangla.toml")),
-    ("malayalam", include_bytes!("../../layouts/malayalam.toml")),
-    ("japanese", include_bytes!("../../layouts/japanese.toml")),
-    ("korean", include_bytes!("../../layouts/korean.toml")),
+    (
+        "asomiya",
+        include_bytes!("../../packs/asomiya/asomiya.toml"),
+    ),
+    ("odia", include_bytes!("../../packs/odia/odia.toml")),
+    (
+        "kannada",
+        include_bytes!("../../packs/kannada/kannada.toml"),
+    ),
+    (
+        "gujarati",
+        include_bytes!("../../packs/gujarati/gujarati.toml"),
+    ),
+    ("telugu", include_bytes!("../../packs/telugu/telugu.toml")),
+    (
+        "marathi",
+        include_bytes!("../../packs/marathi/marathi.toml"),
+    ),
+    ("hindi", include_bytes!("../../packs/hindi/hindi.toml")),
+    (
+        "punjabi",
+        include_bytes!("../../packs/punjabi/punjabi.toml"),
+    ),
+    ("bangla", include_bytes!("../../packs/bangla/bangla.toml")),
+    (
+        "malayalam",
+        include_bytes!("../../packs/malayalam/malayalam.toml"),
+    ),
+    (
+        "japanese",
+        include_bytes!("../../packs/japanese/japanese.toml"),
+    ),
+    ("korean", include_bytes!("../../packs/korean/korean.toml")),
     ("latin", include_bytes!("../../layouts/latin.toml")),
 ];
 const UNICODE_NAMES: &[u8] = include_bytes!("../../speech/und.tsv");
@@ -288,6 +309,15 @@ fn the_unicode_names_load_and_name_marks() {
     assert_eq!(e.spoken_name("क"), "क");
 }
 
+fn data_path(id: &str, file: &str) -> String {
+    let root = env!("CARGO_MANIFEST_DIR");
+    if id == "latin" {
+        format!("{root}/../words/{file}")
+    } else {
+        format!("{root}/../packs/{id}/{file}")
+    }
+}
+
 #[test]
 fn the_bundled_dictionaries_load_into_their_layouts() {
     let all: Vec<&[u8]> = FILES.iter().map(|(_, bytes)| *bytes).collect();
@@ -296,7 +326,7 @@ fn the_bundled_dictionaries_load_into_their_layouts() {
     for (_, bytes) in FILES {
         let parsed = layout::parse_layout(bytes).expect("layout").value;
         for source in &parsed.word_sources {
-            let path = format!("{}/../words/{}", env!("CARGO_MANIFEST_DIR"), source.file);
+            let path = data_path(&parsed.id, &source.file);
             let data = std::fs::read(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
             let added = e.add_word_source(&parsed.id, source.format, source.role, &data);
             assert!(added.is_ok(), "{}: {added:?}", source.file);
@@ -305,7 +335,7 @@ fn the_bundled_dictionaries_load_into_their_layouts() {
             loaded += 1;
         }
         if let Some(file) = &parsed.inflection.affixes {
-            let path = format!("{}/../words/{file}", env!("CARGO_MANIFEST_DIR"));
+            let path = data_path(&parsed.id, file);
             let data = std::fs::read(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
             let added = e.add_word_source(
                 &parsed.id,

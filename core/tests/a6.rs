@@ -1,8 +1,8 @@
 use swarachakra_core::engine::*;
 use swarachakra_core::layout::KeyAction;
 
-const MARATHI: &[u8] = include_bytes!("../../layouts/marathi.toml");
-const HINDI: &[u8] = include_bytes!("../../layouts/hindi.toml");
+const MARATHI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");
+const HINDI: &[u8] = include_bytes!("../../packs/hindi/hindi.toml");
 const LATIN: &[u8] = include_bytes!("../../layouts/latin.toml");
 const THREE: &[u8] =
     b"format_version = 1\nlayouts = [\"marathi.toml\", \"hindi.toml\", \"latin.toml\"]\n";

@@ -5,9 +5,9 @@ use swarachakra_core::message::ids;
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const TWO: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\", \"latin.toml\"]\n";
 const DEFAULTS: &[u8] = b"format_version = 1\n";
-const MARATHI: &[u8] = include_bytes!("../../layouts/marathi.toml");
+const MARATHI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");
 const LATIN: &[u8] = include_bytes!("../../layouts/latin.toml");
-const JAPANESE: &[u8] = include_bytes!("../../layouts/japanese.toml");
+const JAPANESE: &[u8] = include_bytes!("../../packs/japanese/japanese.toml");
 const EMOJI_LAYOUT: &str = "format_version = 1\n[layout]\nid = \"x\"\nname = \"X\"\nscript = \"Deva\"\n\
                             [key.emoji]\naction = \"emoji\"\n[screen.main]\nkeys = [\"क\", \"@emoji\"]\n";
 const LIST: &str = "# group: Smileys & Emotion\n# subgroup: face-smiling\n\

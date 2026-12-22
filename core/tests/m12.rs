@@ -5,7 +5,7 @@ use swarachakra_core::layout::{WordFormat, WordRole};
 use swarachakra_core::{parse_layout, parse_settings};
 
 const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\", \"latin.toml\"]\n";
-const DEVANAGARI: &[u8] = include_bytes!("../../layouts/marathi.toml");
+const DEVANAGARI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");
 const LATIN: &[u8] = include_bytes!("../../layouts/latin.toml");
 const CATALOG: &[u8] = include_bytes!("../../i18n/en/core.ftl");
 const SPEECH: &[u8] = include_bytes!("../../speech/und.tsv");

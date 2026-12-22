@@ -24,5 +24,5 @@ A tap on q types q; shift opens the shifted screen, where Q types Q, and the key
 The generated `speech/und.tsv` (included as `UNICODE_NAMES` among the constants) loads into an engine with all layouts without errors and within the size limit; a lone virama and ZWNJ are then spoken by their Unicode names, while a letter is still spoken as itself.
 
 ## the_bundled_dictionaries_load_into_their_layouts (L291–L322)
-Every dictionary a layout names in `word_sources` is read from `words/` and loaded into that layout's lexicon without error, and each leaves more than a thousand words the layout can type, so a dictionary for the wrong script or a broken file fails here. Each layout's `[inflection]` affix file is loaded too and must parse; with Marathi's dictionary and rules, घराला is a known word.
+Every dictionary a layout names in `word_sources` is read from its pack folder `packs/<id>/` (Latin's from `words/`, by `data_path`) and loaded into that layout's lexicon without error, and each leaves more than a thousand words the layout can type, so a dictionary for the wrong script or a broken file fails here. Each layout's `[inflection]` affix file is loaded too and must parse; with Marathi's dictionary and rules, घराला is a known word.
 

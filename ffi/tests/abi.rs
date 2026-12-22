@@ -15,19 +15,40 @@ const LAYOUT: &str = "format_version = 1\n[layout]\nid = \"x\"\nname = \"X\"\n\
 const SETTINGS: &str = "format_version = 1\n";
 const HIVE: &[u8] = include_bytes!("../../android/app/src/main/assets/shell/hive.toml");
 const LAYOUT_FILES: [(&str, &[u8]); 13] = [
-    ("asomiya", include_bytes!("../../layouts/asomiya.toml")),
-    ("bangla", include_bytes!("../../layouts/bangla.toml")),
-    ("gujarati", include_bytes!("../../layouts/gujarati.toml")),
-    ("hindi", include_bytes!("../../layouts/hindi.toml")),
-    ("japanese", include_bytes!("../../layouts/japanese.toml")),
-    ("kannada", include_bytes!("../../layouts/kannada.toml")),
-    ("korean", include_bytes!("../../layouts/korean.toml")),
+    (
+        "asomiya",
+        include_bytes!("../../packs/asomiya/asomiya.toml"),
+    ),
+    ("bangla", include_bytes!("../../packs/bangla/bangla.toml")),
+    (
+        "gujarati",
+        include_bytes!("../../packs/gujarati/gujarati.toml"),
+    ),
+    ("hindi", include_bytes!("../../packs/hindi/hindi.toml")),
+    (
+        "japanese",
+        include_bytes!("../../packs/japanese/japanese.toml"),
+    ),
+    (
+        "kannada",
+        include_bytes!("../../packs/kannada/kannada.toml"),
+    ),
+    ("korean", include_bytes!("../../packs/korean/korean.toml")),
     ("latin", include_bytes!("../../layouts/latin.toml")),
-    ("malayalam", include_bytes!("../../layouts/malayalam.toml")),
-    ("marathi", include_bytes!("../../layouts/marathi.toml")),
-    ("odia", include_bytes!("../../layouts/odia.toml")),
-    ("punjabi", include_bytes!("../../layouts/punjabi.toml")),
-    ("telugu", include_bytes!("../../layouts/telugu.toml")),
+    (
+        "malayalam",
+        include_bytes!("../../packs/malayalam/malayalam.toml"),
+    ),
+    (
+        "marathi",
+        include_bytes!("../../packs/marathi/marathi.toml"),
+    ),
+    ("odia", include_bytes!("../../packs/odia/odia.toml")),
+    (
+        "punjabi",
+        include_bytes!("../../packs/punjabi/punjabi.toml"),
+    ),
+    ("telugu", include_bytes!("../../packs/telugu/telugu.toml")),
 ];
 
 fn s(text: &[u8]) -> ScStr {

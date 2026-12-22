@@ -4,8 +4,8 @@ use swarachakra_core::engine::Engine;
 use swarachakra_core::message::ids;
 use swarachakra_core::pack::{check_pack, Pack, PackRole};
 
-const MARATHI: &[u8] = include_bytes!("../../layouts/marathi.toml");
-const HINDI: &[u8] = include_bytes!("../../layouts/hindi.toml");
+const MARATHI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");
+const HINDI: &[u8] = include_bytes!("../../packs/hindi/hindi.toml");
 const LATIN: &[u8] = include_bytes!("../../layouts/latin.toml");
 const WORDS: &[u8] = "घर\t9\nघराला\t3\n".as_bytes();
 const NOTICE: &[u8] = b"Test notice.\n";
