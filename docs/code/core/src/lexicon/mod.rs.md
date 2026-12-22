@@ -1,33 +1,42 @@
 # core/src/lexicon/mod.rs
 
-The lexicon of one layout (spec §9.1): the words, suffixes and n-grams that suggestions and swipe decoding (later milestones) will search. Each comes with a frequency. The engine keeps one lexicon per layout.
+A layout's lexicon: words with frequencies, the ending classes and which words name them, and n-grams. It answers the questions suggestions, swipe decoding and learning ask.
 
-## Modules, exports and MAX_CONTEXT (L1–L15)
-`read` turns the bytes of a word source into `(entry, frequency)` pairs (its unpacking is shared with the emoji data), and `compiled` writes and reads the startup cache. Both are re-exported so shells and tests can use them directly. `MAX_CONTEXT` is the most words of context a next-word lookup uses.
+## Modules, exports and constants (L1–L20)
+The cache, the inflection model and the readers. `MAX_CONTEXT` is the longest n-gram context used; `MAX_CUT`, `STEMS_PER_CUT` and `FORMS_PER_STEM` bound the work of completing inflected forms.
 
-## Lexicon (L17–L22)
-Three sorted maps: word → frequency, suffix → frequency, and word sequence → frequency for n-grams. A sorted map (Rust's `BTreeMap`) keeps entries in alphabetical order, so all words starting with a prefix sit next to each other.
+## Form and Analysis (L22–L36)
+A form is an inflected word with its stem, its ending, the stem's frequency and the ending's weight. An analysis is a typed word explained as a stem, a class and an ending.
 
-## add (L25–L49)
-Adds one word source. The bytes are read first, so a source with an error changes nothing. Then the layout's typable characters are worked out, and each entry is kept only if the layout can type every character in it (§9.1). Words and suffixes go into their maps. For n-grams, each entry is split at spaces into its words; it is kept only if it has at least two words and each of them can be typed. An entry already present gets the new frequency added on (user decision: sources are summed). The frequency stops at the largest number instead of overflowing.
+## Lexicon, for_layout, seed (L38–L60)
+Besides words and n-grams the lexicon holds the classes each word names (from `freq` files), the raw Hunspell flags of `.dic` entries with the flag mode to read them, and the classes themselves. `for_layout` makes an empty lexicon holding the layout's hand-written classes (`seed`).
 
-## len, is_empty, frequency, suffix_frequency, ngram_frequency (L51–L70)
-Lookups. The text asked for is normalized to NFC first, as the stored entries are, so a decomposed query finds a composed entry.
+## add (L62–L142)
+Reads one word source. An `affixes` source is an `.aff` file: its classes and flag mode are added. Otherwise the entries are read with their class text. For words, an entry's class text is kept as Hunspell flags (for `.dic` files) or as a comma-separated list of class names (for `freq` files), and the words are merged by frequency as before. A `suffixes` source becomes the open, attached class `suffixes`: each suffix is an ending, and a repeated one adds up its frequency. N-grams are merged as before. Entries the layout cannot type are dropped.
 
-## complete (L72–L84)
-Prefix search: every word starting with the prefix, most frequent first, alphabetical among equal frequencies, cut to `limit`. Because the map is sorted, the search starts at the prefix and stops at the first word that no longer starts with it, so it never walks the whole lexicon.
+## len, is_empty, frequency, suffix_frequency, classes_of (L144–L187)
+`suffix_frequency` is the weight of an ending of the `suffixes` class. `classes_of` lists the classes a stem belongs to: those it names, its Hunspell flags that are known classes, and every open class.
 
-## starting_with (L86–L94)
-Lists the words that begin with a prefix, with their frequencies, in alphabetical order. The words are kept sorted, so this jumps to the first word not smaller than the prefix and reads on while the words still start with it. The swipe decoder uses it to find candidates for each key near the start of a path.
+## forms and forms_of (L189–L219)
+All attached forms of a stem: every rule of its classes applied to it, the stem itself and repeats left out, ordered by the ending's weight. `forms_of` can leave out open classes; completions do, since an open class would add every form of every word.
 
-## top_suffixes and next_words (L96–L123)
-`top_suffixes` lists the most frequent suffixes. `next_words` predicts what follows the given words (user decision, M8): it first looks for n-grams that continue the last four words, then the last three, down to the last word alone, and fills the list in that order, so a longer, more specific match always comes before a shorter one. Within one length the most frequent come first, and a word already found is not repeated. The sorted n-gram map lets each lookup start right at the matching words.
+## analyse and is_known (L221–L247)
+`analyse` tries every rule of every class on a typed word and keeps the explanations whose stem is a dictionary word belonging to that class (any word, for an open class); longer stems first. A word is known if it is in the dictionary or can be explained this way.
 
-## words, suffixes, ngrams (L125–L136)
-Read-only walks over the three maps in alphabetical order, for inspection and tests.
+## complete_forms and endings (L249–L279)
+`complete_forms` offers inflected forms that continue what is typed, even where the stem changes (मुल → मुलग्याला): it takes the stems that start with the typed text and with it shortened by up to four characters, at most 32 per step, skips the typed word itself (whose forms are offered as endings), and keeps those forms of named classes that start with the typed text; the best by stem frequency, then ending weight. `endings` are all attached forms of a word, for the suggestion bar.
 
-## merge and prune (L138–L156)
-`merge` adds kept pairs into a map, summing frequencies. `prune` enforces the 500k-entry limit (§11): if a map grew past it, entries are ranked by frequency and only the most frequent are kept; ties go alphabetically, so the result never depends on reading order.
+## ngram_frequency, complete, starting_with (L281–L308)
+Lookups by n-gram, by prefix (ranked by frequency) and words starting with a prefix in alphabetical order (for swipe decoding).
 
-## fits and typable (L158–L180)
-`typable` collects every character a layout can produce: the text of every key on every screen (and the swipe screens), every array element, and the physical-keyboard map. Everything is decomposed (NFD) first, so a composed letter such as ৌ counts as typable when its parts are. `fits` says whether a decomposed entry uses only those characters.
+## next_words (L310–L330)
+Predictions after the context: the longest matching n-gram context first, then shorter ones, each level by frequency, no word twice.
+
+## words and ngrams (L332–L339)
+Iterators for the cache.
+
+## merge and prune (L341–L359)
+Adds entries the layout can type, summing frequencies, and keeps at most the entry limit, dropping the least frequent.
+
+## fits and typable (L361–L383)
+An entry fits if every character (after decomposition) can be typed by some key, array element or physical-key output of the layout.

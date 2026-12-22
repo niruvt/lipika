@@ -39,6 +39,25 @@ pub struct Layout {
     pub physical: Option<Physical>,
     pub ipa: BTreeMap<String, Vec<String>>,
     pub standard_conjuncts: Vec<String>,
+    pub inflection: Inflection,
+}
+
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Inflection {
+    pub affixes: Option<String>,
+    pub classes: Vec<InflectionClass>,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct InflectionClass {
+    pub name: String,
+    pub strip: String,
+    pub add: String,
+    pub condition: Vec<String>,
+    pub endings: Vec<String>,
+    pub starts: Vec<String>,
+    pub attached: bool,
+    pub applies_to_all: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -86,12 +105,14 @@ pub struct ConversionSource {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ConversionFormat {
     Table,
+    Skk,
 }
 
 impl ConversionFormat {
     pub fn named(name: &str) -> Option<Self> {
         match name {
             "table" => Some(Self::Table),
+            "skk" => Some(Self::Skk),
             _ => None,
         }
     }
@@ -135,6 +156,7 @@ pub enum WordRole {
     Words,
     Suffixes,
     Ngrams,
+    Affixes,
 }
 
 impl WordRole {
@@ -143,6 +165,7 @@ impl WordRole {
             "words" => Some(Self::Words),
             "suffixes" => Some(Self::Suffixes),
             "ngrams" => Some(Self::Ngrams),
+            "affixes" => Some(Self::Affixes),
             _ => None,
         }
     }

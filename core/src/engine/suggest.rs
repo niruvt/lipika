@@ -32,9 +32,20 @@ impl Candidate {
     }
 }
 
-pub fn candidates(lexicon: &Lexicon, store: &Store, before: &str) -> Vec<Candidate> {
+pub fn candidates(
+    lexicon: &Lexicon,
+    store: &Store,
+    before: &str,
+    picked: Option<&str>,
+) -> Vec<Candidate> {
     if before.is_empty() {
         return Vec::new();
+    }
+    if let Some(word) = picked {
+        let endings = endings(lexicon, store, word, " ");
+        if !endings.is_empty() {
+            return endings;
+        }
     }
     if before.ends_with(char::is_whitespace) {
         return next_words(lexicon, store, before);
@@ -49,39 +60,70 @@ pub fn candidates(lexicon: &Lexicon, store: &Store, before: &str) -> Vec<Candida
     let learned = store
         .completions(&typed, SUGGESTIONS + 1)
         .into_iter()
-        .map(|(w, _)| w);
-    let known = lexicon
+        .map(|(w, _)| w.to_string());
+    let mut known: Vec<(String, u64, u32)> = lexicon
         .complete(word, SUGGESTIONS + 1)
         .into_iter()
-        .map(|(w, _)| w);
+        .map(|(w, f)| (w.to_string(), f, store.word_count(w)))
+        .collect();
+    known.extend(
+        lexicon
+            .complete_forms(word, SUGGESTIONS + 1)
+            .into_iter()
+            .map(|f| {
+                let learned = store.word_count(&f.stem);
+                (f.form, f.frequency, learned)
+            }),
+    );
+    known.sort_by(|a, b| b.2.cmp(&a.2).then(b.1.cmp(&a.1)).then(a.0.cmp(&b.0)));
     let mut completions: Vec<Candidate> = Vec::new();
-    for full in learned.chain(known) {
+    for full in learned.chain(known.into_iter().map(|(w, _, _)| w)) {
         if full != typed && !completions.iter().any(|c| c.shown == full) {
             completions.push(Candidate {
-                shown: full.to_string(),
+                shown: full.clone(),
                 kind: SuggestionKind::Completion,
                 delete: word.to_string(),
-                commit: full.to_string(),
+                commit: full,
             });
         }
     }
-    let suffixes: Vec<Candidate> =
-        if lexicon.frequency(word).is_some() || store.word_count(&typed) > 0 {
-            let mut ranked = lexicon.top_suffixes(SUGGESTIONS);
-            ranked.sort_by_key(|(suffix, _)| std::cmp::Reverse(store.suffix_count(&typed, suffix)));
-            ranked
-                .into_iter()
-                .map(|(suffix, _)| Candidate {
-                    shown: text::nfc(&format!("{word}{suffix}")),
-                    kind: SuggestionKind::Suffix,
-                    delete: String::new(),
-                    commit: suffix.to_string(),
-                })
-                .collect()
-        } else {
-            Vec::new()
-        };
+    let suffixes = if lexicon.is_known(word) || store.word_count(&typed) > 0 {
+        endings(lexicon, store, &typed, "")
+    } else {
+        Vec::new()
+    };
     alternate(completions, suffixes)
+}
+
+fn endings(lexicon: &Lexicon, store: &Store, word: &str, space: &str) -> Vec<Candidate> {
+    let mut forms = lexicon.endings(word);
+    forms.sort_by(|a, b| {
+        let learned = |f: &crate::lexicon::Form| store.suffix_count(&f.stem, &f.ending);
+        learned(b)
+            .cmp(&learned(a))
+            .then(b.weight.cmp(&a.weight))
+            .then(a.form.cmp(&b.form))
+    });
+    forms
+        .into_iter()
+        .take(SUGGESTIONS)
+        .map(|f| {
+            let common = common_prefix(word, &f.form);
+            Candidate {
+                shown: format!("+{}", f.ending),
+                kind: SuggestionKind::Suffix,
+                delete: format!("{}{space}", &word[common..]),
+                commit: f.form[common..].to_string(),
+            }
+        })
+        .collect()
+}
+
+fn common_prefix(a: &str, b: &str) -> usize {
+    a.char_indices()
+        .zip(b.chars())
+        .find(|((_, x), y)| x != y)
+        .map_or_else(|| a.len().min(b.len()), |((i, _), _)| i)
 }
 
 fn next_words(lexicon: &Lexicon, store: &Store, before: &str) -> Vec<Candidate> {

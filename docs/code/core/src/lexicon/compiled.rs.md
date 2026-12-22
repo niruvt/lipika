@@ -1,18 +1,18 @@
 # core/src/lexicon/compiled.rs
 
-The compiled lexicon (spec §5.4): all layouts' lexicons in one compact byte string, so a slow device can start without reading the word sources again.
+The compiled lexicon cache: all lexicons in one compact binary file, so the shell need not read the word lists again at every start.
 
-## MAGIC and VERSION (L7–L8)
-Every cache starts with the four bytes `SCLX` and a format version (1, written as four little-endian bytes). A cache of another version is refused, and the shell rebuilds it from the word sources.
+## MAGIC and VERSION (L8–L9)
+The file starts with `SCLX` and the format version, now 2 (I1 added the ending classes).
 
-## compile (L10–L28)
-Writes the header, the number of lexicons, then for each layout its ID, its words, its suffixes and its n-grams. Maps are written in their sorted order, so the same lexicons always give the same bytes.
+## compile (L11–L51)
+Writes the number of lexicons, then for each: its layout ID, its words with frequencies, the classes each word names, the raw Hunspell flags of each word, the flag mode, every class (name, attached and open as two bits, its rules) and the n-grams. Numbers are written as variable-length integers.
 
-## load (L30–L50)
-Checks the signature and the version (`lexicon-cache-version` names both versions), reads everything, and refuses trailing bytes. Any short, malformed or oversized part gives `lexicon-cache-invalid`; nothing is half-loaded.
+## load (L53–L73)
+Checks the magic and the version (a different version is reported, so the shell rebuilds the cache), reads the lexicons and rejects the file if anything is left over or malformed.
 
-## put_number, put_text, put_entries (L52–L75)
-Numbers are written in a variable-length form: seven bits per byte, the high bit saying whether more bytes follow, so small numbers take one byte. A text is its byte length followed by its UTF-8 bytes; an entry list is its count followed by text-and-frequency pairs.
+## put_number, put_text, flag_code, put_list, put_rule, put_entries (L75–L141)
+Writers: a number seven bits per byte, a text as its length and bytes, the flag mode as 0–2, a list of texts, a rule (strip, add, condition kind and data, tail kind and data, weight, prefix flag), and a map of entries with frequencies.
 
-## Reader (L77–L149)
-Reads the same forms back from a byte slice, keeping its position. Every step can fail and then gives nothing (Rust's `Option` and the `?` operator end the read at once). `take` never reads past the end, `number` refuses numbers longer than 64 bits, `count` refuses counts above the 500k-entry limit (so damaged data cannot ask for huge memory), and `text` requires valid UTF-8. `lexicons` puts the parts back together into `Lexicon` values.
+## Reader (L143–L282)
+Reads the same structure back with bounds checks: every count is limited by the entry limit, every text must be UTF-8, unknown kinds fail. `rule` rebuilds a rule, `list` a list of texts, `lexicons` a whole file.

@@ -40,12 +40,16 @@ object Prefs {
         val files = master.getJSONArray("layouts")
         return (0 until files.length()).map { i ->
             val file = files.getString(i)
-            val header = Engine.tomlToJson(asset(context, "layouts/$file")).getJSONObject("layout")
+            val root = Engine.tomlToJson(asset(context, "layouts/$file"))
+            val header = root.getJSONObject("layout")
             val list = header.optJSONArray("word_sources")
-            val sources = (0 until (list?.length() ?: 0)).map { k ->
+            val listed = (0 until (list?.length() ?: 0)).map { k ->
                 val w = list!!.getJSONObject(k)
                 WordSourceInfo(w.getString("file"), w.getString("format"), w.optString("role", "words"))
             }
+            val affixes = root.optJSONObject("inflection")?.optString("affixes", "") ?: ""
+            val rules = if (affixes.isEmpty()) emptyList() else listOf(WordSourceInfo(affixes, "hunspell", "affixes"))
+            val sources = rules + listed
             val table = header.optJSONObject("conversion")?.optJSONArray("sources")
             val conversion = (0 until (table?.length() ?: 0)).map { k -> table!!.getJSONObject(k).getString("file") }
             LayoutInfo(header.getString("id"), header.getString("name"), file, sources, conversion)

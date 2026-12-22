@@ -1,15 +1,18 @@
 # core/src/engine/suggest.rs
 
-Works out the suggestions of spec §9.2 from a lexicon and the text before the cursor. The engine decides whether suggestions are on; this file only decides what they are.
+The suggestion bar's candidates (spec §9.2).
 
-## SUGGESTIONS, CONVERSIONS and Candidate (L6–L15)
-The core offers up to 16 suggestions and up to 64 conversion candidates, ranked; the shell shows as many as fit its width (user decision). A candidate keeps what the bar shows, its kind, and what picking it does: the text to delete first (the partial word, for a completion) and the text to commit. `conversion` makes the candidate for a conversion result: shown and committed as is, kind `Conversion`.
+## SUGGESTIONS, CONVERSIONS and Candidate (L6–L33)
+At most 16 suggestions and 64 conversion candidates. A candidate has the text shown, its kind, the text to delete before the cursor and the text to commit.
 
-## candidates (L35–L85)
-After a space the candidates are next-word predictions. Otherwise the text must end in a word: then the completions are the words starting with it, the learned ones first (most used first), then the dictionary's (most frequent first) (the word itself is left out, since it is already typed), and, if the word itself is in the lexicon or has been learned, the suffix attachments: the word with each suffix, those the user has attached to this word most often first, then by the suffix list's frequency, shown as one word but committing only the suffix. Anything else (empty text, punctuation at the end) gives nothing.
+## candidates (L35–L96)
+After a pick, while its provisional space is the last thing typed, the bar shows the endings of the picked word, if it has any. After a space it predicts the next word. Inside a word it offers completions: learned ones first, then dictionary words and inflected forms together, ranked by how often the user used their stem, then by frequency. If the current word is known (directly or as a stem plus ending) or learned, its endings join, alternating with the completions.
 
-## next_words (L87–L112)
-Splits the text into words: learned bigrams after the last word come first, then the n-grams of the word sources.
+## endings and common_prefix (L98–L127)
+Endings are shown as `+ending` (+ला). They rank by how often the user attached that ending to this stem, then by the ending's weight. Picking one deletes only the part of the word that changes (and the provisional space, after a pick) and commits the rest of the new form: घर → घराला commits ाला; मुलगा → मुलग्याला deletes ा and commits ्याला.
 
-## alternate (L114–L130)
-Merges completions and suffix attachments (user decision, M8): best completion, best suffix, second completion, second suffix, and so on, until the limit is reached. Their frequencies come from different lists and cannot be compared, so each list keeps its own order. A text already chosen is skipped, so घर + ात and the dictionary word घरात are shown once.
+## next_words (L129–L154)
+Learned bigrams first, then the lexicon's n-gram predictions, no word twice.
+
+## alternate (L156–L172)
+Merges two lists by taking one from each in turn, no shown text twice, up to the limit.

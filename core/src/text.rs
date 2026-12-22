@@ -7,7 +7,7 @@ use icu_locale_core::langid;
 
 use icu_properties::props::GeneralCategory;
 use icu_properties::props::IndicSyllabicCategory as Insc;
-use icu_properties::props::{DefaultIgnorableCodePoint, Script};
+use icu_properties::props::{DefaultIgnorableCodePoint, LineBreak, Script};
 
 use icu_properties::{CodePointMapData, CodePointSetData};
 
@@ -150,6 +150,25 @@ pub fn delete_before(before_cursor: &str, mode: BackspaceMode) -> &str {
         BackspaceMode::Peel => peel(before_cursor),
     };
     &before_cursor[start..]
+}
+
+pub fn attaches_to_previous(text: &str) -> bool {
+    let Some(c) = text.chars().next() else {
+        return false;
+    };
+    let category = CodePointMapData::<GeneralCategory>::new().get(c);
+    let mark = matches!(
+        category,
+        GeneralCategory::NonspacingMark
+            | GeneralCategory::SpacingMark
+            | GeneralCategory::EnclosingMark
+    );
+    let class = CodePointMapData::<LineBreak>::new().get(c);
+    let closing = matches!(
+        class,
+        LineBreak::CL | LineBreak::CP | LineBreak::EX | LineBreak::IS
+    ) || (class == LineBreak::QU && category == GeneralCategory::FinalPunctuation);
+    mark || closing
 }
 
 pub fn last_cluster(text: &str) -> usize {

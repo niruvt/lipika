@@ -60,12 +60,15 @@ pub mod ids {
     pub const LAYOUT_BACKSPACE_UNAVAILABLE: &str = "layout-backspace-unavailable";
     pub const LAYOUT_IPA_ABSENT_TEXT: &str = "layout-ipa-absent-text";
     pub const LAYOUT_COVERAGE_MISSING: &str = "layout-coverage-missing";
+    pub const LAYOUT_INFLECTION_DUPLICATE: &str = "layout-inflection-duplicate";
+    pub const LAYOUT_INFLECTION_ENDINGS: &str = "layout-inflection-endings";
 
     pub const I18N_INVALID_LOCALE: &str = "i18n-invalid-locale";
     pub const I18N_CATALOG_SYNTAX: &str = "i18n-catalog-syntax";
     pub const SPEECH_SOURCE_SYNTAX: &str = "speech-source-syntax";
     pub const WORD_SOURCE_SYNTAX: &str = "word-source-syntax";
     pub const WORD_SOURCE_GZIP: &str = "word-source-gzip";
+    pub const AFFIX_SYNTAX: &str = "affix-syntax";
     pub const WORD_SOURCE_UNKNOWN_LAYOUT: &str = "word-source-unknown-layout";
     pub const LEXICON_CACHE_INVALID: &str = "lexicon-cache-invalid";
     pub const LEXICON_CACHE_VERSION: &str = "lexicon-cache-version";
@@ -123,11 +126,14 @@ pub mod ids {
         LAYOUT_BACKSPACE_UNAVAILABLE,
         LAYOUT_IPA_ABSENT_TEXT,
         LAYOUT_COVERAGE_MISSING,
+        LAYOUT_INFLECTION_DUPLICATE,
+        LAYOUT_INFLECTION_ENDINGS,
         I18N_INVALID_LOCALE,
         I18N_CATALOG_SYNTAX,
         SPEECH_SOURCE_SYNTAX,
         WORD_SOURCE_SYNTAX,
         WORD_SOURCE_GZIP,
+        AFFIX_SYNTAX,
         WORD_SOURCE_UNKNOWN_LAYOUT,
         LEXICON_CACHE_INVALID,
         LEXICON_CACHE_VERSION,

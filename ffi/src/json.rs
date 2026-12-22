@@ -225,5 +225,6 @@ fn role_name(r: WordRole) -> &'static str {
         WordRole::Words => "words",
         WordRole::Suffixes => "suffixes",
         WordRole::Ngrams => "ngrams",
+        WordRole::Affixes => "affixes",
     }
 }

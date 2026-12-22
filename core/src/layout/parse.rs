@@ -29,6 +29,18 @@ const TOP_FIELDS: &[&str] = &[
     "preview",
     "speech",
     "ipa",
+    "inflection",
+];
+const INFLECTION_FIELDS: &[&str] = &["affixes", "class"];
+const CLASS_FIELDS: &[&str] = &[
+    "name",
+    "strip",
+    "add",
+    "condition",
+    "endings",
+    "starts",
+    "attached",
+    "applies_to_all",
 ];
 const CONVERSION_FIELDS: &[&str] = &["engine", "sources"];
 const CONVERSION_SOURCE_FIELDS: &[&str] = &["file", "format"];
@@ -71,6 +83,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let header = p.header(&root);
     p.groups(&root);
     let preview = p.preview(&root);
+    let inflection = p.inflection(&root);
     let defaults = p.defaults(&root);
     p.arrays(&root);
     let keys = p.keys(&root);
@@ -141,6 +154,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         physical,
         ipa,
         standard_conjuncts,
+        inflection,
     };
     Ok(Parsed {
         value: layout,
@@ -502,6 +516,79 @@ impl Parser {
         let expr = require(t, "keys", base, &mut self.d, opt_str)?;
         let keys = self.group_expr(&expr, &join(base, "keys"))?;
         Some(Preview { starts_after, keys })
+    }
+
+    fn inflection(&mut self, root: &Table) -> Inflection {
+        let Some(t) = opt_table(root, "inflection", "", &mut self.d) else {
+            return Inflection::default();
+        };
+        let base = "inflection";
+        check_fields(t, base, &[INFLECTION_FIELDS], &mut self.d);
+        let affixes = opt_str(t, "affixes", base, &mut self.d);
+        let mut classes: Vec<InflectionClass> = Vec::new();
+        let list_base = join(base, "class");
+        for (i, v) in opt_array(t, "class", base, &mut self.d)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+            .iter()
+            .enumerate()
+        {
+            let cb = index(&list_base, i);
+            let Value::Table(ct) = v else {
+                self.d.error(invalid_type(cb, "table"));
+                continue;
+            };
+            if let Some(class) = self.inflection_class(ct, &cb) {
+                if classes.iter().any(|c| c.name == class.name) {
+                    let m =
+                        with_path(ids::LAYOUT_INFLECTION_DUPLICATE, &cb).arg("name", &class.name);
+                    self.d.error(m);
+                } else {
+                    classes.push(class);
+                }
+            }
+        }
+        Inflection { affixes, classes }
+    }
+
+    fn inflection_class(&mut self, t: &Table, base: &str) -> Option<InflectionClass> {
+        check_fields(t, base, &[CLASS_FIELDS], &mut self.d);
+        let name = require(t, "name", base, &mut self.d, opt_str)?;
+        let text =
+            |p: &mut Self, key: &str| nfc(&opt_str(t, key, base, &mut p.d).unwrap_or_default());
+        let strip = text(self, "strip");
+        let add = text(self, "add");
+        let list = |p: &mut Self, key: &str| -> Option<Vec<String>> {
+            let values = opt_array(t, key, base, &mut p.d)?;
+            let path = join(base, key);
+            let out: Vec<String> = p.strings(values, &path).iter().map(|s| nfc(s)).collect();
+            if out.iter().any(String::is_empty) {
+                p.d.error(invalid_value(path, ""));
+            }
+            Some(out)
+        };
+        let condition = list(self, "condition").unwrap_or_default();
+        let endings = list(self, "endings");
+        let starts = list(self, "starts");
+        let (endings, starts) = match (endings, starts) {
+            (Some(e), None) if !e.is_empty() => (e, Vec::new()),
+            (None, Some(s)) if !s.is_empty() => (Vec::new(), s),
+            _ => {
+                self.d
+                    .error(with_path(ids::LAYOUT_INFLECTION_ENDINGS, base));
+                return None;
+            }
+        };
+        Some(InflectionClass {
+            name,
+            strip,
+            add,
+            condition,
+            endings,
+            starts,
+            attached: opt_bool(t, "attached", base, &mut self.d).unwrap_or(true),
+            applies_to_all: opt_bool(t, "applies_to_all", base, &mut self.d).unwrap_or(false),
+        })
     }
 
     fn arrays(&mut self, root: &Table) {

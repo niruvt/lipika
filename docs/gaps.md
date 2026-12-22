@@ -50,6 +50,9 @@ What the old project (`niruvt/swarachakra`) does that our model cannot express, 
 31. **Dictionaries on the phone (A2 item 6).** The core loads every bundled dictionary (test `the_bundled_dictionaries_load_into_their_layouts`), so the loss is in the app. The likely cause is the packaging of `.gz` assets; the app now packs them uncompressed, also looks for a file without its `.gz` ending, and logs any word source it cannot find. To be confirmed on a device.
 32. **Chakra radius (A2 item 8).** Chakra already used Swarachakra's outer radius (0.35 of the smaller screen side on phones, 0.25 on tablets). It looked bigger because every chakra was moved to the keyboard centre and covered the keyboard; now it opens at the key over the app, with Swarachakra's inner circle and label proportions. To be checked on a device.
 
+33. **Marathi ending classes (I1).** `layouts/devanagari.toml` has three hand-written, `applies_to_all` classes for common Marathi noun endings (ला, ने, चा/ची/चे, त, तून, वर, साठी, शी, कडे, पासून): after a consonant the oblique adds ा (घराला), a final ा becomes ्या (मुलग्याला), after ी ू े ै ो ौ nothing changes (गाडीला). Known gaps for review: feminine consonant nouns (वेळेला), ी-nouns with oblique ्या (पाण्याला), plural obliques, and that the same layout serves Hindi, so these endings also follow Hindi words.
+34. **Hindi affix rules (I1).** The Devanagari layout names `hi-hunspell.aff` as its affix file. It is not in `words/` yet; to be added by the user (LibreOffice `hi_IN.aff`, GPL, next to `hi-hunspell.dic.gz`). Until then the Hindi dictionary's flags are ignored.
+
 ## Names for native-speaker review
 
 Keys whose text is clear are named by that text. Screens and the keys that open them have native names only where a native speaker confirmed them (Devanagari, Asomiya, Bangla, Gujarati, Malayalam); Odia, Kannada, Telugu and Punjabi use English names (`nukta`, `trakar`, `rafar`, `symbols`) until confirmed:

@@ -13,6 +13,7 @@ const GZIP_MAGIC: [u8; 2] = [0x1f, 0x8b];
 const FREQ_SEPARATORS: [char; 3] = ['\t', ',', ' '];
 
 type Pairs = Vec<(String, u64)>;
+pub(crate) type Entries = Vec<(String, u64, String)>;
 
 pub(crate) fn unpack(bytes: &[u8]) -> Result<String, Vec<Message>> {
     if bytes.len() > WORD_SOURCE_MAX_BYTES {
@@ -33,21 +34,35 @@ pub(crate) fn unpack(bytes: &[u8]) -> Result<String, Vec<Message>> {
 }
 
 pub fn read_source(format: WordFormat, bytes: &[u8]) -> Result<Pairs, Vec<Message>> {
+    let entries = read_entries(format, bytes)?;
+    Ok(entries
+        .into_iter()
+        .map(|(entry, f, _)| (entry, f))
+        .collect())
+}
+
+pub(crate) fn read_entries(format: WordFormat, bytes: &[u8]) -> Result<Entries, Vec<Message>> {
     let text = unpack(bytes)?;
     let source = text.as_str();
-    let pairs = match format {
-        WordFormat::Plain => plain(source),
+    let plain_entries = |pairs: Pairs| -> Entries {
+        pairs
+            .into_iter()
+            .map(|(e, f)| (e, f, String::new()))
+            .collect()
+    };
+    let entries = match format {
+        WordFormat::Plain => plain_entries(plain(source)),
         WordFormat::Freq => freq(source)?,
         WordFormat::Hunspell => hunspell(source),
-        WordFormat::Aosp => aosp(source)?,
-        WordFormat::Wordnet => wordnet(source),
-        WordFormat::Corpus => corpus(source),
-        WordFormat::Ngram => ngram(source)?,
+        WordFormat::Aosp => plain_entries(aosp(source)?),
+        WordFormat::Wordnet => plain_entries(wordnet(source)),
+        WordFormat::Corpus => plain_entries(corpus(source)),
+        WordFormat::Ngram => plain_entries(ngram(source)?),
     };
-    Ok(pairs
+    Ok(entries
         .into_iter()
-        .map(|(entry, frequency)| (text::nfc(&entry), frequency))
-        .filter(|(entry, _)| !entry.is_empty())
+        .map(|(entry, frequency, classes)| (text::nfc(&entry), frequency, classes))
+        .filter(|(entry, _, _)| !entry.is_empty())
         .collect())
 }
 
@@ -93,7 +108,7 @@ fn plain(source: &str) -> Pairs {
         .collect()
 }
 
-fn freq(source: &str) -> Result<Pairs, Vec<Message>> {
+fn freq(source: &str) -> Result<Entries, Vec<Message>> {
     let mut pairs = Vec::new();
     let mut first = true;
     for (i, line) in source.lines().enumerate() {
@@ -102,10 +117,17 @@ fn freq(source: &str) -> Result<Pairs, Vec<Message>> {
             continue;
         }
         let header = std::mem::take(&mut first);
+        let fields: Vec<&str> = line.split('\t').collect();
+        if let [entry, count, classes] = fields.as_slice() {
+            if let Ok(count) = count.trim().parse::<u64>() {
+                pairs.push((entry.trim().to_string(), count, classes.trim().to_string()));
+                continue;
+            }
+        }
         let parsed = FREQ_SEPARATORS.iter().find_map(|sep| {
             let (entry, count) = line.rsplit_once(*sep)?;
             let count = count.trim().parse::<u64>().ok()?;
-            Some((entry.trim().to_string(), count))
+            Some((entry.trim().to_string(), count, String::new()))
         });
         match parsed {
             Some(pair) => pairs.push(pair),
@@ -116,7 +138,7 @@ fn freq(source: &str) -> Result<Pairs, Vec<Message>> {
     Ok(pairs)
 }
 
-fn hunspell(source: &str) -> Pairs {
+fn hunspell(source: &str) -> Entries {
     let mut pairs = Vec::new();
     let mut first = true;
     for line in source.lines() {
@@ -128,22 +150,23 @@ fn hunspell(source: &str) -> Pairs {
             continue;
         }
         let field = line.split(char::is_whitespace).next().unwrap_or("");
-        pairs.push((stem(field), 1));
+        let (word, flags) = stem(field);
+        pairs.push((word, 1, flags));
     }
     pairs
 }
 
-fn stem(field: &str) -> String {
+fn stem(field: &str) -> (String, String) {
     let mut out = String::new();
     let mut chars = field.chars();
     while let Some(c) = chars.next() {
         match c {
             '\\' => out.extend(chars.next()),
-            '/' => break,
+            '/' => return (out, chars.collect()),
             _ => out.push(c),
         }
     }
-    out
+    (out, String::new())
 }
 
 fn aosp(source: &str) -> Result<Pairs, Vec<Message>> {

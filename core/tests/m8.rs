@@ -113,10 +113,10 @@ fn suffixes_attach_to_a_known_word() {
     assert_eq!(
         shown(&e),
         [
-            ("घरात".to_string(), SuggestionKind::Suffix),
-            ("घराचा".to_string(), SuggestionKind::Suffix),
-            ("घराला".to_string(), SuggestionKind::Suffix),
-            ("घराने".to_string(), SuggestionKind::Suffix),
+            ("+ात".to_string(), SuggestionKind::Suffix),
+            ("+ाचा".to_string(), SuggestionKind::Suffix),
+            ("+ाला".to_string(), SuggestionKind::Suffix),
+            ("+ाने".to_string(), SuggestionKind::Suffix),
         ]
     );
     let picked = e.handle_event(Event::PickSuggestion { index: 1, t: 0 });
@@ -138,9 +138,11 @@ fn suffixes_attach_to_a_known_word() {
         shown(&mixed),
         [
             ("घरात".to_string(), SuggestionKind::Completion),
+            ("+ात".to_string(), SuggestionKind::Suffix),
             ("घराचा".to_string(), SuggestionKind::Completion),
-            ("घराला".to_string(), SuggestionKind::Suffix),
-            ("घराने".to_string(), SuggestionKind::Suffix),
+            ("+ाचा".to_string(), SuggestionKind::Suffix),
+            ("+ाला".to_string(), SuggestionKind::Suffix),
+            ("+ाने".to_string(), SuggestionKind::Suffix),
         ]
     );
 }

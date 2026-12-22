@@ -17,5 +17,5 @@ Backspace modes as names; completions as `[word, frequency]` pairs, empty when t
 ## screens, key, array, physical (L148–L197)
 Each screen is a list of keys in order; each key gives its ID, source key, text, label, combining flag, array, swipeability, the screen it opens, its action and its long-press.
 
-## action_name, format_name, role_name (L199–L229)
-The names used in layout files, so the JSON reads like the TOML.
+## action_name, format_name, role_name (L199–L230)
+The names used in layout files, so the JSON reads like the TOML. The role `affixes` is named too.

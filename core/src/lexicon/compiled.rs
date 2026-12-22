@@ -1,11 +1,12 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
+use super::inflect::{Class, Condition, FlagMode, Rule, Tail};
 use super::Lexicon;
 use crate::limits::LEXICON_MAX_ENTRIES;
 use crate::message::{ids, Message};
 
 const MAGIC: &[u8; 4] = b"SCLX";
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 pub fn compile(lexicons: &BTreeMap<String, Lexicon>) -> Vec<u8> {
     let mut out = MAGIC.to_vec();
@@ -14,7 +15,29 @@ pub fn compile(lexicons: &BTreeMap<String, Lexicon>) -> Vec<u8> {
     for (id, lexicon) in lexicons {
         put_text(&mut out, id);
         put_entries(&mut out, &lexicon.words);
-        put_entries(&mut out, &lexicon.suffixes);
+        put_number(&mut out, lexicon.word_classes.len() as u64);
+        for (word, names) in &lexicon.word_classes {
+            put_text(&mut out, word);
+            put_list(&mut out, names.iter());
+        }
+        put_number(&mut out, lexicon.word_flags.len() as u64);
+        for (word, flags) in &lexicon.word_flags {
+            put_text(&mut out, word);
+            put_text(&mut out, flags);
+        }
+        put_number(&mut out, flag_code(lexicon.flag_mode));
+        put_number(&mut out, lexicon.classes.len() as u64);
+        for (name, class) in &lexicon.classes {
+            put_text(&mut out, name);
+            put_number(
+                &mut out,
+                u64::from(class.attached) | u64::from(class.open) << 1,
+            );
+            put_number(&mut out, class.rules.len() as u64);
+            for rule in &class.rules {
+                put_rule(&mut out, rule);
+            }
+        }
         put_number(&mut out, lexicon.ngrams.len() as u64);
         for (words, frequency) in &lexicon.ngrams {
             put_number(&mut out, words.len() as u64);
@@ -66,6 +89,49 @@ fn put_text(out: &mut Vec<u8>, text: &str) {
     out.extend_from_slice(text.as_bytes());
 }
 
+fn flag_code(mode: FlagMode) -> u64 {
+    match mode {
+        FlagMode::Char => 0,
+        FlagMode::Long => 1,
+        FlagMode::Num => 2,
+    }
+}
+
+fn put_list<'a>(out: &mut Vec<u8>, items: impl ExactSizeIterator<Item = &'a String>) {
+    put_number(out, items.len() as u64);
+    for item in items {
+        put_text(out, item);
+    }
+}
+
+fn put_rule(out: &mut Vec<u8>, rule: &Rule) {
+    put_text(out, &rule.strip);
+    put_text(out, &rule.add);
+    match &rule.condition {
+        Condition::Any => put_number(out, 0),
+        Condition::EndsWith(list) => {
+            put_number(out, 1);
+            put_list(out, list.iter());
+        }
+        Condition::Pattern(p) => {
+            put_number(out, 2);
+            put_text(out, p);
+        }
+    }
+    match &rule.tail {
+        Tail::Ending(e) => {
+            put_number(out, 0);
+            put_text(out, e);
+        }
+        Tail::Starts(list) => {
+            put_number(out, 1);
+            put_list(out, list.iter());
+        }
+    }
+    put_number(out, rule.frequency);
+    put_number(out, u64::from(rule.prefix));
+}
+
 fn put_entries(out: &mut Vec<u8>, entries: &BTreeMap<String, u64>) {
     put_number(out, entries.len() as u64);
     for (entry, frequency) in entries {
@@ -110,6 +176,40 @@ impl<'a> Reader<'a> {
         std::str::from_utf8(bytes).ok().map(str::to_string)
     }
 
+    fn list(&mut self) -> Option<Vec<String>> {
+        (0..self.count()?).map(|_| self.text()).collect()
+    }
+
+    fn rule(&mut self) -> Option<Rule> {
+        let strip = self.text()?;
+        let add = self.text()?;
+        let condition = match self.number()? {
+            0 => Condition::Any,
+            1 => Condition::EndsWith(self.list()?),
+            2 => Condition::Pattern(self.text()?),
+            _ => return None,
+        };
+        let tail = match self.number()? {
+            0 => Tail::Ending(self.text()?),
+            1 => Tail::Starts(self.list()?),
+            _ => return None,
+        };
+        let frequency = self.number()?;
+        let prefix = match self.number()? {
+            0 => false,
+            1 => true,
+            _ => return None,
+        };
+        Some(Rule {
+            strip,
+            add,
+            condition,
+            tail,
+            frequency,
+            prefix,
+        })
+    }
+
     fn entries(&mut self) -> Option<BTreeMap<String, u64>> {
         let count = self.count()?;
         let mut entries = BTreeMap::new();
@@ -127,7 +227,37 @@ impl<'a> Reader<'a> {
         for _ in 0..count {
             let id = self.text()?;
             let words = self.entries()?;
-            let suffixes = self.entries()?;
+            let mut word_classes = BTreeMap::new();
+            for _ in 0..self.count()? {
+                let word = self.text()?;
+                let names: BTreeSet<String> = self.list()?.into_iter().collect();
+                word_classes.insert(word, names);
+            }
+            let mut word_flags = BTreeMap::new();
+            for _ in 0..self.count()? {
+                let word = self.text()?;
+                word_flags.insert(word, self.text()?);
+            }
+            let flag_mode = match self.number()? {
+                0 => FlagMode::Char,
+                1 => FlagMode::Long,
+                2 => FlagMode::Num,
+                _ => return None,
+            };
+            let mut classes = BTreeMap::new();
+            for _ in 0..self.count()? {
+                let name = self.text()?;
+                let bits = self.number()?;
+                let rules = (0..self.count()?)
+                    .map(|_| self.rule())
+                    .collect::<Option<Vec<_>>>()?;
+                let class = Class {
+                    attached: bits & 1 != 0,
+                    open: bits & 2 != 0,
+                    rules,
+                };
+                classes.insert(name, class);
+            }
             let mut ngrams = BTreeMap::new();
             for _ in 0..self.count()? {
                 let length = self.count()?;
@@ -139,7 +269,10 @@ impl<'a> Reader<'a> {
             }
             let lexicon = Lexicon {
                 words,
-                suffixes,
+                word_classes,
+                word_flags,
+                flag_mode,
+                classes,
                 ngrams,
             };
             lexicons.insert(id, lexicon);

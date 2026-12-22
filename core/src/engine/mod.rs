@@ -304,6 +304,8 @@ pub struct Engine {
     deferred: Option<u64>,
     choice: Option<choice::Choice>,
     picked_choice: Option<String>,
+    provisional: Option<(String, String)>,
+    picking: bool,
 }
 
 impl Engine {
@@ -356,8 +358,13 @@ impl Engine {
             .filter_map(|l| {
                 l.conversion
                     .as_ref()
-                    .map(|c| (l.id.clone(), conversion::converter(c.engine)))
+                    .map(|c| (l.id.clone(), conversion::converter(c.engine, &l.inflection)))
             })
+            .collect();
+        let lexicons = layouts
+            .iter()
+            .filter(|l| !l.inflection.classes.is_empty())
+            .map(|l| (l.id.clone(), Lexicon::for_layout(l)))
             .collect();
         Ok(Self {
             layouts,
@@ -367,7 +374,7 @@ impl Engine {
             warnings,
             translations,
             speech_sources: BTreeMap::new(),
-            lexicons: BTreeMap::new(),
+            lexicons,
             converters,
             reading: String::new(),
             master_emoji,
@@ -400,6 +407,8 @@ impl Engine {
             deferred: None,
             choice: None,
             picked_choice: None,
+            provisional: None,
+            picking: false,
         })
     }
 
@@ -455,7 +464,10 @@ impl Engine {
             let m = Message::new(ids::WORD_SOURCE_UNKNOWN_LAYOUT).arg("layout", layout_id);
             return Err(vec![m]);
         };
-        let lexicon = self.lexicons.entry(layout_id.to_string()).or_default();
+        let lexicon = self
+            .lexicons
+            .entry(layout_id.to_string())
+            .or_insert_with(|| Lexicon::for_layout(layout));
         lexicon.add(layout, format, role, bytes)
     }
 
@@ -470,6 +482,13 @@ impl Engine {
     pub fn load_compiled_lexicon(&mut self, bytes: &[u8]) -> Result<(), Vec<Message>> {
         let mut loaded = lexicon::load(bytes)?;
         loaded.retain(|id, _| self.layouts.iter().any(|l| &l.id == id));
+        for layout in &self.layouts {
+            if !layout.inflection.classes.is_empty() {
+                loaded
+                    .entry(layout.id.clone())
+                    .or_insert_with(|| Lexicon::for_layout(layout));
+            }
+        }
         self.lexicons = loaded;
         Ok(())
     }
@@ -531,16 +550,10 @@ impl Engine {
         }
         let empty = Lexicon::default();
         let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
-        let cuts: Vec<usize> = word.char_indices().skip(1).map(|(i, _)| i).collect();
-        let split = cuts.into_iter().rev().find(|&i| {
-            let (stem, suffix) = word.split_at(i);
-            let known = lexicon.frequency(stem).is_some() || self.store.word_count(stem) > 0;
-            known && lexicon.suffix_frequency(suffix).is_some()
-        });
-        if let Some(i) = split {
-            let (stem, suffix) = word.split_at(i);
-            self.store.learn_suffix(stem, suffix, day);
-            self.unsaved += 1;
+        if let Some(found) = lexicon.analyse(&word).into_iter().next() {
+            self.store.learn_suffix(&found.stem, &found.ending, day);
+            self.store.learn_word(&found.stem, day);
+            self.unsaved += 2;
         }
     }
 
@@ -633,7 +646,17 @@ impl Engine {
                     | Event::Dismiss { .. }
                     | Event::SelectLayout { .. }
             );
-        let actions = self.dispatch(event);
+        let picked = matches!(event, Event::PickSuggestion { .. });
+        let mut actions = self.dispatch(event);
+        if !picked && !searching && !converting && self.provisional_word().is_some() {
+            if let Some(at) = actions.iter().position(|a| matches!(a, Action::Commit(_))) {
+                if let Action::Commit(text) = &actions[at] {
+                    if text::attaches_to_previous(text) {
+                        actions.insert(at, Action::DeleteBefore(" ".to_string()));
+                    }
+                }
+            }
+        }
         let actions = if searching {
             self.search_input(actions)
         } else if converting {
@@ -643,8 +666,21 @@ impl Engine {
         };
         let mut actions = actions;
         self.mirror(&actions);
+        if std::mem::take(&mut self.picking) {
+            let word = text::words(&self.before_cursor)
+                .last()
+                .map(|w| text::nfc(w));
+            self.provisional = word.map(|w| (self.before_cursor.clone(), w));
+        }
         self.save_if_due(&mut actions);
         actions
+    }
+
+    fn provisional_word(&self) -> Option<&str> {
+        self.provisional
+            .as_ref()
+            .filter(|(before, _)| *before == self.before_cursor)
+            .map(|(_, word)| word.as_str())
     }
 
     pub fn add_conversion_source(
@@ -949,7 +985,12 @@ impl Engine {
         }
         let empty = Lexicon::default();
         let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
-        suggest::candidates(lexicon, &self.store, &self.before_cursor)
+        suggest::candidates(
+            lexicon,
+            &self.store,
+            &self.before_cursor,
+            self.provisional_word(),
+        )
     }
 
     fn suggestions(&self) -> Vec<Suggestion> {
@@ -977,6 +1018,7 @@ impl Engine {
         let mut commit = chosen.commit;
         commit.push(' ');
         actions.push(Action::Commit(commit));
+        self.picking = true;
         actions.push(Action::StateChanged);
         actions
     }
@@ -1097,6 +1139,10 @@ impl Engine {
         }
         if !self.reading.is_empty() || self.searching() {
             return vec![Action::DeleteBefore(String::new())];
+        }
+        if self.provisional_word().is_some() {
+            self.provisional = None;
+            return vec![Action::DeleteBefore(" ".to_string())];
         }
         let mut mode = self.backspace_mode();
         if escalated {
