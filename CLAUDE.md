@@ -35,7 +35,7 @@ Anything the user can add from the internet is left to the user: licence texts, 
 4. Implement the milestone and its acceptance tests. Stay strictly within its scope.
 5. At the end of the milestone, write or update the story documentation in `docs/code/` for every file added or changed (see "Code documentation").
 6. Run `bash scripts/format.sh`, then commit with a message starting `MN:` (for example `M1: workspace and layout parsing`), run `git pull --rebase`, and push to `main`.
-7. Tell the user in a few lines what was done and anything left open, then stop.
+7. Tell the user in a few lines what was done and anything left open, then stop. **Never report device behaviour as working unless a test covers it:** CI cannot check touch, timing or UI on a phone, so list such tasks as "done, not verified on a device".
 
 ## Code documentation (strict)
 

@@ -32,6 +32,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | A3 | Comparison report: Swarachakra vs Chakra Android (see "Milestone A3") | "Milestone A3" below | report written | done |
 | A4 | Android bottom row and space bar (see "Milestone A4") | "Milestone A4" below | user's checklist | todo |
 | I1 | Inflection: stems and ending classes; provisional space (see "Milestone I1") | §9.1a, §9.2, tests 23, 71–74 | tests pass | todo |
+| A4b | Space long-press really opens the layout list (see "Milestone A4b") | "Milestone A4b" below | test 47; on device | todo |
 | L1 | Korean and Japanese prototype layouts; core gaps they need (see "Milestone L1") | "Milestone L1" below | tests 67–70, layouts validate | todo |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below | tests to be planned | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
@@ -190,7 +191,15 @@ Found on the device after A2 (recreate Swarachakra's behaviour, never copy).
 3. Hindi: use `words/` Hindi Hunspell rules if its `.aff` is present (the user adds it if missing). Marathi: a small hand-written class set for common noun endings (ला, ने, चा/ची/चे, त, तून, वर, साठी, ची …) with their oblique stem changes; record it in `docs/gaps.md` for review by the user.
 4. Tests 23, 71–74; code docs.
 
-## Milestone L1: Korean and Japanese prototypes (after I1)
+## Milestone A4b: space long-press (before L1)
+
+**Why A2 and A4 did not work:** two long-press timers race. Every layout gives the space key `long_press = { action = "next_input_method" }`, so the core fires after `long_press_ms` (400 ms) and the shell's `ChakraIme` answers `NextInputMethod` with `switchToNextInputMethod`, a direct switch. The shell's own timer in `KeyboardView.watchSpace` (`ViewConfiguration.getLongPressTimeout()`, also about 400 ms) opens the menu at the same moment or later, so the switch wins.
+
+1. **One owner: the core.** In every layout, the space key becomes `long_press = { action = "layouts" }`; the core emits `ShowLayouts` (spec §3.1b, §5.2, test 47).
+2. **Shell:** delete the shell's own space timer (`spaceLongPress`, `watchSpace`'s long-press part); on `ShowLayouts`, show the layout menu (enabled layouts, then "Other keyboards…" → system picker). `NextInputMethod` keeps its direct switch (physical keyboards).
+3. Test 47 in the core; in the report, say plainly that the menu was **not checked on a device**.
+
+## Milestone L1: Korean and Japanese prototypes (after A4b)
 
 Purpose: test how far the spec carries new scripts. Report anything that still does not fit in `docs/gaps.md`.
 
