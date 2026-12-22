@@ -30,6 +30,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 12 | Fuzzing, determinism, benchmarks | §11, §13 | 34–35 | done |
 | A2 | **Android shell corrections** after testing on a device (see "Milestone A2") | "Milestone A2" below | user's checklist | todo |
 | A3 | Comparison report: Swarachakra vs Chakra Android (see "Milestone A3") | "Milestone A3" below | report written | todo |
+| A4 | Android bottom row and space bar (see "Milestone A4") | "Milestone A4" below | user's checklist | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
 ---
@@ -168,6 +169,16 @@ The user tested the A1 app on a device. Reference for "as in Swarachakra": the u
 ## Milestone A3: Swarachakra comparison (after A2)
 
 A written report, `docs/comparison.md`, comparing `niruvt/swarachakra` with the Chakra Android app, feature by feature: typing (chakra, screens, preview, backspace), layouts and scripts, suggestions and dictionaries, swipe, learning and privacy, themes and settings, accessibility, size and speed. For each: where Chakra is better, where it is not yet there, and what would close the gap. No code changes; the gaps become proposals for the user.
+
+## Milestone A4: Android bottom row and space bar
+
+Found on the device after A2 (recreate Swarachakra's behaviour, never copy).
+
+1. **Long-press on space** switches layouts directly instead of showing a list. It must open a popup list, as Swarachakra does (A2 task 5 is not met). The list's content is being settled with the user (see the globe question in `docs/gaps.md`); until then, list the system's installed keyboards (input-method picker).
+2. **Icon colours:** the emoji and globe icons use other colours than the letters. All key icons use the letters' colour of the current theme, as in Swarachakra.
+3. **Bottom-row spacing:** the gaps between the globe, space and enter keys differ. Use one common gap for every key of the bottom row (and the same gap as between other keys).
+4. **System navigation bar:** the enter key overlaps the keyboard-switch button Android draws in its navigation bar. Respect the window insets so no key sits under system buttons, on gesture and three-button navigation.
+5. Update the code docs.
 
 ## Later: after the core
 
