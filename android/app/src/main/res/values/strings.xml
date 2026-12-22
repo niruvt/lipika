@@ -18,6 +18,7 @@
     <string name="backspace_quick">Quick backspace taps within: %1$d ms</string>
     <string name="backspace_quick_hint">Taps closer than this delete one character each. One slower tap on a conjunct offers what to keep.</string>
     <string name="keep">Keep</string>
+    <string name="other_keyboards">Other keyboards…</string>
     <string name="learning">Learn from my typing (stored encrypted on this phone)</string>
     <string name="forget_learning">Delete what the keyboard has learned</string>
     <string name="learning_forgotten">Learned data deleted</string>

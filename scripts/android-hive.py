@@ -23,7 +23,6 @@ SPECIAL = {
     "@string/backspace": "bksp",
     "@string/space": "space",
     "@string/enter": "enter",
-    "@string/english": "globe",
     "@string/emoji": "emoji",
 }
 OVERRIDES = {
@@ -62,16 +61,40 @@ def grid(path):
 
 
 def split_space(slots):
-    globe = next(s for s in slots if s["slot"] == "@string/english")
-    out = []
-    for s in slots:
-        if s["slot"] != "@string/space":
-            out.append(s)
-            continue
-        emoji = dict(s, slot="@string/emoji", w=globe["w"])
-        space = dict(s, x=s["x"] + globe["w"], w=s["w"] - globe["w"])
-        out.extend([emoji, space])
-    return out
+    row = sorted((s for s in slots if s["y"] == space_y(slots)), key=lambda s: s["x"])
+    gap = common_gap(slots, row)
+    first = row[0]
+    left = [s["x"] + s["w"] for s in slots if s not in row and s["x"] < first["x"] and overlaps(s, first)]
+    x = max([first["x"]] + [edge + gap for edge in left])
+    end = row[-1]["x"] + row[-1]["w"]
+    fixed = sum(s["w"] for s in row if s["slot"] != "@string/space")
+    space_w = end - x - fixed - gap * (len(row) - 1)
+    placed = []
+    for s in row:
+        slot = "@string/emoji" if s["slot"] == "@string/english" else s["slot"]
+        w = space_w if slot == "@string/space" else s["w"]
+        placed.append(dict(s, slot=slot, x=x, w=w))
+        x += w + gap
+    return [s for s in slots if s not in row] + placed
+
+
+def space_y(slots):
+    return next(s["y"] for s in slots if s["slot"] == "@string/space")
+
+
+def overlaps(a, b):
+    return a["y"] < b["y"] + b["h"] and b["y"] < a["y"] + a["h"]
+
+
+def common_gap(slots, row):
+    gaps = {}
+    others = sorted((s for s in slots if s not in row), key=lambda s: (s["y"], s["x"]))
+    for a, b in zip(others, others[1:]):
+        if a["y"] == b["y"]:
+            g = round(b["x"] - (a["x"] + a["w"]), 6)
+            if g >= 0:
+                gaps[g] = gaps.get(g, 0) + 1
+    return max(gaps, key=gaps.get) if gaps else 0.0
 
 
 def labels(java):
@@ -91,6 +114,8 @@ def keys_of(layout, screen):
     for entry in layout["screen"][screen]["keys"]:
         key_id = entry[1:] if entry.startswith("@") and len(entry) > 1 else entry
         spec = table.get(key_id, {})
+        if spec.get("action") == "next_layout":
+            continue
         out[key_id] = {spec.get("label"), key_id}
     return out
 
@@ -182,6 +207,7 @@ def main(old_repo, layouts_dir, out_path):
     layout = tomllib.loads((Path(layouts_dir) / "latin.toml").read_text(encoding="utf-8"))
     order = [s["slot"] for s in latin["slots"]]
     lists = {n: [e[1:] if e.startswith("@") and len(e) > 1 else e for e in layout["screen"][n]["keys"]] for n in ("main", "symbols")}
+    lists = {n: [k for k in keys if k != "globe"] for n, keys in lists.items()}
     placement["latin"] = {
         "main_grid": "latin",
         "symbols_grid": "latin",

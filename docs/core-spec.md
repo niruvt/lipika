@@ -271,6 +271,7 @@ enum Event {
   Context { field: FieldInfo, before_cursor: String, has_selection: bool },// ≤ 256 chars; has_selection: the app has selected text
   PickSuggestion { index: u8, t: u64 },              // replaces the current word with the suggestion, followed by a provisional space (§9.2)
   Dismiss { t: u64 },                                 // close the current choice list unchanged (generic)
+  SelectLayout { id: String },                        // switch straight to an enabled layout (the shell's layout list); an unknown or disabled id changes nothing
 }
 
 enum PhysKey {

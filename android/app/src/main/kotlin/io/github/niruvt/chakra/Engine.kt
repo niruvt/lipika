@@ -31,6 +31,7 @@ object EventKind {
     const val PHYS_BACKSPACE = 7
     const val SET_DAY = 16
     const val DISMISS = 17
+    const val SELECT_LAYOUT = 18
 }
 
 object ActionKind {
@@ -108,6 +109,9 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
 
     fun emojiSearch(active: Boolean): List<Action> =
         send(intArrayOf(EventKind.EMOJI_SEARCH, 0, if (active) 1 else 0, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L)
+
+    fun selectLayout(id: String): List<Action> =
+        send(intArrayOf(EventKind.SELECT_LAYOUT, 0, 0, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L, utf8(id))
 
     fun dismiss(t: Long): List<Action> =
         send(intArrayOf(EventKind.DISMISS, 0, 0, 0, 0, 0, 0, 0, 0), FloatArray(10), t)

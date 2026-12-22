@@ -7,11 +7,16 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.PointF
 import android.graphics.RectF
+import android.os.Build
 import android.os.SystemClock
 import android.util.TypedValue
+import android.view.ContextThemeWrapper
+import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.WindowInsets
+import android.widget.PopupMenu
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.hypot
@@ -45,6 +50,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val geometrySent = HashMap<String, String>()
     private var sentTop = Int.MIN_VALUE
     private var shownPreview = ""
+    private var bottomInset = 0
     private var keys: List<DrawnKey> = emptyList()
     private var state: JSONObject? = null
     private var gridHeight = 0f
@@ -212,7 +218,22 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = if (gridHeight > 0f) gridHeight.toInt() else (screenHeight * FALLBACK_HEIGHT).toInt()
-        setMeasuredDimension(width, height)
+        setMeasuredDimension(width, height + bottomInset)
+    }
+
+    override fun onApplyWindowInsets(insets: WindowInsets): WindowInsets {
+        val bottom = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val bars = insets.getInsets(WindowInsets.Type.navigationBars() or WindowInsets.Type.tappableElement())
+            bars.bottom
+        } else {
+            @Suppress("DEPRECATION")
+            insets.systemWindowInsetBottom
+        }
+        if (bottom != bottomInset) {
+            bottomInset = bottom
+            requestLayout()
+        }
+        return super.onApplyWindowInsets(insets)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -306,7 +327,39 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         }
         spaceCancelled = pointer
         invalidate()
-        host.pickInputMethod()
+        showLayoutMenu()
+    }
+
+    private fun showLayoutMenu() {
+        val all = runCatching { Prefs.layouts(context) }.getOrDefault(emptyList())
+        val enabled = Prefs.enabled(context, all)
+        val shown = Prefs.ordered(context, all).filter { it.id in enabled }
+        val active = state?.str("layout") ?: ""
+        val themed = ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_Light)
+        val menu = PopupMenu(themed, this, Gravity.CENTER_HORIZONTAL)
+        shown.forEachIndexed { i, layout ->
+            val item = menu.menu.add(0, i, i, layout.name)
+            item.isCheckable = true
+            item.isChecked = layout.id == active
+        }
+        menu.menu.add(0, shown.size, shown.size, context.getString(R.string.other_keyboards))
+        menu.setOnMenuItemClickListener { item ->
+            val chosen = shown.getOrNull(item.itemId)
+            if (chosen == null) {
+                host.pickInputMethod()
+            } else {
+                val engine = host.engine
+                if (engine != null) {
+                    try {
+                        host.apply(engine.selectLayout(chosen.id))
+                    } catch (e: CoreException) {
+                        host.report(e)
+                    }
+                }
+            }
+            true
+        }
+        runCatching { menu.show() }
     }
 
     private var spaceCancelled = -1
@@ -497,7 +550,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val open = emoji
         if (open != null && open.isNull("query")) {
             val colors = intArrayOf(theme.special, Theme.pressed(theme.special), theme.textOn(theme.special))
-            emojiPanel.draw(canvas, open, width.toFloat(), height.toFloat(), screenHeight * STRIP, colors)
+            emojiPanel.draw(canvas, open, width.toFloat(), (height - bottomInset).toFloat(), screenHeight * STRIP, colors)
             return
         }
         drawStrip(canvas)
@@ -516,7 +569,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             val edge = RectF(key.rect)
             edge.inset(half, half)
             canvas.drawRect(edge, strokePaint)
-            textPaint.color = theme.textOn(fill)
+            textPaint.color = if (key.action.isNotEmpty()) theme.textOn(theme.neutral) else theme.textOn(fill)
             drawKeyLabel(canvas, key.label, edge)
         }
         if (trailPointer >= 0) {
@@ -554,7 +607,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val rows = (items.size + CHOICE_COLUMNS - 1) / CHOICE_COLUMNS + 1
         val top = stripHeight
         val cellWidth = width.toFloat() / CHOICE_COLUMNS
-        val cellHeight = (height - top) / rows
+        val cellHeight = (height - bottomInset - top) / rows
         val cells = ArrayList<Triple<RectF, (Engine, Long) -> List<Action>, String>>()
         for ((i, item) in items.withIndex()) {
             val x = (i % CHOICE_COLUMNS) * cellWidth
@@ -630,7 +683,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             "next_layout" to "🌐",
             "next_input_method" to "⌨",
             "hide" to "▼",
-            "emoji" to "😊",
+            "emoji" to "☺\uFE0E",
         )
     }
 }

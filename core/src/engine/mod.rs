@@ -194,6 +194,9 @@ pub enum Event {
     Dismiss {
         t: u64,
     },
+    SelectLayout {
+        id: String,
+    },
     SetDay {
         day: u32,
     },
@@ -616,6 +619,7 @@ impl Engine {
                 | Event::EmojiSearch { .. }
                 | Event::CloseEmoji
                 | Event::Dismiss { .. }
+                | Event::SelectLayout { .. }
         );
         let searching = typed && self.searching();
         let converting = !searching
@@ -627,6 +631,7 @@ impl Engine {
                     | Event::SetGeometry { .. }
                     | Event::SetWheel { .. }
                     | Event::Dismiss { .. }
+                    | Event::SelectLayout { .. }
             );
         let actions = self.dispatch(event);
         let actions = if searching {
@@ -903,6 +908,7 @@ impl Engine {
                 Vec::new()
             }
             Event::Dismiss { .. } => self.dismiss(),
+            Event::SelectLayout { id } => self.select_layout(&id),
             Event::CloseEmoji => {
                 if self.emoji_view.take().is_some() {
                     vec![Action::StateChanged]
@@ -1177,8 +1183,24 @@ impl Engine {
         self.geometry.get(&key)
     }
 
+    fn select_layout(&mut self, id: &str) -> Vec<Action> {
+        let Some(at) = self.order.iter().position(|&i| self.layouts[i].id == id) else {
+            return Vec::new();
+        };
+        if at == self.active {
+            return Vec::new();
+        }
+        self.active = at;
+        self.reset_layout_state();
+        vec![Action::StateChanged]
+    }
+
     fn next_layout(&mut self) {
         self.active = (self.active + 1) % self.order.len();
+        self.reset_layout_state();
+    }
+
+    fn reset_layout_state(&mut self) {
         self.screen = MAIN_SCREEN.to_string();
         self.previous = None;
         self.one_shot = false;
