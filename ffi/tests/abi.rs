@@ -309,6 +309,11 @@ fn the_api_works_through_the_abi() {
     let layout: Value = serde_json::from_str(&read(out)).expect("layout json");
     assert_eq!(layout["screens"]["main"][2]["action"], "backspace");
     assert_eq!(layout["screens"]["main"][0]["text"], "a");
+    assert_eq!(unsafe { sc_layout_info(engine, &mut out) }, SC_OK);
+    let info: Value = serde_json::from_str(&read(out)).expect("layout info json");
+    assert_eq!(info[0]["id"], "x");
+    assert!(info[0]["short_name"].is_string());
+    assert!(info[0]["word_sources"].is_array());
     assert_eq!(
         unsafe { sc_backspace_modes(engine, s(b"x"), &mut out) },
         SC_OK

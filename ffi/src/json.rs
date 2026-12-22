@@ -1,7 +1,7 @@
 use serde_json::{json, Map, Value};
 use swarachakra_core::layout::{
-    Array, ArrayMode, Key, KeyAction, Layout, LongPress, Physical, PhysicalSource, Screen,
-    ScreenReturn, TextDirection, WordFormat, WordRole,
+    Array, ArrayMode, ConversionFormat, ConversionSource, Key, KeyAction, Layout, LayoutInfo,
+    LongPress, Physical, PhysicalSource, Screen, ScreenReturn, TextDirection, WordFormat, WordRole,
 };
 use swarachakra_core::lexicon::Lexicon;
 use swarachakra_core::settings::BackspaceMode;
@@ -54,6 +54,7 @@ pub fn state(s: &State) -> Value {
                 .map(|i| json!({ "text": i.text, "name": i.name, "variants": i.variants }))
                 .collect();
             json!({
+                "loaded": e.loaded,
                 "categories": e.categories,
                 "category": e.category,
                 "emojis": emojis,
@@ -112,6 +113,7 @@ pub fn layout(l: &Layout) -> Value {
         "id": l.id,
         "name": l.name,
         "display_names": l.display_names,
+        "short_name": l.short_name,
         "script": l.script,
         "direction": direction,
         "swipe_allowed": l.swipe_allowed,
@@ -119,7 +121,7 @@ pub fn layout(l: &Layout) -> Value {
         "backspace_modes": modes(&l.backspace_modes),
         "word_sources": sources,
         "conversion": l.conversion.as_ref().map(|c| {
-            let files: Vec<Value> = c.sources.iter().map(|s| json!({ "file": s.file, "format": "table" })).collect();
+            let files: Vec<Value> = c.sources.iter().map(conversion_source).collect();
             json!({ "engine": "table", "sources": files })
         }),
         "languages": l.languages,
@@ -132,6 +134,36 @@ pub fn layout(l: &Layout) -> Value {
         "physical": l.physical.as_ref().map(physical),
         "ipa": l.ipa,
     })
+}
+
+pub fn layout_info(list: &[LayoutInfo]) -> Value {
+    list.iter()
+        .map(|l| {
+            let sources: Vec<Value> = l
+                .word_sources
+                .iter()
+                .map(|w| json!({ "file": w.file, "format": format_name(w.format), "role": role_name(w.role) }))
+                .collect();
+            let conversion: Vec<Value> = l.conversion_sources.iter().map(conversion_source).collect();
+            json!({
+                "id": l.id,
+                "name": l.name,
+                "display_names": l.display_names,
+                "short_name": l.short_name,
+                "word_sources": sources,
+                "conversion_sources": conversion,
+                "affixes": l.affixes,
+            })
+        })
+        .collect()
+}
+
+fn conversion_source(s: &ConversionSource) -> Value {
+    let format = match s.format {
+        ConversionFormat::Table => "table",
+        ConversionFormat::Skk => "skk",
+    };
+    json!({ "file": s.file, "format": format })
 }
 
 pub fn modes(list: &[BackspaceMode]) -> Value {

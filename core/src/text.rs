@@ -239,6 +239,15 @@ pub fn last_unit(text: &str) -> usize {
     start
 }
 
+pub fn first_cluster(text: &str) -> &str {
+    let end = grapheme_boundaries(text).get(1).copied().unwrap_or(0);
+    &text[..end]
+}
+
+pub fn cluster_count(text: &str) -> usize {
+    grapheme_boundaries(text).len().saturating_sub(1)
+}
+
 fn grapheme_boundaries(text: &str) -> Vec<usize> {
     let segmenter = GraphemeClusterSegmenter::new();
     segmenter.segment_str(text).collect()

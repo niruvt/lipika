@@ -259,6 +259,9 @@ JNIEXPORT jbyteArray JNICALL NATIVE(query)(JNIEnv *env, jclass cls, jlong handle
     case 6:
         status = sc_spoken_key_name(engine, view(a), view(b), &out);
         break;
+    case 7:
+        status = sc_layout_info(engine, &out);
+        break;
     default:
         status = SC_INVALID_ARGUMENT;
         break;

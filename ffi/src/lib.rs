@@ -235,6 +235,14 @@ pub unsafe extern "C" fn sc_layout(engine: *mut ScEngine, out: *mut ScStr) -> i3
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn sc_layout_info(engine: *mut ScEngine, out: *mut ScStr) -> i32 {
+    guard(engine, "sc_layout_info", |h| {
+        let value = json::layout_info(&h.engine()?.layout_info());
+        h.reply_json(&value, out)
+    })
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn sc_warnings(engine: *mut ScEngine, out: *mut ScStr) -> i32 {
     guard(engine, "sc_warnings", |h| {
         let e: &Engine = h.engine()?;

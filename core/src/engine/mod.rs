@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use crate::conversion::{self, Converter};
 use crate::emoji::{self, EmojiData};
 use crate::i18n::Translations;
-use crate::layout::{Key, Layout, Screen, WordFormat, WordRole};
+use crate::layout::{Key, Layout, LayoutInfo, Screen, WordFormat, WordRole};
 use crate::learn::{self, Store};
 use crate::lexicon::{self, Lexicon};
 use crate::limits::BEFORE_CURSOR_MAX_CHARS;
@@ -474,6 +474,10 @@ impl Engine {
         lexicon.add(layout, format, role, bytes)
     }
 
+    pub fn layout_info(&self) -> Vec<LayoutInfo> {
+        self.layouts.iter().map(Layout::info).collect()
+    }
+
     pub fn lexicon(&self, layout_id: &str) -> Option<&Lexicon> {
         self.lexicons.get(layout_id)
     }
@@ -485,14 +489,14 @@ impl Engine {
     pub fn load_compiled_lexicon(&mut self, bytes: &[u8]) -> Result<(), Vec<Message>> {
         let mut loaded = lexicon::load(bytes)?;
         loaded.retain(|id, _| self.layouts.iter().any(|l| &l.id == id));
+        self.lexicons.extend(loaded);
         for layout in &self.layouts {
             if !layout.inflection.classes.is_empty() {
-                loaded
+                self.lexicons
                     .entry(layout.id.clone())
                     .or_insert_with(|| Lexicon::for_layout(layout));
             }
         }
-        self.lexicons = loaded;
         Ok(())
     }
 
@@ -868,6 +872,7 @@ impl Engine {
                 .unwrap_or_default(),
         };
         Some(EmojiState {
+            loaded: !groups.is_empty(),
             categories: groups.iter().map(|g| g.name.clone()).collect(),
             category: view.category,
             emojis,

@@ -37,7 +37,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val engine: Engine?
         val level: Int
         val suggestionsOn: Boolean
+        val layouts: List<LayoutInfo>
         fun apply(actions: List<Action>)
+        fun emojiNeeded()
         fun report(error: Throwable)
         fun pickInputMethod()
     }
@@ -120,6 +122,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         try {
             val current = engine.state()
             state = current
+            if (current.optJSONObject("emoji")?.optBoolean("loaded", true) == false) {
+                host.emojiNeeded()
+            }
             val layoutId = current.getString("layout")
             val screen = current.getString("screen")
             val layout = layouts.getOrPut(layoutId) { engine.layout() }
@@ -276,9 +281,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     }
 
     fun showLayoutMenu() {
-        val all = runCatching { Prefs.layouts(context) }.getOrDefault(emptyList())
-        val enabled = Prefs.enabled(context, all)
-        val shown = Prefs.ordered(context, all).filter { it.id in enabled }
+        val shown = host.layouts
         val active = state?.str("layout") ?: ""
         val themed = ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_Light)
         val menu = PopupMenu(themed, this, Gravity.CENTER_HORIZONTAL)

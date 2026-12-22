@@ -35,32 +35,32 @@ Takes the handle back from C and drops it, ignoring a null pointer.
 ## sc_handle_event (L200–L219)
 Converts the C event, gives it to the engine, keeps the resulting actions in the handle, and returns a pointer to their C form and their count.
 
-## sc_state, sc_layout, sc_warnings, sc_backspace_modes (L221–L257)
-Read-only views as JSON: the logical state (§5.3), the active layout (keys, screens, arrays, sources, hints, IPA), the parse warnings with their rendered texts, and a layout's backspace modes, default first.
+## sc_state, sc_layout, sc_layout_info, sc_warnings, sc_backspace_modes (L221–L265)
+Read-only views as JSON: the logical state (§5.3), the active layout (keys, screens, arrays, sources, hints, IPA), the headers of all loaded layouts (`layout_info`), the parse warnings with their rendered texts, and a layout's backspace modes, default first.
 
-## sc_add_word_source, sc_add_conversion_source, sc_add_emoji_list, sc_add_emoji_names, sc_lexicon_complete (L259–L327)
+## sc_add_word_source, sc_add_conversion_source, sc_add_emoji_list, sc_add_emoji_names, sc_lexicon_complete (L267–L335)
 The format and role come as their TOML names (`freq`, `words`), so shells and layouts use the same words. The emoji list and the emoji names of a locale are loaded like word sources. A conversion table is loaded into a layout's conversion engine. Completion returns `[[word, frequency], …]`, most frequent first.
 
-## sc_add_speech_source, sc_spoken_name, sc_spoken_key_name (L329–L368)
+## sc_add_speech_source, sc_spoken_name, sc_spoken_key_name (L337–L376)
 Spoken names for screen readers (§3.1d). An unknown key gives an empty name.
 
-## sc_compile_lexicon and sc_load_compiled_lexicon (L370–L383)
+## sc_compile_lexicon and sc_load_compiled_lexicon (L378–L391)
 The lexicon cache, returned as a buffer the caller frees.
 
-## sc_load_user_data, sc_export_user_data, sc_wipe_user_data (L385–L414)
+## sc_load_user_data, sc_export_user_data, sc_wipe_user_data (L393–L422)
 The learning-store calls of §5.4. They load the encrypted store with the shell's key, export it as TSV and wipe it. The key must point to 32 bytes.
 
-## sc_load_translations and sc_message (L416–L457)
+## sc_load_translations and sc_message (L424–L465)
 Translation catalogs, and rendering any message ID with arguments given as a JSON object (`{"name": "key"}`); non-text values are written as JSON. Anything but an object is an invalid argument.
 
-## sc_unicode_version (L459–L478)
+## sc_unicode_version (L467–L486)
 The Unicode version the core follows, as three numbers.
 
-## sc_toml_to_json (L480–L507)
+## sc_toml_to_json (L488–L515)
 Converts a shell configuration file to JSON for shells without a TOML reader (user decision, A1). It needs no engine. On success the buffer holds the file as a JSON object; on failure it holds the error list (in English, as there is no engine with translations) and the status is an error. Either way the caller frees the buffer.
 
-## sc_free_buffer and sc_last_error (L509–L531)
+## sc_free_buffer and sc_last_error (L517–L539)
 Freeing a buffer this library returned, and the errors of the last failed call as JSON, each with ID, arguments and the text in the user's language (English if the engine could not be created).
 
-## tests (L533–L545)
+## tests (L541–L553)
 A unit test, inside the crate because it needs the private `guard`: a call body that panics returns the panic status, records `ffi-panic` and leaves the handle without an engine.

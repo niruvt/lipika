@@ -74,6 +74,8 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
 
     fun layout(): JSONObject = JSONObject(checked(Native.query(handle, 1, null, null)))
 
+    fun layoutInfo(): JSONArray = JSONArray(checked(Native.query(handle, 7, null, null)))
+
     fun warnings(): JSONArray = JSONArray(checked(Native.query(handle, 2, null, null)))
 
     fun lastError(): String = body(Native.query(handle, 3, null, null))

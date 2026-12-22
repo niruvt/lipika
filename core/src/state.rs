@@ -14,6 +14,7 @@ pub struct State {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EmojiState {
+    pub loaded: bool,
     pub categories: Vec<String>,
     pub category: usize,
     pub emojis: Vec<EmojiItem>,

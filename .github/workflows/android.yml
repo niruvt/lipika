@@ -86,8 +86,8 @@ jobs:
         id: gradle
         run: |
           cd android
-          gradle --no-daemon --console=plain assembleDebug 2>&1 | tee "$RUNNER_TEMP/gradle.log"
-          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/chakra.apk"
+          gradle --no-daemon --console=plain assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/chakra.apk"
 
       - name: Release
         id: release
@@ -98,7 +98,7 @@ jobs:
             gh release delete android-latest --yes --cleanup-tag || true
             gh release create android-latest "$RUNNER_TEMP/chakra.apk" \
               --title "Chakra for Android (latest main)" \
-              --notes "Debug build of ${GITHUB_SHA}." \
+              --notes "Release build of ${GITHUB_SHA} (signed with the repository's debug key)." \
               --target "$GITHUB_REF_NAME" --prerelease
           } 2>&1 | tee "$RUNNER_TEMP/release.log"
 

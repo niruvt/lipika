@@ -13,6 +13,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import java.io.File
+import java.security.MessageDigest
 import java.util.Locale
 import java.util.TimeZone
 
@@ -30,6 +31,14 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
     private var builtVersion = -1
     private val handler = Handler(Looper.getMainLooper())
 
+    override var layouts: List<LayoutInfo> = emptyList()
+        private set
+    private var generation = 0
+    private var emojiData: EmojiData? = null
+    private var emojiLoading = false
+
+    private class EmojiData(val list: ByteArray?, val names: List<Pair<String, ByteArray>>)
+
     override fun onCreate() {
         super.onCreate()
         hive = Hive(Engine.tomlToJson(Prefs.asset(this, HIVE)))
@@ -37,6 +46,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
     }
 
     override fun onDestroy() {
+        generation += 1
         handler.removeCallbacksAndMessages(null)
         engine?.close()
         engine = null
@@ -44,32 +54,94 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
     }
 
     private fun build() {
+        generation += 1
+        val current = generation
         engine?.close()
         engine = null
         builtVersion = Prefs.version(this)
         level = Prefs.level(this, hive.defaultLevel).coerceIn(1, hive.levels)
         suggestionsOn = Prefs.suggestions(this)
         try {
-            val all = Prefs.layouts(this)
-            val files = all.map { Prefs.asset(this, "layouts/${it.file}") }
-            val created = Engine.create(Prefs.master(this), files, Prefs.settingsToml(this, all))
-            loadOptional(created)
-            loadWords(created, all)
-            loadUserData(created)
-            engine = created
+            val start = Prefs.startup(this)
+            val first = Engine.create(start.master, start.layouts, Prefs.settingsToml(this, start.order, false))
+            loadTranslations(first)
+            val infos = Prefs.fromInfo(first.layoutInfo(), start.files)
+            layouts = start.order.mapNotNull { id -> infos.firstOrNull { it.id == id } }
+            engine = first
+            Thread({ prepare(start, current) }, "chakra-load").start()
         } catch (e: Exception) {
             report(e)
         }
         keyboard?.reset()
     }
 
-    private fun loadOptional(engine: Engine) {
+    private fun prepare(start: Startup, current: Int) {
+        val full = try {
+            val created = Engine.create(start.master, start.layouts, Prefs.settingsToml(this, start.order, true))
+            loadTranslations(created)
+            runCatching { Prefs.asset(this, "speech/und.tsv") }.onSuccess { created.addSpeechSource("und", it) }
+            loadWords(created, Prefs.fromInfo(created.layoutInfo(), start.files))
+            loadUserData(created)
+            created
+        } catch (e: Exception) {
+            report(e)
+            return
+        }
+        handler.post { handOver(full, current) }
+    }
+
+    private fun handOver(full: Engine, current: Int) {
+        if (current != generation) {
+            full.close()
+            return
+        }
+        val old = engine
+        try {
+            emojiData?.let { addEmoji(full, it) }
+            val active = old?.state()?.optString("layout") ?: ""
+            if (active.isNotEmpty() && active != full.state().optString("layout")) {
+                full.selectLayout(active)
+            }
+        } catch (e: Exception) {
+            report(e)
+        }
+        engine = full
+        old?.close()
+        runCatching { apply(full.setDay(today())) }
+        currentInputEditorInfo?.let { sendContext(it) }
+        keyboard?.reset()
+    }
+
+    private fun loadTranslations(engine: Engine) {
         val locale = Locale.getDefault().language
         runCatching { Prefs.asset(this, "i18n/$locale/core.ftl") }.onSuccess { engine.loadTranslations(locale, it) }
-        runCatching { Prefs.asset(this, "speech/und.tsv") }.onSuccess { engine.addSpeechSource("und", it) }
-        Prefs.data(this, "emoji/emoji-test.txt.gz")?.let { engine.addEmojiList(it) }
-        for (name in setOf(locale, "en")) {
-            Prefs.data(this, "emoji/names-$name.tsv.gz")?.let { engine.addEmojiNames(name, it) }
+    }
+
+    override fun emojiNeeded() {
+        if (emojiLoading || emojiData != null) {
+            return
+        }
+        emojiLoading = true
+        Thread({
+            val locale = Locale.getDefault().language
+            val list = Prefs.data(this, "emoji/emoji-test.txt.gz")
+            val names = setOf(locale, "en").mapNotNull { name ->
+                Prefs.data(this, "emoji/names-$name.tsv.gz")?.let { name to it }
+            }
+            val data = EmojiData(list, names)
+            handler.post {
+                emojiData = data
+                emojiLoading = false
+                engine?.let { addEmoji(it, data) }
+                keyboard?.refresh()
+            }
+        }, "chakra-emoji").start()
+    }
+
+    private fun addEmoji(engine: Engine, data: EmojiData) {
+        data.list?.let { engine.addEmojiList(it) }
+        for ((locale, bytes) in data.names) {
+            engine.addEmojiNames(locale, bytes)
         }
     }
 
@@ -85,26 +157,57 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         if (!suggestionsOn) {
             return
         }
-        val stamp = runCatching { packageManager.getPackageInfo(packageName, 0).lastUpdateTime }.getOrDefault(0L)
-        val cache = File(filesDir, "lexicon-$stamp-${Prefs.version(this)}.bin")
-        if (cache.exists() && engine.loadCompiledLexicon(cache.readBytes()) == Status.OK) {
-            return
-        }
-        filesDir.listFiles { f -> f.name.startsWith("lexicon-") }?.forEach { it.delete() }
+        val kept = HashSet<String>()
         for (layout in all) {
-            for (source in layout.wordSources) {
+            val sources = layout.wordSources.mapNotNull { source ->
                 val data = Prefs.data(this, "words/${source.file}")
                 if (data == null) {
                     Log.w(TAG, "${source.file}: missing from the app")
-                    continue
                 }
-                val status = engine.addWordSource(layout.id, source.format, source.role, data)
-                if (status != Status.OK) {
-                    Log.w(TAG, "${source.file}: ${engine.lastError()}")
-                }
+                data?.let { source to it }
+            }
+            if (sources.isEmpty() || layout.file.isEmpty()) {
+                continue
+            }
+            val layoutBytes = Prefs.asset(this, "layouts/${layout.file}")
+            val name = cacheName(layout.id, layoutBytes, sources)
+            kept.add(name)
+            val cache = File(filesDir, name)
+            if (cache.exists() && engine.loadCompiledLexicon(cache.readBytes()) == Status.OK) {
+                continue
+            }
+            val blob = compileAlone(layout, layoutBytes, sources) ?: continue
+            runCatching { cache.writeBytes(blob) }
+            if (engine.loadCompiledLexicon(blob) != Status.OK) {
+                Log.w(TAG, "${layout.id}: ${engine.lastError()}")
             }
         }
-        engine.compileLexicon()?.let { runCatching { cache.writeBytes(it) } }
+        filesDir.listFiles { f -> f.name.startsWith("lexicon-") && f.name !in kept }?.forEach { it.delete() }
+    }
+
+    private fun compileAlone(layout: LayoutInfo, layoutBytes: ByteArray, sources: List<Pair<WordSourceInfo, ByteArray>>): ByteArray? {
+        val alone = Engine.create(Prefs.masterFor(this, listOf(layout.file)), listOf(layoutBytes), PLAIN_SETTINGS)
+        try {
+            for ((source, data) in sources) {
+                if (alone.addWordSource(layout.id, source.format, source.role, data) != Status.OK) {
+                    Log.w(TAG, "${source.file}: ${alone.lastError()}")
+                }
+            }
+            return alone.compileLexicon()
+        } finally {
+            alone.close()
+        }
+    }
+
+    private fun cacheName(id: String, layoutBytes: ByteArray, sources: List<Pair<WordSourceInfo, ByteArray>>): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        digest.update(layoutBytes)
+        for ((source, data) in sources) {
+            digest.update(Engine.utf8("${source.file}\u0000${source.format}\u0000${source.role}\u0000"))
+            digest.update(data)
+        }
+        val hex = digest.digest().joinToString("") { "%02x".format(it) }
+        return "lexicon-$id-${hex.take(32)}.bin"
     }
 
     private fun loadUserData(engine: Engine) {
@@ -265,5 +368,6 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         private const val HIVE = "shell/hive.toml"
         private const val DAY_MS = 86_400_000L
         private const val CONTEXT_CHARS = 256
+        private val PLAIN_SETTINGS = "format_version = 1\n".toByteArray(Charsets.UTF_8)
     }
 }

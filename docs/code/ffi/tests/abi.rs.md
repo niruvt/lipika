@@ -11,11 +11,11 @@ Test 33. A master file, layout and settings file one byte over their limits each
 ## bad_arguments_are_errors_not_crashes (L190–L250)
 Null engine and output pointers, a non-empty string with a null pointer, invalid UTF-8, an unknown format name, an unknown event kind, numpad digit 0, a null user-data key and message arguments that are not a JSON object each give their status code and message. An unknown layout gives the core's own error. The Unicode version is readable, and freeing a null engine is harmless.
 
-## the_api_works_through_the_abi (L252–L373)
-Geometry and a tap on `b` commit `b`. State, layout, backspace modes and warnings come back as JSON with the expected content. A word source gives completions; its compiled cache loads into a second engine with the same result. Backspace's spoken name, a rendered message with an argument, and the user-data stubs work as documented.
+## the_api_works_through_the_abi (L252–L378)
+Geometry and a tap on `b` commit `b`. State, layout, layout headers (`sc_layout_info`, with the layout's ID, short name and word sources), backspace modes and warnings come back as JSON with the expected content. A word source gives completions; its compiled cache loads into a second engine with the same result. Backspace's spoken name, a rendered message with an argument, and the user-data stubs work as documented.
 
-## toml_converts_to_json (L375–L403)
+## toml_converts_to_json (L380–L408)
 `sc_toml_to_json` turns a small shell file into JSON and a broken one into an error list naming `config-toml-syntax`.
 
-## the_android_hive_places_existing_keys (L405–L429)
+## the_android_hive_places_existing_keys (L410–L434)
 Checks the generated `hive.toml` against the layouts: it has a placement for every layout, and every key on each layout's main and symbols screen has exactly one slot, all naming keys that exist. A layout change that the hive file does not follow fails here, before it reaches a phone. The globe key (`next_layout`) is not counted: the Android shell has no globe key since A4.

@@ -44,10 +44,12 @@ const CLASS_FIELDS: &[&str] = &[
 ];
 const CONVERSION_FIELDS: &[&str] = &["engine", "sources"];
 const CONVERSION_SOURCE_FIELDS: &[&str] = &["file", "format"];
+const SHORT_NAME_CLUSTERS: usize = 3;
 const LAYOUT_FIELDS: &[&str] = &[
     "id",
     "name",
     "display_names",
+    "short_name",
     "script",
     "direction",
     "swipe_allowed",
@@ -139,6 +141,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         id: header.id,
         name: header.name,
         display_names: header.display_names,
+        short_name: header.short_name,
         script: header.script,
         direction: header.direction.unwrap_or(TextDirection::Ltr),
         swipe_allowed: header.swipe_allowed,
@@ -278,6 +281,7 @@ struct Header {
     id: String,
     name: String,
     display_names: BTreeMap<String, String>,
+    short_name: String,
     script: String,
     direction: Option<TextDirection>,
     swipe_allowed: bool,
@@ -320,6 +324,16 @@ impl Parser {
             let nb = join(b, "display_names");
             h.display_names = self.string_map(names, &nb);
         }
+        h.short_name = match opt_str(t, "short_name", b, &mut self.d) {
+            Some(short)
+                if short.is_empty() || text::cluster_count(&short) > SHORT_NAME_CLUSTERS =>
+            {
+                self.d.error(invalid_value(join(b, "short_name"), &short));
+                String::new()
+            }
+            Some(short) => nfc(&short),
+            None => text::first_cluster(&nfc(&h.name)).to_string(),
+        };
         h.direction = opt_enum(t, "direction", b, &mut self.d, TextDirection::named);
         let swipe = opt_bool(t, "swipe_allowed", b, &mut self.d);
         h.swipe_allowed = swipe.unwrap_or(false);

@@ -22,6 +22,7 @@ pub struct Layout {
     pub id: String,
     pub name: String,
     pub display_names: BTreeMap<String, String>,
+    pub short_name: String,
     pub script: String,
     pub direction: TextDirection,
     pub swipe_allowed: bool,
@@ -40,6 +41,35 @@ pub struct Layout {
     pub ipa: BTreeMap<String, Vec<String>>,
     pub standard_conjuncts: Vec<String>,
     pub inflection: Inflection,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct LayoutInfo {
+    pub id: String,
+    pub name: String,
+    pub display_names: BTreeMap<String, String>,
+    pub short_name: String,
+    pub word_sources: Vec<WordSource>,
+    pub conversion_sources: Vec<ConversionSource>,
+    pub affixes: Option<String>,
+}
+
+impl Layout {
+    pub fn info(&self) -> LayoutInfo {
+        LayoutInfo {
+            id: self.id.clone(),
+            name: self.name.clone(),
+            display_names: self.display_names.clone(),
+            short_name: self.short_name.clone(),
+            word_sources: self.word_sources.clone(),
+            conversion_sources: self
+                .conversion
+                .as_ref()
+                .map(|c| c.sources.clone())
+                .unwrap_or_default(),
+            affixes: self.inflection.affixes.clone(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]

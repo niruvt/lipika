@@ -155,6 +155,7 @@ int32_t sc_handle_event(ScEngine *engine, const ScEvent *event, const ScAction *
                         size_t *actions_len);
 int32_t sc_state(ScEngine *engine, ScStr *out);
 int32_t sc_layout(ScEngine *engine, ScStr *out);
+int32_t sc_layout_info(ScEngine *engine, ScStr *out);
 int32_t sc_warnings(ScEngine *engine, ScStr *out);
 int32_t sc_backspace_modes(ScEngine *engine, ScStr layout_id, ScStr *out);
 int32_t sc_add_word_source(ScEngine *engine, ScStr layout_id, ScStr format, ScStr role,
