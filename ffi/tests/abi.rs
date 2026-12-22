@@ -416,7 +416,12 @@ fn the_android_hive_places_existing_keys() {
                 let key = key.as_str().expect("key id");
                 assert!(keys.key(key).is_some(), "{id} {screen}: {key}");
             }
-            assert_eq!(placed.len(), keys.keys.len(), "{id} {screen}");
+            let shown = keys
+                .keys
+                .iter()
+                .filter(|k| k.action != Some(swarachakra_core::layout::KeyAction::NextLayout))
+                .count();
+            assert_eq!(placed.len(), shown, "{id} {screen}");
         }
     }
 }
