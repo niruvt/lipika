@@ -63,7 +63,18 @@ jobs:
     steps:
       - name: Check out
         id: checkout
-        uses: actions/checkout@v5
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          {
+            git clone -q --depth 1 --no-checkout "$auth" .
+            git fetch -q --depth 1 origin "$GITHUB_SHA"
+            git checkout -q FETCH_HEAD
+          } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+          git remote set-url origin "$url"
+          echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
 
       - name: Rust toolchain
         id: toolchain

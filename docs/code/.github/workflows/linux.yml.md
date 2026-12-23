@@ -37,5 +37,5 @@ The workshop's Linux workflow (D1).
 ## Trigger, permissions and concurrency (L33–L54)
 Runs on pushes to `main` that touch the Linux code, the core, the FFI crate, the English pack, the Cargo files or this workflow, and by hand; it may write releases; a newer run cancels an older one.
 
-## Job ibus (L56–L141)
-Builds the core's C library, installs Ubuntu's IBus bindings, compiles the Python files and imports the engine module (which registers the engine class with GObject), and runs the smoke test. Then it installs into a staging folder, points the component at `/usr` again, packs it as a tarball and publishes it as the prerelease `linux-latest`. On failure, the shared failure summary names the step.
+## Job ibus (L56–L152)
+Checks out by hand (SHA-256 commit ids), builds the core's C library, installs Ubuntu's IBus bindings, compiles the Python files and imports the engine module (which registers the engine class with GObject), and runs the smoke test. Then it installs into a staging folder, points the component at `/usr` again, packs it as a tarball and publishes it as the prerelease `linux-latest`. On failure, the shared failure summary names the step.

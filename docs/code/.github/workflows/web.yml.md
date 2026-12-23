@@ -37,5 +37,5 @@ The workshop's web workflow (W1).
 ## Trigger, permissions and concurrency (L33–L56)
 Runs on pushes to `main` that touch the web code, the core, the FFI crate, the English pack, the hive, the Cargo files or this workflow, and by hand. It may write releases; a newer run cancels an older one.
 
-## Job site (L58–L134)
-Checks out, installs the pinned Rust toolchain with the WebAssembly target, keeps a Cargo cache for the web crate's own target folder, checks the LibreJS labels, and builds the site. Node then checks the module: it may import only `env.lipika_random` and must export every function the page uses; the smoke test types a few letters and picks a suggestion. The site is zipped and published as the prerelease `web-latest` (to try it, unzip it and serve the folder over HTTP). On failure, the shared failure summary names the step.
+## Job site (L58–L146)
+Checks out (by hand, as the other workflows do: the workshop uses SHA-256 commit ids, which `actions/checkout` cannot fetch), installs the pinned Rust toolchain with the WebAssembly target, keeps a Cargo cache for the web crate's own target folder, checks the LibreJS labels, and builds the site. Node then checks the module: it may import only `env.lipika_random` and must export every function the page uses; the smoke test types a few letters and picks a suggestion. The site is zipped and published as the prerelease `web-latest` (to try it, unzip it and serve the folder over HTTP). On failure, the shared failure summary names the step.
