@@ -34,5 +34,5 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The crate `lipika-wasm`: the core for the web, groundwork for the G2 builder (first written for a browser keyboard, W1, which was dropped).
 
-## [package], [lib], [dependencies], [workspace] and [profile.release] (L31–L50)
-It is a workspace of its own (the empty `[workspace]` table), so the core's workspace, which is published as lipika-core, does not change; its version follows the core's by hand. It is built as a `cdylib` (a WebAssembly module for a web page) and an `rlib` (so clippy can check it on the host). It needs nothing new: the core and the FFI crate by path, serde_json, and getrandom only so that it can supply getrandom's randomness on the web (see `exports.rs`). Release builds are optimised for size and linked as one unit, which keeps the download small.
+## [package], [lib], [dependencies], [workspace] and [profile.release] (L31–L51)
+It is a workspace of its own (the empty `[workspace]` table), so the core's workspace, which is published as lipika-core, does not change; its version follows the core's by hand. It is built as a `cdylib` (a WebAssembly module for a web page) and an `rlib` (so clippy can check it on the host). It needs nothing new: the core and the FFI crate by path, serde_json, and getrandom (0.3, and 0.2 under the name `getrandom02`, which other crates still use) only so that it can supply their randomness on the web (see `exports.rs`). Release builds are optimised for size and linked as one unit, which keeps the download small.

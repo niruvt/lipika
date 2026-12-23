@@ -35,7 +35,7 @@ License, version 3 or (at your option) any later version, as stated above.
 The part of the Linux keyboard (D1) that talks to the core, with no IBus in it, so CI can test it without a desktop. Python reaches the core's C library through `ctypes`, which describes C structures and calls C functions from Python.
 
 ## Constants (L31–L42)
-The event and action codes it uses (the same numbers as `lipika.h`), how much text the core is told, the punctuation that takes the place of a provisional space, and an empty master and settings file.
+The event and action codes it uses (the same numbers as `lipika.h`), how much text the core is told, the punctuation that takes the place of a provisional space, an empty master file, and settings that switch suggestions on for English (they are off unless the user asks, spec §4).
 
 ## LpStr, LpRect, LpPoint, LpEvent and LpAction (L45–L94)
 The C structures of `lipika.h`, field by field in the same order and with the same types, so Python and the library agree on every byte.

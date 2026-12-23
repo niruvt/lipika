@@ -39,7 +39,7 @@ ACTION_DELETE_BEFORE = 3
 CONTEXT_CHARS = 256
 ATTACHING = set(".,;:!?)]}\u201d\u2019\u00bb%")
 MASTER = b"format_version = 1\n"
-SETTINGS = b"format_version = 1\n"
+SETTINGS = b'format_version = 1\n\n[layout."english"]\nsuggestions = true\n'
 
 
 class LpStr(ctypes.Structure):

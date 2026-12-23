@@ -44,6 +44,13 @@ unsafe extern "Rust" fn __getrandom_v03_custom(
     Ok(())
 }
 
+fn random02(dest: &mut [u8]) -> Result<(), getrandom02::Error> {
+    unsafe { lipika_random(dest.as_mut_ptr(), dest.len()) };
+    Ok(())
+}
+
+getrandom02::register_custom_getrandom!(random02);
+
 fn layout_of(len: usize) -> Option<Layout> {
     Layout::from_size_align(len.max(1), 1).ok()
 }

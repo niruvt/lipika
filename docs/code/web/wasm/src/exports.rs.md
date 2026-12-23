@@ -34,20 +34,20 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The unsafe half of the web adapter (groundwork for G2): the functions the page calls by name, and the randomness the core needs. WebAssembly functions can pass only numbers, so text and bytes travel as a position in the module's memory and a length; "unsafe" marks the places where Rust has to trust such a pair.
 
-## lipika_random and __getrandom_v03_custom (L33–L45)
-The module imports one function from the page, `env.lipika_random`, which fills memory with random bytes from the browser's `crypto.getRandomValues`. getrandom (used by the core for the nonce of the learning data) is told, through `RUSTFLAGS` in the WebAssembly workflow, to use a custom source, and this function is that source. So no JavaScript glue or extra library is needed.
+## lipika_random, __getrandom_v03_custom and random02 (L33–L52)
+The module imports one function from the page, `env.lipika_random`, which fills memory with random bytes from the browser's `crypto.getRandomValues`. getrandom (used by the core for the nonce of the learning data) is told, through `RUSTFLAGS` in the WebAssembly workflow, to use a custom source, and this function is that source. An older getrandom (0.2) also sits in the dependency tree; `random02`, registered with its own macro, serves it from the same source. So no JavaScript glue or extra library is needed.
 
-## layout_of, lp_alloc and lp_free (L47–L64)
+## layout_of, lp_alloc and lp_free (L54–L71)
 The page asks for memory to put its bytes in, and gives it back afterwards, always with the same length.
 
-## bytes and text (L66–L76)
+## bytes and text (L73–L83)
 Turn a position and a length into bytes or text; an empty or invalid pair becomes nothing.
 
-## lp_engine_new, lp_engine_free, lp_words (L78–L116)
+## lp_engine_new, lp_engine_free, lp_words (L85–L123)
 Build an engine from three files (master, one layout, settings) and answer its number (0 if refused, the reasons in the result), free it, and add a word list to a layout.
 
-## lp_event, lp_state, lp_layout, lp_toml (L118–L136)
+## lp_event, lp_state, lp_layout, lp_toml (L125–L143)
 Pass an event, ask for the state or the layout, or convert a TOML file; each answers a code and leaves the JSON in the result.
 
-## lp_result_len and lp_result_copy (L138–L151)
+## lp_result_len and lp_result_copy (L145–L158)
 The page asks how long the last answer is, makes room and has it copied there.
