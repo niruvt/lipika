@@ -278,6 +278,7 @@ Purpose: test how far the spec carries new scripts. Report anything that still d
 Goal: anyone can read, change or add a language by editing plain files in one folder, and a pull request shows at once whether it is acceptable (spec §3.1g "Pack sources").
 
 1. **Renaming the app at all the levels, removing the reference to chakra from everywhere and using the new name: Lipika (लिपिका).**
+   - **The name is written in Devanagari, लिपिका,** wherever people see it: the app's launcher label, its name in Android's keyboard list and settings, the settings screen title, the pack page title and release titles. In every UI translation it stays लिपिका. The Latin spelling `lipika` is used only where only ASCII works: repository, crate, package and file names, the app id, URLs and the MIME type.
    - Repository files: `README.md`, `CLAUDE.md`, `docs/` (all of it, including `docs/code/`), scripts, workflows, comments and messages.
    - Rust: crates `swarachakra-core`, `swarachakra-ffi` → `lipika-core`, `lipika-ffi`; library and header names; the C prefix `sc_` → `lp_`.
    - Android: application id `io.github.niruvt.chakra` → `io.github.niruvt.lipika` (a new app id: it installs beside the old app instead of updating it, so settings and learning data start fresh; say so in the report), Kotlin package, class names (`ChakraIme` → `LipikaIme`, …), the native bridge library, app and keyboard names in every UI string and translation.
