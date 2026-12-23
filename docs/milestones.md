@@ -406,7 +406,8 @@ The user wants to stay as anonymous as possible.
 5. **Default theme purple** instead of green (Material 3's baseline purple, `#6750A4` as seed); existing users keep their chosen theme.
 6. **Pack page without licences:** drop the licence column from the page `pack-build.py` writes (licences stay in `pack.toml` for the checker).
 7. Item 2's search move is still open on the device: the magnifier must leave the space bar (top left, before recents).
-8. Report all of it as **not checked on a device**.
+8. **Open downloaded packs from the "Open with" list:** besides `application/vnd.lipika.pack` and the `.lipika` path patterns, the install activity also accepts `application/octet-stream` (GitHub serves every release download with that type). On opening, lipika reads the file and checks it with `check_pack`: a signed pack goes to the usual "Install …?" screen; anything else shows "Not a lipika pack" (translatable) and closes. The decision rests on the file's content, never its name. The install-from-file button stays.
+9. Report all of it as **not checked on a device**.
 
 ## Milestone J1: whole-sentence Japanese conversion (after P3)
 
