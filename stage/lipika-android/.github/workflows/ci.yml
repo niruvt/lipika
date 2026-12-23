@@ -1,4 +1,4 @@
-# Copyright © 2026 निरंजन (Niranjan)
+# Copyright © 2026 the lipika authors
 #
 # lipika is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free
@@ -142,7 +142,7 @@ jobs:
   release:
     name: Release
     needs: apk
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (github.repository == 'lipika-keyboard/lipika-android' || github.repository == 'niruvt/lipika')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

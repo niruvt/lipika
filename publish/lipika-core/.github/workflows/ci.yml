@@ -1,4 +1,4 @@
-# Copyright © 2026 निरंजन (Niranjan)
+# Copyright © 2026 the lipika authors
 #
 # lipika is free software: you can redistribute it and/or modify it under
 # the terms of the GNU General Public License as published by the Free
@@ -167,7 +167,7 @@ jobs:
   release:
     name: Release
     needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (github.repository == 'lipika-keyboard/lipika-core' || github.repository == 'niruvt/lipika')
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -190,10 +190,20 @@ jobs:
           git remote set-url origin "$url"
           echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
 
+      - name: Token of the release app
+        id: app
+        if: github.repository == 'lipika-keyboard/lipika-core'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: lipika-android,lipika-packs
+
       - name: Release a new version
         env:
           GH_TOKEN: ${{ github.token }}
-          DISPATCH_TOKEN: ${{ secrets.CORE_DISPATCH_TOKEN }}
+          DISPATCH_TOKEN: ${{ steps.app.outputs.token }}
           DRY_RUN: ${{ github.repository != 'lipika-keyboard/lipika-core' }}
         run: |
           version="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)"

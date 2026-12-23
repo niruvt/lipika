@@ -1,5 +1,5 @@
 <!--
-Copyright © 2026 निरंजन (Niranjan)
+Copyright © 2026 the lipika authors
 
 lipika is free software: you can redistribute it and/or modify it under
 the terms of the GNU General Public License as published by the Free
@@ -46,6 +46,6 @@ As in the workshop.
 ## Failure summary and upload (L132–L165)
 As in the workshop, with the packs step among the steps it reports.
 
-## Job release (L167–L220)
-The project's release process (user decision, S1 step 5a): after the checks pass on a push to `main` of lipika-keyboard/lipika-core, the job checks out the commit and reads the version from `[workspace.package]` in `Cargo.toml`. If the release `v<version>` does not exist yet, it creates the release and its tag at this commit with the job's own token, then sends the `core-release` event with the tag to lipika-android and lipika-packs (with `CORE_DISPATCH_TOKEN`), since a release made with the job's token starts no other workflow. If it exists, nothing happens; a release is never moved or re-created. So a session releases by pushing a commit that raises the version. In the workshop's staging run (repository `niruvt/lipika`) it is a dry run that stops before creating anything.
+## Job release (L167–L230)
+The project's release process (user decision, S1 step 5a): after the checks pass on a push to `main` of lipika-keyboard/lipika-core, the job checks out the commit and reads the version from `[workspace.package]` in `Cargo.toml`. If the release `v<version>` does not exist yet, it creates the release and its tag at this commit with the job's own token, then sends the `core-release` event with the tag to lipika-android and lipika-packs since a release made with the job's token starts no other workflow. The event is sent with a short-lived token of the organisation's own GitHub App (`actions/create-github-app-token`, from the secrets `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY`, limited to those two repositories), so no personal token is involved (S2). If it exists, nothing happens; a release is never moved or re-created. So a session releases by pushing a commit that raises the version. In the workshop's staging run (any repository other than lipika-keyboard/lipika-core) it is a dry run that stops before creating anything.
 
