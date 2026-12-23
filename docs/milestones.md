@@ -80,7 +80,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | T1 | Tamil pack (see "Milestone T1") | "Milestone T1" below; §3, §6 | layout and tests pass; on device | done |
 | G1 | Layout generator in the core; trust list in lipika (see "Milestone G1") | "Milestone G1" below; §3, §3.1g | tests pass | todo |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
-| D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | todo |
+| D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | done |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
 ---
