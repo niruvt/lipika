@@ -264,8 +264,9 @@ generate = { base = "main", keys = "$consonants - $ra", suffix = "्र", other
 generate = { base = "main", keys = "$consonants", prefix = "र्", others = "keep" }
 
 [physical]
-source = "map"            # "os" = characters from the OS keyboard layout; "map" = W3C UI Events `code` names
+source = "map"            # "os" = characters from the OS keyboard layout; "map" = W3C UI Events `code` names; "screens" = a physical screens file (§8.13)
 map = { KeyK = "क", KeyG = "ग" }                 # …
+# file = "physical.toml"  # with source = "screens": the pack file holding the screens
 
 [ipa]                     # optional; omitting it changes nothing
 "क"  = "k"
@@ -352,7 +353,7 @@ enum PhysKey {
   Char(char),          // from the OS layout (source = "os")
   Arrow(Dir4), Numpad(u8 /*1–9*/), Enter, Space, Escape, Backspace, Other,
 }
-struct Mods { ctrl: bool, alt: bool, shift: bool, meta: bool }
+struct Mods { ctrl: bool, alt: bool, shift: bool, meta: bool, altgr: bool }   // altgr: the third-level shift (right Alt)
 struct FieldInfo {
   purpose: Normal | Password | Number | Phone | Email | Url,
   no_learning: bool,   // Android flag; Wayland / IBus hints
@@ -478,6 +479,7 @@ Applies only in `grapheme` mode and only when no text is selected (§6: `DeleteS
 10. With no chakra open, unhandled keys are passed through untouched.
 11. **Compose sequences.** A layout's optional `[compose]` table maps key sequences to output (`` "`e" = "è" ``). A sequence's first key is held as composing text; a complete sequence commits its output; an impossible continuation commits the keys typed so far as they are. Works on physical keyboards and touch alike.
 12. **Text keys.** A layout without `[physical]` reads characters from the OS layout (as `source = "os"`). A character or mapped text that is no key with elements is committed as it is. With no chakra open, Space commits a space; Enter is passed through, after taking back a provisional space (§9.2).
+13. **Physical screens** (E1, user decision 23 Dec 2026). With `source = "screens"`, the layout's `file` names a pack file with up to four screens, one per keyboard level: `base`, `shift`, `altgr` and `altgr-shift`. Each screen has `rows`: four lists of texts for the key rows of an ISO/ANSI keyboard from the top: `Backquote Digit1…Digit0 Minus Equal` (13), `KeyQ…KeyP BracketLeft BracketRight Backslash` (13), `KeyA…KeyL Semicolon Quote` (11), `KeyZ…KeyM Comma Period Slash` (10); a row may be shorter, and `""` leaves a key empty. The shell sends `Code` names with `shift` and `altgr` in the modifiers, and passes the file with `add_physical(layout_id, bytes)` (`lp_add_physical`). A key types the text at its place on the screen of the current level (no `altgr-shift` screen: `altgr`); a text that is a key with elements opens its chakra (§8.1), anything else is committed; an empty place, or Ctrl, Alt or Meta held, passes the key through. The Indian packs carry the Enhanced InScript layouts of IS 16350:2016 this way (`imported/physical.toml`, converted by `scripts/inscript.py` from the inscript2 keymaps of m17n-db).
 
 ## 9. Lexicon, suggestions, swipe decoding, learning
 
@@ -558,7 +560,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 - `lp_engine_new` always returns a handle when given a valid output pointer; if creation failed, the handle holds only the errors (read with `lp_last_error`) and must still be freed. After a caught panic the handle loses its engine.
 - Every function returns a status code and is wrapped in `catch_unwind`. Errors carry a message ID, arguments and the rendered text.
 - Not thread-safe: one engine per keyboard instance, called from one thread. A shell may build a second engine on another thread (e.g. with dictionaries) and then hand it over to replace the first; each engine is still used by only one thread at a time.
-- Functions: `lp_engine_new`, `lp_engine_free`, `lp_handle_event`, `lp_state`, `lp_layout`, `lp_layout_info`, `lp_add_word_source`, `lp_compile_lexicon`, `lp_load_compiled_lexicon`, `lp_load_user_data`, `lp_export_user_data`, `lp_wipe_user_data`, `lp_load_translations`, `lp_message`, `lp_unicode_version`, `lp_free_buffer`, `lp_last_error`; and, to cover all of §5: `lp_warnings`, `lp_backspace_modes`, `lp_lexicon_complete`, `lp_add_speech_source`, `lp_spoken_name`, `lp_spoken_key_name`; `lp_add_conversion_source`, `lp_add_emoji_list`, `lp_add_emoji_names`, `lp_emoji_all` (the result of `emoji_all()` as JSON), and `lp_check_pack` (§3.1g; files as parallel lists of paths and contents, trusted keys as 32-byte public keys one after another; the accepted pack, or the errors, as JSON), and `lp_toml_to_json`, which reads a shell's own configuration file (same checks as other files: 1 MiB, UTF-8, TOML, `format_version = 1`) and returns it as JSON, for shells without a TOML reader. Until their milestones, the user-data calls accept their input and return empty results.
+- Functions: `lp_engine_new`, `lp_engine_free`, `lp_handle_event`, `lp_state`, `lp_layout`, `lp_layout_info`, `lp_add_word_source`, `lp_compile_lexicon`, `lp_load_compiled_lexicon`, `lp_load_user_data`, `lp_export_user_data`, `lp_wipe_user_data`, `lp_load_translations`, `lp_message`, `lp_unicode_version`, `lp_free_buffer`, `lp_last_error`; and, to cover all of §5: `lp_warnings`, `lp_backspace_modes`, `lp_lexicon_complete`, `lp_add_speech_source`, `lp_spoken_name`, `lp_spoken_key_name`; `lp_add_conversion_source`, `lp_add_physical` (§8.13), `lp_add_emoji_list`, `lp_add_emoji_names`, `lp_emoji_all` (the result of `emoji_all()` as JSON), and `lp_check_pack` (§3.1g; files as parallel lists of paths and contents, trusted keys as 32-byte public keys one after another; the accepted pack, or the errors, as JSON), and `lp_toml_to_json`, which reads a shell's own configuration file (same checks as other files: 1 MiB, UTF-8, TOML, `format_version = 1`) and returns it as JSON, for shells without a TOML reader. Until their milestones, the user-data calls accept their input and return empty results.
 - Android and iOS builds must include 32-bit ARM targets (Replicant devices); minimum Android API is the lowest the Rust toolchain supports (to be verified, target API 21–23).
 
 ## 13. Acceptance tests
@@ -668,6 +670,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 81. `emoji_all()` lists every category in Unicode order with all its emojis and variants (no `Component` group); `state().emoji` carries no category emojis.
 82. Bundle check (B1): `check_bundle` accepts a signed bundle whose members match their hashes and pass `check_pack` with the listed ids and versions, and returns its packs; it rejects a bad bundle signature, a missing, extra or altered member file, a member that fails `check_pack`, and a member whose id or version differs from `bundle.toml`.
 83. Trust levels (G1): packs signed by the project key and by the community key are accepted and report their signer; a personal key is refused with its key and fingerprint until it is passed as trusted, then accepted.
+84. Physical screens (E1): with a screens file loaded, `KeyK` types the text of its base place and opens that key's chakra; Shift+`KeyK` and AltGr+`Digit4` type the texts of their shift and altgr places; AltGr+Shift falls back to the altgr screen when there is no altgr-shift screen; an empty place and Ctrl+`KeyK` pass through; a file with an unknown screen name or a row too long is refused.
 80. Lattice conversion (J1): with a small dictionary, a typed phrase converts into segments (きょうは / いい / てんきです → 今日はいい天気です); space cycles the focused segment's candidates; focus and resize events re-cut the segments; backspace returns to the reading; a picked non-first candidate is learned and wins next time (not with learning off); with the bundled NAIST-jdic data, きょうはいいてんきです converts to 今日はいい天気です or 今日は良い天気です (NAIST-jdic has no common hiragana いい).
 
 **Robustness**

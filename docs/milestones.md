@@ -82,6 +82,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
 | D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | done |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences; on Linux: IBus engine, Fcitx5 add-on, XKB export | §5, §8, §13 | 10–16, 60 | done |
+| E1 | Enhanced InScript (IS 16350) on physical keyboards: physical screens per level (see "Milestone E1") | §8.13 | 84 | todo |
 
 ---
 
@@ -534,3 +535,12 @@ Besides its own tasks, add message IDs for the default labels of action keys (`b
 Out of scope for M1: engine, text handling, lexicon, i18n rendering, FFI functions.
 
 Dependency candidates (all permissive): `serde`, `toml`, `thiserror`. Ask before adding anything else.
+
+## Milestone E1: Enhanced InScript on physical keyboards (user decisions, 23 Dec 2026)
+
+1. Core: `[physical] source = "screens"` with `file`; `add_physical` reads the screens file (levels `base`, `shift`, `altgr`, `altgr-shift`; four key rows); `Mods.altgr`; ABI `lp_add_physical` and `LP_MOD_ALTGR`. Test 84.
+2. `scripts/inscript.py` converts the inscript2 keymaps of m17n-db (LGPL-2.1-or-later, IS 16350:2016) into `imported/physical.toml` for every Indian pack that has one; each pack lists it with source and licence, and its layout points at it (pack versions raised).
+3. Packs: the builder gives the file the role `physical`; `check_pack` accepts it.
+4. Linux: IBus and Fcitx5 send key codes with Shift and AltGr and load the file; with screens they run on the US system layout.
+5. Android with a hardware keyboard is not part of E1.
+
