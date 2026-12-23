@@ -76,6 +76,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | S1 | Publish lipika 0.1.0 to the organisation (see "Milestone S1") | "Milestone S1" below | staged CI green in the workshop; one commit per repo; `v0.1.0` released by CI | done |
 | S2 | Anonymous republish of lipika 0.1.0 (see "Milestone S2") | "Milestone S2" below | each lipika repo: one fresh commit; staged CI green | todo |
 | A7 | Android corrections: Hindi row, emoji tray, English symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | todo |
+| B1 | Bundles: premixed APKs and bundle packs built from the same sources (see "Milestone B1") | "Milestone B1" below; §3.1g | CI builds every bundle pack and APK; a change to one pack rebuilds exactly its dependants | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
 ---
@@ -411,6 +412,26 @@ The user wants to stay as anonymous as possible.
 10. **Material You everywhere:** the app uses the framework `android.app.AlertDialog`, which draws old-style dialogs. Add Material Components for Android (`com.google.android.material`, Apache-2.0, GPL-compatible; approved by the user) and move every screen to Material 3 with dynamic colour: dialogs (`MaterialAlertDialogBuilder`), buttons, switches, checkboxes, lists, menus, popups (including the layout menu and the skin-tone popup), snackbars instead of toasts, top bars, the settings screens and the install screen. Hunt through every activity, layout and dialog; list what was changed in the report. The keyboard keeps its own drawing but takes its colours from the same theme.
 11. **Import in Settings instead of the home-screen button:** remove the install-from-file arrow from the home screen; Settings gets **Import**, which opens the system file picker in the Downloads folder (all files shown, since Android does not know the `.lipika` type; lipika checks the chosen file as in item 8). A scan of Downloads is not possible without broad storage permission, which lipika does not ask for.
 12. Report all of it as **not checked on a device**.
+
+## Milestone B1: bundles (after A7; user decision, 23 Dec 2026)
+
+Goal: several APKs from one source tree (e.g. `lipika-indo-aryan`, `lipika-dravidian`, `lipika-indic`, `lipika-cjk`), each with its own app id, name and preloaded packs, every one still able to add any language. Only source files are edited; everything else is built.
+
+1. **Bundle sources** in `lipika-packs`: `bundles/<id>.toml`, hand-written, carrying `version = N` like every hand-written file:
+   ```toml
+   version = 1                       # raised by hand when the list or names change
+   id = "indo-aryan"
+   app_id = "io.github.lipika.indoaryan"
+   app_name = "लिपिका"               # the one exception to the lowercase-lipika rule
+   packs = ["marathi", "hindi", "gujarati", "bangla", "punjabi", "odia", "asomiya"]
+   ```
+   The checker validates them (every listed pack exists, unique `id` and `app_id`, naming rules, version raised on PRs that change the file).
+2. **Bundle version, never edited by hand:** `<version>.<sum of member pack versions>`; it rises whenever a member or the bundle file changes.
+3. **Bundle packs:** the builder also writes `<id>.lipika` for each bundle: one signed file holding its member `.lipika` files and a `bundle.toml` manifest (id, version, members with SHA-256). Spec §3.1g gains the bundle format; the core gains `check_bundle` (verifies the signature, then each member with `check_pack`). Any lipika can install a bundle pack: it installs each member.
+4. **Change propagation:** the packs CI rebuilds only what changed (a pack, and every bundle containing it), releases them, and sends `packs-release` (with the commit) to `lipika-android` through the organisation's GitHub App (secrets `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY` in `lipika-packs`, user adds).
+5. **APK flavours generated from the bundle files:** `lipika-android` pins `lipika-packs` at one commit (`packs-commit`); its Gradle build reads that commit's `bundles/*.toml` and makes one product flavour per bundle (app id, app name, preloaded packs) plus the plain `lipika` flavour without packs. For F-Droid, packs are built from that pinned source during the app build, never downloaded. Preloaded packs are installed on first start through the normal check-and-install path.
+6. **Automatic update:** on `packs-release`, `lipika-android`'s CI commits the new pin (one line, `packs <short-commit>`, user-approved automatic commit), then builds, signs and releases the affected flavours in the same job (a commit made with `GITHUB_TOKEN` starts no new workflow). Each flavour's `versionCode` must rise whenever the app version or its bundle version rises; document the formula in the story docs.
+7. **F-Droid:** one listing per app id; the release notes name the flavour and bundle version.
 
 ## Milestone J1: whole-sentence Japanese conversion (after P3)
 
