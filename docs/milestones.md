@@ -41,7 +41,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | P3 | Language packs: Android (see "Milestone P3") | "Milestone P3" below, §3.1g | on device | done |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below, §3.1 conversion | 80 | done |
 | R1 | Pack sources: one transparent folder per language, one version, checks that fail the release (see "Milestone R1") | "Milestone R1" below; §3.1, §3.1g | packs workflow passes; a mismatched version fails it | todo |
-| A7 | Android corrections: Hindi row, emoji tray, Latin symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | todo |
+| A7 | Android corrections: Hindi row, emoji tray, English symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
 ---
@@ -276,7 +276,7 @@ Purpose: test how far the spec carries new scripts. Report anything that still d
 
 Goal: anyone can read, change or add a language by editing plain files in one folder, and a pull request shows at once whether it is acceptable (spec §3.1g "Pack sources").
 
-1. **One folder per pack, every language the same way**, Latin included (`packs/latin/`, still built into the app rather than downloaded) and the emoji pack:
+1. **One folder per pack, every language the same way**, English included (`packs/english/`, still built into the app rather than downloaded) and the emoji pack:
    ```
    packs/marathi/
      pack.toml          id, name, version, licence, [[imported]] list
@@ -288,7 +288,8 @@ Goal: anyone can read, change or add a language by editing plain files in one fo
        names-mr.tsv.gz
        ...
    ```
-   - Move each layout `packs/<id>/<id>.toml` → `layout.toml` (and `layouts/latin.toml`, `words/en-freq.txt.gz` → `packs/latin/`).
+   - Move each layout `packs/<id>/<id>.toml` → `layout.toml` (and `layouts/latin.toml`, `words/en-freq.txt.gz` → `packs/english/`).
+   - **Latin becomes English:** layout `id = "english"`, `name = "English"` (`short_name = "En"` stays), and every name, string and doc that says Latin for this layout says English. The script stays `Latn`. Existing users' settings (`enabled`, `layout_order`) and learning data keyed by `latin` are moved to `english` once, silently.
    - Move each layout's `[placement.<id>]` (and its `[wheel.<id>]`, if any) out of `android/app/src/main/assets/shell/hive.toml` into `packs/<id>/android.toml`; `hive.toml` keeps only what all layouts share (chakra, sizes, grids). Placements are hand-edited from now on; `scripts/android-hive.py` no longer writes them.
    - Move dictionaries, emoji names and notices into `imported/`; replace `version` and `licences.toml` with `pack.toml` (with each imported file's source, taken from `packs/README.md`'s table and the notices).
    - Emoji names move into their language packs (`imported/names-<lang>.tsv.gz`); `packs/emoji/` keeps the emoji list and English names.
@@ -302,7 +303,7 @@ Goal: anyone can read, change or add a language by editing plain files in one fo
    Each failure prints one clear line per problem.
 3. **Builder:** `scripts/pack-build.py` runs the checker first and stops on any failure, so a release with a version mismatch fails.
 4. **Pull requests:** the packs workflow also runs on `pull_request` (check and core validation only, with a throw-away key; no signing, release or page), so a contributor's PR shows pass or fail. The CI and Android workflows also run on `pull_request`.
-5. **Shell:** Android reads its placements from each pack's `android.toml` (bundled Latin and installed packs alike) and loads a pack's emoji names only while one of its layouts is enabled; a pack without names is silently fine.
+5. **Shell:** Android reads its placements from each pack's `android.toml` (bundled English and installed packs alike) and loads a pack's emoji names only while one of its layouts is enabled; a pack without names is silently fine.
 6. Update tests, the Android asset copy, `packs/README.md` (structure, the data-source table) and `docs/code/` for moved files; bump every pack's version once (the format changed).
 7. Report the Android parts as **not checked on a device**.
 
@@ -315,7 +316,7 @@ Goal: anyone can read, change or add a language by editing plain files in one fo
    - The bottom bar keeps the key back to text in the emoji key's place and backspace in its place; the space slot types a space.
    - **One continuous list:** all categories in one vertical scroll, each starting with a small category heading. Tapping a category tab scrolls to it, and the highlighted tab follows the scroll. The shell gets the whole list once from `emoji_all()` and keeps it; the core's `EmojiCategory` event goes.
    - **Search in every installed language:** the core matches all loaded names locales (test 80). Names come only from packs with an enabled layout, plus English and the UI locale (R1 moves them; Japanese and Korean names were added by Claude, CLDR 49).
-3. **Latin symbols as in Swarachakra** (`port_english_symbols_themea.xml` there, recreated, not copied). The symbols screen now reuses the letter grid, whose second row has only 9 slots, so `)` lands on the shift slot and everything after it shifts. Give the symbols screen its own grid:
+3. **English symbols as in Swarachakra** (`port_english_symbols_themea.xml` there, recreated, not copied). The symbols screen now reuses the letter grid, whose second row has only 9 slots, so `)` lands on the shift slot and everything after it shifts. Give the symbols screen its own grid:
    - row 1: `1 2 3 4 5 6 7 8 9 0` (as now);
    - row 2: **ten** keys `@ # $ _ \ * - = ( )` at the same x positions as row 1;
    - row 3: the shift slot stays empty (Swarachakra showed a disabled shift there), then `! " ' : ; / ?` in the slots of z … m, then backspace;

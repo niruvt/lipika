@@ -93,7 +93,7 @@ emoji = true                        # emoji screen on or off by default
 - The engine is created from the master file plus the bytes of every **installed** layout (bundled with the app or from packs, §3.1g); the master's `layouts` list (optional) only gives the default order of layouts it names, an entry naming the layout whose `id` equals the entry or the entry without `.toml` (`marathi.toml` names `marathi`); entries naming no installed layout are ignored, and installed layouts it does not name follow in id order; layout `id`s must be unique. User settings `layout_order` and `enabled` (lists of layout ids, edited by the front ends) override the master's order; layouts missing from `layout_order` follow at the end in master order; unknown ids are ignored with a warning. `next_layout` cycles through the enabled layouts in that order. At least one layout must be enabled.
 
 ### 3.1g Language packs
-- Layouts and their data are distributed as **packs**, one file per language (`<id>.chakra`), so an app installs only what its user wants. The app itself carries only what it needs to work alone (on Android: the Latin `En` layout and its word list, the UI translations, the speech names).
+- Layouts and their data are distributed as **packs**, one file per language (`<id>.chakra`), so an app installs only what its user wants. The app itself carries only what it needs to work alone (on Android: the English `En` layout and its word list, the UI translations, the speech names).
 - A pack is a zip file holding `pack.toml`, `pack.sig` and the pack's files. `pack.toml`:
 ```toml
 id = "marathi"                       # unique pack id
