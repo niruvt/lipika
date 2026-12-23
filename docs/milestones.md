@@ -421,7 +421,7 @@ Goal: several APKs from one source tree (e.g. `lipika-indo-aryan`, `lipika-dravi
    ```toml
    version = 1                       # raised by hand when the list or names change
    id = "indo-aryan"
-   app_id = "io.github.lipika.indoaryan"
+   app_id = "com.lipika.indoaryan"
    app_name = "लिपिका"               # the one exception to the lowercase-lipika rule
    packs = ["marathi", "hindi", "gujarati", "bangla", "punjabi", "odia", "asomiya"]
    ```
@@ -432,6 +432,10 @@ Goal: several APKs from one source tree (e.g. `lipika-indo-aryan`, `lipika-dravi
 5. **APK flavours generated from the bundle files:** `lipika-android` pins `lipika-packs` at one commit (`packs-commit`); its Gradle build reads that commit's `bundles/*.toml` and makes one product flavour per bundle (app id, app name, preloaded packs) plus the plain `lipika` flavour without packs. For F-Droid, packs are built from that pinned source during the app build, never downloaded. Preloaded packs are installed on first start through the normal check-and-install path.
 6. **Automatic update:** on `packs-release`, `lipika-android`'s CI commits the new pin (one line, `packs <short-commit>`, user-approved automatic commit), then builds, signs and releases the affected flavours in the same job (a commit made with `GITHUB_TOKEN` starts no new workflow). Each flavour's `versionCode` must rise whenever the app version or its bundle version rises; document the formula in the story docs.
 7. **F-Droid:** one listing per app id; the release notes name the flavour and bundle version.
+8. **The first three bundles** (`lipika-packs/bundles/`), each also carrying `english` and `emoji`:
+   - `indo-aryan`: app id `com.lipika.indoaryan`, app name `लिपिका`; packs `asomiya`, `bangla`, `gujarati`, `hindi`, `marathi`, `odia`, `punjabi`.
+   - `dravidian`: app id `com.lipika.dravidian`, app name `lipika` until the user gives one; packs `kannada`, `malayalam`, `telugu` (Tamil joins when its pack exists).
+   - `indic`: app id `com.lipika.indic`, app name `lipika` until the user gives one; all packs of the other two.
 
 ## Milestone J1: whole-sentence Japanese conversion (after P3)
 
