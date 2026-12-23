@@ -41,6 +41,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | P3 | Language packs: Android (see "Milestone P3") | "Milestone P3" below, §3.1g | on device | done |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below, §3.1 conversion | 80 | done |
 | R1 | Rename the app to Lipika; pack sources: one transparent folder per language, one version, checks that fail the release (see "Milestone R1") | "Milestone R1" below; §3.1, §3.1g | packs workflow passes; a mismatched version fails it | todo |
+| S1 | Publish Lipika 0.1.0 to `lipika-keyboard` (see "Milestone S1") | "Milestone S1" below | staged CI green in chakra; one commit and tag `v0.1.0` per repo | todo |
 | A7 | Android corrections: Hindi row, emoji tray, English symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
@@ -316,7 +317,18 @@ Goal: anyone can read, change or add a language by editing plain files in one fo
 7. Update tests, the Android asset copy, `packs/README.md` (structure, the data-source table) and `docs/code/` for moved files; bump every pack's version once (the format changed).
 8. Report the Android parts as **not checked on a device**.
 
-## Milestone A7: Android corrections (after R1)
+## Milestone S1: publish Lipika 0.1.0 (after R1)
+
+`lipika-keyboard/lipika-core`, `lipika-android`, `lipika-packs` are a publishing archive, not a workspace: product files only (code, tests, fixtures, build and CI files, pack data, `COPYING` copied from chakra). No `CLAUDE.md`, `docs/`, README, story docs or Claude tooling. Code stays comment-less.
+
+1. **Stage in chakra first.** Build each repo's exact tree under `publish/<repo>/` in chakra, with staging workflows (`stage-*.yml`, `workflow_dispatch` and on changes under `publish/`) that run each tree's CI. Fix everything here until green.
+2. **lipika-core:** Cargo workspace (`core`, `ffi`), toolchain pin, `deny.toml`, CI. Release workflow on tag `v*`: GitHub release, then a `repository_dispatch` (`core-release`, with the tag) to `lipika-android` and `lipika-packs`, using the secret `CORE_DISPATCH_TOKEN`.
+3. **lipika-android:** the app. The core version it builds is pinned in one file (`core-version`, `0.1.0`); CI checks out `lipika-core` at that tag. On `core-release`: build and test against the new tag only, no commit. Release workflow on tag `v*`: release APK signed with the secrets `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Pack page address `https://lipika-keyboard.github.io/lipika-packs/`; pack public key from the user.
+4. **lipika-packs:** pack folders, checker, builder, signer, public key, the packs workflow (PR checks; on `main`: build, sign with `PACK_SIGNING_KEY`, release, Pages). It validates with `lipika-core` at its pinned tag; on `core-release` it re-checks every pack against the new tag, no commit.
+5. **Publish:** when the staged CI is green, push each tree as **one commit** (`Lipika 0.1.0` plus the trailer) and tag `v0.1.0`; core first, then packs, then Android.
+6. Story docs move to `docs/code/lipika-core/…`, `docs/code/lipika-android/…`, `docs/code/lipika-packs/…` in chakra.
+
+## Milestone A7: Android corrections (after S1; in the lipika repos)
 
 1. **Hindi row without ळ.** Hindi has no ळ, but its placement leaves slot 34 empty. In the Hindi placement only: the row ष स ह becomes ष स ह क्ष ज्ञ (क्ष takes slot 34's place, x 0.544; ज्ञ takes slot 35's, x 0.66; ः stays at the right end). The next row then holds श्र त्र नुक्ता रकार ऱ्य रफार after the symbols key: six keys of width 0.116 placed with equal free space on both sides between the symbols key (ends at 0.146) and the row's right edge (0.992), i.e. starting at x 0.221. Marathi and every other layout keep their rows. After R1 this is a change to `packs/hindi/android.toml` only (with a version bump).
 2. **Emoji tray corrections** (spec §3.1f, tests 80–81):

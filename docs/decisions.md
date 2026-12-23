@@ -157,3 +157,4 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - The Latin layout is called English (id `english`, name English, short name En), from R1 on; the script stays Latin (`Latn`).
 - New app name: **Lipika** (लिपिका, "a small script; a writer"), chosen because Lipi is already used by an Indic Android keyboard (KeyPoint Technologies, 2015) and Lipika had no keyboard of that name. Renamed everywhere in R1 step 1; the README keeps its credit to Swarachakra.
 - "Chakra" remains the name of the typing method (the matra wheel); only the app is renamed to Lipika.
+- Lipika is published in the organisation `lipika-keyboard` (`lipika-core`, `lipika-android`, `lipika-packs`), fresh history from 0.1.0, product files only; chakra stays the workshop (rules, spec, plans, story docs, history). Work moves to the lipika repos after S1. Pack page: `lipika-keyboard.github.io/lipika-packs/`.

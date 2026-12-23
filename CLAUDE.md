@@ -11,6 +11,12 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
 
 **When the user says "pull":** pull, then read only the diff of what came in (`git diff <old-head>..HEAD`, or `git log -p <old-head>..HEAD` for several commits) and work out from it what is to be done. Do not re-read whole files; open a file only for the specific lines the diff refers to, if the diff alone is not enough.
 
+## Lipika repositories (from S1 on)
+
+- Read from chakra (rules, spec, plans, decisions, story docs); write product code in `lipika-keyboard/lipika-core`, `lipika-android`, `lipika-packs`.
+- The lipika repos are a publishing archive: product files only, no Claude files, no docs. Commits there are rare, one line plus the usual trailer, direct to `main`, unsigned. Test anything uncertain in chakra first (staging, see S1); never use lipika to try things.
+- Story docs for lipika files live in chakra under `docs/code/<repo>/…`.
+
 ## Build policy (strict)
 
 1. **Never compile, build, test or run code locally.** No builds, tests, `rustup`, toolchain installs or binaries run in the session workspace. **Two exceptions:**
