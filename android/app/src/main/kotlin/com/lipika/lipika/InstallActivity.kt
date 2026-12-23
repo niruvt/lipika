@@ -43,6 +43,7 @@ import android.widget.TextView
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.json.JSONObject
 import java.util.Locale
 
 class InstallActivity : LipikaActivity() {
@@ -60,12 +61,40 @@ class InstallActivity : LipikaActivity() {
         Thread({
             val bytes = runCatching { Packs.read(this, uri) }.getOrNull()
             val result = if (bytes == null) PackCheck.Refused(getString(R.string.pack_not_a_pack)) else Packs.check(this, bytes)
-            handler.post { if (!isFinishing) show(uri, result) }
+            handler.post { if (!isFinishing) show(uri, bytes, result) }
         }, "lipika-pack").start()
     }
 
-    private fun show(uri: Uri, result: PackCheck) {
+    private fun recheck(uri: Uri, bytes: ByteArray, once: String?) {
+        Thread({
+            val result = Packs.check(this, bytes, once)
+            handler.post { if (!isFinishing) show(uri, bytes, result) }
+        }, "lipika-pack").start()
+    }
+
+    private fun signedBy(pack: JSONObject): String = when (Packs.trust(this, pack)) {
+        Packs.TRUST_COMMUNITY -> getString(R.string.pack_community) + "\n\n"
+        Packs.TRUST_PERSONAL -> getString(R.string.pack_personal) + "\n\n"
+        else -> ""
+    }
+
+    private fun untrusted(uri: Uri, bytes: ByteArray, result: PackCheck.Untrusted) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.pack_unknown_signer)
+            .setMessage(getString(R.string.pack_unknown_signer_text, result.fingerprint))
+            .setPositiveButton(R.string.pack_trust_key) { _, _ ->
+                Prefs.setPersonalKeys(this, Prefs.personalKeys(this) + result.key)
+                recheck(uri, bytes, null)
+            }
+            .setNeutralButton(R.string.pack_install_once) { _, _ -> recheck(uri, bytes, result.key) }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
+            .setOnCancelListener { finish() }
+            .show()
+    }
+
+    private fun show(uri: Uri, bytes: ByteArray?, result: PackCheck) {
         when (result) {
+            is PackCheck.Untrusted -> if (bytes == null) finish() else untrusted(uri, bytes, result)
             is PackCheck.Refused -> MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.pack_refused)
                 .setMessage(result.reason)
@@ -82,7 +111,7 @@ class InstallActivity : LipikaActivity() {
                     getString(R.string.pack_update_question, name, installed.version, result.pack.optInt("version"), size)
                 }
                 MaterialAlertDialogBuilder(this)
-                    .setMessage(question)
+                    .setMessage(signedBy(result.pack) + question)
                     .setPositiveButton(R.string.pack_install) { _, _ -> install(uri, listOf(result), name) }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
                     .setOnCancelListener { finish() }
@@ -93,7 +122,7 @@ class InstallActivity : LipikaActivity() {
                 val size = String.format(Locale.ROOT, "%.1f", result.size / BYTES_PER_MB)
                 val languages = result.packs.joinToString(", ") { it.pack.optString("name") }
                 MaterialAlertDialogBuilder(this)
-                    .setMessage(getString(R.string.pack_bundle_question, name, languages, size))
+                    .setMessage(signedBy(result.bundle) + getString(R.string.pack_bundle_question, name, languages, size))
                     .setPositiveButton(R.string.pack_install) { _, _ -> install(uri, result.packs, name) }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
                     .setOnCancelListener { finish() }

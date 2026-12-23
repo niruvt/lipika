@@ -46,6 +46,8 @@ const TOP_FIELDS: &[&str] = &["id", "name", "version", "format", "file"];
 const FILE_FIELDS: &[&str] = &["path", "role", "sha256", "licence"];
 const BUNDLE_FIELDS: &[&str] = &["id", "name", "version", "member"];
 const MEMBER_FIELDS: &[&str] = &["id", "version", "path", "sha256"];
+const FINGERPRINT_GROUP: usize = 4;
+const FINGERPRINT_GROUPS: usize = 4;
 pub const MEMBER_MANIFEST: &str = "pack.toml";
 pub const MEMBER_SIGNATURE: &str = "pack.sig";
 
@@ -103,6 +105,18 @@ pub struct Pack {
     pub format: i64,
     pub files: Vec<PackFile>,
     pub layouts: Vec<String>,
+    pub signer: String,
+}
+
+pub fn fingerprint(key: &[u8; PUBLIC_KEY_BYTES]) -> String {
+    let digest = hex(&Sha256::digest(key));
+    digest
+        .as_bytes()
+        .chunks(FINGERPRINT_GROUP)
+        .take(FINGERPRINT_GROUPS)
+        .map(|c| String::from_utf8_lossy(c).into_owned())
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -120,6 +134,7 @@ pub struct Bundle {
     pub version: String,
     pub members: Vec<BundleMember>,
     pub packs: Vec<Pack>,
+    pub signer: String,
 }
 
 pub fn check_bundle(
@@ -130,6 +145,7 @@ pub fn check_bundle(
 ) -> Result<Bundle, Vec<Message>> {
     check_signature(manifest, signature, trusted_keys).map_err(|m| vec![m])?;
     let mut bundle = read_bundle(manifest)?;
+    bundle.signer = hex(&signature[..PUBLIC_KEY_BYTES]);
     let mut errors = Vec::new();
     let outer: Vec<&(&str, &[u8])> = files.iter().filter(|(p, _)| !p.contains('/')).collect();
     for member in &bundle.members {
@@ -257,6 +273,7 @@ fn read_bundle(bytes: &[u8]) -> Result<Bundle, Vec<Message>> {
         version,
         members,
         packs: Vec::new(),
+        signer: String::new(),
     })
 }
 
@@ -275,6 +292,7 @@ pub fn check_pack(
 ) -> Result<Pack, Vec<Message>> {
     check_signature(manifest, signature, trusted_keys).map_err(|m| vec![m])?;
     let mut pack = read_manifest(manifest)?;
+    pack.signer = hex(&signature[..PUBLIC_KEY_BYTES]);
     let mut errors = Vec::new();
     if pack.format > LAYOUT_FORMAT {
         let m = Message::new(ids::PACK_FORMAT_NEWER);
@@ -333,7 +351,9 @@ fn check_signature(
     let mut key = [0u8; PUBLIC_KEY_BYTES];
     key.copy_from_slice(&bytes[..PUBLIC_KEY_BYTES]);
     if !trusted_keys.contains(&key) {
-        return Err(Message::new(ids::PACK_UNTRUSTED_KEY));
+        return Err(Message::new(ids::PACK_UNTRUSTED_KEY)
+            .arg("key", hex(&key))
+            .arg("fingerprint", fingerprint(&key)));
     }
     let mut sig = [0u8; SIGNATURE_FILE_BYTES - PUBLIC_KEY_BYTES];
     sig.copy_from_slice(&bytes[PUBLIC_KEY_BYTES..]);
@@ -417,6 +437,7 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
         format,
         files,
         layouts: Vec::new(),
+        signer: String::new(),
     })
 }
 

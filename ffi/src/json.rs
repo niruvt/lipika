@@ -237,6 +237,7 @@ pub fn pack(p: &Pack) -> Value {
         "format": p.format,
         "layouts": p.layouts,
         "files": files,
+        "signer": p.signer,
     })
 }
 
@@ -253,6 +254,7 @@ pub fn bundle(b: &Bundle) -> Value {
         "version": b.version,
         "members": members,
         "packs": packs,
+        "signer": b.signer,
     })
 }
 
