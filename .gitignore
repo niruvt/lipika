@@ -31,7 +31,6 @@
 /target
 /web/wasm/target
 /web/wasm/Cargo.lock
-/web/dist
 /android/.gradle/
 /android/build/
 /android/app/build/

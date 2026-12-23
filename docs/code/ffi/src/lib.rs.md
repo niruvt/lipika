@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # ffi/src/lib.rs
 
-The C interface of the core (spec §12): every `lp_` function a shell such as the Android keyboard calls. Events come in and actions go out as plain C structs (`types.rs`); state, the layout, warnings and errors go out as JSON text (`json.rs`, public since W1 so the web adapter writes the very same JSON). This crate may use `unsafe`, Rust's marker for code that works with raw pointers the compiler cannot check; the core itself has none.
+The C interface of the core (spec §12): every `lp_` function a shell such as the Android keyboard calls. Events come in and actions go out as plain C structs (`types.rs`); state, the layout, warnings and errors go out as JSON text (`json.rs`, public so the web adapter writes the very same JSON). This crate may use `unsafe`, Rust's marker for code that works with raw pointers the compiler cannot check; the core itself has none.
 
 ## Crate attribute, modules and imports (L1–L46)
 `unsafe` functions normally need a "Safety" section in doc comments, which the project does not write, so that lint is switched off for this crate. The shell-configuration reader comes from the core. Every public item of `types.rs` (the C structs and the numeric codes) is re-exported.

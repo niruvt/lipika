@@ -32,10 +32,10 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # web/wasm/src/exports.rs
 
-The unsafe half of the web adapter (W1): the functions the page calls by name, and the randomness the core needs. WebAssembly functions can pass only numbers, so text and bytes travel as a position in the module's memory and a length; "unsafe" marks the places where Rust has to trust such a pair.
+The unsafe half of the web adapter (groundwork for G2): the functions the page calls by name, and the randomness the core needs. WebAssembly functions can pass only numbers, so text and bytes travel as a position in the module's memory and a length; "unsafe" marks the places where Rust has to trust such a pair.
 
 ## lipika_random and __getrandom_v03_custom (L33–L45)
-The module imports one function from the page, `env.lipika_random`, which fills memory with random bytes from the browser's `crypto.getRandomValues`. getrandom (used by the core for the nonce of the learning data) is told, through `RUSTFLAGS` in `web/build.sh`, to use a custom source, and this function is that source. So no JavaScript glue or extra library is needed.
+The module imports one function from the page, `env.lipika_random`, which fills memory with random bytes from the browser's `crypto.getRandomValues`. getrandom (used by the core for the nonce of the learning data) is told, through `RUSTFLAGS` in the WebAssembly workflow, to use a custom source, and this function is that source. So no JavaScript glue or extra library is needed.
 
 ## layout_of, lp_alloc and lp_free (L47–L64)
 The page asks for memory to put its bytes in, and gives it back afterwards, always with the same length.

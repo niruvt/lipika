@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # web/wasm/src/lib.rs
 
-The safe half of the web adapter (W1): engines kept by number, events read from JSON, actions and state written as JSON. The page talks to it through the unsafe half, `exports.rs`, which only moves bytes.
+The safe half of the web adapter (groundwork for G2): engines kept by number, events read from JSON, actions and state written as JSON. The page talks to it through the unsafe half, `exports.rs`, which only moves bytes.
 
 ## Imports, ENGINES, RESULT and codes (L31–L48)
 `thread_local!` keeps two values for the module's one thread: the engines made so far (a list; an engine's number is its position plus one, so 0 can mean failure) and the last answer, as UTF-8 JSON, which the page copies out after every call. The codes say: done, refused with messages, no such engine, unreadable event.
@@ -41,7 +41,7 @@ The safe half of the web adapter (W1): engines kept by number, events read from 
 `answer` stores the JSON and returns the code; `errors` turns the core's messages into JSON with the FFI crate's writer; `with_engine` finds an engine by its number and runs a step with it, or answers "no engine".
 
 ## create, drop_engine, words (L70–L100)
-`create` builds an engine from the master file, the layout files and the settings, as on Android; `drop_engine` frees one. `words` adds a word list to a layout, with its format and role named as in the layout file (the page passes the English frequency list, gzip and all; the core unpacks it).
+`create` builds an engine from the master file, the layout files and the settings, as on Android; `drop_engine` frees one. `words` adds a word list to a layout, with its format and role named as in the layout file (gzip files are fine; the core unpacks them).
 
 ## event, state, layout, toml and result (L102–L132)
 `event` reads one event from JSON, lets the engine handle it and answers with the list of actions. `state` and `layout` answer with the same JSON the Android shell gets. `toml` turns a shell file (the hive, a pack's placement file) into JSON with the core's reader, so the page needs no TOML parser of its own. `result` hands out a copy of the stored answer.

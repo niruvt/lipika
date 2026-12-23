@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-name: Web
+name: WebAssembly
 on:
   push:
     branches: [main]
@@ -36,16 +36,12 @@ on:
       - "web/**"
       - "core/**"
       - "ffi/**"
-      - "packs/english/**"
-      - "android/app/src/main/assets/shell/hive.toml"
-      - "Cargo.toml"
-      - "Cargo.lock"
       - "rust-toolchain.toml"
       - ".github/workflows/web.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: web-${{ github.ref }}
@@ -55,8 +51,8 @@ env:
   CARGO_TERM_COLOR: never
 
 jobs:
-  site:
-    name: Site
+  wasm:
+    name: Core for WebAssembly
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -88,18 +84,18 @@ jobs:
         with:
           workspaces: web/wasm -> target
 
-      - name: LibreJS labels
-        id: labels
-        run: bash web/check-labels.sh 2>&1 | tee "$RUNNER_TEMP/labels.log"
-
       - name: Build
         id: build
-        run: bash web/build.sh "$RUNNER_TEMP/site" 2>&1 | tee "$RUNNER_TEMP/build.log"
+        working-directory: web/wasm
+        env:
+          RUSTFLAGS: --cfg getrandom_backend="custom"
+        run: cargo build --release --target wasm32-unknown-unknown 2>&1 | tee "$RUNNER_TEMP/build.log"
 
-      - name: Imports of the WebAssembly
+      - name: Imports and exports
         id: imports
         run: |
           {
+            ls -l web/wasm/target/wasm32-unknown-unknown/release/lipika_wasm.wasm
             node -e '
               const m = new WebAssembly.Module(require("fs").readFileSync(process.argv[1]));
               const imports = WebAssembly.Module.imports(m).map((i) => i.module + "." + i.name);
@@ -110,37 +106,16 @@ jobs:
               for (const need of ["memory", "lp_alloc", "lp_free", "lp_engine_new", "lp_words", "lp_event", "lp_state", "lp_layout", "lp_toml", "lp_result_len", "lp_result_copy"]) {
                 if (!names.includes(need)) { console.error("missing export", need); process.exit(1); }
               }
-            ' "$RUNNER_TEMP/site/lipika.wasm"
+            ' web/wasm/target/wasm32-unknown-unknown/release/lipika_wasm.wasm
           } 2>&1 | tee "$RUNNER_TEMP/imports.log"
-
-      - name: Smoke test in Node
-        id: smoke
-        run: node web/smoke.mjs "$RUNNER_TEMP/site" 2>&1 | tee "$RUNNER_TEMP/smoke.log"
-
-      - name: Release
-        id: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          {
-            (cd "$RUNNER_TEMP" && zip -qr lipika-web.zip site)
-            gh release delete web-latest --yes --cleanup-tag || true
-            gh release create web-latest "$RUNNER_TEMP/lipika-web.zip" \
-              --title "lipika for the web (latest main)" \
-              --notes "Static site built from ${GITHUB_SHA}: unzip and serve the folder over HTTP (for example python3 -m http.server)." \
-              --target "$GITHUB_REF_NAME" --prerelease
-          } 2>&1 | tee "$RUNNER_TEMP/release.log"
 
       - name: Failure summary
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out toolchain:Toolchain labels:LibreJS-labels build:Build imports:Imports smoke:Smoke-test release:Release"
+          STEPS: "checkout:Check-out toolchain:Toolchain build:Build imports:Imports"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
           OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}
-          OUTCOME_LABELS: ${{ steps.labels.outcome }}
           OUTCOME_BUILD: ${{ steps.build.outcome }}
           OUTCOME_IMPORTS: ${{ steps.imports.outcome }}
-          OUTCOME_SMOKE: ${{ steps.smoke.outcome }}
-          OUTCOME_RELEASE: ${{ steps.release.outcome }}
         run: bash .github/scripts/failure-summary.sh

@@ -80,7 +80,6 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | T1 | Tamil pack (see "Milestone T1") | "Milestone T1" below; §3, §6 | layout and tests pass; on device | done |
 | G1 | Layout generator in the core; trust list in lipika (see "Milestone G1") | "Milestone G1" below; §3, §3.1g | tests pass | todo |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
-| W1 | Web keyboard: the core in WebAssembly, English QWERTY with suggestions (see "Milestone W1") | "Milestone W1" below | CI builds the site, LibreJS labels, Node smoke test | todo |
 | D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
@@ -480,15 +479,8 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 5. **Signing:** each browser creates a personal key (kept in the browser, with an export for backup); every pack it makes is signed with it.
 6. **Sharing first:** "Share with everyone" downloads the pack folder and opens GitHub's upload page for `lipika-packs/community/` with a short guide; "Send to a friend" downloads the signed `.lipika`; lipika installs it through Import.
 7. **Community packs in `lipika-packs`:** `community/<id>/` follows the rules of `packs/<id>/`. A pull request that touches only one `community/<id>/` folder is merged automatically when the checker and validator pass (only the base branch's scripts run, never code from the pull request); on `main`, CI signs it with `COMMUNITY_SIGNING_KEY` and lists it on the pack page under "Community", within about five minutes of the pull request.
-8. **User adds:** the community key pair (`scripts/pack-key.sh`; private key as the `lipika-packs` secret `COMMUNITY_SIGNING_KEY`, public key line to Claude), the empty repo `lipika-builder` with Pages set to GitHub Actions.
-
-## Milestone W1: web keyboard (user request, 23 Dec 2026; planned by the implementation session, nothing was planned before)
-
-1. **Core in WebAssembly without new dependencies:** a small crate `web/wasm` (`lipika-wasm`) builds the core for `wasm32-unknown-unknown` and exports plain functions (memory in and out, JSON events in, JSON actions and state out). No wasm-bindgen: the page loads the module with the browser's own `WebAssembly` API. Randomness (the nonce of the learning data) comes from the page's `crypto.getRandomValues` through getrandom's custom backend.
-2. **Page:** a static site (`web/site`): a text box, the suggestion strip and an on-screen English QWERTY keyboard drawn from the same hive grid and `touch.toml` as on Android, typing through the core's touch events, with the English word list for suggestions. The text box takes no system keyboard on phones (`inputmode="none"`); a physical keyboard still types natively, and the core follows the text through context events.
-3. **LibreJS:** every script labelled and listed as in G2 (CI checks it); no inline or third-party scripts.
-4. **CI:** builds the WebAssembly and the site, checks the labels and the module's imports and exports, runs a Node smoke test (type h e l, see suggestions, pick one), and publishes the site as the workshop release `web-latest`.
-5. **Open:** where it is published (a lipika-web repository with Pages, or part of lipika-builder from G2), more layouts, and storing learned words in the browser; see `docs/open-questions.md`.
+8. **Groundwork already in the workshop:** `web/wasm` (`lipika-wasm`) builds the core for `wasm32-unknown-unknown` without new dependencies (plain exports, JSON in and out, randomness from the page through getrandom's custom backend); CI checks its imports and exports. The builder adds its own exports (generator, validator, signing) there.
+9. **User adds:** the community key pair (`scripts/pack-key.sh`; private key as the `lipika-packs` secret `COMMUNITY_SIGNING_KEY`, public key line to Claude), the empty repo `lipika-builder` with Pages set to GitHub Actions.
 
 ## Milestone D1: Linux keyboard (user request, 23 Dec 2026; planned by the implementation session)
 

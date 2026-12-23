@@ -32,10 +32,10 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # .github/workflows/web.yml
 
-The workshop's web workflow (W1).
+The workshop's WebAssembly workflow: builds the core's web adapter (`web/wasm`), the groundwork for the G2 builder.
 
-## Trigger, permissions and concurrency (L33–L56)
-Runs on pushes to `main` that touch the web code, the core, the FFI crate, the English pack, the hive, the Cargo files or this workflow, and by hand. It may write releases; a newer run cancels an older one.
+## Trigger, permissions and concurrency (L33–L51)
+Runs on pushes to `main` that touch the adapter, the core, the FFI crate, the toolchain pin or this workflow, and by hand; read-only; a newer run cancels an older one.
 
-## Job site (L58–L146)
-Checks out (by hand, as the other workflows do: the workshop uses SHA-256 commit ids, which `actions/checkout` cannot fetch), installs the pinned Rust toolchain with the WebAssembly target, keeps a Cargo cache for the web crate's own target folder, checks the LibreJS labels, and builds the site. Node then checks the module: it may import only `env.lipika_random` and must export every function the page uses; the smoke test types a few letters and picks a suggestion. The site is zipped and published as the prerelease `web-latest` (to try it, unzip it and serve the folder over HTTP). On failure, the shared failure summary names the step.
+## Job wasm (L53–L121)
+Checks out by hand (the workshop uses SHA-256 commit ids, which `actions/checkout` cannot fetch), installs the pinned Rust toolchain with the WebAssembly target, keeps a Cargo cache for the adapter's own target folder, and builds the module in release mode with getrandom told (through `RUSTFLAGS`) to use the adapter's own randomness source. Node then checks the module: it may import only `env.lipika_random` and must export every function a page needs. On failure, the shared failure summary names the step.
