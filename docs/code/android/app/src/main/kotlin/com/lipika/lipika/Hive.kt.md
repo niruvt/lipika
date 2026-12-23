@@ -39,17 +39,17 @@ A slot is one place on a grid: its name and its rectangle as fractions of the sc
 
 `Grid.rows` (T1) makes such a grid: rows are told apart by their slots' heights (rounded to four decimals), the kept rows move up so they follow each other at the grid's own row spacing, the others are dropped, and the grid gets shorter by the rows left out, the same way the compact grid is made from the hive. With no rows named, the grid stays as it is.
 
-## Hive (L77–L95)
+## Hive (L77–L96)
 Takes the JSON of the file and reads the chakra radius (a fraction of the smaller screen side, smaller on tablets), the start angle, the number of size levels and the default, and the Latin height table. The placement and wheel tables start as whatever the file holds (since R1, nothing). `overflow` says how far, in radii, a chakra may reach past the screen edges before the core moves it (0 when the file does not say).
 
-## setPacks and merged (L97–L110)
-Since R1 each layout's placement and wheel data come from its pack's `touch.toml`, not from `hive.toml`. `setPacks` takes those files (as JSON) and rebuilds the placement and wheel tables from what `hive.toml` itself still holds plus every pack's tables; `merged` copies the tables' entries one after another, so a later file's entry for the same layout wins. The keyboard calls it on every rebuild, so a pack installed or removed meanwhile is seen at once.
+## setPacks and merged (L98–L112)
+Since R1 each layout's placement and wheel data come from its pack's `touch.toml`, not from `hive.toml`. `setPacks` takes those files (as JSON) and rebuilds the placement and wheel tables from what `hive.toml` itself still holds plus every pack's tables; `merged` copies the tables' entries one after another, so a later file's entry for the same layout wins. The keyboard calls it on every rebuild, so a pack installed or removed meanwhile is seen at once. Packs may also bring touch grids (G2, made by the layout generator's alphabet and hive templates); they are merged over the shell's own grids the same way.
 
-## placement, widths, perKeyAngles and shareEmpty (L112–L150)
+## placement, widths, perKeyAngles and shareEmpty (L114–L152)
 Look up one layout's placement (with `widths` reading its optional `main_slots` table, each entry a table with `x` and `w`, and the optional `main_rows` list), its per-key wheel angles (Malayalam's എ wheel turned by 15°) and the keys whose empty wheel slots are shared (Japanese や and the 拗音 letters).
 
-## grid and latinScale (L152–L178)
+## grid and latinScale (L154–L180)
 Indic grids have one version per size level. The Latin grid has one version; for other levels it is stretched vertically so its key height matches that level's Latin key height, as the old app scaled it.
 
-## strings (L180–L182)
+## strings (L182–L184)
 Turns a JSON object into a map of texts.

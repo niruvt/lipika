@@ -75,7 +75,8 @@ class Placement(
 )
 
 class Hive(json: JSONObject) {
-    private val grids = json.getJSONObject("grid")
+    private val baseGrids = json.getJSONObject("grid")
+    private var grids = baseGrids
     private val basePlacements = json.optJSONObject("placement") ?: JSONObject()
     private val baseWheels = json.optJSONObject("wheel") ?: JSONObject()
     private var placements = basePlacements
@@ -97,6 +98,7 @@ class Hive(json: JSONObject) {
     fun setPacks(packs: List<JSONObject>) {
         placements = merged(basePlacements, packs.mapNotNull { it.optJSONObject("placement") })
         wheels = merged(baseWheels, packs.mapNotNull { it.optJSONObject("wheel") })
+        grids = merged(baseGrids, packs.mapNotNull { it.optJSONObject("grid") })
     }
 
     private fun merged(base: JSONObject, extra: List<JSONObject>): JSONObject {

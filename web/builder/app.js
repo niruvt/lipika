@@ -170,6 +170,7 @@ function profileText() {
     `punctuation = [${words("punctuation").map(quote).join(", ")}]`,
     `version = ${parseInt($("version").value, 10) || 1}`,
     `moves = { ${moves.join(", ")} }`,
+    words("rows").length ? `rows = [${words("rows").map((n) => parseInt(n, 10) || 0).join(", ")}]` : "",
     "",
   ].join("\n");
 }
@@ -200,6 +201,35 @@ function gridOf(touch, field) {
   return line ? JSON.parse(line.slice(field.length + 3)) : null;
 }
 
+function packGrid(touch, name) {
+  const lines = touch.split("\n");
+  const start = lines.indexOf(`[[grid.${name}_port_phone]]`);
+  if (start < 0) {
+    return null;
+  }
+  const grid = { height: 0, slots: {} };
+  const slot = /\{ slot = "((?:[^"\\]|\\.)*)", x = ([\d.]+), y = ([\d.]+), w = ([\d.]+), h = ([\d.]+) \}/;
+  for (const line of lines.slice(start + 1)) {
+    if (line.startsWith("[")) {
+      break;
+    }
+    const height = line.match(/^height = ([\d.]+)$/);
+    if (height) {
+      grid.height = parseFloat(height[1]);
+    }
+    const m = line.match(slot);
+    if (m) {
+      grid.slots[JSON.parse(`"${m[1]}"`)] = [m[2], m[3], m[4], m[5]].map(parseFloat);
+    }
+  }
+  const top = Math.min(...Object.values(grid.slots).map((s) => s[1]));
+  for (const s of Object.values(grid.slots)) {
+    s[1] -= top;
+  }
+  grid.height -= top;
+  return grid;
+}
+
 function build() {
   const result = LipikaCore.generate(profileText());
   if (!result.ok) {
@@ -222,7 +252,12 @@ function draw() {
   const screens = layout.value.screens;
   const touch = file("touch.toml");
   const screen = $("screen").value;
-  const grid = state.grids[gridOf(touch, screen === "symbols" ? "symbols_grid" : "main_grid")];
+  const gridName = gridOf(touch, screen === "symbols" ? "symbols_grid" : "main_grid");
+  const grid = state.grids[gridName] || packGrid(touch, gridName);
+  if (!grid) {
+    show("warnings", `Unknown grid ${gridName}`);
+    return;
+  }
   const slots = slotsOf(touch, screen === "symbols" ? "symbols" : "main");
   const keys = new Map((screens[screen] || screens.main || []).map((k) => [k.id, k]));
   const board = $("keyboard");

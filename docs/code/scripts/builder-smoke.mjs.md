@@ -37,5 +37,5 @@ The Node test of the builder (G2), run by CI on the assembled site folder; no br
 ## Setup (L32–L48)
 Reads the WebAssembly file, makes `fetch` return it, and loads `core.js` and `zip.js` as the page would, taking their global objects.
 
-## The checks (L50–L90)
-Generates a Hindi pack from a profile with a key move, and checks the three files, the move, and that the layout loads with क on the main screen. A test secret gives a public key and a fingerprint of four groups of four hex digits. Signing the pack must succeed (the core also checks the pack as lipika would) and give 96 bytes starting with the public key. Finally the zip writer's checksum of "123456789" must be the standard CBF43926 and a one-file archive must have the expected size.
+## The checks (L50–L97)
+Generates a Hindi pack from a profile with a key move, and checks the three files, the move, and that the layout loads with क on the main screen. A test secret gives a public key and a fingerprint of four groups of four hex digits. Signing the pack must succeed (the core also checks the pack as lipika would) and give 96 bytes starting with the public key. Finally the zip writer's checksum of "123456789" must be the standard CBF43926 and a one-file archive must have the expected size. An alphabet profile with given row lengths must give its own grid without warnings.

@@ -93,6 +93,7 @@ generate-no-letters = The profile lists no consonants or letters to make keys of
 generate-review = The generated layout is a draft: review { $what } by hand.
 generate-left-out = These characters did not fit on the keyboard and were left out or moved onto other keys: { $keys }
 generate-invalid = The generated layout did not pass the layout checks.
+generate-rows-ignored = The row lengths were not used: they must add up to the { $count } letters, with at most 10 keys a row and 7 in the last; balanced rows were made instead.
 label-backspace = Backspace
 label-enter = Enter
 label-space = Space

@@ -34,5 +34,5 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The builder page (G2). It loads its three scripts by file (no inline scripts, as LibreJS requires), links the licence table with `rel="jslicense"`, the web app manifest and the style sheet.
 
-## Page (L30–L99)
-Four sections: the language form (code, pack id, name, script, version, characters, script punctuation, template), the keyboard drawing with a screen choice and the warnings, sharing (the key's fingerprint with export and import, "Share with everyone", "Send to a friend"), and the Unicode data catalogue; then the status line and a footer linking the licences.
+## Page (L30–L101)
+Four sections: the language form (code, pack id, name, script, version, characters, script punctuation, template), the keyboard drawing with a screen choice and the warnings, sharing (the key's fingerprint with export and import, "Share with everyone", "Send to a friend"), and the Unicode data catalogue; then the status line and a footer linking the licences. The template choice offers varga, alphabet and hive, with a field for row lengths.

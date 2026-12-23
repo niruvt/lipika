@@ -482,7 +482,7 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 7. **Community packs in `lipika-packs`:** `community/<id>/` follows the rules of `packs/<id>/`. A pull request that touches only one `community/<id>/` folder is merged automatically when the checker and validator pass (only the base branch's scripts run, never code from the pull request); on `main`, CI signs it with `COMMUNITY_SIGNING_KEY` and lists it on the pack page under "Community", within about five minutes of the pull request.
 8. **Groundwork already in the workshop:** `web/wasm` (`lipika-wasm`) builds the core for `wasm32-unknown-unknown` without new dependencies (plain exports, JSON in and out, randomness from the page through getrandom's custom backend); CI checks its imports and exports. The builder adds its own exports (generator, validator, signing) there.
 9. **User adds:** the community key pair (`scripts/pack-key.sh`; private key as the `lipika-packs` secret `COMMUNITY_SIGNING_KEY`, public key line to Claude), the empty repo `lipika-builder` with Pages set to GitHub Actions.
-10. From G1 (user decision, 24 Dec 2026): the generator's `hive` template and row-break edits (the touch grids are fixed shell data today, so this needs grids that packs or the builder can define).
+10. From G1 (user decision, 24 Dec 2026): the generator's `hive` template and row-break edits. Done in the workshop: packs may define touch grids in `touch.toml` (Android merges them over its own), and `alphabet` and `hive` make their own grid with balanced or given row lengths.
 
 ## Milestone D1: Linux keyboard (user request, 23 Dec 2026; planned by the implementation session)
 

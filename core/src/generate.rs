@@ -52,6 +52,7 @@ const FIELDS: &[&str] = &[
     "characters",
     "punctuation",
     "moves",
+    "rows",
     "version",
     "licence",
 ];
@@ -61,7 +62,27 @@ const RA_OFFSET: u32 = 0x30;
 const DIGIT_OFFSET: u32 = 0x66;
 const BLOCK: u32 = 0x7f;
 const CONSONANT_SLOTS: usize = 37;
-const LETTER_SLOTS: usize = 26;
+const ROW_KEYS: usize = 10;
+const LAST_ROW_KEYS: usize = 7;
+const KEY_WIDTH: f64 = 0.0925;
+const KEY_GAP: f64 = 0.0035;
+const KEY_PITCH: f64 = KEY_WIDTH + KEY_GAP;
+const KEY_HEIGHT: f64 = 0.084218;
+const ROW_PITCH: f64 = 0.089218;
+const GRID_TOP: f64 = 0.012813;
+const GRID_BOTTOM: f64 = 0.024843;
+const SIDE_KEY: f64 = 0.11875;
+const SHIFT_X: f64 = 0.01125;
+const BACKSPACE_X: f64 = 0.856;
+const BOTTOM_ROW: [(&str, &str, f64, f64); 7] = [
+    ("@string/symbols", "symbols", 0.00875, 0.135),
+    ("@string/emoji", "emoji", 0.14725, 0.0925),
+    ("@string/previous_layout", "previous", 0.24325, 0.06),
+    ("@string/space", "space", 0.30675, 0.3865),
+    ("@string/next_layout", "globe", 0.69675, 0.06),
+    ("53", ".", 0.76025, 0.0925),
+    ("@string/enter", "enter", 0.85625, 0.135),
+];
 const REVIEW_SCRIPTS: &[(&str, &str)] = &[
     ("Thai", "visual-order vowels"),
     ("Laoo", "visual-order vowels"),
@@ -171,6 +192,7 @@ array = false
 pub enum Template {
     Varga,
     Alphabet,
+    Hive,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -184,6 +206,7 @@ pub struct Profile {
     pub characters: Vec<String>,
     pub punctuation: Vec<String>,
     pub moves: BTreeMap<String, String>,
+    pub rows: Vec<usize>,
     pub version: i64,
     pub licence: String,
 }
@@ -243,16 +266,27 @@ pub fn generate(profile: &[u8]) -> Result<Generated, Vec<Message>> {
     if let Some((_, what)) = REVIEW_SCRIPTS.iter().find(|(s, _)| *s == profile.script) {
         warnings.push(Message::new(ids::GENERATE_REVIEW).arg("what", *what));
     }
-    let (layout, mut slots, symbols) = match profile.template {
+    let (layout, mut slots, symbols, grid) = match profile.template {
         Template::Varga => varga(&profile, &roles, &mut warnings)?,
-        Template::Alphabet => alphabet(&profile, &roles, &mut warnings)?,
+        Template::Alphabet => alphabet(&profile, &roles, &mut warnings, false)?,
+        Template::Hive => alphabet(&profile, &roles, &mut warnings, true)?,
     };
     apply_moves(&profile.moves, &mut slots, &mut warnings);
-    let grids = match profile.template {
-        Template::Varga => ("indic_main", "indic_symbols"),
-        Template::Alphabet => ("latin", "latin_symbols"),
+    let main_grid = match (&grid, profile.template) {
+        (Some((name, _)), _) => name.as_str(),
+        (None, Template::Varga) => "indic_main",
+        (None, _) => "latin",
     };
-    let touch = touch(&profile, grids, &slots, &symbols);
+    let symbols_grid = if profile.template == Template::Varga {
+        "indic_symbols"
+    } else {
+        "latin_symbols"
+    };
+    let mut touch = touch(&profile, (main_grid, symbols_grid), &slots, &symbols);
+    if let Some((_, text)) = &grid {
+        touch.push('\n');
+        touch.push_str(text);
+    }
     let pack = pack_toml(&profile);
     if let Err(found) = parse_layout(layout.as_bytes()) {
         let mut out = vec![Message::new(ids::GENERATE_INVALID)];
@@ -294,6 +328,7 @@ fn read_profile(bytes: &[u8]) -> Result<Profile, Vec<Message>> {
     let template = match template {
         "varga" => Template::Varga,
         "alphabet" => Template::Alphabet,
+        "hive" => Template::Hive,
         other => {
             d.error(invalid_value("template".to_string(), other));
             Template::Varga
@@ -341,6 +376,23 @@ fn read_profile(bytes: &[u8]) -> Result<Profile, Vec<Message>> {
     };
     let display_names = map("display_names", &mut d);
     let moves = map("moves", &mut d);
+    let rows: Vec<usize> = match root.get("rows") {
+        None => Vec::new(),
+        Some(Value::Array(items)) => items
+            .iter()
+            .filter_map(|v| match v {
+                Value::Integer(n) if *n > 0 => usize::try_from(*n).ok(),
+                _ => {
+                    d.error(with_path(ids::INVALID_TYPE, "rows"));
+                    None
+                }
+            })
+            .collect(),
+        Some(_) => {
+            d.error(with_path(ids::INVALID_TYPE, "rows"));
+            Vec::new()
+        }
+    };
     let version = match root.get("version") {
         Some(Value::Integer(v)) if *v >= 1 => *v,
         None => 1,
@@ -366,6 +418,7 @@ fn read_profile(bytes: &[u8]) -> Result<Profile, Vec<Message>> {
         characters,
         punctuation,
         moves,
+        rows,
         version,
         licence,
     })
@@ -501,7 +554,7 @@ fn header(profile: &Profile, extra: &str) -> String {
     )
 }
 
-type Built = (String, Vec<Slot>, Vec<Slot>);
+type Built = (String, Vec<Slot>, Vec<Slot>, Option<(String, String)>);
 
 fn chars(items: &[char]) -> Vec<String> {
     items.iter().map(char::to_string).collect()
@@ -746,97 +799,114 @@ fn varga(
         header(profile, &extra),
         list(&padded(wheel))
     );
-    Ok((layout, board.slots, symbols))
+    Ok((layout, board.slots, symbols, None))
+}
+
+fn balanced_rows(n: usize, hive: bool) -> Vec<usize> {
+    if hive {
+        let mut rows = Vec::new();
+        let mut left = n;
+        let mut wide = true;
+        while left > 0 {
+            let take = left.min(if wide { ROW_KEYS } else { ROW_KEYS - 1 });
+            rows.push(take);
+            left -= take;
+            wide = !wide;
+        }
+        if let Some(last) = rows.pop() {
+            if last > LAST_ROW_KEYS {
+                rows.push(last - LAST_ROW_KEYS);
+                rows.push(LAST_ROW_KEYS);
+            } else {
+                rows.push(last);
+            }
+        }
+        return rows;
+    }
+    let mut count = 1;
+    while (count - 1) * ROW_KEYS + LAST_ROW_KEYS < n {
+        count += 1;
+    }
+    let last = LAST_ROW_KEYS.min(n.div_ceil(count)).min(n);
+    let rest = n - last;
+    let upper = count - 1;
+    let mut rows: Vec<usize> = (0..upper)
+        .map(|r| rest / upper.max(1) + usize::from(r < rest % upper.max(1)))
+        .collect();
+    rows.push(last);
+    rows.retain(|r| *r > 0);
+    rows
 }
 
 fn alphabet(
     profile: &Profile,
     roles: &Roles,
     warnings: &mut Vec<Message>,
+    hive: bool,
 ) -> Result<Built, Vec<Message>> {
     let letters = chars(&roles.letters);
     if letters.is_empty() {
         return Err(vec![Message::new(ids::GENERATE_NO_LETTERS)]);
     }
-    let shown = &letters[..letters.len().min(LETTER_SLOTS)];
-    let mut arrays: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    if letters.len() > LETTER_SLOTS {
-        let left: Vec<String> = letters[LETTER_SLOTS..].to_vec();
-        warnings.push(Message::new(ids::GENERATE_LEFT_OUT).arg("keys", left.join(" ")));
-        for extra in &letters[LETTER_SLOTS..] {
-            let host = shown
-                .iter()
-                .rev()
-                .find(|l| *l < extra)
-                .unwrap_or(&shown[0])
-                .clone();
-            arrays
-                .entry(host.clone())
-                .or_insert_with(|| vec![host.clone()])
-                .push(extra.clone());
+    let wanted: usize = profile.rows.iter().sum();
+    let fits = profile.rows.iter().all(|r| (1..=ROW_KEYS).contains(r))
+        && profile.rows.last().is_some_and(|r| *r <= LAST_ROW_KEYS);
+    let rows = if !profile.rows.is_empty() && wanted == letters.len() && fits {
+        profile.rows.clone()
+    } else {
+        if !profile.rows.is_empty() {
+            warnings.push(Message::new(ids::GENERATE_ROWS_IGNORED).arg("count", letters.len()));
         }
-    }
+        balanced_rows(letters.len(), hive)
+    };
     let cased = roles
         .letters
         .iter()
         .any(|c| c.to_uppercase().collect::<String>() != c.to_string());
     let mut keys = String::new();
-    for (host, array) in &arrays {
-        keys.push_str(&key_def(host, Some(array)));
-        keys.push('\n');
-    }
     if cased {
         keys.push_str("[key.shift]\narray = false\nopens = { screen = \"shifted\" }\nlong_press = { lock = true }\n\n");
     }
     keys.push_str("[key.symbols]\nlabel = \"123\"\narray = false\nopens = { screen = \"symbols\", return = \"toggle\" }\n\n");
     keys.push_str(FIXED_KEYS);
-    let mut screen = Vec::new();
-    let mut slots = Vec::new();
-    for (i, letter) in shown.iter().enumerate() {
-        if i == 19 && cased {
-            screen.push("@shift".to_string());
-            slots.push(Slot {
-                slot: "@string/shift".to_string(),
-                key: "shift".to_string(),
-            });
+    let mut board = Board::default();
+    let mut grid = Vec::new();
+    let mut next = 0;
+    let last = rows.len() - 1;
+    for (r, count) in rows.iter().enumerate() {
+        let y = GRID_TOP + r as f64 * ROW_PITCH;
+        let span = *count as f64 * KEY_PITCH - KEY_GAP;
+        let x0 = (1.0 - span) / 2.0;
+        if r == last && cased {
+            board.put("@string/shift", "shift", false);
+            grid.push(("@string/shift".to_string(), SHIFT_X, y, SIDE_KEY));
         }
-        screen.push(letter.clone());
-        slots.push(Slot {
-            slot: (i + 1).to_string(),
-            key: letter.clone(),
-        });
+        for k in 0..*count {
+            next += 1;
+            let slot = next.to_string();
+            board.put(&slot, &letters[next - 1], true);
+            grid.push((slot, x0 + k as f64 * KEY_PITCH, y, KEY_WIDTH));
+        }
+        if r == last {
+            board.put("@string/backspace", "bksp", false);
+            grid.push(("@string/backspace".to_string(), BACKSPACE_X, y, SIDE_KEY));
+        }
     }
-    if shown.len() <= 19 && cased {
-        screen.push("@shift".to_string());
-        slots.push(Slot {
-            slot: "@string/shift".to_string(),
-            key: "shift".to_string(),
-        });
+    let bottom = GRID_TOP + rows.len() as f64 * ROW_PITCH;
+    for (slot, key, x, w) in BOTTOM_ROW {
+        board.put(slot, key, key == ".");
+        grid.push((slot.to_string(), x, bottom, w));
     }
-    for (slot, key) in [
-        ("@string/backspace", "bksp"),
-        ("@string/symbols", "symbols"),
-        ("@string/emoji", "emoji"),
-        ("@string/previous_layout", "previous"),
-        ("@string/space", "space"),
-        ("@string/next_layout", "globe"),
-    ] {
-        screen.push(format!("@{key}"));
-        slots.push(Slot {
-            slot: slot.to_string(),
-            key: key.to_string(),
-        });
+    let height = bottom + KEY_HEIGHT + GRID_BOTTOM;
+    let name = format!("{}_main", profile.id.replace('-', "_"));
+    let mut text = format!("[[grid.{name}_port_phone]]\nheight = {height:.6}\nslots = [\n");
+    for (slot, x, y, w) in &grid {
+        text.push_str(&format!(
+            "  {{ slot = {}, x = {x:.6}, y = {y:.6}, w = {w:.6}, h = {KEY_HEIGHT:.6} }},\n",
+            q(slot)
+        ));
     }
-    screen.push(".".to_string());
-    slots.push(Slot {
-        slot: "53".to_string(),
-        key: ".".to_string(),
-    });
-    screen.push("@enter".to_string());
-    slots.push(Slot {
-        slot: "@string/enter".to_string(),
-        key: "enter".to_string(),
-    });
+    text.push_str("]\n");
     let shifted = if cased {
         "[screen.shifted]\ngenerate = { base = \"main\", transform = \"uppercase\" }\n\n"
     } else {
@@ -845,9 +915,9 @@ fn alphabet(
     let layout = format!(
         "{}\n[defaults]\narray = false\n\n{keys}\n[screen.main]\nkeys = {}\n\n{shifted}[screen.symbols]\nkeys = {LATIN_SYMBOLS}\n",
         header(profile, ""),
-        list(&screen)
+        list(&board.screen)
     );
-    Ok((layout, slots, Vec::new()))
+    Ok((layout, board.slots, Vec::new(), Some((name, text))))
 }
 
 fn apply_moves(moves: &BTreeMap<String, String>, slots: &mut [Slot], warnings: &mut Vec<Message>) {

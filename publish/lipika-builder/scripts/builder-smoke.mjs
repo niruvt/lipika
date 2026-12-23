@@ -84,6 +84,13 @@ const built = core.build({
 if (!built.ok) fail(`build: ${JSON.stringify(built.value)}`);
 if (built.value.signature.length !== 192) fail("the signature is not 96 bytes");
 if (!built.value.signature.startsWith(key.value.public_key)) fail("the signature does not start with the public key");
+const alphabet = core.generate(
+  'format_version = 1\nid = "smoke-latin"\nname = "Smoke"\nscript = "Latn"\ntemplate = "alphabet"\ncharacters = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]\nrows = [7, 5]\n',
+);
+if (!alphabet.ok) fail(`alphabet: ${JSON.stringify(alphabet.value)}`);
+const alphabetTouch = alphabet.value.files.find((f) => f.path === "touch.toml").text;
+if (!alphabetTouch.includes("[[grid.smoke_latin_main_port_phone]]")) fail("the alphabet template made no grid");
+if (alphabet.value.warnings.length) fail(`alphabet warnings: ${JSON.stringify(alphabet.value.warnings)}`);
 if (zip.crc32(new TextEncoder().encode("123456789")) !== 0xcbf43926) fail("crc32");
 const archive = new Uint8Array(await zip.make([{ name: "a.txt", data: "hello" }]).arrayBuffer());
 if (archive[0] !== 0x50 || archive[1] !== 0x4b || archive.length !== 30 + 5 + 5 + 46 + 5 + 22) fail("zip layout");

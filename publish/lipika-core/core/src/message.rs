@@ -131,6 +131,7 @@ pub mod ids {
     pub const GENERATE_REVIEW: &str = "generate-review";
     pub const GENERATE_LEFT_OUT: &str = "generate-left-out";
     pub const GENERATE_INVALID: &str = "generate-invalid";
+    pub const GENERATE_ROWS_IGNORED: &str = "generate-rows-ignored";
 
     pub const LABEL_BACKSPACE: &str = "label-backspace";
     pub const LABEL_ENTER: &str = "label-enter";
@@ -208,6 +209,7 @@ pub mod ids {
         GENERATE_REVIEW,
         GENERATE_LEFT_OUT,
         GENERATE_INVALID,
+        GENERATE_ROWS_IGNORED,
         LABEL_BACKSPACE,
         LABEL_ENTER,
         LABEL_SPACE,

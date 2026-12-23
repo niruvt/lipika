@@ -132,19 +132,64 @@ fn test_85_generated_alphabet_pack() {
     let main = &e.layout().screens["main"];
     assert!(main.key("а").is_some());
     assert!(e.layout().screens.contains_key("shifted"));
-    let left: Vec<_> = generated
-        .warnings
-        .iter()
-        .filter(|m| m.id == ids::GENERATE_LEFT_OUT)
-        .collect();
-    assert_eq!(left.len(), 1, "33 letters do not fit 26 places");
+    assert!(generated.warnings.is_empty(), "{:?}", generated.warnings);
+    for letter in ["а", "я", "ё"] {
+        assert!(main.key(letter).is_some(), "{letter} has a key");
+    }
     let touch = file(&generated.files, "touch.toml");
+    assert!(touch.contains("main_grid = \"russian_test_main\""));
+    assert!(touch.contains("[[grid.russian_test_main_port_phone]]"));
+    assert_eq!(
+        row_count(touch),
+        5,
+        "33 letters in four balanced rows and the bottom row"
+    );
     for id in placed_keys(touch, "main") {
         assert!(
             main.key(&id).is_some(),
             "placed key {id} is not on the main screen"
         );
     }
+}
+
+fn row_count(touch: &str) -> usize {
+    let root: toml::Table = touch.parse().expect("touch.toml is TOML");
+    let grids = root["grid"].as_table().expect("grid");
+    let (_, list) = grids.iter().next().expect("one grid");
+    let slots = list.as_array().expect("variants")[0]["slots"]
+        .as_array()
+        .expect("slots")
+        .clone();
+    let mut rows: Vec<String> = slots
+        .iter()
+        .map(|s| format!("{:.4}", s["y"].as_float().expect("y")))
+        .collect();
+    rows.sort();
+    rows.dedup();
+    rows.len()
+}
+
+#[test]
+fn test_85_hive_and_row_edits() {
+    let hive = russian_profile().replace("\"alphabet\"", "\"hive\"");
+    let generated = generate(hive.as_bytes()).expect("hive accepted");
+    engine(file(&generated.files, "layout.toml"));
+    assert_eq!(
+        row_count(file(&generated.files, "touch.toml")),
+        5,
+        "10, 9, 10, 4 and the bottom row"
+    );
+
+    let edited = format!("{}rows = [9, 9, 8, 7]\n", russian_profile());
+    let generated = generate(edited.as_bytes()).expect("rows accepted");
+    assert!(generated.warnings.is_empty(), "{:?}", generated.warnings);
+    assert_eq!(row_count(file(&generated.files, "touch.toml")), 5);
+    let wrong = format!("{}rows = [20, 13]\n", russian_profile());
+    let generated = generate(wrong.as_bytes()).expect("profile accepted");
+    assert!(generated
+        .warnings
+        .iter()
+        .any(|m| m.id == ids::GENERATE_ROWS_IGNORED));
 }
 
 #[test]

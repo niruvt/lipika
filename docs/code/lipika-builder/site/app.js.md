@@ -43,17 +43,17 @@ Where community packs are uploaded, where CLDR's character lists are fetched fro
 ## unicodeSet and guessScript (L82–L130)
 CLDR writes its character lists as Unicode sets such as `[अ आ {क्ष} \u093C]`. `unicodeSet` reads one: brace groups are kept whole, `\u` escapes and other escapes are decoded, ranges like `a-z` are expanded, and spaces separate items. `guessScript` counts how many characters belong to each known script (with the browser's Unicode script classes) and picks the most common.
 
-## fetchLanguage, words and profileText (L132–L175)
-`fetchLanguage` loads the CLDR characters of the typed language code, fills the character list and the script's own punctuation (leaving out ASCII), guesses the script and proposes an id. `profileText` turns the form, with the moves made by dragging, into the generator's profile.
+## fetchLanguage, words and profileText (L132–L176)
+`fetchLanguage` loads the CLDR characters of the typed language code, fills the character list and the script's own punctuation (leaving out ASCII), guesses the script and proposes an id. `profileText` turns the form, with the moves made by dragging, into the generator's profile. A "Row lengths" field adds `rows` to the profile for the alphabet and hive templates.
 
-## messages, file, slotsOf, gridOf, build and draw (L177–L260)
-`build` runs the generator and shows its warnings, or its errors. `draw` loads the generated layout back through the core, reads from the touch file which key sits in which slot of which grid, and places one box per key at the grid's position, scaled to the page's width. Dragging a key onto another records a move to that key's slot and generates again, so the swap goes through the same checks as everything else.
+## messages, file, slotsOf, gridOf, packGrid, build and draw (L178–L295)
+`build` runs the generator and shows its warnings, or its errors. `draw` loads the generated layout back through the core, reads from the touch file which key sits in which slot of which grid, and places one box per key at the grid's position, scaled to the page's width. Dragging a key onto another records a move to that key's slot and generates again, so the swap goes through the same checks as everything else. `packGrid` reads a grid the pack defines itself (alphabet and hive templates) from the touch file, moving its top row to zero like the shared grids.
 
-## hex, unhex, loadKey, download, exportKey, importKey (L262–L319)
+## hex, unhex, loadKey, download, exportKey, importKey (L297–L354)
 The browser's personal signing key is 32 random bytes kept in local storage; `loadKey` creates it on first use and shows its fingerprint. `exportKey` downloads it as a text file for backup and `importKey` reads such a file back; when the browser keeps no data, the key is used for the visit only and the page says so.
 
-## packId, sendToFriend, shareWithEveryone (L321–L373)
+## packId, sendToFriend, shareWithEveryone (L356–L408)
 "Send to a friend" signs the layout and placement with the browser's key in the core (`build`, which also checks the result as lipika will) and downloads `<id>.lipika`: the manifest, the signature and the two files. "Share with everyone" downloads the pack folder as a zip and opens GitHub's upload page for `community/<id>/` in lipika-packs, with a short guide in the status line.
 
-## catalogue and start (L375–L423)
+## catalogue and start (L410–L458)
 `catalogue` lists the further Unicode files with a button each that fetches and keeps it offline. `start` registers the service worker, loads the core and the grids, creates or loads the key, and wires the buttons.
