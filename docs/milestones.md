@@ -384,7 +384,8 @@ The user wants to stay as anonymous as possible.
 2. **Release signal through the organisation's GitHub App, not a personal token:** `lipika-core`'s release job makes a token with `actions/create-github-app-token@v3` (`client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}`, `private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}`, `owner: ${{ github.repository_owner }}`, `repositories: lipika-android,lipika-packs`) and sends `core-release` with it. Remove every use of `CORE_DISPATCH_TOKEN`.
 3. **No personal identity anywhere** in the published trees or commits: author and committer `Claude <noreply@anthropic.com>`; no user name or e-mail in files, metadata or workflow text.
 4. **Clean republish (approved by the user):** in each of `lipika-core`, `lipika-android`, `lipika-packs`, replace the whole history with one new root commit `lipika 0.1.0` (plus the trailer) from the staged tree, and force-push it to `main`; delete any other branches and tags. Core first, then packs, then Android. The CI release job then publishes `v0.1.0`.
-5. Stage and check everything in the workshop first; the republish happens once.
+5. **Platform placement files are named by kind, not by platform:** each pack's `android.toml` becomes **`touch.toml`** (key placement for touchscreens; the Android shell reads it, and later Linux touch shells too); physical keyboards will later get **`physical.toml`**. Each shell keeps its own grids (they are not shared), reads only the files it understands and ignores the rest, so the same `.lipika` file imports on every platform. Update the checker, builder, manifest role (`placement`), spec §3.1g, README guide and story docs.
+6. Stage and check everything in the workshop first; the republish happens once.
 
 ## Milestone A7: Android corrections (after S2; in the lipika repos)
 
