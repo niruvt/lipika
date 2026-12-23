@@ -263,21 +263,33 @@ def folders(packs_dir):
     return sorted(p for p in Path(packs_dir).iterdir() if p.is_dir())
 
 
-def check(packs_dir, base=None):
+def check(packs_dir, base=None, community=False):
     problems = []
+    if community and not Path(packs_dir).is_dir():
+        return problems
+    official = set()
+    if community:
+        sibling = Path(packs_dir).resolve().parent / "packs"
+        official = {p.name for p in folders(sibling)} if sibling.is_dir() else set()
     for folder in folders(packs_dir):
         found = check_folder(folder)
+        if folder.name in official:
+            found.append(f"{folder.name}: a project pack already has this id; choose another")
         problems += found
         if base and not found:
             source = tomllib.loads((folder / SOURCE).read_text(encoding="utf-8"))
             problems += check_raised(base, folder, source)
+    if community:
+        return problems
     return problems + check_bundles(packs_dir, base)
 
 
 def main(args):
+    community = "--community" in args
+    args = [a for a in args if a != "--community"]
     if not args or len(args) not in (1, 3) or (len(args) == 3 and args[1] != "--base"):
-        sys.exit("usage: pack-check.py <packs> [--base <git-ref>]")
-    problems = check(args[0], args[2] if len(args) == 3 else None)
+        sys.exit("usage: pack-check.py <packs> [--base <git-ref>] [--community]")
+    problems = check(args[0], args[2] if len(args) == 3 else None, community)
     for line in problems:
         print(f"pack-check: {line}")
     if problems:

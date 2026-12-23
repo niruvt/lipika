@@ -58,8 +58,8 @@ B1. Bundle files live in `bundles/` beside `packs/` (in the workshop and in lipi
 ## bundles (L240–L259)
 Lists the bundles for the builder and the Android build: for each file in name order, its id, app id and app name, its own version, the bundle version (`<version>.<sum of the member packs' versions>`, so it rises whenever the file or any member changes), and its packs in name order.
 
-## folders and check (L262–L274)
-`folders` lists the pack folders in name order. `check` runs the folder rules on each, and the version comparison only on folders that passed them, then the bundle checks, and returns all problems together.
+## folders and check (L262–L284)
+`folders` lists the pack folders in name order. `check` runs the folder rules on each, and the version comparison only on folders that passed them, then the bundle checks, and returns all problems together. In community mode (G2, `--community`) a missing folder passes, bundles are not checked, and a community pack may not reuse the id of a project pack in the sibling `packs/` folder.
 
-## main (L277–L289)
-Checks the arguments, prints each problem with the prefix `pack-check:`, and exits with a failure if there was any; otherwise it says that all packs and bundles pass.
+## main (L287–L301)
+Checks the arguments, prints each problem with the prefix `pack-check:`, and exits with a failure if there was any; otherwise it says that all packs and bundles pass. `--community` switches on community mode.

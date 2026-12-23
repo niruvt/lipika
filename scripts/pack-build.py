@@ -98,9 +98,16 @@ def quote(text):
     return json.dumps(text, ensure_ascii=False)
 
 
-def stage(packs_dir, out_dir):
+def stage_community(packs_dir, out_dir):
+    stage(packs_dir, out_dir, community=True)
+
+
+def stage(packs_dir, out_dir, community=False):
     check = checker()
-    problems = check.check(packs_dir)
+    Path(out_dir).mkdir(parents=True, exist_ok=True)
+    if community and not Path(packs_dir).is_dir():
+        return
+    problems = check.check(packs_dir, community=community)
     if problems:
         for line in problems:
             print(f"pack-check: {line}", file=sys.stderr)
@@ -180,18 +187,38 @@ def zip_all(staged, dist):
                 archive.writestr(info, (folder / name).read_bytes())
 
 
-def page(staged, dist, base_url, staged_bundles=None):
-    packs = []
+def listed(staged, dist, base_url, community):
+    found = []
+    if not staged or not Path(staged).is_dir():
+        return found
     for folder in sorted(p for p in Path(staged).iterdir() if p.is_dir()):
         manifest = tomllib.loads((folder / "pack.toml").read_text(encoding="utf-8"))
         archive = Path(dist) / f"{folder.name}.lipika"
-        packs.append({
+        found.append({
             "id": manifest["id"],
             "name": manifest["name"],
             "version": manifest["version"],
             "size": archive.stat().st_size,
             "url": f"{base_url.rstrip('/')}/{folder.name}.lipika",
+            "community": community,
         })
+    return found
+
+
+def pack_rows(packs):
+    return "\n".join(
+        f'<tr data-id="{html.escape(p["id"])}" data-version="{p["version"]}">'
+        f'<td>{html.escape(p["name"])}</td><td>{p["version"]}</td>'
+        f'<td>{p["size"] / 1048576:.1f} MB</td>'
+        f'<td><a href="{html.escape(p["url"])}" type="application/vnd.lipika.pack">Download</a>'
+        f'<span class="state"></span></td></tr>'
+        for p in packs
+    )
+
+
+def page(staged, dist, base_url, staged_bundles=None, staged_community=None):
+    packs = listed(staged, dist, base_url, False)
+    community = listed(staged_community, dist, base_url, True)
     groups = []
     if staged_bundles:
         for folder in sorted(p for p in Path(staged_bundles).iterdir() if p.is_dir()):
@@ -206,24 +233,32 @@ def page(staged, dist, base_url, staged_bundles=None):
                 "size": (Path(dist) / f"{folder.name}.lipika").stat().st_size,
                 "url": f"{base_url.rstrip('/')}/{folder.name}.lipika",
             })
-    rows = "\n".join(
-        f'<tr data-id="{html.escape(p["id"])}" data-version="{p["version"]}">'
-        f'<td>{html.escape(p["name"])}</td><td>{p["version"]}</td>'
-        f'<td>{p["size"] / 1048576:.1f} MB</td>'
-        f'<td><a href="{html.escape(p["url"])}" type="application/vnd.lipika.pack">Download</a>'
-        f'<span class="state"></span></td></tr>'
-        for p in packs
-    )
+    rows = pack_rows(packs)
     bundle_rows = "\n".join(
         f'<tr><td>{html.escape(b["name"])}<div class="members">{html.escape(b["languages"])}</div></td>'
         f'<td>{html.escape(b["version"])}</td><td>{b["size"] / 1048576:.1f} MB</td>'
         f'<td><a href="{html.escape(b["url"])}" type="application/vnd.lipika.pack">Download</a></td></tr>'
         for b in groups
     )
-    text = TEMPLATE.replace("{rows}", rows).replace("{bundles}", BUNDLES_TEMPLATE.replace("{rows}", bundle_rows) if groups else "")
+    extra = BUNDLES_TEMPLATE.replace("{rows}", bundle_rows) if groups else ""
+    if community:
+        extra += COMMUNITY_TEMPLATE.replace("{rows}", pack_rows(community))
+    text = TEMPLATE.replace("{rows}", rows).replace("{bundles}", extra)
     (Path(dist) / "index.html").write_text(text, encoding="utf-8")
-    (Path(dist) / "packs.json").write_text(json.dumps(packs, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    everything = packs + community
+    (Path(dist) / "packs.json").write_text(json.dumps(everything, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (Path(dist) / "bundles.json").write_text(json.dumps(groups, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+COMMUNITY_TEMPLATE = """<h2>Community</h2>
+<p>Packs made by users with lipika-builder. Checked automatically, not reviewed.</p>
+<table>
+<thead><tr><th>Language</th><th>Version</th><th>Size</th><th></th></tr></thead>
+<tbody>
+{rows}
+</tbody>
+</table>
+"""
 
 
 BUNDLES_TEMPLATE = """<h2>Bundles</h2>
@@ -284,15 +319,17 @@ def main(args):
     commands = {
         "stage": (stage, (2,)),
         "zip": (zip_all, (2,)),
-        "page": (page, (3, 4)),
+        "page": (page, (3, 4, 5)),
         "stage-bundles": (stage_bundles, (3,)),
+        "stage-community": (stage_community, (2,)),
         "bundles": (bundle_list, (1,)),
     }
     if not args or args[0] not in commands or len(args) - 1 not in commands[args[0]][1]:
         sys.exit(
             "usage: pack-build.py stage <packs> <staged> | zip <staged> <dist>"
-            " | page <staged> <dist> <download-url> [<staged-bundles>]"
+            " | page <staged> <dist> <download-url> [<staged-bundles> [<staged-community>]]"
             " | stage-bundles <packs> <dist> <staged-bundles> | bundles <packs>"
+            " | stage-community <community> <staged>"
         )
     command, _ = commands[args[0]]
     command(*args[1:])

@@ -37,32 +37,32 @@ Checks, builds, signs and publishes the language packs (spec §3.1g).
 ## Triggers, permissions and settings (L33–L53)
 Runs on pushes to `main` and tags `v*`, on pull requests, by hand, and when lipika-core announces a release. It may write releases and publish GitHub Pages. `PUBLISH` is true only for a push in lipika-keyboard/lipika-packs itself, so pull requests, the core's release event and the workshop's staging run check everything but publish nothing.
 
-## Check out, Base branch and Pack sources (L65–L95)
-Fetches the commit; on a pull request also the base branch, so `pack-check.py --base` can require a higher version for every changed pack. Then every folder is checked against the pack rules.
+## Check out, Base branch and Pack sources (L65–L100)
+Fetches the commit; on a pull request also the base branch, so `pack-check.py --base` can require a higher version for every changed pack. Then every folder is checked against the pack rules. The community folder (G2) is checked the same way in community mode: no bundles there, and no id a project pack already has.
 
-## Core, toolchain, cache and Build (L97–L115)
-Brings in the core (`deps.sh`) with its pinned toolchain and builds the staged packs (`pack-build.py stage`, which runs the checker again).
+## Core, toolchain, cache and Build (L102–L124)
+Brings in the core (`deps.sh`) with its pinned toolchain and builds the staged packs (`pack-build.py stage`, which runs the checker again). The build also stages the community packs (an empty folder when there are none).
 
-## Sign and zip (L117–L145)
-With `PUBLISH`, the packs are signed with the secret `PACK_SIGNING_KEY`, and the run fails if its public half differs from `keys/pack-public-key.hex` (the app would refuse the packs); otherwise with a throw-away key, so the check below still runs in full. The signed packs are zipped, and then (B1) the bundles are staged from those zips, signed with the same key and zipped too, before the key file is deleted.
+## Sign and zip (L126–L177)
+With `PUBLISH`, the packs are signed with the secret `PACK_SIGNING_KEY`, and the run fails if its public half differs from `keys/pack-public-key.hex` (the app would refuse the packs); otherwise with a throw-away key, so the check below still runs in full. The signed packs are zipped, and then (B1) the bundles are staged from those zips, signed with the same key and zipped too, before the key file is deleted. Community packs (G2) are signed separately with `COMMUNITY_SIGNING_KEY` on a publishing push, otherwise with a throw-away key; a real key must match `keys/community-public-key.hex` when that file exists. Without the secret, a publishing run checks community packs but leaves them out of the release and the page. They are zipped into the same release folder.
 
-## Check with the core and Page (L147–L160)
-Runs the core's check example on every staged pack and, since B1, every staged bundle; writes the pack page with its bundles table, `packs.json` and `bundles.json`, linking to the `packs` release.
+## Check with the core and Page (L179–L194)
+Runs the core's check example on every staged pack and, since B1, every staged bundle; writes the pack page with its bundles table, `packs.json` and `bundles.json`, linking to the `packs` release. The core checks the community packs a second time against the community key. The page gets a "Community" section ("checked automatically, not reviewed") and `packs.json` lists community packs with `community` set.
 
-## Release (L162–L187)
+## Release (L196–L220)
 Only when really signed: first keeps the last release's `bundles.json` (an empty list when there is none), then replaces the files of the `packs` release (each pack and bundle with the type `application/vnd.lipika.pack`, plus `packs.json`, `bundles.json` and `index.html`).
 
-## Changed bundles (L189–L199)
+## Changed bundles (L222–L232)
 B1. The bundles whose id and version are not in the last release's list have changed: a member pack or the bundle file changed (a change to a pack outside every bundle changes none). Their ids become a job output.
 
-## Page files and Upload page (L201–L211)
+## Page files and Upload page (L234–L244)
 Hands the page to GitHub Pages.
 
-## Failure summary (L213–L228)
+## Failure summary (L246–L261)
 The shared failure summary, naming the failed steps.
 
-## Job page (L230–L241)
+## Job page (L263–L274)
 After a really signed run, publishes the page at `https://lipika-keyboard.github.io/lipika-packs/`.
 
-## Job notify (L243–L266)
+## Job notify (L276–L299)
 Runs after the packs job when something was really published and a bundle changed; it is its own job (after T1), so a problem with the organisation's app can never stop the release or the page. With a short-lived token of the organisation's GitHub App (the secrets `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY`, for lipika-android) it sends lipika-android `packs-release` with this commit and the changed bundle ids, which pins the commit, rebuilds the APKs and releases them.
