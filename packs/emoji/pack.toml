@@ -30,7 +30,7 @@
 
 id = "emoji"
 name = "Emoji"
-version = 3
+version = 2
 licence = "GPL-3.0-or-later"
 
 [[imported]]

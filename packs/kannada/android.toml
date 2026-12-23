@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 3
+version = 2
 
 [placement.kannada]
 main_grid = "indic_main"
