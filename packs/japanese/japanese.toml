@@ -8,7 +8,7 @@ script = "Jpan"
 languages = ["ja"]
 direction = "ltr"
 swipe_allowed = false
-conversion = { engine = "table", sources = [{ file = "ja-skk-jisyo-l.txt.gz", format = "skk" }] }
+conversion = { engine = "lattice", sources = [{ file = "ja-naist-words.txt.gz", format = "lattice_words" }, { file = "ja-naist-matrix.txt.gz", format = "lattice_matrix" }, { file = "ja-skk-jisyo-l.txt.gz", format = "skk" }] }
 
 [inflection]
 

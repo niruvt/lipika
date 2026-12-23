@@ -11,6 +11,19 @@ pub struct State {
     pub emoji_enabled: bool,
     pub layout_count: usize,
     pub emoji: Option<EmojiState>,
+    pub conversion: Option<ConversionState>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConversionState {
+    pub segments: Vec<ConversionSegment>,
+    pub focus: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConversionSegment {
+    pub reading: String,
+    pub text: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -2,8 +2,8 @@
 
 The Japanese layout of milestone L1: hiragana and katakana with kanji conversion, built mostly from generated screens so that each variant (濁点, 半濁点, small kana, katakana, 拗音) is derived from the main screen rather than written again, and every derived key keeps the place of the main-screen key it comes from. It lists which keys each screen has and what they type; placement is the shell's. The file was produced once by a small script and is now edited by hand.
 
-## [layout] (L3–L11)
-ID `japanese`, native name 日本語 with the English display name Japanese, script code `Jpan`, language `ja`, left to right, no swipe. `conversion` makes the keys type into a reading that is converted to kanji: the `table` engine with `ja-skk-jisyo-l.txt.gz` in this pack, the SKK dictionary (see `packs/README.md`). Space takes the first candidate, enter keeps the kana as typed, and the suggestion bar shows the candidates.
+## [layout] (L3–L10)
+ID `japanese`, native name 日本語 with the English display name Japanese, script code `Jpan`, language `ja`, left to right, no swipe. `conversion` makes the keys type into a reading that is converted to kanji: since J1 the `lattice` engine, which converts whole phrases with NAIST-jdic's words and connection costs (`ja-naist-words.txt.gz`, `ja-naist-matrix.txt.gz`) plus the SKK dictionary (`ja-skk-jisyo-l.txt.gz`) for extra vocabulary, all in this pack (see `packs/README.md`). Space converts the reading into segments and then cycles the focused segment's candidates; the candidate bar moves between segments and resizes them; enter commits; the suggestion bar shows the candidates.
 
 ## [inflection] (L13–L97)
 One class per okurigana letter of the SKK dictionary. An SKK entry such as `おくr /送/` holds the stem of a verb; its letter names the class, and the class's `starts` lists what the kana after the stem may begin with: `r` allows ら り る れ ろ and っ (送らない, 送った), `k` allows か き く け こ, い and っ (書いた, 行った), `m`, `b` and `n` include ん (読んだ), and so on for every letter the dictionary uses.

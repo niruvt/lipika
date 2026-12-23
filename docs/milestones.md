@@ -39,7 +39,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | P1 | Language packs: core (see "Milestone P1") | §3.1c, §3.1g, §5; tests 78–79 | tests pass | done |
 | P2 | Language packs: repository and CI (see "Milestone P2") | "Milestone P2" below, §3.1g | packs and page built by CI | todo |
 | P3 | Language packs: Android (see "Milestone P3") | "Milestone P3" below, §3.1g | on device | todo |
-| J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below | tests to be planned | todo |
+| J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below, §3.1 conversion | 80 | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
 ---

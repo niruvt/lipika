@@ -6,7 +6,8 @@ use chacha20poly1305::{XChaCha20Poly1305, XNonce};
 use zeroize::Zeroizing;
 
 use crate::limits::{
-    LEARNED_BIGRAMS_MAX, LEARNED_SUFFIXES_MAX, LEARNED_WORDS_MAX, USER_DATA_MAX_BYTES,
+    LEARNED_BIGRAMS_MAX, LEARNED_CONVERSIONS_MAX, LEARNED_SUFFIXES_MAX, LEARNED_WORDS_MAX,
+    USER_DATA_MAX_BYTES,
 };
 use crate::message::{ids, Message};
 
@@ -34,6 +35,7 @@ pub struct Store {
     suffixes: BTreeMap<Pair, Usage>,
     bigrams: BTreeMap<Pair, Usage>,
     recents: Vec<String>,
+    conversions: BTreeMap<Pair, Usage>,
 }
 
 impl Store {
@@ -42,6 +44,27 @@ impl Store {
             && self.suffixes.is_empty()
             && self.bigrams.is_empty()
             && self.recents.is_empty()
+            && self.conversions.is_empty()
+    }
+
+    pub fn learn_conversion(&mut self, reading: &str, text: &str, day: u32) {
+        let key = (reading.to_string(), text.to_string());
+        bump(
+            self.conversions
+                .entry(key)
+                .or_insert(Usage { count: 0, day }),
+            day,
+        );
+        prune(&mut self.conversions, LEARNED_CONVERSIONS_MAX, day);
+    }
+
+    pub fn conversion_count(&self, reading: &str, text: &str) -> u32 {
+        if self.conversions.is_empty() {
+            return 0;
+        }
+        self.conversions
+            .get(&(reading.to_string(), text.to_string()))
+            .map_or(0, |u| u.count)
     }
 
     pub fn learn_word(&mut self, word: &str, day: u32) {
@@ -136,6 +159,12 @@ impl Store {
         for emoji in &self.recents {
             out.push_str(&format!("recent\t{emoji}\n"));
         }
+        for ((reading, text), u) in &self.conversions {
+            out.push_str(&format!(
+                "conversion\t{reading}\t{text}\t{}\t{}\n",
+                u.count, u.day
+            ));
+        }
         out
     }
 
@@ -158,6 +187,14 @@ impl Store {
         for emoji in &self.recents {
             put_text(&mut out, emoji);
         }
+        if !self.conversions.is_empty() {
+            put(&mut out, self.conversions.len() as u64);
+            for ((a, b), u) in &self.conversions {
+                put_text(&mut out, a);
+                put_text(&mut out, b);
+                put_usage(&mut out, *u);
+            }
+        }
         out
     }
 
@@ -179,6 +216,12 @@ impl Store {
         }
         for _ in 0..r.count(RECENTS_MAX)? {
             store.recents.push(r.text()?);
+        }
+        if r.at < bytes.len() {
+            for _ in 0..r.count(LEARNED_CONVERSIONS_MAX)? {
+                let pair = (r.text()?, r.text()?);
+                store.conversions.insert(pair, r.usage()?);
+            }
         }
         (r.at == bytes.len()).then_some(store)
     }

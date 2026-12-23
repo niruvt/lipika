@@ -1,7 +1,7 @@
 use swarachakra_core::conversion::converter;
 use swarachakra_core::engine::*;
-use swarachakra_core::layout::ConversionEngine;
 use swarachakra_core::layout::{self, Key};
+use swarachakra_core::layout::{ConversionEngine, ConversionFormat};
 use swarachakra_core::message::ids;
 
 const JAPANESE: &[u8] = include_bytes!("../../packs/japanese/japanese.toml");
@@ -383,10 +383,15 @@ fn japanese_types_kana_and_loanword_sounds() {
 fn japanese_converts_with_the_bundled_skk_dictionary() {
     let parsed = layout::parse_layout(JAPANESE).expect("layout").value;
     let conversion = parsed.conversion.expect("conversion");
+    let skk = conversion
+        .sources
+        .iter()
+        .find(|s| s.format == ConversionFormat::Skk)
+        .expect("SKK source");
     let path = format!(
         "{}/../packs/japanese/{}",
         env!("CARGO_MANIFEST_DIR"),
-        conversion.sources[0].file
+        skk.file
     );
     let data = std::fs::read(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
     let mut table = converter(ConversionEngine::Table, &parsed.inflection);

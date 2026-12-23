@@ -26,7 +26,8 @@ Every language except Latin (English) ships as a **pack** (spec §3.1g): one fol
 | `gu-hunspell.dic.gz` | gujarati | LibreOffice dictionaries, `gu_IN/gu_IN.dic` (Utkarsh) | GPL, no version named, so any version may be chosen (`gu_IN-README.txt`) |
 | `te-hunspell.dic.gz` | telugu | LibreOffice dictionaries, `te_IN/te_IN.dic` | GPL-2.0-or-later (`te_IN-README.txt`) |
 | `ja-skk-jisyo-l.txt.gz` | japanese | `skk-dev/dict`, `SKK-JISYO.L`, converted by `scripts/skk-dict.py` | GPL-2.0-or-later (`ja-skk-README.txt`) |
+| `ja-naist-words.txt.gz`, `ja-naist-matrix.txt.gz` | japanese | NAIST-jdic 0.6.3b for MeCab (Nara Institute of Science and Technology), mirror `phoepsilonix/mecab-naist-jdic`, converted by `scripts/naist-dict.py` | BSD-3-Clause (`ja-naist-COPYING.txt`, `ja-naist-README.txt`) |
 
-Sources: <https://github.com/hermitdave/FrequencyWords>, <https://github.com/LibreOffice/dictionaries>, <https://github.com/shantanuo/marathi_spell_check>, <https://github.com/skk-dev/dict>.
+Sources: <https://github.com/hermitdave/FrequencyWords>, <https://github.com/LibreOffice/dictionaries>, <https://github.com/shantanuo/marathi_spell_check>, <https://github.com/skk-dev/dict>, <https://github.com/phoepsilonix/mecab-naist-jdic>.
 
 Not included, for want of a clearly compatible licence: LibreOffice's Marathi and Bengali Hunspell lists (they ship a GPL-2.0 text but state no "or later"), and Kannada, Odia and Punjabi (no licence statement found). Malayalam and Bengali use the frequency lists instead.

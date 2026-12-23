@@ -1,5 +1,6 @@
 pub mod chakra;
 mod choice;
+mod convert;
 mod physical;
 mod suggest;
 mod swipe;
@@ -17,7 +18,10 @@ use crate::limits::BEFORE_CURSOR_MAX_CHARS;
 use crate::message::{ids, Message};
 use crate::settings::{BackspaceMode, LayoutSettings, Settings};
 use crate::speech;
-use crate::state::{EmojiItem, EmojiState, OpenArray, Preview, State, Suggestion, SuggestionKind};
+use crate::state::{
+    ConversionSegment, ConversionState, EmojiItem, EmojiState, OpenArray, Preview, State,
+    Suggestion, SuggestionKind,
+};
 use crate::text;
 
 use chakra::ChakraTouch;
@@ -199,6 +203,12 @@ pub enum Event {
     SelectLayout {
         id: String,
     },
+    ConversionFocus {
+        forward: bool,
+    },
+    ConversionResize {
+        grow: bool,
+    },
     SetDay {
         day: u32,
     },
@@ -277,6 +287,7 @@ pub struct Engine {
     lexicons: BTreeMap<String, Lexicon>,
     converters: BTreeMap<String, Box<dyn Converter>>,
     reading: String,
+    converting: Option<convert::Converting>,
     master_emoji: bool,
     emoji_data: EmojiData,
     emoji_view: Option<EmojiView>,
@@ -382,6 +393,7 @@ impl Engine {
             lexicons,
             converters,
             reading: String::new(),
+            converting: None,
             master_emoji,
             emoji_data: EmojiData::default(),
             emoji_view: None,
@@ -443,6 +455,7 @@ impl Engine {
             emoji_enabled: self.emoji_enabled(),
             layout_count: self.order.len(),
             emoji: self.emoji_state(),
+            conversion: self.conversion_state(),
         }
     }
 
@@ -643,6 +656,8 @@ impl Engine {
                 | Event::CloseEmoji
                 | Event::Dismiss { .. }
                 | Event::SelectLayout { .. }
+                | Event::ConversionFocus { .. }
+                | Event::ConversionResize { .. }
         );
         let searching = typed && self.searching();
         let converting = !searching
@@ -655,6 +670,8 @@ impl Engine {
                     | Event::SetWheel { .. }
                     | Event::Dismiss { .. }
                     | Event::SelectLayout { .. }
+                    | Event::ConversionFocus { .. }
+                    | Event::ConversionResize { .. }
             );
         let picked = matches!(event, Event::PickSuggestion { .. });
         let mut actions = self.dispatch(event);
@@ -745,10 +762,18 @@ impl Engine {
     }
 
     fn convert(&mut self, actions: Vec<Action>) -> Vec<Action> {
-        let before = self.reading.clone();
+        let before = self.composing();
+        let segmented = self.segmented();
         let mut out = Vec::new();
         for action in actions {
+            if self.converting.is_some() {
+                out.extend(self.converting_input(action));
+                continue;
+            }
             match action {
+                Action::Commit(t) if t == " " && !self.reading.is_empty() && segmented => {
+                    out.extend(self.start_conversion());
+                }
                 Action::Commit(t) if t == " " && !self.reading.is_empty() => {
                     let first = self.conversion_candidates().into_iter().next();
                     let reading = std::mem::take(&mut self.reading);
@@ -769,7 +794,7 @@ impl Engine {
                 other => out.push(other),
             }
         }
-        if self.reading != before && !out.contains(&Action::StateChanged) {
+        if self.composing() != before && !out.contains(&Action::StateChanged) {
             out.push(Action::StateChanged);
         }
         out
@@ -945,11 +970,13 @@ impl Engine {
                 let shown = self.suggestions();
                 let mut reported = before_cursor;
                 let mut out = Vec::new();
-                if !self.reading.is_empty() {
-                    match reported.strip_suffix(self.reading.as_str()) {
+                let composing = self.composing();
+                if !composing.is_empty() {
+                    match reported.strip_suffix(composing.as_str()) {
                         Some(rest) => reported = rest.to_string(),
                         None => {
                             self.reading.clear();
+                            self.converting = None;
                             out.push(Action::FinishComposing);
                         }
                     }
@@ -992,6 +1019,8 @@ impl Engine {
             }
             Event::Dismiss { .. } => self.dismiss(),
             Event::SelectLayout { id } => self.select_layout(&id),
+            Event::ConversionFocus { forward } => self.focus_segment(forward),
+            Event::ConversionResize { grow } => self.resize_segment(grow),
             Event::CloseEmoji => {
                 if self.emoji_view.take().is_some() {
                     vec![Action::StateChanged]
@@ -1018,6 +1047,12 @@ impl Engine {
                     })
                     .collect();
             }
+        }
+        if let Some(list) = self.conversion_candidates_now() {
+            return list
+                .into_iter()
+                .map(suggest::Candidate::conversion)
+                .collect();
         }
         if !self.reading.is_empty() {
             return self
@@ -1051,6 +1086,9 @@ impl Engine {
         let Some(chosen) = self.candidates().into_iter().nth(usize::from(index)) else {
             return Vec::new();
         };
+        if chosen.kind == SuggestionKind::Conversion && self.converting.is_some() {
+            return self.pick_conversion(usize::from(index));
+        }
         if chosen.kind == SuggestionKind::Conversion {
             self.reading.clear();
             return vec![Action::Commit(chosen.commit), Action::StateChanged];

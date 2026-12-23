@@ -32,6 +32,8 @@ object EventKind {
     const val SET_DAY = 16
     const val DISMISS = 17
     const val SELECT_LAYOUT = 18
+    const val CONVERSION_FOCUS = 19
+    const val CONVERSION_RESIZE = 20
 }
 
 object ActionKind {
@@ -148,6 +150,12 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
 
     fun pickElement(key: String, index: Int, t: Long): List<Action> =
         send(intArrayOf(EventKind.PICK_ELEMENT, 0, index, 0, 0, 0, 0, 0, 0), FloatArray(10), t, utf8(key))
+
+    fun conversionFocus(forward: Boolean): List<Action> =
+        send(intArrayOf(EventKind.CONVERSION_FOCUS, 0, if (forward) 1 else 0, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L)
+
+    fun conversionResize(grow: Boolean): List<Action> =
+        send(intArrayOf(EventKind.CONVERSION_RESIZE, 0, if (grow) 1 else 0, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L)
 
     fun pickSuggestion(index: Int, t: Long): List<Action> =
         send(intArrayOf(EventKind.PICK_SUGGESTION, 0, index, 0, 0, 0, 0, 0, 0), FloatArray(10), t)

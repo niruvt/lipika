@@ -6,6 +6,10 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.InputType
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.BackgroundColorSpan
+import android.text.style.UnderlineSpan
 import android.util.Log
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -305,7 +309,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         for (action in actions) {
             when (action.kind) {
                 ActionKind.COMMIT -> ic?.commitText(action.text, 1)
-                ActionKind.SET_COMPOSING -> ic?.setComposingText(action.text, 1)
+                ActionKind.SET_COMPOSING -> ic?.setComposingText(composing(action.text), 1)
                 ActionKind.FINISH_COMPOSING -> ic?.finishComposingText()
                 ActionKind.DELETE_BEFORE -> ic?.deleteSurroundingText(action.text.length, 0)
                 ActionKind.STATE_CHANGED -> changed = true
@@ -323,6 +327,28 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         if (changed) {
             keyboard?.refresh()
         }
+    }
+
+    private fun composing(text: String): CharSequence {
+        val conversion = runCatching { engine?.state()?.optJSONObject("conversion") }.getOrNull() ?: return text
+        val segments = conversion.optJSONArray("segments") ?: return text
+        val focus = conversion.optInt("focus", 0)
+        val joined = (0 until segments.length()).joinToString("") { segments.getJSONObject(it).optString("text") }
+        if (joined != text) {
+            return text
+        }
+        val styled = SpannableString(text)
+        var at = 0
+        for (i in 0 until segments.length()) {
+            val part = segments.getJSONObject(i).optString("text")
+            val end = at + part.length
+            styled.setSpan(UnderlineSpan(), at, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            if (i == focus) {
+                styled.setSpan(BackgroundColorSpan(FOCUS_COLOR), at, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            }
+            at = end
+        }
+        return styled
     }
 
     private fun save(blob: ByteArray) {
@@ -369,6 +395,7 @@ class ChakraIme : InputMethodService(), KeyboardView.Host {
         private const val DAY_MS = 86_400_000L
         private const val CONTEXT_CHARS = 256
         private const val EMOJI_PACK = "emoji"
+        private const val FOCUS_COLOR = 0x5533B5E5
         private val PLAIN_SETTINGS = "format_version = 1\n".toByteArray(Charsets.UTF_8)
     }
 }

@@ -64,6 +64,14 @@ pub fn state(s: &State) -> Value {
                 "recents": e.recents,
             })
         }),
+        "conversion": s.conversion.as_ref().map(|c| {
+            let segments: Vec<Value> = c
+                .segments
+                .iter()
+                .map(|g| json!({ "reading": g.reading, "text": g.text }))
+                .collect();
+            json!({ "segments": segments, "focus": c.focus })
+        }),
     })
 }
 
@@ -164,6 +172,8 @@ fn conversion_source(s: &ConversionSource) -> Value {
     let format = match s.format {
         ConversionFormat::Table => "table",
         ConversionFormat::Skk => "skk",
+        ConversionFormat::LatticeWords => "lattice_words",
+        ConversionFormat::LatticeMatrix => "lattice_matrix",
     };
     json!({ "file": s.file, "format": format })
 }

@@ -3,18 +3,39 @@ use std::fmt::Debug;
 use std::ops::Bound;
 
 use crate::layout::{ConversionEngine, Inflection};
+use crate::learn::Store;
 use crate::lexicon::read::unpack;
 use crate::message::{ids, Message};
 use crate::text;
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Segment {
+    pub reading: String,
+    pub candidates: Vec<String>,
+}
+
 pub trait Converter: Debug {
     fn add_source(&mut self, bytes: &[u8]) -> Result<(), Vec<Message>>;
     fn candidates(&self, reading: &str, limit: usize) -> Vec<String>;
+
+    fn segmented(&self) -> bool {
+        false
+    }
+
+    fn segments(&self, reading: &str, _fixed: &[usize], _store: &Store) -> Vec<Segment> {
+        vec![Segment {
+            reading: reading.to_string(),
+            candidates: self.candidates(reading, SEGMENT_CANDIDATES),
+        }]
+    }
 }
+
+const SEGMENT_CANDIDATES: usize = 64;
 
 pub fn converter(engine: ConversionEngine, inflection: &Inflection) -> Box<dyn Converter> {
     match engine {
         ConversionEngine::Table => Box::new(Table::with_classes(inflection)),
+        ConversionEngine::Lattice => Box::new(crate::lattice::Lattice::with_classes(inflection)),
     }
 }
 

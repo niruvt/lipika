@@ -116,12 +116,14 @@ pub struct Conversion {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ConversionEngine {
     Table,
+    Lattice,
 }
 
 impl ConversionEngine {
     pub fn named(name: &str) -> Option<Self> {
         match name {
             "table" => Some(Self::Table),
+            "lattice" => Some(Self::Lattice),
             _ => None,
         }
     }
@@ -137,6 +139,8 @@ pub struct ConversionSource {
 pub enum ConversionFormat {
     Table,
     Skk,
+    LatticeWords,
+    LatticeMatrix,
 }
 
 impl ConversionFormat {
@@ -144,6 +148,8 @@ impl ConversionFormat {
         match name {
             "table" => Some(Self::Table),
             "skk" => Some(Self::Skk),
+            "lattice_words" => Some(Self::LatticeWords),
+            "lattice_matrix" => Some(Self::LatticeMatrix),
             _ => None,
         }
     }

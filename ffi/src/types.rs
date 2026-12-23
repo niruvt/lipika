@@ -21,6 +21,8 @@ pub const SC_EVENT_CLOSE_EMOJI: u32 = 15;
 pub const SC_EVENT_SET_DAY: u32 = 16;
 pub const SC_EVENT_DISMISS: u32 = 17;
 pub const SC_EVENT_SELECT_LAYOUT: u32 = 18;
+pub const SC_EVENT_CONVERSION_FOCUS: u32 = 19;
+pub const SC_EVENT_CONVERSION_RESIZE: u32 = 20;
 
 pub const SC_PHYS_CODE: u32 = 0;
 pub const SC_PHYS_CHAR: u32 = 1;
@@ -308,6 +310,10 @@ pub(crate) unsafe fn event(e: &ScEvent) -> Result<Event, Bad> {
         SC_EVENT_SELECT_LAYOUT => Event::SelectLayout {
             id: unsafe { arg_text(e.text, "id") }?.to_string(),
         },
+        SC_EVENT_CONVERSION_FOCUS => Event::ConversionFocus {
+            forward: e.index != 0,
+        },
+        SC_EVENT_CONVERSION_RESIZE => Event::ConversionResize { grow: e.index != 0 },
         SC_EVENT_CONTEXT => Event::Context {
             field: FieldInfo {
                 purpose: purpose(e.purpose)?,

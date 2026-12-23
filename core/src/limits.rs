@@ -22,6 +22,8 @@ pub const LEARNED_SUFFIXES_MAX: usize = 5_000;
 
 pub const LEARNED_BIGRAMS_MAX: usize = 100_000;
 
+pub const LEARNED_CONVERSIONS_MAX: usize = 20_000;
+
 pub const BEFORE_CURSOR_MAX_CHARS: usize = 256;
 
 pub const PACK_MANIFEST_MAX_BYTES: usize = 64 * 1024;

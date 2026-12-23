@@ -517,9 +517,19 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             return emptyList()
         }
         val list = state?.optJSONArray("suggestions") ?: JSONArray()
-        return (0 until list.length()).map { i ->
+        val picks = (0 until list.length()).map { i ->
             StripItem(list.getJSONObject(i).str("text")) { e, t -> e.pickSuggestion(i, t) }
         }
+        if (state?.optJSONObject("conversion") == null) {
+            return picks
+        }
+        val arrows = listOf(
+            StripItem("◂") { e, _ -> e.conversionFocus(false) },
+            StripItem("▸") { e, _ -> e.conversionFocus(true) },
+            StripItem("⇤") { e, _ -> e.conversionResize(false) },
+            StripItem("⇥") { e, _ -> e.conversionResize(true) },
+        )
+        return arrows + picks
     }
 
     override fun onDraw(canvas: Canvas) {
