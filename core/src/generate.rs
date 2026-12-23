@@ -286,10 +286,14 @@ fn read_profile(bytes: &[u8]) -> Result<Profile, Vec<Message>> {
     }
     let name = text("name", &mut d);
     let script = text("script", &mut d);
-    let template = match text("template", &mut d).as_str() {
+    let template = match root.get("template") {
+        None => "varga",
+        Some(Value::String(s)) => s.as_str(),
+        Some(_) => "",
+    };
+    let template = match template {
         "varga" => Template::Varga,
         "alphabet" => Template::Alphabet,
-        "" => Template::Varga,
         other => {
             d.error(invalid_value("template".to_string(), other));
             Template::Varga

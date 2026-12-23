@@ -43,20 +43,20 @@ Unicode properties come from ICU4X: the Indic syllabic category of each characte
 ## generate (L239–L270)
 Reads the profile, sorts out the roles, warns for the scripts that need review, and builds the layout with its slots by the chosen template. The moves are applied, then the touch placement and `pack.toml` are written. Before anything is returned, the layout goes through the ordinary layout parser; if it fails, the call fails with `generate-invalid` and the parser's errors, so a generated layout always passes the checks.
 
-## read_profile and plain_id (L272–L373)
-Opens the profile with the usual checks (size, UTF-8, TOML, format version) and refuses unknown fields. `id`, `name` and `script` are required; the id must be lowercase letters and hyphens. The template is `varga` unless it says `alphabet`; any other name is an invalid value. The lists (languages, characters, punctuation) and tables (display names, moves) are read with their types checked, every text normalised to NFC. The version defaults to 1 and the licence to GPL-3.0-or-later. All errors come back together.
+## read_profile and plain_id (L272–L377)
+Opens the profile with the usual checks (size, UTF-8, TOML, format version) and refuses unknown fields. `id`, `name` and `script` are required; the id must be lowercase letters and hyphens. The template is optional and `varga` unless it says `alphabet`; any other name or type is an invalid value. The lists (languages, characters, punctuation) and tables (display names, moves) are read with their types checked, every text normalised to NFC. The version defaults to 1 and the licence to GPL-3.0-or-later. All errors come back together.
 
-## roles and sign_order (L375–L437)
+## roles and sign_order (L379–L441)
 Single characters are sorted by code point (varga order in the Brahmic blocks) and sorted into roles by their Indic syllabic category; the first virama-like and nukta character are kept, bindu, visarga, avagraha, tone marks and syllable modifiers count as modifiers. Anything else that is a letter becomes a plain letter, capitals folded to their lowercase form. `sign_order` puts the vowel signs in the order of their vowels, pairing each vowel with the sign at the fixed block distance; signs without a partner follow.
 
-## q, list, padded, key_def, header and chars (L439–L504)
+## q, list, padded, key_def, header and chars (L443–L508)
 Small writers of TOML text: `q` quotes a string with TOML's escapes, `list` writes a list, `padded` fills a list up to the ten elements of a wheel, `key_def` writes a key table with its label and its array (or `false`), and `header` writes the file's opening lines and the `[layout]` table with the profile's names, script and languages. `Built` is what a template returns: the layout text and the slots of the main and symbols screens.
 
-## varga (L506–L746)
+## varga (L510–L750)
 The Brahmic template, laid out like the bundled Indian packs. The chakra is the virama and the first nine vowel signs; remaining signs and the nukta sit on a second sign key, the vowels on two vowel keys. The anusvara comes first among the modifiers, the visarga gets its own key and the rest sit in the anusvara key's array. The first script mark of the punctuation list (such as the danda) gets a key holding the others; without one, the dash takes its place. Trakar and rafar keys and screens are added when the script has both a virama and a ra; the symbols key shows the script's digits 1–3 when it has digits. The main screen is then filled in the grid's order, five consonants to a row between the side keys, and the symbols screen is copied with the script's digits put in; digit places are skipped for a script without digits. The layout text gathers the groups (consonants, ra), the preview after the virama, the chakra as the default array, the keys and the screens; Tamil gets the visible virama.
 
-## alphabet (L748–L847)
+## alphabet (L752–L851)
 The alphabet template for the Latin touch grid. The first 26 letters fill the places in order (ten, nine, seven to a row, with Shift before the last row when the script has case); later letters go into the array of the nearest earlier letter, with a warning. A cased script gets a Shift key and a generated upper-case screen. The symbols screen is the English one.
 
-## apply_moves, slot_map, touch and pack_toml (L849–L900)
+## apply_moves, slot_map, touch and pack_toml (L853–L904)
 `apply_moves` moves a key to the slot the profile names, swapping with any key already there, and warns about a move naming no key. `touch` writes the placement file for the template's grids, carrying the pack version; `pack_toml` writes the pack's id, name, version and licence.
