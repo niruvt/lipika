@@ -45,6 +45,3 @@ As in the workshop.
 
 ## Failure summary and upload (L132–L165)
 As in the workshop, with the packs step among the steps it reports.
-
-## Job release (L167–L197)
-After the checks pass on a push to `main` in lipika-keyboard/lipika-core, reads the version from `[workspace.package]` in `Cargo.toml`. If no release of `v<version>` exists yet, it creates the release and its tag on that commit (with the workflow's own token, which this session's proxy cannot block), then sends a `core-release` event with the tag to lipika-android and lipika-packs, using the secret `CORE_DISPATCH_TOKEN`. So raising the version in `Cargo.toml` is all a release needs; nobody pushes tags.

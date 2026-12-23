@@ -48,7 +48,6 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
 - Read from the workshop `niruvt/lipika` (rules, spec, plans, decisions, story docs); write product code in `lipika-keyboard/lipika-core`, `lipika-android`, `lipika-packs`.
 - The lipika repos are a publishing archive: product files only, no Claude files, no docs. Commits there are rare, one line plus the usual trailer, direct to `main`, unsigned. Test anything uncertain in the workshop first (staging, see S1); never use lipika to try things.
 - Story docs for lipika files live in the workshop under `docs/code/<repo>/…`.
-- Claude works the lipika repositories on its own (user decision): it pushes, then checks the result itself, once, after the run has had time to finish (a scheduled check, never a wait or a poll loop), reads only the `failure-summary` annotation on failure (`gh api repos/lipika-keyboard/<repo>/check-runs/<job-id>/annotations`) and fixes it. Releases are never tagged by hand: raising the version (`[workspace.package] version` in lipika-core's `Cargo.toml`, `versionName` in lipika-android's `app/build.gradle.kts`) makes the next green push to `main` create the release and its tag.
 
 ## Build policy (strict)
 
