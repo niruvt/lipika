@@ -488,7 +488,7 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 2. **Keys:** the engine mirrors the text before the cursor and sends it to the core as context, which gives the suggestions; a pick goes to the core, which replaces the word and adds the provisional space. Punctuation and Enter take that space back by the core's rule, repeated in Python because the core passes physical keys through until milestone 6. Backspace and every other key go to the application.
 3. **Install:** a `component` XML for IBus and a script that installs into `~/.local`; no packaging yet.
 4. **CI:** builds the shared library for Linux, checks the Python with `py_compile`, and runs a smoke test that drives the engine logic without an IBus daemon.
-5. **Open:** IBus or Fcitx5 (or both), packaging (Flatpak, distribution packages), and on-screen keyboards on Linux; see `docs/open-questions.md`.
+5. **Next, with milestone 6 (user decision, 23 Dec 2026):** both IBus and Fcitx5 front ends (Fcitx5 as a small C++ add-on over the C ABI), both moved onto the core's physical-key handling once milestone 6 exists; and an **XKB export**: a layout's `[physical]` table written as an XKB symbols file for the user's own keymap folder (plain characters without lipika's logic, a fallback for people who want only the mapping). Packaging (distribution packages; a Flatpak cannot add an input method) stays open.
 
 ## Milestone J1: whole-sentence Japanese conversion (after P3)
 
