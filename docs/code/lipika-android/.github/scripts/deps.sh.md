@@ -33,7 +33,7 @@ License, version 3 or (at your option) any later version, as stated above.
 # lipika-android/.github/scripts/deps.sh
 
 ## Core (L1–L41)
-Finds the core the app is built against. The tag is `CORE_REF` when a `core-release` event brought one, otherwise `v` plus the version pinned in `core-version` (one file, `0.4.0` since T1). In the workshop's staging run it is the staged lipika-core beside this tree; otherwise a shallow clone of lipika-core at that tag. Its path goes to `LIPIKA_CORE` for the later steps and for Gradle.
+Finds the core the app is built against. The tag is `CORE_REF` when a `core-release` event brought one, otherwise `v` plus the version pinned in `core-version` (one file, `0.5.0` since the enter fix after T1). In the workshop's staging run it is the staged lipika-core beside this tree; otherwise a shallow clone of lipika-core at that tag. Its path goes to `LIPIKA_CORE` for the later steps and for Gradle.
 
 ## Packs (L42–L54)
 B1. Finds the pack sources the bundle flavours are built from: the commit named in `packs-commit` (a full commit id, kept current by the automatic pin commits). In the staging run it is the staged lipika-packs; otherwise that one commit of lipika-packs, fetched alone into an empty repository. Its path goes to `LIPIKA_PACKS`.

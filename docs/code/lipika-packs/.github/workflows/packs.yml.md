@@ -49,17 +49,20 @@ With `PUBLISH`, the packs are signed with the secret `PACK_SIGNING_KEY`, and the
 ## Check with the core and Page (L147–L160)
 Runs the core's check example on every staged pack and, since B1, every staged bundle; writes the pack page with its bundles table, `packs.json` and `bundles.json`, linking to the `packs` release.
 
-## Release (L162–L186)
+## Release (L162–L187)
 Only when really signed: first keeps the last release's `bundles.json` (an empty list when there is none), then replaces the files of the `packs` release (each pack and bundle with the type `application/vnd.lipika.pack`, plus `packs.json`, `bundles.json` and `index.html`).
 
-## Token of the release app and Tell the app about changed bundles (L188–L218)
-B1. A short-lived token of the organisation's GitHub App (the secrets `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY`, added by the user) for lipika-android. The bundles whose id and version are not in the last release's list have changed: a member pack or the bundle file changed (a change to a pack outside every bundle changes none). If any did, lipika-android gets `packs-release` with this commit and the changed bundle ids, which pins the commit, rebuilds the APKs and releases them; otherwise the app is left alone.
+## Changed bundles (L189–L199)
+B1. The bundles whose id and version are not in the last release's list have changed: a member pack or the bundle file changed (a change to a pack outside every bundle changes none). Their ids become a job output.
 
-## Page files and Upload page (L220–L230)
+## Page files and Upload page (L201–L211)
 Hands the page to GitHub Pages.
 
-## Failure summary (L232–L247)
+## Failure summary (L213–L228)
 The shared failure summary, naming the failed steps.
 
-## Job page (L249–L260)
+## Job page (L230–L241)
 After a really signed run, publishes the page at `https://lipika-keyboard.github.io/lipika-packs/`.
+
+## Job notify (L243–L266)
+Runs after the packs job when something was really published and a bundle changed; it is its own job (after T1), so a problem with the organisation's app can never stop the release or the page. With a short-lived token of the organisation's GitHub App (the secrets `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY`, for lipika-android) it sends lipika-android `packs-release` with this commit and the changed bundle ids, which pins the commit, rebuilds the APKs and releases them.

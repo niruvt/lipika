@@ -56,6 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       signed: ${{ steps.sign.outputs.signed }}
+      changed: ${{ steps.changed.outputs.changed }}
     defaults:
       run:
         shell: bash
@@ -185,43 +186,23 @@ jobs:
             done
           } 2>&1 | tee "$RUNNER_TEMP/release.log"
 
-      - name: Token of the release app
-        id: app
+      - name: Changed bundles
+        id: changed
         if: env.SIGNED == 'true'
-        uses: actions/create-github-app-token@v3
-        with:
-          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          repositories: lipika-android
-
-      - name: Tell the app about changed bundles
-        id: dispatch
-        if: env.SIGNED == 'true'
-        env:
-          DISPATCH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
-          {
-            changed="$(python3 -I -c 'import json, sys
+          changed="$(python3 -I -c 'import json, sys
           old = {(b["id"], b["version"]) for b in json.load(open(sys.argv[1]))}
           new = json.load(open(sys.argv[2]))
           print(",".join(b["id"] for b in new if (b["id"], b["version"]) not in old))' \
-              "$RUNNER_TEMP/old-bundles.json" "$RUNNER_TEMP/dist/bundles.json")"
-            if [ -z "$changed" ]; then
-              echo "No bundle changed; lipika-android is not told."
-              exit 0
-            fi
-            owner="${GITHUB_REPOSITORY%%/*}"
-            GH_TOKEN="$DISPATCH_TOKEN" gh api -X POST "repos/$owner/lipika-android/dispatches" \
-              -f event_type=packs-release -f "client_payload[commit]=$GITHUB_SHA" -f "client_payload[bundles]=$changed"
-            echo "sent packs-release $GITHUB_SHA ($changed) to $owner/lipika-android"
-          } 2>&1 | tee "$RUNNER_TEMP/dispatch.log"
+            "$RUNNER_TEMP/old-bundles.json" "$RUNNER_TEMP/dist/bundles.json")"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "changed bundles: ${changed:-none}"
 
       - name: Page files
         if: env.SIGNED == 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/site"
-          cp "$RUNNER_TEMP/dist/index.html" "$RUNNER_TEMP/dist/packs.json" "$RUNNER_TEMP/site/"
+          cp "$RUNNER_TEMP/dist/index.html" "$RUNNER_TEMP/dist/packs.json" "$RUNNER_TEMP/dist/bundles.json" "$RUNNER_TEMP/site/"
 
       - name: Upload page
         if: env.SIGNED == 'true'
@@ -233,7 +214,7 @@ jobs:
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out sources:Pack-sources deps:Core toolchain:Toolchain build:Build sign:Sign-and-zip check:Check zip:Page release:Release dispatch:Dispatch"
+          STEPS: "checkout:Check-out sources:Pack-sources deps:Core toolchain:Toolchain build:Build sign:Sign-and-zip check:Check zip:Page release:Release changed:Changed-bundles"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
           OUTCOME_SOURCES: ${{ steps.sources.outcome }}
           OUTCOME_DEPS: ${{ steps.deps.outcome }}
@@ -243,6 +224,6 @@ jobs:
           OUTCOME_CHECK: ${{ steps.check.outcome }}
           OUTCOME_ZIP: ${{ steps.zip.outcome }}
           OUTCOME_RELEASE: ${{ steps.release.outcome }}
-          OUTCOME_DISPATCH: ${{ steps.dispatch.outcome }}
+          OUTCOME_CHANGED: ${{ steps.changed.outcome }}
         run: bash .github/scripts/failure-summary.sh
 

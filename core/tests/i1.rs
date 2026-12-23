@@ -35,9 +35,9 @@ use lipika_core::state::SuggestionKind;
 
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const KEY: [u8; 32] = [7; 32];
-const KEYS: [&str; 22] = [
+const KEYS: [&str; 23] = [
     "घ", "र", "ा", "ल", "त", "च", "न", "े", "म", "ु", "ग", "्", "य", "ी", "ख", "क", "ड", "प", "व",
-    ".", "space", "bksp",
+    ".", "space", "bksp", "enter",
 ];
 const CLASSES: &str = "[inflection]\n\
     [[inflection.class]]\nname = \"obl\"\nadd = \"ा\"\nendings = [\"ला\", \"त\", \"चा\", \"ने\"]\n\
@@ -51,13 +51,14 @@ fn layout(classes: &str) -> String {
     let keys: Vec<String> = KEYS
         .iter()
         .map(|k| match *k {
-            "space" | "bksp" => format!("\"@{k}\""),
+            "space" | "bksp" | "enter" => format!("\"@{k}\""),
             _ => format!("\"{k}\""),
         })
         .collect();
     format!(
         "format_version = 1\n[layout]\nid = \"x\"\nname = \"X\"\nscript = \"Deva\"\n\
          [key.space]\naction = \"space\"\n[key.bksp]\naction = \"backspace\"\n\
+         [key.enter]\naction = \"enter\"\n\
          [screen.main]\nkeys = [{}]\n{classes}",
         keys.join(", ")
     )
@@ -319,6 +320,16 @@ fn a_provisional_space_follows_picks_and_yields_to_attaching_text() {
         [
             Action::DeleteBefore(" ".to_string()),
             Action::Commit(".".to_string())
+        ]
+    );
+
+    let mut line = fresh();
+    pick(&mut line, "घर");
+    assert_eq!(
+        edits(&tap(&mut line, "enter")),
+        [
+            Action::DeleteBefore(" ".to_string()),
+            Action::Commit("\n".to_string())
         ]
     );
 

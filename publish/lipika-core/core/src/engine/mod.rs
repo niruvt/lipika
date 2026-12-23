@@ -703,7 +703,7 @@ impl Engine {
         if !picked && !searching && !converting && self.provisional_word().is_some() {
             if let Some(at) = actions.iter().position(|a| matches!(a, Action::Commit(_))) {
                 if let Action::Commit(text) = &actions[at] {
-                    if text::attaches_to_previous(text) {
+                    if text::attaches_to_previous(text) || text.starts_with('\n') {
                         actions.insert(at, Action::DeleteBefore(" ".to_string()));
                     }
                 }

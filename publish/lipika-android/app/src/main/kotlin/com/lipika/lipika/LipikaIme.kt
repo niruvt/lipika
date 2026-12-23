@@ -75,6 +75,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
     private var generation = 0
     private var emojiData: EmojiData? = null
     private var emojiLoading = false
+    private var heldSpace = false
 
     private class EmojiData(val list: ByteArray?, val names: List<Pair<String, ByteArray>>)
 
@@ -334,8 +335,17 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         }
     }
 
+    override fun onFinishInputView(finishingInput: Boolean) {
+        if (heldSpace) {
+            currentInputConnection?.finishComposingText()
+            heldSpace = false
+        }
+        super.onFinishInputView(finishingInput)
+    }
+
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        heldSpace = false
         if (builtVersion != Prefs.version(this)) {
             build()
             setInputView(onCreateInputView())
@@ -395,6 +405,11 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         }
         val ic = currentInputConnection
         var changed = false
+        ic?.beginBatchEdit()
+        if (heldSpace) {
+            ic?.finishComposingText()
+            heldSpace = false
+        }
         for (action in actions) {
             when (action.kind) {
                 ActionKind.COMMIT -> ic?.commitText(action.text, 1)
@@ -413,18 +428,30 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
                 ActionKind.PASS_THROUGH -> Unit
             }
         }
+        if (ic != null && actions.any { it.kind == ActionKind.COMMIT && it.text.length > 1 && it.text.endsWith(" ") }) {
+            ic.deleteSurroundingText(1, 0)
+            val space = SpannableString(" ")
+            val color = Look.keyboard(this).primary and 0x00FFFFFF or SPACE_ALPHA
+            space.setSpan(BackgroundColorSpan(color), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            ic.setComposingText(space, 1)
+            heldSpace = true
+        }
+        ic?.endBatchEdit()
         if (changed) {
             keyboard?.refresh()
         }
     }
 
     private fun composing(text: String): CharSequence {
-        val conversion = runCatching { engine?.state()?.optJSONObject("conversion") }.getOrNull() ?: return text
-        val segments = conversion.optJSONArray("segments") ?: return text
+        val plain = SpannableString(text).apply {
+            setSpan(UnderlineSpan(), 0, text.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        val conversion = runCatching { engine?.state()?.optJSONObject("conversion") }.getOrNull() ?: return plain
+        val segments = conversion.optJSONArray("segments") ?: return plain
         val focus = conversion.optInt("focus", 0)
         val joined = (0 until segments.length()).joinToString("") { segments.getJSONObject(it).optString("text") }
         if (joined != text) {
-            return text
+            return plain
         }
         val styled = SpannableString(text)
         var at = 0
@@ -485,6 +512,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         private const val EMOJI_DIR = "emoji"
         private const val PROMPT_PADDING_DP = 24
         private const val FOCUS_COLOR = 0x5533B5E5
+        private const val SPACE_ALPHA = 0x66000000
         private val PLAIN_SETTINGS = "format_version = 1\n".toByteArray(Charsets.UTF_8)
     }
 }
