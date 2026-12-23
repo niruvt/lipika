@@ -73,7 +73,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | P3 | Language packs: Android (see "Milestone P3") | "Milestone P3" below, §3.1g | on device | done |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below, §3.1 conversion | 80 | done |
 | R1 | Rename the app to lipika; pack sources: one transparent folder per language, one version, checks that fail the release (see "Milestone R1") | "Milestone R1" below; §3.1, §3.1g | packs workflow passes; a mismatched version fails it | done |
-| S1 | Publish lipika 0.1.0 to the organisation (see "Milestone S1") | "Milestone S1" below | staged CI green in the workshop; one commit and tag `v0.1.0` per repo | todo |
+| S1 | Publish lipika 0.1.0 to the organisation (see "Milestone S1") | "Milestone S1" below | staged CI green in the workshop; one commit per repo; `v0.1.0` released by CI | todo |
 | A7 | Android corrections: Hindi row, emoji tray, English symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
@@ -361,7 +361,13 @@ The user is renaming the GitHub organisation `lipika-keyboard`. Use its new name
 2. **lipika-core:** Cargo workspace (`core`, `ffi`), toolchain pin, `deny.toml`, CI. Release workflow on tag `v*`: GitHub release, then a `repository_dispatch` (`core-release`, with the tag) to `lipika-android` and `lipika-packs`, using the secret `CORE_DISPATCH_TOKEN` (present in all three repos).
 3. **lipika-android:** the app. The core version it builds is pinned in one file (`core-version`, `0.1.0`); CI checks out `lipika-core` at that tag. On `core-release`: build and test against the new tag only, no commit. Release workflow on tag `v*`: release APK signed with the secrets `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Pack page address `https://lipika-keyboard.github.io/lipika-packs/`. Pack public key (Ed25519, given by the user): `6c4b2513e96fa9cb1e40a4d0529f3a14830ecf41bbccaf7152cd6ad4032fb42c`, in both `lipika-android` and `lipika-packs` (`keys/pack-public-key.hex`).
 4. **lipika-packs:** pack folders, checker, builder, signer, public key, the packs workflow (PR checks; on `main`: build, sign with `PACK_SIGNING_KEY`, release, Pages). It validates with `lipika-core` at its pinned tag; on `core-release` it re-checks every pack against the new tag, no commit.
-5. **Publish:** when the staged CI is green, push each tree as **one commit** (`lipika 0.1.0` plus the trailer) and tag `v0.1.0`; core first, then packs, then Android.
+5. **Publish:** when the staged CI is green, push each tree as **one commit** (`lipika 0.1.0` plus the trailer); core first, then packs, then Android. Sessions never push tags themselves.
+5a. **Releases come from version bumps (user decision, 23 Dec 2026).** The user wants sessions to release without him; this is the project's release process, not a workaround. A release is a commit on `main` that raises the version (`lipika-core`: the workspace version in `Cargo.toml`; `lipika-android`: `versionName`; `lipika-packs`: a pack's `version`, already released per pack). In each repo's CI:
+   - a `release` job runs only on `push` to `main` of the organisation's repo, only after every test job passed, with `permissions: contents: write`;
+   - it reads the version; if the tag `v<version>` does not exist yet, it creates the tag and the GitHub release at `$GITHUB_SHA` with `gh release create` and the job's `GITHUB_TOKEN`, attaching the artifacts (Android: the APK signed with the `ANDROID_*` secrets); if the tag exists, it does nothing. It never moves, deletes or re-creates a tag or release;
+   - `lipika-core`'s `release` job also sends the `core-release` dispatch itself, in the same job, with `CORE_DISPATCH_TOKEN`: a tag or release made with `GITHUB_TOKEN` does not start other workflows, so `on: push: tags` or `on: release` would never fire. Remove the tag-triggered `release.yml` files;
+   - the first push after this change releases `v0.1.0` for the commits already published.
+   Stage and test this in the workshop first (with the repository check pointing at the staging repo for a dry run that stops before `gh release create`).
 6. Story docs move to `docs/code/lipika-core/…`, `docs/code/lipika-android/…`, `docs/code/lipika-packs/…` in the workshop.
 7. **App icon** (files in the workshop, `assets/icon/`; the user commits nothing):
    - `lipika-icon.svg`, `lipika-icon.png` (1024 px): the square icon, Phosphor `PenNib` bold, `#343330` on `#EEEAE3`. Also the Android legacy icon (render `mipmap-*` sizes from the SVG in the build or commit them).
