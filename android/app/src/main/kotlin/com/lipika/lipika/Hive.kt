@@ -16,8 +16,10 @@ class Placement(
 
 class Hive(json: JSONObject) {
     private val grids = json.getJSONObject("grid")
-    private val placements = json.getJSONObject("placement")
-    private val wheels = json.optJSONObject("wheel") ?: JSONObject()
+    private val basePlacements = json.optJSONObject("placement") ?: JSONObject()
+    private val baseWheels = json.optJSONObject("wheel") ?: JSONObject()
+    private var placements = basePlacements
+    private var wheels = baseWheels
     private val size = json.getJSONObject("size")
     private val chakra = json.getJSONObject("chakra")
 
@@ -31,6 +33,21 @@ class Hive(json: JSONObject) {
     private val latinHeights = size.getJSONArray("latin_key_heights")
 
     fun radius(tablet: Boolean): Float = if (tablet) radiusTablet else radiusPhone
+
+    fun setPacks(packs: List<JSONObject>) {
+        placements = merged(basePlacements, packs.mapNotNull { it.optJSONObject("placement") })
+        wheels = merged(baseWheels, packs.mapNotNull { it.optJSONObject("wheel") })
+    }
+
+    private fun merged(base: JSONObject, extra: List<JSONObject>): JSONObject {
+        val out = JSONObject()
+        for (table in listOf(base) + extra) {
+            for (key in table.keys()) {
+                out.put(key, table.get(key))
+            }
+        }
+        return out
+    }
 
     fun placement(layout: String): Placement? {
         val p = placements.optJSONObject(layout) ?: return null

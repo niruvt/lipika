@@ -4,14 +4,14 @@ use lipika_core::engine::*;
 use lipika_core::layout::{WordFormat, WordRole};
 use lipika_core::{parse_layout, parse_settings};
 
-const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\", \"latin.toml\"]\n";
-const DEVANAGARI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");
-const LATIN: &[u8] = include_bytes!("../../layouts/latin.toml");
+const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\", \"english.toml\"]\n";
+const DEVANAGARI: &[u8] = include_bytes!("../../packs/marathi/layout.toml");
+const LATIN: &[u8] = include_bytes!("../../packs/english/layout.toml");
 const CATALOG: &[u8] = include_bytes!("../../i18n/en/core.ftl");
 const SPEECH: &[u8] = include_bytes!("../../speech/und.tsv");
-const SETTINGS: &[u8] = b"format_version = 1\n[global]\nenabled = [\"marathi\", \"latin\"]\n\
+const SETTINGS: &[u8] = b"format_version = 1\n[global]\nenabled = [\"marathi\", \"english\"]\n\
     [layout.marathi]\nsuggestions = true\nlearning = true\n\
-    [layout.latin]\nsuggestions = true\nlearning = true\nswipe = true\n";
+    [layout.english]\nsuggestions = true\nlearning = true\nswipe = true\n";
 const WORDS: &[u8] =
     "घर\t50\nघरी\t20\nकमल\t30\nthe\t100\nthat\t60\nthis\t40\nkeyboard\t9\n".as_bytes();
 const ROUNDS: usize = 300;
@@ -78,7 +78,7 @@ fn engine() -> Engine {
         Ok(e) => e,
         Err(errors) => panic!("engine rejected: {errors:?}"),
     };
-    for layout in ["marathi", "latin"] {
+    for layout in ["marathi", "english"] {
         e.add_word_source(layout, WordFormat::Freq, WordRole::Words, WORDS)
             .expect("words");
     }
@@ -199,10 +199,10 @@ fn every_loader_survives_damaged_input() {
     for round in 0..ROUNDS {
         let format = formats[round % formats.len()];
         let role = roles[rng.below(roles.len())];
-        let _ = e.add_word_source("latin", format, role, &rng.input(WORDS));
+        let _ = e.add_word_source("english", format, role, &rng.input(WORDS));
         let _ = e.load_translations("en", &rng.input(CATALOG));
         let _ = e.add_speech_source("en", &rng.input(SPEECH));
-        let _ = e.add_conversion_source("latin", &rng.input(b"ka\t\xe0\xa4\x95\t5\n"));
+        let _ = e.add_conversion_source("english", &rng.input(b"ka\t\xe0\xa4\x95\t5\n"));
         let _ = e.add_emoji_list(
             &rng.input(b"1F600 ; fully-qualified # \xf0\x9f\x98\x80 E1.0 grinning face\n"),
         );
@@ -272,14 +272,14 @@ fn synthetic_words(count: usize) -> Vec<u8> {
 
 #[test]
 fn big_lexicons_decode_and_load_in_time() {
-    let master = b"format_version = 1\nlayouts = [\"latin.toml\"]\n";
-    let settings = b"format_version = 1\n[layout.latin]\nswipe = true\n";
+    let master = b"format_version = 1\nlayouts = [\"english.toml\"]\n";
+    let settings = b"format_version = 1\n[layout.english]\nswipe = true\n";
     let mut e = match Engine::new(master, &[LATIN], settings) {
         Ok(e) => e,
         Err(errors) => panic!("engine rejected: {errors:?}"),
     };
     e.add_word_source(
-        "latin",
+        "english",
         WordFormat::Freq,
         WordRole::Words,
         &synthetic_words(100_000),

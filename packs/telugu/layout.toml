@@ -1,0 +1,147 @@
+version = 2
+format_version = 1
+
+[layout]
+id = "telugu"
+name = "తెలుగు"
+display_names = { en = "Telugu" }
+script = "Telu"
+languages = ["te"]
+word_sources = [{ file = "te-hunspell.dic.gz", format = "hunspell", role = "words" }]
+direction = "ltr"
+swipe_allowed = false
+
+[groups]
+consonants = [
+  "క", "ఖ", "గ", "ఘ", "ఙ", "చ", "ఛ", "జ", "ఝ", "ఞ",
+  "ట", "ఠ", "డ", "ఢ", "ణ", "త", "థ", "ద", "ధ", "న",
+  "ప", "ఫ", "బ", "భ", "మ", "య", "ర", "ల", "వ", "శ",
+  "ష", "స", "హ", "ళ", "ఱ",
+]
+conjuncts = ["క్ష", "జ్ఞ"]
+ra = ["ర"]
+
+[preview]
+starts_after = ["్"]
+keys = "$consonants + $conjuncts"
+
+[defaults]
+array = "matras"
+
+[array.matras]
+mode = "append"
+elements = ["్", "ా", "ి", "ీ", "ు", "ూ", "ే", "ై", "ో", "ౌ"]
+
+[key."."]
+label = "."
+array = false
+
+[key.","]
+label = ","
+array = false
+
+[key."!"]
+label = "!"
+array = false
+
+[key."?"]
+label = "?"
+array = false
+
+[key."ం"]
+label = "ం"
+array = false
+
+[key."ః"]
+label = "ః"
+array = false
+
+[key."ా"]
+label = "ా"
+array = ["్", "ా", "ి", "ీ", "ు", "ూ", "ే", "ై", "ో", "ౌ"]
+
+[key."ె"]
+label = "ె"
+array = ["ె", "ొ", "ృ", "ౄ", "ౢ", "ౣ", "ౕ", "ౖ", "ఁ", "ఽ"]
+
+[key."అ"]
+label = "అ"
+array = ["అ", "ఆ", "ఇ", "ఈ", "ఉ", "ఊ", "ఏ", "ఐ", "ఓ", "ఔ"]
+
+[key."ఎ"]
+label = "ఎ"
+array = ["ఎ", "ఒ", "ఋ", "ౠ", "ఌ", "ౡ", "", "", "", ""]
+
+[key."।"]
+label = "।"
+array = ["॥", "", "ꣻ", "", "", "", "", "", "", ""]
+
+[key."\""]
+label = "\""
+array = ["“", "”", "", "", "", "", "", "", "", ""]
+
+[key."'"]
+label = "'"
+array = ["‘", "’", "", "", "", "", "", "", "", ""]
+
+[key.trakar]
+label = "్ర"
+array = false
+opens = { screen = "trakar" }
+
+[key.rafar]
+label = "ర్"
+array = false
+opens = { screen = "rafar" }
+
+[key.symbols]
+label = "౧౨౩"
+array = false
+opens = { screen = "symbols", return = "toggle" }
+
+[key."-"]
+label = "-"
+array = ["–", "—", "", "", "", "", "", "", "", ""]
+
+[key."$"]
+label = "$"
+array = ["৳", "௹", "€", "₤", "¢", "£", "¥", "₰", "﷼", "₽"]
+
+[key.bksp]
+action = "backspace"
+array = false
+
+[key.space]
+action = "space"
+array = false
+long_press = { action = "layouts" }
+
+[key.enter]
+action = "enter"
+array = false
+
+[key.globe]
+action = "next_layout"
+array = false
+
+[key.previous]
+action = "previous_layout"
+array = false
+
+[key.emoji]
+action = "emoji"
+array = false
+
+[screen.main]
+keys = ["@.", "క", "ఖ", "గ", "ఘ", "ఙ", "@bksp", "@,", "@ా", "చ", "ఛ", "జ", "ఝ", "ఞ", "@!", "ట", "ఠ", "డ", "ఢ", "ణ", "@ం", "@?", "@అ", "త", "థ", "ద", "ధ", "న", "@ఎ", "@।", "ప", "ఫ", "బ", "భ", "మ", "@ె", "@\"", "య", "ర", "ల", "వ", "శ", "@'", "ష", "స", "హ", "ళ", "క్ష", "@ః", "@symbols", "జ్ఞ", "ఱ", "@trakar", "@rafar", "@previous", "@globe", "@emoji", "@space", "@enter"]
+
+[screen.trakar]
+generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "్ర", others = "keep" }
+
+[screen.rafar]
+generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "ర్", others = "keep" }
+
+[screen.symbols]
+keys = ["1", "2", "3", "౧", "౨", "౩", "+", "@bksp", "4", "5", "6", "౪", "౫", "౬", "−", "7", "8", "9", "౭", "౮", "౯", "÷", "=", "#", "0", "*", ",", "౦", ".", "×", "%", "₹", "@$", "√", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", "\"", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "ॐ", "¶", "@previous", "@globe", "@emoji", "@space", "@enter"]
+array = false
+

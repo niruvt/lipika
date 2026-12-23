@@ -1,33 +1,31 @@
 # Language packs
 
-Every language except English ships as a **pack** (spec §3.1g): one folder here per pack, built by CI into a signed file `<id>.lipika` that the app installs on demand. The app itself carries only the Latin layout and its word list (`layouts/`, `words/`), the UI translations and the speech names.
+Every language, English included, is one folder here (spec §3.1g). CI builds each folder into a signed file `<id>.lipika` that the app installs on demand; the English pack is built into the app instead. `emoji/` holds the emoji list and the English emoji names.
 
 ## A pack folder
 
-- the layout file `<id>.toml` and every file it names (word lists, Hunspell affix rules, conversion tables), with their licence notices;
-- `version`: a whole number, raised by hand on **any** change to the folder (installed packs update only to a higher version);
-- `licences.toml`: the SPDX licence expression of every file in the folder (the notices are third-party texts, so their licences are recorded here rather than parsed from them).
+```
+packs/marathi/
+  pack.toml          id, name, version, licence, and one [[imported]] entry per imported file
+  layout.toml        the layout (version = N on its first line)
+  android.toml       where the Android keyboard puts each key (version = N)
+  imported/          outside data, taken as it is or converted by a script
+    mr-hunspell.dic.gz
+    mr-hunspell.aff
+    names-mr.tsv.gz
+    ...
+```
 
-`emoji/` holds the emoji data instead (Unicode's emoji list and CLDR emoji names, see `emoji/README.md`).
+- **Hand-written files** sit at the top of the folder and carry the pack's version: TOML files a top-level `version = N`, other text files a first line `# version = N`. All must equal `pack.toml`'s `version`, and any change to the folder raises it in `pack.toml` and in every hand-written file. Their names use lowercase letters and hyphens only. Standard names such as `README.md` or `COPYING` are allowed, need no version and are not packed.
+- **Imported files** sit under `imported/`, keep their names and carry no version. Each is listed in `pack.toml` with its licence (SPDX), its source (where it came from, with version or commit) and, if needed, notes. The licence must be compatible with GPL-3.0-or-later.
+- **Emoji names** of the pack's language (`imported/names-<lang>.tsv.gz`, from CLDR, converted by `scripts/emoji-names.py`) are optional; the app uses them only while one of the pack's layouts is enabled.
 
-## Building
+## Checking and building
 
-`scripts/pack-build.py` writes each pack's `pack.toml` (files, roles, SHA-256, licences) and zips it; `scripts/pack-sign.sh` signs the manifests; the workflow `.github/workflows/packs.yml` does both on every change here, checks the packs with the core, and publishes them with the pack page. The signing key pair is made once with `scripts/pack-key.sh` (private key: repository secret `PACK_SIGNING_KEY`; public key: `keys/pack-public-key.hex`).
+`scripts/pack-check.py packs` checks every folder against these rules and prints one line per problem; on a pull request, `--base <branch>` also requires a higher version for every changed pack. `scripts/pack-build.py` runs the checker first, then writes each pack's signed manifest (files, roles, SHA-256, licences) and zips it; `scripts/pack-sign.sh` signs. The workflow `.github/workflows/packs.yml` runs all of this on pull requests and on `main`, and checks the built packs with the core; until the packs move to their own repository (milestone S1) it signs with a throw-away key and publishes nothing.
 
 ## Data sources
 
-| File | Pack | Source | Licence |
-|---|---|---|---|
-| `bn-freq.txt.gz` | bangla | FrequencyWords, `content/2018/bn/bn_50k.txt` | CC BY-SA 4.0 |
-| `ml-freq.txt.gz` | malayalam | FrequencyWords, `content/2018/ml/ml_50k.txt` | CC BY-SA 4.0 |
-| `hi-hunspell.dic.gz`, `hi-hunspell.aff` | hindi | LibreOffice dictionaries, `hi_IN/hi_IN.dic` and `.aff` | GPL-2.0-or-later (`hi_IN-*`) |
-| `mr-hunspell.dic.gz`, `mr-hunspell.aff` | marathi | Shantanu Oak and Omkar Joshi, `shantanuo/marathi_spell_check`, `dicts/mr_IN.dic` and `.aff` (commit 743c56f, 2021-02-08) | GPL-3.0 as published there (`mr_IN-oak-README.txt`); the user is confirming distribution rights with the author |
-| `as-hunspell.dic.gz` | asomiya | LibreOffice dictionaries, `as_IN/as_IN.dic` (Lachit) | GPL-3.0 (`as_IN-README.txt`) |
-| `gu-hunspell.dic.gz` | gujarati | LibreOffice dictionaries, `gu_IN/gu_IN.dic` (Utkarsh) | GPL, no version named, so any version may be chosen (`gu_IN-README.txt`) |
-| `te-hunspell.dic.gz` | telugu | LibreOffice dictionaries, `te_IN/te_IN.dic` | GPL-2.0-or-later (`te_IN-README.txt`) |
-| `ja-skk-jisyo-l.txt.gz` | japanese | `skk-dev/dict`, `SKK-JISYO.L`, converted by `scripts/skk-dict.py` | GPL-2.0-or-later (`ja-skk-README.txt`) |
-| `ja-naist-words.txt.gz`, `ja-naist-matrix.txt.gz` | japanese | NAIST-jdic 0.6.3b for MeCab (Nara Institute of Science and Technology), mirror `phoepsilonix/mecab-naist-jdic`, converted by `scripts/naist-dict.py` | BSD-3-Clause (`ja-naist-COPYING.txt`, `ja-naist-README.txt`) |
+Each pack's `pack.toml` lists the source and licence of every imported file. Main sources: <https://github.com/hermitdave/FrequencyWords>, <https://github.com/LibreOffice/dictionaries>, <https://github.com/shantanuo/marathi_spell_check>, <https://github.com/skk-dev/dict>, <https://github.com/phoepsilonix/mecab-naist-jdic>, <https://github.com/unicode-org/cldr>, <https://github.com/unicode-org/unicodetools>.
 
-Sources: <https://github.com/hermitdave/FrequencyWords>, <https://github.com/LibreOffice/dictionaries>, <https://github.com/shantanuo/marathi_spell_check>, <https://github.com/skk-dev/dict>, <https://github.com/phoepsilonix/mecab-naist-jdic>.
-
-Not included, for want of a clearly compatible licence: LibreOffice's Marathi and Bengali Hunspell lists (they ship a GPL-2.0 text but state no "or later"), and Kannada, Odia and Punjabi (no licence statement found). Malayalam and Bengali use the frequency lists instead.
+Not included, for want of a clearly compatible licence: LibreOffice's Marathi and Bengali Hunspell lists (they ship a GPL-2.0 text but state no "or later"), and Kannada, Odia and Punjabi dictionaries (no licence statement found). Malayalam and Bengali use frequency lists instead.

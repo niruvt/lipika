@@ -1,0 +1,9 @@
+id = "kannada"
+name = "ಕನ್ನಡ"
+version = 2
+licence = "GPL-3.0-or-later"
+
+[[imported]]
+path = "names-kn.tsv.gz"
+licence = "Unicode-3.0"
+source = "CLDR 49 common/annotations/kn.xml and common/annotationsDerived/kn.xml (https://github.com/unicode-org/cldr), converted by scripts/emoji-names.py"

@@ -1,11 +1,11 @@
 use lipika_core::engine::*;
 use lipika_core::layout::KeyAction;
 
-const MARATHI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");
-const HINDI: &[u8] = include_bytes!("../../packs/hindi/hindi.toml");
-const LATIN: &[u8] = include_bytes!("../../layouts/latin.toml");
+const MARATHI: &[u8] = include_bytes!("../../packs/marathi/layout.toml");
+const HINDI: &[u8] = include_bytes!("../../packs/hindi/layout.toml");
+const LATIN: &[u8] = include_bytes!("../../packs/english/layout.toml");
 const THREE: &[u8] =
-    b"format_version = 1\nlayouts = [\"marathi.toml\", \"hindi.toml\", \"latin.toml\"]\n";
+    b"format_version = 1\nlayouts = [\"marathi.toml\", \"hindi.toml\", \"english.toml\"]\n";
 const ROW: usize = 11;
 const KEY_SIZE: f32 = 100.0;
 
@@ -67,14 +67,14 @@ fn test_77_layout_arrows() {
     assert_eq!(e.state().layout, "marathi");
     assert_eq!(e.state().layout_count, 3);
     press(&mut e, KeyAction::PreviousLayout);
-    assert_eq!(e.state().layout, "latin");
+    assert_eq!(e.state().layout, "english");
     press(&mut e, KeyAction::PreviousLayout);
     assert_eq!(e.state().layout, "hindi");
     press(&mut e, KeyAction::NextLayout);
-    assert_eq!(e.state().layout, "latin");
+    assert_eq!(e.state().layout, "english");
     press(&mut e, KeyAction::NextLayout);
     assert_eq!(e.state().layout, "marathi");
-    let two = "format_version = 1\n[global]\nenabled = [\"latin\", \"marathi\"]\nlayout_order = [\"latin\", \"marathi\"]\n";
+    let two = "format_version = 1\n[global]\nenabled = [\"english\", \"marathi\"]\nlayout_order = [\"english\", \"marathi\"]\n";
     let mut e = engine(two);
     assert_eq!(e.state().layout_count, 2);
     let first = e.state().layout;
@@ -90,7 +90,7 @@ fn test_77_layout_arrows() {
 
 #[test]
 fn every_layout_has_both_arrows_beside_space() {
-    for (name, bytes) in [("marathi", MARATHI), ("hindi", HINDI), ("latin", LATIN)] {
+    for (name, bytes) in [("marathi", MARATHI), ("hindi", HINDI), ("english", LATIN)] {
         let parsed = lipika_core::layout::parse_layout(bytes)
             .expect("layout")
             .value;

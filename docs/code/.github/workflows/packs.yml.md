@@ -1,27 +1,24 @@
 # .github/workflows/packs.yml
 
-Builds, signs, checks and publishes the language packs (spec §3.1g, milestone P2).
+Checks and builds the language packs (spec §3.1g, milestones P2 and R1). Until the packs move to their own repository (milestone S1) it publishes nothing: no real signing, no release, no pack page (user decision).
 
-## Triggers, permissions and settings (L1–L28)
-Runs on pushes to `main` that change a pack folder, the public key, the core's pack check or its example, the pack scripts or this file, and by hand. It may write releases and publish GitHub Pages. A newer run cancels an older one. `PACKS_REPO` is the repository that hosts the `packs` release: the repository variable of that name if set (the user's choice, still open), else this repository.
+## Triggers, permissions and settings (L1–L35)
+Runs on pushes to `main` and on pull requests that change a pack folder, the public key, the core's pack check or its example, the pack scripts or this file, and by hand. It only reads the repository. A newer run for the same branch or pull request cancels an older one.
 
-## Job packs: check out, toolchain, cache, build (L30–L60)
-Clones the pushed branch (as the other workflows do), installs the Rust toolchain pinned in `rust-toolchain.toml`, caches Cargo's downloads and build output, and stages every pack with `scripts/pack-build.py stage`. The job reports whether the packs were signed with the real key (`signed`).
+## Check out (L45–L61)
+Fetches exactly the commit the run is for (on a pull request, GitHub's merge of the branch into its base) instead of cloning a branch, so the same steps work for pushes and pull requests. On a pull request it also fetches the base branch, for the version comparison.
 
-## Sign (L61–L87)
-With the secret `PACK_SIGNING_KEY` set, the packs are signed with it; without it (before the user has made the key), with a throw-away key made on the spot, so everything else is still checked but nothing is published. The key file is removed right after signing. If the real key's public half differs from the committed `keys/pack-public-key.hex`, the run fails, since the app would refuse those packs.
+## Pack sources (L63–L72)
+Runs `scripts/pack-check.py` on all pack folders; on a pull request with `--base` set to the base branch, so a changed pack whose version was not raised fails here, with one line per problem.
 
-## Check with the core, Zip and page (L88–L101)
-Runs `core/examples/check_pack.rs` on every staged pack with the signing key's public half; any refused pack fails the run. Then zips the packs and writes the page and `packs.json`, with download links into the `packs` release of `PACKS_REPO`.
+## Rust toolchain, cache and Build (L74–L84)
+Installs the Rust toolchain pinned in `rust-toolchain.toml`, caches Cargo's downloads and build output, and stages every pack with `scripts/pack-build.py stage` (which runs the checker once more).
 
-## Release (L102–L125)
-Only with the real key. Creates the `packs` release if it does not exist, removes its old files, uploads each `.lipika` file through GitHub's upload API with the type `application/vnd.lipika.pack` (so a phone hands it to lipika), and adds `packs.json` and `index.html`. A token in the secret `PACKS_TOKEN` is used if set, for a hosting repository other than this one.
+## Sign with a throw-away key (L86–L95)
+Signs the staged manifests with a key made on the spot and removed at once, so the core's check below can run in full; the real key is not used.
 
-## Page files, Upload page (L126–L137)
-Only with the real key and the repository variable `PACKS_PAGES` set to `true`: collects the page and `packs.json` and hands them to GitHub Pages.
+## Check with the core and Zip (L97–L107)
+Runs `core/examples/check_pack.rs` on every staged pack with the throw-away key's public half; any refused pack (a bad layout, a placement file with the wrong version) fails the run. Then zips the packs, to prove that they can be built.
 
-## Failure summary (L138–L150)
+## Failure summary (L109–L121)
 On failure, writes the short summary the sessions read instead of the full log (`.github/scripts/failure-summary.sh`), naming the failed steps.
-
-## Job page (L152–L163)
-After the packs job, under the same conditions, publishes the uploaded page with GitHub Pages.

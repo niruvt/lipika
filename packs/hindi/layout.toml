@@ -1,0 +1,179 @@
+version = 2
+format_version = 1
+
+[layout]
+id = "hindi"
+name = "हिंदी"
+display_names = { en = "Hindi" }
+script = "Deva"
+languages = ["hi"]
+word_sources = [{ file = "hi-hunspell.dic.gz", format = "hunspell", role = "words" }]
+direction = "ltr"
+swipe_allowed = false
+
+[groups]
+consonants = [
+  "क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ", "ञ",
+  "ट", "ठ", "ड", "ढ", "ण", "त", "थ", "द", "ध", "न",
+  "प", "फ", "ब", "भ", "म", "य", "र", "ल", "व", "श",
+  "ष", "स", "ह",
+]
+conjuncts = ["क्ष", "ज्ञ", "श्र", "त्र"]
+ra = ["र"]
+
+[preview]
+starts_after = ["्"]
+keys = "$consonants + $conjuncts"
+
+[defaults]
+array = "matras"
+
+[array.matras]
+mode = "append"
+elements = ["्", "ा", "ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ"]
+
+[key."."]
+label = "."
+array = false
+
+[key.","]
+label = ","
+array = false
+
+[key."!"]
+label = "!"
+array = false
+
+[key."?"]
+label = "?"
+array = false
+
+[key."ं"]
+label = "ं"
+array = false
+
+[key."ँ"]
+label = "ँ"
+array = false
+
+[key."ॅ"]
+label = "ॅ"
+array = ["", "", "", "", "", "", "ऍ", "", "", ""]
+
+[key."ॉ"]
+label = "ॉ"
+array = false
+
+[key."ः"]
+label = "ः"
+array = false
+
+[key."़"]
+label = "़"
+array = false
+
+[key."ा"]
+label = "ा"
+array = ["्", "ा", "ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ"]
+
+[key."अ"]
+label = "अ"
+array = ["अ", "आ", "इ", "ई", "उ", "ऊ", "ए", "ऐ", "ओ", "औ"]
+
+[key."ृ"]
+label = "ृ"
+array = ["ॢ", "ऋ", "ॄ", "ॠ", "ॲ", "ऑ", "ऽ", "ॆ", "ॊ", "ऌ"]
+
+[key."।"]
+label = "।"
+array = ["॥", "॰", "ꣻ", "", "", "", "", "", "", ""]
+
+[key."\""]
+label = "\""
+array = ["“", "”", "", "", "", "", "", "", "", ""]
+
+[key."'"]
+label = "'"
+array = ["‘", "’", "", "", "", "", "", "", "", ""]
+
+[key."नुक्ता"]
+label = "़"
+array = false
+opens = { screen = "नुक्ता" }
+long_press = { lock = true }
+
+[key."रकार"]
+label = "्र"
+array = false
+opens = { screen = "रकार" }
+
+[key."रफार"]
+label = "र्"
+array = false
+opens = { screen = "रफार" }
+
+[key."ऱ्य"]
+label = "र्‍"
+array = false
+opens = { screen = "ऱ्य" }
+
+[key."चिन्हे"]
+label = "१२३"
+array = false
+opens = { screen = "चिन्हे", return = "toggle" }
+
+[key."-"]
+label = "-"
+array = ["–", "—", "", "", "", "", "", "", "", ""]
+
+[key."$"]
+label = "$"
+array = ["৳", "௹", "€", "₤", "¢", "£", "¥", "₰", "﷼", "₽"]
+
+[key.bksp]
+action = "backspace"
+array = false
+
+[key.space]
+action = "space"
+array = false
+long_press = { action = "layouts" }
+
+[key.enter]
+action = "enter"
+array = false
+
+[key.globe]
+action = "next_layout"
+array = false
+
+[key.previous]
+action = "previous_layout"
+array = false
+
+[key.emoji]
+action = "emoji"
+array = false
+
+[screen.main]
+keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ॅ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॉ", "@'", "ष", "स", "ह", "क्ष", "@ः", "@चिन्हे", "ज्ञ", "श्र", "त्र", "@नुक्ता", "@रकार", "@ऱ्य", "@रफार", "@previous", "@globe", "@emoji", "@space", "@enter"]
+
+[screen."नुक्ता"]
+generate = { base = "main", map = { "क" = "क़", "ख" = "ख़", "ग" = "ग़", "ज" = "ज़", "ड" = "ड़", "ढ" = "ढ़", "न" = "ऩ", "फ" = "फ़", "य" = "य़", "र" = "ऱ" }, add = ["@़"], others = "drop" }
+
+[screen."ऱ्य"]
+generate = { base = "main", map = { "य" = "र्‍य", "ह" = "र्‍ह" }, others = "drop" }
+
+[screen."रकार"]
+generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "्र", others = "keep" }
+
+[screen."रफार"]
+generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "र्", others = "keep" }
+
+[screen."चिन्हे"]
+keys = ["1", "2", "3", "१", "२", "३", "+", "@bksp", "4", "5", "6", "४", "५", "६", "−", "7", "8", "9", "७", "८", "९", "÷", "=", "#", "0", "*", ",", "०", ".", "×", "%", "₹", "@$", "√", "π", "~", "॰", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", "\"", "॥", "_", "@-", "^", "`", "|", "@चिन्हे", "@", "™", "©", "®", "&", "ॐ", "¶", "@previous", "@globe", "@emoji", "@space", "@enter"]
+array = false
+
+
+[inflection]
+affixes = "hi-hunspell.aff"

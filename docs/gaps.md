@@ -38,7 +38,7 @@ What the old project (`niruvt/swarachakra`) does that our model cannot express, 
 
 28. **Hive slots for new keys.** The old grid has no place for code 38, so the hive generator put the new keys in the first free slot: Bangla ৎ in slot 29 (the second ব of the old layout), Asomiya ৎ in slot 122 (ॉ's place), Odia ୟ in slot 49 (ॅ's place). Review on a phone (A1).
 
-29. **Dictionaries still missing.** No GPLv3-compatible word list was found for Marathi, Kannada, Odia and Punjabi (see `words/README.md`); Devanagari uses Hindi's list.
+29. **Dictionaries still missing.** No GPLv3-compatible word list was found for Marathi, Kannada, Odia and Punjabi (see `packs/README.md`); Devanagari uses Hindi's list.
 
 ## Shell-stage items
 

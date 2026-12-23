@@ -31,8 +31,8 @@ static Bytes take(JNIEnv *env, jbyteArray array) {
     return b;
 }
 
-static ScStr view(Bytes b) {
-    ScStr s = {b.data, b.len};
+static LpStr view(Bytes b) {
+    LpStr s = {b.data, b.len};
     return s;
 }
 
@@ -71,8 +71,8 @@ static jbyteArray with_status(JNIEnv *env, int32_t status, const uint8_t *data, 
     return finish(env, &o);
 }
 
-static ScEngine *engine_of(jlong handle) {
-    return (ScEngine *)(intptr_t)handle;
+static LpEngine *engine_of(jlong handle) {
+    return (LpEngine *)(intptr_t)handle;
 }
 
 JNIEXPORT jlongArray JNICALL NATIVE(newEngine)(JNIEnv *env, jclass cls, jbyteArray master,
@@ -80,7 +80,7 @@ JNIEXPORT jlongArray JNICALL NATIVE(newEngine)(JNIEnv *env, jclass cls, jbyteArr
     (void)cls;
     jsize count = layouts == NULL ? 0 : (*env)->GetArrayLength(env, layouts);
     Bytes *files = calloc(count > 0 ? (size_t)count : 1, sizeof(Bytes));
-    ScStr *views = calloc(count > 0 ? (size_t)count : 1, sizeof(ScStr));
+    LpStr *views = calloc(count > 0 ? (size_t)count : 1, sizeof(LpStr));
     for (jsize i = 0; i < count; i++) {
         jbyteArray item = (jbyteArray)(*env)->GetObjectArrayElement(env, layouts, i);
         files[i] = take(env, item);
@@ -89,7 +89,7 @@ JNIEXPORT jlongArray JNICALL NATIVE(newEngine)(JNIEnv *env, jclass cls, jbyteArr
     }
     Bytes m = take(env, master);
     Bytes s = take(env, settings);
-    ScEngine *engine = NULL;
+    LpEngine *engine = NULL;
     int32_t status = lp_engine_new(view(m), views, (size_t)count, view(s), &engine);
     for (jsize i = 0; i < count; i++) {
         free(files[i].data);
@@ -112,10 +112,10 @@ JNIEXPORT void JNICALL NATIVE(free)(JNIEnv *env, jclass cls, jlong handle) {
     lp_engine_free(engine_of(handle));
 }
 
-static ScStr *names(JNIEnv *env, jobjectArray ids, Bytes **storage, jsize *count) {
+static LpStr *names(JNIEnv *env, jobjectArray ids, Bytes **storage, jsize *count) {
     *count = ids == NULL ? 0 : (*env)->GetArrayLength(env, ids);
     *storage = calloc(*count > 0 ? (size_t)*count : 1, sizeof(Bytes));
-    ScStr *out = calloc(*count > 0 ? (size_t)*count : 1, sizeof(ScStr));
+    LpStr *out = calloc(*count > 0 ? (size_t)*count : 1, sizeof(LpStr));
     for (jsize i = 0; i < *count; i++) {
         jbyteArray item = (jbyteArray)(*env)->GetObjectArrayElement(env, ids, i);
         (*storage)[i] = take(env, item);
@@ -142,7 +142,7 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
     jsize int_count = (*env)->GetArrayLength(env, ints);
     (*env)->GetIntArrayRegion(env, ints, 0, int_count < 10 ? int_count : 10, i);
     (*env)->GetFloatArrayRegion(env, floats, 0, 10, f);
-    ScEvent e;
+    LpEvent e;
     memset(&e, 0, sizeof e);
     e.kind = (uint32_t)i[0];
     e.id = (uint32_t)i[1];
@@ -157,8 +157,8 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
     e.t = (uint64_t)t;
     e.x = f[0];
     e.y = f[1];
-    e.keyboard_rect = (ScRect){f[2], f[3], f[4], f[5]};
-    e.optical_center = (ScPoint){f[6], f[7]};
+    e.keyboard_rect = (LpRect){f[2], f[3], f[4], f[5]};
+    e.optical_center = (LpPoint){f[6], f[7]};
     e.chakra_radius_px = f[8];
     e.start_angle = f[9];
     Bytes body = take(env, text);
@@ -166,14 +166,14 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
 
     Bytes *key_storage = NULL;
     jsize key_count = 0;
-    ScStr *key_names = names(env, key_ids, &key_storage, &key_count);
-    ScKeyRect *rects = calloc(key_count > 0 ? (size_t)key_count : 1, sizeof(ScKeyRect));
+    LpStr *key_names = names(env, key_ids, &key_storage, &key_count);
+    LpKeyRect *rects = calloc(key_count > 0 ? (size_t)key_count : 1, sizeof(LpKeyRect));
     if (key_count > 0 && key_rects != NULL) {
         jfloat *r = calloc((size_t)key_count * 4, sizeof(jfloat));
         (*env)->GetFloatArrayRegion(env, key_rects, 0, key_count * 4, r);
         for (jsize k = 0; k < key_count; k++) {
             rects[k].key = key_names[k];
-            rects[k].rect = (ScRect){r[4 * k], r[4 * k + 1], r[4 * k + 2], r[4 * k + 3]};
+            rects[k].rect = (LpRect){r[4 * k], r[4 * k + 1], r[4 * k + 2], r[4 * k + 3]};
         }
         free(r);
     }
@@ -186,8 +186,8 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
 
     Bytes *angle_storage = NULL;
     jsize angle_count = 0;
-    ScStr *angle_names = names(env, angle_ids, &angle_storage, &angle_count);
-    ScKeyAngle *per_key = calloc(angle_count > 0 ? (size_t)angle_count : 1, sizeof(ScKeyAngle));
+    LpStr *angle_names = names(env, angle_ids, &angle_storage, &angle_count);
+    LpKeyAngle *per_key = calloc(angle_count > 0 ? (size_t)angle_count : 1, sizeof(LpKeyAngle));
     if (angle_count > 0) {
         jfloat *a = calloc((size_t)angle_count, sizeof(jfloat));
         (*env)->GetFloatArrayRegion(env, angles, 0, angle_count, a);
@@ -200,7 +200,7 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
     e.angles = per_key;
     e.angles_len = (size_t)angle_count;
 
-    const ScAction *actions = NULL;
+    const LpAction *actions = NULL;
     size_t count = 0;
     int32_t status = lp_handle_event(engine_of(handle), &e, &actions, &count);
 
@@ -232,10 +232,10 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
 JNIEXPORT jbyteArray JNICALL NATIVE(query)(JNIEnv *env, jclass cls, jlong handle, jint which,
                                            jbyteArray first, jbyteArray second) {
     (void)cls;
-    ScEngine *engine = engine_of(handle);
+    LpEngine *engine = engine_of(handle);
     Bytes a = take(env, first);
     Bytes b = take(env, second);
-    ScStr out = {NULL, 0};
+    LpStr out = {NULL, 0};
     int32_t status;
     switch (which) {
     case 0:
@@ -274,7 +274,7 @@ JNIEXPORT jbyteArray JNICALL NATIVE(query)(JNIEnv *env, jclass cls, jlong handle
 JNIEXPORT jint JNICALL NATIVE(load)(JNIEnv *env, jclass cls, jlong handle, jint which,
                                     jbyteArray first, jbyteArray second) {
     (void)cls;
-    ScEngine *engine = engine_of(handle);
+    LpEngine *engine = engine_of(handle);
     Bytes a = take(env, first);
     Bytes b = take(env, second);
     int32_t status;
@@ -334,7 +334,7 @@ JNIEXPORT jint JNICALL NATIVE(addWordSource)(JNIEnv *env, jclass cls, jlong hand
 
 JNIEXPORT jbyteArray JNICALL NATIVE(compileLexicon)(JNIEnv *env, jclass cls, jlong handle) {
     (void)cls;
-    ScBuffer buffer = {NULL, 0, 0};
+    LpBuffer buffer = {NULL, 0, 0};
     int32_t status = lp_compile_lexicon(engine_of(handle), &buffer);
     jbyteArray result = with_status(env, status, buffer.ptr, status == LP_OK ? buffer.len : 0);
     lp_free_buffer(buffer);
@@ -344,7 +344,7 @@ JNIEXPORT jbyteArray JNICALL NATIVE(compileLexicon)(JNIEnv *env, jclass cls, jlo
 JNIEXPORT jbyteArray JNICALL NATIVE(tomlToJson)(JNIEnv *env, jclass cls, jbyteArray toml) {
     (void)cls;
     Bytes t = take(env, toml);
-    ScBuffer buffer = {NULL, 0, 0};
+    LpBuffer buffer = {NULL, 0, 0};
     int32_t status = lp_toml_to_json(view(t), &buffer);
     free(t.data);
     jbyteArray result = with_status(env, status, buffer.ptr, buffer.len);
@@ -360,12 +360,12 @@ JNIEXPORT jbyteArray JNICALL NATIVE(checkPack)(JNIEnv *env, jclass cls, jbyteArr
     Bytes *content_storage = NULL;
     jsize path_count = 0;
     jsize content_count = 0;
-    ScStr *path_views = names(env, paths, &path_storage, &path_count);
-    ScStr *content_views = names(env, contents, &content_storage, &content_count);
+    LpStr *path_views = names(env, paths, &path_storage, &path_count);
+    LpStr *content_views = names(env, contents, &content_storage, &content_count);
     Bytes m = take(env, manifest);
     Bytes s = take(env, signature);
     Bytes k = take(env, keys);
-    ScBuffer buffer = {NULL, 0, 0};
+    LpBuffer buffer = {NULL, 0, 0};
     size_t count = (size_t)(path_count < content_count ? path_count : content_count);
     int32_t status = lp_check_pack(view(m), view(s), path_views, content_views, count,
                                    k.data, k.len / 32, &buffer);

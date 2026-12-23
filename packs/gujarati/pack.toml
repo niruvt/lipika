@@ -1,0 +1,20 @@
+id = "gujarati"
+name = "ગુજરાતી"
+version = 2
+licence = "GPL-3.0-or-later"
+
+[[imported]]
+path = "gu-hunspell.dic.gz"
+licence = "GPL-1.0-or-later"
+source = "LibreOffice dictionaries (https://github.com/LibreOffice/dictionaries), gu_IN/gu_IN.dic (Utkarsh), gzip-compressed"
+notes = "GPL with no version named, so any version may be chosen"
+
+[[imported]]
+path = "gu_IN-README.txt"
+licence = "GPL-1.0-or-later"
+source = "LibreOffice dictionaries (https://github.com/LibreOffice/dictionaries), gu_IN/ (readme)"
+
+[[imported]]
+path = "names-gu.tsv.gz"
+licence = "Unicode-3.0"
+source = "CLDR 49 common/annotations/gu.xml and common/annotationsDerived/gu.xml (https://github.com/unicode-org/cldr), converted by scripts/emoji-names.py"

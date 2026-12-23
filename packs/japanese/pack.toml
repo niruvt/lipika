@@ -1,0 +1,39 @@
+id = "japanese"
+name = "日本語"
+version = 4
+licence = "GPL-3.0-or-later"
+
+[[imported]]
+path = "ja-naist-COPYING.txt"
+licence = "BSD-3-Clause"
+source = "NAIST-jdic 0.6.3b, COPYING, converted to UTF-8"
+
+[[imported]]
+path = "ja-naist-README.txt"
+licence = "BSD-3-Clause"
+source = "NAIST-jdic 0.6.3b, about the data and its source"
+
+[[imported]]
+path = "ja-naist-matrix.txt.gz"
+licence = "BSD-3-Clause"
+source = "NAIST-jdic 0.6.3b for MeCab, matrix.def, mirror https://github.com/phoepsilonix/mecab-naist-jdic, converted by scripts/naist-dict.py"
+
+[[imported]]
+path = "ja-naist-words.txt.gz"
+licence = "BSD-3-Clause"
+source = "NAIST-jdic 0.6.3b for MeCab (Nara Institute of Science and Technology), mirror https://github.com/phoepsilonix/mecab-naist-jdic, converted by scripts/naist-dict.py"
+
+[[imported]]
+path = "ja-skk-README.txt"
+licence = "GPL-2.0-or-later"
+source = "https://github.com/skk-dev/dict (licence notice)"
+
+[[imported]]
+path = "ja-skk-jisyo-l.txt.gz"
+licence = "GPL-2.0-or-later"
+source = "SKK-JISYO.L from https://github.com/skk-dev/dict, converted by scripts/skk-dict.py"
+
+[[imported]]
+path = "names-ja.tsv.gz"
+licence = "Unicode-3.0"
+source = "CLDR 49 common/annotations/ja.xml and common/annotationsDerived/ja.xml (https://github.com/unicode-org/cldr), converted by scripts/emoji-names.py"

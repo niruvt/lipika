@@ -1,0 +1,164 @@
+version = 2
+format_version = 1
+
+[layout]
+id = "bangla"
+name = "বাংলা"
+display_names = { en = "Bangla" }
+script = "Beng"
+languages = ["bn"]
+word_sources = [{ file = "bn-freq.txt.gz", format = "freq", role = "words" }]
+direction = "ltr"
+swipe_allowed = false
+
+[groups]
+consonants = [
+  "ক", "খ", "গ", "ঘ", "ঙ", "চ", "ছ", "জ", "ঝ", "ঞ",
+  "ট", "ঠ", "ড", "ঢ", "ণ", "ত", "থ", "দ", "ধ", "ন",
+  "প", "ফ", "ব", "ভ", "ম", "য", "র", "ল", "শ", "ষ",
+  "স", "হ",
+]
+conjuncts = ["ক্ষ", "জ্ঞ", "শ্র", "ত্র"]
+ra = ["র"]
+
+[preview]
+starts_after = ["্"]
+keys = "$consonants + $conjuncts"
+
+[defaults]
+array = "matras"
+
+[array.matras]
+mode = "append"
+elements = ["্", "া", "ি", "ী", "ু", "ূ", "ে", "ৈ", "ো", "ৌ"]
+
+[key."."]
+label = "."
+array = false
+
+[key.","]
+label = ","
+array = false
+
+[key."!"]
+label = "!"
+array = false
+
+[key."?"]
+label = "?"
+array = false
+
+[key."ং"]
+label = "ং"
+array = false
+
+[key."ঁ"]
+label = "ঁ"
+array = false
+
+[key."্য"]
+label = "্য"
+array = false
+
+[key."ঃ"]
+label = "ঃ"
+array = false
+
+[key."়"]
+label = "়"
+array = false
+
+[key."া"]
+label = "া"
+array = ["্", "া", "ি", "ী", "ু", "ূ", "ে", "ৈ", "ো", "ৌ"]
+
+[key."অ"]
+label = "অ"
+array = ["অ", "আ", "ই", "ঈ", "উ", "ঊ", "এ", "ঐ", "ও", "ঔ"]
+
+[key."ৃ"]
+label = "ৃ"
+array = ["ৢ", "ঋ", "ৄ", "ৠ", "ৣ", "ৡ", "ঽ", "ৗ", "", "ঌ"]
+
+[key."।"]
+label = "।"
+array = ["॥", "৽", "ꣻ", "", "", "", "", "", "", ""]
+
+[key."\""]
+label = "\""
+array = ["“", "”", "", "", "", "", "", "", "", ""]
+
+[key."'"]
+label = "'"
+array = ["‘", "’", "", "", "", "", "", "", "", ""]
+
+[key."নুক্তা"]
+label = "়"
+array = false
+opens = { screen = "নুক্তা" }
+long_press = { lock = true }
+
+[key."র-ফলা"]
+label = "্র"
+array = false
+opens = { screen = "র-ফলা" }
+
+[key."রেফ"]
+label = "র্"
+array = false
+opens = { screen = "রেফ" }
+
+[key."চিহ্ন"]
+label = "১২৩"
+array = false
+opens = { screen = "চিহ্ন", return = "toggle" }
+
+[key."-"]
+label = "-"
+array = ["–", "—", "", "", "", "", "", "", "", ""]
+
+[key."$"]
+label = "$"
+array = ["৳", "௹", "€", "₤", "¢", "£", "¥", "₰", "﷼", "₽"]
+
+[key.bksp]
+action = "backspace"
+array = false
+
+[key.space]
+action = "space"
+array = false
+long_press = { action = "layouts" }
+
+[key.enter]
+action = "enter"
+array = false
+
+[key.globe]
+action = "next_layout"
+array = false
+
+[key.previous]
+action = "previous_layout"
+array = false
+
+[key.emoji]
+action = "emoji"
+array = false
+
+[screen.main]
+keys = ["@.", "ক", "খ", "গ", "ঘ", "ঙ", "@bksp", "@,", "@া", "চ", "ছ", "জ", "ঝ", "ঞ", "@!", "ট", "ঠ", "ড", "ঢ", "ণ", "@ং", "@?", "@অ", "ত", "থ", "দ", "ধ", "ন", "@ঁ", "@।", "প", "ফ", "ব", "ভ", "ম", "@্য", "@\"", "@ৃ", "য", "র", "ল", "শ", "@'", "ষ", "স", "হ", "ৎ", "ক্ষ", "জ্ঞ", "@ঃ", "@চিহ্ন", "শ্র", "ত্র", "@নুক্তা", "@র-ফলা", "@রেফ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+
+[screen."নুক্তা"]
+generate = { base = "main", map = { "ড" = "ড়", "ঢ" = "ঢ়", "য" = "য়" }, add = ["@়"], others = "drop" }
+
+[screen."র-ফলা"]
+generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "্র", others = "keep" }
+
+[screen."রেফ"]
+generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "র্", others = "keep" }
+
+[screen."চিহ্ন"]
+keys = ["1", "2", "3", "১", "২", "৩", "+", "@bksp", "4", "5", "6", "৪", "৫", "৬", "−", "7", "8", "9", "৭", "৮", "৯", "÷", "=", "#", "0", "*", ",", "০", ".", "×", "%", "₹", "@$", "√", "π", "~", "৽", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", "\"", "॥", "_", "@-", "^", "`", "|", "@চিহ্ন", "@", "™", "©", "®", "&", "ॐ", "¶", "@previous", "@globe", "@emoji", "@space", "@enter"]
+array = false
+

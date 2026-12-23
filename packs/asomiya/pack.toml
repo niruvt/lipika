@@ -1,0 +1,19 @@
+id = "asomiya"
+name = "অসমীয়া"
+version = 2
+licence = "GPL-3.0-or-later"
+
+[[imported]]
+path = "as-hunspell.dic.gz"
+licence = "GPL-3.0-only"
+source = "LibreOffice dictionaries (https://github.com/LibreOffice/dictionaries), as_IN/as_IN.dic (Lachit), gzip-compressed"
+
+[[imported]]
+path = "as_IN-README.txt"
+licence = "GPL-3.0-only"
+source = "LibreOffice dictionaries (https://github.com/LibreOffice/dictionaries), as_IN/ (readme)"
+
+[[imported]]
+path = "names-as.tsv.gz"
+licence = "Unicode-3.0"
+source = "CLDR 49 common/annotations/as.xml and common/annotationsDerived/as.xml (https://github.com/unicode-org/cldr), converted by scripts/emoji-names.py"

@@ -1,0 +1,9 @@
+id = "odia"
+name = "ଓଡ଼ିଆ"
+version = 2
+licence = "GPL-3.0-or-later"
+
+[[imported]]
+path = "names-or.tsv.gz"
+licence = "Unicode-3.0"
+source = "CLDR 49 common/annotations/or.xml and common/annotationsDerived/or.xml (https://github.com/unicode-org/cldr), converted by scripts/emoji-names.py"

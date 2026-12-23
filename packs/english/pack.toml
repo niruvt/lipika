@@ -1,0 +1,9 @@
+id = "english"
+name = "English"
+version = 1
+licence = "GPL-3.0-or-later"
+
+[[imported]]
+path = "en-freq.txt.gz"
+licence = "CC-BY-SA-4.0"
+source = "FrequencyWords (https://github.com/hermitdave/FrequencyWords, Hermit Dave, from OpenSubtitles), content/2018/en/en_50k.txt"

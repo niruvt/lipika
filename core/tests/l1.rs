@@ -4,8 +4,8 @@ use lipika_core::layout::{self, Key};
 use lipika_core::layout::{ConversionEngine, ConversionFormat};
 use lipika_core::message::ids;
 
-const JAPANESE: &[u8] = include_bytes!("../../packs/japanese/japanese.toml");
-const KOREAN: &[u8] = include_bytes!("../../packs/korean/korean.toml");
+const JAPANESE: &[u8] = include_bytes!("../../packs/japanese/layout.toml");
+const KOREAN: &[u8] = include_bytes!("../../packs/korean/layout.toml");
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const DEFAULTS: &[u8] = b"format_version = 1\n";
 const ROW: usize = 11;
@@ -389,7 +389,7 @@ fn japanese_converts_with_the_bundled_skk_dictionary() {
         .find(|s| s.format == ConversionFormat::Skk)
         .expect("SKK source");
     let path = format!(
-        "{}/../packs/japanese/{}",
+        "{}/../packs/japanese/imported/{}",
         env!("CARGO_MANIFEST_DIR"),
         skk.file
     );

@@ -1,0 +1,314 @@
+version = 4
+format_version = 1
+
+[layout]
+id = "japanese"
+name = "日本語"
+display_names = { en = "Japanese" }
+script = "Jpan"
+languages = ["ja"]
+direction = "ltr"
+swipe_allowed = false
+conversion = { engine = "lattice", sources = [{ file = "ja-naist-words.txt.gz", format = "lattice_words" }, { file = "ja-naist-matrix.txt.gz", format = "lattice_matrix" }, { file = "ja-skk-jisyo-l.txt.gz", format = "skk" }] }
+
+[inflection]
+
+[[inflection.class]]
+name = "a"
+starts = ["あ"]
+
+[[inflection.class]]
+name = "b"
+starts = ["ば", "び", "ぶ", "べ", "ぼ", "ん"]
+
+[[inflection.class]]
+name = "c"
+starts = ["ち", "っ"]
+
+[[inflection.class]]
+name = "d"
+starts = ["だ", "ぢ", "づ", "で", "ど"]
+
+[[inflection.class]]
+name = "e"
+starts = ["え"]
+
+[[inflection.class]]
+name = "g"
+starts = ["が", "ぎ", "ぐ", "げ", "ご", "い"]
+
+[[inflection.class]]
+name = "h"
+starts = ["は", "ひ", "ふ", "へ", "ほ"]
+
+[[inflection.class]]
+name = "i"
+starts = ["い"]
+
+[[inflection.class]]
+name = "j"
+starts = ["じ"]
+
+[[inflection.class]]
+name = "k"
+starts = ["か", "き", "く", "け", "こ", "い", "っ"]
+
+[[inflection.class]]
+name = "m"
+starts = ["ま", "み", "む", "め", "も", "ん"]
+
+[[inflection.class]]
+name = "n"
+starts = ["な", "に", "ぬ", "ね", "の", "ん"]
+
+[[inflection.class]]
+name = "o"
+starts = ["お"]
+
+[[inflection.class]]
+name = "p"
+starts = ["ぱ", "ぴ", "ぷ", "ぺ", "ぽ"]
+
+[[inflection.class]]
+name = "r"
+starts = ["ら", "り", "る", "れ", "ろ", "っ"]
+
+[[inflection.class]]
+name = "s"
+starts = ["さ", "し", "す", "せ", "そ"]
+
+[[inflection.class]]
+name = "t"
+starts = ["た", "ち", "つ", "て", "と", "っ"]
+
+[[inflection.class]]
+name = "u"
+starts = ["う"]
+
+[[inflection.class]]
+name = "w"
+starts = ["わ", "い", "う", "え", "お", "っ"]
+
+[[inflection.class]]
+name = "y"
+starts = ["や", "ゆ", "よ"]
+
+[[inflection.class]]
+name = "z"
+starts = ["ざ", "じ", "ず", "ぜ", "ぞ"]
+
+[defaults]
+array = false
+
+[array.yoon]
+mode = "append"
+elements = ["ゃ", "", "ゅ", "", "ょ"]
+
+[array.yoon_kata]
+mode = "append"
+elements = ["ャ", "", "ュ", "", "ョ"]
+
+[key."あ"]
+label = "あ"
+array = ["あ", "い", "う", "え", "お"]
+
+[key."か"]
+label = "か"
+array = ["か", "き", "く", "け", "こ"]
+
+[key."さ"]
+label = "さ"
+array = ["さ", "し", "す", "せ", "そ"]
+
+[key."た"]
+label = "た"
+array = ["た", "ち", "つ", "て", "と"]
+
+[key."な"]
+label = "な"
+array = ["な", "に", "ぬ", "ね", "の"]
+
+[key."は"]
+label = "は"
+array = ["は", "ひ", "ふ", "へ", "ほ"]
+
+[key."ま"]
+label = "ま"
+array = ["ま", "み", "む", "め", "も"]
+
+[key."や"]
+label = "や"
+array = ["や", "", "ゆ", "𛀁", "よ"]
+
+[key."ら"]
+label = "ら"
+array = ["ら", "り", "る", "れ", "ろ"]
+
+[key."わ"]
+label = "わ"
+array = ["わ", "ゐ", "𛄟", "ゑ", "を"]
+
+[key."ヤ"]
+label = "ヤ"
+array = ["ヤ", "𛄠", "ユ", "𛄡", "ヨ"]
+
+[key."、"]
+label = "、"
+array = ["、", "。", "「", "」"]
+
+[key."々"]
+label = "々"
+array = ["ゝ", "ゞ", "ヽ", "ヾ", "々", "〻", "〆"]
+
+[key."ゟ"]
+label = "ゟ"
+array = ["ゟ", "ヿ", "〼", "𪜈", "𬼀", "𬼂", "𬻿"]
+
+[key."き"]
+label = "き"
+array = "yoon"
+
+[key."し"]
+label = "し"
+array = "yoon"
+
+[key."ち"]
+label = "ち"
+array = "yoon"
+
+[key."に"]
+label = "に"
+array = "yoon"
+
+[key."ひ"]
+label = "ひ"
+array = "yoon"
+
+[key."み"]
+label = "み"
+array = "yoon"
+
+[key."り"]
+label = "り"
+array = "yoon"
+
+[key."拗音"]
+label = "拗音"
+opens = { screen = "拗音" }
+
+[key."拗音濁"]
+label = "拗音"
+opens = { screen = "拗音濁" }
+
+[key."拗音半濁"]
+label = "拗音"
+opens = { screen = "拗音半濁" }
+
+[key."拗音カナ"]
+label = "拗音"
+opens = { screen = "拗音カナ" }
+
+[key."拗音カナ濁"]
+label = "拗音"
+opens = { screen = "拗音カナ濁" }
+
+[key."拗音カナ半濁"]
+label = "拗音"
+opens = { screen = "拗音カナ半濁" }
+
+[key."濁点"]
+label = "゛"
+opens = { screen = "濁点", return = "after_one" }
+
+[key."半濁点"]
+label = "゜"
+opens = { screen = "半濁点", return = "after_one" }
+
+[key."小"]
+label = "小"
+opens = { screen = "小", return = "after_one" }
+
+[key."濁点カナ"]
+label = "゛"
+opens = { screen = "濁点カナ", return = "after_one" }
+
+[key."半濁点カナ"]
+label = "゜"
+opens = { screen = "半濁点カナ", return = "after_one" }
+
+[key."小カナ"]
+label = "小"
+opens = { screen = "小カナ", return = "after_one" }
+
+[key."かな"]
+label = "カナ"
+opens = { screen = "カナ", return = "toggle" }
+
+[key."記号"]
+label = "123"
+opens = { screen = "記号", return = "toggle" }
+
+[key.bksp]
+action = "backspace"
+
+[key.space]
+action = "space"
+long_press = { action = "layouts" }
+
+[key.enter]
+action = "enter"
+
+[key.globe]
+action = "next_layout"
+
+[key.previous]
+action = "previous_layout"
+
+[key.emoji]
+action = "emoji"
+
+[screen.main]
+keys = ["@あ", "@か", "@さ", "@た", "@な", "@は", "@ま", "@や", "@ら", "@わ", "ん", "っ", "ー", "@、", "@々", "@ゟ", "@拗音", "@濁点", "@半濁点", "@小", "@かな", "@記号", "@bksp", "@previous", "@globe", "@emoji", "@space", "@enter"]
+
+[screen."拗音"]
+generate = { base = "main", map = { "か" = "@き", "さ" = "@し", "た" = "@ち", "な" = "@に", "は" = "@ひ", "ま" = "@み", "ら" = "@り" }, others = "drop" }
+
+[screen."記号"]
+keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "！", "？", "・", "〜", "…", "（", "）", "『", "』", "【", "】", "〈", "〉", "《", "》", "〔", "〕", "＋", "－", "＝", "×", "÷", "％", "＃", "＆", "＊", "＠", "／", "：", "；", "￥", "〒", "※", "→", "←", "↑", "↓", "○", "△", "□", "@記号", "@bksp", "@previous", "@globe", "@emoji", "@space", "@enter"]
+
+[screen."拗音濁"]
+generate = { base = "拗音", suffix = "゙", compose = true }
+
+[screen."拗音半濁"]
+generate = { base = "拗音", suffix = "゚", compose = true }
+
+[screen."拗音カナ"]
+generate = { base = "拗音", map = { "き" = "キ", "し" = "シ", "ち" = "チ", "に" = "ニ", "ひ" = "ヒ", "み" = "ミ", "り" = "リ" }, others = "drop" }
+array = "yoon_kata"
+
+[screen."拗音カナ濁"]
+generate = { base = "拗音カナ", suffix = "゙", compose = true }
+
+[screen."拗音カナ半濁"]
+generate = { base = "拗音カナ", suffix = "゚", compose = true }
+
+[screen."濁点"]
+generate = { base = "main", suffix = "゙", elements = true, compose = true, map = { "拗音" = "@拗音濁" } }
+
+[screen."半濁点"]
+generate = { base = "main", suffix = "゚", elements = true, compose = true, map = { "拗音" = "@拗音半濁" } }
+
+[screen."小"]
+generate = { base = "main", map = { "あ" = "ぁ", "い" = "ぃ", "う" = "ぅ", "え" = "ぇ", "お" = "ぉ", "か" = "ゕ", "け" = "ゖ", "つ" = "っ", "や" = "ゃ", "ゆ" = "ゅ", "よ" = "ょ", "わ" = "ゎ", "ゐ" = "𛅐", "ゑ" = "𛅑", "を" = "𛅒" }, elements = true, others = "drop" }
+
+[screen."カナ"]
+generate = { base = "main", map = { "あ" = "ア", "い" = "イ", "う" = "ウ", "え" = "エ", "お" = "オ", "か" = "カ", "き" = "キ", "く" = "ク", "け" = "ケ", "こ" = "コ", "さ" = "サ", "し" = "シ", "す" = "ス", "せ" = "セ", "そ" = "ソ", "た" = "タ", "ち" = "チ", "つ" = "ツ", "て" = "テ", "と" = "ト", "な" = "ナ", "に" = "ニ", "ぬ" = "ヌ", "ね" = "ネ", "の" = "ノ", "は" = "ハ", "ひ" = "ヒ", "ふ" = "フ", "へ" = "ヘ", "ほ" = "ホ", "ま" = "マ", "み" = "ミ", "む" = "ム", "め" = "メ", "も" = "モ", "ら" = "ラ", "り" = "リ", "る" = "ル", "れ" = "レ", "ろ" = "ロ", "わ" = "ワ", "ゐ" = "ヰ", "𛄟" = "𛄢", "ゑ" = "ヱ", "を" = "ヲ", "ん" = "ン", "っ" = "ッ", "や" = "@ヤ", "拗音" = "@拗音カナ", "濁点" = "@濁点カナ", "半濁点" = "@半濁点カナ", "小" = "@小カナ" }, elements = true }
+
+[screen."濁点カナ"]
+generate = { base = "カナ", suffix = "゙", elements = true, compose = true, map = { "拗音カナ" = "@拗音カナ濁" } }
+
+[screen."半濁点カナ"]
+generate = { base = "カナ", suffix = "゚", elements = true, compose = true, map = { "拗音カナ" = "@拗音カナ半濁" } }
+
+[screen."小カナ"]
+generate = { base = "カナ", map = { "ア" = "ァ", "イ" = "ィ", "ウ" = "ゥ", "エ" = "ェ", "オ" = "ォ", "カ" = "ヵ", "ケ" = "ヶ", "ツ" = "ッ", "ヤ" = "ャ", "ユ" = "ュ", "ヨ" = "ョ", "ワ" = "ヮ", "ヰ" = "𛅤", "ヱ" = "𛅥", "ヲ" = "𛅦", "ン" = "𛅧" }, elements = true, others = "drop" }

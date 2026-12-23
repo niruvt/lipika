@@ -11,5 +11,5 @@ Debug builds, and since A5 release builds too, are signed with the committed `de
 ## kotlin (L71–L75)
 Kotlin compiles for Java 17.
 
-## copyCoreAssets and preBuild (L77–L89)
-Before every build, the repository's `layouts/`, `i18n/`, `speech/`, `words/` and `keys/` folders are copied into the app's assets, skipping empty folders, so the app always ships exactly the files the core is tested with, without keeping copies in `android/`. Since P3 the app carries only Latin's layout and word list; every other language comes as a language pack installed at run time. `keys/` holds the public key the app checks packs with, once the user has made it (`scripts/pack-key.sh`); without it the app refuses every pack.
+## copyCoreAssets and preBuild (L77–L93)
+Before every build, the repository's `layouts/` (the master file), `i18n/`, `speech/` and `keys/` folders are copied into the app's assets, skipping empty folders, so the app always ships exactly the files the core is tested with, without keeping copies in `android/`. The English pack is copied too, flattened into `packs/english/` as an installed pack would be: its hand-written TOML files (not its source `pack.toml`) and its imported files side by side. Every other language comes as a language pack installed at run time. `keys/` holds the public key the app checks packs with, once the user has made it (`scripts/pack-key.sh`); without it the app refuses every pack.

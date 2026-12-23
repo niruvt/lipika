@@ -1,0 +1,25 @@
+id = "marathi"
+name = "मराठी"
+version = 2
+licence = "GPL-3.0-or-later"
+
+[[imported]]
+path = "mr-hunspell.aff"
+licence = "GPL-3.0-only"
+source = "Shantanu Oak and Omkar Joshi, https://github.com/shantanuo/marathi_spell_check, dicts/mr_IN.aff (commit 743c56f, 2021-02-08)"
+
+[[imported]]
+path = "mr-hunspell.dic.gz"
+licence = "GPL-3.0-only"
+source = "Shantanu Oak and Omkar Joshi, https://github.com/shantanuo/marathi_spell_check, dicts/mr_IN.dic (commit 743c56f, 2021-02-08), gzip-compressed"
+notes = "GPL-3.0 as published there; the user is confirming distribution rights with the author"
+
+[[imported]]
+path = "mr_IN-oak-README.txt"
+licence = "GPL-3.0-only"
+source = "Shantanu Oak and Omkar Joshi, https://github.com/shantanuo/marathi_spell_check (readme, commit 743c56f)"
+
+[[imported]]
+path = "names-mr.tsv.gz"
+licence = "Unicode-3.0"
+source = "CLDR 49 common/annotations/mr.xml and common/annotationsDerived/mr.xml (https://github.com/unicode-org/cldr), converted by scripts/emoji-names.py"

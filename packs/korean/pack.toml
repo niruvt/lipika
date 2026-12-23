@@ -1,0 +1,9 @@
+id = "korean"
+name = "한국어"
+version = 3
+licence = "GPL-3.0-or-later"
+
+[[imported]]
+path = "names-ko.tsv.gz"
+licence = "Unicode-3.0"
+source = "CLDR 49 common/annotations/ko.xml and common/annotationsDerived/ko.xml (https://github.com/unicode-org/cldr), converted by scripts/emoji-names.py"

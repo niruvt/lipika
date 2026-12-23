@@ -18,6 +18,7 @@ use crate::message::{Message, Parsed};
 
 const TOP_FIELDS: &[&str] = &[
     "format_version",
+    "version",
     "layout",
     "defaults",
     "array",

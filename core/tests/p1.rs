@@ -4,11 +4,12 @@ use lipika_core::message::ids;
 use lipika_core::pack::{check_pack, Pack, PackRole};
 use sha2::{Digest, Sha256};
 
-const MARATHI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");
-const HINDI: &[u8] = include_bytes!("../../packs/hindi/hindi.toml");
-const LATIN: &[u8] = include_bytes!("../../layouts/latin.toml");
+const MARATHI: &[u8] = include_bytes!("../../packs/marathi/layout.toml");
+const HINDI: &[u8] = include_bytes!("../../packs/hindi/layout.toml");
+const LATIN: &[u8] = include_bytes!("../../packs/english/layout.toml");
 const WORDS: &[u8] = "घर\t9\nघराला\t3\n".as_bytes();
 const NOTICE: &[u8] = b"Test notice.\n";
+const PLACEMENT: &[u8] = b"version = 3\n[placement.marathi]\nmain_grid = \"indic_main\"\n";
 const DEFAULTS: &[u8] = b"format_version = 1\n";
 
 fn key() -> SigningKey {
@@ -44,6 +45,7 @@ fn sign(key: &SigningKey, manifest: &[u8]) -> Vec<u8> {
 fn listed() -> Vec<(&'static str, &'static str, &'static [u8])> {
     vec![
         ("marathi.toml", "layout", MARATHI),
+        ("android.toml", "placement", PLACEMENT),
         ("mr-words.txt", "words", WORDS),
         ("NOTICE.txt", "notice", NOTICE),
     ]
@@ -110,13 +112,13 @@ fn test_78_pack_check() {
     );
 
     let mut changed = given(&files);
-    changed[1].1 = b"changed\t1\n";
+    changed[2].1 = b"changed\t1\n";
     assert_eq!(
         errors(check_pack(&text, &signature, &changed, &trusted)),
         [ids::PACK_HASH_MISMATCH]
     );
 
-    let missing = &given(&files)[..2];
+    let missing = &given(&files)[..3];
     assert_eq!(
         errors(check_pack(&text, &signature, missing, &trusted)),
         [ids::PACK_FILE_MISSING]
@@ -152,6 +154,22 @@ fn test_78_pack_check() {
     assert!(found.iter().all(|id| !id.starts_with("pack-")), "{found:?}");
 }
 
+#[test]
+fn a_placement_must_carry_the_pack_version() {
+    let signer = key();
+    let trusted = [signer.verifying_key().to_bytes()];
+    for bad in [&b"version = 2\n"[..], b"version = \"3\"\n", b"[placement\n"] {
+        let mut files = listed();
+        files[1].2 = bad;
+        let text = manifest(1, &files);
+        let signature = sign(&signer, &text);
+        assert_eq!(
+            errors(check_pack(&text, &signature, &given(&files), &trusted)),
+            [ids::PACK_PLACEMENT_INVALID]
+        );
+    }
+}
+
 fn ids_of(e: &Engine) -> Vec<String> {
     e.layout_info().into_iter().map(|l| l.id).collect()
 }
@@ -166,20 +184,20 @@ fn engine(master: &[u8], settings: &[u8]) -> Engine {
 #[test]
 fn test_79_installed_layouts() {
     let e = engine(b"format_version = 1\n", DEFAULTS);
-    assert_eq!(ids_of(&e), ["hindi", "latin", "marathi"]);
-    assert_eq!(e.state().layout, "hindi");
+    assert_eq!(ids_of(&e), ["english", "hindi", "marathi"]);
+    assert_eq!(e.state().layout, "english");
     let e = engine(
         b"format_version = 1\nlayouts = [\"marathi.toml\", \"gone.toml\"]\n",
         DEFAULTS,
     );
-    assert_eq!(ids_of(&e), ["marathi", "hindi", "latin"]);
+    assert_eq!(ids_of(&e), ["marathi", "english", "hindi"]);
     assert_eq!(e.state().layout, "marathi");
-    let settings = b"format_version = 1\n[global]\nlayout_order = [\"latin\"]\n";
+    let settings = b"format_version = 1\n[global]\nlayout_order = [\"english\"]\n";
     let e = engine(
         b"format_version = 1\nlayouts = [\"marathi.toml\"]\n",
         settings,
     );
-    assert_eq!(e.state().layout, "latin");
+    assert_eq!(e.state().layout, "english");
     let signer = key();
     let files = listed();
     let text = manifest(1, &files);

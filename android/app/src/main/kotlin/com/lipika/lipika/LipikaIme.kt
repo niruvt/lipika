@@ -45,7 +45,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
 
     override fun onCreate() {
         super.onCreate()
-        hive = Hive(Engine.tomlToJson(Prefs.asset(this, HIVE)))
+        hive = Prefs.hive(this)
         build()
     }
 
@@ -63,6 +63,8 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         engine?.close()
         engine = null
         builtVersion = Prefs.version(this)
+        hive.setPacks(Prefs.placements(this))
+        emojiData = null
         level = Prefs.level(this, hive.defaultLevel).coerceIn(1, hive.levels)
         suggestionsOn = Prefs.suggestions(this)
         try {
@@ -126,13 +128,10 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
             return
         }
         emojiLoading = true
+        val enabledPacks = layouts.mapNotNull { it.pack }.toSet()
         Thread({
-            val locale = Locale.getDefault().language
             val list = Packs.file(this, EMOJI_PACK, "emoji-test.txt.gz")
-            val names = setOf(locale, "en").mapNotNull { name ->
-                Packs.file(this, EMOJI_PACK, "names-$name.tsv.gz")?.let { name to it }
-            }
-            val data = EmojiData(list, names)
+            val data = EmojiData(list, emojiNames(enabledPacks))
             handler.post {
                 emojiData = data
                 emojiLoading = false
@@ -140,6 +139,21 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
                 keyboard?.refresh()
             }
         }, "lipika-emoji").start()
+    }
+
+    private fun emojiNames(enabled: Set<String>): List<Pair<String, ByteArray>> {
+        val ui = Locale.getDefault().language
+        val names = ArrayList<Pair<String, ByteArray>>()
+        for (pack in Packs.installed(this)) {
+            for (file in pack.emojiNames) {
+                val locale = file.removePrefix("names-").substringBefore('.')
+                val wanted = pack.id == EMOJI_PACK || pack.id in enabled || locale == ui || locale == "en"
+                if (wanted && names.none { it.first == locale }) {
+                    Packs.file(this, pack.id, file)?.let { names.add(locale to it) }
+                }
+            }
+        }
+        return names
     }
 
     private fun addEmoji(engine: Engine, data: EmojiData) {
@@ -391,7 +405,6 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
 
     companion object {
         private const val TAG = "lipika"
-        private const val HIVE = "shell/hive.toml"
         private const val DAY_MS = 86_400_000L
         private const val CONTEXT_CHARS = 256
         private const val EMOJI_PACK = "emoji"

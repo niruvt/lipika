@@ -1,4 +1,0 @@
-# packs/hindi/licences.toml
-
-## Licences (L1–L5)
-The SPDX licence expression of every file in the hindi pack, one line per file, read by `scripts/pack-build.py` into `pack.toml`. The layout file is the project's own (GPL-3.0-or-later); the other files keep their upstream licences, as described in `packs/README.md`.

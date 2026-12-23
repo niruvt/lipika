@@ -71,48 +71,48 @@ extern "C" {
 
 #define LP_COMPASS_NONE (-1)
 
-typedef struct ScEngine ScEngine;
+typedef struct LpEngine LpEngine;
 
 typedef struct {
     const uint8_t *ptr;
     size_t len;
-} ScStr;
+} LpStr;
 
 typedef struct {
     uint8_t *ptr;
     size_t len;
     size_t cap;
-} ScBuffer;
+} LpBuffer;
 
 typedef struct {
     float x;
     float y;
-} ScPoint;
+} LpPoint;
 
 typedef struct {
     float x;
     float y;
     float width;
     float height;
-} ScRect;
+} LpRect;
 
 typedef struct {
-    ScStr key;
-    ScRect rect;
-} ScKeyRect;
+    LpStr key;
+    LpRect rect;
+} LpKeyRect;
 
 typedef struct {
-    ScStr key;
+    LpStr key;
     float start_angle;
-} ScKeyAngle;
+} LpKeyAngle;
 
 typedef struct {
-    ScStr key;
+    LpStr key;
     int32_t north;
     int32_t east;
     int32_t south;
     int32_t west;
-} ScKeyCompass;
+} LpKeyCompass;
 
 typedef struct {
     uint32_t kind;
@@ -128,61 +128,61 @@ typedef struct {
     uint8_t repeat;
     uint8_t no_learning;
     uint8_t has_selection;
-    ScStr text;
-    ScRect keyboard_rect;
-    ScPoint optical_center;
+    LpStr text;
+    LpRect keyboard_rect;
+    LpPoint optical_center;
     float chakra_radius_px;
     float start_angle;
-    const ScKeyRect *keys;
+    const LpKeyRect *keys;
     size_t keys_len;
-    const ScKeyAngle *angles;
+    const LpKeyAngle *angles;
     size_t angles_len;
-    const ScKeyCompass *compass;
+    const LpKeyCompass *compass;
     size_t compass_len;
-    const ScStr *share_empty;
+    const LpStr *share_empty;
     size_t share_empty_len;
-} ScEvent;
+} LpEvent;
 
 typedef struct {
     uint32_t kind;
     uint32_t feedback;
     uint64_t at;
-    ScStr text;
-} ScAction;
+    LpStr text;
+} LpAction;
 
-int32_t lp_engine_new(ScStr master, const ScStr *layouts, size_t layouts_len, ScStr settings,
-                      ScEngine **out);
-void lp_engine_free(ScEngine *engine);
-int32_t lp_handle_event(ScEngine *engine, const ScEvent *event, const ScAction **actions,
+int32_t lp_engine_new(LpStr master, const LpStr *layouts, size_t layouts_len, LpStr settings,
+                      LpEngine **out);
+void lp_engine_free(LpEngine *engine);
+int32_t lp_handle_event(LpEngine *engine, const LpEvent *event, const LpAction **actions,
                         size_t *actions_len);
-int32_t lp_state(ScEngine *engine, ScStr *out);
-int32_t lp_layout(ScEngine *engine, ScStr *out);
-int32_t lp_layout_info(ScEngine *engine, ScStr *out);
-int32_t lp_warnings(ScEngine *engine, ScStr *out);
-int32_t lp_backspace_modes(ScEngine *engine, ScStr layout_id, ScStr *out);
-int32_t lp_add_word_source(ScEngine *engine, ScStr layout_id, ScStr format, ScStr role,
-                           ScStr data);
-int32_t lp_add_conversion_source(ScEngine *engine, ScStr layout_id, ScStr data);
-int32_t lp_add_emoji_list(ScEngine *engine, ScStr data);
-int32_t lp_add_emoji_names(ScEngine *engine, ScStr locale, ScStr data);
-int32_t lp_lexicon_complete(ScEngine *engine, ScStr layout_id, ScStr prefix, uint32_t limit,
-                            ScStr *out);
-int32_t lp_add_speech_source(ScEngine *engine, ScStr locale, ScStr data);
-int32_t lp_spoken_name(ScEngine *engine, ScStr output, ScStr *out);
-int32_t lp_spoken_key_name(ScEngine *engine, ScStr screen, ScStr key, ScStr *out);
-int32_t lp_compile_lexicon(ScEngine *engine, ScBuffer *out);
-int32_t lp_load_compiled_lexicon(ScEngine *engine, ScStr data);
-int32_t lp_load_user_data(ScEngine *engine, ScStr blob, const uint8_t *key);
-int32_t lp_export_user_data(ScEngine *engine, ScBuffer *out);
-int32_t lp_wipe_user_data(ScEngine *engine);
-int32_t lp_load_translations(ScEngine *engine, ScStr locale, ScStr data);
-int32_t lp_message(ScEngine *engine, ScStr id, ScStr args_json, ScStr *out);
+int32_t lp_state(LpEngine *engine, LpStr *out);
+int32_t lp_layout(LpEngine *engine, LpStr *out);
+int32_t lp_layout_info(LpEngine *engine, LpStr *out);
+int32_t lp_warnings(LpEngine *engine, LpStr *out);
+int32_t lp_backspace_modes(LpEngine *engine, LpStr layout_id, LpStr *out);
+int32_t lp_add_word_source(LpEngine *engine, LpStr layout_id, LpStr format, LpStr role,
+                           LpStr data);
+int32_t lp_add_conversion_source(LpEngine *engine, LpStr layout_id, LpStr data);
+int32_t lp_add_emoji_list(LpEngine *engine, LpStr data);
+int32_t lp_add_emoji_names(LpEngine *engine, LpStr locale, LpStr data);
+int32_t lp_lexicon_complete(LpEngine *engine, LpStr layout_id, LpStr prefix, uint32_t limit,
+                            LpStr *out);
+int32_t lp_add_speech_source(LpEngine *engine, LpStr locale, LpStr data);
+int32_t lp_spoken_name(LpEngine *engine, LpStr output, LpStr *out);
+int32_t lp_spoken_key_name(LpEngine *engine, LpStr screen, LpStr key, LpStr *out);
+int32_t lp_compile_lexicon(LpEngine *engine, LpBuffer *out);
+int32_t lp_load_compiled_lexicon(LpEngine *engine, LpStr data);
+int32_t lp_load_user_data(LpEngine *engine, LpStr blob, const uint8_t *key);
+int32_t lp_export_user_data(LpEngine *engine, LpBuffer *out);
+int32_t lp_wipe_user_data(LpEngine *engine);
+int32_t lp_load_translations(LpEngine *engine, LpStr locale, LpStr data);
+int32_t lp_message(LpEngine *engine, LpStr id, LpStr args_json, LpStr *out);
 int32_t lp_unicode_version(uint32_t *major, uint32_t *minor, uint32_t *patch);
-int32_t lp_toml_to_json(ScStr toml, ScBuffer *out);
-int32_t lp_check_pack(ScStr manifest, ScStr signature, const ScStr *paths, const ScStr *contents,
-                      size_t file_count, const uint8_t *keys, size_t key_count, ScBuffer *out);
-void lp_free_buffer(ScBuffer buffer);
-int32_t lp_last_error(ScEngine *engine, ScStr *out);
+int32_t lp_toml_to_json(LpStr toml, LpBuffer *out);
+int32_t lp_check_pack(LpStr manifest, LpStr signature, const LpStr *paths, const LpStr *contents,
+                      size_t file_count, const uint8_t *keys, size_t key_count, LpBuffer *out);
+void lp_free_buffer(LpBuffer buffer);
+int32_t lp_last_error(LpEngine *engine, LpStr *out);
 
 #ifdef __cplusplus
 }

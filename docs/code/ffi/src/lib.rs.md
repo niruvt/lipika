@@ -8,14 +8,14 @@ The C interface of the core (spec §12): every `lp_` function a shell such as th
 ## Status codes (L18–L25)
 Every function returns one of six numbers: success, an error the engine reported, a null pointer, an invalid argument (bad UTF-8, unknown code), no engine, or an internal panic. The user-data key is 32 bytes.
 
-## ScEngine (L27–L33)
+## LpEngine (L28–L33)
 What a C caller holds as an opaque pointer: the engine itself (absent if creating it failed or it panicked), the errors of the last failed call, and the storage behind returned strings and actions. Each call reuses that storage, which is why returned data is valid only until the next call on the same engine (§12).
 
 ## Fail and Done (L35–L53)
 The ways a call can go wrong inside this crate: messages from the core, a bad argument, or no engine. The `From` conversions let the `?` operator turn either kind of error into a `Fail` automatically. `Done` is the result type of every call body.
 
-## impl ScEngine (L55–L80)
-`new` builds a handle. `engine` gives the engine or `NoEngine`. `reply` stores bytes in the handle and points the caller's `ScStr` at them; `reply_json` does the same for a JSON value.
+## impl LpEngine (L56–L80)
+`new` builds a handle. `engine` gives the engine or `NoEngine`. `reply` stores bytes in the handle and points the caller's `LpStr` at them; `reply_json` does the same for a JSON value.
 
 ## status (L82–L101)
 Turns a failure into the status code and stores the matching messages as the last error: the core's own messages, `ffi-null-argument` or `ffi-invalid-argument` naming the argument, or `ffi-no-engine`.
@@ -23,11 +23,11 @@ Turns a failure into the status code and stores the matching messages as the las
 ## guard (L103–L121)
 The wrapper every engine call goes through. A null engine pointer is answered at once. Otherwise the last error is cleared and the call body runs inside `catch_unwind`, which stops a Rust panic at the boundary instead of letting it unwind into C, which would be undefined behaviour (§12, test 33). After a panic the engine is dropped from the handle, since its state can no longer be trusted, and `ffi-panic` names the function.
 
-## buffer (L123–L132)
-Hands a byte vector to the caller as an `ScBuffer` (pointer, length, capacity) and tells Rust not to free it; the caller gives it back with `lp_free_buffer`.
+## buffer (L124–L132)
+Hands a byte vector to the caller as an `LpBuffer` (pointer, length, capacity) and tells Rust not to free it; the caller gives it back with `lp_free_buffer`.
 
 ## build and lp_engine_new (L134–L190)
-`build` reads the master file, the layout files and the settings from their `ScStr`s and creates the engine. `lp_engine_new` always returns a handle when its output pointer is valid, even on failure: then the handle has no engine, only the errors, so the caller can read them with `lp_last_error` and must still free it. A panic while building gives such a handle too.
+`build` reads the master file, the layout files and the settings from their `LpStr`s and creates the engine. `lp_engine_new` always returns a handle when its output pointer is valid, even on failure: then the handle has no engine, only the errors, so the caller can read them with `lp_last_error` and must still free it. A panic while building gives such a handle too.
 
 ## lp_engine_free (L192–L199)
 Takes the handle back from C and drops it, ignoring a null pointer.

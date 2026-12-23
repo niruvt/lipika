@@ -8,30 +8,36 @@ on:
       - "keys/**"
       - "core/src/pack.rs"
       - "core/examples/check_pack.rs"
+      - "scripts/pack-check.py"
+      - "scripts/pack-build.py"
+      - "scripts/pack-sign.sh"
+      - ".github/workflows/packs.yml"
+  pull_request:
+    paths:
+      - "packs/**"
+      - "keys/**"
+      - "core/src/pack.rs"
+      - "core/examples/check_pack.rs"
+      - "scripts/pack-check.py"
       - "scripts/pack-build.py"
       - "scripts/pack-sign.sh"
       - ".github/workflows/packs.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 
 concurrency:
-  group: packs
+  group: packs-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: never
-  PACKS_REPO: ${{ vars.PACKS_REPO || github.repository }}
 
 jobs:
   packs:
     name: Packs
     runs-on: ubuntu-latest
-    outputs:
-      signed: ${{ steps.sign.outputs.signed }}
     defaults:
       run:
         shell: bash
@@ -40,11 +46,30 @@ jobs:
         id: checkout
         env:
           TOKEN: ${{ github.token }}
+          BASE: ${{ github.base_ref }}
         run: |
           url="https://github.com/${GITHUB_REPOSITORY}.git"
           auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git clone --depth 1 --branch "$GITHUB_REF_NAME" "$auth" . 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+          {
+            git clone -q --depth 1 --no-checkout "$auth" .
+            git fetch -q --depth 1 origin "$GITHUB_SHA"
+            git checkout -q FETCH_HEAD
+            if [ -n "$BASE" ]; then
+              git fetch -q --depth 1 origin "+refs/heads/$BASE:refs/remotes/origin/$BASE"
+            fi
+          } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
           git remote set-url origin "$url"
+
+      - name: Pack sources
+        id: sources
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          if [ -n "$BASE" ]; then
+            python3 -I scripts/pack-check.py packs --base "origin/$BASE" 2>&1 | tee "$RUNNER_TEMP/sources.log"
+          else
+            python3 -I scripts/pack-check.py packs 2>&1 | tee "$RUNNER_TEMP/sources.log"
+          fi
 
       - name: Rust toolchain
         id: toolchain
@@ -58,106 +83,39 @@ jobs:
         id: build
         run: python3 -I scripts/pack-build.py stage packs "$RUNNER_TEMP/staged" 2>&1 | tee "$RUNNER_TEMP/build.log"
 
-      - name: Sign
+      - name: Sign with a throw-away key
         id: sign
-        env:
-          PACK_SIGNING_KEY: ${{ secrets.PACK_SIGNING_KEY }}
         run: |
           {
             key="$RUNNER_TEMP/key.pem"
-            if [ -n "$PACK_SIGNING_KEY" ]; then
-              printf '%s\n' "$PACK_SIGNING_KEY" > "$key"
-              signed=true
-            else
-              echo "No PACK_SIGNING_KEY secret: signing with a throw-away key; nothing will be published."
-              openssl genpkey -algorithm ed25519 -out "$key"
-              signed=false
-            fi
+            openssl genpkey -algorithm ed25519 -out "$key"
             public="$(bash scripts/pack-sign.sh "$key" "$RUNNER_TEMP/staged")"
             rm -f "$key"
-            if [ "$signed" = true ] && [ -f keys/pack-public-key.hex ] \
-              && [ "$(tr -d ' \n' < keys/pack-public-key.hex)" != "$public" ]; then
-              echo "The secret's public key differs from keys/pack-public-key.hex."
-              exit 1
-            fi
             echo "PUBLIC_KEY=$public" >> "$GITHUB_ENV"
-            echo "SIGNED=$signed" >> "$GITHUB_ENV"
-            echo "signed=$signed" >> "$GITHUB_OUTPUT"
           } 2>&1 | tee "$RUNNER_TEMP/sign.log"
 
       - name: Check with the core
         id: check
         run: cargo run -q -p lipika-core --example check_pack -- "$RUNNER_TEMP/staged" "$PUBLIC_KEY" 2>&1 | tee "$RUNNER_TEMP/check.log"
 
-      - name: Zip and page
+      - name: Zip
         id: zip
         run: |
           {
             python3 -I scripts/pack-build.py zip "$RUNNER_TEMP/staged" "$RUNNER_TEMP/dist"
-            python3 -I scripts/pack-build.py page "$RUNNER_TEMP/staged" "$RUNNER_TEMP/dist" \
-              "https://github.com/$PACKS_REPO/releases/download/packs"
             ls -l "$RUNNER_TEMP/dist"
           } 2>&1 | tee "$RUNNER_TEMP/zip.log"
-
-      - name: Release
-        id: release
-        if: env.SIGNED == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.PACKS_TOKEN || github.token }}
-        run: |
-          {
-            gh release view packs --repo "$PACKS_REPO" > /dev/null 2>&1 \
-              || gh release create packs --repo "$PACKS_REPO" --title "lipika language packs" \
-                   --notes "Signed language packs for lipika. See the pack page."
-            release_id="$(gh api "repos/$PACKS_REPO/releases/tags/packs" -q .id)"
-            for asset in $(gh api "repos/$PACKS_REPO/releases/$release_id/assets" --paginate -q '.[].id'); do
-              gh api -X DELETE "repos/$PACKS_REPO/releases/assets/$asset"
-            done
-            for file in "$RUNNER_TEMP"/dist/*.lipika; do
-              gh api -X POST -H "Content-Type: application/vnd.lipika.pack" \
-                "https://uploads.github.com/repos/$PACKS_REPO/releases/$release_id/assets?name=$(basename "$file")" \
-                --input "$file" -q .name
-            done
-            for file in "$RUNNER_TEMP"/dist/packs.json "$RUNNER_TEMP"/dist/index.html; do
-              gh release upload packs "$file" --repo "$PACKS_REPO" --clobber
-            done
-          } 2>&1 | tee "$RUNNER_TEMP/release.log"
-
-      - name: Page files
-        if: env.SIGNED == 'true' && vars.PACKS_PAGES == 'true'
-        run: |
-          mkdir -p "$RUNNER_TEMP/site"
-          cp "$RUNNER_TEMP/dist/index.html" "$RUNNER_TEMP/dist/packs.json" "$RUNNER_TEMP/site/"
-
-      - name: Upload page
-        if: env.SIGNED == 'true' && vars.PACKS_PAGES == 'true'
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: ${{ runner.temp }}/site
 
       - name: Failure summary
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out toolchain:Toolchain build:Build sign:Sign check:Check zip:Zip-and-page release:Release"
+          STEPS: "checkout:Check-out sources:Pack-sources toolchain:Toolchain build:Build sign:Sign check:Check zip:Zip"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
+          OUTCOME_SOURCES: ${{ steps.sources.outcome }}
           OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}
           OUTCOME_BUILD: ${{ steps.build.outcome }}
           OUTCOME_SIGN: ${{ steps.sign.outcome }}
           OUTCOME_CHECK: ${{ steps.check.outcome }}
           OUTCOME_ZIP: ${{ steps.zip.outcome }}
-          OUTCOME_RELEASE: ${{ steps.release.outcome }}
         run: bash .github/scripts/failure-summary.sh
-
-  page:
-    name: Page
-    needs: packs
-    if: needs.packs.outputs.signed == 'true' && vars.PACKS_PAGES == 'true'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - name: Publish page
-        id: deploy
-        uses: actions/deploy-pages@v4

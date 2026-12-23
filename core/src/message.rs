@@ -91,6 +91,7 @@ pub mod ids {
     pub const PACK_FILE_EXTRA: &str = "pack-file-extra";
     pub const PACK_HASH_MISMATCH: &str = "pack-hash-mismatch";
     pub const PACK_FORMAT_NEWER: &str = "pack-format-newer";
+    pub const PACK_PLACEMENT_INVALID: &str = "pack-placement-invalid";
     pub const SETTINGS_UNKNOWN_LAYOUT: &str = "settings-unknown-layout";
     pub const SETTINGS_NO_LAYOUT_ENABLED: &str = "settings-no-layout-enabled";
     pub const SETTINGS_BACKSPACE_UNAVAILABLE: &str = "settings-backspace-unavailable";
@@ -162,6 +163,7 @@ pub mod ids {
         PACK_FILE_EXTRA,
         PACK_HASH_MISMATCH,
         PACK_FORMAT_NEWER,
+        PACK_PLACEMENT_INVALID,
         SETTINGS_UNKNOWN_LAYOUT,
         SETTINGS_NO_LAYOUT_ENABLED,
         SETTINGS_BACKSPACE_UNAVAILABLE,

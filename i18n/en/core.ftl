@@ -54,6 +54,7 @@ pack-file-missing = The language pack lacks the file “{ $path }” its list na
 pack-file-extra = The language pack holds the file “{ $path }”, which its list does not name.
 pack-hash-mismatch = The file “{ $path }” of the language pack has been changed.
 pack-format-newer = The language pack needs layout format { $format }; this app reads format { $supported } at most.
+pack-placement-invalid = The shell file “{ $path }” of the language pack cannot be read, or its version differs from the pack’s.
 settings-unknown-layout = { $path } names the layout “{ $id }”, which does not exist; it is ignored.
 settings-no-layout-enabled = No layout is enabled.
 settings-backspace-unavailable = { $path }: the backspace mode “{ $mode }” is not available for this layout's script.

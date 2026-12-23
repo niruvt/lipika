@@ -6,40 +6,28 @@ use lipika_core::message::ids;
 
 const KEYBOARDS: &[u8] = include_bytes!("../../layouts/keyboards.toml");
 const FILES: [(&str, &[u8]); 13] = [
-    (
-        "asomiya",
-        include_bytes!("../../packs/asomiya/asomiya.toml"),
-    ),
-    ("odia", include_bytes!("../../packs/odia/odia.toml")),
-    (
-        "kannada",
-        include_bytes!("../../packs/kannada/kannada.toml"),
-    ),
+    ("asomiya", include_bytes!("../../packs/asomiya/layout.toml")),
+    ("odia", include_bytes!("../../packs/odia/layout.toml")),
+    ("kannada", include_bytes!("../../packs/kannada/layout.toml")),
     (
         "gujarati",
-        include_bytes!("../../packs/gujarati/gujarati.toml"),
+        include_bytes!("../../packs/gujarati/layout.toml"),
     ),
-    ("telugu", include_bytes!("../../packs/telugu/telugu.toml")),
-    (
-        "marathi",
-        include_bytes!("../../packs/marathi/marathi.toml"),
-    ),
-    ("hindi", include_bytes!("../../packs/hindi/hindi.toml")),
-    (
-        "punjabi",
-        include_bytes!("../../packs/punjabi/punjabi.toml"),
-    ),
-    ("bangla", include_bytes!("../../packs/bangla/bangla.toml")),
+    ("telugu", include_bytes!("../../packs/telugu/layout.toml")),
+    ("marathi", include_bytes!("../../packs/marathi/layout.toml")),
+    ("hindi", include_bytes!("../../packs/hindi/layout.toml")),
+    ("punjabi", include_bytes!("../../packs/punjabi/layout.toml")),
+    ("bangla", include_bytes!("../../packs/bangla/layout.toml")),
     (
         "malayalam",
-        include_bytes!("../../packs/malayalam/malayalam.toml"),
+        include_bytes!("../../packs/malayalam/layout.toml"),
     ),
     (
         "japanese",
-        include_bytes!("../../packs/japanese/japanese.toml"),
+        include_bytes!("../../packs/japanese/layout.toml"),
     ),
-    ("korean", include_bytes!("../../packs/korean/korean.toml")),
-    ("latin", include_bytes!("../../layouts/latin.toml")),
+    ("korean", include_bytes!("../../packs/korean/layout.toml")),
+    ("english", include_bytes!("../../packs/english/layout.toml")),
 ];
 const UNICODE_NAMES: &[u8] = include_bytes!("../../speech/und.tsv");
 const ROW: usize = 11;
@@ -289,7 +277,7 @@ fn every_indic_script_types_its_letters() {
 
 #[test]
 fn latin_types_and_shifts() {
-    let mut e = engine(ONE, &[file("latin")]);
+    let mut e = engine(ONE, &[file("english")]);
     add_geometry(&mut e, "main");
     assert_eq!(swipe(&mut e, "q", None), ["q"]);
     swipe(&mut e, "shift", None);
@@ -310,12 +298,10 @@ fn the_unicode_names_load_and_name_marks() {
 }
 
 fn data_path(id: &str, file: &str) -> String {
-    let root = env!("CARGO_MANIFEST_DIR");
-    if id == "latin" {
-        format!("{root}/../words/{file}")
-    } else {
-        format!("{root}/../packs/{id}/{file}")
-    }
+    format!(
+        "{}/../packs/{id}/imported/{file}",
+        env!("CARGO_MANIFEST_DIR")
+    )
 }
 
 #[test]

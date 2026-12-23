@@ -15,6 +15,7 @@ class InstalledPack(
     val version: Int,
     val size: Long,
     val layoutFiles: List<String>,
+    val emojiNames: List<String>,
 )
 
 sealed class PackCheck {
@@ -44,15 +45,15 @@ object Packs {
             runCatching {
                 val root = Engine.tomlToJson(manifest.readBytes())
                 val files = root.optJSONArray("file") ?: JSONArray()
-                val layouts = (0 until files.length()).map { files.getJSONObject(it) }
-                    .filter { it.optString("role") == "layout" }
-                    .map { it.getString("path") }
+                val entries = (0 until files.length()).map { files.getJSONObject(it) }
+                fun withRole(role: String) = entries.filter { it.optString("role") == role }.map { it.getString("path") }
                 InstalledPack(
                     root.getString("id"),
                     root.getString("name"),
                     root.getInt("version"),
                     folder.listFiles()?.sumOf { it.length() } ?: 0L,
-                    layouts,
+                    withRole("layout"),
+                    withRole("emoji_names"),
                 )
             }.getOrNull()
         }

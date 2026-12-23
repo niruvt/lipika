@@ -1,5 +1,6 @@
 import hashlib
 import html
+import importlib.util
 import json
 import sys
 import tomllib
@@ -7,23 +8,41 @@ import zipfile
 from pathlib import Path
 
 LAYOUT_FORMAT = 1
-KEPT_OUT = {"version", "licences.toml"}
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 STORED = (".gz", ".zip")
+CHECKER = Path(__file__).with_name("pack-check.py")
 
 
 def fail(message):
     sys.exit(f"pack-build: {message}")
 
 
+def checker():
+    spec = importlib.util.spec_from_file_location("pack_check", CHECKER)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def gather(folder, source, check):
+    files = {}
+    for entry in sorted(folder.iterdir()):
+        if entry.is_file() and entry.name != check.SOURCE and not check.standard(entry.name):
+            files[entry.name] = (entry, source["licence"])
+    for item in source.get("imported", []):
+        files[item["path"]] = (folder / check.IMPORTED / item["path"], item["licence"])
+    return files
+
+
 def roles_of(folder, files):
     roles = {}
-    for name in files:
-        if not name.endswith(".toml"):
+    for name, (path, _) in files.items():
+        if path.parent != folder or not name.endswith(".toml"):
             continue
-        root = tomllib.loads((folder / name).read_text(encoding="utf-8"))
+        root = tomllib.loads(path.read_text(encoding="utf-8"))
         layout = root.get("layout")
         if not isinstance(layout, dict):
+            roles[name] = "placement"
             continue
         roles[name] = "layout"
         for source in layout.get("word_sources", []):
@@ -44,38 +63,32 @@ def roles_of(folder, files):
     return {name: roles.get(name, "notice") for name in files}
 
 
-def pack_name(folder, roles):
-    layouts = [n for n, r in roles.items() if r == "layout"]
-    if len(layouts) == 1:
-        return tomllib.loads((folder / layouts[0]).read_text(encoding="utf-8"))["layout"]["name"]
-    return folder.name.capitalize()
-
-
 def quote(text):
     return json.dumps(text, ensure_ascii=False)
 
 
 def stage(packs_dir, out_dir):
-    for folder in sorted(p for p in Path(packs_dir).iterdir() if p.is_dir()):
-        files = sorted(p.name for p in folder.iterdir() if p.is_file() and p.name not in KEPT_OUT)
-        version_file = folder / "version"
-        if not version_file.exists():
-            fail(f"{folder.name}: no version file")
-        version = int(version_file.read_text().strip())
-        licences = tomllib.loads((folder / "licences.toml").read_text(encoding="utf-8"))
+    check = checker()
+    problems = check.check(packs_dir)
+    if problems:
+        for line in problems:
+            print(f"pack-check: {line}", file=sys.stderr)
+        fail(f"{len(problems)} problem(s) found by the pack checker")
+    for folder in check.folders(packs_dir):
+        source = tomllib.loads((folder / check.SOURCE).read_text(encoding="utf-8"))
+        files = gather(folder, source, check)
         roles = roles_of(folder, files)
         target = Path(out_dir) / folder.name
         target.mkdir(parents=True, exist_ok=True)
         lines = [
             f"id = {quote(folder.name)}",
-            f"name = {quote(pack_name(folder, roles))}",
-            f"version = {version}",
+            f"name = {quote(source['name'])}",
+            f"version = {source['version']}",
             f"format = {LAYOUT_FORMAT}",
         ]
-        for name in files:
-            if name not in licences:
-                fail(f"{folder.name}: no licence for {name} in licences.toml")
-            data = (folder / name).read_bytes()
+        for name in sorted(files):
+            path, licence = files[name]
+            data = path.read_bytes()
             (target / name).write_bytes(data)
             lines += [
                 "",
@@ -83,11 +96,8 @@ def stage(packs_dir, out_dir):
                 f"path = {quote(name)}",
                 f"role = {quote(roles[name])}",
                 f"sha256 = {quote(hashlib.sha256(data).hexdigest())}",
-                f"licence = {quote(licences[name])}",
+                f"licence = {quote(licence)}",
             ]
-        extra = set(licences) - set(files)
-        if extra:
-            fail(f"{folder.name}: licences.toml names missing files {sorted(extra)}")
         (target / "pack.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 

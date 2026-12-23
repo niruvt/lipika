@@ -8,7 +8,22 @@ on:
       - "core/**"
       - "ffi/**"
       - "layouts/**"
-      - "words/**"
+      - "packs/english/**"
+      - "i18n/**"
+      - "keys/**"
+      - "speech/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "rust-toolchain.toml"
+      - ".github/workflows/android.yml"
+      - ".github/scripts/**"
+  pull_request:
+    paths:
+      - "android/**"
+      - "core/**"
+      - "ffi/**"
+      - "layouts/**"
+      - "packs/english/**"
       - "i18n/**"
       - "keys/**"
       - "speech/**"
@@ -23,7 +38,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: android
+  group: android-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -44,7 +59,11 @@ jobs:
         run: |
           url="https://github.com/${GITHUB_REPOSITORY}.git"
           auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git clone --depth 1 --branch "$GITHUB_REF_NAME" "$auth" . 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+          {
+            git clone -q --depth 1 --no-checkout "$auth" .
+            git fetch -q --depth 1 origin "$GITHUB_SHA"
+            git checkout -q FETCH_HEAD
+          } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
           git remote set-url origin "$url"
           echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
 
@@ -91,6 +110,7 @@ jobs:
 
       - name: Release
         id: release
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -507,7 +507,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 
 ## 12. C ABI
 
-- Opaque engine pointer; events in and actions out as plain `#[repr(C)]` structs; state, layout, warnings, errors, backspace modes and completions out as UTF-8 JSON; strings as UTF-8 pointer + length, owned by the engine, valid until the next call; byte buffers handed over as `ScBuffer` and released with `lp_free_buffer`. The header `ffi/include/lipika.h` is written by hand and compiled against the library in CI.
+- Opaque engine pointer; events in and actions out as plain `#[repr(C)]` structs; state, layout, warnings, errors, backspace modes and completions out as UTF-8 JSON; strings as UTF-8 pointer + length, owned by the engine, valid until the next call; byte buffers handed over as `LpBuffer` and released with `lp_free_buffer`. The header `ffi/include/lipika.h` is written by hand and compiled against the library in CI.
 - `lp_engine_new` always returns a handle when given a valid output pointer; if creation failed, the handle holds only the errors (read with `lp_last_error`) and must still be freed. After a caught panic the handle loses its engine.
 - Every function returns a status code and is wrapped in `catch_unwind`. Errors carry a message ID, arguments and the rendered text.
 - Not thread-safe: one engine per keyboard instance, called from one thread. A shell may build a second engine on another thread (e.g. with dictionaries) and then hand it over to replace the first; each engine is still used by only one thread at a time.

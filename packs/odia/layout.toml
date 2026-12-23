@@ -1,0 +1,159 @@
+version = 2
+format_version = 1
+
+[layout]
+id = "odia"
+name = "ଓଡ଼ିଆ"
+display_names = { en = "Odia" }
+script = "Orya"
+languages = ["or"]
+direction = "ltr"
+swipe_allowed = false
+
+[groups]
+consonants = [
+  "କ", "ଖ", "ଗ", "ଘ", "ଙ", "ଚ", "ଛ", "ଜ", "ଝ", "ଞ",
+  "ଟ", "ଠ", "ଡ", "ଢ", "ଣ", "ତ", "ଥ", "ଦ", "ଧ", "ନ",
+  "ପ", "ଫ", "ବ", "ଭ", "ମ", "ଯ", "ର", "ଲ", "ୱ", "ଶ",
+  "ଷ", "ସ", "ହ", "ଳ",
+]
+conjuncts = ["କ୍ଷ", "ଜ୍ଞ"]
+ra = ["ର"]
+
+[preview]
+starts_after = ["୍"]
+keys = "$consonants + $conjuncts"
+
+[defaults]
+array = "matras"
+
+[array.matras]
+mode = "append"
+elements = ["୍", "ା", "ି", "ୀ", "ୁ", "ୂ", "େ", "ୈ", "ୋ", "ୌ"]
+
+[key."."]
+label = "."
+array = false
+
+[key.","]
+label = ","
+array = false
+
+[key."!"]
+label = "!"
+array = false
+
+[key."?"]
+label = "?"
+array = false
+
+[key."ଂ"]
+label = "ଂ"
+array = false
+
+[key."ଁ"]
+label = "ଁ"
+array = false
+
+[key."ଶ୍ରୀ"]
+label = "ଶ୍ରୀ"
+array = false
+
+[key."ଃ"]
+label = "ଃ"
+array = false
+
+[key."ା"]
+label = "ା"
+array = ["୍", "ା", "ି", "ୀ", "ୁ", "ୂ", "େ", "ୈ", "ୋ", "ୌ"]
+
+[key."ଅ"]
+label = "ଅ"
+array = ["ଅ", "ଆ", "ଇ", "ଈ", "ଉ", "ଊ", "ଏ", "ଐ", "ଓ", "ଔ"]
+
+[key."ୃ"]
+label = "ୃ"
+array = ["ୢ", "ଋ", "ୃ", "ୠ", "", "", "ଽ", "", "", "ଌ"]
+
+[key."।"]
+label = "।"
+array = ["॥", "", "ꣻ", "", "", "", "", "", "", ""]
+
+[key."\""]
+label = "\""
+array = ["“", "”", "", "", "", "", "", "", "", ""]
+
+[key."'"]
+label = "'"
+array = ["‘", "’", "", "", "", "", "", "", "", ""]
+
+[key.nukta]
+label = "଼"
+array = false
+opens = { screen = "nukta" }
+long_press = { lock = true }
+
+[key.trakar]
+label = "୍ର"
+array = false
+opens = { screen = "trakar" }
+
+[key.rafar]
+label = "ର୍"
+array = false
+opens = { screen = "rafar" }
+
+[key.symbols]
+label = "୧୨୩"
+array = false
+opens = { screen = "symbols", return = "toggle" }
+
+[key."-"]
+label = "-"
+array = ["–", "—", "", "", "", "", "", "", "", ""]
+
+[key."$"]
+label = "$"
+array = ["৳", "௹", "€", "₤", "¢", "£", "¥", "₰", "﷼", "₽"]
+
+[key.bksp]
+action = "backspace"
+array = false
+
+[key.space]
+action = "space"
+array = false
+long_press = { action = "layouts" }
+
+[key.enter]
+action = "enter"
+array = false
+
+[key.globe]
+action = "next_layout"
+array = false
+
+[key.previous]
+action = "previous_layout"
+array = false
+
+[key.emoji]
+action = "emoji"
+array = false
+
+[screen.main]
+keys = ["@.", "କ", "ଖ", "ଗ", "ଘ", "ଙ", "@bksp", "@,", "@ା", "ଚ", "ଛ", "ଜ", "ଝ", "ଞ", "@!", "ଟ", "ଠ", "ଡ", "ଢ", "ଣ", "@ଂ", "@?", "@ଅ", "ତ", "ଥ", "ଦ", "ଧ", "ନ", "@ଁ", "@।", "ପ", "ଫ", "ବ", "ଭ", "ମ", "@\"", "@ୃ", "ଯ", "ର", "ଲ", "ୱ", "ଶ", "@'", "ଷ", "ସ", "ହ", "ଳ", "ୟ", "କ୍ଷ", "@ଃ", "@symbols", "ଜ୍ଞ", "@ଶ୍ରୀ", "@nukta", "@trakar", "@rafar", "@previous", "@globe", "@emoji", "@space", "@enter"]
+
+[screen.nukta]
+generate = { base = "main", map = { "ଡ" = "ଡ଼", "ଢ" = "ଢ଼", "ୱ" = "ଵ" }, others = "drop" }
+
+[screen.trakar]
+generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "୍ର", others = "keep" }
+
+[screen.rafar]
+generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "ର୍", others = "keep" }
+
+[screen.symbols]
+keys = ["1", "2", "3", "୧", "୨", "୩", "+", "@bksp", "4", "5", "6", "୪", "୫", "୬", "−", "7", "8", "9", "୭", "୮", "୯", "÷", "=", "#", "0", "*", ",", "୦", ".", "×", "%", "₹", "@$", "√", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", "\"", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "ॐ", "¶", "@previous", "@globe", "@emoji", "@space", "@enter"]
+array = false
+

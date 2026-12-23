@@ -1,6 +1,6 @@
 # scripts/naist-dict.py
 
-Turns the MeCab edition of NAIST-jdic into the two `lattice` sources of the Japanese pack (milestone J1): `python3 -I scripts/naist-dict.py <mecab-naist-jdic folder> packs/japanese`. It prints how many words and how large a cost table it wrote.
+Turns the MeCab edition of NAIST-jdic into the two `lattice` sources of the Japanese pack (milestone J1): `python3 -I scripts/naist-dict.py <mecab-naist-jdic folder> packs/japanese/imported`. It prints how many words and how large a cost table it wrote.
 
 ## Constants and hiragana (L1–L19)
 The parts of speech that count as functional words: particles and auxiliaries, and any word whose sub-type is a suffix or a dependent word. `hiragana` turns a katakana reading into hiragana (keeping ー), or gives nothing if the reading holds anything else, such as Latin letters or symbols.

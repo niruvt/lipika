@@ -42,6 +42,11 @@ object Prefs {
     private const val CHAKRA_DELAY = "chakra_delay"
     const val DEFAULT_CHAKRA_DELAY = 70
     private const val MASTER = "layouts/keyboards.toml"
+    const val BUNDLED = "english"
+    private const val BUNDLED_DIR = "packs/$BUNDLED"
+    private const val BUNDLED_LAYOUT = "layout.toml"
+    private const val PLACEMENT = "android.toml"
+    private const val HIVE = "shell/hive.toml"
     private const val LAYOUT_FILES = "layout_files"
     private const val LAYOUT_FILES_STAMP = "layout_files_key"
     private const val PACKS_GENERATION = "packs_generation"
@@ -52,13 +57,29 @@ object Prefs {
 
     fun layoutBytes(context: Context, source: LayoutSource): ByteArray =
         if (source.pack == null) {
-            asset(context, "layouts/${source.file}")
+            asset(context, "$BUNDLED_DIR/${source.file}")
         } else {
             Packs.file(context, source.pack, source.file) ?: throw java.io.FileNotFoundException(source.file)
         }
 
     fun wordData(context: Context, pack: String?, file: String): ByteArray? =
-        if (pack == null) data(context, "words/$file") else Packs.file(context, pack, file)
+        if (pack == null) data(context, "$BUNDLED_DIR/$file") else Packs.file(context, pack, file)
+
+    fun hive(context: Context): Hive {
+        val hive = Hive(Engine.tomlToJson(asset(context, HIVE)))
+        hive.setPacks(placements(context))
+        return hive
+    }
+
+    fun placements(context: Context): List<JSONObject> {
+        val found = ArrayList<JSONObject>()
+        runCatching { Engine.tomlToJson(asset(context, "$BUNDLED_DIR/$PLACEMENT")) }.onSuccess { found.add(it) }
+        for (pack in Packs.installed(context)) {
+            val bytes = Packs.file(context, pack.id, PLACEMENT) ?: continue
+            runCatching { Engine.tomlToJson(bytes) }.onSuccess { found.add(it) }
+        }
+        return found
+    }
 
     fun layouts(context: Context): List<LayoutInfo> =
         layoutFiles(context).mapNotNull { (id, source) ->
@@ -94,12 +115,8 @@ object Prefs {
             }
         }
         val found = ArrayList<LayoutSource>()
-        val listed = Engine.tomlToJson(asset(context, MASTER)).optJSONArray("layouts") ?: JSONArray()
-        for (i in 0 until listed.length()) {
-            val file = listed.getString(i)
-            if (runCatching { context.assets.open("layouts/$file").close() }.isSuccess) {
-                found.add(LayoutSource(file, null))
-            }
+        if (runCatching { context.assets.open("$BUNDLED_DIR/$BUNDLED_LAYOUT").close() }.isSuccess) {
+            found.add(LayoutSource(BUNDLED_LAYOUT, null))
         }
         for (pack in Packs.installed(context)) {
             pack.layoutFiles.forEach { found.add(LayoutSource(it, pack.id)) }

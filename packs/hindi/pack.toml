@@ -1,0 +1,29 @@
+id = "hindi"
+name = "हिंदी"
+version = 2
+licence = "GPL-3.0-or-later"
+
+[[imported]]
+path = "hi-hunspell.aff"
+licence = "GPL-2.0-or-later"
+source = "LibreOffice dictionaries (https://github.com/LibreOffice/dictionaries), hi_IN/hi_IN.aff"
+
+[[imported]]
+path = "hi-hunspell.dic.gz"
+licence = "GPL-2.0-or-later"
+source = "LibreOffice dictionaries (https://github.com/LibreOffice/dictionaries), hi_IN/hi_IN.dic, gzip-compressed"
+
+[[imported]]
+path = "hi_IN-Copyright.txt"
+licence = "GPL-2.0-or-later"
+source = "LibreOffice dictionaries (https://github.com/LibreOffice/dictionaries), hi_IN/ (copyright notice)"
+
+[[imported]]
+path = "hi_IN-README.txt"
+licence = "GPL-2.0-or-later"
+source = "LibreOffice dictionaries (https://github.com/LibreOffice/dictionaries), hi_IN/ (readme)"
+
+[[imported]]
+path = "names-hi.tsv.gz"
+licence = "Unicode-3.0"
+source = "CLDR 49 common/annotations/hi.xml and common/annotationsDerived/hi.xml (https://github.com/unicode-org/cldr), converted by scripts/emoji-names.py"

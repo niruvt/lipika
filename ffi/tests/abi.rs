@@ -13,52 +13,78 @@ const LAYOUT: &str = "format_version = 1\n[layout]\nid = \"x\"\nname = \"X\"\n\
                       script = \"Latn\"\n[key.bksp]\naction = \"backspace\"\n\
                       [screen.main]\nkeys = [\"a\", \"b\", \"@bksp\"]\n";
 const SETTINGS: &str = "format_version = 1\n";
-const HIVE: &[u8] = include_bytes!("../../android/app/src/main/assets/shell/hive.toml");
-const LAYOUT_FILES: [(&str, &[u8]); 13] = [
+const PLACEMENTS: [(&str, &[u8]); 13] = [
     (
         "asomiya",
-        include_bytes!("../../packs/asomiya/asomiya.toml"),
+        include_bytes!("../../packs/asomiya/android.toml"),
     ),
-    ("bangla", include_bytes!("../../packs/bangla/bangla.toml")),
+    ("bangla", include_bytes!("../../packs/bangla/android.toml")),
     (
         "gujarati",
-        include_bytes!("../../packs/gujarati/gujarati.toml"),
+        include_bytes!("../../packs/gujarati/android.toml"),
     ),
-    ("hindi", include_bytes!("../../packs/hindi/hindi.toml")),
+    ("hindi", include_bytes!("../../packs/hindi/android.toml")),
     (
         "japanese",
-        include_bytes!("../../packs/japanese/japanese.toml"),
+        include_bytes!("../../packs/japanese/android.toml"),
     ),
     (
         "kannada",
-        include_bytes!("../../packs/kannada/kannada.toml"),
+        include_bytes!("../../packs/kannada/android.toml"),
     ),
-    ("korean", include_bytes!("../../packs/korean/korean.toml")),
-    ("latin", include_bytes!("../../layouts/latin.toml")),
+    ("korean", include_bytes!("../../packs/korean/android.toml")),
+    (
+        "english",
+        include_bytes!("../../packs/english/android.toml"),
+    ),
     (
         "malayalam",
-        include_bytes!("../../packs/malayalam/malayalam.toml"),
+        include_bytes!("../../packs/malayalam/android.toml"),
     ),
     (
         "marathi",
-        include_bytes!("../../packs/marathi/marathi.toml"),
+        include_bytes!("../../packs/marathi/android.toml"),
     ),
-    ("odia", include_bytes!("../../packs/odia/odia.toml")),
+    ("odia", include_bytes!("../../packs/odia/android.toml")),
     (
         "punjabi",
-        include_bytes!("../../packs/punjabi/punjabi.toml"),
+        include_bytes!("../../packs/punjabi/android.toml"),
     ),
-    ("telugu", include_bytes!("../../packs/telugu/telugu.toml")),
+    ("telugu", include_bytes!("../../packs/telugu/android.toml")),
+];
+const LAYOUT_FILES: [(&str, &[u8]); 13] = [
+    ("asomiya", include_bytes!("../../packs/asomiya/layout.toml")),
+    ("bangla", include_bytes!("../../packs/bangla/layout.toml")),
+    (
+        "gujarati",
+        include_bytes!("../../packs/gujarati/layout.toml"),
+    ),
+    ("hindi", include_bytes!("../../packs/hindi/layout.toml")),
+    (
+        "japanese",
+        include_bytes!("../../packs/japanese/layout.toml"),
+    ),
+    ("kannada", include_bytes!("../../packs/kannada/layout.toml")),
+    ("korean", include_bytes!("../../packs/korean/layout.toml")),
+    ("english", include_bytes!("../../packs/english/layout.toml")),
+    (
+        "malayalam",
+        include_bytes!("../../packs/malayalam/layout.toml"),
+    ),
+    ("marathi", include_bytes!("../../packs/marathi/layout.toml")),
+    ("odia", include_bytes!("../../packs/odia/layout.toml")),
+    ("punjabi", include_bytes!("../../packs/punjabi/layout.toml")),
+    ("telugu", include_bytes!("../../packs/telugu/layout.toml")),
 ];
 
-fn s(text: &[u8]) -> ScStr {
-    ScStr {
+fn s(text: &[u8]) -> LpStr {
+    LpStr {
         ptr: text.as_ptr(),
         len: text.len(),
     }
 }
 
-fn read(out: ScStr) -> String {
+fn read(out: LpStr) -> String {
     if out.len == 0 {
         return String::new();
     }
@@ -66,7 +92,7 @@ fn read(out: ScStr) -> String {
     String::from_utf8(bytes.to_vec()).expect("utf-8")
 }
 
-fn new_engine(master: &[u8], layout: &[u8], settings: &[u8]) -> (i32, *mut ScEngine) {
+fn new_engine(master: &[u8], layout: &[u8], settings: &[u8]) -> (i32, *mut LpEngine) {
     let mut engine = ptr::null_mut();
     let layouts = [s(layout)];
     let code = unsafe { lp_engine_new(s(master), layouts.as_ptr(), 1, s(settings), &mut engine) };
@@ -74,14 +100,14 @@ fn new_engine(master: &[u8], layout: &[u8], settings: &[u8]) -> (i32, *mut ScEng
     (code, engine)
 }
 
-fn good() -> *mut ScEngine {
+fn good() -> *mut LpEngine {
     let (code, engine) = new_engine(MASTER.as_bytes(), LAYOUT.as_bytes(), SETTINGS.as_bytes());
     assert_eq!(code, LP_OK);
     engine
 }
 
-fn error_ids(engine: *mut ScEngine) -> Vec<String> {
-    let mut out = ScStr {
+fn error_ids(engine: *mut LpEngine) -> Vec<String> {
+    let mut out = LpStr {
         ptr: ptr::null(),
         len: 0,
     };
@@ -96,8 +122,8 @@ fn error_ids(engine: *mut ScEngine) -> Vec<String> {
         .collect()
 }
 
-fn blank_event(kind: u32) -> ScEvent {
-    ScEvent {
+fn blank_event(kind: u32) -> LpEvent {
+    LpEvent {
         kind,
         id: 1,
         t: 0,
@@ -111,17 +137,17 @@ fn blank_event(kind: u32) -> ScEvent {
         repeat: 0,
         no_learning: 0,
         has_selection: 0,
-        text: ScStr {
+        text: LpStr {
             ptr: ptr::null(),
             len: 0,
         },
-        keyboard_rect: ScRect {
+        keyboard_rect: LpRect {
             x: 0.0,
             y: 0.0,
             width: 300.0,
             height: 100.0,
         },
-        optical_center: ScPoint { x: 150.0, y: 50.0 },
+        optical_center: LpPoint { x: 150.0, y: 50.0 },
         chakra_radius_px: 80.0,
         start_angle: 0.0,
         keys: ptr::null(),
@@ -135,8 +161,8 @@ fn blank_event(kind: u32) -> ScEvent {
     }
 }
 
-fn send(engine: *mut ScEngine, event: &ScEvent) -> (i32, Vec<(u32, String)>) {
-    let mut actions: *const ScAction = ptr::null();
+fn send(engine: *mut LpEngine, event: &LpEvent) -> (i32, Vec<(u32, String)>) {
+    let mut actions: *const LpAction = ptr::null();
     let mut count = 0usize;
     let code = unsafe { lp_handle_event(engine, event, &mut actions, &mut count) };
     if code != LP_OK {
@@ -171,7 +197,7 @@ fn inputs_over_every_limit_are_errors() {
         let (code, engine) = new_engine(&master, &layout, &settings);
         assert_eq!(code, LP_ERROR);
         assert!(error_ids(engine).contains(&ids::FILE_TOO_LARGE.to_string()));
-        let mut out = ScStr {
+        let mut out = LpStr {
             ptr: ptr::null(),
             len: 0,
         };
@@ -211,7 +237,7 @@ fn inputs_over_every_limit_are_errors() {
 #[test]
 fn bad_arguments_are_errors_not_crashes() {
     let engine = good();
-    let mut out = ScStr {
+    let mut out = LpStr {
         ptr: ptr::null(),
         len: 0,
     };
@@ -224,7 +250,7 @@ fn bad_arguments_are_errors_not_crashes() {
         LP_NULL_ARGUMENT
     );
     assert_eq!(error_ids(engine), [ids::FFI_NULL_ARGUMENT]);
-    let dangling = ScStr {
+    let dangling = LpStr {
         ptr: ptr::null(),
         len: 4,
     };
@@ -274,27 +300,27 @@ fn bad_arguments_are_errors_not_crashes() {
 fn the_api_works_through_the_abi() {
     let engine = good();
     let keys = [
-        ScKeyRect {
+        LpKeyRect {
             key: s(b"a"),
-            rect: ScRect {
+            rect: LpRect {
                 x: 0.0,
                 y: 0.0,
                 width: 100.0,
                 height: 100.0,
             },
         },
-        ScKeyRect {
+        LpKeyRect {
             key: s(b"b"),
-            rect: ScRect {
+            rect: LpRect {
                 x: 100.0,
                 y: 0.0,
                 width: 100.0,
                 height: 100.0,
             },
         },
-        ScKeyRect {
+        LpKeyRect {
             key: s(b"bksp"),
-            rect: ScRect {
+            rect: LpRect {
                 x: 200.0,
                 y: 0.0,
                 width: 100.0,
@@ -318,7 +344,7 @@ fn the_api_works_through_the_abi() {
         "{actions:?}"
     );
 
-    let mut out = ScStr {
+    let mut out = LpStr {
         ptr: ptr::null(),
         len: 0,
     };
@@ -352,7 +378,7 @@ fn the_api_works_through_the_abi() {
         LP_OK
     );
     assert_eq!(read(out), r#"[["aa",9],["ab",5]]"#);
-    let mut cache = ScBuffer {
+    let mut cache = LpBuffer {
         ptr: ptr::null_mut(),
         len: 0,
         cap: 0,
@@ -385,7 +411,7 @@ fn the_api_works_through_the_abi() {
         unsafe { lp_load_user_data(engine, s(b""), key.as_ptr()) },
         LP_OK
     );
-    let mut export = ScBuffer {
+    let mut export = LpBuffer {
         ptr: ptr::null_mut(),
         len: 0,
         cap: 0,
@@ -400,27 +426,41 @@ fn the_api_works_through_the_abi() {
 
 #[test]
 fn toml_converts_to_json() {
-    let mut out = ScBuffer {
+    let mut out = LpBuffer {
         ptr: ptr::null_mut(),
         len: 0,
         cap: 0,
     };
     let toml = b"format_version = 1\n[size]\nlevels = 5\n";
     assert_eq!(unsafe { lp_toml_to_json(s(toml), &mut out) }, LP_OK);
-    let text = read(ScStr {
+    let text = read(LpStr {
         ptr: out.ptr,
         len: out.len,
     });
     unsafe { lp_free_buffer(out) };
     let value: Value = serde_json::from_str(&text).expect("json");
     assert_eq!(value["size"]["levels"], 5);
-    let mut out = ScBuffer {
+    let mut out = LpBuffer {
+        ptr: ptr::null_mut(),
+        len: 0,
+        cap: 0,
+    };
+    let plain = b"id = \"marathi\"\nversion = 3\n";
+    assert_eq!(unsafe { lp_toml_to_json(s(plain), &mut out) }, LP_OK);
+    let text = read(LpStr {
+        ptr: out.ptr,
+        len: out.len,
+    });
+    unsafe { lp_free_buffer(out) };
+    let value: Value = serde_json::from_str(&text).expect("json");
+    assert_eq!(value["version"], 3);
+    let mut out = LpBuffer {
         ptr: ptr::null_mut(),
         len: 0,
         cap: 0,
     };
     assert_eq!(unsafe { lp_toml_to_json(s(b"x = ["), &mut out) }, LP_ERROR);
-    let text = read(ScStr {
+    let text = read(LpStr {
         ptr: out.ptr,
         len: out.len,
     });
@@ -430,12 +470,14 @@ fn toml_converts_to_json() {
 
 #[test]
 fn the_android_hive_places_existing_keys() {
-    let hive = lipika_core::shell::read_shell_config(HIVE).expect("hive");
-    let placement = hive["placement"].as_table().expect("placement");
-    assert_eq!(placement.len(), LAYOUT_FILES.len());
     for (id, bytes) in LAYOUT_FILES {
         let layout = lipika_core::parse_layout(bytes).expect("layout").value;
-        let p = placement[id].as_table().expect("layout placement");
+        let (_, android) = PLACEMENTS
+            .iter()
+            .find(|(name, _)| *name == id)
+            .expect("android.toml");
+        let shell = lipika_core::shell::read_shell_config(android).expect("android.toml");
+        let p = shell["placement"][id].as_table().expect("layout placement");
         let symbols = p["symbols_screen"].as_str().expect("symbols screen");
         for (screen, field) in [("main", "main"), (symbols, "symbols")] {
             let keys = &layout.screens[screen];

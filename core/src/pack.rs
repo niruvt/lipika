@@ -18,6 +18,7 @@ const FILE_FIELDS: &[&str] = &["path", "role", "sha256", "licence"];
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PackRole {
     Layout,
+    Placement,
     Words,
     Affixes,
     Conversion,
@@ -30,6 +31,7 @@ impl PackRole {
     pub fn named(name: &str) -> Option<Self> {
         match name {
             "layout" => Some(Self::Layout),
+            "placement" => Some(Self::Placement),
             "words" => Some(Self::Words),
             "affixes" => Some(Self::Affixes),
             "conversion" => Some(Self::Conversion),
@@ -43,6 +45,7 @@ impl PackRole {
     pub fn name(self) -> &'static str {
         match self {
             Self::Layout => "layout",
+            Self::Placement => "placement",
             Self::Words => "words",
             Self::Affixes => "affixes",
             Self::Conversion => "conversion",
@@ -105,12 +108,25 @@ pub fn check_pack(
                 Err(found) => errors.extend(found.into_iter().map(|m| m.arg("file", *path))),
             }
         }
+        if listed.role == PackRole::Placement && !placement_fits(bytes, pack.version) {
+            errors.push(Message::new(ids::PACK_PLACEMENT_INVALID).arg("path", *path));
+        }
     }
     if errors.is_empty() {
         Ok(pack)
     } else {
         Err(errors)
     }
+}
+
+fn placement_fits(bytes: &[u8], version: u32) -> bool {
+    let Ok(text) = std::str::from_utf8(bytes) else {
+        return false;
+    };
+    let Ok(root) = text.parse::<toml::Table>() else {
+        return false;
+    };
+    root.get("version").and_then(Value::as_integer) == Some(i64::from(version))
 }
 
 fn check_signature(

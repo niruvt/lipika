@@ -58,12 +58,12 @@ pub const LP_COMPASS_NONE: i32 = -1;
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-pub struct ScStr {
+pub struct LpStr {
     pub ptr: *const u8,
     pub len: usize,
 }
 
-impl ScStr {
+impl LpStr {
     pub fn empty() -> Self {
         Self {
             ptr: std::ptr::null(),
@@ -81,7 +81,7 @@ impl ScStr {
 
 #[repr(C)]
 #[derive(Debug)]
-pub struct ScBuffer {
+pub struct LpBuffer {
     pub ptr: *mut u8,
     pub len: usize,
     pub cap: usize,
@@ -89,14 +89,14 @@ pub struct ScBuffer {
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-pub struct ScPoint {
+pub struct LpPoint {
     pub x: f32,
     pub y: f32,
 }
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-pub struct ScRect {
+pub struct LpRect {
     pub x: f32,
     pub y: f32,
     pub width: f32,
@@ -105,22 +105,22 @@ pub struct ScRect {
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-pub struct ScKeyRect {
-    pub key: ScStr,
-    pub rect: ScRect,
+pub struct LpKeyRect {
+    pub key: LpStr,
+    pub rect: LpRect,
 }
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-pub struct ScKeyAngle {
-    pub key: ScStr,
+pub struct LpKeyAngle {
+    pub key: LpStr,
     pub start_angle: f32,
 }
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-pub struct ScKeyCompass {
-    pub key: ScStr,
+pub struct LpKeyCompass {
+    pub key: LpStr,
     pub north: i32,
     pub east: i32,
     pub south: i32,
@@ -129,7 +129,7 @@ pub struct ScKeyCompass {
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-pub struct ScEvent {
+pub struct LpEvent {
     pub kind: u32,
     pub id: u32,
     pub t: u64,
@@ -143,28 +143,28 @@ pub struct ScEvent {
     pub repeat: u8,
     pub no_learning: u8,
     pub has_selection: u8,
-    pub text: ScStr,
-    pub keyboard_rect: ScRect,
-    pub optical_center: ScPoint,
+    pub text: LpStr,
+    pub keyboard_rect: LpRect,
+    pub optical_center: LpPoint,
     pub chakra_radius_px: f32,
     pub start_angle: f32,
-    pub keys: *const ScKeyRect,
+    pub keys: *const LpKeyRect,
     pub keys_len: usize,
-    pub angles: *const ScKeyAngle,
+    pub angles: *const LpKeyAngle,
     pub angles_len: usize,
-    pub compass: *const ScKeyCompass,
+    pub compass: *const LpKeyCompass,
     pub compass_len: usize,
-    pub share_empty: *const ScStr,
+    pub share_empty: *const LpStr,
     pub share_empty_len: usize,
 }
 
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
-pub struct ScAction {
+pub struct LpAction {
     pub kind: u32,
     pub feedback: u32,
     pub at: u64,
-    pub text: ScStr,
+    pub text: LpStr,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -174,7 +174,7 @@ pub(crate) enum Bad {
     Value(&'static str),
 }
 
-pub(crate) unsafe fn arg_bytes<'a>(s: ScStr, name: &'static str) -> Result<&'a [u8], Bad> {
+pub(crate) unsafe fn arg_bytes<'a>(s: LpStr, name: &'static str) -> Result<&'a [u8], Bad> {
     if s.len == 0 {
         return Ok(&[]);
     }
@@ -184,7 +184,7 @@ pub(crate) unsafe fn arg_bytes<'a>(s: ScStr, name: &'static str) -> Result<&'a [
     Ok(unsafe { std::slice::from_raw_parts(s.ptr, s.len) })
 }
 
-pub(crate) unsafe fn arg_text<'a>(s: ScStr, name: &'static str) -> Result<&'a str, Bad> {
+pub(crate) unsafe fn arg_text<'a>(s: LpStr, name: &'static str) -> Result<&'a str, Bad> {
     let raw = unsafe { arg_bytes(s, name) }?;
     std::str::from_utf8(raw).map_err(|_| Bad::Utf8(name))
 }
@@ -203,7 +203,7 @@ pub(crate) unsafe fn list<'a, T>(
     Ok(unsafe { std::slice::from_raw_parts(ptr, len) })
 }
 
-fn rect(r: ScRect) -> RectPx {
+fn rect(r: LpRect) -> RectPx {
     RectPx {
         x: r.x,
         y: r.y,
@@ -223,7 +223,7 @@ fn small(n: u32, name: &'static str) -> Result<u8, Bad> {
     u8::try_from(n).map_err(|_| Bad::Value(name))
 }
 
-pub(crate) unsafe fn event(e: &ScEvent) -> Result<Event, Bad> {
+pub(crate) unsafe fn event(e: &LpEvent) -> Result<Event, Bad> {
     let event = match e.kind {
         LP_EVENT_SET_GEOMETRY => {
             let mut keys = Vec::new();
@@ -343,7 +343,7 @@ pub(crate) unsafe fn event(e: &ScEvent) -> Result<Event, Bad> {
     Ok(event)
 }
 
-unsafe fn phys(e: &ScEvent) -> Result<PhysKey, Bad> {
+unsafe fn phys(e: &LpEvent) -> Result<PhysKey, Bad> {
     let key = match e.phys {
         LP_PHYS_CODE => PhysKey::Code(unsafe { arg_text(e.text, "code") }?.to_string()),
         LP_PHYS_CHAR => PhysKey::Char(char::from_u32(e.value).ok_or(Bad::Value("char"))?),
@@ -390,21 +390,21 @@ fn purpose(n: u32) -> Result<FieldPurpose, Bad> {
     Ok(purpose)
 }
 
-pub(crate) fn action(a: &Action) -> ScAction {
-    let mut out = ScAction {
+pub(crate) fn action(a: &Action) -> LpAction {
+    let mut out = LpAction {
         kind: 0,
         feedback: 0,
         at: 0,
-        text: ScStr::empty(),
+        text: LpStr::empty(),
     };
     match a {
-        Action::Commit(s) => (out.kind, out.text) = (LP_ACTION_COMMIT, ScStr::of(s.as_bytes())),
+        Action::Commit(s) => (out.kind, out.text) = (LP_ACTION_COMMIT, LpStr::of(s.as_bytes())),
         Action::SetComposing(s) => {
-            (out.kind, out.text) = (LP_ACTION_SET_COMPOSING, ScStr::of(s.as_bytes()));
+            (out.kind, out.text) = (LP_ACTION_SET_COMPOSING, LpStr::of(s.as_bytes()));
         }
         Action::FinishComposing => out.kind = LP_ACTION_FINISH_COMPOSING,
         Action::DeleteBefore(s) => {
-            (out.kind, out.text) = (LP_ACTION_DELETE_BEFORE, ScStr::of(s.as_bytes()));
+            (out.kind, out.text) = (LP_ACTION_DELETE_BEFORE, LpStr::of(s.as_bytes()));
         }
         Action::PassThrough => out.kind = LP_ACTION_PASS_THROUGH,
         Action::StateChanged => out.kind = LP_ACTION_STATE_CHANGED,
@@ -418,7 +418,7 @@ pub(crate) fn action(a: &Action) -> ScAction {
             };
             (out.kind, out.feedback) = (LP_ACTION_FEEDBACK, code);
         }
-        Action::SaveUserData(b) => (out.kind, out.text) = (LP_ACTION_SAVE_USER_DATA, ScStr::of(b)),
+        Action::SaveUserData(b) => (out.kind, out.text) = (LP_ACTION_SAVE_USER_DATA, LpStr::of(b)),
         Action::NextLayout => out.kind = LP_ACTION_NEXT_LAYOUT,
         Action::NextInputMethod => out.kind = LP_ACTION_NEXT_INPUT_METHOD,
         Action::Hide => out.kind = LP_ACTION_HIDE,

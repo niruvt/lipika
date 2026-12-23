@@ -4,7 +4,7 @@ use lipika_core::layout::{self, ConversionEngine, ConversionFormat};
 use lipika_core::learn::Store;
 
 const ONE: &[u8] = b"format_version = 1\n";
-const JAPANESE: &[u8] = include_bytes!("../../packs/japanese/japanese.toml");
+const JAPANESE: &[u8] = include_bytes!("../../packs/japanese/layout.toml");
 const KEY_SIZE: f32 = 100.0;
 
 const LAYOUT: &str = r#"format_version = 1
@@ -233,7 +233,7 @@ fn the_bundled_dictionary_converts_a_sentence() {
     let mut lattice = converter(ConversionEngine::Lattice, &parsed.inflection);
     for source in &conversion.sources {
         let path = format!(
-            "{}/../packs/japanese/{}",
+            "{}/../packs/japanese/imported/{}",
             env!("CARGO_MANIFEST_DIR"),
             source.file
         );

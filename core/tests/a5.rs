@@ -3,11 +3,11 @@ use lipika_core::layout;
 use lipika_core::message::ids;
 
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
-const TWO: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\", \"latin.toml\"]\n";
+const TWO: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\", \"english.toml\"]\n";
 const DEFAULTS: &[u8] = b"format_version = 1\n";
-const MARATHI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");
-const LATIN: &[u8] = include_bytes!("../../layouts/latin.toml");
-const JAPANESE: &[u8] = include_bytes!("../../packs/japanese/japanese.toml");
+const MARATHI: &[u8] = include_bytes!("../../packs/marathi/layout.toml");
+const LATIN: &[u8] = include_bytes!("../../packs/english/layout.toml");
+const JAPANESE: &[u8] = include_bytes!("../../packs/japanese/layout.toml");
 const EMOJI_LAYOUT: &str = "format_version = 1\n[layout]\nid = \"x\"\nname = \"X\"\nscript = \"Deva\"\n\
                             [key.emoji]\naction = \"emoji\"\n[screen.main]\nkeys = [\"क\", \"@emoji\"]\n";
 const LIST: &str = "# group: Smileys & Emotion\n# subgroup: face-smiling\n\
@@ -38,7 +38,7 @@ fn test_75_short_name_and_layout_info() {
         Ok(_) => panic!("a four-cluster short name was accepted"),
         Err(errors) => assert!(errors.iter().any(|m| m.id == ids::INVALID_VALUE)),
     }
-    let latin = layout::parse_layout(LATIN).expect("latin").value;
+    let latin = layout::parse_layout(LATIN).expect("english").value;
     assert_eq!(latin.short_name, "En");
     let e = match Engine::new(TWO, &[MARATHI, LATIN], DEFAULTS) {
         Ok(e) => e,
@@ -46,7 +46,7 @@ fn test_75_short_name_and_layout_info() {
     };
     let info = e.layout_info();
     let ids: Vec<&str> = info.iter().map(|l| l.id.as_str()).collect();
-    assert_eq!(ids, ["marathi", "latin"]);
+    assert_eq!(ids, ["marathi", "english"]);
     assert_eq!(info[0].short_name, "म");
     assert!(info[0]
         .word_sources
@@ -141,9 +141,9 @@ fn lexicon_caches_of_single_layouts_add_up() {
     marathi
         .add_word_source("marathi", format, role, words)
         .expect("marathi words");
-    let mut latin = one(b"format_version = 1\nlayouts = [\"latin.toml\"]\n", LATIN);
+    let mut latin = one(b"format_version = 1\nlayouts = [\"english.toml\"]\n", LATIN);
     latin
-        .add_word_source("latin", format, role, b"hello\t9\n")
+        .add_word_source("english", format, role, b"hello\t9\n")
         .expect("latin words");
     let mut both = match Engine::new(TWO, &[MARATHI, LATIN], DEFAULTS) {
         Ok(e) => e,
@@ -154,5 +154,5 @@ fn lexicon_caches_of_single_layouts_add_up() {
     both.load_compiled_lexicon(&latin.compile_lexicon())
         .expect("latin cache");
     assert!(both.lexicon("marathi").is_some_and(|l| l.is_known("घर")));
-    assert!(both.lexicon("latin").is_some_and(|l| l.is_known("hello")));
+    assert!(both.lexicon("english").is_some_and(|l| l.is_known("hello")));
 }

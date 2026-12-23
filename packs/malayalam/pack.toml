@@ -1,0 +1,14 @@
+id = "malayalam"
+name = "മലയാളം"
+version = 2
+licence = "GPL-3.0-or-later"
+
+[[imported]]
+path = "ml-freq.txt.gz"
+licence = "CC-BY-SA-4.0"
+source = "FrequencyWords (https://github.com/hermitdave/FrequencyWords, Hermit Dave, from OpenSubtitles), content/2018/ml/ml_50k.txt"
+
+[[imported]]
+path = "names-ml.tsv.gz"
+licence = "Unicode-3.0"
+source = "CLDR 49 common/annotations/ml.xml and common/annotationsDerived/ml.xml (https://github.com/unicode-org/cldr), converted by scripts/emoji-names.py"
