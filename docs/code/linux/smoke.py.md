@@ -40,5 +40,5 @@ The CI test of the Linux core binding, run against the library CI built and the 
 ## english (L64–L86)
 Types "hel" and expects completions; picking one commits it with a space. A full stop then takes that space back before it; after a space, "wor" and a pick, Enter takes the space back and passes through to the app.
 
-## marathi and main (L89–L117)
-Typing क (as the InScript layout would deliver it) opens its chakra. A right arrow asks for the chord timer; when the timer comes, the selection steps to क with a vowel sign. Space commits exactly that once, passes nothing to the app, and its release is consumed as well.
+## marathi and main (L89–L124)
+Pressing the K key opens क's chakra, as the Marathi Enhanced InScript screens place it (E1). A right arrow asks for the chord timer; when the timer comes, the selection steps to क with a vowel sign. Space commits exactly that once, passes nothing to the app, and its release is consumed as well. Shift+K opens ख, and AltGr+4 types ₹.

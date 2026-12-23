@@ -34,7 +34,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 Turns a layout file into a `Layout` and checks every rule of spec §3. Reading happens in stages: the header, `[groups]` and `[preview]`, `[defaults]`, array templates, key tables, the screens, then cross-checks that need everything at once (do referenced templates and screens exist? is a lock key on its screen? is the IPA text producible?). All errors are collected along the way. Only a file with no errors at all becomes a layout.
 
-## Imports and field lists (L31–L114)
+## Imports and field lists (L31–L113)
 `use super::*` brings in everything from the layout model (`super` is the parent module). From the text module come NFC, the backspace check and the case transform; from ICU4X the exemplar characters and the locale types. The constants list which field names each kind of table may contain: the top level (with `version`, the pack's version, accepted and ignored since R1, and with `array`, `groups`, `preview` and `speech`), `[layout]` (with `languages` and `conversion`), a word source, the two attributes every level shares (`array`, `swipeable`), what a key adds (`label`, `opens`, `action`, `mode`, `long_press`), a conversion declaration and its sources, a long-press, a `generate` table (with `transform`, `map` and `add`), `[preview]`, `opens`, an array, `[physical]`, and what a screen adds (`keys` or `generate`). Anything else is an unknown field: that is how the old names `ring`, `chakra`, `directions`, `start_angle` and `row`, and the visual fields `width` and `shade`, are rejected. `inflection` is a top-level table with `affixes` and `class` entries; a class allows `name`, `strip`, `add`, `condition`, `endings`, `starts`, `attached` and `applies_to_all`.
 
 ## parse_layout (L117–L206)
@@ -89,26 +89,26 @@ Builds a generated screen from its base, key by key. First, every `map` entry mu
 ## resolve (L1193–L1234)
 Gives a key its final attributes (and no source) with key > screen > defaults for its array and `swipeable`. A template name becomes a copy of the template, an inline array is taken as is, and `false` means none. The key's own `mode`, if set, replaces the array's. Label, `opens`, action and long-press exist only on key tables; a `keys` long-press is resolved to the name of its page.
 
-## physical, compose and ipa (L1236–L1282)
-`[physical]` needs a `source` (`os` or `map`) and may have a `map` of key codes to text. `[compose]` is a table of key sequences to output text, all strings (spec §8.11); `parse_layout` stores it in the layout as it is. Each IPA entry maps output text to one IPA string or a list of them. Empty strings and lists are rejected, and text and values are normalized to NFC.
+## physical, compose and ipa (L1236–L1284)
+`[physical]` needs a `source` (`os`, `map` or `screens`), may have a `map` of key codes to text, and names a `file`, which `screens` requires. `[compose]` is a table of key sequences to output text, all strings (spec §8.11); `parse_layout` stores it in the layout as it is. Each IPA entry maps output text to one IPA string or a list of them. Empty strings and lists are rejected, and text and values are normalized to NFC.
 
-## check_array_refs and check_opens (L1284–L1316)
+## check_array_refs and check_opens (L1286–L1318)
 Every template name recorded by `attrs` must exist; each unknown one is reported where it was written. A key's target screen must exist in every arrangement that uses the key, and a key used nowhere must still point to a screen of some arrangement.
 
-## check_locks (L1318–L1337)
+## check_locks (L1320–L1339)
 A `lock` long-press keeps its screen until the same key is pressed again, so that key must be on the screen it opens; otherwise the screen could never be left. For every arrangement that uses a lock key, the target screen is searched for the key's ID, and if it is missing, the long-press is rejected, naming the screen. A missing target screen is already reported by `check_opens`.
 
-## speech (L1339–L1359)
+## speech (L1341–L1361)
 Reads the optional `[speech.<locale>]` tables: each locale must parse as a language tag, and each table maps an output text to the name a screen reader should say for it, both normalized to NFC (spec §3.1d).
 
-## check_coverage (L1361–L1395)
+## check_coverage (L1363–L1397)
 The coverage check of spec §3.1d, also a warning only, and only when `languages` is set. Everything the layout can type is gathered (`outputs`). For each language, CLDR's main exemplar characters come from ICU4X, code points and multi-character strings alike; everything is decomposed (NFD) so composed and decomposed spellings compare equal; an exemplar counts as typable if one output contains it or if it can be typed as a sequence of outputs (Malayalam അം as അ then ം); any other exemplar gives `layout-coverage-missing` with the language and the text (e.g. "this layout can't type ळ for mr").
 
-## check_ipa (L1397–L1426)
+## check_ipa (L1399–L1428)
 Collects all text the layout can produce: every key's own text and the physical map values (the "bases"), and every array element of every key. An IPA entry is fine if it is one of these, or a base followed by an element (such as consonant + vowel sign, "का"). Anything else produces `layout-ipa-absent-text`, only a warning (spec §3.4).
 
-## has_element, is_plain, all_texts, typable and outputs (L1429–L1496)
+## has_element, is_plain, all_texts, typable and outputs (L1431–L1498)
 `has_element` says whether a key's `replace` array holds a given element, for the map check above. `is_plain` says a key has no action and opens no screen, so `drop` may leave it out. `all_texts` gathers every key text and array element of every screen, and the physical map values, for the backspace check. `typable` decides the sequence case: walking through the exemplar, it marks every position reachable by appending whole outputs from the start; the exemplar is typable if its end is reachable. `outputs` gathers what can actually be typed for the coverage check: each key's text, each element, for `append` arrays the key's text followed by each element, and the physical map values.
 
-## reference, is_present, is_script_code, message helpers (L1498–L1527)
+## reference, is_present, is_script_code, message helpers (L1500–L1529)
 `reference` splits `@id` into `id`. `is_present` is the IPA test described above. `is_script_code` checks the four-letter shape. The last two build the reference-error messages with the path and the missing name.

@@ -32,13 +32,16 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # linux/xkb-export.py
 
-Writes a layout's `[physical]` key map as an XKB symbols file, the format of the system keyboard layouts on Linux (and in X11). XKB can only put one character on a key and has no chakra, suggestions or compose logic, so this is a plain fallback for a layout that maps keys by code; layouts that read the system's own characters have nothing to export.
+Writes a layout's physical keys (its `[physical]` map or its physical screens) as an XKB symbols file, the format of the system keyboard layouts on Linux (and in X11). XKB can only put one character on a key and has no chakra, suggestions or compose logic, so this is a plain fallback; layouts that read the system's own characters have nothing to export.
 
-## Imports, ROWS and KEYS (L31–L52)
+## Imports, ROWS and KEYS (L31–L53)
 Turns W3C code names into XKB key names: the digit row is `AE01`–`AE10`, the letter rows `AD`, `AC` and `AB` counted from the left, and the remaining punctuation keys and Space by their fixed names.
 
-## symbols (L55–L78)
-Refuses a layout without a `[physical]` table using `source = "map"`. The output names the layout `lipika-<id>`, starts from the US layout so unmapped keys keep their letters, and gives the group the layout's name. Each mapped key becomes one line with its character as a Unicode keysym (`U0915` for क), in key order. Keys XKB has no name for, and texts longer than one character, are left out with a note on standard error.
+## ROW_CODES, LEVELS, keysym, levels_from_map and levels_from_screens (L56–L86)
+`keysym` writes one character as a Unicode keysym (`U0915` for क); an empty place is `NoSymbol`, and a text of several characters (such as क्ष) is left out with a note, since XKB types one character per key and level. `levels_from_map` gives each mapped key one level; `levels_from_screens` reads a physical screens file (E1) into up to four levels per key, in the order base, Shift, AltGr, AltGr+Shift, using the same key rows as the core.
 
-## main (L81–L94)
+## symbols (L89–L125)
+Takes the keys from the `map` or from the screens file the layout names (looked for next to the layout and in `imported/`), and refuses a layout with neither. The output names the layout `lipika-<id>`, starts from the US layout so unmapped keys keep their letters, gives the group the layout's name, and writes one line per key in key order, dropping trailing empty levels and keys with nothing at all. With screens, the right Alt key is made the third-level shift, so the AltGr levels can be reached.
+
+## main (L128–L141)
 Reads the layout file given and writes the symbols to a second file, or to standard output.

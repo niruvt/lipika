@@ -34,20 +34,20 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The app's settings screen, in Material 3 (A7): cards, switches, outlined buttons, a segmented height choice and sliders, under a top bar with a back arrow, all in the colours of the chosen theme.
 
-## onResume and build (L50–L99)
-The screen is rebuilt each time it comes into view, so a forgotten choice or a new theme shows at once. Three cards: **Typing** (switches for suggestions, swipe typing, learning and the emoji key, the quick-backspace window, and a button that deletes the learning data), **Look** (colour theme, keyboard height, chakra delay) and **Language packs**: **Import** opens the file picker (`Imports`), and if the user ticked "Don't ask again" after an install, the remembered answer (delete or keep the download) is shown with **Forget this choice**, which clears it so the question comes back. Below the cards, the Unicode version the core follows.
+## onResume and build (L50–L110)
+The screen is rebuilt each time it comes into view, so a forgotten choice or a new theme shows at once. Three cards: **Typing** (switches for suggestions, swipe typing, learning and the emoji key, the quick-backspace window, and a button that deletes the learning data), **Look** (colour theme, keyboard height, chakra delay) and **Language packs**: **Import** opens the file picker (`Imports`), and if the user ticked "Don't ask again" after an install, the remembered answer (delete or keep the download) is shown with **Forget this choice**, which clears it so the question comes back. Below the cards, the Unicode version the core follows. Under the language packs, "Keys you trust" lists each personal key by its fingerprint with a button to stop trusting it (G1), or says that there are none.
 
-## onActivityResult (L101–L105)
+## onActivityResult (L112–L116)
 The file picker's answer goes to `Imports.picked`. Android marks this older callback as deprecated, which the annotation acknowledges.
 
-## card, outlined, flag, label (L107–L144)
+## card, outlined, flag, label (L118–L155)
 Small builders: a Material card with a title and its rows; a full-width outlined button; a Material switch that writes a setting the moment it is flipped; a plain line of text.
 
-## heightChoice (L146–L167)
+## heightChoice (L157–L178)
 The keyboard heights from `shell/hive.toml` as a row of joined buttons, exactly one selected; picking one saves it.
 
-## delayChoice and quickChoice (L169–L225)
+## delayChoice and quickChoice (L180–L236)
 Two sliders with their current value written above: the chakra's show delay (0–300 ms in steps of 10) and the quick-backspace window (100–1000 ms in steps of 50, with a hint). A stored value outside the range is pulled into it first, since a slider refuses values it cannot show. The delay is saved while sliding; the quick window too.
 
-## dp and constants (L227–L238)
+## dp and constants (L238–L249)
 Density-independent sizes and the sliders' ranges.

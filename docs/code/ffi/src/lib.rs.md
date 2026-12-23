@@ -70,35 +70,35 @@ Converts the C event, gives it to the engine, keeps the resulting actions in the
 ## lp_state, lp_layout, lp_layout_info, lp_emoji_all, lp_warnings, lp_backspace_modes (L252–L304)
 Read-only views as JSON: the logical state (§5.3), the active layout (keys, screens, arrays, sources, hints, IPA), the headers of all loaded layouts (`layout_info`), every emoji category with its emojis (`emoji_all`, A7), the parse warnings with their rendered texts, and a layout's backspace modes, default first.
 
-## lp_add_word_source, lp_add_conversion_source, lp_add_emoji_list, lp_add_emoji_names, lp_lexicon_complete (L306–L374)
-The format and role come as their TOML names (`freq`, `words`), so shells and layouts use the same words. The emoji list and the emoji names of a locale are loaded like word sources. A conversion table is loaded into a layout's conversion engine. Completion returns `[[word, frequency], …]`, most frequent first.
+## lp_add_word_source, lp_add_conversion_source, lp_add_physical, lp_add_emoji_list, lp_add_emoji_names, lp_lexicon_complete (L306–L387)
+The format and role come as their TOML names (`freq`, `words`), so shells and layouts use the same words. The emoji list and the emoji names of a locale are loaded like word sources. A conversion table is loaded into a layout's conversion engine. Completion returns `[[word, frequency], …]`, most frequent first. `lp_add_physical` (E1) hands a layout's physical screens file to the engine the same way.
 
-## lp_add_speech_source, lp_spoken_name, lp_spoken_key_name (L376–L415)
+## lp_add_speech_source, lp_spoken_name, lp_spoken_key_name (L389–L428)
 Spoken names for screen readers (§3.1d). An unknown key gives an empty name.
 
-## lp_compile_lexicon and lp_load_compiled_lexicon (L417–L430)
+## lp_compile_lexicon and lp_load_compiled_lexicon (L430–L443)
 The lexicon cache, returned as a buffer the caller frees.
 
-## lp_load_user_data, lp_export_user_data, lp_wipe_user_data (L432–L461)
+## lp_load_user_data, lp_export_user_data, lp_wipe_user_data (L445–L474)
 The learning-store calls of §5.4. They load the encrypted store with the shell's key, export it as TSV and wipe it. The key must point to 32 bytes.
 
-## lp_load_translations and lp_message (L463–L504)
+## lp_load_translations and lp_message (L476–L517)
 Translation catalogs, and rendering any message ID with arguments given as a JSON object (`{"name": "key"}`); non-text values are written as JSON. Anything but an object is an invalid argument.
 
-## lp_unicode_version (L506–L525)
+## lp_unicode_version (L519–L538)
 The Unicode version the core follows, as three numbers.
 
-## lp_toml_to_json (L527–L554)
+## lp_toml_to_json (L540–L567)
 Converts a shell configuration file to JSON for shells without a TOML reader (user decision, A1). It needs no engine. On success the buffer holds the file as a JSON object; on failure it holds the error list (in English, as there is no engine with translations) and the status is an error. Either way the caller frees the buffer.
 
-## lp_check_pack and lp_check_bundle (L555–L609)
+## lp_check_pack and lp_check_bundle (L568–L622)
 Checks a language pack (spec §3.1g) without an engine: the shell passes `pack.toml`, `pack.sig`, the pack's files as two parallel lists (paths and contents, `file_count` of each) and the trusted public keys as 32-byte keys one after another (`key_count` of them; the multiplication is checked so a huge count cannot overflow). Missing pointers or a path that is not UTF-8 become the usual argument errors. The core's `check_pack` decides; the answer is a buffer holding either the accepted pack as JSON (id, name, version, format, layout IDs, files with role, hash and licence) with `LP_OK`, or the errors as JSON with `LP_ERROR`. A panic becomes `LP_PANIC`. `lp_check_bundle` (B1) takes the same arguments for a bundle pack: `bundle.toml`, `bundle.sig`, and in the file lists both the member `.lipika` files and each member's unzipped files named `<member>/<file>`; it answers with the accepted bundle (id, name, version, members, and every member pack as `lp_check_pack` would describe it).
 
-## CheckInput, Checker and check_signed (L611–L673)
+## CheckInput, Checker and check_signed (L624–L686)
 What both functions share: `CheckInput` gathers their C arguments, and `check_signed` reads them (manifest, signature, the two parallel lists, the trusted keys), runs the given checker (`check_pack` or `check_bundle` with its JSON writer) inside a panic guard, and hands the JSON back in a buffer.
 
-## lp_free_buffer and lp_last_error (L675–L697)
+## lp_free_buffer and lp_last_error (L688–L710)
 Freeing a buffer this library returned, and the errors of the last failed call as JSON, each with ID, arguments and the text in the user's language (English if the engine could not be created).
 
-## tests (L699–L710)
+## tests (L712–L723)
 A unit test, inside the crate because it needs the private `guard`: a call body that panics returns the panic status, records `ffi-panic` and leaves the handle without an engine.

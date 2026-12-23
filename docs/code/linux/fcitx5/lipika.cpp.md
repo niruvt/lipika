@@ -34,35 +34,35 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The Fcitx5 add-on: the same keyboard as the IBus engine, for desktops that use Fcitx5 (common on KDE and with CJK users). It is C++ because Fcitx5 loads add-ons as shared libraries written against its C++ interface; it calls the core through the C ABI (`lipika.h`). Everything except the factory sits in an unnamed namespace, so no other library can clash with its names.
 
-## Includes and helpers (L30–L114)
+## Includes and helpers (L30–L119)
 The data folder comes from the build (`LIPIKA_DATA`). `str` and `text` convert between C++ strings and the ABI's byte slices; `readFile` reads a whole file. `Act` is an action copied out of the core (the core's own buffer is only valid until the next call). `PackInfo` holds what the add-on knows of a pack. `newEngine` creates a core engine from one layout and a settings text.
 
-## readPack (L116–L148)
-Reads a pack folder's `layout.toml` and asks a throw-away engine, made without word lists so it is quick, for the layout's header (`lp_layout_info`). From it come the ID, name, first language, whether keys are read by code (`map`), and the word sources, with the affix file added as one more source.
+## readPackFile and readPack (L117–L154)
+Reads a pack folder's `layout.toml` and asks a throw-away engine, made without word lists so it is quick, for the layout's header (`lp_layout_info`). From it come the ID, name, first language, where physical keys get their text (`os`, `map` or `screens`) with the screens file, and the word sources, with the affix file added as one more source. `readPackFile` looks for a pack file next to the layout and then in `imported/`.
 
-## NUMPAD and codes (L150–L172)
+## NUMPAD and codes (L156–L178)
 X key numbers (the Linux key number plus 8) of the numpad digits, so they count as numpad keys whatever Num Lock says, and of the letter, digit and punctuation keys with their W3C code names, for layouts that map keys by code.
 
-## Candidate (L174–L185, L537)
+## Candidate (L180–L191, L554)
 One suggestion in Fcitx5's candidate list; choosing it with the mouse or a key calls back into the engine's `pick`.
 
-## LipikaEngine: setup and the list of input methods (L187–L222)
+## LipikaEngine: setup and the list of input methods (L193–L228)
 At start the engine reads every pack folder under the data folder. Engines with word lists are made only when a keyboard is first used, because loading every language's words at start would be slow. `listInputMethods` offers one input method per pack, named `lipika-<id>`, with the pack's language and the first two characters of its name as the panel label. The destructor frees the engines.
 
-## activate, deactivate, reset and keyEvent (L224–L288)
+## activate, deactivate, reset and keyEvent (L230–L297)
 Activating remembers which pack is in use and reads the text before the cursor. Deactivating leaves any composing text as typed; a reset clears it and reads the text again. `keyEvent` ignores lone modifier keys, reads the text again first if an earlier key passed through, and lets Alt+1 to Alt+9 pick a shown suggestion. Every other press or release is translated and sent to the core; if the core handled it, Fcitx5 is told the key is used up, otherwise it goes on to the app and the text before the cursor is marked as possibly changed. `pick` sends a suggestion choice.
 
-## core, now and send (L291–L338)
-`core` returns the engine of the active pack, creating it on first use with suggestions switched on and every word source the pack names. `now` is the time in milliseconds since the add-on started, one clock for all engines. `send` stamps an event with it, hands it to the core and copies the actions out.
+## core, now and send (L300–L351)
+`core` returns the engine of the active pack, creating it on first use with suggestions switched on, every word source the pack names, and the physical screens file when the pack has one (E1). `now` is the time in milliseconds since the add-on started, one clock for all engines. `send` stamps an event with it, hands it to the core and copies the actions out.
 
-## modsOf and translate (L340–L391)
-`modsOf` turns Fcitx5's modifier flags into the core's bits. `translate` fills in the physical key: a numpad digit by key number, the arrows, Enter, Space, Escape and Backspace by name, then a code name for `map` layouts or the printable character for `os` layouts, and "other" for anything else.
+## modsOf and translate (L354–L407)
+`modsOf` turns Fcitx5's modifier flags into the core's bits; the right Alt key (tracked in `keyEvent`, since it may arrive as plain Alt) or a third-level shift counts as AltGr. `translate` fills in the physical key: a numpad digit by key number, the arrows, Enter, Space, Escape and Backspace by name, then a code name for `map` and `screens` layouts or the printable character for `os` layouts, and "other" for anything else.
 
-## apply, finish and deleteBefore (L393–L441)
+## apply, finish and deleteBefore (L409–L457)
 Carries out the core's actions in order. A commit clears the composing text and sends the text; composing text is shown underlined (in the app when it can show it, otherwise in Fcitx5's panel); finishing commits what was shown; a deletion removes the text before the cursor directly when the app shares its text, otherwise it sends as many backspaces as the text has characters; a pass-through makes the key go on to the app; a timer request goes to `schedule`. The suggestion list is redrawn after every batch.
 
-## schedule, showPreedit, showWords and refresh (L443–L535)
+## schedule, showPreedit, showWords and refresh (L459–L552)
 `schedule` sets a one-shot timer in Fcitx5's event loop for the requested time and remembers the field (safely, as a reference that empties if the field goes away); when it fires it sends `Timer` to the core. `showPreedit` draws the composing text. `showWords` reads the suggestions from the core's state JSON and shows up to nine in a horizontal list labelled 1 to 9, or removes the list. `refresh` sends the text before the cursor, when the app shares it, at most about a kilobyte cut at a character boundary, otherwise an empty text.
 
-## LipikaFactory (L539–L548)
+## LipikaFactory (L556–L565)
 Fcitx5 finds the add-on through the factory function the macro defines; the factory creates the engine with the running Fcitx5 instance.

@@ -54,3 +54,6 @@ The symbols page of the other Indic layouts with the Tamil digits ௦–௯ besi
 
 ## Fractions screen (L154–L156)
 The whole Tamil Supplement block (U+11FC0–11FFF, 51 signs; user decision: a screen of its own, like the nukta screen) and the calendar and accounting signs ௳–௸, each as its own key without a wheel, so every sign is in sight. The order follows meaning: the fractions from three quarters down to one three-hundred-and-twentieth with the downscaling factor kiizh last; the eight grain measures nel … mukkuruni; money, weight and land measures (kaacu, panam, pon, varaakan, paaram, kuzhi, veli); the cultivation and land signs with day, month and year; the accounting signs (debit, credit, as above, traditional credit and number, current, and odd, spent, total, in possession, starting from); muthaliya, vakaiyaraa and the end-of-text sign. Then backspace, the fractions key back to the symbols, and the usual bottom row.
+
+## [physical] (L158–L160)
+On a physical keyboard the layout types the Enhanced InScript layout of IS 16350:2016 (milestone E1): its four levels (plain, Shift, AltGr, AltGr with Shift) are the screens in `imported/physical.toml`. A consonant key there opens its chakra, so the vowel signs can also be chosen with the arrows, the numpad or chords; vowel-sign and other keys type their own text.

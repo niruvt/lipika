@@ -50,26 +50,26 @@ Called from the timer handler. If an arrow has waited longer than `chord_window_
 ## swallow, idle_key and physical_backspace (L133–L175)
 With no chakra open: backspace first shortens a half-typed compose sequence; otherwise it deletes as before (milestone 4: the first press goes through `backspace_tap`, repeats count up and may escalate to whole words, and with nothing known before the cursor the key passes through so the app can still delete). Space types a space through the engine, so suggestions and the provisional space see it. Enter passes through to the app, but right after a pick it first takes back the provisional space. Every other key is asked what it types; text goes to `type_text`, anything else passes through untouched.
 
-## typed (L177–L201)
-A key with Ctrl, Alt or Meta held types nothing. The layout's `[physical]` source decides how to read a key; a layout without the table reads characters from the operating system's own layout. With `os`, a printable character is its own text. With `map`, a key code (W3C names such as `KeyK`) types what the map gives it, and an unmapped code types nothing.
+## typed (L177–L209)
+A key with Ctrl, Alt or Meta held types nothing. The layout's `[physical]` source decides how to read a key; a layout without the table reads characters from the operating system's own layout. With `os`, a printable character is its own text. With `screens` (E1), a key code types the text at its place on the screen of the level that Shift and AltGr select, and an empty place types nothing. With `map`, a key code (W3C names such as `KeyK`) types what the map gives it, and an unmapped code types nothing.
 
-## type_text and key_with_text (L203–L238)
-The text is looked up among the layout's plain keys, on the current screen first, then `main`, then the rest. A key that has at least one non-empty array element opens its chakra: the key's own text becomes composing text and nothing is selected. Any other text, found or not, is committed as it is.
+## type_text and key_with_text (L211–L245)
+The text is looked up among the layout's plain keys, on the current screen first, then `main`, then the rest. A key whose array appends its elements to the key's text (a consonant with its vowel signs) and has at least one non-empty element opens its chakra; a key whose array replaces its text, such as the vowel-sign key of the touch layout, only types its own text, because a physical keyboard has a key for each sign: the key's own text becomes composing text and nothing is selected. Any other text, found or not, is committed as it is.
 
-## chakra_key (L240–L290)
+## chakra_key (L247–L297)
 With a chakra open. A plain arrow goes to `arrow`, where chords are decided. An auto-repeated arrow or one with Alt steps at once; Ctrl with an arrow jumps to the element nearest that compass direction. Before any other key, a waiting arrow is settled as a single step. Numpad 5, Enter and Space confirm and insert nothing; the other numpad keys jump to their direction. Escape commits the bare consonant, even if a sign was selected. Backspace cancels the chakra, consonant included. Anything else confirms first; if it types text, that text follows (a next consonant opens its own chakra), otherwise the key passes through to the app (Ctrl+C, Tab).
 
-## arrow and settle (L292–L323)
+## arrow and settle (L299–L330)
 The first plain arrow waits: the engine asks for a timer at the end of the chord window. A second arrow within the window at right angles to the first makes a diagonal (up and right is north-east). Otherwise the waiting arrow becomes a single step, and the new arrow waits in its turn. `settle` turns a waiting arrow into its step when some other key arrives.
 
-## step, jump and compass_element (L325–L383)
+## step, jump and compass_element (L332–L390)
 The elements are walked as stops: each element is a stop, but a run of empty elements is one stop. Down and right go clockwise, up and left anticlockwise; from the centre, clockwise reaches the first stop and anticlockwise the last, and the walk wraps round without returning to the centre. `jump` selects by angle: the layout's `compass` entry for the key wins for the four compass directions, otherwise the element whose wheel angle (start angle plus its share of the circle) is nearest, ties going clockwise. Landing on an empty element selects its whole stop.
 
-## confirm, phys_preview and show (L385–L410)
+## confirm, phys_preview and show (L392–L417)
 `confirm` closes the chakra and commits what it shows; an empty stop types nothing and only clears the composing text. `phys_preview` is that text: the element's output by the array's mode, or the bare consonant when nothing is selected. `show` reports a new selection with chakra feedback, the new composing text and `StateChanged`.
 
-## compose_sequences, compose_text and flush_compose (L412–L468)
+## compose_sequences, compose_text and flush_compose (L419–L475)
 Run by `handle_event` over the actions of every typing event, touch or physical, of a layout that has a `[compose]` table. A commit is added to the keys held so far. If some longer sequence starts with them, they are held and shown as composing text. If they are a complete sequence, its output is committed instead. Otherwise the held keys are committed as they are (or as their sequence's output, when they were complete but could have gone on) and the new text is tried again on its own. A deletion while keys are held takes back the last held key. Any other action, such as a key passed through, first commits what is held; feedback, state changes and timers leave it alone.
 
-## stops, nearest, compass_angle and diagonal (L471–L538)
+## stops, nearest, compass_angle and diagonal (L478–L545)
 `stops` lists the stops of a key's array as first and last element, merging runs of empty elements. `nearest` finds the element whose angle lies closest to a target, measuring the signed difference round the circle, and on a tie takes the one clockwise of the target. `compass_angle` gives north, east, south and west in degrees; `diagonal` gives the angle between two arrows at right angles, or nothing for two arrows on the same axis.
