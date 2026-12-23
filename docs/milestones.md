@@ -77,6 +77,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | S2 | Anonymous republish of lipika 0.1.0 (see "Milestone S2") | "Milestone S2" below | each lipika repo: one fresh commit; staged CI green | todo |
 | A7 | Android corrections: Hindi row, emoji tray, English symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | todo |
 | B1 | Bundles: premixed APKs and bundle packs built from the same sources (see "Milestone B1") | "Milestone B1" below; §3.1g | CI builds every bundle pack and APK; a change to one pack rebuilds exactly its dependants | todo |
+| T1 | Tamil pack (see "Milestone T1") | "Milestone T1" below; §3, §6 | layout and tests pass; on device | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
 ---
@@ -386,7 +387,8 @@ The user wants to stay as anonymous as possible.
 3. **No personal identity anywhere** in the published trees or commits: author and committer `Claude <noreply@anthropic.com>`; no user name or e-mail in files, metadata or workflow text.
 4. **Clean republish (approved by the user):** in each of `lipika-core`, `lipika-android`, `lipika-packs`, replace the whole history with one new root commit `lipika 0.1.0` (plus the trailer) from the staged tree, and force-push it to `main`; delete any other branches and tags. Core first, then packs, then Android. The CI release job then publishes `v0.1.0`.
 5. **Platform placement files are named by kind, not by platform:** each pack's `android.toml` becomes **`touch.toml`** (key placement for touchscreens; the Android shell reads it, and later Linux touch shells too); physical keyboards will later get **`physical.toml`**. Each shell keeps its own grids (they are not shared), reads only the files it understands and ignores the rest, so the same `.lipika` file imports on every platform. Update the checker, builder, manifest role (`placement`), spec §3.1g, README guide and story docs.
-6. Stage and check everything in the workshop first; the republish happens once.
+6. **Emoji moves into the core:** the emoji list and the English emoji names leave `lipika-packs` (no `emoji` pack any more) and become data of `lipika-core` (like `speech/`), shipped by every shell, so emoji always works with no pack. The existing emoji setting (spec §3.1f) turns emoji off; then the emoji key is hidden and the space bar takes its room. Language packs keep their own emoji names (`imported/names-<lang>.tsv.gz`). Update spec §3.1f/§3.1g, the checker, builder, pack page and story docs.
+7. Stage and check everything in the workshop first; the republish happens once.
 
 ## Milestone A7: Android corrections (after S2; in the lipika repos)
 
@@ -432,10 +434,26 @@ Goal: several APKs from one source tree (e.g. `lipika-indo-aryan`, `lipika-dravi
 5. **APK flavours generated from the bundle files:** `lipika-android` pins `lipika-packs` at one commit (`packs-commit`); its Gradle build reads that commit's `bundles/*.toml` and makes one product flavour per bundle (app id, app name, preloaded packs) plus the plain `lipika` flavour without packs. For F-Droid, packs are built from that pinned source during the app build, never downloaded. Preloaded packs are installed on first start through the normal check-and-install path.
 6. **Automatic update:** on `packs-release`, `lipika-android`'s CI commits the new pin (one line, `packs <short-commit>`, user-approved automatic commit), then builds, signs and releases the affected flavours in the same job (a commit made with `GITHUB_TOKEN` starts no new workflow). Each flavour's `versionCode` must rise whenever the app version or its bundle version rises; document the formula in the story docs.
 7. **F-Droid:** one listing per app id; the release notes name the flavour and bundle version.
-8. **The first three bundles** (`lipika-packs/bundles/`), each also carrying `english` and `emoji`:
+8. **The first three bundles** (`lipika-packs/bundles/`), each also carrying `english` (emoji is in the core since S2):
    - `indo-aryan`: app id `com.lipika.indoaryan`, app name `लिपिका`; packs `asomiya`, `bangla`, `gujarati`, `hindi`, `marathi`, `odia`, `punjabi`.
-   - `dravidian`: app id `com.lipika.dravidian`, app name `lipika` until the user gives one; packs `kannada`, `malayalam`, `telugu` (Tamil joins when its pack exists).
-   - `indic`: app id `com.lipika.indic`, app name `lipika` until the user gives one; all packs of the other two.
+   - `dravidian`: app id `com.lipika.dravidian`, app name `எழுத்தாணி` (Tamil: the stylus for palm leaves, matching the pen icon); packs `kannada`, `malayalam`, `tamil` (after T1), `telugu`.
+   - `indic`: app id `com.lipika.indic`, app name `लिपिका`; all packs of the other two.
+
+## Milestone T1: Tamil (after B1)
+
+A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BFF) and our existing layouts, Malayalam first (the closest Dravidian layout). Recreated, never copied. Add it to the `dravidian` and `indic` bundles.
+
+1. **Letters:**
+   - Vowels அ ஆ இ ஈ உ ஊ எ ஏ ஐ ஒ ஓ ஔ, and the āytam ஃ (U+0B83).
+   - The 18 consonants க ங ச ஞ ட ண த ந ப ம ய ர ல வ ழ ள ற ன; the Grantha letters ஜ ஶ ஷ ஸ ஹ and the sequences க்ஷ, ஸ்ரீ as keys.
+2. **Chakra:** the vowel signs ா ி ீ ு ூ ெ ே ை ொ ோ ௌ and the pulli ் (U+0BCD) around each consonant, as in Malayalam. In Tamil the pulli is written visibly and forms no conjuncts, so the pulli has its own slot and every consonant + pulli stays one akshara for backspace.
+3. **Two-part vowel signs:** ொ ோ ௌ are typed as single code points (U+0BCA–0BCC), never as ெ/ே + ா/ௗ; text is kept NFC (spec §6). Backspace in `akshara` and `grapheme` mode removes them whole.
+4. **Numbers and signs** on a secondary screen, semantically grouped, no clutter: Tamil digits ௦–௯, numbers ௰ ௱ ௲, the day, month, year, debit, credit and "as above" signs ௳–௸, rupee ௹, number sign ௺, Om ௐ. The Tamil Supplement fractions (U+11FC0–11FFF) only if they fit as one array, else left out.
+5. **Names:** `pack.toml` `name = "தமிழ்"`, `short_name` default (த); native screen and key names only after the user confirms them (he does not read Tamil); English names until then.
+6. **Emoji names:** Claude fetches CLDR `annotations/ta.xml` and `annotationsDerived/ta.xml` (standing user approval, CLAUDE.md) and converts them to `imported/names-ta.tsv.gz`.
+7. **Word list:** none until the user adds a GPL-compatible Tamil dictionary under `imported/`; suggestions stay off for Tamil until then.
+8. **Placement:** `touch.toml` for the Android hive, with Tamil's own row widths.
+9. Tests: layout validation, two-part vowel signs, pulli backspace, NFC. Report the touch layout as **not checked on a device**, and list for native review: the key order, the chakra slot order and every name.
 
 ## Milestone J1: whole-sentence Japanese conversion (after P3)
 
