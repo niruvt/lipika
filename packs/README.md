@@ -40,7 +40,7 @@ Every language, English included, is one folder here (spec §3.1g). CI builds ea
 packs/marathi/
   pack.toml          id, name, version, licence, and one [[imported]] entry per imported file
   layout.toml        the layout (version = N on its first line)
-  android.toml       where the Android keyboard puts each key (version = N)
+  touch.toml       where the Android keyboard puts each key (version = N)
   imported/          outside data, taken as it is or converted by a script
     mr-hunspell.dic.gz
     mr-hunspell.aff

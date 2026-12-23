@@ -72,7 +72,7 @@ object Prefs {
     private const val CHAKRA_DELAY = "chakra_delay"
     const val DEFAULT_CHAKRA_DELAY = 70
     private val MASTER = "format_version = 1\n".toByteArray(Charsets.UTF_8)
-    private const val PLACEMENT = "android.toml"
+    private const val PLACEMENT = "touch.toml"
     private const val HIVE = "shell/hive.toml"
     private const val LAYOUT_FILES = "layout_files"
     private const val LAYOUT_FILES_STAMP = "layout_files_key"

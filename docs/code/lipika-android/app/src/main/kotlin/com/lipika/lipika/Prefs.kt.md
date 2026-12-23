@@ -41,7 +41,7 @@ A layout's word sources (file, format, role) as listed in its file. A layout als
 Read a layout file or one of its data files from its pack's folder in the app's private storage (`files/packs/<id>/`, P3); a source without a pack has no data.
 
 ## hive and placements (L91–L104)
-`hive` reads the shared `hive.toml` and adds the placements. `placements` collects the `android.toml` of every installed pack, as JSON through the core's TOML reader; a pack without one, or with one that cannot be read, is skipped, and its layout then has no placement.
+`hive` reads the shared `hive.toml` and adds the placements. `placements` collects the `touch.toml` of every installed pack, as JSON through the core's TOML reader; a pack without one, or with one that cannot be read, is skipped, and its layout then has no placement.
 
 ## layouts (L106–L122)
 Used by the settings screen: every available layout (the app's and the installed packs'), with its ID, name, word sources and pack, read through the core's TOML reader. A layout's `[inflection] affixes` file is passed first, as a Hunspell source with the role `affixes`. A layout file that cannot be read is skipped.

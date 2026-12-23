@@ -44,43 +44,28 @@ const LAYOUT: &str = "format_version = 1\n[layout]\nid = \"x\"\nname = \"X\"\n\
                       [screen.main]\nkeys = [\"a\", \"b\", \"@bksp\"]\n";
 const SETTINGS: &str = "format_version = 1\n";
 const PLACEMENTS: [(&str, &[u8]); 13] = [
-    (
-        "asomiya",
-        include_bytes!("../../packs/asomiya/android.toml"),
-    ),
-    ("bangla", include_bytes!("../../packs/bangla/android.toml")),
+    ("asomiya", include_bytes!("../../packs/asomiya/touch.toml")),
+    ("bangla", include_bytes!("../../packs/bangla/touch.toml")),
     (
         "gujarati",
-        include_bytes!("../../packs/gujarati/android.toml"),
+        include_bytes!("../../packs/gujarati/touch.toml"),
     ),
-    ("hindi", include_bytes!("../../packs/hindi/android.toml")),
+    ("hindi", include_bytes!("../../packs/hindi/touch.toml")),
     (
         "japanese",
-        include_bytes!("../../packs/japanese/android.toml"),
+        include_bytes!("../../packs/japanese/touch.toml"),
     ),
-    (
-        "kannada",
-        include_bytes!("../../packs/kannada/android.toml"),
-    ),
-    ("korean", include_bytes!("../../packs/korean/android.toml")),
-    (
-        "english",
-        include_bytes!("../../packs/english/android.toml"),
-    ),
+    ("kannada", include_bytes!("../../packs/kannada/touch.toml")),
+    ("korean", include_bytes!("../../packs/korean/touch.toml")),
+    ("english", include_bytes!("../../packs/english/touch.toml")),
     (
         "malayalam",
-        include_bytes!("../../packs/malayalam/android.toml"),
+        include_bytes!("../../packs/malayalam/touch.toml"),
     ),
-    (
-        "marathi",
-        include_bytes!("../../packs/marathi/android.toml"),
-    ),
-    ("odia", include_bytes!("../../packs/odia/android.toml")),
-    (
-        "punjabi",
-        include_bytes!("../../packs/punjabi/android.toml"),
-    ),
-    ("telugu", include_bytes!("../../packs/telugu/android.toml")),
+    ("marathi", include_bytes!("../../packs/marathi/touch.toml")),
+    ("odia", include_bytes!("../../packs/odia/touch.toml")),
+    ("punjabi", include_bytes!("../../packs/punjabi/touch.toml")),
+    ("telugu", include_bytes!("../../packs/telugu/touch.toml")),
 ];
 const LAYOUT_FILES: [(&str, &[u8]); 13] = [
     ("asomiya", include_bytes!("../../packs/asomiya/layout.toml")),
@@ -505,8 +490,8 @@ fn the_android_hive_places_existing_keys() {
         let (_, android) = PLACEMENTS
             .iter()
             .find(|(name, _)| *name == id)
-            .expect("android.toml");
-        let shell = lipika_core::shell::read_shell_config(android).expect("android.toml");
+            .expect("touch.toml");
+        let shell = lipika_core::shell::read_shell_config(android).expect("touch.toml");
         let p = shell["placement"][id].as_table().expect("layout placement");
         let symbols = p["symbols_screen"].as_str().expect("symbols screen");
         for (screen, field) in [("main", "main"), (symbols, "symbols")] {

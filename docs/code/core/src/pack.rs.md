@@ -38,7 +38,7 @@ Checks a language pack (spec §3.1g, milestone P1). A pack is a zip file that th
 `ed25519_dalek` checks Ed25519 signatures, a public-key signature scheme: only the holder of the private key (the project's CI) can sign, and anyone holding the 32-byte public key (built into the app) can check. `sha2` computes SHA-256, a hash that changes completely if one byte of a file changes. `PUBLIC_KEY_BYTES` and `SIGNATURE_FILE_BYTES` give the sizes: `pack.sig` is the signer's public key (32 bytes) followed by the signature (64 bytes). The two field lists are what `pack.toml` and each of its `[[file]]` tables may contain.
 
 ## PackRole (L48–L87)
-What a file in a pack is for: a layout, a shell's placement data (`android.toml`, R1), a word list, Hunspell affix rules, a conversion table, Unicode's emoji list, emoji names, or a licence notice. `named` reads the role from the manifest, `name` writes it back for shells.
+What a file in a pack is for: a layout, a shell's placement data (`touch.toml`, R1), a word list, Hunspell affix rules, a conversion table, Unicode's emoji list, emoji names, or a licence notice. `named` reads the role from the manifest, `name` writes it back for shells.
 
 ## PackFile and Pack (L89–L105)
 A listed file: its path, role, expected SHA-256 (as hex text) and SPDX licence expression. An accepted pack: its id, native name, version, layout format, files, and the IDs of the layouts it holds (read from the layout files themselves).

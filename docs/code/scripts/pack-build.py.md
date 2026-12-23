@@ -44,7 +44,7 @@ Python's own TOML reader, hashing, HTML escaping, JSON, zip support and a module
 Collects the files that go into a pack, by the name they will have inside it: the hand-written files at the top of the folder (not `pack.toml` and not the standard names such as `README.md`), licensed under the pack's own `licence`, and every file listed under `[[imported]]`, taken from `imported/` with its own licence. The built pack has no folders, so imported files land beside the hand-written ones.
 
 ## roles_of (L67–L93)
-Works out what each file of a pack is for. A hand-written TOML file with a `[layout]` table is a layout, and the files it names are words (`word_sources`), conversion tables (`conversion.sources`) or affix rules (`[inflection] affixes`); any other hand-written TOML file is shell placement data (`android.toml`). Unicode's emoji list (`emoji-test…`) and CLDR emoji names (`names-….tsv.gz`) are recognised by name. Everything else is a notice. A file a layout names but the folder lacks stops the build.
+Works out what each file of a pack is for. A hand-written TOML file with a `[layout]` table is a layout, and the files it names are words (`word_sources`), conversion tables (`conversion.sources`) or affix rules (`[inflection] affixes`); any other hand-written TOML file is shell placement data (`touch.toml`). Unicode's emoji list (`emoji-test…`) and CLDR emoji names (`names-….tsv.gz`) are recognised by name. Everything else is a notice. A file a layout names but the folder lacks stops the build.
 
 ## quote (L96–L97)
 Writes a TOML string; JSON's string syntax is valid TOML.

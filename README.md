@@ -47,7 +47,7 @@ Every language is one folder in `packs/`, in plain text you can edit:
 1. Copy the folder of a similar language, e.g. `packs/marathi/` to `packs/<your-language>/` (lowercase, hyphens, no digits).
 2. Edit `pack.toml`: `id` (same as the folder name), `name` in the language itself, `version = 1`.
 3. Edit `layout.toml`: the keys, screens and arrays (see `docs/core-spec.md` §3). Keep the licence header at its top (`scripts/licence-header.txt` as `#` comments), then `version = 1`.
-4. Edit `android.toml`: where each key sits on the Android keyboard. Same header, then `version = 1`.
+4. Edit `touch.toml`: where each key sits on a touchscreen keyboard (the Android app reads it). Same header, then `version = 1`.
 5. Put outside data (word lists, dictionaries, licence notices, CLDR emoji names) under `imported/`, and list each file in `pack.toml` with its licence and source. The licence must be compatible with GPL-3.0-or-later. Emoji names are optional.
 6. Open a pull request. The checks tell you if something is missing: every hand-written file must carry the same version as `pack.toml`, and every change to a pack must raise that version.
 

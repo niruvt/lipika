@@ -41,7 +41,7 @@ A slot is one place on a grid: its name and its rectangle as fractions of the sc
 Takes the JSON of the file and reads the chakra radius (a fraction of the smaller screen side, smaller on tablets), the start angle, the number of size levels and the default, and the Latin height table. The placement and wheel tables start as whatever the file holds (since R1, nothing). `overflow` says how far, in radii, a chakra may reach past the screen edges before the core moves it (0 when the file does not say).
 
 ## setPacks and merged (L67–L80)
-Since R1 each layout's placement and wheel data come from its pack's `android.toml`, not from `hive.toml`. `setPacks` takes those files (as JSON) and rebuilds the placement and wheel tables from what `hive.toml` itself still holds plus every pack's tables; `merged` copies the tables' entries one after another, so a later file's entry for the same layout wins. The keyboard calls it on every rebuild, so a pack installed or removed meanwhile is seen at once.
+Since R1 each layout's placement and wheel data come from its pack's `touch.toml`, not from `hive.toml`. `setPacks` takes those files (as JSON) and rebuilds the placement and wheel tables from what `hive.toml` itself still holds plus every pack's tables; `merged` copies the tables' entries one after another, so a later file's entry for the same layout wins. The keyboard calls it on every rebuild, so a pack installed or removed meanwhile is seen at once.
 
 ## placement, perKeyAngles and shareEmpty (L82–L101)
 Look up one layout's placement, its per-key wheel angles (Malayalam's എ wheel turned by 15°) and the keys whose empty wheel slots are shared (Japanese や and the 拗音 letters).

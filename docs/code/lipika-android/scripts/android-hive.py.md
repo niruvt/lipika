@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # lipika-android/scripts/android-hive.py
 
-Makes `android/app/src/main/assets/shell/hive.toml` once from the old app (`niruvt/swarachakra`), so the Android keyboard keeps the old key positions (milestone A1). Run by hand: `python3 -I scripts/android-hive.py <old repo> android/app/src/main/assets/shell/hive.toml`. Since R1 it writes only the shared grids and sizes; each layout's key placement and wheel data are hand-edited in its pack's `android.toml`.
+Makes `android/app/src/main/assets/shell/hive.toml` once from the old app (`niruvt/swarachakra`), so the Android keyboard keeps the old key positions (milestone A1). Run by hand: `python3 -I scripts/android-hive.py <old repo> android/app/src/main/assets/shell/hive.toml`. Since R1 it writes only the shared grids and sizes; each layout's key placement and wheel data are hand-edited in its pack's `touch.toml`.
 
 ## Constants (L31–L41)
 Android's XML namespace, the five old size files in our order (smallest first), the width of the small layout-arrow keys beside space, the hive rows that make up the compact grid, the Latin base key height, and `licence-header.txt` beside the script.

@@ -75,7 +75,7 @@ fn sign(key: &SigningKey, manifest: &[u8]) -> Vec<u8> {
 fn listed() -> Vec<(&'static str, &'static str, &'static [u8])> {
     vec![
         ("marathi.toml", "layout", MARATHI),
-        ("android.toml", "placement", PLACEMENT),
+        ("touch.toml", "placement", PLACEMENT),
         ("mr-words.txt", "words", WORDS),
         ("NOTICE.txt", "notice", NOTICE),
     ]
