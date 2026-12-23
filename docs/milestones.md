@@ -72,7 +72,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | P2 | Language packs: repository and CI (see "Milestone P2") | "Milestone P2" below, §3.1g | packs and page built by CI | done |
 | P3 | Language packs: Android (see "Milestone P3") | "Milestone P3" below, §3.1g | on device | done |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below, §3.1 conversion | 80 | done |
-| R1 | Rename the app to lipika; pack sources: one transparent folder per language, one version, checks that fail the release (see "Milestone R1") | "Milestone R1" below; §3.1, §3.1g | packs workflow passes; a mismatched version fails it | todo |
+| R1 | Rename the app to lipika; pack sources: one transparent folder per language, one version, checks that fail the release (see "Milestone R1") | "Milestone R1" below; §3.1, §3.1g | packs workflow passes; a mismatched version fails it | done |
 | S1 | Publish lipika 0.1.0 to the organisation (see "Milestone S1") | "Milestone S1" below | staged CI green in the workshop; one commit and tag `v0.1.0` per repo | todo |
 | A7 | Android corrections: Hindi row, emoji tray, English symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
