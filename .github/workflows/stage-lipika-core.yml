@@ -163,3 +163,35 @@ jobs:
           name: failure-summary
           path: ${{ runner.temp }}/failure-summary.txt
           if-no-files-found: ignore
+
+  release:
+    name: Release
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'lipika-keyboard/lipika-core'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Tag, release and tell the app and the packs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH_TOKEN: ${{ secrets.CORE_DISPATCH_TOKEN }}
+        run: |
+          version="$(gh api "repos/$GITHUB_REPOSITORY/contents/Cargo.toml?ref=$GITHUB_SHA" -H "Accept: application/vnd.github.raw" \
+            | sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p')"
+          tag="v$version"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "$tag is already released."
+            exit 0
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "lipika-core $tag" --notes "lipika core $tag. Source only; the app and the packs are built from it."
+          owner="${GITHUB_REPOSITORY%%/*}"
+          for repo in lipika-android lipika-packs; do
+            GH_TOKEN="$DISPATCH_TOKEN" gh api -X POST "repos/$owner/$repo/dispatches" \
+              -f event_type=core-release -f "client_payload[tag]=$tag"
+            echo "sent core-release $tag to $owner/$repo"
+          done

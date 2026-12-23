@@ -32,22 +32,28 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # lipika-android/.github/workflows/ci.yml
 
-Builds the app on every push and pull request, by hand, and when lipika-core announces a release (`core-release`, built against that tag only; nothing is committed).
+Builds the app on every push and pull request, by hand, and when lipika-core announces a release (`core-release`, built against that tag only; nothing is committed). A push to `main` whose `versionName` has no release yet also publishes the release, signed with the release key; so raising `versionName` in `app/build.gradle.kts` is all a release needs.
 
 ## Trigger, permissions, concurrency (L33–L48)
 Read-only token; a newer run for the same ref and event cancels an older one.
 
-## Check out and Core (L58–L77)
+## Check out, Release or not, and Core (L58–L93)
+The step `Release or not` reads `versionName` and sets `RELEASE` only for a push to `main` in lipika-keyboard/lipika-android when no release `v<versionName>` exists.
+
 Fetches the pushed commit as in the workshop, then the core (`deps.sh`).
 
-## Toolchain, cache, cargo-ndk, Java, Gradle (L79–L109)
+## Toolchain, cache, cargo-ndk, Java, Gradle (L95–L125)
 Inside the core checkout: its pinned Rust toolchain with the 64-bit ARM Android target, and the runner's newest NDK. The Cargo cache is kept for the core's `target` folder. Then `cargo-ndk`, Java 17 and Gradle 8.11.1.
 
-## Core for Android and APK (L111–L121)
+## Core for Android, Signing key and APK (L127–L150)
+With `RELEASE`, the secret `ANDROID_KEYSTORE` (base64) is decoded to a file first and the APK is signed with the release key, its passwords and alias from the secrets; otherwise with the debug key.
+
 `cargo ndk` builds the core's C library for `arm64-v8a` at API level 21 inside the core checkout; Gradle builds the release APK from this repository (finding the core through `LIPIKA_CORE`), signed with the debug key.
 
-## Keep the APK (L123–L128)
+## Keep the APK and GitHub release (L152–L170)
+With `RELEASE`, the keystore file is deleted and the release `v<versionName>` is created on this commit with the APK as `lipika-<tag>.apk`.
+
 Keeps the APK as a run artifact for two weeks, for testing.
 
-## Failure summary (L130–L140)
+## Failure summary (L172–L184)
 The shared failure summary, naming the failed steps.
