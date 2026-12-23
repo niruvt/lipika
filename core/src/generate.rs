@@ -440,7 +440,7 @@ fn sign_order(roles: &Roles) -> Vec<char> {
     out
 }
 
-fn q(text: &str) -> String {
+pub(crate) fn q(text: &str) -> String {
     let mut out = String::from("\"");
     for c in text.chars() {
         match c {

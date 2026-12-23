@@ -30,7 +30,7 @@
 
 use std::collections::BTreeSet;
 
-use ed25519_dalek::{Signature, VerifyingKey};
+use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use sha2::{Digest, Sha256};
 use toml::Value;
 
@@ -109,6 +109,46 @@ pub struct Pack {
     pub files: Vec<PackFile>,
     pub layouts: Vec<String>,
     pub signer: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SourceFile<'a> {
+    pub path: &'a str,
+    pub role: PackRole,
+    pub licence: &'a str,
+    pub bytes: &'a [u8],
+}
+
+pub fn write_manifest(id: &str, name: &str, version: u32, files: &[SourceFile]) -> String {
+    let q = crate::generate::q;
+    let mut lines = vec![
+        format!("id = {}", q(id)),
+        format!("name = {}", q(name)),
+        format!("version = {version}"),
+        format!("format = {LAYOUT_FORMAT}"),
+    ];
+    let mut sorted: Vec<&SourceFile> = files.iter().collect();
+    sorted.sort_by(|a, b| a.path.cmp(b.path));
+    for f in sorted {
+        lines.push(String::new());
+        lines.push("[[file]]".to_string());
+        lines.push(format!("path = {}", q(f.path)));
+        lines.push(format!("role = {}", q(f.role.name())));
+        lines.push(format!("sha256 = {}", q(&hex(&Sha256::digest(f.bytes)))));
+        lines.push(format!("licence = {}", q(f.licence)));
+    }
+    lines.join("\n") + "\n"
+}
+
+pub fn public_key(secret: &[u8; PUBLIC_KEY_BYTES]) -> [u8; PUBLIC_KEY_BYTES] {
+    SigningKey::from_bytes(secret).verifying_key().to_bytes()
+}
+
+pub fn sign(secret: &[u8; PUBLIC_KEY_BYTES], manifest: &[u8]) -> Vec<u8> {
+    let key = SigningKey::from_bytes(secret);
+    let mut out = key.verifying_key().to_bytes().to_vec();
+    out.extend_from_slice(&key.sign(manifest).to_bytes());
+    out
 }
 
 pub fn fingerprint(key: &[u8; PUBLIC_KEY_BYTES]) -> String {

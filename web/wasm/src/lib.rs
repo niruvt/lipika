@@ -33,6 +33,7 @@ use std::cell::RefCell;
 use lipika_core::engine::{Action, Event, FieldInfo, FieldPurpose, PointPx, RectPx};
 use lipika_core::layout::{WordFormat, WordRole};
 use lipika_core::message::Message;
+use lipika_core::pack;
 use lipika_core::Engine;
 #[allow(dead_code)]
 #[path = "../../../ffi/src/json.rs"]
@@ -125,6 +126,91 @@ pub fn layout(handle: u32) -> i32 {
 pub fn toml(bytes: &[u8]) -> i32 {
     match lipika_core::shell::read_shell_config(bytes) {
         Ok(table) => answer(OK, serde_json::to_value(table).unwrap_or(Value::Null)),
+        Err(list) => errors(&list),
+    }
+}
+
+pub fn generate(bytes: &[u8]) -> i32 {
+    match lipika_core::generate::generate(bytes) {
+        Ok(generated) => answer(OK, json::generated(&generated)),
+        Err(list) => errors(&list),
+    }
+}
+
+fn secret_of(v: &Value) -> Option<[u8; 32]> {
+    let hex = v.get("secret")?.as_str()?;
+    if hex.len() != 64 {
+        return None;
+    }
+    let mut out = [0u8; 32];
+    for (i, byte) in out.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(hex.get(i * 2..i * 2 + 2)?, 16).ok()?;
+    }
+    Some(out)
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+pub fn public_key(text: &str) -> i32 {
+    let Some(secret) = serde_json::from_str::<Value>(text)
+        .ok()
+        .as_ref()
+        .and_then(secret_of)
+    else {
+        return answer(BAD_EVENT, Value::Null);
+    };
+    let key = pack::public_key(&secret);
+    answer(
+        OK,
+        json!({ "public_key": hex(&key), "fingerprint": pack::fingerprint(&key) }),
+    )
+}
+
+pub fn build(text: &str) -> i32 {
+    let Ok(v) = serde_json::from_str::<Value>(text) else {
+        return answer(BAD_EVENT, Value::Null);
+    };
+    let Some(secret) = secret_of(&v) else {
+        return answer(BAD_EVENT, Value::Null);
+    };
+    let field = |name: &str| v.get(name).and_then(Value::as_str).unwrap_or("");
+    let version = v.get("version").and_then(Value::as_u64).unwrap_or(1);
+    let Ok(version) = u32::try_from(version) else {
+        return answer(BAD_EVENT, Value::Null);
+    };
+    let mut files = Vec::new();
+    for f in v
+        .get("files")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let text = |name: &str| f.get(name).and_then(Value::as_str).unwrap_or("");
+        let Some(role) = pack::PackRole::named(text("role")) else {
+            return answer(BAD_EVENT, Value::Null);
+        };
+        files.push((text("path"), role, text("licence"), text("text").as_bytes()));
+    }
+    let sources: Vec<pack::SourceFile> = files
+        .iter()
+        .map(|(path, role, licence, bytes)| pack::SourceFile {
+            path,
+            role: *role,
+            licence,
+            bytes,
+        })
+        .collect();
+    let manifest = pack::write_manifest(field("id"), field("name"), version, &sources);
+    let signature = pack::sign(&secret, manifest.as_bytes());
+    let key = pack::public_key(&secret);
+    let given: Vec<(&str, &[u8])> = files.iter().map(|(p, _, _, b)| (*p, *b)).collect();
+    match pack::check_pack(manifest.as_bytes(), &signature, &given, &[key]) {
+        Ok(_) => answer(
+            OK,
+            json!({ "manifest": manifest, "signature": hex(&signature), "public_key": hex(&key) }),
+        ),
         Err(list) => errors(&list),
     }
 }

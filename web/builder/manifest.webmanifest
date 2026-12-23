@@ -1,0 +1,9 @@
+{
+  "name": "lipika builder",
+  "short_name": "lipika builder",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#fdfbff",
+  "theme_color": "#5b5bb5",
+  "icons": [{ "src": "icon/lipika-icon.png", "sizes": "1024x1024", "type": "image/png" }]
+}

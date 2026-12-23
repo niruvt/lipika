@@ -138,6 +138,21 @@ pub extern "C" fn lp_layout(handle: u32) -> i32 {
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn lp_generate(ptr: *const u8, len: usize) -> i32 {
+    super::generate(unsafe { bytes(ptr, len) })
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn lp_build(ptr: *const u8, len: usize) -> i32 {
+    super::build(unsafe { text(ptr, len) })
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn lp_public_key(ptr: *const u8, len: usize) -> i32 {
+    super::public_key(unsafe { text(ptr, len) })
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn lp_toml(ptr: *const u8, len: usize) -> i32 {
     super::toml(unsafe { bytes(ptr, len) })
 }

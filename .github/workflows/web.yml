@@ -34,6 +34,11 @@ on:
     branches: [main]
     paths:
       - "web/**"
+      - "assets/icon/**"
+      - "android/app/src/main/assets/shell/hive.toml"
+      - "scripts/builder-grids.py"
+      - "scripts/builder-smoke.mjs"
+      - "scripts/librejs-check.py"
       - "core/**"
       - "ffi/**"
       - "rust-toolchain.toml"
@@ -103,19 +108,35 @@ jobs:
               const bad = imports.filter((i) => i !== "env.lipika_random");
               if (bad.length) { console.error("unexpected imports:", bad.join(", ")); process.exit(1); }
               const names = WebAssembly.Module.exports(m).map((e) => e.name);
-              for (const need of ["memory", "lp_alloc", "lp_free", "lp_engine_new", "lp_words", "lp_event", "lp_state", "lp_layout", "lp_toml", "lp_result_len", "lp_result_copy"]) {
+              for (const need of ["memory", "lp_alloc", "lp_free", "lp_engine_new", "lp_words", "lp_event", "lp_state", "lp_layout", "lp_toml", "lp_generate", "lp_build", "lp_public_key", "lp_result_len", "lp_result_copy"]) {
                 if (!names.includes(need)) { console.error("missing export", need); process.exit(1); }
               }
             ' web/wasm/target/wasm32-unknown-unknown/release/lipika_wasm.wasm
           } 2>&1 | tee "$RUNNER_TEMP/imports.log"
 
+      - name: Builder site
+        id: site
+        run: |
+          {
+            site="$RUNNER_TEMP/site"
+            cp -r web/builder "$site"
+            mkdir -p "$site/icon"
+            cp assets/icon/lipika-icon.png "$site/icon/"
+            cp web/wasm/target/wasm32-unknown-unknown/release/lipika_wasm.wasm "$site/"
+            python3 -I scripts/builder-grids.py android/app/src/main/assets/shell/hive.toml "$RUNNER_TEMP/grids.json"
+            cmp "$RUNNER_TEMP/grids.json" web/builder/grids.json || { echo "web/builder/grids.json is out of date: run scripts/builder-grids.py"; exit 1; }
+            python3 -I scripts/librejs-check.py "$site"
+            node scripts/builder-smoke.mjs "$site"
+          } 2>&1 | tee "$RUNNER_TEMP/site.log"
+
       - name: Failure summary
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out toolchain:Toolchain build:Build imports:Imports"
+          STEPS: "checkout:Check-out toolchain:Toolchain build:Build imports:Imports site:Builder-site"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
           OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}
           OUTCOME_BUILD: ${{ steps.build.outcome }}
           OUTCOME_IMPORTS: ${{ steps.imports.outcome }}
+          OUTCOME_SITE: ${{ steps.site.outcome }}
         run: bash .github/scripts/failure-summary.sh
