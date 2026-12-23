@@ -59,6 +59,7 @@ pub enum PackRole {
     Affixes,
     Conversion,
     EmojiNames,
+    Physical,
     Notice,
 }
 
@@ -71,6 +72,7 @@ impl PackRole {
             "affixes" => Some(Self::Affixes),
             "conversion" => Some(Self::Conversion),
             "emoji_names" => Some(Self::EmojiNames),
+            "physical" => Some(Self::Physical),
             "notice" => Some(Self::Notice),
             _ => None,
         }
@@ -84,6 +86,7 @@ impl PackRole {
             Self::Affixes => "affixes",
             Self::Conversion => "conversion",
             Self::EmojiNames => "emoji_names",
+            Self::Physical => "physical",
             Self::Notice => "notice",
         }
     }
@@ -321,6 +324,11 @@ pub fn check_pack(
         }
         if listed.role == PackRole::Placement && !placement_fits(bytes, pack.version) {
             errors.push(Message::new(ids::PACK_PLACEMENT_INVALID).arg("path", *path));
+        }
+        if listed.role == PackRole::Physical {
+            if let Err(found) = crate::layout::physical::parse_screens(bytes) {
+                errors.extend(found.into_iter().map(|m| m.arg("file", *path)));
+            }
         }
     }
     if errors.is_empty() {

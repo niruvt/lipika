@@ -48,16 +48,6 @@ BUS_NAME = "org.freedesktop.IBus.Lipika"
 PAGE = 9
 XKB = {
     "english": ("us", ""),
-    "hindi": ("in", ""),
-    "marathi": ("in", "marathi"),
-    "bangla": ("in", "ben"),
-    "gujarati": ("in", "guj"),
-    "kannada": ("in", "kan"),
-    "malayalam": ("in", "mal"),
-    "odia": ("in", "ori"),
-    "punjabi": ("in", "guru"),
-    "tamil": ("in", "tam"),
-    "telugu": ("in", "tel"),
 }
 ROWS = {16: "QWERTYUIOP", 30: "ASDFGHJKL", 44: "ZXCVBNM"}
 CODES = {base + i: f"Key{c}" for base, row in ROWS.items() for i, c in enumerate(row)}
@@ -99,6 +89,7 @@ MODIFIER_KEYS = {
     IBus.KEY_Meta_R,
     IBus.KEY_ISO_Level3_Shift,
 }
+RIGHT_ALT = {IBus.KEY_Alt_R, IBus.KEY_ISO_Level3_Shift}
 
 
 def packs():
@@ -110,11 +101,13 @@ def packs():
     return found
 
 
-def mods_of(state):
+def mods_of(state, right_alt):
     bits = 0
     if state & IBus.ModifierType.CONTROL_MASK:
         bits |= lc.MOD_CTRL
-    if state & IBus.ModifierType.MOD1_MASK:
+    if right_alt or state & IBus.ModifierType.MOD5_MASK:
+        bits |= lc.MOD_ALTGR
+    elif state & IBus.ModifierType.MOD1_MASK:
         bits |= lc.MOD_ALT
     if state & IBus.ModifierType.SHIFT_MASK:
         bits |= lc.MOD_SHIFT
@@ -130,7 +123,7 @@ def phys_key(source, keyval, keycode):
         return lc.PHYS_ARROW, ARROWS[keyval], None
     if keyval in NAMED:
         return NAMED[keyval], 0, None
-    if source == "map" and keycode in CODES:
+    if source in ("map", "screens") and keycode in CODES:
         return lc.PHYS_CODE, 0, CODES[keycode]
     char = IBus.keyval_to_unicode(keyval)
     if source == "os" and char and char.isprintable():
@@ -149,6 +142,7 @@ class LipikaEngine(IBus.Engine):
         self.table.set_orientation(IBus.Orientation.HORIZONTAL)
         self.words = []
         self.preedit = ""
+        self.right_alt = False
 
     def show_preedit(self, text):
         self.preedit = text
@@ -213,10 +207,12 @@ class LipikaEngine(IBus.Engine):
         self.apply(self.core.context(before))
 
     def do_process_key_event(self, keyval, keycode, state):
+        down = not state & IBus.ModifierType.RELEASE_MASK
+        if keyval in RIGHT_ALT:
+            self.right_alt = down
         if keyval in MODIFIER_KEYS:
             return False
-        down = not state & IBus.ModifierType.RELEASE_MASK
-        mods = mods_of(state)
+        mods = mods_of(state, self.right_alt)
         if down and mods == lc.MOD_ALT and IBus.KEY_1 <= keyval <= IBus.KEY_9 and self.words:
             return self.pick(keyval - IBus.KEY_1)
         phys, value, code = phys_key(self.source, keyval, keycode)

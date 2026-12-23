@@ -82,6 +82,7 @@ extern "C" {
 #define LP_MOD_ALT 2
 #define LP_MOD_SHIFT 4
 #define LP_MOD_META 8
+#define LP_MOD_ALTGR 16
 
 #define LP_ACTION_COMMIT 0
 #define LP_ACTION_SET_COMPOSING 1
@@ -193,6 +194,7 @@ int32_t lp_backspace_modes(LpEngine *engine, LpStr layout_id, LpStr *out);
 int32_t lp_add_word_source(LpEngine *engine, LpStr layout_id, LpStr format, LpStr role,
                            LpStr data);
 int32_t lp_add_conversion_source(LpEngine *engine, LpStr layout_id, LpStr data);
+int32_t lp_add_physical(LpEngine *engine, LpStr layout_id, LpStr data);
 int32_t lp_add_emoji_list(LpEngine *engine, LpStr data);
 int32_t lp_add_emoji_names(LpEngine *engine, LpStr locale, LpStr data);
 int32_t lp_lexicon_complete(LpEngine *engine, LpStr layout_id, LpStr prefix, uint32_t limit,

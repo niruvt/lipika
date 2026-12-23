@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 2
+version = 3
 format_version = 1
 
 [layout]
@@ -207,3 +207,7 @@ array = false
 
 [inflection]
 affixes = "hi-hunspell.aff"
+
+[physical]
+source = "screens"
+file = "physical.toml"

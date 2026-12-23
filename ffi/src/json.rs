@@ -208,7 +208,9 @@ pub fn layout_info(list: &[LayoutInfo]) -> Value {
                 "physical_source": match l.physical_source {
                     PhysicalSource::Os => "os",
                     PhysicalSource::Map => "map",
+                    PhysicalSource::Screens => "screens",
                 },
+                "physical_file": l.physical_file,
             })
         })
         .collect()
@@ -316,8 +318,9 @@ fn physical(p: &Physical) -> Value {
     let source = match p.source {
         PhysicalSource::Os => "os",
         PhysicalSource::Map => "map",
+        PhysicalSource::Screens => "screens",
     };
-    json!({ "source": source, "map": p.map })
+    json!({ "source": source, "map": p.map, "file": p.file })
 }
 
 fn action_name(a: KeyAction) -> &'static str {

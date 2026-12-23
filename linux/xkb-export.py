@@ -29,6 +29,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
+import os
 import sys
 import tomllib
 
@@ -52,11 +53,53 @@ KEYS.update(
 )
 
 
-def symbols(layout):
+ROW_CODES = [
+    ["Backquote"] + [f"Digit{(i + 1) % 10}" for i in range(10)] + ["Minus", "Equal"],
+    [f"Key{c}" for c in "QWERTYUIOP"] + ["BracketLeft", "BracketRight", "Backslash"],
+    [f"Key{c}" for c in "ASDFGHJKL"] + ["Semicolon", "Quote"],
+    [f"Key{c}" for c in "ZXCVBNM"] + ["Comma", "Period", "Slash"],
+]
+LEVELS = ["base", "shift", "altgr", "altgr-shift"]
+
+
+def keysym(code, text):
+    if not text:
+        return "NoSymbol"
+    if len(text) != 1:
+        print(f"xkb-export: {code} = {text!r} is more than one character; XKB cannot type it; left out", file=sys.stderr)
+        return "NoSymbol"
+    return f"U{ord(text):04X}"
+
+
+def levels_from_map(physical):
+    return {code: [text] for code, text in physical.get("map", {}).items()}
+
+
+def levels_from_screens(screens):
+    out = {}
+    for depth, level in enumerate(LEVELS):
+        rows = screens.get("screen", {}).get(level, {}).get("rows", [])
+        for row, codes in zip(rows, ROW_CODES):
+            for text, code in zip(row, codes):
+                places = out.setdefault(code, [""] * len(LEVELS))
+                places[depth] = text
+    return out
+
+
+def symbols(layout, folder):
     ident = layout["layout"]["id"]
-    physical = layout.get("physical")
-    if not physical or physical.get("source") != "map":
-        raise SystemExit(f"xkb-export: layout {ident} has no [physical] table with source = \"map\"")
+    physical = layout.get("physical") or {}
+    source = physical.get("source")
+    if source == "map":
+        keys = levels_from_map(physical)
+    elif source == "screens":
+        path = os.path.join(folder, physical["file"])
+        if not os.path.exists(path):
+            path = os.path.join(folder, "imported", physical["file"])
+        with open(path, "rb") as f:
+            keys = levels_from_screens(tomllib.load(f))
+    else:
+        raise SystemExit(f"xkb-export: layout {ident} has no [physical] table with source \"map\" or \"screens\"")
     name = layout["layout"].get("name", ident).replace('"', "")
     lines = [
         f"// XKB symbols for the lipika layout {ident}, written by linux/xkb-export.py",
@@ -65,15 +108,19 @@ def symbols(layout):
         '    include "us(basic)"',
         f'    name[Group1] = "{name} (lipika)";',
     ]
-    for code, text in sorted(physical.get("map", {}).items(), key=lambda item: KEYS.get(item[0], item[0])):
+    for code, texts in sorted(keys.items(), key=lambda item: KEYS.get(item[0], item[0])):
         key = KEYS.get(code)
         if key is None:
             print(f"xkb-export: {code} has no XKB key name; left out", file=sys.stderr)
             continue
-        if len(text) != 1:
-            print(f"xkb-export: {code} = {text!r} is more than one character; XKB cannot type it; left out", file=sys.stderr)
+        syms = [keysym(code, text) for text in texts]
+        while len(syms) > 1 and syms[-1] == "NoSymbol":
+            syms.pop()
+        if all(s == "NoSymbol" for s in syms):
             continue
-        lines.append(f"    key <{key}> {{ [ U{ord(text):04X} ] }};")
+        lines.append(f"    key <{key}> {{ [ {', '.join(syms)} ] }};")
+    if source == "screens":
+        lines.append('    include "level3(ralt_switch)"')
     lines.append("};")
     return "\n".join(lines) + "\n"
 
@@ -82,7 +129,7 @@ def main():
     if len(sys.argv) not in (2, 3):
         raise SystemExit("usage: xkb-export.py layout.toml [symbols-file]")
     with open(sys.argv[1], "rb") as f:
-        out = symbols(tomllib.load(f))
+        out = symbols(tomllib.load(f), os.path.dirname(os.path.abspath(sys.argv[1])))
     if len(sys.argv) == 3:
         with open(sys.argv[2], "w", encoding="utf-8") as f:
             f.write(out)

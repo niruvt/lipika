@@ -111,7 +111,7 @@ const GENERATE_FIELDS: &[&str] = &[
 const PREVIEW_FIELDS: &[&str] = &["starts_after", "keys"];
 const OPENS_FIELDS: &[&str] = &["screen", "return"];
 const ARRAY_FIELDS: &[&str] = &["elements", "mode"];
-const PHYSICAL_FIELDS: &[&str] = &["source", "map"];
+const PHYSICAL_FIELDS: &[&str] = &["source", "map", "file"];
 const SCREEN_EXTRA: &[&str] = &["keys", "generate"];
 
 pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
@@ -1242,10 +1242,12 @@ impl Parser {
             Some(m) => self.string_map(m, "physical.map"),
             None => BTreeMap::new(),
         };
-        let p = Physical {
-            source: source?,
-            map,
-        };
+        let file = opt_str(t, "file", b, &mut self.d);
+        let source = source?;
+        if source == PhysicalSource::Screens && file.is_none() {
+            self.d.error(with_path(ids::MISSING_FIELD, "physical.file"));
+        }
+        let p = Physical { source, map, file };
         Some(p)
     }
 

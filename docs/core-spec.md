@@ -134,7 +134,7 @@ version = 3                          # integer, raised on every change
 format = 1                           # layout format version the pack is written for
 [[file]]
 path = "marathi.toml"
-role = "layout"                      # layout | placement | words | affixes | conversion | emoji_names | notice
+role = "layout"                      # layout | placement | words | affixes | conversion | emoji_names | physical | notice
 sha256 = "…"
 licence = "GPL-3.0-or-later"         # SPDX expression of this file
 ```
@@ -467,7 +467,7 @@ Applies only in `grapheme` mode and only when no text is selected (§6: `DeleteS
 
 ## 8. Physical keyboard chakra
 
-1. A consonant key (via `map` or from the OS layout) opens its chakra; the consonant is shown with `SetComposing`; the cursor starts at the centre (bare consonant).
+1. A consonant key (via `map`, a physical screen or the OS layout; a key whose array appends its elements to the key's text) opens its chakra, while a key whose array replaces its text (a vowel-sign or vowel key) types its own text; the consonant is shown with `SetComposing`; the cursor starts at the centre (bare consonant).
 2. **↑ / ←** step anticlockwise; **↓ / →** step clockwise. From the centre, clockwise goes to element 0, anticlockwise to the last element. The order wraps and never returns to the centre. A run of consecutive empty elements is one stop (shown as one blank); confirming there types nothing.
 3. **Ctrl + arrow** jumps to the element nearest N / W / S / E by `SetWheel` angles (ties: clockwise; `SetWheel.compass` may override).
 4. **Two arrows together** select a diagonal: on the first arrow the core waits `chord_window_ms` (`RequestTimer`); a second arrow in time makes a diagonal, otherwise it is a single step.
@@ -546,6 +546,7 @@ Template matching: resample the path; prefilter candidates by start/end key prox
 |---|---|
 | Layout file | 1 MiB |
 | Settings file | 64 KiB |
+| Physical screens file (§8.13) | 64 KiB |
 | Translation catalog | 1 MiB per locale |
 | One word source | 64 MiB |
 | Merged lexicon | 500k entries |

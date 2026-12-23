@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 1
+version = 2
 format_version = 1
 
 [layout]
@@ -232,3 +232,7 @@ name = "mr-vowel"
 condition = ["ी", "ू", "े", "ै", "ो", "ौ"]
 endings = ["ला", "ने", "चा", "ची", "चे", "त", "तून", "वर", "साठी", "शी", "कडे", "पासून"]
 applies_to_all = true
+
+[physical]
+source = "screens"
+file = "physical.toml"

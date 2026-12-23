@@ -335,6 +335,19 @@ pub unsafe extern "C" fn lp_add_conversion_source(
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn lp_add_physical(
+    engine: *mut LpEngine,
+    layout_id: LpStr,
+    data: LpStr,
+) -> i32 {
+    guard(engine, "lp_add_physical", |h| {
+        let id = unsafe { arg_text(layout_id, "layout_id") }?;
+        let data = unsafe { arg_bytes(data, "data") }?;
+        Ok(h.engine()?.add_physical(id, data)?)
+    })
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn lp_add_emoji_list(engine: *mut LpEngine, data: LpStr) -> i32 {
     guard(engine, "lp_add_emoji_list", |h| {
         let data = unsafe { arg_bytes(data, "data") }?;

@@ -67,6 +67,7 @@ pub const LP_MOD_CTRL: u32 = 1;
 pub const LP_MOD_ALT: u32 = 2;
 pub const LP_MOD_SHIFT: u32 = 4;
 pub const LP_MOD_META: u32 = 8;
+pub const LP_MOD_ALTGR: u32 = 16;
 
 pub const LP_ACTION_COMMIT: u32 = 0;
 pub const LP_ACTION_SET_COMPOSING: u32 = 1;
@@ -400,6 +401,7 @@ fn mods(bits: u32) -> Mods {
         alt: bits & LP_MOD_ALT != 0,
         shift: bits & LP_MOD_SHIFT != 0,
         meta: bits & LP_MOD_META != 0,
+        altgr: bits & LP_MOD_ALTGR != 0,
     }
 }
 

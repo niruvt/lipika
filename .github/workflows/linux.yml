@@ -109,6 +109,10 @@ jobs:
             cp "$RUNNER_TEMP/xkb.txt" "$RUNNER_TEMP/xkb/symbols/lipika"
             xkbcli compile-keymap --include "$RUNNER_TEMP/xkb" --include-defaults --layout lipika --variant lipika-mr > "$RUNNER_TEMP/keymap.txt"
             grep -c -i "0915" "$RUNNER_TEMP/keymap.txt"
+            /usr/bin/python3 -I linux/xkb-export.py packs/marathi/layout.toml "$RUNNER_TEMP/xkb/symbols/lipika-marathi"
+            xkbcli compile-keymap --include "$RUNNER_TEMP/xkb" --include-defaults --layout lipika-marathi --variant lipika-marathi > "$RUNNER_TEMP/keymap-marathi.txt"
+            grep -c -i "0916" "$RUNNER_TEMP/keymap-marathi.txt"
+            grep -c -i "20b9" "$RUNNER_TEMP/keymap-marathi.txt"
           } 2>&1 | tee "$RUNNER_TEMP/xkb.log"
 
       - name: Fcitx5 add-on

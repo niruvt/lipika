@@ -52,6 +52,7 @@ MOD_CTRL = 1
 MOD_ALT = 2
 MOD_SHIFT = 4
 MOD_META = 8
+MOD_ALTGR = 16
 ACTION_COMMIT = 0
 ACTION_SET_COMPOSING = 1
 ACTION_FINISH_COMPOSING = 2
@@ -129,19 +130,29 @@ class Pack:
         self.name = parsed["layout"].get("name", self.id)
         self.languages = parsed["layout"].get("languages", [])
         self.source = parsed.get("physical", {}).get("source", "os")
+        self.physical_file = parsed.get("physical", {}).get("file")
         self.sources = list(parsed["layout"].get("word_sources", []))
         affixes = parsed.get("inflection", {}).get("affixes")
         if affixes:
             self.sources.append({"file": affixes, "format": "hunspell", "role": "affixes"})
 
-    def words(self):
-        for source in self.sources:
-            path = os.path.join(self.folder, source["file"])
-            if not os.path.exists(path):
-                path = os.path.join(self.folder, "imported", source["file"])
+    def read(self, name):
+        for path in (os.path.join(self.folder, name), os.path.join(self.folder, "imported", name)):
             if os.path.exists(path):
                 with open(path, "rb") as f:
-                    yield source.get("format", "plain"), source.get("role", "words"), f.read()
+                    return f.read()
+        return None
+
+    def words(self):
+        for source in self.sources:
+            data = self.read(source["file"])
+            if data is not None:
+                yield source.get("format", "plain"), source.get("role", "words"), data
+
+    def screens(self):
+        if self.source != "screens" or not self.physical_file:
+            return None
+        return self.read(self.physical_file)
 
 
 class Core:
@@ -166,6 +177,12 @@ class Core:
             )
             if code != 0:
                 raise CoreError(f"word list refused ({code})")
+        screens = pack.screens()
+        if screens is not None:
+            self.lib.lp_add_physical.restype = ctypes.c_int32
+            code = self.lib.lp_add_physical(self.engine, self.text(pack.id.encode()), self.text(screens))
+            if code != 0:
+                raise CoreError(f"physical screens refused ({code})")
         self.keep.clear()
         self.start = time.monotonic()
 

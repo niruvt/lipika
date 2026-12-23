@@ -89,7 +89,7 @@ def english(library, packs):
 def marathi(library, packs):
     core = lc.Core(library, lc.Pack(os.path.join(packs, "marathi")))
     clock = Clock()
-    opened = kinds(core.key(True, lc.PHYS_CHAR, ord("क"), t=clock.next()))
+    opened = kinds(core.key(True, lc.PHYS_CODE, code="KeyK", t=clock.next()))
     if (lc.ACTION_SET_COMPOSING, "क") not in opened:
         fail(f"क did not open its chakra: {opened}")
     waiting = core.key(True, lc.PHYS_ARROW, 3, t=clock.next())
@@ -104,6 +104,13 @@ def marathi(library, packs):
         fail(f"space did not confirm {shown[-1]}: {done}")
     if core.key(False, lc.PHYS_SPACE, t=clock.next()):
         fail("the release of a confirming space reached the app")
+    shifted = kinds(core.key(True, lc.PHYS_CODE, code="KeyK", mods=lc.MOD_SHIFT, t=clock.next()))
+    if (lc.ACTION_SET_COMPOSING, "ख") not in shifted:
+        fail(f"Shift+K did not open ख: {shifted}")
+    core.key(True, lc.PHYS_ESCAPE, t=clock.next())
+    rupee = kinds(core.key(True, lc.PHYS_CODE, code="Digit4", mods=lc.MOD_ALTGR, t=clock.next()))
+    if (lc.ACTION_COMMIT, "₹") not in rupee:
+        fail(f"AltGr+4 did not type ₹: {rupee}")
     print("marathi: ok", shown[-1])
 
 

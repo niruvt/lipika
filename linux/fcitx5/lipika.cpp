@@ -99,7 +99,8 @@ struct PackInfo {
     std::string id;
     std::string name;
     std::string language;
-    bool map = false;
+    std::string source;
+    std::string physicalFile;
     std::vector<std::vector<std::string>> sources;
 };
 
@@ -111,6 +112,10 @@ LpEngine *newEngine(const std::string &layout, const std::string &settings) {
         return nullptr;
     }
     return engine;
+}
+
+bool readPackFile(const PackInfo &pack, const std::string &name, std::string &out) {
+    return readFile(pack.folder + "/" + name, out) || readFile(pack.folder + "/imported/" + name, out);
 }
 
 bool readPack(const std::string &folder, PackInfo &pack) {
@@ -132,7 +137,8 @@ bool readPack(const std::string &folder, PackInfo &pack) {
     }
     pack.id = first->string("id");
     pack.name = first->string("name");
-    pack.map = first->string("physical_source") == "map";
+    pack.source = first->string("physical_source");
+    pack.physicalFile = first->string("physical_file");
     if (const lipika::Json *languages = first->get("languages"); languages && languages->at(0)) {
         pack.language = languages->at(0)->str;
     }
@@ -243,6 +249,9 @@ public:
     void keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEvent &keyEvent) override {
         current_ = entry.uniqueName().substr(7);
         const fcitx::Key key = keyEvent.key();
+        if (key.sym() == FcitxKey_Alt_R || key.sym() == FcitxKey_ISO_Level3_Shift) {
+            rightAlt_ = !keyEvent.isRelease();
+        }
         if (key.isModifier()) {
             return;
         }
@@ -255,7 +264,7 @@ public:
             refresh(ic);
         }
         const bool down = !keyEvent.isRelease();
-        const uint32_t mods = modsOf(key.states());
+        const uint32_t mods = modsOf(key.states(), rightAlt_);
         if (down && mods == LP_MOD_ALT && key.sym() >= FcitxKey_1 && key.sym() <= FcitxKey_9 &&
             !words_.empty()) {
             pick(ic, key.sym() - FcitxKey_1);
@@ -305,9 +314,13 @@ private:
         }
         for (const auto &source : pack->second.sources) {
             std::string data;
-            if (readFile(pack->second.folder + "/" + source[0], data)) {
+            if (readPackFile(pack->second, source[0], data)) {
                 lp_add_word_source(engine, str(pack->second.id), str(source[1]), str(source[2]), str(data));
             }
+        }
+        std::string screens;
+        if (pack->second.source == "screens" && readPackFile(pack->second, pack->second.physicalFile, screens)) {
+            lp_add_physical(engine, str(pack->second.id), str(screens));
         }
         engines_[current_] = engine;
         return engine;
@@ -337,12 +350,14 @@ private:
         return out;
     }
 
-    static uint32_t modsOf(fcitx::KeyStates states) {
+    static uint32_t modsOf(fcitx::KeyStates states, bool rightAlt) {
         uint32_t bits = 0;
         if (states.test(fcitx::KeyState::Ctrl)) {
             bits |= LP_MOD_CTRL;
         }
-        if (states.test(fcitx::KeyState::Alt)) {
+        if (rightAlt || states.test(fcitx::KeyState::Mod5)) {
+            bits |= LP_MOD_ALTGR;
+        } else if (states.test(fcitx::KeyState::Alt)) {
             bits |= LP_MOD_ALT;
         }
         if (states.test(fcitx::KeyState::Shift)) {
@@ -375,8 +390,9 @@ private:
         default: break;
         }
         auto pack = packs_.find(current_);
-        const bool map = pack != packs_.end() && pack->second.map;
-        if (map) {
+        const bool byCode =
+            pack != packs_.end() && (pack->second.source == "map" || pack->second.source == "screens");
+        if (byCode) {
             if (auto named = codes_.find(keycode); named != codes_.end()) {
                 event.phys = LP_PHYS_CODE;
                 code = named->second;
@@ -529,6 +545,7 @@ private:
     std::string preedit_;
     std::vector<std::string> words_;
     bool stale_ = true;
+    bool rightAlt_ = false;
     std::chrono::steady_clock::time_point start_ = std::chrono::steady_clock::now();
     std::unique_ptr<fcitx::EventSourceTime> timer_;
     fcitx::TrackableObjectReference<fcitx::InputContext> timerIc_;

@@ -28,7 +28,7 @@
 // copyright does hold, lipika is distributed under the GNU General Public
 // License, version 3 or (at your option) any later version, as stated above.
 use super::*;
-use crate::layout::PhysicalSource;
+use crate::layout::{ArrayMode, PhysicalSource};
 use crate::state::Placement;
 
 const NUMPAD_ANGLES: [(u8, f32); 8] = [
@@ -185,6 +185,14 @@ impl Engine {
             .map_or(PhysicalSource::Os, |p| p.source);
         match (key, source) {
             (PhysKey::Char(c), PhysicalSource::Os) if !c.is_control() => Typed::Text(c.to_string()),
+            (PhysKey::Code(name), PhysicalSource::Screens) => {
+                let level = Level::of(mods.shift, mods.altgr);
+                let screens = self.physical_screens.get(&self.layout().id);
+                match screens.and_then(|s| s.text(level, name)) {
+                    Some(text) => Typed::Text(text.to_string()),
+                    None => Typed::Other,
+                }
+            }
             (PhysKey::Code(name), PhysicalSource::Map) => {
                 let mapped = self
                     .layout()
@@ -204,10 +212,9 @@ impl Engine {
         let Some(key) = self.key_with_text(text) else {
             return vec![Action::Commit(text.to_string())];
         };
-        let opens = key
-            .array
-            .as_ref()
-            .is_some_and(|a| a.elements.iter().any(|e| !e.is_empty()));
+        let opens = key.array.as_ref().is_some_and(|a| {
+            a.mode == ArrayMode::Append && a.elements.iter().any(|e| !e.is_empty())
+        });
         if !opens {
             return vec![Action::Commit(text.to_string())];
         }

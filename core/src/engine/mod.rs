@@ -41,6 +41,7 @@ use std::collections::BTreeMap;
 use crate::conversion::{self, Converter};
 use crate::emoji::{self, EmojiData};
 use crate::i18n::Translations;
+use crate::layout::physical::{Level, PhysicalScreens};
 use crate::layout::{Key, Layout, LayoutInfo, Screen, WordFormat, WordRole};
 use crate::learn::{self, Store};
 use crate::lexicon::{self, Lexicon};
@@ -132,6 +133,7 @@ pub struct Mods {
     pub alt: bool,
     pub shift: bool,
     pub meta: bool,
+    pub altgr: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -341,6 +343,7 @@ pub struct Engine {
     physical_repeats: u32,
     physical_held: bool,
     phys: Option<physical::PhysChakra>,
+    physical_screens: BTreeMap<String, PhysicalScreens>,
     swallowed: Vec<PhysKey>,
     compose: String,
     backspace_tapped: Option<u64>,
@@ -450,6 +453,7 @@ impl Engine {
             physical_repeats: 0,
             physical_held: false,
             phys: None,
+            physical_screens: BTreeMap::new(),
             swallowed: Vec::new(),
             compose: String::new(),
             backspace_tapped: None,
@@ -776,6 +780,16 @@ impl Engine {
             .as_ref()
             .filter(|(before, _)| *before == self.before_cursor)
             .map(|(_, word)| word.as_str())
+    }
+
+    pub fn add_physical(&mut self, layout_id: &str, bytes: &[u8]) -> Result<(), Vec<Message>> {
+        if !self.layouts.iter().any(|l| l.id == layout_id) {
+            let m = Message::new(ids::WORD_SOURCE_UNKNOWN_LAYOUT).arg("layout", layout_id);
+            return Err(vec![m]);
+        }
+        let screens = crate::layout::physical::parse_screens(bytes)?;
+        self.physical_screens.insert(layout_id.to_string(), screens);
+        Ok(())
     }
 
     pub fn add_conversion_source(
