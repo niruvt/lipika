@@ -29,6 +29,9 @@
 # License, version 3 or (at your option) any later version, as stated above.
 
 /target
+/web/wasm/target
+/web/wasm/Cargo.lock
+/web/dist
 /android/.gradle/
 /android/build/
 /android/app/build/

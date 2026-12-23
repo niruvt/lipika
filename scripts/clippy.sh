@@ -42,3 +42,4 @@ saved="$(mktemp)"
 cp Cargo.lock "$saved"
 trap 'cp "$saved" Cargo.lock; rm -f "$saved"' EXIT
 cargo clippy --workspace --all-targets --message-format=short -- -D warnings
+cargo clippy --manifest-path web/wasm/Cargo.toml --all-targets --message-format=short -- -D warnings
