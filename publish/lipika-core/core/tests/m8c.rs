@@ -55,12 +55,17 @@ const LIST: &str = "# group: Smileys & Emotion\n# subgroup: face-smiling\n\
 const NAMES_MR: &str = "# names\n😀\tहसरा चेहरा\tहसणे | चेहरा\n☺\tस्मित चेहरा\tस्मित\n";
 
 fn engine(master: &str, settings: &str) -> Engine {
+    let mut e = engine_without_names(master, settings);
+    e.add_emoji_names("mr", NAMES_MR.as_bytes()).expect("names");
+    e
+}
+
+fn engine_without_names(master: &str, settings: &str) -> Engine {
     let mut e = match Engine::new(master.as_bytes(), &[LAYOUT.as_bytes()], settings.as_bytes()) {
         Ok(e) => e,
         Err(errors) => panic!("engine rejected: {errors:?}"),
     };
     e.add_emoji_list(LIST.as_bytes()).expect("list");
-    e.add_emoji_names("mr", NAMES_MR.as_bytes()).expect("names");
     let keys = KEYS
         .iter()
         .enumerate()
@@ -129,14 +134,16 @@ fn the_emoji_key_opens_categories_from_the_data() {
     assert!(e.state().emoji.is_none());
     assert!(tap(&mut e, "emoji").contains(&Action::StateChanged));
     let state = e.state().emoji.expect("open");
-    assert_eq!(state.categories, ["Smileys & Emotion", "People & Body"]);
-    assert_eq!(texts(&e), ["😀", "☺\u{FE0F}"]);
-    assert_eq!(state.emojis[0].name, "हसरा चेहरा");
-    e.handle_event(Event::EmojiCategory { index: 1 });
-    let people = e.state().emoji.expect("open").emojis;
-    assert_eq!(people[0].text, "👋");
-    assert_eq!(people[0].variants, ["👋🏻"]);
-    assert!(e.handle_event(Event::EmojiCategory { index: 9 }).is_empty());
+    assert!(state.loaded);
+    assert!(state.emojis.is_empty());
+    let all = e.emoji_all();
+    let names: Vec<&str> = all.iter().map(|c| c.name.as_str()).collect();
+    assert_eq!(names, ["Smileys & Emotion", "People & Body"]);
+    let smileys: Vec<&str> = all[0].emojis.iter().map(|i| i.text.as_str()).collect();
+    assert_eq!(smileys, ["😀", "☺\u{FE0F}"]);
+    assert_eq!(all[0].emojis[0].name, "हसरा चेहरा");
+    assert_eq!(all[1].emojis[0].text, "👋");
+    assert_eq!(all[1].emojis[0].variants, ["👋🏻"]);
     let picked = e.handle_event(Event::PickEmoji {
         text: "👋🏻".to_string(),
         t: 20,
@@ -210,4 +217,45 @@ fn bad_emoji_data_is_rejected() {
     let bad = e.add_emoji_names("mr", "😀\n".as_bytes());
     let found: Vec<&str> = bad.err().unwrap_or_default().iter().map(|m| m.id).collect();
     assert_eq!(found, [ids::EMOJI_NAMES_SYNTAX]);
+}
+
+const ENGLISH: &str = "format_version = 1\n[global]\nui_locales = [\"en\"]\n";
+const NAMES_EN: &str = "😀\tgrinning face\tgrin | face\n";
+
+fn search(e: &mut Engine, keys: &[&str]) -> Vec<(String, String)> {
+    tap(e, "emoji");
+    e.handle_event(Event::EmojiSearch { active: true });
+    for k in keys {
+        tap(e, k);
+    }
+    let found = e.state().emoji.expect("open").emojis;
+    e.handle_event(Event::CloseEmoji);
+    found.into_iter().map(|i| (i.text, i.name)).collect()
+}
+
+#[test]
+fn test_80_search_in_every_loaded_language() {
+    let mut both = engine(ONE, ENGLISH);
+    both.add_emoji_names("en", NAMES_EN.as_bytes())
+        .expect("english names");
+    let grinning = [("😀".to_string(), "grinning face".to_string())];
+    assert_eq!(search(&mut both, &["g", "r"]), grinning);
+    assert_eq!(search(&mut both, &["ह", "स"]), grinning);
+    let mut only = engine_without_names(ONE, ENGLISH);
+    only.add_emoji_names("en", NAMES_EN.as_bytes())
+        .expect("english names");
+    assert!(search(&mut only, &["ह", "स"]).is_empty());
+    assert_eq!(search(&mut only, &["g", "r"]).len(), 1);
+}
+
+#[test]
+fn test_81_emoji_all_lists_every_category() {
+    let e = engine(ONE, PLAIN);
+    let all = e.emoji_all();
+    assert_eq!(all.len(), 2);
+    assert!(all.iter().all(|c| c.name != "Component"));
+    assert_eq!(all[1].emojis[0].variants, ["👋🏻"]);
+    let mut opened = engine(ONE, PLAIN);
+    tap(&mut opened, "emoji");
+    assert!(opened.state().emoji.expect("open").emojis.is_empty());
 }

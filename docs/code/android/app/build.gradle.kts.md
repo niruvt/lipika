@@ -40,8 +40,11 @@ The app module: a Kotlin input method with a small native library.
 ## android (L43–L112)
 CMake is told where the core's static library (`target/` of `coreRoot`) and its C header (`ffi/include`) are. A release build is signed with the release key when `releaseStore` is set, its passwords and alias taken from the environment (the release workflow's secrets); otherwise debug builds, and since A5 release builds too, are signed with the committed `debug.keystore` (a debug key with the public password "android"), so every CI build has the same signature and installs over the previous one; Android refuses an update signed with a different key. The package name, the Android versions (runs on Android 5.0, API 21, and later), one processor type, 64-bit ARM (the only one CI builds the core for), and Java 17. The NDK version comes from the environment CI sets, with a fixed fallback. The native part is built with CMake from `src/main/cpp/CMakeLists.txt`, which is told where Cargo put the core (`target/` at the repository root). The generated asset folder is added to the app's assets. The `.gz` data files are packed as they are, without a second compression. The release build (what CI ships) shrinks and optimizes the Kotlin code with R8, using Android's optimizing rules plus `proguard-rules.pro`; it is not debuggable, so it runs faster than the debug build. Lint's release check is off, so a lint finding cannot stop the build.
 
-## kotlin (L114–L118)
+## dependencies (L114–L116)
+The one library (A7, approved by the user): Material Components for Android (Apache-2.0), which brings Material 3 widgets, dialogs and dynamic colour, and with them AndroidX's AppCompat and Core. It is user-interface code only: no network access, analytics or Google Play services.
+
+## kotlin (L118–L122)
 Kotlin compiles for Java 17.
 
-## copyCoreAssets and preBuild (L120–L135)
+## copyCoreAssets and preBuild (L124–L139)
 Before every build, the core's `i18n/` (UI messages), `speech/` (spoken Unicode names, which the app keeps since they belong to no language) and the compressed files of `emoji/` (the emoji list and English names, part of the core since S2), this repository's `keys/` (the public key the app checks packs with) and the app's own `licences/` (notices of included works, shown on the settings screen) are copied into the app's assets, skipping empty folders. Since S1 the app carries no language and no master file: every language, English included, is a pack the user installs.

@@ -30,39 +30,35 @@
 
 package com.lipika.lipika
 
-import android.app.Activity
 import android.content.Intent
-import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
-import android.widget.Button
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.ScrollView
-import android.widget.SeekBar
-import android.widget.Switch
 import android.widget.TextView
+import androidx.core.widget.TextViewCompat
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.slider.Slider
 
-class SettingsActivity : Activity() {
+class SettingsActivity : LipikaActivity() {
 
     private val density: Float get() = resources.displayMetrics.density
-    private lateinit var palette: Theme
-    private lateinit var scroll: ScrollView
 
     override fun onResume() {
         super.onResume()
-        build()
+        if (!isFinishing) {
+            build()
+        }
     }
 
     private fun build() {
-        palette = Theme.selected(this)
         val pad = dp(PADDING_DP)
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad, pad, pad)
+            setPadding(pad, 0, pad, pad)
         }
         column.addView(card(R.string.typing, listOf(
             flag(R.string.suggestions, Prefs.SUGGESTIONS_FLAG, Prefs.suggestions(this)),
@@ -76,71 +72,66 @@ class SettingsActivity : Activity() {
                 button.text = getString(R.string.learning_forgotten)
             },
         )))
-
         column.addView(card(R.string.look, listOf(
             outlined(R.string.color_theme) { startActivity(Intent(this, ThemeActivity::class.java)) },
             label(R.string.keyboard_height),
             heightChoice(),
             delayChoice(),
         )))
-
+        val packs = arrayListOf<View>(outlined(R.string.import_pack) { Imports.pick(this) })
+        val remembered = Prefs.deleteChoice(this)
+        if (remembered.isNotEmpty()) {
+            val text = if (remembered == Prefs.DELETE) R.string.download_always_deleted else R.string.download_always_kept
+            packs.add(label(text))
+            packs.add(outlined(R.string.forget_choice) { button ->
+                Prefs.setDeleteChoice(this, "")
+                button.isEnabled = false
+            })
+        }
+        column.addView(card(R.string.language_packs, packs))
         val version = Native.unicodeVersion().joinToString(".")
         column.addView(TextView(this).apply {
             text = getString(R.string.unicode_version, version)
             setPadding(0, pad, 0, 0)
             gravity = Gravity.CENTER
         })
-        scroll = ScrollView(this).apply {
-            setBackgroundColor(SURFACE)
-            addView(column)
-        }
-        setContentView(scroll)
+        setContentView(fitBars(withToolbar(R.string.settings, ScrollView(this).apply { addView(column) })))
     }
 
-    private fun card(title: Int, rows: List<View>): View = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        val inner = dp(PADDING_DP)
-        setPadding(inner, inner, inner, inner)
-        background = GradientDrawable().apply {
-            setColor(CARD)
-            cornerRadius = dp(CARD_CORNER_DP).toFloat()
-        }
+    @Deprecated("Activity result API")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        Imports.picked(this, requestCode, resultCode, data)
+    }
+
+    private fun card(title: Int, rows: List<View>): View = MaterialCardView(this).apply {
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT,
         ).apply { topMargin = dp(PADDING_DP) }
-        addView(TextView(context).apply {
-            setText(title)
-            textSize = TITLE_SP
-            setTypeface(typeface, Typeface.BOLD)
-            setTextColor(accent())
+        addView(LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            val inner = dp(PADDING_DP)
+            setPadding(inner, inner, inner, inner)
+            addView(TextView(context).apply {
+                setText(title)
+                TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_TitleMedium)
+            })
+            rows.forEach { addView(it) }
         })
-        rows.forEach { addView(it) }
     }
 
-    private fun accent(): Int {
-        val hsv = FloatArray(3)
-        Color.colorToHSV(palette.primary, hsv)
-        return if (hsv[2] > ACCENT_LIMIT) Color.DKGRAY else palette.primary
-    }
-
-    private fun outlined(text: Int, onClick: (Button) -> Unit): Button = Button(this).apply {
-        setText(text)
-        isAllCaps = false
-        setTextColor(accent())
-        background = GradientDrawable().apply {
-            setColor(Color.TRANSPARENT)
-            setStroke(dp(1f), accent())
-            cornerRadius = dp(PILL_DP).toFloat()
+    private fun outlined(text: Int, onClick: (MaterialButton) -> Unit): MaterialButton =
+        MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            setText(text)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply { topMargin = dp(GAP_DP) }
+            setOnClickListener { onClick(this) }
         }
-        layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-        ).apply { topMargin = dp(GAP_DP) }
-        setOnClickListener { onClick(this) }
-    }
 
-    private fun flag(text: Int, name: String, value: Boolean): View = Switch(this).apply {
+    private fun flag(text: Int, name: String, value: Boolean): View = MaterialSwitch(this).apply {
         setText(text)
         isChecked = value
         minHeight = dp(ROW_DP)
@@ -152,24 +143,26 @@ class SettingsActivity : Activity() {
         setPadding(0, dp(GAP_DP), 0, 0)
     }
 
-    private fun hint(text: Int): TextView = TextView(this).apply {
-        setText(text)
-        textSize = HINT_SP
-    }
-
     private fun heightChoice(): View {
         val hive = runCatching { Hive(Engine.tomlToJson(Prefs.asset(this, "shell/hive.toml"))) }.getOrNull()
         val levels = hive?.levels ?: 5
         val current = Prefs.level(this, hive?.defaultLevel ?: 2)
-        val group = RadioGroup(this).apply { orientation = RadioGroup.HORIZONTAL }
+        val group = MaterialButtonToggleGroup(this).apply {
+            isSingleSelection = true
+            isSelectionRequired = true
+        }
         for (level in 1..levels) {
-            group.addView(RadioButton(this).apply {
+            group.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                 id = level
                 text = level.toString()
             })
         }
         group.check(current)
-        group.setOnCheckedChangeListener { _, checked -> Prefs.setLevel(this, checked) }
+        group.addOnButtonCheckedListener { _, id, checked ->
+            if (checked) {
+                Prefs.setLevel(this, id)
+            }
+        }
         return group
     }
 
@@ -178,28 +171,25 @@ class SettingsActivity : Activity() {
         fun show(ms: Int) {
             shown.text = getString(R.string.chakra_delay, ms)
         }
-        show(Prefs.chakraDelay(this))
-        val bar = SeekBar(this).apply {
-            max = MAX_DELAY_MS / DELAY_STEP_MS
-            progress = Prefs.chakraDelay(this@SettingsActivity) / DELAY_STEP_MS
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(bar: SeekBar, value: Int, user: Boolean) {
-                    show(value * DELAY_STEP_MS)
-                    if (user) {
-                        Prefs.setChakraDelay(this@SettingsActivity, value * DELAY_STEP_MS)
-                    }
+        val now = Prefs.chakraDelay(this).coerceIn(0, MAX_DELAY_MS)
+        show(now)
+        val slider = Slider(this).apply {
+            valueFrom = 0f
+            valueTo = MAX_DELAY_MS.toFloat()
+            stepSize = DELAY_STEP_MS.toFloat()
+            value = (now / DELAY_STEP_MS * DELAY_STEP_MS).toFloat()
+            addOnChangeListener { _, v, user ->
+                show(v.toInt())
+                if (user) {
+                    Prefs.setChakraDelay(this@SettingsActivity, v.toInt())
                 }
-
-                override fun onStartTrackingTouch(bar: SeekBar) = Unit
-
-                override fun onStopTrackingTouch(bar: SeekBar) = Unit
-            })
+            }
         }
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(GAP_DP), 0, 0)
             addView(shown)
-            addView(bar)
+            addView(slider)
         }
     }
 
@@ -208,28 +198,29 @@ class SettingsActivity : Activity() {
         fun show(ms: Int) {
             shown.text = getString(R.string.backspace_quick, ms)
         }
-        show(Prefs.backspaceQuick(this))
-        val bar = SeekBar(this).apply {
-            max = (MAX_QUICK_MS - MIN_QUICK_MS) / QUICK_STEP_MS
-            progress = (Prefs.backspaceQuick(this@SettingsActivity) - MIN_QUICK_MS) / QUICK_STEP_MS
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(bar: SeekBar, value: Int, user: Boolean) {
-                    show(MIN_QUICK_MS + value * QUICK_STEP_MS)
+        val now = Prefs.backspaceQuick(this).coerceIn(MIN_QUICK_MS, MAX_QUICK_MS)
+        show(now)
+        val slider = Slider(this).apply {
+            valueFrom = MIN_QUICK_MS.toFloat()
+            valueTo = MAX_QUICK_MS.toFloat()
+            stepSize = QUICK_STEP_MS.toFloat()
+            value = (MIN_QUICK_MS + (now - MIN_QUICK_MS) / QUICK_STEP_MS * QUICK_STEP_MS).toFloat()
+            addOnChangeListener { _, v, user ->
+                show(v.toInt())
+                if (user) {
+                    Prefs.setBackspaceQuick(this@SettingsActivity, v.toInt())
                 }
-
-                override fun onStartTrackingTouch(bar: SeekBar) = Unit
-
-                override fun onStopTrackingTouch(bar: SeekBar) {
-                    Prefs.setBackspaceQuick(this@SettingsActivity, MIN_QUICK_MS + bar.progress * QUICK_STEP_MS)
-                }
-            })
+            }
         }
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(GAP_DP), 0, 0)
             addView(shown)
-            addView(hint(R.string.backspace_quick_hint))
-            addView(bar)
+            addView(TextView(context).apply {
+                setText(R.string.backspace_quick_hint)
+                TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
+            })
+            addView(slider)
         }
     }
 
@@ -239,17 +230,10 @@ class SettingsActivity : Activity() {
         private const val PADDING_DP = 16f
         private const val GAP_DP = 8f
         private const val ROW_DP = 48f
-        private const val CARD_CORNER_DP = 16f
-        private const val PILL_DP = 24f
-        private const val TITLE_SP = 14f
-        private const val HINT_SP = 12f
-        private const val ACCENT_LIMIT = 0.85f
         private const val MAX_DELAY_MS = 300
         private const val DELAY_STEP_MS = 10
         private const val MIN_QUICK_MS = 100
         private const val MAX_QUICK_MS = 1000
         private const val QUICK_STEP_MS = 50
-        private val SURFACE = Color.rgb(0xF4, 0xF5, 0xF2)
-        private val CARD = Color.WHITE
     }
 }

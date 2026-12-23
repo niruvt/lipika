@@ -273,6 +273,14 @@ pub unsafe extern "C" fn lp_layout_info(engine: *mut LpEngine, out: *mut LpStr) 
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn lp_emoji_all(engine: *mut LpEngine, out: *mut LpStr) -> i32 {
+    guard(engine, "lp_emoji_all", |h| {
+        let value = json::emoji_all(&h.engine()?.emoji_all());
+        h.reply_json(&value, out)
+    })
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn lp_warnings(engine: *mut LpEngine, out: *mut LpStr) -> i32 {
     guard(engine, "lp_warnings", |h| {
         let e: &Engine = h.engine()?;

@@ -43,8 +43,8 @@ Reads Unicode's `emoji-test.txt`. A `# group:` line starts a category. Every oth
 ## add_names (L108–L145)
 Reads the names of one locale, one emoji per line: the emoji, a tab, its name, a tab, keywords separated by `|`. Keywords are kept in lower case for search. Names add to the locale's earlier names.
 
-## groups, name, search, names_of (L147–L187)
-`name` gives an emoji's name in the first locale of the chain that has one. CLDR writes emojis without the variation selector U+FE0F and Unicode's list with it, so both are compared without it. `search` goes through every emoji in list order and scores it: its name starting with the query first, then a keyword starting with it, then the name containing it; English names from the list count too, so English search works in every locale. Results keep list order within a score.
+## groups, name, search, names_of, Found, match_score (L147–L219)
+`name` gives an emoji's name in the first locale of the chain that has one. CLDR writes emojis without the variation selector U+FE0F and Unicode's list with it, so both are compared without it. `search` (rewritten in A7) looks in **every loaded names locale**: the chain first (UI language, then English), then any other locale whose names were passed in, such as the languages of installed packs. It goes through every emoji in list order and keeps its best score over its own English name from the list and every locale's name and keywords (`match_score`: the name starting with the query first, then a keyword starting with it, then the name containing it). An emoji that matches nowhere is skipped. A result (`Found`) carries the emoji and the name to show: the name in the UI chain if there is one, else the name in the locale that matched, else the list's own English name. Results are sorted by score, list order within a score, and cut to the limit.
 
-## parse_entry, key, lower (L190–L216)
+## parse_entry, key, lower (L222–L248)
 Reads one list line into the emoji and its name, or nothing for a form that is not fully qualified; `key` drops the variation selector; `lower` lower-cases with Unicode case mapping.

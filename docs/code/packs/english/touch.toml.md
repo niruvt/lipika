@@ -39,3 +39,5 @@ The pack's version, the same as in `pack.toml`.
 
 ## [placement.english] (L33–L38)
 Which grid the main and symbols screens use (`main_grid`, `symbols_grid`, named grids of `hive.toml`), which screen of the layout is its symbols screen, and two tables mapping each grid slot to the ID of the key that sits there (`main`, `symbols`). Slots are the old Swarachakra's key codes or `@string/…` names for the shared action keys; every key of the screen must have a slot (checked by the ABI test `the_android_hive_places_existing_keys`).
+
+Since A7 (version 2) the symbols screen uses its own grid, `latin_symbols`, as in Swarachakra: the digits 1–0 in row 1; ten keys `@ # $ _ \ * - = ( )` in row 2; in row 3 the shift slot left empty, then `! " ' : ; / ?` and backspace; and the letter screen's bottom row. The letter screen is unchanged.

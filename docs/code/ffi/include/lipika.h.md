@@ -34,11 +34,11 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The C header for the ABI, written by hand (user decision, M11) and checked by CI with `ffi/tests/c/smoke.c`. Its contents mirror `ffi/src/lib.rs` and `ffi/src/types.rs` exactly; change both together.
 
-## Guards and codes (L31–L102)
+## Guards and codes (L31–L101)
 The usual include guard and `extern "C"` for C++ callers. The status codes, the user-data key size, and the numbers for event kinds, physical keys, modifier bits, action kinds and "no compass element". `LP_ACTION_DELETE_SELECTION` is 12. `LP_EVENT_DISMISS` is 17. `LP_EVENT_SELECT_LAYOUT` is 18. `LP_ACTION_SHOW_LAYOUTS` is 13.
 
-## Types (L104–L181)
+## Types (L103–L180)
 `LpEngine` is opaque: C only ever holds a pointer to it. The structs (`LpStr`, `LpBuffer`, `LpPoint`, `LpRect`, the key entries, `LpEvent`, `LpAction`) have the same fields in the same order and with the same sizes as their Rust twins; booleans are `uint8_t`. `LpEvent.has_selection` follows `no_learning`; `share_empty` and its length end `LpEvent`.
 
-## Functions (L183–L221)
-Every `lp_` function with its parameters. Strings and bytes go in as `LpStr`; strings come out as `LpStr` valid until the next call on the engine; buffers come out as `LpBuffer` and are freed with `lp_free_buffer`. Every function except the two freeing ones returns a status code. `lp_toml_to_json` and `lp_check_pack` need no engine; `lp_check_pack` takes the pack's files as parallel path and content lists and the trusted keys as 32-byte public keys in a row. `lp_layout_info` gives the headers of all loaded layouts as JSON. J1 adds the event kinds `LP_EVENT_CONVERSION_FOCUS` (19) and `LP_EVENT_CONVERSION_RESIZE` (20), which take their direction in `index`.
+## Functions (L182–L221)
+Every `lp_` function with its parameters. Strings and bytes go in as `LpStr`; strings come out as `LpStr` valid until the next call on the engine; buffers come out as `LpBuffer` and are freed with `lp_free_buffer`. Every function except the two freeing ones returns a status code. `lp_toml_to_json` and `lp_check_pack` need no engine; `lp_check_pack` takes the pack's files as parallel path and content lists and the trusted keys as 32-byte public keys in a row. `lp_layout_info` gives the headers of all loaded layouts as JSON, and `lp_emoji_all` (A7) every emoji category with its emojis; the event code `LP_EVENT_EMOJI_CATEGORY` is gone. J1 adds the event kinds `LP_EVENT_CONVERSION_FOCUS` (19) and `LP_EVENT_CONVERSION_RESIZE` (20), which take their direction in `index`.

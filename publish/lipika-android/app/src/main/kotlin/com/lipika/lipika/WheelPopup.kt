@@ -62,7 +62,7 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
     }
     private var wheel: Wheel? = null
     private var above = 0
-    private var theme = Theme.selected(context)
+    private var theme = Look.keyboard(context)
     private val bounds = RectF()
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }

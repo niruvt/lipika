@@ -149,19 +149,17 @@ def page(staged, dist, base_url):
     for folder in sorted(p for p in Path(staged).iterdir() if p.is_dir()):
         manifest = tomllib.loads((folder / "pack.toml").read_text(encoding="utf-8"))
         archive = Path(dist) / f"{folder.name}.lipika"
-        licences = sorted({f["licence"] for f in manifest["file"]})
         packs.append({
             "id": manifest["id"],
             "name": manifest["name"],
             "version": manifest["version"],
             "size": archive.stat().st_size,
-            "licences": licences,
             "url": f"{base_url.rstrip('/')}/{folder.name}.lipika",
         })
     rows = "\n".join(
         f'<tr data-id="{html.escape(p["id"])}" data-version="{p["version"]}">'
         f'<td>{html.escape(p["name"])}</td><td>{p["version"]}</td>'
-        f'<td>{p["size"] / 1048576:.1f} MB</td><td>{html.escape(", ".join(p["licences"]))}</td>'
+        f'<td>{p["size"] / 1048576:.1f} MB</td>'
         f'<td><a href="{html.escape(p["url"])}" type="application/vnd.lipika.pack">Download</a>'
         f'<span class="state"></span></td></tr>'
         for p in packs
@@ -190,7 +188,7 @@ td:first-child { font-size: 1.2rem; }
 <h1>lipika language packs</h1>
 <p>Download a pack and open it with lipika to add a language. Every pack is signed; the app installs only packs it can verify.</p>
 <table>
-<thead><tr><th>Language</th><th>Version</th><th>Size</th><th>Licences</th><th></th></tr></thead>
+<thead><tr><th>Language</th><th>Version</th><th>Size</th><th></th></tr></thead>
 <tbody>
 {rows}
 </tbody>

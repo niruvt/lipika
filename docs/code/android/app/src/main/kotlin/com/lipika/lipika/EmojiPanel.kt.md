@@ -32,22 +32,22 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # android/app/src/main/kotlin/com/lipika/lipika/EmojiPanel.kt
 
-The emoji screen as drawn on Android (spec §3.1f). It shows what the core's state says and sends the user's choices back as events; categories, order, variants, names, search results and recents all come from the core.
+The emoji screen as drawn on Android (spec §3.1f). It shows what the core gives it and sends the user's choices back as events; categories, order, variants, names, search results and recents all come from the core.
 
-## Fields (L44–L67)
-A tab or popup cell knows its rectangle, its text and what a tap does. The panel remembers the scroll position, whether the recents tab is shown, and the touch in progress. `reset` returns to the top.
+## Fields (L44–L66)
+A tab or popup cell knows its rectangle, its text and what a tap does. The panel remembers the scroll position and the touch in progress. `reset` returns to the top.
 
-## Bar and draw (L69–L154)
-`Bar` is what the keyboard view hands over for the tray's bottom bar (A6): the rectangles of the layout's emoji, backspace and space keys, and the layout's short name. The top row holds small tabs only: 🕘 for recently used emojis when there are any, and one per category (an icon for each Unicode category name, else its first letter; the chosen one is highlighted). The bottom bar is one key row high and lies exactly where the keyboard's emoji key row is, so the way back sits where the way in was: the back key fills the emoji key's rectangle and shows the layout's short name (हि, म, En; ABC if none), backspace takes the backspace key's rectangle when that key is in the same row and otherwise the bar's right end, and search (🔍) takes the space bar's rectangle. Between the tabs and the bar the emojis fill a grid that scrolls vertically: about one column per 44 dp of width (at least six), cells as tall as they are wide, glyphs at 60 % of the cell. A variant popup, when open, is drawn over its own cells.
+## Bar, Section, draw and labelPx (L68–L189)
+`Bar` is what the keyboard view hands over for the tray's bottom bar: the rectangles of the layout's emoji, backspace and space keys, the layout's short name, and the keys' label size in pixels. Since A7 the screen is **one continuous list**: the recents first (when there are any, without a heading), then every category from `emoji_all()` in Unicode order, each starting with a small heading. The panel works out where each section starts, so the scroll can be clamped and the tab of the section at the top highlighted as the list scrolls. The top row holds the tabs: search first, at the top left (⌕, drawn in the key text colour like the other symbols, never the colour 🔍), then 🕘 and one icon per category (its first letter if there is no icon); tapping a category tab scrolls to its heading, and search starts an emoji search (the query and results then appear in the suggestion bar). The bottom bar lies exactly where the keyboard's emoji key row is: the key back to text fills the emoji key's rectangle and shows the layout's short name (ABC if none) at the same text size as the key labels (`labelPx`), the space slot types a space, and backspace takes the backspace key's rectangle when that key is in the same row, otherwise the bar's right end. Between the tabs and the bar the sections are drawn in a clipped, scrolling area: about one column per 44 dp of width (at least six), cells as tall as they are wide, only the visible rows drawn. A variant popup, when open, is drawn over its own cells.
 
-## columns and overlaps (L156–L161)
+## columns and overlaps (L191–L196)
 `columns` turns the target cell width of 44 dp into a column count for the current width. `overlaps` says whether two rectangles share a row.
 
-## touch and tap (L163–L215)
-A finger that moves more than a few pixels scrolls the grid instead of picking. Holding an emoji that has variants for 450 ms opens the variant popup. A plain tap acts on a tab or a bottom-bar key, the popup (picking a variant, or closing it when tapped elsewhere) or the grid (picking the emoji). Picks are sent as `PickEmoji`, so the core commits them and keeps recents.
+## touch and tap (L198–L250)
+A finger that moves more than a few pixels scrolls the list instead of picking. Holding an emoji that has variants for 450 ms opens the variant popup. A plain tap acts on the popup (picking a variant, or closing it when tapped elsewhere), a tab or a bottom-bar key, or the list (picking the emoji). Picks are sent as `PickEmoji`, so the core commits them and keeps recents.
 
-## openVariants, act, label (L217–L251)
-`openVariants` lays the base emoji and its variants out in cells of the grid's size, centred on the pressed emoji and just above it (as many per row as fit, rows going upward, kept on screen). `act` only fixes the type of a tab's action so Kotlin can infer it. `label` draws an emoji or label centred in its cell at a given share of its height, shrunk to fit.
+## openVariants, act, label (L252–L286)
+`openVariants` lays the base emoji and its variants out in cells of the list's size, centred on the pressed emoji and just above it (as many per row as fit, rows going upward, kept on screen). `act` only fixes the type of a tab's action so Kotlin can infer it. `label` draws an emoji or label centred in its cell at a given share of its height, shrunk to fit.
 
-## companion (L253–L275)
-Grid size, timings and the category icons.
+## companion (L288–L316)
+Cell size, heading proportions, timings, the search, recents and space symbols, and the category icons.

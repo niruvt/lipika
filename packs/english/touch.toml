@@ -28,11 +28,11 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 1
+version = 2
 
 [placement.english]
 main_grid = "latin"
-symbols_grid = "latin"
+symbols_grid = "latin_symbols"
 symbols_screen = "symbols"
 main = { "1" = "q", "2" = "w", "3" = "e", "4" = "r", "5" = "t", "6" = "y", "7" = "u", "8" = "i", "9" = "o", "10" = "p", "11" = "a", "12" = "s", "13" = "d", "14" = "f", "15" = "g", "16" = "h", "17" = "j", "18" = "k", "19" = "l", "@string/shift" = "shift", "20" = "z", "21" = "x", "22" = "c", "23" = "v", "24" = "b", "25" = "n", "26" = "m", "@string/backspace" = "bksp", "@string/symbols" = "symbols", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "53" = ".", "@string/enter" = "enter" }
-symbols = { "1" = "1", "2" = "2", "3" = "3", "4" = "4", "5" = "5", "6" = "6", "7" = "7", "8" = "8", "9" = "9", "10" = "0", "11" = "@", "12" = "#", "13" = "$", "14" = "_", "15" = "\\", "16" = "*", "17" = "-", "18" = "=", "19" = "(", "@string/shift" = ")", "20" = "!", "21" = "\"", "22" = "'", "23" = ":", "24" = ";", "25" = "/", "26" = "?", "@string/backspace" = "bksp", "@string/symbols" = "symbols", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "53" = ".", "@string/enter" = "enter" }
+symbols = { "55" = "1", "56" = "2", "57" = "3", "58" = "4", "59" = "5", "60" = "6", "61" = "7", "62" = "8", "63" = "9", "64" = "0", "65" = "@", "66" = "#", "67" = "$", "68" = "_", "69" = "\\", "70" = "*", "71" = "-", "72" = "=", "73" = "(", "74" = ")", "75" = "!", "76" = "\"", "77" = "'", "78" = ":", "79" = ";", "80" = "/", "81" = "?", "@string/backspace" = "bksp", "@string/symbols" = "symbols", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "53" = ".", "@string/enter" = "enter" }

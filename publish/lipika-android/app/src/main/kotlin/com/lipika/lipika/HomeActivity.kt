@@ -31,46 +31,64 @@
 package com.lipika.lipika
 
 import android.annotation.SuppressLint
-import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
-import android.os.Build
-import android.provider.DocumentsContract
+import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.InputMethodManager
-import android.widget.CheckBox
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.snackbar.Snackbar
 
-class HomeActivity : Activity() {
+class HomeActivity : LipikaActivity() {
 
     private val density: Float get() = resources.displayMetrics.density
-    private lateinit var palette: Theme
     private lateinit var scroll: ScrollView
     private var ink = Color.BLACK
     private var accent = Color.BLACK
+    private var onAccent = Color.WHITE
+    private var card = Color.LTGRAY
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        message(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        message(intent)
+    }
 
     override fun onResume() {
         super.onResume()
         build()
     }
 
+    private fun message(intent: Intent?) {
+        val text = intent?.getStringExtra(EXTRA_MESSAGE) ?: return
+        intent.removeExtra(EXTRA_MESSAGE)
+        window.decorView.post { Snackbar.make(findViewById(android.R.id.content), text, Snackbar.LENGTH_LONG).show() }
+    }
+
+    private fun attr(id: Int): Int = MaterialColors.getColor(this, id, Color.BLACK)
+
     private fun build() {
-        palette = Theme.selected(this)
-        ink = palette.textOn(palette.background)
-        accent = if (contrast(palette.primary, palette.background)) palette.primary else ink
-        window.statusBarColor = palette.background
-        window.navigationBarColor = palette.background
+        ink = attr(com.google.android.material.R.attr.colorOnSurface)
+        accent = attr(androidx.appcompat.R.attr.colorPrimary)
+        onAccent = attr(com.google.android.material.R.attr.colorOnPrimary)
+        card = attr(com.google.android.material.R.attr.colorSurfaceContainerHigh)
         val pad = dp(PADDING_DP)
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -85,11 +103,10 @@ class HomeActivity : Activity() {
         }
         column.addView(actions(all.isEmpty()))
         scroll = ScrollView(this).apply {
-            setBackgroundColor(palette.background)
             isFillViewport = true
             addView(column)
         }
-        setContentView(scroll)
+        setContentView(fitBars(scroll))
     }
 
     private fun topBar(): View = FrameLayout(this).apply {
@@ -134,7 +151,7 @@ class HomeActivity : Activity() {
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(GAP_DP), 0, dp(GAP_DP))
-            background = rounded(palette.neutral, CARD_CORNER_DP)
+            background = rounded(card, CARD_CORNER_DP)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -154,7 +171,7 @@ class HomeActivity : Activity() {
         order: MutableList<LayoutInfo>,
         enabled: MutableSet<String>,
     ): View {
-        val text = palette.textOn(palette.neutral)
+        val text = ink
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -167,11 +184,9 @@ class HomeActivity : Activity() {
             gravity = Gravity.CENTER
             contentDescription = getString(R.string.reorder_layout)
         }
-        val box = CheckBox(this).apply {
+        val box = MaterialCheckBox(this).apply {
             this.text = layout.name
             textSize = NAME_SP
-            setTextColor(text)
-            buttonTintList = ColorStateList.valueOf(text)
             isChecked = layout.id in enabled
             setOnCheckedChangeListener { button, checked ->
                 if (!checked && enabled.size <= 1) {
@@ -227,9 +242,6 @@ class HomeActivity : Activity() {
         setPadding(0, dp(if (empty) EMPTY_TOP_DP else PADDING_DP), 0, 0)
         val size = dp(if (empty) BIG_DP else FAB_DP)
         addView(round(ADD, R.string.add_layout, size) { openPackPage() }, LinearLayout.LayoutParams(size, size))
-        addView(View(context), LinearLayout.LayoutParams(dp(PADDING_DP), 1))
-        addView(icon(FROM_FILE, R.string.install_from_file) { pickPackFile() },
-            LinearLayout.LayoutParams(dp(FAB_DP), dp(FAB_DP)))
     }
 
     private fun icon(glyph: String, description: Int, color: Int = ink, onClick: () -> Unit): TextView =
@@ -245,8 +257,9 @@ class HomeActivity : Activity() {
         }
 
     private fun round(glyph: String, description: Int, size: Int, onClick: () -> Unit): TextView =
-        icon(glyph, description, palette.textOn(accent), onClick).apply {
+        icon(glyph, description, onAccent, onClick).apply {
             textSize = size / density * FAB_TEXT
+            typeface = Typeface.DEFAULT_BOLD
             background = rounded(accent, size / density / 2)
             elevation = dp(GAP_DP / 2).toFloat()
         }
@@ -254,7 +267,7 @@ class HomeActivity : Activity() {
     private fun pill(glyph: String, text: Int, onClick: () -> Unit): View = TextView(this).apply {
         this.text = "$glyph  ${getString(text)}"
         textSize = NAME_SP
-        setTextColor(palette.textOn(accent))
+        setTextColor(onAccent)
         gravity = Gravity.CENTER
         minHeight = dp(ROW_DP)
         background = rounded(accent, ROW_DP / 2)
@@ -270,13 +283,8 @@ class HomeActivity : Activity() {
         cornerRadius = dp(cornerDp).toFloat()
     }
 
-    private fun contrast(a: Int, b: Int): Boolean {
-        fun light(c: Int) = (Color.red(c) * 299 + Color.green(c) * 587 + Color.blue(c) * 114) / 1000.0
-        return kotlin.math.abs(light(a) - light(b)) > CONTRAST
-    }
-
     private fun confirmRemove(pack: InstalledPack) {
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setMessage(getString(R.string.pack_remove_question, pack.name))
             .setPositiveButton(R.string.pack_remove) { _, _ ->
                 runCatching { Packs.remove(this, pack) }
@@ -296,7 +304,7 @@ class HomeActivity : Activity() {
             setTextIsSelectable(true)
             setPadding(dp(PADDING_DP), dp(GAP_DP), dp(PADDING_DP), dp(GAP_DP))
         }
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle(COPYLEFT)
             .setView(ScrollView(this).apply { addView(body) })
             .setPositiveButton(android.R.string.ok, null)
@@ -307,61 +315,24 @@ class HomeActivity : Activity() {
         runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Packs.pageUrl(this)))) }
     }
 
-    private fun pickPackFile() {
-        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-            addCategory(Intent.CATEGORY_OPENABLE)
-            type = "*/*"
-            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf(Packs.MIME, "application/octet-stream", "application/zip"))
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                putExtra(DocumentsContract.EXTRA_INITIAL_URI, DOWNLOADS)
-            }
-        }
-        runCatching { startActivityForResult(intent, PICK_PACK) }
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        val uri = data?.data
-        if (requestCode != PICK_PACK || resultCode != RESULT_OK || uri == null) {
-            return
-        }
-        if (!uri.toString().endsWith(".lipika") && !(DocumentsContract.isDocumentUri(this, uri) && named(uri))) {
-            AlertDialog.Builder(this).setMessage(R.string.pack_not_a_pack).setPositiveButton(android.R.string.ok, null).show()
-            return
-        }
-        startActivity(Intent(this, InstallActivity::class.java).apply {
-            setData(uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        })
-    }
-
-    private fun named(uri: Uri): Boolean {
-        val cursor = runCatching {
-            contentResolver.query(uri, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
-        }.getOrNull() ?: return false
-        return cursor.use { it.moveToFirst() && it.getString(0).orEmpty().endsWith(".lipika") }
-    }
-
     private fun dp(value: Float): Int = (density * value).toInt()
 
     companion object {
+        const val EXTRA_MESSAGE = "com.lipika.lipika.MESSAGE"
         private const val LICENCES = "licences"
-        private const val PICK_PACK = 7
-        private val DOWNLOADS: Uri = Uri.parse("content://com.android.providers.downloads.documents/root/downloads")
         private const val SETTINGS = "\u2699\uFE0E"
         private const val COPYLEFT = "\uD83C\uDD2F"
         private const val KEYBOARD = "\u2328\uFE0E"
         private const val CHOOSE = "\u21C4"
         private const val ADD = "+"
-        private const val FROM_FILE = "\u21E9"
         private const val REMOVE = "\u2715"
         private const val HANDLE = "\u2261"
         private const val PADDING_DP = 16f
         private const val GAP_DP = 8f
         private const val ROW_DP = 52f
         private const val BAR_DP = 48f
-        private const val FAB_DP = 56f
-        private const val BIG_DP = 96f
+        private const val FAB_DP = 48f
+        private const val BIG_DP = 80f
         private const val EMPTY_TOP_DP = 96f
         private const val CARD_CORNER_DP = 24f
         private const val TITLE_SP = 22f
@@ -369,6 +340,5 @@ class HomeActivity : Activity() {
         private const val ICON_SP = 22f
         private const val FAB_TEXT = 0.45f
         private const val DRAG_ALPHA = 0.6f
-        private const val CONTRAST = 60.0
     }
 }

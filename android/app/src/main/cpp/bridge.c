@@ -292,6 +292,9 @@ JNIEXPORT jbyteArray JNICALL NATIVE(query)(JNIEnv *env, jclass cls, jlong handle
     case 7:
         status = lp_layout_info(engine, &out);
         break;
+    case 8:
+        status = lp_emoji_all(engine, &out);
+        break;
     default:
         status = LP_INVALID_ARGUMENT;
         break;

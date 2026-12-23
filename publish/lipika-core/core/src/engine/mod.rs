@@ -49,8 +49,8 @@ use crate::message::{ids, Message};
 use crate::settings::{BackspaceMode, LayoutSettings, Settings};
 use crate::speech;
 use crate::state::{
-    ConversionSegment, ConversionState, EmojiItem, EmojiState, OpenArray, Preview, State,
-    Suggestion, SuggestionKind,
+    ConversionSegment, ConversionState, EmojiCategory, EmojiItem, EmojiState, OpenArray, Preview,
+    State, Suggestion, SuggestionKind,
 };
 use crate::text;
 
@@ -216,9 +216,6 @@ pub enum Event {
         index: u8,
         t: u64,
     },
-    EmojiCategory {
-        index: u8,
-    },
     PickEmoji {
         text: String,
         t: u64,
@@ -302,7 +299,6 @@ struct TouchHold {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct EmojiView {
-    category: usize,
     query: Option<String>,
 }
 
@@ -680,7 +676,6 @@ impl Engine {
                 | Event::PickSuggestion { .. }
                 | Event::SetGeometry { .. }
                 | Event::SetWheel { .. }
-                | Event::EmojiCategory { .. }
                 | Event::PickEmoji { .. }
                 | Event::EmojiSearch { .. }
                 | Event::CloseEmoji
@@ -846,10 +841,7 @@ impl Engine {
         if !self.emoji_enabled() {
             return Vec::new();
         }
-        self.emoji_view = Some(EmojiView {
-            category: 0,
-            query: None,
-        });
+        self.emoji_view = Some(EmojiView { query: None });
         vec![Action::StateChanged]
     }
 
@@ -902,37 +894,54 @@ impl Engine {
         vec![Action::Commit(text), Action::StateChanged]
     }
 
+    fn emoji_locales(&self) -> Vec<String> {
+        let mut chain = speech::locale_chain(&self.settings.global.ui_locales);
+        chain.push("en".to_string());
+        chain
+    }
+
+    pub fn emoji_all(&self) -> Vec<EmojiCategory> {
+        let chain = self.emoji_locales();
+        self.emoji_data
+            .groups()
+            .iter()
+            .map(|g| EmojiCategory {
+                name: g.name.clone(),
+                emojis: g
+                    .emojis
+                    .iter()
+                    .map(|e| EmojiItem {
+                        text: e.text.clone(),
+                        name: self
+                            .emoji_data
+                            .name(&chain, &e.text)
+                            .unwrap_or(&e.name)
+                            .to_string(),
+                        variants: e.variants.clone(),
+                    })
+                    .collect(),
+            })
+            .collect()
+    }
+
     fn emoji_state(&self) -> Option<EmojiState> {
         let view = self.emoji_view.as_ref()?;
-        let chain = speech::locale_chain(&self.settings.global.ui_locales);
-        let mut chain = chain;
-        chain.push("en".to_string());
-        let item = |e: &emoji::Emoji| EmojiItem {
-            text: e.text.clone(),
-            name: self
-                .emoji_data
-                .name(&chain, &e.text)
-                .unwrap_or(&e.name)
-                .to_string(),
-            variants: e.variants.clone(),
-        };
-        let groups = self.emoji_data.groups();
+        let chain = self.emoji_locales();
         let emojis = match &view.query {
             Some(q) => self
                 .emoji_data
                 .search(&chain, q, emoji::RESULTS)
                 .into_iter()
-                .map(item)
+                .map(|f| EmojiItem {
+                    text: f.emoji.text.clone(),
+                    name: f.name.to_string(),
+                    variants: f.emoji.variants.clone(),
+                })
                 .collect(),
-            None => groups
-                .get(view.category)
-                .map(|g| g.emojis.iter().map(item).collect())
-                .unwrap_or_default(),
+            None => Vec::new(),
         };
         Some(EmojiState {
-            loaded: !groups.is_empty(),
-            categories: groups.iter().map(|g| g.name.clone()).collect(),
-            category: view.category,
+            loaded: !self.emoji_data.groups().is_empty(),
             emojis,
             query: view.query.clone(),
             recents: self.store.recents().to_vec(),
@@ -1024,17 +1033,6 @@ impl Engine {
                 out
             }
             Event::PickSuggestion { index, .. } => self.pick_suggestion(index),
-            Event::EmojiCategory { index } => {
-                let count = self.emoji_data.groups().len();
-                match self.emoji_view.as_mut() {
-                    Some(view) if usize::from(index) < count => {
-                        view.category = usize::from(index);
-                        view.query = None;
-                        vec![Action::StateChanged]
-                    }
-                    _ => Vec::new(),
-                }
-            }
             Event::PickEmoji { text, .. } => self.pick_emoji(text),
             Event::EmojiSearch { active } => match self.emoji_view.as_mut() {
                 Some(view) => {

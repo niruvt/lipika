@@ -58,7 +58,11 @@ class Theme(
         private const val TEXT_DARK = 0xFF1B1D21.toInt()
         private const val TEXT_LIGHT = 0xFFFFFFFF.toInt()
 
+        const val SYSTEM = "system"
+
         val ALL = listOf(
+            Theme("purple", hex("#6750A4"), hex("#D0BCFF"), hex("#E7E0EC"), hex("#F7F2FA")),
+            Theme(SYSTEM, hex("#6750A4"), hex("#D0BCFF"), hex("#E7E0EC"), hex("#F7F2FA")),
             Theme("teal_saffron", hex("#2E6B59"), hex("#6FA995"), hex("#45474B"), hex("#13342A")),
             Theme("indigo_marigold", hex("#46529E"), hex("#8992D6"), hex("#52545C"), hex("#14172F")),
             Theme("slate_ochre", hex("#45474C"), hex("#7B7E86"), hex("#45474C"), hex("#1D1E20")),

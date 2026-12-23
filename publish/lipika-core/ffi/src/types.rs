@@ -44,7 +44,6 @@ pub const LP_EVENT_KEY_UP: u32 = 8;
 pub const LP_EVENT_TIMER: u32 = 9;
 pub const LP_EVENT_CONTEXT: u32 = 10;
 pub const LP_EVENT_PICK_SUGGESTION: u32 = 11;
-pub const LP_EVENT_EMOJI_CATEGORY: u32 = 12;
 pub const LP_EVENT_PICK_EMOJI: u32 = 13;
 pub const LP_EVENT_EMOJI_SEARCH: u32 = 14;
 pub const LP_EVENT_CLOSE_EMOJI: u32 = 15;
@@ -355,9 +354,6 @@ pub(crate) unsafe fn event(e: &LpEvent) -> Result<Event, Bad> {
         LP_EVENT_PICK_SUGGESTION => Event::PickSuggestion {
             index: small(e.index, "index")?,
             t: e.t,
-        },
-        LP_EVENT_EMOJI_CATEGORY => Event::EmojiCategory {
-            index: small(e.index, "index")?,
         },
         LP_EVENT_PICK_EMOJI => Event::PickEmoji {
             text: unsafe { arg_text(e.text, "emoji") }?.to_string(),

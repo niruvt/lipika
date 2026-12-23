@@ -59,7 +59,6 @@ extern "C" {
 #define LP_EVENT_TIMER 9
 #define LP_EVENT_CONTEXT 10
 #define LP_EVENT_PICK_SUGGESTION 11
-#define LP_EVENT_EMOJI_CATEGORY 12
 #define LP_EVENT_PICK_EMOJI 13
 #define LP_EVENT_EMOJI_SEARCH 14
 #define LP_EVENT_CLOSE_EMOJI 15
@@ -188,6 +187,7 @@ int32_t lp_handle_event(LpEngine *engine, const LpEvent *event, const LpAction *
 int32_t lp_state(LpEngine *engine, LpStr *out);
 int32_t lp_layout(LpEngine *engine, LpStr *out);
 int32_t lp_layout_info(LpEngine *engine, LpStr *out);
+int32_t lp_emoji_all(LpEngine *engine, LpStr *out);
 int32_t lp_warnings(LpEngine *engine, LpStr *out);
 int32_t lp_backspace_modes(LpEngine *engine, LpStr layout_id, LpStr *out);
 int32_t lp_add_word_source(LpEngine *engine, LpStr layout_id, LpStr format, LpStr role,

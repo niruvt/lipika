@@ -30,8 +30,6 @@
 
 package com.lipika.lipika
 
-import android.app.Activity
-import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
@@ -40,12 +38,17 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
 import android.provider.MediaStore
-import android.widget.Toast
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.widget.TextViewCompat
+import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.util.Locale
 
-class InstallActivity : Activity() {
+class InstallActivity : LipikaActivity() {
 
     private val handler = Handler(Looper.getMainLooper())
+    private var installedName = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,7 +66,7 @@ class InstallActivity : Activity() {
 
     private fun show(uri: Uri, result: PackCheck) {
         when (result) {
-            is PackCheck.Refused -> AlertDialog.Builder(this)
+            is PackCheck.Refused -> MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.pack_refused)
                 .setMessage(result.reason)
                 .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
@@ -78,7 +81,7 @@ class InstallActivity : Activity() {
                 } else {
                     getString(R.string.pack_update_question, name, installed.version, result.pack.optInt("version"), size)
                 }
-                AlertDialog.Builder(this)
+                MaterialAlertDialogBuilder(this)
                     .setMessage(question)
                     .setPositiveButton(R.string.pack_install) { _, _ -> install(uri, result) }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
@@ -93,50 +96,98 @@ class InstallActivity : Activity() {
             val ok = runCatching { Packs.install(this, accepted) }.isSuccess
             handler.post {
                 if (!ok) {
-                    Toast.makeText(this, R.string.pack_install_failed, Toast.LENGTH_LONG).show()
-                    finish()
+                    MaterialAlertDialogBuilder(this)
+                        .setMessage(R.string.pack_install_failed)
+                        .setPositiveButton(android.R.string.ok) { _, _ -> finish() }
+                        .setOnCancelListener { finish() }
+                        .show()
                     return@post
                 }
-                Toast.makeText(this, getString(R.string.pack_installed, accepted.pack.optString("name")), Toast.LENGTH_SHORT).show()
+                installedName = accepted.pack.optString("name")
                 offerDelete(uri)
             }
         }, "lipika-pack-install").start()
     }
 
     private fun offerDelete(uri: Uri) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && uri.authority == MediaStore.AUTHORITY) {
-            val request = runCatching { MediaStore.createDeleteRequest(contentResolver, listOf(uri)) }.getOrNull()
-            if (request != null) {
-                runCatching { startIntentSenderForResult(request.intentSender, DELETE_REQUEST, null, 0, 0, 0) }
-                    .onFailure { finish() }
-                return
-            }
-        }
-        val document = DocumentsContract.isDocumentUri(this, uri)
-        if (!document) {
-            finish()
+        val media = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && uri.authority == MediaStore.AUTHORITY
+        if (!media && !DocumentsContract.isDocumentUri(this, uri)) {
+            done()
             return
         }
-        AlertDialog.Builder(this)
+        when (Prefs.deleteChoice(this)) {
+            Prefs.DELETE -> delete(uri, media)
+            Prefs.KEEP -> done()
+            else -> ask(uri, media)
+        }
+    }
+
+    private fun ask(uri: Uri, media: Boolean) {
+        val pad = (PADDING_DP * resources.displayMetrics.density).toInt()
+        val remember = MaterialCheckBox(this).apply { setText(R.string.dont_ask_again) }
+        val body = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, 0, pad, 0)
+            addView(remember)
+            addView(TextView(context).apply {
+                setText(R.string.change_later)
+                TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
+            })
+        }
+        MaterialAlertDialogBuilder(this)
             .setMessage(R.string.pack_delete_download)
+            .setView(body)
             .setPositiveButton(R.string.pack_delete) { _, _ ->
-                runCatching { DocumentsContract.deleteDocument(contentResolver, uri) }
-                finish()
+                if (remember.isChecked) {
+                    Prefs.setDeleteChoice(this, Prefs.DELETE)
+                }
+                delete(uri, media)
             }
-            .setNegativeButton(R.string.keep) { _, _ -> finish() }
-            .setOnCancelListener { finish() }
+            .setNegativeButton(R.string.keep) { _, _ ->
+                if (remember.isChecked) {
+                    Prefs.setDeleteChoice(this, Prefs.KEEP)
+                }
+                done()
+            }
+            .setOnCancelListener { done() }
             .show()
     }
 
+    private fun delete(uri: Uri, media: Boolean) {
+        if (media && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val request = runCatching { MediaStore.createDeleteRequest(contentResolver, listOf(uri)) }.getOrNull()
+            if (request != null) {
+                @Suppress("DEPRECATION")
+                runCatching { startIntentSenderForResult(request.intentSender, DELETE_REQUEST, null, 0, 0, 0) }
+                    .onFailure { done() }
+                return
+            }
+        }
+        runCatching { DocumentsContract.deleteDocument(contentResolver, uri) }
+        done()
+    }
+
+    private fun done() {
+        if (installedName.isNotEmpty()) {
+            startActivity(Intent(this, HomeActivity::class.java).apply {
+                putExtra(HomeActivity.EXTRA_MESSAGE, getString(R.string.pack_installed, installedName))
+                addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+            })
+        }
+        finish()
+    }
+
+    @Deprecated("Activity result API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == DELETE_REQUEST) {
-            finish()
+            done()
         }
     }
 
     companion object {
         private const val DELETE_REQUEST = 1
         private const val BYTES_PER_MB = 1048576.0
+        private const val PADDING_DP = 24f
     }
 }

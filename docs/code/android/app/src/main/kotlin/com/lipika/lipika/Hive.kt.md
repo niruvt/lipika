@@ -34,20 +34,20 @@ License, version 3 or (at your option) any later version, as stated above.
 
 Reads the shell's visual configuration, `assets/shell/hive.toml` (spec §2: placement lives in the shell, keyed by key ID).
 
-## Slot, Grid, Placement (L31–L45)
-A slot is one place on a grid: its name and its rectangle as fractions of the screen width (x, w) and height (y, h). A grid is a list of slots and its total height. A placement says, for one layout, which grids it uses, which screen is its symbols screen, and which key ID sits in which slot.
+## Slot, Grid, Placement (L35–L46)
+A slot is one place on a grid: its name and its rectangle as fractions of the screen width (x, w) and height (y, h). A grid is a list of slots and its total height. A placement says, for one layout, which grids it uses, which screen is its symbols screen, and which key ID sits in which slot. Since A7 it may also carry `mainSlots`: for single slots on the main screen only, a new x position and width (Hindi spreads its ज्ञ-row keys this way).
 
-## Hive (L47–L64)
+## Hive (L48–L66)
 Takes the JSON of the file and reads the chakra radius (a fraction of the smaller screen side, smaller on tablets), the start angle, the number of size levels and the default, and the Latin height table. The placement and wheel tables start as whatever the file holds (since R1, nothing). `overflow` says how far, in radii, a chakra may reach past the screen edges before the core moves it (0 when the file does not say).
 
-## setPacks and merged (L67–L80)
+## setPacks and merged (L68–L81)
 Since R1 each layout's placement and wheel data come from its pack's `touch.toml`, not from `hive.toml`. `setPacks` takes those files (as JSON) and rebuilds the placement and wheel tables from what `hive.toml` itself still holds plus every pack's tables; `merged` copies the tables' entries one after another, so a later file's entry for the same layout wins. The keyboard calls it on every rebuild, so a pack installed or removed meanwhile is seen at once.
 
-## placement, perKeyAngles and shareEmpty (L82–L101)
-Look up one layout's placement, its per-key wheel angles (Malayalam's എ wheel turned by 15°) and the keys whose empty wheel slots are shared (Japanese や and the 拗音 letters).
+## placement, widths, perKeyAngles and shareEmpty (L83–L111)
+Look up one layout's placement (with `widths` reading its optional `main_slots` table, each entry a table with `x` and `w`), its per-key wheel angles (Malayalam's എ wheel turned by 15°) and the keys whose empty wheel slots are shared (Japanese や and the 拗音 letters).
 
-## grid and latinScale (L103–L129)
+## grid and latinScale (L113–L139)
 Indic grids have one version per size level. The Latin grid has one version; for other levels it is stretched vertically so its key height matches that level's Latin key height, as the old app scaled it.
 
-## strings (L131–L133)
+## strings (L141–L143)
 Turns a JSON object into a map of texts.

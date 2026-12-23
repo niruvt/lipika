@@ -32,19 +32,22 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # android/app/src/main/kotlin/com/lipika/lipika/SettingsActivity.kt
 
-The app's settings screen, styled after Swarachakra's Material 3 screens with Android's built-in widgets: rounded cards on a light surface, pill-shaped buttons and switches, in the chosen theme's colour.
+The app's settings screen, in Material 3 (A7): cards, switches, outlined buttons, a segmented height choice and sliders, under a top bar with a back arrow, all in the colours of the chosen theme.
 
-## Fields, onResume and build (L49–L98)
-The settings screen, opened from the gear on the home screen (S1) and from Android's keyboard settings. It is rebuilt each time it comes back into view, so a theme picked on the theme screen shows at once. Two cards: **Typing** (switches for suggestions, swipe typing, learning and the emoji key (S2), the quick-backspace window, and a button that deletes the learning data) and **Look** (the colour theme, the keyboard height and the chakra delay), then the Unicode version the core follows. Languages, packs and licences moved to the home screen.
+## onResume and build (L50–L99)
+The screen is rebuilt each time it comes into view, so a forgotten choice or a new theme shows at once. Three cards: **Typing** (switches for suggestions, swipe typing, learning and the emoji key, the quick-backspace window, and a button that deletes the learning data), **Look** (colour theme, keyboard height, chakra delay) and **Language packs**: **Import** opens the file picker (`Imports`), and if the user ticked "Don't ask again" after an install, the remembered answer (delete or keep the download) is shown with **Forget this choice**, which clears it so the question comes back. Below the cards, the Unicode version the core follows.
 
-## card, accent, outlined, flag, label, hint (L100–L158)
-Small builders: a rounded white card with a bold title in the theme's colour (dark grey when that colour is too light to read), an outlined button, a switch bound to a stored flag, and plain and small texts.
+## onActivityResult (L101–L105)
+The file picker's answer goes to `Imports.picked`. Android marks this older callback as deprecated, which the annotation acknowledges.
 
-## heightChoice and delayChoice (L160–L204)
-The keyboard height as a row of numbered choices (the levels of `hive.toml`), and the delay before a chakra appears as a slider with its value in milliseconds.
+## card, outlined, flag, label (L107–L144)
+Small builders: a Material card with a title and its rows; a full-width outlined button; a Material switch that writes a setting the moment it is flipped; a plain line of text.
 
-## quickChoice (L206–L234)
-The quick-backspace window (spec §6.3) as a slider with its value and a hint.
+## heightChoice (L146–L167)
+The keyboard heights from `shell/hive.toml` as a row of joined buttons, exactly one selected; picking one saves it.
 
-## dp and companion (L236–L255)
-Converts sizes to pixels, and names the sizes, steps and colours used.
+## delayChoice and quickChoice (L169–L225)
+Two sliders with their current value written above: the chakra's show delay (0–300 ms in steps of 10) and the quick-backspace window (100–1000 ms in steps of 50, with a hint). A stored value outside the range is pulled into it first, since a slider refuses values it cannot show. The delay is saved while sliding; the quick window too.
+
+## dp and constants (L227–L238)
+Density-independent sizes and the sliders' ranges.

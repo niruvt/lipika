@@ -32,5 +32,5 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # android/app/src/main/res/values/styles.xml
 
-## LipikaSettings (L1–L41)
-The style of the settings screens: Android's built-in Material theme (light, with a dark title bar), coloured with the first theme's teal as the title-bar, status-bar and accent colours, on a light grey-green page.
+## LipikaSettings and LipikaTranslucent (L1–L43)
+Since A7 every screen uses Material 3 (`Theme.Material3.DayNight.NoActionBar`: light or dark with the system, no built-in title bar, since screens add their own top bar); its colours are replaced at run time by the scheme seeded from the chosen theme (`Look`). `LipikaTranslucent` is the same theme with a transparent, undimmed window and no title, for the install screen, so only its dialogs show.

@@ -68,6 +68,9 @@ object Prefs {
     private const val LEARNING = "learning"
     private const val SWIPE = "swipe"
     private const val EMOJI = "emoji"
+    private const val DELETE_CHOICE = "delete_choice"
+    const val DELETE = "delete"
+    const val KEEP = "keep"
     private const val ORDER = "order"
     private const val THEME = "theme"
     private const val CHAKRA_DELAY = "chakra_delay"
@@ -294,6 +297,12 @@ object Prefs {
     const val EMOJI_FLAG = EMOJI
 
     fun emoji(context: Context): Boolean = of(context).getBoolean(EMOJI, true)
+
+    fun deleteChoice(context: Context): String = of(context).getString(DELETE_CHOICE, "")!!
+
+    fun setDeleteChoice(context: Context, choice: String) {
+        of(context).edit().putString(DELETE_CHOICE, choice).apply()
+    }
 
     fun swipe(context: Context): Boolean = of(context).getBoolean(SWIPE, false)
 

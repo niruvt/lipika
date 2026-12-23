@@ -42,6 +42,7 @@ class Placement(
     val symbolsScreen: String,
     val main: Map<String, String>,
     val symbols: Map<String, String>,
+    val mainSlots: Map<String, Pair<Float, Float>> = emptyMap(),
 )
 
 class Hive(json: JSONObject) {
@@ -87,7 +88,16 @@ class Hive(json: JSONObject) {
             p.getString("symbols_screen"),
             strings(p.getJSONObject("main")),
             strings(p.getJSONObject("symbols")),
+            widths(p.optJSONObject("main_slots")),
         )
+    }
+
+    private fun widths(o: JSONObject?): Map<String, Pair<Float, Float>> {
+        o ?: return emptyMap()
+        return o.keys().asSequence().mapNotNull { id ->
+            val slot = o.optJSONObject(id) ?: return@mapNotNull null
+            id to (slot.getDouble("x").toFloat() to slot.getDouble("w").toFloat())
+        }.toMap()
     }
 
     fun perKeyAngles(layout: String): Map<String, Float> {

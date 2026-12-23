@@ -43,8 +43,11 @@ Reads an old keyboard XML: key widths and gaps are percentages of the width, hei
 ## compact (L115–L120)
 Makes the compact grid from one level of the hive's main grid: it keeps only the rows named in `COMPACT_ROWS`, moves them up so they follow each other with the hive's own row spacing, and shortens the grid's height by the rows left out. The hive has none of the old app's Japanese or Korean keyboards, and nine hive rows would leave most of the keyboard empty for these layouts.
 
-## main (L123–L132)
-Reads the hive's main and symbols grids at every size level, derives the compact grid from the main one, reads the QWERTY grid, and writes them.
+## latin_symbols (L123–L127)
+Since A7 the Latin symbols screen has its own grid, as in Swarachakra (whose `port_english_symbols_themea.xml` it reads): the old symbols layout's rows above the bottom row, where row 2 has ten keys rather than the letters' nine, followed by the letter grid's own bottom row, so the space row is the same on both screens.
 
-## number, quote, write and the entry point (L135–L175)
+## main (L130–L141)
+Reads the hive's main and symbols grids at every size level, derives the compact grid from the main one, reads the QWERTY grid, builds the Latin symbols grid, and writes them.
+
+## number, quote, write and the entry point (L144–L184)
 Writes the TOML: the licence header as `#` comments, compact numbers, JSON-style quoted strings (valid TOML), the chakra and size sections, and every grid level.

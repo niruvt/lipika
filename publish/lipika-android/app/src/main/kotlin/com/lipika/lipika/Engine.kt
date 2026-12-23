@@ -54,7 +54,6 @@ object EventKind {
     const val PICK_SUGGESTION = 11
     const val KEY_DOWN = 7
     const val KEY_UP = 8
-    const val EMOJI_CATEGORY = 12
     const val PICK_EMOJI = 13
     const val EMOJI_SEARCH = 14
     const val CLOSE_EMOJI = 15
@@ -136,8 +135,7 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
 
     fun addEmojiNames(locale: String, data: ByteArray): Int = Native.load(handle, 5, utf8(locale), data)
 
-    fun emojiCategory(index: Int): List<Action> =
-        send(intArrayOf(EventKind.EMOJI_CATEGORY, 0, index, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L)
+    fun emojiAll(): JSONArray = JSONArray(checked(Native.query(handle, 8, null, null)))
 
     fun pickEmoji(text: String, t: Long): List<Action> =
         send(intArrayOf(EventKind.PICK_EMOJI, 0, 0, 0, 0, 0, 0, 0, 0), FloatArray(10), t, utf8(text))

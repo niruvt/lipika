@@ -31,7 +31,6 @@
 package com.lipika.lipika
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
@@ -46,26 +45,27 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-class ThemeActivity : Activity() {
+class ThemeActivity : LipikaActivity() {
 
     private val density: Float get() = resources.displayMetrics.density
     private val tiles = ArrayList<View>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = getString(R.string.color_theme)
         val grid = GridLayout(this).apply {
             columnCount = COLUMNS
             useDefaultMargins = false
         }
         for (theme in Theme.ALL) {
-            val tile = Swatch(this, theme).apply {
+            val tile = Swatch(this, Look.colors(this, theme)).apply {
                 contentDescription = theme.id.replace('_', ' ')
                 val pad = dp(RING_PADDING_DP)
                 setPadding(pad, pad, pad, pad)
                 setOnClickListener {
-                    Prefs.setTheme(this@ThemeActivity, theme.id)
-                    mark()
+                    if (Prefs.theme(this@ThemeActivity) != theme.id) {
+                        Prefs.setTheme(this@ThemeActivity, theme.id)
+                        recreate()
+                    }
                 }
             }
             val size = dp(TILE_DP)
@@ -86,7 +86,7 @@ class ThemeActivity : Activity() {
             addView(TextView(context).apply { setText(R.string.color_theme_hint) })
             addView(grid)
         }
-        setContentView(ScrollView(this).apply { addView(column) })
+        setContentView(fitBars(withToolbar(R.string.color_theme, ScrollView(this).apply { addView(column) })))
     }
 
     private fun mark() {
@@ -98,7 +98,7 @@ class ThemeActivity : Activity() {
             } else {
                 GradientDrawable().apply {
                     setColor(Color.TRANSPARENT)
-                    setStroke(dp(RING_DP), chosen.primary)
+                    setStroke(dp(RING_DP), Look.colors(this@ThemeActivity, chosen).primary)
                     cornerRadius = dp(CORNER_DP + RING_PADDING_DP).toFloat()
                 }
             }

@@ -32,16 +32,16 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # android/app/src/main/kotlin/com/lipika/lipika/ThemeActivity.kt
 
-The colour-theme picker, as in Swarachakra: every theme is a plain colour tile without a name (names would mean little in other languages; people pick by colour). A tap selects a theme and rings its tile.
+The colour-theme picker, as in Swarachakra: every theme is a plain colour tile without a name (names would mean little in other languages; people pick by colour). A tap selects a theme and rings its tile. Since A7 each theme is a seed: the whole app and the keyboard take a Material colour scheme built from it.
 
-## Fields and onCreate (L49–L90)
-Builds a three-column grid of 72 dp tiles with 12 dp margins, one per theme in `Theme.ALL`, each labelled for screen readers by its ID. Tapping a tile stores the theme, which also tells the keyboard to rebuild in the new colours.
+## Fields and onCreate (L48–L90)
+Builds a three-column grid of 72 dp tiles with 12 dp margins, one per theme in `Theme.ALL`, each labelled for screen readers by its ID, under a top bar with a back arrow. Each tile is drawn in the colours the keyboard will really get (`Look.colors`); the "system" tile shows the wallpaper's colours. Tapping a different tile stores the theme, which tells the keyboard to rebuild, and rebuilds this screen in the new colours.
 
 ## mark and dp (L92–L109)
-Puts a 3 dp ring in the theme's main colour around the selected tile; the tile's padding leaves room so the ring shows.
+Puts a 3 dp ring in the selected theme's main colour around its tile; the tile's padding leaves room so the ring shows.
 
 ## Swatch (L111–L137)
 A tile draws a small picture of the theme: the background as a rounded square, a key and a function key along the bottom, and a little chakra (main colour, a highlighted slice in the light colour, a white centre).
 
-## companion (L139–L151)
+## companion (L139–L150)
 Tile sizes and the swatch's proportions.

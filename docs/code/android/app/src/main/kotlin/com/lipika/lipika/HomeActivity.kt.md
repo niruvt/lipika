@@ -32,34 +32,37 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # android/app/src/main/kotlin/com/lipika/lipika/HomeActivity.kt
 
-The app's home screen, opened from the launcher (S1). It recreates the idea of the old Swarachakra home screen, not its code: a small top bar with icons, then the user's languages as a reorderable checklist, and as few words as possible. Actions are icons (Unicode glyphs drawn in the theme's colours, so no icon files and nothing to translate); their names exist only as translatable descriptions for screen readers (user policy: icons instead of words on the home screen). The whole screen follows the colour theme chosen for the keyboard.
+The app's home screen, opened from the launcher (S1). It recreates the idea of the old Swarachakra home screen, not its code: a small top bar with icons, then the user's languages as a reorderable checklist, and as few words as possible. Actions are icons (Unicode glyphs drawn in the theme's colours, so no icon files and nothing to translate); their names exist only as translatable descriptions for screen readers (user policy: icons instead of words on the home screen). Since A7 it is a Material 3 screen (`LipikaActivity`) whose colours come from the scheme seeded by the chosen theme.
 
-## Imports and fields (L33–L61)
-Android's views and dialogs. The screen keeps the chosen theme, the scroll view (a dragged row must stop it from scrolling), and two colours worked out from the theme: `ink` for text on the theme's background, and `accent`, the theme's primary colour if it stands out from the background, otherwise `ink`.
+## Imports and fields (L33–L62)
+Android's views and Material's check box, colour lookup, dialog and snackbar. The screen keeps the scroll view (a dragged row must stop it from scrolling) and four colours read from the Material scheme: `ink` for text, `accent` (the primary colour), `onAccent` for text on it, and `card` for the layout list.
 
-## onResume and build (L63–L93)
-The screen is rebuilt whenever it comes back into view, so a new theme, an installed pack or a switched-on keyboard shows at once. `build` colours the window and the system bars with the theme's background and stacks: the top bar; the setup button, only while lipika is not yet enabled or not the current keyboard; the list of installed layouts, if there are any; and the two install actions.
+## onCreate, onNewIntent, onResume and message (L64–L83)
+The screen is rebuilt whenever it comes back into view (`onResume`), so an installed pack or a switched-on keyboard shows at once. The install screen opens the home screen with a message such as "Hindi installed" attached. Whether the home screen was already open (`onNewIntent`) or starts fresh, the message is shown once as a snackbar, a short note at the bottom of the screen, and then removed so it does not come back.
 
-## topBar (L95–L111)
+## attr and build (L85–L110)
+`attr` looks a colour up in the Material scheme. `build` reads the four colours and stacks: the top bar; the setup button, only while lipika is not yet enabled or not the current keyboard; the list of installed layouts, if there are any; and the add button. `fitBars` pads the whole screen by the system bars, so the top bar sits below the status bar and stays touchable.
+
+## topBar (L112–L128)
 A gear (⚙) on the left opens the settings screen; the app's name sits in the middle; the copyleft sign (🄯) on the right shows the licences, as on the old home screen.
 
-## setup (L113–L129)
+## setup (L130–L146)
 Asks Android whether lipika is among the enabled keyboards and whether it is the current one. If both, nothing is shown. Otherwise one wide button in the accent colour, with a keyboard (⌨) or switch (⇄) glyph and a short label (the only words on the screen, since this step must be understood): it opens the system's keyboard settings, or the keyboard picker.
 
-## layoutList and layoutRow (L131–L222)
-The installed layouts in the user's order, on one rounded card in the theme's key colour. Each row has a drag handle (≡), a check box with the layout's own name (in its own script, so nothing to translate), and, for a layout from a pack, a remove sign (✕) that asks before removing the pack. Unticking the last ticked layout is refused, so one layout always stays on. Dragging the handle moves the row by whole row heights as the finger passes them and saves the new order when the finger lifts, as the settings screen did before.
+## layoutList and layoutRow (L148–L237)
+The installed layouts in the user's order, on one rounded card. Each row has a drag handle (≡), a Material check box with the layout's own name (in its own script, so nothing to translate), and, for a layout from a pack, a remove sign (✕) that asks before removing the pack. Unticking the last ticked layout is refused, so one layout always stays on. Dragging the handle moves the row by whole row heights as the finger passes them and saves the new order when the finger lifts.
 
-## actions (L224–L233)
-A round button in the accent colour with a plus opens the pack page in the browser; beside it a downward arrow (⇩) opens the system file picker to install a downloaded pack. With no language installed the plus is drawn large and lower on the screen, so it is the obvious first step.
+## actions (L239–L245)
+A round button in the accent colour with a bold plus opens the pack page in the browser. It is 48 dp, or 80 dp and lower on the screen when no language is installed, so it is the obvious first step. Importing a file moved to Settings (A7).
 
-## icon, round, pill, rounded, contrast (L235–L276)
-Small builders: a tappable glyph with a spoken description; a round raised glyph button; the wide setup button; a rounded background; and a rough brightness comparison that decides whether two colours stand apart.
+## icon, round, pill, rounded (L247–L284)
+Small builders: a tappable glyph with a spoken description; a round raised glyph button whose glyph is bold, so its stroke matches the other icons'; the wide setup button; a rounded background.
 
-## confirmRemove and showLicences (L278–L304)
-`confirmRemove` asks before removing a pack (its layouts are switched off first) and rebuilds the screen. `showLicences` shows, under the copyleft sign as title, the app's own licence sentence and then every notice in the app's `licences/` assets (such as Phosphor's MIT notice for the icon), as selectable text.
+## confirmRemove and showLicences (L286–L312)
+`confirmRemove` asks in a Material dialog before removing a pack (its layouts are switched off first) and rebuilds the screen. `showLicences` shows, under the copyleft sign as title, the app's own licence sentence and then every notice in the app's `licences/` assets, as selectable text.
 
-## openPackPage, pickPackFile, onActivityResult, named (L306–L343)
-Moved here from the settings screen unchanged: the pack page with `?installed=…`, the file picker starting in Downloads, and the check that a picked file is a `.lipika` pack before the install screen opens it.
+## openPackPage (L314–L316)
+Opens the pack page with `?installed=…` in the browser.
 
-## dp and constants (L345–L374)
-Converts sizes to pixels, and names the glyphs, sizes and the contrast threshold.
+## dp and constants (L318–L343)
+Converts sizes to pixels, and names the message extra, the glyphs and the sizes.

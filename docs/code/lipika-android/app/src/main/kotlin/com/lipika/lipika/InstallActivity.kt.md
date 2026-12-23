@@ -32,19 +32,25 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # lipika-android/app/src/main/kotlin/com/lipika/lipika/InstallActivity.kt
 
-The screen behind "Open" on a downloaded pack, and behind "Install from file" in the settings (milestone P3). It shows only dialogs over whatever was on screen.
+The screen that opens a pack file (from the browser's download, a file manager's "Open with", or Settings' Import), checks it and installs it. It is see-through, so only its Material dialogs show (A7).
 
-## onCreate (L50–L62)
-Takes the file from the intent and, on a background thread, reads and checks it (`Packs.read`, `Packs.check`); unzipping and the signature check can take a moment for large packs. The answer is shown on the main thread unless the screen was closed meanwhile.
+## onCreate (L53–L65)
+Reads the file and runs the core's `check_pack` on a background thread, so the screen never freezes; the result is shown back on the main thread. The decision rests only on the content: a file opened as `application/octet-stream` (how GitHub serves downloads) or with any name is checked the same way, and anything that is not a signed pack is refused.
 
-## show (L64–L89)
-A refused pack gets a dialog with the reason. An accepted one asks "Install Marathi (2.1 MB)?", or, when an older version is installed, "Update Marathi from version 1 to 2 (…)?". Cancelling closes the screen.
+## show (L67–L92)
+A refused file gets a dialog with the reason ("This file is not a lipika language pack." for anything unreadable) and the screen closes. An accepted pack gets "Install …?" or, when that pack is already installed, "Update … from version x to y?", with its size.
 
-## install (L91–L104)
-Stores the pack on a background thread, then says that it is installed (or that storing failed) and offers to delete the downloaded file.
+## install (L94–L110)
+Installs in the background. On failure a dialog says so and the screen closes; on success the pack's name is kept for the closing message and the download is dealt with.
 
-## offerDelete and onActivityResult (L106–L136)
-On Android 11 and later, a file known to the system's media store (typical for Downloads) is deleted through Android's own confirmation dialog (`createDeleteRequest`); the app never needs storage permissions for this. A file picked through the document picker is offered for deletion with the app's own question. Anything else is left alone. The screen closes when the system's dialog returns.
+## offerDelete and ask (L112–L154)
+Only files lipika can delete (a media-store download on Android 11 and later, or a file opened through the system picker) qualify; otherwise the screen just finishes. If the user earlier ticked "Don't ask again", the remembered answer is applied silently. Otherwise a dialog asks whether to delete the download, with a "Don't ask again" checkbox and the line "You can change this later in Settings"; with the box ticked, the answer is remembered (`Prefs.setDeleteChoice`).
 
-## companion (L138–L142)
-The request code of the delete dialog and the bytes in a megabyte.
+## delete (L156–L168)
+For a media-store download, Android's own confirmation follows (it asks for every file lipika did not create); otherwise the file is deleted directly.
+
+## done (L170–L178)
+After a successful install, the home screen opens (or comes forward) and shows "… installed" as a snackbar, a short message at the bottom of the screen; then this screen closes.
+
+## onActivityResult and constants (L180–L192)
+When Android's delete confirmation closes, the screen finishes the same way.

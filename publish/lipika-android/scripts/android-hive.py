@@ -120,6 +120,13 @@ def compact(g):
     return {"height": g["height"] - (len(ys) - len(COMPACT_ROWS)) * step, "slots": slots}
 
 
+def latin_symbols(latin, symbols):
+    bottom = max(s["y"] for s in latin["slots"])
+    rows = [s for s in symbols["slots"] if s["y"] < bottom - 1e-6]
+    last = [s for s in latin["slots"] if abs(s["y"] - bottom) < 1e-6]
+    return {"height": latin["height"], "slots": rows + last}
+
+
 def main(old_repo, out_path):
     old = Path(old_repo) / "app/src"
     hex_dir = old / "swarachakra/res/layout"
@@ -128,7 +135,9 @@ def main(old_repo, out_path):
         name = f"indic_{'main' if screen == 'default' else 'symbols'}_port_phone"
         grids[name] = [grid(hex_dir / f"hex_port_phone_main_{screen}_themea_{n}.xml") for n in LEVELS]
     grids["compact_port_phone"] = [compact(g) for g in grids["indic_main_port_phone"]]
-    grids["latin_port_phone"] = [grid(old / "main/res/layout/port_english_default_themea.xml")]
+    latin = grid(old / "main/res/layout/port_english_default_themea.xml")
+    grids["latin_port_phone"] = [latin]
+    grids["latin_symbols_port_phone"] = [latin_symbols(latin, grid(old / "main/res/layout/port_english_symbols_themea.xml"))]
     write(out_path, grids)
 
 

@@ -152,31 +152,46 @@ impl EmojiData {
         self.names_of(chain, emoji).map(|n| n.name.as_str())
     }
 
-    pub fn search(&self, chain: &[String], query: &str, limit: usize) -> Vec<&Emoji> {
+    pub fn search(&self, chain: &[String], query: &str, limit: usize) -> Vec<Found<'_>> {
         let query = lower(query);
         if query.is_empty() {
             return Vec::new();
         }
-        let mut scored: Vec<(u8, usize, &Emoji)> = Vec::new();
+        let mut locales: Vec<&str> = chain.iter().map(String::as_str).collect();
+        for locale in self.names.keys() {
+            if !locales.contains(&locale.as_str()) {
+                locales.push(locale);
+            }
+        }
+        let mut scored: Vec<(u8, usize, Found<'_>)> = Vec::new();
         let all = self.groups.iter().flat_map(|g| g.emojis.iter());
         for (order, emoji) in all.enumerate() {
             let own = lower(&emoji.name);
-            let names = self.names_of(chain, &emoji.text);
-            let name = names.map_or(own.clone(), |n| lower(&n.name));
-            let keywords = names.map(|n| n.keywords.as_slice()).unwrap_or_default();
-            let score = if name.starts_with(&query) || own.starts_with(&query) {
-                0
-            } else if keywords.iter().any(|k| k.starts_with(&query)) {
-                1
-            } else if name.contains(&query) || own.contains(&query) {
-                2
-            } else {
+            let mut best: Option<(u8, Option<&str>)> =
+                match_score(&query, &own, &[]).map(|score| (score, None));
+            let wanted = key(&emoji.text);
+            for locale in &locales {
+                let Some(names) = self.names.get(*locale).and_then(|m| m.get(&wanted)) else {
+                    continue;
+                };
+                let Some(score) = match_score(&query, &lower(&names.name), &names.keywords) else {
+                    continue;
+                };
+                if best.is_none_or(|(b, _)| score < b) {
+                    best = Some((score, Some(locale)));
+                }
+            }
+            let Some((score, matched)) = best else {
                 continue;
             };
-            scored.push((score, order, emoji));
+            let name = self
+                .name(chain, &emoji.text)
+                .or_else(|| matched.and_then(|l| self.name(&[l.to_string()], &emoji.text)))
+                .unwrap_or(&emoji.name);
+            scored.push((score, order, Found { emoji, name }));
         }
         scored.sort_by_key(|(score, order, _)| (*score, *order));
-        scored.into_iter().take(limit).map(|(_, _, e)| e).collect()
+        scored.into_iter().take(limit).map(|(_, _, f)| f).collect()
     }
 
     fn names_of(&self, chain: &[String], emoji: &str) -> Option<&Names> {
@@ -184,6 +199,23 @@ impl EmojiData {
         chain
             .iter()
             .find_map(|locale| self.names.get(locale).and_then(|m| m.get(&wanted)))
+    }
+}
+
+pub struct Found<'a> {
+    pub emoji: &'a Emoji,
+    pub name: &'a str,
+}
+
+fn match_score(query: &str, name: &str, keywords: &[String]) -> Option<u8> {
+    if name.starts_with(query) {
+        Some(0)
+    } else if keywords.iter().any(|k| k.starts_with(query)) {
+        Some(1)
+    } else if name.contains(query) {
+        Some(2)
+    } else {
+        None
     }
 }
 

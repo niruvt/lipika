@@ -67,35 +67,35 @@ Takes the handle back from C and drops it, ignoring a null pointer.
 ## lp_handle_event (L231–L250)
 Converts the C event, gives it to the engine, keeps the resulting actions in the handle, and returns a pointer to their C form and their count.
 
-## lp_state, lp_layout, lp_layout_info, lp_warnings, lp_backspace_modes (L252–L296)
-Read-only views as JSON: the logical state (§5.3), the active layout (keys, screens, arrays, sources, hints, IPA), the headers of all loaded layouts (`layout_info`), the parse warnings with their rendered texts, and a layout's backspace modes, default first.
+## lp_state, lp_layout, lp_layout_info, lp_emoji_all, lp_warnings, lp_backspace_modes (L252–L304)
+Read-only views as JSON: the logical state (§5.3), the active layout (keys, screens, arrays, sources, hints, IPA), the headers of all loaded layouts (`layout_info`), every emoji category with its emojis (`emoji_all`, A7), the parse warnings with their rendered texts, and a layout's backspace modes, default first.
 
-## lp_add_word_source, lp_add_conversion_source, lp_add_emoji_list, lp_add_emoji_names, lp_lexicon_complete (L298–L366)
+## lp_add_word_source, lp_add_conversion_source, lp_add_emoji_list, lp_add_emoji_names, lp_lexicon_complete (L306–L374)
 The format and role come as their TOML names (`freq`, `words`), so shells and layouts use the same words. The emoji list and the emoji names of a locale are loaded like word sources. A conversion table is loaded into a layout's conversion engine. Completion returns `[[word, frequency], …]`, most frequent first.
 
-## lp_add_speech_source, lp_spoken_name, lp_spoken_key_name (L368–L407)
+## lp_add_speech_source, lp_spoken_name, lp_spoken_key_name (L376–L415)
 Spoken names for screen readers (§3.1d). An unknown key gives an empty name.
 
-## lp_compile_lexicon and lp_load_compiled_lexicon (L409–L422)
+## lp_compile_lexicon and lp_load_compiled_lexicon (L417–L430)
 The lexicon cache, returned as a buffer the caller frees.
 
-## lp_load_user_data, lp_export_user_data, lp_wipe_user_data (L424–L453)
+## lp_load_user_data, lp_export_user_data, lp_wipe_user_data (L432–L461)
 The learning-store calls of §5.4. They load the encrypted store with the shell's key, export it as TSV and wipe it. The key must point to 32 bytes.
 
-## lp_load_translations and lp_message (L455–L496)
+## lp_load_translations and lp_message (L463–L504)
 Translation catalogs, and rendering any message ID with arguments given as a JSON object (`{"name": "key"}`); non-text values are written as JSON. Anything but an object is an invalid argument.
 
-## lp_unicode_version (L498–L517)
+## lp_unicode_version (L506–L525)
 The Unicode version the core follows, as three numbers.
 
-## lp_toml_to_json (L519–L546)
+## lp_toml_to_json (L527–L554)
 Converts a shell configuration file to JSON for shells without a TOML reader (user decision, A1). It needs no engine. On success the buffer holds the file as a JSON object; on failure it holds the error list (in English, as there is no engine with translations) and the status is an error. Either way the caller frees the buffer.
 
-## lp_check_pack (L548–L608)
+## lp_check_pack (L556–L616)
 Checks a language pack (spec §3.1g) without an engine: the shell passes `pack.toml`, `pack.sig`, the pack's files as two parallel lists (paths and contents, `file_count` of each) and the trusted public keys as 32-byte keys one after another (`key_count` of them; the multiplication is checked so a huge count cannot overflow). Missing pointers or a path that is not UTF-8 become the usual argument errors. The core's `check_pack` decides; the answer is a buffer holding either the accepted pack as JSON (id, name, version, format, layout IDs, files with role, hash and licence) with `LP_OK`, or the errors as JSON with `LP_ERROR`. A panic becomes `LP_PANIC`.
 
-## lp_free_buffer and lp_last_error (L610–L632)
+## lp_free_buffer and lp_last_error (L618–L640)
 Freeing a buffer this library returned, and the errors of the last failed call as JSON, each with ID, arguments and the text in the user's language (English if the engine could not be created).
 
-## tests (L634–L646)
+## tests (L642–L653)
 A unit test, inside the crate because it needs the private `guard`: a call body that panics returns the panic status, records `ffi-panic` and leaves the handle without an engine.

@@ -36,6 +36,13 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="ime_name">lipika</string>
     <string name="settings">Settings</string>
     <string name="emoji">Emoji key</string>
+    <string name="language_packs">Language packs</string>
+    <string name="import_pack">Import</string>
+    <string name="forget_choice">Forget this choice</string>
+    <string name="download_always_deleted">Downloaded packs are deleted after installing.</string>
+    <string name="download_always_kept">Downloaded packs are kept after installing.</string>
+    <string name="dont_ask_again">Don\'t ask again</string>
+    <string name="change_later">You can change this later in Settings.</string>
     <string name="app_licence">lipika is free software under the GNU General Public License, version 3 or later.</string>
     <string name="licences">Licences</string>
     <string name="no_language">No language is installed yet.</string>
@@ -62,7 +69,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="unicode_version">Unicode %1$s</string>
     <string name="pack_page_url" translatable="false">https://lipika-keyboard.github.io/lipika-packs/</string>
     <string name="add_layout">Add a layout (opens the pack page in your browser)</string>
-    <string name="install_from_file">Install from file</string>
     <string name="pack_remove">Remove</string>
     <string name="pack_remove_question">Remove %1$s? Its layouts are switched off first.</string>
     <string name="pack_install">Install</string>

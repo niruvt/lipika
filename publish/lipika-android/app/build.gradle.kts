@@ -111,6 +111,10 @@ android {
     sourceSets["main"].assets.srcDir(coreAssets)
 }
 
+dependencies {
+    implementation("com.google.android.material:material:1.12.0")
+}
+
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)

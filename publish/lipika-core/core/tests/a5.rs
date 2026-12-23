@@ -144,12 +144,13 @@ fn test_76_emoji_data_added_after_the_screen_opened() {
     });
     let before = e.state().emoji.expect("emoji screen");
     assert!(!before.loaded);
-    assert!(before.categories.is_empty());
+    assert!(e.emoji_all().is_empty());
     e.add_emoji_list(LIST.as_bytes()).expect("list");
     let after = e.state().emoji.expect("emoji screen still open");
     assert!(after.loaded);
-    assert_eq!(after.categories.len(), 1);
-    assert!(after.emojis.iter().any(|i| i.text == "😀"));
+    let all = e.emoji_all();
+    assert_eq!(all.len(), 1);
+    assert!(all[0].emojis.iter().any(|i| i.text == "😀"));
 }
 
 fn one(master: &[u8], layout: &[u8]) -> Engine {

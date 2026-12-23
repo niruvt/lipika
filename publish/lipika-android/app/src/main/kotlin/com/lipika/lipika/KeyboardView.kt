@@ -36,11 +36,10 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.SystemClock
 import android.util.TypedValue
-import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -91,10 +90,11 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val cells = ArrayList<RectF>()
     private var cellItems: List<StripItem> = emptyList()
     private val emojiPanel = EmojiPanel(this)
+    private var emojiAll: JSONArray? = null
 
     private class StripItem(val label: String, val pick: ((Engine, Long) -> List<Action>)?)
 
-    private var theme = Theme.selected(context)
+    private var theme = Look.keyboard(context)
     private val wheel = WheelPopup(context, this)
     private var wheelSince = 0L
     private val showWheel = Runnable { updateWheel() }
@@ -125,7 +125,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     }
 
     private fun applyTheme() {
-        theme = Theme.selected(context)
+        theme = Look.keyboard(context)
         setBackgroundColor(theme.background)
         dividerPaint.color = theme.special
         trailPaint.color = theme.primaryLight
@@ -148,6 +148,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
 
     fun reset() {
         applyTheme()
+        emojiAll = null
         layouts.clear()
         wheelSent.clear()
         geometrySent.clear()
@@ -204,7 +205,11 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val bySlot = if (symbols) placement.symbols else placement.main
         val slotOfKey = HashMap<String, String>()
         bySlot.forEach { (slot, key) -> slotOfKey[key] = slot }
-        val slots = grid?.slots?.associateBy { it.id } ?: emptyMap()
+        val moved = if (symbols) emptyMap() else placement.mainSlots
+        val slots = grid?.slots?.associate { s ->
+            val m = moved[s.id]
+            s.id to if (m == null) s else Slot(s.id, m.first, s.y, m.second, s.h)
+        } ?: emptyMap()
         val viewWidth = currentWidth()
         val height = screenHeight
         val top = stripHeight
@@ -352,7 +357,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     fun showLayoutMenu() {
         val shown = host.layouts
         val active = state?.str("layout") ?: ""
-        val themed = ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_Light)
+        val themed = Look.themed(context)
         val names = shown.map { it.name } + context.getString(R.string.other_keyboards)
         val list = ListView(themed)
         list.choiceMode = ListView.CHOICE_MODE_SINGLE
@@ -369,7 +374,10 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val rows = list.measuredHeight * names.size + list.dividerHeight * (names.size - 1)
         val menuHeight = min(rows, (screenHeight * MENU_MAX_HEIGHT).toInt())
         val popup = PopupWindow(list, menuWidth, menuHeight, false)
-        popup.setBackgroundDrawable(ColorDrawable(Color.WHITE))
+        popup.setBackgroundDrawable(GradientDrawable().apply {
+            setColor(Look.surface(context))
+            cornerRadius = dp(MENU_CORNER_DP)
+        })
         popup.isOutsideTouchable = true
         popup.elevation = dp(MENU_ELEVATION_DP)
         list.setOnItemClickListener { _, _, position, _ ->
@@ -554,7 +562,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         if (open != null && !open.isNull("query")) {
             val out = arrayListOf(
                 StripItem("✕") { e, _ -> e.emojiSearch(false) },
-                StripItem("🔍 " + open.str("query"), null),
+                StripItem("\u2315 " + open.str("query"), null),
             )
             val list = open.optJSONArray("emojis") ?: JSONArray()
             for (i in 0 until list.length()) {
@@ -592,8 +600,13 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
                 keys.firstOrNull { it.action == "backspace" }?.rect,
                 keys.firstOrNull { it.action == "space" }?.rect,
                 host.layouts.firstOrNull { it.id == state?.str("layout") }?.shortName ?: "",
+                TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SP, resources.displayMetrics),
             )
-            emojiPanel.draw(canvas, open, width.toFloat(), (height - bottomInset).toFloat(), dp(STRIP_DP), bar, colors)
+            val all = emojiAll ?: runCatching { host.engine?.emojiAll() }.getOrNull()
+                ?.takeIf { it.length() > 0 }
+                ?.also { emojiAll = it }
+                ?: JSONArray()
+            emojiPanel.draw(canvas, open, all, width.toFloat(), (height - bottomInset).toFloat(), dp(STRIP_DP), bar, colors)
             return
         }
         drawStrip(canvas)
@@ -726,6 +739,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val MENU_MAX_DP = 320f
         private const val MENU_MAX_HEIGHT = 0.6f
         private const val MENU_CENTRE = 0.42f
+        private const val MENU_CORNER_DP = 16f
         private const val MENU_ELEVATION_DP = 8f
         private val ARROW_SLOTS = listOf("@string/previous_layout", "@string/next_layout")
         private const val SHIFT_GLYPH = "⇧"

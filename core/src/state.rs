@@ -59,11 +59,15 @@ pub struct ConversionSegment {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EmojiState {
     pub loaded: bool,
-    pub categories: Vec<String>,
-    pub category: usize,
     pub emojis: Vec<EmojiItem>,
     pub query: Option<String>,
     pub recents: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct EmojiCategory {
+    pub name: String,
+    pub emojis: Vec<EmojiItem>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -55,8 +55,8 @@ First runs the checker on all packs and stops, listing every problem, if it foun
 ## zip_all (L132–L144)
 After signing, zips each staged pack into `<id>.lipika`: `pack.toml`, `pack.sig`, then the listed files. A pack without `pack.sig` stops the build.
 
-## page and TEMPLATE (L147–L213)
-Writes the pack page, `index.html`, and the same data as `packs.json` for the app (P3). Each pack is a table row with its native name, version, size, licences and a download link to the release. The page's small script reads an optional `?installed=marathi:3,hindi:2` query (the app can open the page with it) and marks each installed pack as installed or, if the page lists a higher version, as having an update.
+## page and TEMPLATE (L147–L211)
+Writes the pack page, `index.html`, and the same data as `packs.json` for the app (P3). Each pack is a table row with its native name, version, size and a download link to the release (since A7 without licences, which stay in each `pack.toml` for the checker). The page's small script reads an optional `?installed=marathi:3,hindi:2` query (the app can open the page with it) and marks each installed pack as installed or, if the page lists a higher version, as having an update.
 
-## main (L216–L225)
+## main (L214–L223)
 Picks the command and checks its number of arguments.

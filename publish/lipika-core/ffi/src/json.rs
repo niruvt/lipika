@@ -35,7 +35,7 @@ use lipika_core::layout::{
 use lipika_core::lexicon::Lexicon;
 use lipika_core::pack::Pack;
 use lipika_core::settings::BackspaceMode;
-use lipika_core::state::{OpenArray, Placement, State, SuggestionKind};
+use lipika_core::state::{EmojiCategory, OpenArray, Placement, State, SuggestionKind};
 use lipika_core::{Engine, Message, Translations};
 use serde_json::{json, Map, Value};
 
@@ -87,8 +87,6 @@ pub fn state(s: &State) -> Value {
                 .collect();
             json!({
                 "loaded": e.loaded,
-                "categories": e.categories,
-                "category": e.category,
                 "emojis": emojis,
                 "query": e.query,
                 "recents": e.recents,
@@ -174,6 +172,19 @@ pub fn layout(l: &Layout) -> Value {
         "physical": l.physical.as_ref().map(physical),
         "ipa": l.ipa,
     })
+}
+
+pub fn emoji_all(list: &[EmojiCategory]) -> Value {
+    list.iter()
+        .map(|c| {
+            let emojis: Vec<Value> = c
+                .emojis
+                .iter()
+                .map(|i| json!({ "text": i.text, "name": i.name, "variants": i.variants }))
+                .collect();
+            json!({ "name": c.name, "emojis": emojis })
+        })
+        .collect()
 }
 
 pub fn layout_info(list: &[LayoutInfo]) -> Value {
