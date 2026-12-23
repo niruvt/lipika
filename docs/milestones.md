@@ -78,6 +78,8 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | A7 | Android corrections: Hindi row, emoji tray, English symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | done |
 | B1 | Bundles: premixed APKs and bundle packs built from the same sources (see "Milestone B1") | "Milestone B1" below; §3.1g; test 82 | CI builds every bundle pack and APK; a change to one pack rebuilds exactly its dependants | done |
 | T1 | Tamil pack (see "Milestone T1") | "Milestone T1" below; §3, §6 | layout and tests pass; on device | done |
+| G1 | Layout generator in the core; trust list in lipika (see "Milestone G1") | "Milestone G1" below; §3, §3.1g | tests pass | todo |
+| G2 | lipika-builder app; community packs (see "Milestone G2") | "Milestone G2" below | CI and on device | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
 ---
@@ -455,6 +457,27 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 7. **Word list:** Claude finds and fetches it (CLAUDE.md, standing approval; GPLv3+-compatible only). Candidate: Fedora's `hunspell-ta` (Tamil Hunspell dictionary, packaged as GPL-2.0-or-later); check the `LICENSE`/`Copyright` files inside the source before using it. Rejected: Thamizha's spellchecker (MPL-1.1, not GPL-compatible). FrequencyWords has no Tamil list.
 8. **Placement:** `touch.toml` for the Android hive, with Tamil's own row widths.
 9. Tests: layout validation, two-part vowel signs, pulli backspace, NFC. Report the touch layout as **not checked on a device**, and list for native review: the key order, the chakra slot order and every name.
+
+## Milestone G1: layout generator and trust list (after T1; user decision, 23 Dec 2026)
+
+1. **Generator in the core, a pure function:** a language profile in (script; ordered lists of independent vowels, consonants, vowel signs with their vowels, virama, nukta and modifiers, digits, punctuation; a template choice), a pack folder out (`pack.toml`, `layout.toml`, `touch.toml`). Deterministic: same profile, same files.
+   - Roles come from Unicode properties (General Category, Indic_Syllabic_Category, Indic_Positional_Category) and CLDR exemplar characters; vowel signs pair with vowels by their Unicode names.
+   - Chakra: vowel signs in vowel order, plus virama and modifiers; nukta and similar screens as generated screens (§3.1b).
+   - Templates: `varga` (Brahmic consonants in rows of five, following Unicode order), `alphabet` (balanced rows by a line-breaking calculation), `hive`. Row breaks and key moves can be given as edits on top.
+   - Scripts with rules the generator cannot design well (visual-order vowels as in Thai and Lao, Khmer and Myanmar stacking, Tibetan, Tamil's visible pulli) produce a draft plus warnings naming what needs review.
+   - Every result passes the validator (§3.5).
+2. **Trust list in lipika:** a pack is accepted if it is signed by the **project key**, the **community key** (shown as "Community pack: checked automatically, not reviewed"), or a **personal key** the user chose to trust (fingerprint shown, "install once" or "trust this key"). Same-phone packs from lipika-builder through a signature-level permission stay a last resort (shown as "made with lipika-builder on this phone"). Spec §3.1g: trust levels and how each is shown.
+3. Tests: generated packs for a Brahmic profile and an alphabet validate; same profile gives identical bytes; each trust level is accepted or refused correctly.
+
+## Milestone G2: lipika-builder and community packs (after G1)
+
+1. **A new app `lipika-builder`** (own app id `com.lipika.builder`, own repo `lipika-builder` in the organisation, same Android release key as lipika). Not a keyboard, so it may use the internet.
+2. **Unicode data:** ships the Unicode Character Database, emoji data and CLDR's exemplar characters, number systems and emoji names for all languages; a catalogue lists everything else Unicode publishes (full CLDR, Unihan, collation, security data, …), each with a short description, downloadable on request.
+3. **Building:** pick a language (CLDR fills the lists), correct the lists, choose a template, see the keyboard drawn, drag row breaks and move keys, name the screens; the core's generator and validator do the work.
+4. **Signing:** each install creates a personal key; every pack it makes is signed with it.
+5. **Sharing first:** "Share with everyone" exports the pack folder and opens GitHub's upload page for `lipika-packs/community/` with a short guide; "Send to a friend" shares the signed `.lipika`; "Use only on this phone" is offered last.
+6. **Community packs in `lipika-packs`:** `community/<id>/` follows the same rules as `packs/<id>/`. A pull request that touches only one `community/<id>/` folder is merged automatically when the checker and validator pass (the workflow runs only the base branch's scripts, never code from the pull request); on `main`, CI signs it with `COMMUNITY_SIGNING_KEY` and publishes it on the pack page under "Community". Target: published within about five minutes of opening the pull request. The user can promote a community pack to `packs/`.
+7. **User adds:** the community key pair (`scripts/pack-key.sh`; private key as the `lipika-packs` secret `COMMUNITY_SIGNING_KEY`, public key line to Claude), the repo `lipika-builder`, and the app secrets there.
 
 ## Milestone J1: whole-sentence Japanese conversion (after P3)
 
