@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # linux/install.sh
 
-Installs the Linux keyboard (D1) from a built tree.
+Installs the IBus keyboard from a built tree (the Fcitx5 add-on installs itself with CMake, see `linux/fcitx5/CMakeLists.txt`).
 
-## Install (L31–L47)
-Takes the core library (by default the release build in `target/`) and a prefix (by default `/usr`, which needs root; IBus reads components only from its own folder there). It copies the two Python files, the library and the English layout and word list into `<prefix>/share/lipika`, writes the component file with that folder filled in, and says how to start using it.
+## Install (L31–L57)
+Takes the core library (by default the release build in `target/`) and a prefix (by default `/usr`, which needs root; IBus reads components only from its own folder there). It copies the two Python files and the library into `<prefix>/share/lipika`. For English and each Indian language with an InScript layout it makes a data folder there holding the pack's layout and its imported files (word lists, affix rules and their licence notes; emoji names are left out, since the keyboard does not use them); a pack that imports nothing gets only its layout. It then writes the component file with that folder filled in, and says how to start using it.

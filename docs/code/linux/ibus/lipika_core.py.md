@@ -32,16 +32,16 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # linux/ibus/lipika_core.py
 
-The part of the Linux keyboard (D1) that talks to the core, with no IBus in it, so CI can test it without a desktop. Python reaches the core's C library through `ctypes`, which describes C structures and calls C functions from Python.
+The part of the Linux keyboard that talks to the core, with no IBus in it, so CI can test it without a desktop. Python reaches the core's C library through `ctypes`, which describes C structures and calls C functions from Python. Since milestone 6 the core itself handles the keys, so this file only translates.
 
-## Constants (L31–L42)
-The event and action codes it uses (the same numbers as `lipika.h`), how much text the core is told, the punctuation that takes the place of a provisional space, an empty master file, and settings that switch suggestions on for English (they are off unless the user asks, spec §4).
+## Constants (L31–L63)
+The numbers of the C ABI that the keyboard uses (`lipika.h`): event kinds (key down, key up, timer, context, pick), physical key kinds, modifier bits and action kinds, how much text before the cursor a context sends, and a master file that only sets the format.
 
-## LpStr, LpRect, LpPoint, LpEvent and LpAction (L45–L94)
-The C structures of `lipika.h`, field by field in the same order and with the same types, so Python and the library agree on every byte.
+## LpStr, LpRect, LpPoint, LpEvent and LpAction (L66–L115)
+The C structures mirrored field by field in the same order, so `ctypes` lays them out exactly as the library expects.
 
-## CoreError and Core (L97–L164)
-`Core` loads the library, makes an engine from the layout and adds the word list, refusing with an error if the core does. `text` turns bytes into the C string-with-length the library takes and keeps them alive until the call is over. `send` passes one event (stamped with milliseconds since the engine was made) and copies each action's kind and text out before the next call can reuse the library's memory. `context`, `pick` and `state` are the three calls the keyboard needs; `close` frees the engine.
+## CoreError and Pack (L118–L144)
+A `Pack` is one folder of the installed data: it reads `layout.toml` with Python's TOML reader and takes from it the layout's ID, name and languages, where physical keys get their characters (`os` when there is no `[physical]` table), and the word sources, plus the Hunspell affix file when the layout names one. `words` yields each source's format, role and bytes, looking next to the layout and in `imported/` (the folder layout of the repository), and skipping files that are missing.
 
-## Typist (L167–L212)
-Keeps the text before the cursor as the application should have it, and turns keys into edits (commit or delete). Typing a character commits it; while the space after a picked suggestion is still provisional, punctuation that closes onto the word, or a line break, first deletes that space, the same rule as the core's for touch typing (spec §9.2), because physical keys reach the core only as pass-through for now (milestone 6). Backspace is left to the application and only mirrored. A pick lets the core replace the word and add its provisional space. After every change the core gets the new context, and `suggestions` reads them from its state.
+## Core (L147–L225)
+Loads the library, creates an engine from the pack's layout with suggestions switched on for it, and adds its word sources. `text` wraps bytes for one call and keeps them alive until the call returns. `send` stamps an event with milliseconds since start (or a given time, for tests), hands it over and copies each action out as kind, text and time. `key` sends a key press or release (with a W3C code name when the key is read by code), `timer` a timer callback, `context` the text before the cursor, `pick` a suggestion choice. `state` and `suggestions` read the logical state as JSON. `close` frees the engine.

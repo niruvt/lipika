@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # linux/ibus/lipika.xml
 
-The IBus component file of the Linux keyboard (D1), installed into IBus's component folder so the desktop's input settings list "lipika (English)".
+The IBus component file of the Linux keyboard (D1), installed into IBus's component folder so the desktop's input settings list the lipika keyboards.
 
-## Component (L34–L55)
-The bus name, the command IBus runs (`@DIR@` is filled in by the installer) and one engine: English, the default keyboard layout underneath, its names and licence.
+## Component (L34–L44)
+The bus name, the command IBus runs (`@DIR@` is filled in by the installer) and, instead of a fixed list, a command that prints the engines: the engine script itself with `--xml`, which lists one engine per installed pack.

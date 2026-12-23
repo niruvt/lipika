@@ -32,7 +32,13 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # linux/smoke.py
 
-The Linux keyboard's smoke test (D1), run by CI against the built library.
+The CI test of the Linux core binding, run against the library CI built and the packs in the repository; no IBus is needed.
 
-## fail and main (L38–L77)
-Builds the core with the English layout and word list. Typing h e l must bring suggestions starting with "hel"; picking one must commit the word with a space; a full stop then deletes that space before itself. After a space and "wor", picking the first suggestion and pressing Enter must delete the space before the line break. Success prints the text typed.
+## fail, Clock, kinds and typed (L38–L61)
+`fail` prints the reason and stops with an error. `Clock` hands out increasing times, so chords and timers are under the test's control. `kinds` drops the time from actions; `typed` presses and releases one character key per letter.
+
+## english (L64–L86)
+Types "hel" and expects completions; picking one commits it with a space. A full stop then takes that space back before it; after a space, "wor" and a pick, Enter takes the space back and passes through to the app.
+
+## marathi and main (L89–L117)
+Typing क (as the InScript layout would deliver it) opens its chakra. A right arrow asks for the chord timer; when the timer comes, the selection steps to क with a vowel sign. Space commits exactly that once, passes nothing to the app, and its release is consumed as well.

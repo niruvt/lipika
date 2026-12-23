@@ -32,13 +32,16 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # linux/ibus/lipika_ibus.py
 
-The IBus engine of the Linux keyboard (D1). IBus is the input-method framework of most Linux desktops; an engine is a program that receives the keys of the focused window and answers with text. Python reaches IBus through its GObject bindings (`gi`).
+The IBus engine: IBus calls it for every key in a text field that uses a lipika keyboard. One engine is offered per installed pack.
 
-## Imports and constants (L31–L48)
-Where the data and the core library are (beside the script, or from `LIPIKA_DATA` and `LIPIKA_LIBRARY`), the engine's and the component's names, nine suggestions per page, and Alt as the modifier that picks one.
+## Imports and constants (L31–L101)
+Where the data and the core library are (next to the script unless the environment says otherwise), the D-Bus name, and nine suggestions per page. `XKB` names the system layout each pack's keyboard runs on: US for English, and the InScript layout of each Indian script, whose keys give the consonants that open chakras. `CODES` turns Linux key numbers (evdev) into W3C code names for layouts that map keys by code; `NUMPAD` recognises the numpad digits by key number, whatever Num Lock says; `ARROWS` and `NAMED` pick out the keys the core knows by name; `MODIFIER_KEYS` are ignored on their own.
 
-## read and LipikaEngine (L51–L130)
-The engine makes a core with the English layout and word list and a horizontal candidate list. `apply` carries out the edits: deletions as BackSpace key presses sent to the application (which works everywhere, unlike IBus's own "delete surrounding text"), a line break as an Enter key press (so the application does what Enter means there, such as sending a message), other text committed; then the suggestions are shown again. Keys: releases and keys with Ctrl, Alt or Super go to the application, except Alt with 1–9, which picks a suggestion; BackSpace goes to the application and is mirrored; Enter and printable characters go through the core's rules; anything else (arrows, Home, Tab) means the cursor may have moved, so the mirror starts empty. A click on a suggestion picks it; focus changes and resets start afresh.
+## packs, mods_of and phys_key (L104–L138)
+`packs` finds every data folder that has a layout. `mods_of` turns IBus modifier flags into the core's bits. `phys_key` decides what the core is told about a key: a numpad digit, an arrow, Enter, Space, Escape or Backspace by name; for a `map` layout a key code; for an `os` layout the printable character the system layout produced; anything else is "other".
 
-## component and main (L133–L175)
-`component` describes the engine to IBus when it is started by hand for testing. `main` connects to IBus, offers the engine, and either takes its bus name when IBus starts it (`--ibus`, from the component file) or registers itself and becomes the active engine; then it waits for keys.
+## LipikaEngine (L141–L245)
+Each engine owns a core for its pack. `apply` carries out the core's actions: a commit replaces the underlined composing text and is sent to the app; composing text is shown underlined in the field; finishing commits what was shown; a deletion is done by sending the app as many backspaces as the text has characters; a timer request becomes a GLib timeout that sends `Timer` back (`fire`); a pass-through means the app should get the key, so the handler answers "not handled". After every batch the suggestion list is redrawn (`show_words`). Alt+1 to Alt+9 or a click picks a suggestion. Every key press and release goes to the core; when a press was passed through (the cursor may have moved, or the app changed the text), the text before the cursor is read again from the app if it shares it, otherwise the core starts afresh (`refresh_context`). Losing focus leaves any composing text as typed; a reset clears it.
+
+## engines_xml and main (L248–L299)
+`--xml` prints the list of engines, one per pack with its language, system layout and name; IBus runs this itself, as the component file asks. Otherwise `main` connects to IBus, takes the bus name and creates an engine for whichever pack IBus asks for, each on its own object path.

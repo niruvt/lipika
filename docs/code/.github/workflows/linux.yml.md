@@ -32,10 +32,10 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # .github/workflows/linux.yml
 
-The workshop's Linux workflow (D1).
+The workshop's Linux workflow (D1, milestone 6).
 
 ## Trigger, permissions and concurrency (L33–L54)
-Runs on pushes to `main` that touch the Linux code, the core, the FFI crate, the English pack, the Cargo files or this workflow, and by hand; it may write releases; a newer run cancels an older one.
+Runs on pushes to `main` that touch the Linux code, the core, the FFI crate, the packs, the Cargo files or this workflow, and by hand; it may write releases; a newer run cancels an older one.
 
-## Job ibus (L56–L152)
-Checks out by hand (SHA-256 commit ids), builds the core's C library, installs Ubuntu's IBus bindings, compiles the Python files and imports the engine module (which registers the engine class with GObject), and runs the smoke test. Then it installs into a staging folder, points the component at `/usr` again, packs it as a tarball and publishes it as the prerelease `linux-latest`. On failure, the shared failure summary names the step.
+## Job linux (L56–L167)
+Checks out by hand (SHA-256 commit ids), builds the core's C library, and installs Ubuntu's IBus bindings, the Fcitx5 development files, CMake and the XKB tools. The smoke test drives the core binding through English and Marathi. The XKB export is run on the Marathi test layout, and the result is compiled by `xkbcli` together with the system's own XKB data, so a broken symbols file fails here; the keymap must contain क (U+0915). The Fcitx5 add-on is configured and built with CMake against the fresh library and installed into the staging folder; its dynamic section must name the core library by its bare file name, found through the add-on's run path. Then the IBus keyboard is installed into the same staging folder, the component is pointed at `/usr` again, the Python files are compiled, and the engine list printed by `--xml` must include Marathi. The folder is packed as a tarball and published as the prerelease `linux-latest`. On failure, the shared failure summary names the step.
