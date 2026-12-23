@@ -43,7 +43,7 @@ const LAYOUT: &str = "format_version = 1\n[layout]\nid = \"x\"\nname = \"X\"\n\
                       script = \"Latn\"\n[key.bksp]\naction = \"backspace\"\n\
                       [screen.main]\nkeys = [\"a\", \"b\", \"@bksp\"]\n";
 const SETTINGS: &str = "format_version = 1\n";
-const PLACEMENTS: [(&str, &[u8]); 13] = [
+const PLACEMENTS: [(&str, &[u8]); 14] = [
     ("asomiya", include_bytes!("../../packs/asomiya/touch.toml")),
     ("bangla", include_bytes!("../../packs/bangla/touch.toml")),
     (
@@ -64,10 +64,11 @@ const PLACEMENTS: [(&str, &[u8]); 13] = [
     ),
     ("marathi", include_bytes!("../../packs/marathi/touch.toml")),
     ("odia", include_bytes!("../../packs/odia/touch.toml")),
+    ("tamil", include_bytes!("../../packs/tamil/touch.toml")),
     ("punjabi", include_bytes!("../../packs/punjabi/touch.toml")),
     ("telugu", include_bytes!("../../packs/telugu/touch.toml")),
 ];
-const LAYOUT_FILES: [(&str, &[u8]); 13] = [
+const LAYOUT_FILES: [(&str, &[u8]); 14] = [
     ("asomiya", include_bytes!("../../packs/asomiya/layout.toml")),
     ("bangla", include_bytes!("../../packs/bangla/layout.toml")),
     (
@@ -88,6 +89,7 @@ const LAYOUT_FILES: [(&str, &[u8]); 13] = [
     ),
     ("marathi", include_bytes!("../../packs/marathi/layout.toml")),
     ("odia", include_bytes!("../../packs/odia/layout.toml")),
+    ("tamil", include_bytes!("../../packs/tamil/layout.toml")),
     ("punjabi", include_bytes!("../../packs/punjabi/layout.toml")),
     ("telugu", include_bytes!("../../packs/telugu/layout.toml")),
 ];

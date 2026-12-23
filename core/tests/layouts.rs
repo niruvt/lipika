@@ -35,7 +35,7 @@ use lipika_core::layout;
 use lipika_core::message::ids;
 
 const KEYBOARDS: &[u8] = b"format_version = 1\n";
-const FILES: [(&str, &[u8]); 13] = [
+const FILES: [(&str, &[u8]); 14] = [
     ("asomiya", include_bytes!("../../packs/asomiya/layout.toml")),
     ("odia", include_bytes!("../../packs/odia/layout.toml")),
     ("kannada", include_bytes!("../../packs/kannada/layout.toml")),
@@ -57,6 +57,7 @@ const FILES: [(&str, &[u8]); 13] = [
         include_bytes!("../../packs/japanese/layout.toml"),
     ),
     ("korean", include_bytes!("../../packs/korean/layout.toml")),
+    ("tamil", include_bytes!("../../packs/tamil/layout.toml")),
     ("english", include_bytes!("../../packs/english/layout.toml")),
 ];
 const UNICODE_NAMES: &[u8] = include_bytes!("../../speech/und.tsv");

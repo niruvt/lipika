@@ -34,7 +34,32 @@ import org.json.JSONObject
 
 class Slot(val id: String, val x: Float, val y: Float, val w: Float, val h: Float)
 
-class Grid(val height: Float, val slots: List<Slot>)
+class Grid(val height: Float, val slots: List<Slot>) {
+    fun rows(keep: List<Int>): Grid {
+        if (keep.isEmpty()) {
+            return this
+        }
+        val ys = slots.map { row(it.y) }.distinct().sorted()
+        if (ys.size < 2) {
+            return this
+        }
+        val step = (ys[1] - ys[0]) / ROW_PRECISION
+        val first = ys[0] / ROW_PRECISION
+        val kept = keep.filter { it in ys.indices }.distinct().sorted()
+        val moved = kept.withIndex().associate { (i, r) -> ys[r] to first + i * step }
+        val out = slots.mapNotNull { s ->
+            val y = moved[row(s.y)] ?: return@mapNotNull null
+            Slot(s.id, s.x, y, s.w, s.h)
+        }
+        return Grid(height - (ys.size - kept.size) * step, out)
+    }
+
+    private fun row(y: Float): Long = Math.round(y * ROW_PRECISION.toDouble())
+
+    companion object {
+        private const val ROW_PRECISION = 10000f
+    }
+}
 
 class Placement(
     val mainGrid: String,
@@ -43,6 +68,7 @@ class Placement(
     val main: Map<String, String>,
     val symbols: Map<String, String>,
     val mainSlots: Map<String, Pair<Float, Float>> = emptyMap(),
+    val mainRows: List<Int> = emptyList(),
 )
 
 class Hive(json: JSONObject) {
@@ -89,6 +115,7 @@ class Hive(json: JSONObject) {
             strings(p.getJSONObject("main")),
             strings(p.getJSONObject("symbols")),
             widths(p.optJSONObject("main_slots")),
+            p.optJSONArray("main_rows")?.let { rows -> (0 until rows.length()).map { rows.getInt(it) } } ?: emptyList(),
         )
     }
 

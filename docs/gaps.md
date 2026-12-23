@@ -107,6 +107,7 @@ Keys whose text is clear are named by that text. Screens and the keys that open 
 | Telugu | – | trakar | rafar | symbols | (English until confirmed) |
 | Punjabi | – | – | – | symbols | (English until confirmed) |
 | Malayalam | – | – | – | ചിഹ്നങ്ങൾ | chillu screen and key: ചില്ല് (from the spec) |
+| Tamil | – | – | – | symbols | (English until confirmed, T1); also for review: the key order on the main screen (alphabet order in rows of five, Grantha letters with க்ஷ and ஸ்ரீ in the symbols-key row), the sign order in the chakra (் ா ி ீ ு ூ ெ ே ை ொ ோ ௌ, pulli up), the vowel key's order (அ … ஔ, matching the signs), the symbols-key label ௧௨௩, and the two sign keys ௰ (௰ ௱ ௲) and ௳ (௳–௸) |
 
 
 ## Data the user adds
