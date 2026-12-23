@@ -28,18 +28,19 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 9 | Learning store and encryption | §9.4, §11, §13 | 25–28 | done |
 | 10 | Swipe capture and decoding | §7.3, §9.3, §13 | 17–19 | done |
 | 12 | Fuzzing, determinism, benchmarks | §11, §13 | 34–35 | done |
-| A2 | **Android shell corrections** after testing on a device (see "Milestone A2") | "Milestone A2" below | user's checklist | todo |
+| A2 | **Android shell corrections** after testing on a device (see "Milestone A2") | "Milestone A2" below | user's checklist | done |
 | A3 | Comparison report: Swarachakra vs Chakra Android (see "Milestone A3") | "Milestone A3" below | report written | done |
-| A4 | Android bottom row and space bar (see "Milestone A4") | "Milestone A4" below | user's checklist | todo |
+| A4 | Android bottom row and space bar (see "Milestone A4") | "Milestone A4" below | user's checklist | done |
 | I1 | Inflection: stems and ending classes; provisional space (see "Milestone I1") | §9.1a, §9.2, tests 23, 71–74 | tests pass | done |
-| A4b | Space long-press really opens the layout list (see "Milestone A4b") | "Milestone A4b" below | test 47; on device | todo |
+| A4b | Space long-press really opens the layout list (see "Milestone A4b") | "Milestone A4b" below | test 47; on device | done |
 | L1 | Korean and Japanese prototype layouts; core gaps they need (see "Milestone L1") | "Milestone L1" below | tests 67–70, layouts validate | done |
-| A5 | Android: keyboard opens at once (see "Milestone A5") | "Milestone A5" below; §3.1, §5 (`layout_info()`, engine hand-over), §3.1f data line; tests 75–76 | tests pass; on device | todo |
-| A6 | Android: emoji tray, layout short name, icons, centred layout menu, layout arrows, smaller suggestions (see "Milestone A6") | "Milestone A6" below; §3.1 (`short_name`), §3.1f, §3.1b key actions; test 48 | tests 48, 75, 77; on device | todo |
+| A5 | Android: keyboard opens at once (see "Milestone A5") | "Milestone A5" below; §3.1, §5 (`layout_info()`, engine hand-over), §3.1f data line; tests 75–76 | tests pass; on device | done |
+| A6 | Android: emoji tray, layout short name, icons, centred layout menu, layout arrows, smaller suggestions (see "Milestone A6") | "Milestone A6" below; §3.1 (`short_name`), §3.1f, §3.1b key actions; test 48 | tests 48, 75, 77; on device | done |
 | P1 | Language packs: core (see "Milestone P1") | §3.1c, §3.1g, §5; tests 78–79 | tests pass | done |
-| P2 | Language packs: repository and CI (see "Milestone P2") | "Milestone P2" below, §3.1g | packs and page built by CI | todo |
-| P3 | Language packs: Android (see "Milestone P3") | "Milestone P3" below, §3.1g | on device | todo |
+| P2 | Language packs: repository and CI (see "Milestone P2") | "Milestone P2" below, §3.1g | packs and page built by CI | done |
+| P3 | Language packs: Android (see "Milestone P3") | "Milestone P3" below, §3.1g | on device | done |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below, §3.1 conversion | 80 | done |
+| A7 | Android corrections: Hindi row, emoji tray, Latin symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
 ---
@@ -269,6 +270,23 @@ Purpose: test how far the spec carries new scripts. Report anything that still d
 6. **Use:** the keyboard reads layouts and data from the app (Latin) and from installed packs (A5's loading and caches unchanged otherwise); Settings lists installed packs with version, size and a remove button; removing an enabled layout disables it first.
 7. **First run:** with only `En` installed, Settings offers "Add your language".
 8. Report all of it as **not checked on a device**.
+
+## Milestone A7: Android corrections (after J1)
+
+1. **Hindi row without ळ.** Hindi has no ळ, but its placement leaves slot 34 empty. In the Hindi placement only: the row ष स ह becomes ष स ह क्ष ज्ञ (क्ष takes slot 34's place, x 0.544; ज्ञ takes slot 35's, x 0.66; ः stays at the right end). The next row then holds श्र त्र नुक्ता रकार ऱ्य रफार after the symbols key: six keys of width 0.116 placed with equal free space on both sides between the symbols key (ends at 0.146) and the row's right edge (0.992), i.e. starting at x 0.221. Marathi and every other layout keep their rows. Add the variant through the hive generator, not by hand-editing `hive.toml`.
+2. **Emoji tray corrections** (spec §3.1f, tests 80–81):
+   - The key back to text (the layout's `short_name`) uses the same text size as the other keys' labels.
+   - Search moves to the **top left**, first in the category row, before recents (as in WhatsApp). Its icon is monochrome, drawn in the key text colour like ☺︎ and ↵: U+2315 ⌕ from the system font, or a drawn magnifier (circle and handle) if the font lacks it; never the colour emoji 🔍.
+   - The bottom bar keeps the key back to text in the emoji key's place and backspace in its place; the space slot types a space.
+   - **One continuous list:** all categories in one vertical scroll, each starting with a small category heading. Tapping a category tab scrolls to it, and the highlighted tab follows the scroll. The shell gets the whole list once from `emoji_all()` and keeps it; the core's `EmojiCategory` event goes.
+   - **Search in every installed language:** the core matches all loaded names locales (test 80). Emoji names move from the emoji pack into the language packs (`packs/marathi/names-mr.tsv.gz`, …; the emoji pack keeps `emoji-test.txt.gz` and `names-en.tsv.gz`), and the shell loads the names of every installed pack plus the UI locale. Japanese and Korean names are missing: the user adds them (CLDR `annotations/ja.xml`, `ko.xml` and their `annotationsDerived` files, converted with `scripts/emoji-names.py`).
+3. **Latin symbols as in Swarachakra** (`port_english_symbols_themea.xml` there, recreated, not copied). The symbols screen now reuses the letter grid, whose second row has only 9 slots, so `)` lands on the shift slot and everything after it shifts. Give the symbols screen its own grid:
+   - row 1: `1 2 3 4 5 6 7 8 9 0` (as now);
+   - row 2: **ten** keys `@ # $ _ \ * - = ( )` at the same x positions as row 1;
+   - row 3: the shift slot stays empty (Swarachakra showed a disabled shift there), then `! " ' : ; / ?` in the slots of z … m, then backspace;
+   - row 4: as on the letter screen.
+   The letter screen is unchanged; `,` stays out of it, as in Swarachakra.
+4. Report all of it as **not checked on a device**.
 
 ## Milestone J1: whole-sentence Japanese conversion (after P3)
 
