@@ -48,7 +48,7 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
 - Read from the workshop `niruvt/lipika` (rules, spec, plans, decisions, story docs); write product code in `lipika-keyboard/lipika-core`, `lipika-android`, `lipika-packs`.
 - The lipika repos are a publishing archive: product files only, no Claude files, no docs. Commits there are rare, one line plus the usual trailer, direct to `main`, unsigned. Test anything uncertain in the workshop first (staging, see S1); never use lipika to try things.
 - Story docs for lipika files live in the workshop under `docs/code/<repo>/…`.
-- **Releasing (user decision):** a session releases by pushing a commit that raises the version (one line, e.g. `lipika 0.2.0`); CI tags and publishes it after the tests pass (S1 step 5a). Sessions never push tags, create releases through the API or handle release tokens themselves.
+- **Releasing (user decision):** a session releases by pushing a commit that raises the version (one line, e.g. `lipika 0.2.0`); CI tags and publishes it after the tests pass (S1 step 5a). Sessions never push tags, create releases through the API or handle release tokens themselves. Only the latest release is kept: the release job deletes older releases (never tags).
 
 ## Build policy (strict)
 
@@ -64,7 +64,9 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
 
 ## Things the user adds, not Claude
 
-Anything the user can add from the internet is left to the user: licence texts, standard templates, downloadable data files (dictionaries, Unicode data, fonts), third-party files. Do not write, fetch or reproduce these. Tell the user exactly what to add and where, then continue with the rest of the work.
+Anything the user can add from the internet is left to the user: licence texts, standard templates, downloadable data files (Unicode data other than CLDR emoji names, fonts), third-party files. Do not write, fetch or reproduce these. Tell the user exactly what to add and where, then continue with the rest of the work.
+
+**Exception: dictionaries, word lists and CLDR emoji names.** Claude finds and fetches these itself when a milestone needs them (standing user approval). The only condition is GPLv3+ compatibility: read the licence in the source itself (not only a package tag), reject anything incompatible (e.g. MPL-1.1, CC BY-NC, unclear terms), and record source, version and licence in the pack's `pack.toml`.
 
 ## Starting an implementation session
 

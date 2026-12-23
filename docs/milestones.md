@@ -388,7 +388,8 @@ The user wants to stay as anonymous as possible.
 4. **Clean republish (approved by the user):** in each of `lipika-core`, `lipika-android`, `lipika-packs`, replace the whole history with one new root commit `lipika 0.1.0` (plus the trailer) from the staged tree, and force-push it to `main`; delete any other branches and tags. Core first, then packs, then Android. The CI release job then publishes `v0.1.0`.
 5. **Platform placement files are named by kind, not by platform:** each pack's `android.toml` becomes **`touch.toml`** (key placement for touchscreens; the Android shell reads it, and later Linux touch shells too); physical keyboards will later get **`physical.toml`**. Each shell keeps its own grids (they are not shared), reads only the files it understands and ignores the rest, so the same `.lipika` file imports on every platform. Update the checker, builder, manifest role (`placement`), spec §3.1g, README guide and story docs.
 6. **Emoji moves into the core:** the emoji list and the English emoji names leave `lipika-packs` (no `emoji` pack any more) and become data of `lipika-core` (like `speech/`), shipped by every shell, so emoji always works with no pack. The existing emoji setting (spec §3.1f) turns emoji off; then the emoji key is hidden and the space bar takes its room. Language packs keep their own emoji names (`imported/names-<lang>.tsv.gz`). Update spec §3.1f/§3.1g, the checker, builder, pack page and story docs.
-7. Stage and check everything in the workshop first; the republish happens once.
+7. **Only the latest release stays:** each repo's release job, after publishing a new release, deletes every older release with its files (the Releases tab shows only the newest APK, core and pack set). Tags stay, since F-Droid builds from them.
+8. Stage and check everything in the workshop first; the republish happens once.
 
 ## Milestone A7: Android corrections (after S2; in the lipika repos)
 
@@ -451,7 +452,7 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 4. **Numbers and signs** on a secondary screen, semantically grouped, no clutter: Tamil digits ௦–௯, numbers ௰ ௱ ௲, the day, month, year, debit, credit and "as above" signs ௳–௸, rupee ௹, number sign ௺, Om ௐ. The Tamil Supplement fractions (U+11FC0–11FFF) only if they fit as one array, else left out.
 5. **Names:** `pack.toml` `name = "தமிழ்"`, `short_name` default (த); native screen and key names only after the user confirms them (he does not read Tamil); English names until then.
 6. **Emoji names:** Claude fetches CLDR `annotations/ta.xml` and `annotationsDerived/ta.xml` (standing user approval, CLAUDE.md) and converts them to `imported/names-ta.tsv.gz`.
-7. **Word list:** none until the user adds a GPL-compatible Tamil dictionary under `imported/`; suggestions stay off for Tamil until then.
+7. **Word list:** Claude finds and fetches it (CLAUDE.md, standing approval; GPLv3+-compatible only). Candidate: Fedora's `hunspell-ta` (Tamil Hunspell dictionary, packaged as GPL-2.0-or-later); check the `LICENSE`/`Copyright` files inside the source before using it. Rejected: Thamizha's spellchecker (MPL-1.1, not GPL-compatible). FrequencyWords has no Tamil list.
 8. **Placement:** `touch.toml` for the Android hive, with Tamil's own row widths.
 9. Tests: layout validation, two-part vowel signs, pulli backspace, NFC. Report the touch layout as **not checked on a device**, and list for native review: the key order, the chakra slot order and every name.
 
