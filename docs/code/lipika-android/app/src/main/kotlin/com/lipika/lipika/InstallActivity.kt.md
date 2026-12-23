@@ -35,22 +35,22 @@ License, version 3 or (at your option) any later version, as stated above.
 The screen that opens a pack file (from the browser's download, a file manager's "Open with", or Settings' Import), checks it and installs it. It is see-through, so only its Material dialogs show (A7).
 
 ## onCreate (L53–L65)
-Reads the file and runs the core's `check_pack` on a background thread, so the screen never freezes; the result is shown back on the main thread. The decision rests only on the content: a file opened as `application/octet-stream` (how GitHub serves downloads) or with any name is checked the same way, and anything that is not a signed pack is refused.
+Reads the file and runs the core's `check_pack` (or, for a bundle pack, `check_bundle`) on a background thread, so the screen never freezes; the result is shown back on the main thread. The decision rests only on the content: a file opened as `application/octet-stream` (how GitHub serves downloads) or with any name is checked the same way, and anything that is not a signed pack is refused.
 
-## show (L67–L92)
-A refused file gets a dialog with the reason ("This file is not a lipika language pack." for anything unreadable) and the screen closes. An accepted pack gets "Install …?" or, when that pack is already installed, "Update … from version x to y?", with its size.
+## show (L67–L103)
+A refused file gets a dialog with the reason ("This file is not a lipika language pack." for anything unreadable) and the screen closes. An accepted pack gets "Install …?" or, when that pack is already installed, "Update … from version x to y?", with its size. A bundle pack (B1) gets "Install <bundle> with <its languages> (<size> MB)?".
 
-## install (L94–L110)
-Installs in the background. On failure a dialog says so and the screen closes; on success the pack's name is kept for the closing message and the download is dealt with.
+## install (L106–L121)
+Installs in the background: the one pack, or every member of a bundle one after another, each exactly as a single pack would be. On failure a dialog says so and the screen closes; on success the pack's or bundle's name is kept for the closing message and the download is dealt with.
 
-## offerDelete and ask (L112–L154)
+## offerDelete and ask (L123–L165)
 Only files lipika can delete (a media-store download on Android 11 and later, or a file opened through the system picker) qualify; otherwise the screen just finishes. If the user earlier ticked "Don't ask again", the remembered answer is applied silently. Otherwise a dialog asks whether to delete the download, with a "Don't ask again" checkbox and the line "You can change this later in Settings"; with the box ticked, the answer is remembered (`Prefs.setDeleteChoice`).
 
-## delete (L156–L168)
+## delete (L167–L179)
 For a media-store download, Android's own confirmation follows (it asks for every file lipika did not create); otherwise the file is deleted directly.
 
-## done (L170–L178)
+## done (L181–L189)
 After a successful install, the home screen opens (or comes forward) and shows "… installed" as a snackbar, a short message at the bottom of the screen; then this screen closes.
 
-## onActivityResult and constants (L180–L192)
+## onActivityResult and constants (L191–L203)
 When Android's delete confirmation closes, the screen finishes the same way.

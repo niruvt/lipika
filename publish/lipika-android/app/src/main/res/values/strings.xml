@@ -32,7 +32,6 @@ License, version 3 or (at your option) any later version, as stated above.
 -->
 
 <resources>
-    <string name="app_name">lipika</string>
     <string name="ime_name">lipika</string>
     <string name="settings">Settings</string>
     <string name="emoji">Emoji key</string>
@@ -81,4 +80,5 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="pack_no_key">This copy of lipika has no pack key built in, so it cannot check packs.</string>
     <string name="pack_delete_download">Delete the downloaded file? The installed pack is not affected.</string>
     <string name="pack_delete">Delete</string>
+    <string name="pack_bundle_question">Install %1$s with %2$s (%3$s MB)?</string>
 </resources>

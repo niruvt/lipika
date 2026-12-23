@@ -34,26 +34,35 @@ License, version 3 or (at your option) any later version, as stated above.
 
 Checks a language pack (spec §3.1g, milestone P1). A pack is a zip file that the shell unpacks; the core never sees the zip, only `pack.toml` (the manifest), `pack.sig` (its signature) and the unpacked files, and it decides whether the shell may install them. Like the rest of the core it does no I/O.
 
-## Imports and constants (L31–L46)
-`ed25519_dalek` checks Ed25519 signatures, a public-key signature scheme: only the holder of the private key (the project's CI) can sign, and anyone holding the 32-byte public key (built into the app) can check. `sha2` computes SHA-256, a hash that changes completely if one byte of a file changes. `PUBLIC_KEY_BYTES` and `SIGNATURE_FILE_BYTES` give the sizes: `pack.sig` is the signer's public key (32 bytes) followed by the signature (64 bytes). The two field lists are what `pack.toml` and each of its `[[file]]` tables may contain.
+## Imports and constants (L31–L50)
+`ed25519_dalek` checks Ed25519 signatures, a public-key signature scheme: only the holder of the private key (the project's CI) can sign, and anyone holding the 32-byte public key (built into the app) can check. `sha2` computes SHA-256, a hash that changes completely if one byte of a file changes. `PUBLIC_KEY_BYTES` and `SIGNATURE_FILE_BYTES` give the sizes: `pack.sig` is the signer's public key (32 bytes) followed by the signature (64 bytes). The field lists are what `pack.toml`, each of its `[[file]]` tables, a bundle's `bundle.toml` and each of its `[[member]]` tables may contain (B1); `MEMBER_MANIFEST` and `MEMBER_SIGNATURE` name the two files every member pack holds.
 
-## PackRole (L48–L84)
+## PackRole (L52–L88)
 What a file in a pack is for: a layout, a shell's placement data (`touch.toml`, R1), a word list, Hunspell affix rules, a conversion table, emoji names (the emoji list itself is core data since S2), or a licence notice. `named` reads the role from the manifest, `name` writes it back for shells.
 
-## PackFile and Pack (L86–L102)
+## PackFile and Pack (L90–L106)
 A listed file: its path, role, expected SHA-256 (as hex text) and SPDX licence expression. An accepted pack: its id, native name, version, layout format, files, and the IDs of the layouts it holds (read from the layout files themselves).
 
-## check_pack (L104–L147)
-The one public entry point. It first checks the signature; if that fails, nothing else is read, since an unsigned manifest cannot be trusted to describe anything. Then it reads the manifest. After that every remaining check runs and all failures are reported together, each kind with its own message: a `format` newer than the core's `LAYOUT_FORMAT`; a listed file the shell did not pass (`pack-file-missing`); a passed file the manifest does not list (`pack-file-extra`); a file whose SHA-256 differs from the listed one (`pack-hash-mismatch`); and, for layout files whose hash matched, every validation error the layout reader reports (§3.5), tagged with the file's path; and, for placement files, a wrong or missing version (`pack-placement-invalid`). With no errors it returns the pack, including the IDs of its layouts.
+## BundleMember and Bundle (L108–L123)
+B1. A bundle's entry for one member pack: its id, version, file name inside the bundle and that file's SHA-256. An accepted bundle: its id, name (the app name of its APK), its bundle version as text (`1.23`), the members as listed, and the packs `check_pack` accepted, in the same order.
 
-## placement_fits (L149–L157)
+## check_bundle (L125–L191)
+The bundle counterpart of `check_pack` (spec §3.1g). The shell passes one flat list of files: the member `.lipika` files under their own names, and each member's unzipped files under `<member>/<file>`, so the core, which never unzips anything, can check both levels. The signature comes first: an unsigned `bundle.toml` is not read further. Then every check runs and all failures are reported together: a listed member file that was not passed, a passed top-level file or an unzipped file of a member that `bundle.toml` does not list (`pack-file-extra`), a member file whose SHA-256 differs from the listed one. Each member's unzipped files then go through `check_pack` with the same trusted keys (its own `pack.toml` and `pack.sig` taken out of the list); its errors are tagged with the member's file name, and a member that passes but is another pack or another version than listed gives `bundle-member-differs`. With no errors it returns the bundle with every accepted pack.
+
+## read_bundle and plain_id (L193–L268)
+Reads `bundle.toml` with the same TOML checks as a pack manifest. Unknown fields are refused; `id` follows the pack id rules (`plain_id`, shared with `read_manifest`); `name` is required; `version` must be two whole numbers joined by a dot. `member` is a list of 1 to 256 tables, each with a unique id, a version, a unique safe file name and a 64-digit hexadecimal SHA-256.
+
+## check_pack (L270–L313)
+The entry point for a single pack. It first checks the signature; if that fails, nothing else is read, since an unsigned manifest cannot be trusted to describe anything. Then it reads the manifest. After that every remaining check runs and all failures are reported together, each kind with its own message: a `format` newer than the core's `LAYOUT_FORMAT`; a listed file the shell did not pass (`pack-file-missing`); a passed file the manifest does not list (`pack-file-extra`); a file whose SHA-256 differs from the listed one (`pack-hash-mismatch`); and, for layout files whose hash matched, every validation error the layout reader reports (§3.5), tagged with the file's path; and, for placement files, a wrong or missing version (`pack-placement-invalid`). With no errors it returns the pack, including the IDs of its layouts.
+
+## placement_fits (L315–L323)
 A placement file passes if it is UTF-8 TOML with a top-level whole-number `version` equal to the pack's version; the core reads nothing else from it, since its contents are the shell's business (spec §3.1g).
 
-## check_signature (L159–L183)
+## check_signature (L325–L349)
 `pack.sig` must be exactly 96 bytes, else it is a bad signature. Its first 32 bytes name the signer's public key: if that key is not among the trusted keys the shell passed in, the error is `pack-untrusted-key`. Otherwise the remaining 64 bytes must be that key's signature of the exact bytes of `pack.toml`, checked with `verify_strict` (which also refuses the unusual signature forms Ed25519 would otherwise tolerate); if not, the error is `pack-bad-signature`.
 
-## read_manifest (L185–L259)
-Reads `pack.toml` with the usual TOML checks (size up to 64 KiB, UTF-8, syntax) but without `format_version`, since a pack has its own `format`. Unknown fields are refused. `id` is required and limited to lowercase ASCII letters, digits, `_` and `-` (it names the pack's file, `<id>.lipika`). `name`, a non-negative `version` and a positive `format` are required. `file` must be a list of at most 256 tables, each with a safe `path` used only once, a known `role`, a 64-digit hexadecimal `sha256` and a non-empty `licence`. A pack must hold at least one layout (S2: the emoji list is core data, so there is no emoji pack). Any error returns all of them.
+## read_manifest (L351–L421)
+Reads `pack.toml` with the usual TOML checks (size up to 64 KiB, UTF-8, syntax) but without `format_version`, since a pack has its own `format`. Unknown fields are refused. `id` is required and limited to lowercase ASCII letters, digits, `_` and `-` (`plain_id`) (it names the pack's file, `<id>.lipika`). `name`, a non-negative `version` and a positive `format` are required. `file` must be a list of at most 256 tables, each with a safe `path` used only once, a known `role`, a 64-digit hexadecimal `sha256` and a non-empty `licence`. A pack must hold at least one layout (S2: the emoji list is core data, so there is no emoji pack). Any error returns all of them.
 
-## safe_path and hex (L261–L272)
+## safe_path and hex (L423–L434)
 A path is a plain file name of letters, digits, `.`, `_` and `-`, not starting with a dot and at most 255 bytes, so a pack can never write outside its own folder. `hex` writes a hash as lowercase hexadecimal.

@@ -39,6 +39,10 @@ STANDARD = re.compile(r"^(README|COPYING|LICENSE|LICENCE|MANIFEST|AUTHORS|NOTICE
 SOURCE = "pack.toml"
 IMPORTED = "imported"
 VERSION_LINE = re.compile(r"^#\s*version\s*=\s*(\d+)\s*$")
+BUNDLES = "bundles"
+BUNDLE_FIELDS = {"version", "id", "app_id", "app_name", "packs"}
+APP_ID = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
+PLAIN_APP_ID = "com.lipika.lipika"
 
 
 def standard(name):
@@ -160,6 +164,101 @@ def check_raised(base, folder, source):
     return []
 
 
+def bundles_dir(packs_dir):
+    return Path(packs_dir).resolve().parent / BUNDLES
+
+
+def read_bundle(path, problems):
+    try:
+        bundle = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+        problems.append(f"{BUNDLES}/{path.name}: cannot be read ({error})")
+        return None
+    for key in sorted(set(bundle) - BUNDLE_FIELDS):
+        problems.append(f"{BUNDLES}/{path.name}: unknown field {key}")
+    for key in sorted(BUNDLE_FIELDS - set(bundle)):
+        problems.append(f"{BUNDLES}/{path.name}: no {key}")
+    return bundle
+
+
+def check_bundles(packs_dir, base=None):
+    folder = bundles_dir(packs_dir)
+    if not folder.is_dir():
+        return []
+    problems = []
+    pack_ids = {p.name for p in folders(packs_dir)}
+    app_ids = {}
+    for path in sorted(folder.iterdir()):
+        if path.is_dir() or standard(path.name):
+            problems.append(f"{BUNDLES}/{path.name}: only bundle files <id>.toml belong here")
+            continue
+        if not NAME.match(path.name) or path.suffix != ".toml":
+            problems.append(f"{BUNDLES}/{path.name}: bundle files are named <id>.toml with lowercase letters and hyphens")
+            continue
+        bundle = read_bundle(path, problems)
+        if bundle is None:
+            continue
+        name = f"{BUNDLES}/{path.name}"
+        version = bundle.get("version")
+        if not isinstance(version, int) or isinstance(version, bool) or version < 1:
+            problems.append(f"{name}: version must be a whole number of at least 1")
+        if bundle.get("id") != path.stem:
+            problems.append(f"{name}: id is {bundle.get('id')!r}, but the file is {path.stem!r}")
+        if path.stem in pack_ids:
+            problems.append(f"{name}: {path.stem} is already a pack's id")
+        app_id = bundle.get("app_id")
+        if not isinstance(app_id, str) or not APP_ID.match(app_id) or app_id == PLAIN_APP_ID:
+            problems.append(f"{name}: app_id {app_id!r} is not a usable Android application id of its own")
+        elif app_id in app_ids:
+            problems.append(f"{name}: app_id {app_id} is also used by {app_ids[app_id]}")
+        else:
+            app_ids[app_id] = path.name
+        if not isinstance(bundle.get("app_name"), str) or not bundle.get("app_name"):
+            problems.append(f"{name}: no app_name")
+        packs = bundle.get("packs")
+        if not isinstance(packs, list) or not packs or not all(isinstance(p, str) for p in packs):
+            problems.append(f"{name}: packs must be a list of pack ids")
+        else:
+            for pack in sorted(set(packs) - pack_ids):
+                problems.append(f"{name}: there is no pack {pack}")
+            if len(set(packs)) != len(packs):
+                problems.append(f"{name}: a pack is listed twice")
+        if base and isinstance(version, int):
+            changed = subprocess.run(["git", "diff", "--quiet", base, "--", path.as_posix()])
+            if changed.returncode != 0:
+                old = subprocess.run(["git", "show", f"{base}:{path.as_posix()}"], capture_output=True)
+                if old.returncode == 0:
+                    try:
+                        previous = tomllib.loads(old.stdout.decode("utf-8")).get("version")
+                    except (UnicodeDecodeError, tomllib.TOMLDecodeError):
+                        previous = None
+                    if isinstance(previous, int) and version <= previous:
+                        problems.append(f"{name}: changed, but its version {version} is not higher than {previous} on the base branch")
+    return problems
+
+
+def bundles(packs_dir):
+    folder = bundles_dir(packs_dir)
+    if not folder.is_dir():
+        return []
+    versions = {}
+    for pack in folders(packs_dir):
+        versions[pack.name] = tomllib.loads((pack / SOURCE).read_text(encoding="utf-8"))["version"]
+    found = []
+    for path in sorted(folder.glob("*.toml")):
+        bundle = tomllib.loads(path.read_text(encoding="utf-8"))
+        total = sum(versions[p] for p in bundle["packs"])
+        found.append({
+            "id": bundle["id"],
+            "app_id": bundle["app_id"],
+            "app_name": bundle["app_name"],
+            "file_version": bundle["version"],
+            "version": f"{bundle['version']}.{total}",
+            "packs": sorted(bundle["packs"]),
+        })
+    return found
+
+
 def folders(packs_dir):
     return sorted(p for p in Path(packs_dir).iterdir() if p.is_dir())
 
@@ -172,7 +271,7 @@ def check(packs_dir, base=None):
         if base and not found:
             source = tomllib.loads((folder / SOURCE).read_text(encoding="utf-8"))
             problems += check_raised(base, folder, source)
-    return problems
+    return problems + check_bundles(packs_dir, base)
 
 
 def main(args):
@@ -183,7 +282,7 @@ def main(args):
         print(f"pack-check: {line}")
     if problems:
         sys.exit(1)
-    print("pack-check: all packs pass")
+    print("pack-check: all packs and bundles pass")
 
 
 if __name__ == "__main__":

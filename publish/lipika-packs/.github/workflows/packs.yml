@@ -114,7 +114,7 @@ jobs:
         id: build
         run: python3 -I scripts/pack-build.py stage packs "$RUNNER_TEMP/staged" 2>&1 | tee "$RUNNER_TEMP/build.log"
 
-      - name: Sign
+      - name: Sign and zip
         id: sign
         env:
           PACK_SIGNING_KEY: ${{ env.PUBLISH == 'true' && secrets.PACK_SIGNING_KEY || '' }}
@@ -129,6 +129,11 @@ jobs:
               signed=false
             fi
             public="$(bash scripts/pack-sign.sh "$key" "$RUNNER_TEMP/staged")"
+            python3 -I scripts/pack-build.py zip "$RUNNER_TEMP/staged" "$RUNNER_TEMP/dist"
+            python3 -I scripts/pack-build.py stage-bundles packs "$RUNNER_TEMP/dist" "$RUNNER_TEMP/bundles"
+            mkdir -p "$RUNNER_TEMP/bundles"
+            bash scripts/pack-sign.sh "$key" "$RUNNER_TEMP/bundles" > /dev/null
+            python3 -I scripts/pack-build.py zip "$RUNNER_TEMP/bundles" "$RUNNER_TEMP/dist"
             rm -f "$key"
             if [ "$signed" = true ] && [ "$(tr -d ' \n' < keys/pack-public-key.hex)" != "$public" ]; then
               echo "The secret's public key differs from keys/pack-public-key.hex."
@@ -143,15 +148,14 @@ jobs:
         id: check
         run: >-
           cargo run -q --manifest-path "$LIPIKA_CORE/Cargo.toml" -p lipika-core --example check_pack --
-          "$RUNNER_TEMP/staged" "$PUBLIC_KEY" 2>&1 | tee "$RUNNER_TEMP/check.log"
+          "$RUNNER_TEMP/staged" "$PUBLIC_KEY" "$RUNNER_TEMP/bundles" 2>&1 | tee "$RUNNER_TEMP/check.log"
 
-      - name: Zip and page
+      - name: Page
         id: zip
         run: |
           {
-            python3 -I scripts/pack-build.py zip "$RUNNER_TEMP/staged" "$RUNNER_TEMP/dist"
             python3 -I scripts/pack-build.py page "$RUNNER_TEMP/staged" "$RUNNER_TEMP/dist" \
-              "https://github.com/$GITHUB_REPOSITORY/releases/download/packs"
+              "https://github.com/$GITHUB_REPOSITORY/releases/download/packs" "$RUNNER_TEMP/bundles"
             ls -l "$RUNNER_TEMP/dist"
           } 2>&1 | tee "$RUNNER_TEMP/zip.log"
 
@@ -162,6 +166,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
+            gh release download packs -p bundles.json -O "$RUNNER_TEMP/old-bundles.json" 2>/dev/null \
+              || echo "[]" > "$RUNNER_TEMP/old-bundles.json"
             gh release view packs > /dev/null 2>&1 \
               || gh release create packs --title "lipika language packs" \
                    --notes "Signed language packs for lipika. See the pack page."
@@ -174,10 +180,42 @@ jobs:
                 "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$release_id/assets?name=$(basename "$file")" \
                 --input "$file" -q .name
             done
-            for file in "$RUNNER_TEMP"/dist/packs.json "$RUNNER_TEMP"/dist/index.html; do
+            for file in "$RUNNER_TEMP"/dist/packs.json "$RUNNER_TEMP"/dist/bundles.json "$RUNNER_TEMP"/dist/index.html; do
               gh release upload packs "$file" --clobber
             done
           } 2>&1 | tee "$RUNNER_TEMP/release.log"
+
+      - name: Token of the release app
+        id: app
+        if: env.SIGNED == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: lipika-android
+
+      - name: Tell the app about changed bundles
+        id: dispatch
+        if: env.SIGNED == 'true'
+        env:
+          DISPATCH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          {
+            changed="$(python3 -I -c 'import json, sys
+          old = {(b["id"], b["version"]) for b in json.load(open(sys.argv[1]))}
+          new = json.load(open(sys.argv[2]))
+          print(",".join(b["id"] for b in new if (b["id"], b["version"]) not in old))' \
+              "$RUNNER_TEMP/old-bundles.json" "$RUNNER_TEMP/dist/bundles.json")"
+            if [ -z "$changed" ]; then
+              echo "No bundle changed; lipika-android is not told."
+              exit 0
+            fi
+            owner="${GITHUB_REPOSITORY%%/*}"
+            GH_TOKEN="$DISPATCH_TOKEN" gh api -X POST "repos/$owner/lipika-android/dispatches" \
+              -f event_type=packs-release -f "client_payload[commit]=$GITHUB_SHA" -f "client_payload[bundles]=$changed"
+            echo "sent packs-release $GITHUB_SHA ($changed) to $owner/lipika-android"
+          } 2>&1 | tee "$RUNNER_TEMP/dispatch.log"
 
       - name: Page files
         if: env.SIGNED == 'true'
@@ -195,7 +233,7 @@ jobs:
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out sources:Pack-sources deps:Core toolchain:Toolchain build:Build sign:Sign check:Check zip:Zip-and-page release:Release"
+          STEPS: "checkout:Check-out sources:Pack-sources deps:Core toolchain:Toolchain build:Build sign:Sign-and-zip check:Check zip:Page release:Release dispatch:Dispatch"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
           OUTCOME_SOURCES: ${{ steps.sources.outcome }}
           OUTCOME_DEPS: ${{ steps.deps.outcome }}
@@ -205,6 +243,7 @@ jobs:
           OUTCOME_CHECK: ${{ steps.check.outcome }}
           OUTCOME_ZIP: ${{ steps.zip.outcome }}
           OUTCOME_RELEASE: ${{ steps.release.outcome }}
+          OUTCOME_DISPATCH: ${{ steps.dispatch.outcome }}
         run: bash .github/scripts/failure-summary.sh
 
   page:

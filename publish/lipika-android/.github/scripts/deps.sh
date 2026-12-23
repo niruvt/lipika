@@ -40,3 +40,15 @@ else
 fi
 echo "LIPIKA_CORE=$core" >> "${GITHUB_ENV:-/dev/null}"
 echo "core $ref from $core"
+packs_ref="$(tr -d ' \n' < packs-commit)"
+if [ -n "${LIPIKA_STAGE:-}" ]; then
+  packs="$LIPIKA_STAGE/lipika-packs"
+else
+  packs="${RUNNER_TEMP:-/tmp}/lipika-packs"
+  rm -rf "$packs"
+  git init -q "$packs"
+  git -C "$packs" fetch -q --depth 1 https://github.com/lipika-keyboard/lipika-packs "$packs_ref"
+  git -C "$packs" checkout -q FETCH_HEAD
+fi
+echo "LIPIKA_PACKS=$packs" >> "${GITHUB_ENV:-/dev/null}"
+echo "packs $packs_ref from $packs"

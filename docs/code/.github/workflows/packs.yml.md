@@ -34,23 +34,23 @@ License, version 3 or (at your option) any later version, as stated above.
 
 Checks and builds the language packs (spec §3.1g, milestones P2 and R1). Until the packs move to their own repository (milestone S1) it publishes nothing: no real signing, no release, no pack page (user decision).
 
-## Triggers, permissions and settings (L31–L65)
-Runs on pushes to `main` and on pull requests that change a pack folder, the public key, the core's pack check or its example, the pack scripts or this file, and by hand. It only reads the repository. A newer run for the same branch or pull request cancels an older one.
+## Triggers, permissions and settings (L31–L67)
+Runs on pushes to `main` and on pull requests that change a pack folder, a bundle file (B1), the public key, the core's pack check or its example, the pack scripts or this file, and by hand. It only reads the repository. A newer run for the same branch or pull request cancels an older one.
 
-## Check out (L75–L91)
+## Check out (L77–L93)
 Fetches exactly the commit the run is for (on a pull request, GitHub's merge of the branch into its base) instead of cloning a branch, so the same steps work for pushes and pull requests. On a pull request it also fetches the base branch, for the version comparison.
 
-## Pack sources (L93–L102)
+## Pack sources (L95–L104)
 Runs `scripts/pack-check.py` on all pack folders; on a pull request with `--base` set to the base branch, so a changed pack whose version was not raised fails here, with one line per problem.
 
-## Rust toolchain, cache and Build (L104–L114)
+## Rust toolchain, cache and Build (L106–L116)
 Installs the Rust toolchain pinned in `rust-toolchain.toml`, caches Cargo's downloads and build output, and stages every pack with `scripts/pack-build.py stage` (which runs the checker once more).
 
-## Sign with a throw-away key (L116–L125)
-Signs the staged manifests with a key made on the spot and removed at once, so the core's check below can run in full; the real key is not used.
+## Sign with a throw-away key (L118–L132)
+Signs the staged manifests with a key made on the spot, zips the packs, then (B1) stages the bundles from those zips, signs and zips them with the same key, and removes the key; the real key is not used.
 
-## Check with the core and Zip (L127–L137)
-Runs `core/examples/check_pack.rs` on every staged pack with the throw-away key's public half; any refused pack (a bad layout, a placement file with the wrong version) fails the run. Then zips the packs, to prove that they can be built.
+## Check with the core and Page (L134–L147)
+Runs `core/examples/check_pack.rs` on every staged pack and bundle with the throw-away key's public half; any refused pack or bundle (a bad layout, a placement file with the wrong version, a member that does not match) fails the run. Then writes the pack page with its bundles table, to prove that it can be built.
 
-## Failure summary (L139–L151)
+## Failure summary (L149–L161)
 On failure, writes the short summary the sessions read instead of the full log (`.github/scripts/failure-summary.sh`), naming the failed steps.

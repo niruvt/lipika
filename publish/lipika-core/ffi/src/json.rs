@@ -33,7 +33,7 @@ use lipika_core::layout::{
     LongPress, Physical, PhysicalSource, Screen, ScreenReturn, TextDirection, WordFormat, WordRole,
 };
 use lipika_core::lexicon::Lexicon;
-use lipika_core::pack::Pack;
+use lipika_core::pack::{Bundle, Pack};
 use lipika_core::settings::BackspaceMode;
 use lipika_core::state::{EmojiCategory, OpenArray, Placement, State, SuggestionKind};
 use lipika_core::{Engine, Message, Translations};
@@ -232,6 +232,22 @@ pub fn pack(p: &Pack) -> Value {
         "format": p.format,
         "layouts": p.layouts,
         "files": files,
+    })
+}
+
+pub fn bundle(b: &Bundle) -> Value {
+    let members: Vec<Value> = b
+        .members
+        .iter()
+        .map(|m| json!({ "id": m.id, "version": m.version, "path": m.path, "sha256": m.sha256 }))
+        .collect();
+    let packs: Vec<Value> = b.packs.iter().map(pack).collect();
+    json!({
+        "id": b.id,
+        "name": b.name,
+        "version": b.version,
+        "members": members,
+        "packs": packs,
     })
 }
 

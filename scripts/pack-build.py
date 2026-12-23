@@ -39,7 +39,7 @@ from pathlib import Path
 
 LAYOUT_FORMAT = 1
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
-STORED = (".gz", ".zip")
+STORED = (".gz", ".zip", ".lipika")
 CHECKER = Path(__file__).with_name("pack-check.py")
 
 
@@ -129,13 +129,46 @@ def stage(packs_dir, out_dir):
         (target / "pack.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def stage_bundles(packs_dir, dist, out_dir):
+    for bundle in checker().bundles(packs_dir):
+        target = Path(out_dir) / bundle["id"]
+        target.mkdir(parents=True, exist_ok=True)
+        lines = [
+            f"id = {quote(bundle['id'])}",
+            f"name = {quote(bundle['app_name'])}",
+            f"version = {quote(bundle['version'])}",
+        ]
+        for member in bundle["packs"]:
+            archive = Path(dist) / f"{member}.lipika"
+            if not archive.is_file():
+                fail(f"{bundle['id']}: {archive.name} has not been built")
+            data = archive.read_bytes()
+            (target / archive.name).write_bytes(data)
+            version = tomllib.loads(zipfile.ZipFile(archive).read("pack.toml").decode("utf-8"))["version"]
+            lines += [
+                "",
+                "[[member]]",
+                f"id = {quote(member)}",
+                f"version = {version}",
+                f"path = {quote(archive.name)}",
+                f"sha256 = {quote(hashlib.sha256(data).hexdigest())}",
+            ]
+        (target / "bundle.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def bundle_list(packs_dir):
+    print(json.dumps(checker().bundles(packs_dir), ensure_ascii=False))
+
+
 def zip_all(staged, dist):
     Path(dist).mkdir(parents=True, exist_ok=True)
     for folder in sorted(p for p in Path(staged).iterdir() if p.is_dir()):
-        if not (folder / "pack.sig").exists():
+        kind = "bundle" if (folder / "bundle.toml").exists() else "pack"
+        if not (folder / f"{kind}.sig").exists():
             fail(f"{folder.name}: not signed")
-        manifest = tomllib.loads((folder / "pack.toml").read_text(encoding="utf-8"))
-        names = ["pack.toml", "pack.sig"] + [f["path"] for f in manifest["file"]]
+        manifest = tomllib.loads((folder / f"{kind}.toml").read_text(encoding="utf-8"))
+        listed = manifest["member"] if kind == "bundle" else manifest["file"]
+        names = [f"{kind}.toml", f"{kind}.sig"] + [f["path"] for f in listed]
         with zipfile.ZipFile(Path(dist) / f"{folder.name}.lipika", "w") as archive:
             for name in names:
                 info = zipfile.ZipInfo(name, ZIP_TIME)
@@ -144,7 +177,7 @@ def zip_all(staged, dist):
                 archive.writestr(info, (folder / name).read_bytes())
 
 
-def page(staged, dist, base_url):
+def page(staged, dist, base_url, staged_bundles=None):
     packs = []
     for folder in sorted(p for p in Path(staged).iterdir() if p.is_dir()):
         manifest = tomllib.loads((folder / "pack.toml").read_text(encoding="utf-8"))
@@ -156,6 +189,20 @@ def page(staged, dist, base_url):
             "size": archive.stat().st_size,
             "url": f"{base_url.rstrip('/')}/{folder.name}.lipika",
         })
+    groups = []
+    if staged_bundles:
+        for folder in sorted(p for p in Path(staged_bundles).iterdir() if p.is_dir()):
+            manifest = tomllib.loads((folder / "bundle.toml").read_text(encoding="utf-8"))
+            names = {p["id"]: p["name"] for p in packs}
+            groups.append({
+                "id": manifest["id"],
+                "name": manifest["name"],
+                "version": manifest["version"],
+                "packs": [m["id"] for m in manifest["member"]],
+                "languages": ", ".join(names.get(m["id"], m["id"]) for m in manifest["member"]),
+                "size": (Path(dist) / f"{folder.name}.lipika").stat().st_size,
+                "url": f"{base_url.rstrip('/')}/{folder.name}.lipika",
+            })
     rows = "\n".join(
         f'<tr data-id="{html.escape(p["id"])}" data-version="{p["version"]}">'
         f'<td>{html.escape(p["name"])}</td><td>{p["version"]}</td>'
@@ -164,9 +211,27 @@ def page(staged, dist, base_url):
         f'<span class="state"></span></td></tr>'
         for p in packs
     )
-    text = TEMPLATE.replace("{rows}", rows)
+    bundle_rows = "\n".join(
+        f'<tr><td>{html.escape(b["name"])}<div class="members">{html.escape(b["languages"])}</div></td>'
+        f'<td>{html.escape(b["version"])}</td><td>{b["size"] / 1048576:.1f} MB</td>'
+        f'<td><a href="{html.escape(b["url"])}" type="application/vnd.lipika.pack">Download</a></td></tr>'
+        for b in groups
+    )
+    text = TEMPLATE.replace("{rows}", rows).replace("{bundles}", BUNDLES_TEMPLATE.replace("{rows}", bundle_rows) if groups else "")
     (Path(dist) / "index.html").write_text(text, encoding="utf-8")
     (Path(dist) / "packs.json").write_text(json.dumps(packs, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (Path(dist) / "bundles.json").write_text(json.dumps(groups, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+BUNDLES_TEMPLATE = """<h2>Bundles</h2>
+<p>A bundle installs several languages at once.</p>
+<table>
+<thead><tr><th>Bundle</th><th>Version</th><th>Size</th><th></th></tr></thead>
+<tbody>
+{rows}
+</tbody>
+</table>
+"""
 
 
 TEMPLATE = """<!DOCTYPE html>
@@ -182,6 +247,7 @@ th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid #ddd; 
 td:first-child { font-size: 1.2rem; }
 .state { margin-left: .6rem; font-size: .85rem; color: #555; }
 .update .state { color: #b04a00; font-weight: 600; }
+.members { font-size: .85rem; color: #555; }
 </style>
 </head>
 <body>
@@ -193,7 +259,7 @@ td:first-child { font-size: 1.2rem; }
 {rows}
 </tbody>
 </table>
-<script>
+{bundles}<script>
 const installed = new Map();
 for (const item of (new URLSearchParams(location.search).get("installed") || "").split(",")) {
   const [id, version] = item.split(":");
@@ -212,9 +278,19 @@ for (const row of document.querySelectorAll("tr[data-id]")) {
 
 
 def main(args):
-    commands = {"stage": (stage, 2), "zip": (zip_all, 2), "page": (page, 3)}
-    if not args or args[0] not in commands or len(args) - 1 != commands[args[0]][1]:
-        sys.exit("usage: pack-build.py stage <packs> <staged> | zip <staged> <dist> | page <staged> <dist> <download-url>")
+    commands = {
+        "stage": (stage, (2,)),
+        "zip": (zip_all, (2,)),
+        "page": (page, (3, 4)),
+        "stage-bundles": (stage_bundles, (3,)),
+        "bundles": (bundle_list, (1,)),
+    }
+    if not args or args[0] not in commands or len(args) - 1 not in commands[args[0]][1]:
+        sys.exit(
+            "usage: pack-build.py stage <packs> <staged> | zip <staged> <dist>"
+            " | page <staged> <dist> <download-url> [<staged-bundles>]"
+            " | stage-bundles <packs> <dist> <staged-bundles> | bundles <packs>"
+        )
     command, _ = commands[args[0]]
     command(*args[1:])
 

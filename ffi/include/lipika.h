@@ -211,6 +211,8 @@ int32_t lp_unicode_version(uint32_t *major, uint32_t *minor, uint32_t *patch);
 int32_t lp_toml_to_json(LpStr toml, LpBuffer *out);
 int32_t lp_check_pack(LpStr manifest, LpStr signature, const LpStr *paths, const LpStr *contents,
                       size_t file_count, const uint8_t *keys, size_t key_count, LpBuffer *out);
+int32_t lp_check_bundle(LpStr manifest, LpStr signature, const LpStr *paths, const LpStr *contents,
+                        size_t file_count, const uint8_t *keys, size_t key_count, LpBuffer *out);
 void lp_free_buffer(LpBuffer buffer);
 int32_t lp_last_error(LpEngine *engine, LpStr *out);
 

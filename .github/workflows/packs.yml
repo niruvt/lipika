@@ -41,6 +41,7 @@ on:
       - "scripts/pack-check.py"
       - "scripts/pack-build.py"
       - "scripts/pack-sign.sh"
+      - "bundles/**"
       - ".github/workflows/packs.yml"
   pull_request:
     paths:
@@ -51,6 +52,7 @@ on:
       - "scripts/pack-check.py"
       - "scripts/pack-build.py"
       - "scripts/pack-sign.sh"
+      - "bundles/**"
       - ".github/workflows/packs.yml"
   workflow_dispatch:
 
@@ -120,19 +122,27 @@ jobs:
             key="$RUNNER_TEMP/key.pem"
             openssl genpkey -algorithm ed25519 -out "$key"
             public="$(bash scripts/pack-sign.sh "$key" "$RUNNER_TEMP/staged")"
+            python3 -I scripts/pack-build.py zip "$RUNNER_TEMP/staged" "$RUNNER_TEMP/dist"
+            mkdir -p "$RUNNER_TEMP/bundles"
+            python3 -I scripts/pack-build.py stage-bundles packs "$RUNNER_TEMP/dist" "$RUNNER_TEMP/bundles"
+            bash scripts/pack-sign.sh "$key" "$RUNNER_TEMP/bundles" > /dev/null
+            python3 -I scripts/pack-build.py zip "$RUNNER_TEMP/bundles" "$RUNNER_TEMP/dist"
             rm -f "$key"
             echo "PUBLIC_KEY=$public" >> "$GITHUB_ENV"
           } 2>&1 | tee "$RUNNER_TEMP/sign.log"
 
       - name: Check with the core
         id: check
-        run: cargo run -q -p lipika-core --example check_pack -- "$RUNNER_TEMP/staged" "$PUBLIC_KEY" 2>&1 | tee "$RUNNER_TEMP/check.log"
+        run: >-
+          cargo run -q -p lipika-core --example check_pack --
+          "$RUNNER_TEMP/staged" "$PUBLIC_KEY" "$RUNNER_TEMP/bundles" 2>&1 | tee "$RUNNER_TEMP/check.log"
 
-      - name: Zip
+      - name: Page
         id: zip
         run: |
           {
-            python3 -I scripts/pack-build.py zip "$RUNNER_TEMP/staged" "$RUNNER_TEMP/dist"
+            python3 -I scripts/pack-build.py page "$RUNNER_TEMP/staged" "$RUNNER_TEMP/dist" \
+              "https://example.invalid/packs" "$RUNNER_TEMP/bundles"
             ls -l "$RUNNER_TEMP/dist"
           } 2>&1 | tee "$RUNNER_TEMP/zip.log"
 
@@ -140,7 +150,7 @@ jobs:
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out sources:Pack-sources toolchain:Toolchain build:Build sign:Sign check:Check zip:Zip"
+          STEPS: "checkout:Check-out sources:Pack-sources toolchain:Toolchain build:Build sign:Sign-and-zip check:Check zip:Page"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
           OUTCOME_SOURCES: ${{ steps.sources.outcome }}
           OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}

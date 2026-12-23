@@ -34,23 +34,26 @@ License, version 3 or (at your option) any later version, as stated above.
 
 Installed language packs (spec §3.1g, milestone P3): where they live, how a downloaded pack is checked, and how it is stored and removed. The app has no network permission; packs reach it only as files the user opens.
 
-## InstalledPack and PackCheck (L31–L55)
-An installed pack as the settings screen shows it: id, native name, version, size on disk and its layout files. `PackCheck` is the outcome of checking a file: accepted (the pack as the core describes it, its unzipped files, and the download's size) or refused with a reason for the user.
+## InstalledPack and PackCheck (L31–L56)
+An installed pack as the settings screen shows it: id, native name, version, size on disk and its layout files. `PackCheck` is the outcome of checking a file: accepted (the pack as the core describes it, its unzipped files, and the download's size), a bundle (B1: the bundle as the core describes it, an accepted entry for each member pack, and the download's size) or refused with a reason for the user.
 
-## Constants, root, dir, file (L56–L69)
-The pack file type, the asset holding the trusted public key, and limits that keep a hostile file from exhausting memory: at most 64 MB downloaded, 256 MB unpacked, 260 entries. Packs live in the app's private storage, one folder per pack (`files/packs/<id>/`); `file` reads one file of a pack, or nothing if it is not there.
+## Constants, root, dir, file (L57–L73)
+The pack file type, the assets that may hold trusted public keys (the project's key, and since B1 the build key of a bundle flavour), the folder of preloaded packs, the names of a bundle's manifest and signature, and limits that keep a hostile file from exhausting memory: at most 64 MB downloaded, 256 MB unpacked, 260 entries. Packs live in the app's private storage, one folder per pack (`files/packs/<id>/`); `file` reads one file of a pack, or nothing if it is not there.
 
-## installed (L71–L90)
+## installed (L75–L94)
 Lists the installed packs by reading each folder's `pack.toml` (kept at install) through the core's TOML reader, with their layout files and emoji names files (by role); a folder without a readable manifest, or one whose name starts with a dot (an install in progress), is skipped.
 
-## trustedKeys (L92–L100)
-Reads the public key(s) built into the app from `keys/pack-public-key.hex` (one 64-digit hex key per line) and returns them as 32-byte keys in a row. Without the file, there is no key and every pack is refused.
+## trustedKeys (L96–L106)
+Reads the public keys built into the app from `keys/pack-public-key.hex` and, in a bundle flavour, `keys/build-public-key.hex` (one 64-digit hex key per line; a missing file adds none) and returns them as 32-byte keys in a row. Without any key every pack is refused.
 
-## read and unzip (L102–L150)
+## read and unzip (L108–L156)
 `read` copies the opened file into memory, giving up past 64 MB. `unzip` unpacks it in memory, refusing folders, names with slashes or a leading dot, repeated names, too many entries or too much unpacked data; nothing is written to storage before the core has checked the pack.
 
-## check (L152–L169)
-Unzips, takes out `pack.toml` and `pack.sig`, and passes them, the remaining files and the trusted keys to the core's `check_pack`. If the core refuses, the reason shown is the core's own message texts (one per problem). Not a zip, or no manifest or signature, means "not a lipika language pack"; no built-in key means the app cannot check packs at all.
+## refused, check and checkBundle (L158–L216)
+`refused` turns a refusal from the core into the reason shown: the core's own message texts, one per problem. `check` unzips; a file holding `bundle.toml` goes to `checkBundle`. Otherwise it takes out `pack.toml` and `pack.sig`, and passes them, the remaining files and the trusted keys to the core's `check_pack`. `checkBundle` (B1) unzips each member file too and passes the core's `check_bundle` one flat list: the member files and their unzipped files as `<member>/<file>`. When the core accepts, each member becomes an accepted pack with its own files, ready to install like a single pack. Not a zip, or no manifest or signature, means "not a lipika language pack"; no built-in key means the app cannot check packs at all.
 
-## install, remove and pageUrl (L171–L207)
+## preloadPending, preloaded and preload (L218–L239)
+B1. A bundle flavour carries its packs in `preload/`. They are installed on first start, and again after the app is updated (the install time Android reports changes), through the normal path: each file is checked by the core (with the build key) and installed when that pack is missing or older than the preloaded one, so a newer version the user installed meanwhile is kept. `preload` is synchronized, so the keyboard and the home screen starting it together never install twice; it records the install time when done, which ends `preloadPending`.
+
+## install, remove and pageUrl (L241–L277)
 `install` writes every file of the accepted pack into a hidden staging folder, then swaps it in for the installed version (moved aside, then deleted), so a failure never leaves half a pack; a newer version simply replaces the older. It then tells the preferences that packs changed and adds the pack's layouts to the end of the layout order (switched on), so the layout list is read again and the keyboard rebuilds. `remove` first switches off the pack's layouts, then deletes its folder. `pageUrl` is the pack page's address with `?installed=<id>:<version>,…` for the installed packs.

@@ -35,22 +35,28 @@ License, version 3 or (at your option) any later version, as stated above.
 Builds the app on every push and pull request, by hand, and when lipika-core announces a release (`core-release`, built against that tag only; nothing is committed).
 
 ## Trigger, permissions, concurrency (L33–L48)
-Read-only token; a newer run for the same ref and event cancels an older one.
+Runs on pushes, pull requests, by hand, and on two messages from the other repositories: `core-release` (a new core tag to build against) and, since B1, `packs-release` (new bundle versions in lipika-packs). Read-only token by default; a newer run for the same ref and event cancels an older one.
 
-## Check out and Core (L58–L77)
-Fetches the pushed commit as in the workshop, then the core (`deps.sh`).
+## Job apk, Check out (L50–L75)
+The build job may write to the repository (only the pin step uses it). It fetches the pushed commit as in the workshop.
 
-## Toolchain, cache, cargo-ndk, Java, Gradle (L79–L109)
+## Pin the packs (L77–L103)
+B1, user-approved automatic commit. On `packs-release`, the step takes the commit the packs workflow sent (it must be a full 40-digit commit id), moves to the newest `main`, and, if `packs-commit` names another commit, writes the new one and commits it as `packs <short-commit>` with the job's own token. Such a commit starts no new workflow run, which is why this same run goes on to build, sign and release. In every run the step reports the commit being built, which the release job checks out.
+
+## Core and packs (L105–L109)
+`deps.sh` fetches the core and, since B1, lipika-packs at the pinned commit.
+
+## Toolchain, cache, cargo-ndk, Java, Gradle (L111–L141)
 Inside the core checkout: its pinned Rust toolchain with the 64-bit ARM Android target, and the runner's newest NDK. The Cargo cache is kept for the core's `target` folder. Then `cargo-ndk`, Java 17 and Gradle 8.11.1.
 
-## Core for Android and APK (L111–L121)
-`cargo ndk` builds the core's C library for `arm64-v8a` at API level 21 inside the core checkout; Gradle builds the release APK from this repository (finding the core through `LIPIKA_CORE`), signed with the debug key.
+## Core for Android and APK (L143–L160)
+`cargo ndk` builds the core's C library for `arm64-v8a` at API level 21 inside the core checkout; Gradle builds the release APK of every flavour from this repository (finding the core through `LIPIKA_CORE` and the packs through `LIPIKA_PACKS`), signed with the debug key. The APKs are collected as `lipika.apk` (the plain app) and `lipika-<bundle>.apk` (the flavour name written back with hyphens), with the bundle list from the pinned packs (`bundles.json`) for the release notes.
 
-## Keep the APK (L123–L128)
-Keeps the APK as a run artifact for two weeks, for testing.
+## Keep the APKs (L162–L167)
+Keeps the APKs and the bundle list as one run artifact for two weeks, for testing.
 
-## Failure summary (L130–L140)
+## Failure summary (L169–L180)
 The shared failure summary, naming the failed steps.
 
-## Job release (L142–L228)
-The project's release process (user decision, S1 step 5a): after the APK job passes on a push to `main` of lipika-keyboard/lipika-android, the job reads `versionName` from `app/build.gradle.kts`. If the release `v<versionName>` does not exist yet, it takes the very APK the build job made and tested (its run artifact), signs it again with the release key (the secrets `ANDROID_KEYSTORE`, base64, and its passwords and alias, through `apksigner` from the runner's Android SDK; the keystore file is deleted right after) and verifies the signature, then creates the release and its tag at this commit with the job's own token, with the APK as `lipika-<tag>.apk`. If it exists, nothing happens. In the workshop's staging run it is a dry run that stops after reading the version. After publishing, it deletes every older release with its files (tags stay; S2).
+## Job release (L182–L280)
+The project's release process (user decision, S1 step 5a, extended in B1): after the APK job passes on a push to `main` of lipika-keyboard/lipika-android, or on a `packs-release`, the job checks out the commit the build job built (on `packs-release`, the new pin commit) and reads `appVersion` from `app/build.gradle.kts`. The release tag is `v<appVersion>+<short packs commit>`, so either a new app version or a new pin gives a new release. If that release does not exist yet, it takes the very APKs the build job made and tested (its run artifact), signs each again with the release key (the secrets `ANDROID_KEYSTORE`, base64, and its passwords and alias, through `apksigner` from the runner's Android SDK; the keystore file is deleted right after) and verifies the signatures, then creates one release with every flavour's APK (user decision: one release, all APKs), named `lipika-<tag>.apk` and `lipika-<bundle>-<tag>.apk`. The notes name the core and packs it was built with and every bundle with its version, app name and packs. If the release exists, nothing happens. In the workshop's staging run it is a dry run that stops after reading the version. After publishing, it deletes every older release with its files (tags stay; S2).

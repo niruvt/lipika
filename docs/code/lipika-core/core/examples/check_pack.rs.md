@@ -37,8 +37,11 @@ A small program, built only by the `packs.yml` workflow, that checks the signed,
 ## key (L37–L47)
 Turns the 64 hex digits of a public key into its 32 bytes, or nothing if the text is not exactly that.
 
-## check (L49–L66)
+## check (L49–L83)
 Reads one staged pack folder: `pack.toml`, `pack.sig`, and every other file in the folder as the pack's files (so an extra file is noticed too). It passes them to `check_pack` with the one trusted key, and returns a line with the accepted pack's id, version, number of files and layouts, or the error IDs with their arguments.
 
-## main (L68–L97)
-Reads the arguments (a usage message and exit code 2 if they are wrong), checks every pack folder in name order, prints one line per pack, and exits with failure if any pack was refused.
+## read_dir_files, check_one_bundle and subfolders (L85–L149)
+B1. A staged bundle folder holds `bundle.toml`, `bundle.sig` and the member `.lipika` files. `check_one_bundle` passes each member file under its name and, beside it, the member's files from the staged packs folder (`<staged>/<id>/`) under `<id>.lipika/<file>`: they are the same bytes that were zipped into the member file, so no unzipping is needed. `read_dir_files` reads a folder's files, `subfolders` lists a folder's subfolders in name order.
+
+## main (L151–L199)
+Reads the arguments (a usage message and exit code 2 if they are wrong), checks every pack folder in name order and, when a third argument names a staged bundles folder, every bundle; it prints one line per pack or bundle and exits with failure if any was refused.

@@ -82,6 +82,12 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         super.onCreate()
         hive = Prefs.hive(this)
         build()
+        if (Packs.preloadPending(this)) {
+            Thread({
+                Packs.preload(this)
+                handler.post { build() }
+            }, "lipika-preload").start()
+        }
     }
 
     override fun onDestroy() {

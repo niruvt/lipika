@@ -43,17 +43,23 @@ Fetches the commit; on a pull request also the base branch, so `pack-check.py --
 ## Core, toolchain, cache and Build (L97–L115)
 Brings in the core (`deps.sh`) with its pinned toolchain and builds the staged packs (`pack-build.py stage`, which runs the checker again).
 
-## Sign (L117–L140)
-With `PUBLISH`, the packs are signed with the secret `PACK_SIGNING_KEY`, and the run fails if its public half differs from `keys/pack-public-key.hex` (the app would refuse the packs); otherwise with a throw-away key, so the check below still runs in full.
+## Sign and zip (L117–L145)
+With `PUBLISH`, the packs are signed with the secret `PACK_SIGNING_KEY`, and the run fails if its public half differs from `keys/pack-public-key.hex` (the app would refuse the packs); otherwise with a throw-away key, so the check below still runs in full. The signed packs are zipped, and then (B1) the bundles are staged from those zips, signed with the same key and zipped too, before the key file is deleted.
 
-## Check with the core, Zip and page (L142–L156)
-Runs the core's `check_pack` example on every staged pack; zips them and writes the pack page and `packs.json`, linking to the `packs` release.
+## Check with the core and Page (L147–L160)
+Runs the core's check example on every staged pack and, since B1, every staged bundle; writes the pack page with its bundles table, `packs.json` and `bundles.json`, linking to the `packs` release.
 
-## Release, Page files and Upload page (L158–L192)
-Only when really signed: replaces the files of the `packs` release (each pack with the type `application/vnd.lipika.pack`, plus `packs.json` and `index.html`) and hands the page to GitHub Pages.
+## Release (L162–L186)
+Only when really signed: first keeps the last release's `bundles.json` (an empty list when there is none), then replaces the files of the `packs` release (each pack and bundle with the type `application/vnd.lipika.pack`, plus `packs.json`, `bundles.json` and `index.html`).
 
-## Failure summary (L194–L208)
+## Token of the release app and Tell the app about changed bundles (L188–L218)
+B1. A short-lived token of the organisation's GitHub App (the secrets `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY`, added by the user) for lipika-android. The bundles whose id and version are not in the last release's list have changed: a member pack or the bundle file changed (a change to a pack outside every bundle changes none). If any did, lipika-android gets `packs-release` with this commit and the changed bundle ids, which pins the commit, rebuilds the APKs and releases them; otherwise the app is left alone.
+
+## Page files and Upload page (L220–L230)
+Hands the page to GitHub Pages.
+
+## Failure summary (L232–L247)
 The shared failure summary, naming the failed steps.
 
-## Job page (L210–L221)
+## Job page (L249–L260)
 After a really signed run, publishes the page at `https://lipika-keyboard.github.io/lipika-packs/`.

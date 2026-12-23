@@ -74,6 +74,12 @@ class HomeActivity : LipikaActivity() {
     override fun onResume() {
         super.onResume()
         build()
+        if (Packs.preloadPending(this)) {
+            Thread({
+                Packs.preload(this)
+                runOnUiThread { if (!isFinishing) build() }
+            }, "lipika-preload").start()
+        }
     }
 
     private fun message(intent: Intent?) {

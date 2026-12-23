@@ -37,32 +37,32 @@ The app's home screen, opened from the launcher (S1). It recreates the idea of t
 ## Imports and fields (L33–L62)
 Android's views and Material's check box, colour lookup, dialog and snackbar. The screen keeps the scroll view (a dragged row must stop it from scrolling) and four colours read from the Material scheme: `ink` for text, `accent` (the primary colour), `onAccent` for text on it, and `card` for the layout list.
 
-## onCreate, onNewIntent, onResume and message (L64–L83)
-The screen is rebuilt whenever it comes back into view (`onResume`), so an installed pack or a switched-on keyboard shows at once. The install screen opens the home screen with a message such as "Hindi installed" attached. Whether the home screen was already open (`onNewIntent`) or starts fresh, the message is shown once as a snackbar, a short note at the bottom of the screen, and then removed so it does not come back.
+## onCreate, onNewIntent, onResume and message (L64–L89)
+The screen is rebuilt whenever it comes back into view (`onResume`), so an installed pack or a switched-on keyboard shows at once. In a bundle flavour whose preloaded packs are not installed yet (B1), they are installed on a background thread and the screen is rebuilt when they are in. The install screen opens the home screen with a message such as "Hindi installed" attached. Whether the home screen was already open (`onNewIntent`) or starts fresh, the message is shown once as a snackbar, a short note at the bottom of the screen, and then removed so it does not come back.
 
-## attr and build (L85–L110)
+## attr and build (L91–L116)
 `attr` looks a colour up in the Material scheme. `build` reads the four colours and stacks: the top bar; the setup button, only while lipika is not yet enabled or not the current keyboard; the list of installed layouts, if there are any; and the add button. `fitBars` pads the whole screen by the system bars, so the top bar sits below the status bar and stays touchable.
 
-## topBar (L112–L128)
+## topBar (L118–L134)
 A gear (⚙) on the left opens the settings screen; the app's name sits in the middle; the copyleft sign (🄯) on the right shows the licences, as on the old home screen.
 
-## setup (L130–L146)
+## setup (L136–L152)
 Asks Android whether lipika is among the enabled keyboards and whether it is the current one. If both, nothing is shown. Otherwise one wide button in the accent colour, with a keyboard (⌨) or switch (⇄) glyph and a short label (the only words on the screen, since this step must be understood): it opens the system's keyboard settings, or the keyboard picker.
 
-## layoutList and layoutRow (L148–L237)
+## layoutList and layoutRow (L154–L243)
 The installed layouts in the user's order, on one rounded card. Each row has a drag handle (≡), a Material check box with the layout's own name (in its own script, so nothing to translate), and, for a layout from a pack, a remove sign (✕) that asks before removing the pack. Unticking the last ticked layout is refused, so one layout always stays on. Dragging the handle moves the row by whole row heights as the finger passes them and saves the new order when the finger lifts.
 
-## actions (L239–L245)
+## actions (L245–L251)
 A round button in the accent colour with a bold plus opens the pack page in the browser. It is 48 dp, or 80 dp and lower on the screen when no language is installed, so it is the obvious first step. Importing a file moved to Settings (A7).
 
-## icon, round, pill, rounded (L247–L284)
+## icon, round, pill, rounded (L253–L290)
 Small builders: a tappable glyph with a spoken description; a round raised glyph button whose glyph is bold, so its stroke matches the other icons'; the wide setup button; a rounded background.
 
-## confirmRemove and showLicences (L286–L312)
+## confirmRemove and showLicences (L292–L318)
 `confirmRemove` asks in a Material dialog before removing a pack (its layouts are switched off first) and rebuilds the screen. `showLicences` shows, under the copyleft sign as title, the app's own licence sentence and then every notice in the app's `licences/` assets, as selectable text.
 
-## openPackPage (L314–L316)
+## openPackPage (L320–L322)
 Opens the pack page with `?installed=…` in the browser.
 
-## dp and constants (L318–L343)
+## dp and constants (L324–L349)
 Converts sizes to pixels, and names the message extra, the glyphs and the sizes.

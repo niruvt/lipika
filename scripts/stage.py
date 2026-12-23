@@ -68,6 +68,7 @@ TREES = {
     ],
     "lipika-packs": [
         ("packs", "packs"),
+        ("bundles", "bundles"),
         ("keys", "keys"),
         ("COPYING", "COPYING"),
         ("scripts/pack-check.py", "scripts/pack-check.py"),
@@ -86,6 +87,7 @@ REWRITES = {
     ("lipika-android", "app/build.gradle.kts"): [
         ("val repoRoot = rootProject.projectDir.parentFile", "val repoRoot = rootProject.projectDir"),
         (".getOrElse(repoRoot)", '.getOrElse(File(repoRoot, "../lipika-core"))'),
+        (".getOrElse(repoRoot.absoluteFile)", '.getOrElse(File(repoRoot, "../lipika-packs"))'),
     ],
 }
 STAGED_WORKFLOWS = {

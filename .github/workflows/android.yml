@@ -39,6 +39,11 @@ on:
       - "ffi/**"
       - "i18n/**"
       - "keys/**"
+      - "packs/**"
+      - "bundles/**"
+      - "scripts/pack-build.py"
+      - "scripts/pack-check.py"
+      - "scripts/pack-sign.sh"
       - "speech/**"
       - "Cargo.toml"
       - "Cargo.lock"
@@ -52,6 +57,11 @@ on:
       - "ffi/**"
       - "i18n/**"
       - "keys/**"
+      - "packs/**"
+      - "bundles/**"
+      - "scripts/pack-build.py"
+      - "scripts/pack-check.py"
+      - "scripts/pack-sign.sh"
       - "speech/**"
       - "Cargo.toml"
       - "Cargo.lock"
@@ -132,7 +142,13 @@ jobs:
         run: |
           cd android
           gradle --no-daemon --console=plain assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/lipika.apk"
+          mkdir -p "$RUNNER_TEMP/apks"
+          for apk in app/build/outputs/apk/*/release/*.apk; do
+            flavour="$(basename "$(dirname "$(dirname "$apk")")" | sed 's/\([A-Z]\)/-\L\1/g')"
+            if [ "$flavour" = lipika ]; then name=lipika; else name="lipika-$flavour"; fi
+            cp "$apk" "$RUNNER_TEMP/apks/$name.apk"
+          done
+          ls -l "$RUNNER_TEMP/apks"
 
       - name: Release
         id: release
@@ -142,7 +158,7 @@ jobs:
         run: |
           {
             gh release delete android-latest --yes --cleanup-tag || true
-            gh release create android-latest "$RUNNER_TEMP/lipika.apk" \
+            gh release create android-latest "$RUNNER_TEMP"/apks/*.apk \
               --title "lipika for Android (latest main)" \
               --notes "Release build of ${GITHUB_SHA} (signed with the repository's debug key)." \
               --target "$GITHUB_REF_NAME" --prerelease

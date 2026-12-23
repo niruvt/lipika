@@ -43,14 +43,14 @@ The logical state of §5.3: layout, screen, pressed key, the running conversion 
 ## layout, emoji_all, layout_info and conversion_source (L135–L220)
 The whole active layout as shells need it: names, short name, script, direction, swipe permission, backspace default and modes, word sources, the conversion engine and its sources, languages, spoken names, groups, preview, array templates, screens and swipe screens, the physical section and IPA. `emoji_all` (A7) writes the emoji categories, each with its name and its emojis (text, name, variants); `layout_info` lists every loaded layout's header (ID, name, display names, short name, word sources, conversion sources, affix file), and `conversion_source` names a conversion file's format (`table` or `skk`).
 
-## pack (L222–L236)
-An accepted language pack as JSON: id, name, version, format, the IDs of its layouts, and its files with path, role name, SHA-256 and licence.
+## pack and bundle (L222–L252)
+An accepted language pack as JSON: id, name, version, format, the IDs of its layouts, and its files with path, role name, SHA-256 and licence. `bundle` (B1) writes an accepted bundle: id, name, version, its members (id, version, file name, hash) and each member pack in the same form as `pack`.
 
-## modes and completions (L238–L247)
+## modes and completions (L254–L263)
 Backspace modes as names; completions as `[word, frequency]` pairs, empty when the layout has no lexicon.
 
-## screens, key, array, physical (L249–L298)
+## screens, key, array, physical (L265–L314)
 Each screen is a list of keys in order; each key gives its ID, source key, text, label, combining flag, array, swipeability, the screen it opens, its action and its long-press.
 
-## action_name, format_name, role_name (L300–L333)
+## action_name, format_name, role_name (L316–L349)
 The names used in layout files, so the JSON reads like the TOML. The role `affixes` is named too. The key action `layouts` is named too.

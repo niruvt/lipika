@@ -32,7 +32,7 @@ use std::fs;
 use std::path::Path;
 use std::process::ExitCode;
 
-use lipika_core::pack::{check_pack, PUBLIC_KEY_BYTES};
+use lipika_core::pack::{check_bundle, check_pack, PUBLIC_KEY_BYTES};
 
 fn key(hex: &str) -> Option<[u8; PUBLIC_KEY_BYTES]> {
     let digits = hex.trim();
@@ -82,24 +82,87 @@ fn check(folder: &Path, trusted: &[[u8; PUBLIC_KEY_BYTES]]) -> Result<String, St
     }
 }
 
+fn read_dir_files(folder: &Path) -> Result<Vec<(String, Vec<u8>)>, String> {
+    let mut files = Vec::new();
+    for entry in fs::read_dir(folder).map_err(|e| e.to_string())? {
+        let path = entry.map_err(|e| e.to_string())?.path();
+        let name = path
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        let bytes = fs::read(&path).map_err(|e| format!("{name}: {e}"))?;
+        files.push((name, bytes));
+    }
+    Ok(files)
+}
+
+fn check_one_bundle(
+    folder: &Path,
+    packs: &Path,
+    trusted: &[[u8; PUBLIC_KEY_BYTES]],
+) -> Result<String, String> {
+    let mut manifest = Vec::new();
+    let mut signature = Vec::new();
+    let mut files = Vec::new();
+    for (name, bytes) in read_dir_files(folder)? {
+        match name.as_str() {
+            "bundle.toml" => manifest = bytes,
+            "bundle.sig" => signature = bytes,
+            _ => {
+                let id = name.strip_suffix(".lipika").unwrap_or(&name).to_string();
+                for (inner, content) in read_dir_files(&packs.join(&id))? {
+                    files.push((format!("{name}/{inner}"), content));
+                }
+                files.push((name, bytes));
+            }
+        }
+    }
+    let given: Vec<(&str, &[u8])> = files
+        .iter()
+        .map(|(n, b)| (n.as_str(), b.as_slice()))
+        .collect();
+    match check_bundle(&manifest, &signature, &given, trusted) {
+        Ok(bundle) => Ok(format!(
+            "bundle {} {} ({} packs)",
+            bundle.id,
+            bundle.version,
+            bundle.packs.len()
+        )),
+        Err(errors) => Err(errors
+            .iter()
+            .map(|m| format!("{} {:?}", m.id, m.args))
+            .collect::<Vec<_>>()
+            .join("; ")),
+    }
+}
+
+fn subfolders(dir: &str) -> Result<Vec<std::path::PathBuf>, String> {
+    let mut folders: Vec<_> = fs::read_dir(dir)
+        .map_err(|e| format!("{dir}: {e}"))?
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.is_dir())
+        .collect();
+    folders.sort();
+    Ok(folders)
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let (Some(dir), Some(trusted)) = (args.first(), args.get(1).and_then(|h| key(h))) else {
-        eprintln!("usage: check_pack <staged-packs-folder> <public-key-hex>");
+        eprintln!(
+            "usage: check_pack <staged-packs-folder> <public-key-hex> [<staged-bundles-folder>]"
+        );
         return ExitCode::from(2);
     };
-    let mut folders: Vec<_> = match fs::read_dir(dir) {
-        Ok(list) => list
-            .filter_map(Result::ok)
-            .map(|e| e.path())
-            .filter(|p| p.is_dir())
-            .collect(),
+    let folders = match subfolders(dir) {
+        Ok(list) => list,
         Err(e) => {
-            eprintln!("{dir}: {e}");
+            eprintln!("{e}");
             return ExitCode::from(2);
         }
     };
-    folders.sort();
     let mut failed = false;
     for folder in &folders {
         match check(folder, &[trusted]) {
@@ -107,6 +170,24 @@ fn main() -> ExitCode {
             Err(line) => {
                 failed = true;
                 println!("error {}: {line}", folder.display());
+            }
+        }
+    }
+    if let Some(bundles) = args.get(2) {
+        let list = match subfolders(bundles) {
+            Ok(list) => list,
+            Err(e) => {
+                eprintln!("{e}");
+                return ExitCode::from(2);
+            }
+        };
+        for folder in &list {
+            match check_one_bundle(folder, Path::new(dir), &[trusted]) {
+                Ok(line) => println!("ok {line}"),
+                Err(line) => {
+                    failed = true;
+                    println!("error {}: {line}", folder.display());
+                }
             }
         }
     }

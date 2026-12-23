@@ -34,20 +34,20 @@ License, version 3 or (at your option) any later version, as stated above.
 
 Builds the exact trees of the three lipika repositories under `publish/` in the workshop (milestone S1), with their story docs and a staging workflow for each, so everything is tested here before anything goes to the lipika repositories. Run by hand after a change to the workshop's code: `python3 -I scripts/stage.py publish`, then commit `publish/`, `docs/code/lipika-*/` and the staging workflows. It only copies and rewrites text; it builds nothing.
 
-## Paths and the tree tables (L31–L96)
-`ROOT` is the workshop and `HEADER` the licence header. `TREES` lists, per repository, which workshop file or folder goes where: lipika-core gets the Cargo workspace, `core`, `ffi`, the UI messages, the spoken names and the emoji data; lipika-android gets the Gradle project from `android/` at its top level, the pack public key, the icon files as they are and the hive script; lipika-packs gets the pack folders, the pack scripts and the public key. Each gets `COPYING`, the licence header and the failure-summary script. `LEFT_OUT` keeps README files out (the lipika repositories hold no documentation). `REWRITES` changes two lines of the app's build file, because in lipika-android the Gradle project is the repository itself and the core is expected beside it. `STAGED_WORKFLOWS` names the workflow of each tree that the workshop runs as its staging workflow.
+## Paths and the tree tables (L31–L98)
+`ROOT` is the workshop and `HEADER` the licence header. `TREES` lists, per repository, which workshop file or folder goes where: lipika-core gets the Cargo workspace, `core`, `ffi`, the UI messages, the spoken names and the emoji data; lipika-android gets the Gradle project from `android/` at its top level, the pack public key, the icon files as they are and the hive script; lipika-packs gets the pack folders, the bundle files (B1), the pack scripts and the public key. Each gets `COPYING`, the licence header and the failure-summary script. `LEFT_OUT` keeps README files out (the lipika repositories hold no documentation). `REWRITES` changes three lines of the app's build file, because in lipika-android the Gradle project is the repository itself and the core and the packs (B1) are expected beside it. `STAGED_WORKFLOWS` names the workflow of each tree that the workshop runs as its staging workflow.
 
-## tracked and mapped (L98–L108)
+## tracked and mapped (L100–L110)
 `tracked` lists the files git knows in the workshop, so nothing untracked (build output, keys) is ever copied. `mapped` gives, for each such file, its path in a tree.
 
-## copy_tree (L111–L139)
+## copy_tree (L113–L141)
 Empties the tree, copies the mapped files (except README files), then the tree's own files from `stage/<repo>/` (its workflows, its dependency script, its `.gitignore`, `core-version`), and applies the rewrites, stopping if a line to rewrite is not found exactly once. It returns which workshop file became which tree file, for the docs.
 
-## copy_docs (L142–L152)
+## copy_docs (L144–L154)
 Copies the story doc of every copied file to `docs/code/<repo>/<path>.md`, renaming its title, unless a doc is already there (the tree's own files and rewritten ones have hand-written docs).
 
-## staged_workflow (L155–L188)
+## staged_workflow (L157–L190)
 Turns a tree's workflow into a workshop workflow `stage-<repo>.yml`: it runs on pushes to `main` that change `publish/` and by hand, may only read, sets `LIPIKA_STAGE` to the `publish/` folder (so the dependency scripts use the sibling trees instead of cloning the lipika repositories), runs every step inside `publish/<repo>` except the checkout, which fetches the workshop itself, and drops the packs' page job. Signing with the real key and pages are skipped, since they run only in the lipika repositories; the release jobs run as dry runs that stop before creating anything.
 
-## main (L191–L204)
+## main (L193–L205)
 Builds each tree, copies its docs and writes its staging workflow, printing how many files each tree has.

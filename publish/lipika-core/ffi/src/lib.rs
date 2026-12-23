@@ -36,7 +36,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use lipika_core::layout::{WordFormat, WordRole};
 use lipika_core::message::ids;
-use lipika_core::pack::{check_pack, PUBLIC_KEY_BYTES};
+use lipika_core::pack::{check_bundle, check_pack, PUBLIC_KEY_BYTES};
 use lipika_core::shell::read_shell_config;
 use lipika_core::{text, Action, Engine, Message};
 use serde_json::Value;
@@ -563,26 +563,85 @@ pub unsafe extern "C" fn lp_check_pack(
     key_count: usize,
     out: *mut LpBuffer,
 ) -> i32 {
+    let input = CheckInput {
+        manifest,
+        signature,
+        paths,
+        contents,
+        file_count,
+        keys,
+        key_count,
+    };
+    unsafe {
+        check_signed(input, out, |m, s, f, t| match check_pack(m, s, f, t) {
+            Ok(pack) => (LP_OK, json::pack(&pack)),
+            Err(errors) => (LP_ERROR, json::messages(&errors, None)),
+        })
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn lp_check_bundle(
+    manifest: LpStr,
+    signature: LpStr,
+    paths: *const LpStr,
+    contents: *const LpStr,
+    file_count: usize,
+    keys: *const u8,
+    key_count: usize,
+    out: *mut LpBuffer,
+) -> i32 {
+    let input = CheckInput {
+        manifest,
+        signature,
+        paths,
+        contents,
+        file_count,
+        keys,
+        key_count,
+    };
+    unsafe {
+        check_signed(input, out, |m, s, f, t| match check_bundle(m, s, f, t) {
+            Ok(bundle) => (LP_OK, json::bundle(&bundle)),
+            Err(errors) => (LP_ERROR, json::messages(&errors, None)),
+        })
+    }
+}
+
+struct CheckInput {
+    manifest: LpStr,
+    signature: LpStr,
+    paths: *const LpStr,
+    contents: *const LpStr,
+    file_count: usize,
+    keys: *const u8,
+    key_count: usize,
+}
+
+type Checker = fn(&[u8], &[u8], &[(&str, &[u8])], &[[u8; PUBLIC_KEY_BYTES]]) -> (i32, Value);
+
+unsafe fn check_signed(input: CheckInput, out: *mut LpBuffer, checker: Checker) -> i32 {
     if out.is_null() {
         return LP_NULL_ARGUMENT;
     }
     let result = catch_unwind(AssertUnwindSafe(|| {
         let read = || -> Result<_, Bad> {
-            let manifest = unsafe { arg_bytes(manifest, "manifest") }?;
-            let signature = unsafe { arg_bytes(signature, "signature") }?;
-            let paths = unsafe { list(paths, file_count, "paths") }?;
-            let contents = unsafe { list(contents, file_count, "contents") }?;
-            let mut files = Vec::with_capacity(file_count);
+            let manifest = unsafe { arg_bytes(input.manifest, "manifest") }?;
+            let signature = unsafe { arg_bytes(input.signature, "signature") }?;
+            let paths = unsafe { list(input.paths, input.file_count, "paths") }?;
+            let contents = unsafe { list(input.contents, input.file_count, "contents") }?;
+            let mut files = Vec::with_capacity(input.file_count);
             for (path, bytes) in paths.iter().zip(contents) {
                 files.push((unsafe { arg_text(*path, "paths") }?, unsafe {
                     arg_bytes(*bytes, "contents")
                 }?));
             }
-            let key_bytes = key_count
+            let key_bytes = input
+                .key_count
                 .checked_mul(PUBLIC_KEY_BYTES)
                 .ok_or(Bad::Value("keys"))?;
-            let raw = unsafe { list(keys, key_bytes, "keys") }?;
-            let trusted: Vec<[u8; PUBLIC_KEY_BYTES]> = (0..key_count)
+            let raw = unsafe { list(input.keys, key_bytes, "keys") }?;
+            let trusted: Vec<[u8; PUBLIC_KEY_BYTES]> = (0..input.key_count)
                 .map(|i| {
                     let mut key = [0u8; PUBLIC_KEY_BYTES];
                     key.copy_from_slice(&raw[i * PUBLIC_KEY_BYTES..(i + 1) * PUBLIC_KEY_BYTES]);
@@ -591,17 +650,15 @@ pub unsafe extern "C" fn lp_check_pack(
                 .collect();
             Ok((manifest, signature, files, trusted))
         };
-        let (manifest, signature, files, trusted) = match read() {
-            Ok(parts) => parts,
+        match read() {
+            Ok((manifest, signature, files, trusted)) => {
+                checker(manifest, signature, &files, &trusted)
+            }
             Err(bad) => {
                 let mut errors = Vec::new();
                 let code = status(Fail::Bad(bad), &mut errors);
-                return (code, json::messages(&errors, None));
+                (code, json::messages(&errors, None))
             }
-        };
-        match check_pack(manifest, signature, &files, &trusted) {
-            Ok(pack) => (LP_OK, json::pack(&pack)),
-            Err(errors) => (LP_ERROR, json::messages(&errors, None)),
         }
     }));
     let (code, value) = match result {

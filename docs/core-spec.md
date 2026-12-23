@@ -140,6 +140,18 @@ licence = "GPL-3.0-or-later"         # SPDX expression of this file
 ```
 - `pack.sig` is an Ed25519 signature of the exact bytes of `pack.toml`, stored as 96 bytes: the signer's 32-byte public key, then the 64-byte signature (so an unknown key and a bad signature are told apart). File paths are plain names (letters, digits, `.`, `_`, `-`; no folders). Shells pass the trusted public keys (built into the app) to the core; the private key is held only by the project's CI.
 - Core interface (pure, no I/O): `check_pack(manifest, signature, [(path, bytes)…], trusted_keys)` checks the signature, every file's hash, that the files are exactly those listed, that `format` is not newer than the core's `LAYOUT_FORMAT`, and validates every layout (§3.5); it returns the pack's id, version, name, layouts and files by role, or an error naming what failed. Shells unzip and store; they never trust a pack the core has not accepted.
+- **Bundles** (B1): a bundle is a named set of packs, written by hand as `bundles/<id>.toml` in lipika-packs (`version`, `id`, `app_id`, `app_name`, `packs`; the checker requires an existing pack for every entry, unique `id` and `app_id`, an `id` that is no pack's, the naming rules, and a raised `version` whenever the file changes). Its **bundle version** is never written by hand: `<version>.<sum of the member packs' versions>` (e.g. `1.23`), so it rises whenever the file or a member changes. The builder also writes a **bundle pack** `<id>.lipika`: a zip holding `bundle.toml`, `bundle.sig` (same 96-byte form as `pack.sig`, signing `bundle.toml`) and the member `.lipika` files:
+```toml
+id = "indo-aryan"
+name = "लिपिका"
+version = "1.23"
+[[member]]
+id = "hindi"
+version = 2
+path = "hindi.lipika"
+sha256 = "…"                        # of the member .lipika file
+```
+- Core interface: `check_bundle(manifest, signature, [(path, bytes)…], trusted_keys)`. The files are one flat list: each member `.lipika` file under its own name, and that member's unzipped files under `<member path>/<file>` (e.g. `hindi.lipika/pack.toml`). It checks the bundle's signature, that the member files are exactly those listed with matching hashes, then each member with `check_pack`, whose id and version must equal the bundle's entry; it returns the bundle's id, name, version and the accepted packs, or every error found. Any shell can install a bundle pack: it installs each member as if opened alone.
 - The emoji list and the English emoji names are data of the core (`emoji/` in lipika-core, with `emoji/sources.toml` naming their sources and licences), shipped by every shell, so emoji works with no pack installed (S2). Each language pack carries its own language's emoji names (`role = emoji_names`, e.g. `imported/names-mr.tsv.gz` in the Marathi pack). The shell passes a pack's names to the core **only while at least one of its layouts is enabled** (plus English and the UI locale), so a pack that is installed but switched off costs nothing in search. A pack without an emoji names file is normal: no error, no warning, its language is simply not searchable.
 - `role = placement`: shell data for one platform, e.g. `touch.toml` (where each key of each screen sits on a touchscreen); the core only checks that it parses as TOML and carries the pack's version.
 - **Pack sources** (the folder `packs/<id>/` in the repository, from which CI builds the `.lipika` file):
@@ -651,6 +663,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 79. Installed layouts: an engine created from the bytes of installed layouts, without a master `layouts` list, orders them by `layout_order`, then by master order for named ones, then by id; a pack-installed layout behaves exactly as the same layout bundled.
 80. Emoji search in several languages: with English and Marathi names loaded, `smile` and `स्मित` both return 😊 (or whichever emoji the CLDR data gives both names); with only English loaded, `स्मित` returns nothing.
 81. `emoji_all()` lists every category in Unicode order with all its emojis and variants (no `Component` group); `state().emoji` carries no category emojis.
+82. Bundle check (B1): `check_bundle` accepts a signed bundle whose members match their hashes and pass `check_pack` with the listed ids and versions, and returns its packs; it rejects a bad bundle signature, a missing, extra or altered member file, a member that fails `check_pack`, and a member whose id or version differs from `bundle.toml`.
 80. Lattice conversion (J1): with a small dictionary, a typed phrase converts into segments (きょうは / いい / てんきです → 今日はいい天気です); space cycles the focused segment's candidates; focus and resize events re-cut the segments; backspace returns to the reading; a picked non-first candidate is learned and wins next time (not with learning off); with the bundled NAIST-jdic data, きょうはいいてんきです converts to 今日はいい天気です or 今日は良い天気です (NAIST-jdic has no common hiragana いい).
 
 **Robustness**

@@ -34,20 +34,20 @@ License, version 3 or (at your option) any later version, as stated above.
 
 Builds the Android app on pushes to `main` and on pull requests that can change it, and publishes builds of `main` (user decision, A1).
 
-## Trigger, permissions, concurrency (L31–L71)
-Runs on pushes to `main` and on pull requests that touch something the APK is built from: the app, the core and ffi crates, the data packed into the app (`i18n`, `keys`, `speech`), the Cargo files, the toolchain pin, or this workflow and its failure script. A documentation-only change skips it. Runs for different branches or pull requests do not cancel each other. `workflow_dispatch` adds a "Run workflow" button on the Actions tab for a manual build. It may write releases. A newer push cancels a running build.
+## Trigger, permissions, concurrency (L31–L81)
+Runs on pushes to `main` and on pull requests that touch something the APK is built from: the app, the core and ffi crates, the data packed into the app (`i18n`, `keys`, `speech`, and since B1 the pack sources, the bundle files and the pack scripts the bundle flavours are built with), the Cargo files, the toolchain pin, or this workflow and its failure script. A documentation-only change skips it. Runs for different branches or pull requests do not cancel each other. `workflow_dispatch` adds a "Run workflow" button on the Actions tab for a manual build. It may write releases. A newer push cancels a running build.
 
-## Setup (L73–L121)
+## Setup (L83–L131)
 Fetches the commit the run is for with plain `git`, as the CI workflow does (the repository uses SHA-256 object names, which `actions/checkout` cannot fetch), uses the pinned Rust toolchain with the 64-bit ARM Android target, points to the runner's newest NDK, caches Cargo's work, and installs `cargo-ndk`, Java 17 and Gradle 8.11.1.
 
-## Core for Android (L123–L128)
+## Core for Android (L133–L138)
 `cargo ndk` builds the ffi crate for 64-bit ARM (`arm64-v8a`, nearly every phone in use) at API level 21 in release mode. Only one target is built to keep CI short (user decision); 32-bit ARM and x86_64 for emulators can be added back here, in the toolchain step and in the app's `abiFilters`.
 
-## APK (L130–L135)
-Gradle builds the release APK (A5; signed with the repository's debug key so it installs over earlier builds), which also builds `bridge.c` against the core, and copies it as `lipika.apk`.
+## APK (L140–L151)
+Gradle builds the release APK (A5; signed with the repository's debug key so it installs over earlier builds), which also builds `bridge.c` against the core. Since B1 it builds every flavour (the plain app and one per bundle, with its packs preloaded from the workshop's own pack sources) and copies them as `lipika.apk` and `lipika-<bundle>.apk`.
 
-## Release (L137–L149)
-Skipped on pull requests. Replaces the release `android-latest` with one holding only `lipika.apk` (its notes say it is a release build), marked as a pre-release and tagged on `main` (a SHA-256 commit name cannot be passed to GitHub's release API). GitHub always adds source archives to a release; those cannot be removed.
+## Release (L153–L165)
+Skipped on pull requests. Replaces the release `android-latest` with one holding the APKs of every flavour (its notes say it is a release build), marked as a pre-release and tagged on `main` (a SHA-256 commit name cannot be passed to GitHub's release API). GitHub always adds source archives to a release; those cannot be removed.
 
-## Failure summary (L151–L161)
+## Failure summary (L167–L177)
 On failure, the shared summary script reports the failed steps of this workflow as the `failure-summary` annotation.

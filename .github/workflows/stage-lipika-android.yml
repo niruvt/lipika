@@ -53,6 +53,10 @@ jobs:
   apk:
     name: APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.pin.outputs.sha }}
     defaults:
       run:
         shell: bash
@@ -74,7 +78,35 @@ jobs:
           git remote set-url origin "$url"
           echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
 
-      - name: Core
+      - name: Pin the packs
+        id: pin
+        env:
+          TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          COMMIT: ${{ github.event.client_payload.commit }}
+          BUNDLES: ${{ github.event.client_payload.bundles }}
+        run: |
+          {
+            if [ "$EVENT" = repository_dispatch ] && [ "$ACTION" = packs-release ]; then
+              if ! printf '%s' "$COMMIT" | grep -Eq '^[0-9a-f]{40}$'; then
+                echo "packs-release without a full commit id."
+                exit 1
+              fi
+              git fetch -q --depth 1 origin main
+              git checkout -q FETCH_HEAD
+              if [ "$(tr -d ' \n' < packs-commit)" != "$COMMIT" ]; then
+                echo "$COMMIT" > packs-commit
+                git -c user.name="lipika" -c user.email="lipika@users.noreply.github.com" \
+                  commit -q -m "packs ${COMMIT:0:7}" packs-commit
+                git push -q "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
+                echo "pinned lipika-packs $COMMIT (changed bundles: $BUNDLES)"
+              fi
+            fi
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          } 2>&1 | tee "$RUNNER_TEMP/pin.log"
+
+      - name: Core and packs
         id: deps
         env:
           CORE_REF: ${{ github.event.client_payload.tag }}
@@ -122,21 +154,29 @@ jobs:
         id: gradle
         run: |
           gradle --no-daemon --console=plain assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"
-          cp app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/lipika.apk"
+          mkdir -p "$RUNNER_TEMP/apks"
+          for apk in app/build/outputs/apk/*/release/*.apk; do
+            flavour="$(basename "$(dirname "$(dirname "$apk")")" | sed 's/\([A-Z]\)/-\L\1/g')"
+            if [ "$flavour" = lipika ]; then name=lipika; else name="lipika-$flavour"; fi
+            cp "$apk" "$RUNNER_TEMP/apks/$name.apk"
+          done
+          python3 -I "$LIPIKA_PACKS/scripts/pack-build.py" bundles "$LIPIKA_PACKS/packs" > "$RUNNER_TEMP/apks/bundles.json"
+          ls -l "$RUNNER_TEMP/apks"
 
-      - name: Keep the APK
+      - name: Keep the APKs
         uses: actions/upload-artifact@v6
         with:
-          name: lipika-apk
-          path: ${{ runner.temp }}/lipika.apk
+          name: lipika-apks
+          path: ${{ runner.temp }}/apks
           retention-days: 14
 
       - name: Failure summary
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out deps:Core toolchain:Toolchain ndk:Core-for-Android gradle:APK"
+          STEPS: "checkout:Check-out pin:Pin-packs deps:Core-and-packs toolchain:Toolchain ndk:Core-for-Android gradle:APK"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
+          OUTCOME_PIN: ${{ steps.pin.outcome }}
           OUTCOME_DEPS: ${{ steps.deps.outcome }}
           OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}
           OUTCOME_NDK: ${{ steps.ndk.outcome }}
@@ -146,7 +186,9 @@ jobs:
   release:
     name: Release
     needs: apk
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'repository_dispatch' && github.event.action == 'packs-release')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -160,16 +202,17 @@ jobs:
         working-directory: ${{ github.workspace }}
         env:
           TOKEN: ${{ github.token }}
+          SHA: ${{ needs.apk.outputs.sha }}
         run: |
           url="https://github.com/${GITHUB_REPOSITORY}.git"
           auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           {
             git clone -q --depth 1 --no-checkout "$auth" .
-            git fetch -q --depth 1 origin "$GITHUB_SHA"
+            git fetch -q --depth 1 origin "$SHA"
             git checkout -q FETCH_HEAD
           } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
           git remote set-url origin "$url"
-          echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
+          echo "HEAD $(git rev-parse HEAD), built $SHA"
 
       - name: Version
         id: version
@@ -177,15 +220,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ github.repository != 'lipika-keyboard/lipika-android' }}
         run: |
-          version="$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)"
+          version="$(sed -n 's/^val appVersion = "\(.*\)"/\1/p' app/build.gradle.kts)"
           if [ -z "$version" ]; then
-            echo "No versionName in app/build.gradle.kts."
+            echo "No appVersion in app/build.gradle.kts."
             exit 1
           fi
-          tag="v$version"
+          tag="v$version+$(cut -c1-7 packs-commit)"
           new=true
           if [ "$DRY_RUN" = true ]; then
-            echo "Dry run: would release $tag at $GITHUB_SHA unless it exists."
+            echo "Dry run: would release $tag at $(git rev-parse HEAD) unless it exists."
             new=false
           elif gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             echo "$tag is already released."
@@ -194,12 +237,12 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "new=$new" >> "$GITHUB_OUTPUT"
 
-      - name: The tested APK
+      - name: The tested APKs
         if: steps.version.outputs.new == 'true'
         uses: actions/download-artifact@v5
         with:
-          name: lipika-apk
-          path: ${{ runner.temp }}/apk
+          name: lipika-apks
+          path: ${{ runner.temp }}/apks
 
       - name: Sign with the release key
         if: steps.version.outputs.new == 'true'
@@ -212,11 +255,15 @@ jobs:
         run: |
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
           printf '%s' "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
-          "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$ANDROID_KEY_ALIAS" \
-            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
-            --out "$RUNNER_TEMP/lipika-$TAG.apk" "$RUNNER_TEMP/apk/lipika.apk"
+          mkdir -p "$RUNNER_TEMP/signed"
+          for apk in "$RUNNER_TEMP"/apks/*.apk; do
+            out="$RUNNER_TEMP/signed/$(basename "$apk" .apk)-$TAG.apk"
+            "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+              --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
+              --out "$out" "$apk"
+            "$tools/apksigner" verify "$out"
+          done
           rm -f "$RUNNER_TEMP/release.jks"
-          "$tools/apksigner" verify "$RUNNER_TEMP/lipika-$TAG.apk"
 
       - name: GitHub release
         if: steps.version.outputs.new == 'true'
@@ -224,8 +271,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
-          gh release create "$TAG" "$RUNNER_TEMP/lipika-$TAG.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "lipika $TAG" --notes "lipika for Android $TAG, built with lipika-core v$(tr -d ' \n' < core-version)."
+          notes="lipika for Android $TAG, built with lipika-core v$(tr -d ' \n' < core-version) and lipika-packs $(cut -c1-7 packs-commit)."
+          notes="$notes One APK per flavour: lipika without languages, and one per bundle with its languages preloaded:"
+          notes="$notes$(python3 -I -c 'import json, sys
+          for b in json.load(open(sys.argv[1])):
+              print(" lipika-%s %s (%s: %s);" % (b["id"], b["version"], b["app_name"], ", ".join(b["packs"])), end="")' "$RUNNER_TEMP/apks/bundles.json")"
+          gh release create "$TAG" "$RUNNER_TEMP"/signed/*.apk --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" \
+            --title "lipika $TAG" --notes "$notes"
           for old in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName -q '.[].tagName'); do
             if [ "$old" != "$TAG" ]; then
               gh release delete "$old" --repo "$GITHUB_REPOSITORY" --yes

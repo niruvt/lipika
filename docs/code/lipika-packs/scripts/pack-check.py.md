@@ -34,26 +34,32 @@ License, version 3 or (at your option) any later version, as stated above.
 
 Checks the pack source folders under `packs/` against the rules of spec §3.1g ("Pack sources", milestone R1), so that a contributor's pull request shows at once whether a pack is acceptable. It prints one line per problem and fails if there is any. It runs on its own (`pack-check.py packs`, or with `--base <git-ref>` on a pull request) and from the builder, which refuses to build when it finds a problem.
 
-## Imports and constants (L31–L41)
-Python's own regular expressions, TOML reader and paths, plus `git` through `subprocess` for the version comparison. `NAME` is the naming rule for hand-written files: lowercase letters and hyphens, one extension. `STANDARD` lets the usual source-file names through (`README`, `COPYING`, `LICENSE`, `MANIFEST`, `AUTHORS`, `NOTICE`, `CHANGELOG`, with any ending; user decision): they need no version and are not packed. `SOURCE` is the source manifest's name, `IMPORTED` the one allowed folder, and `VERSION_LINE` the version line of a non-TOML hand-written file (`# version = N`).
+## Imports and constants (L31–L45)
+Python's own regular expressions, TOML reader and paths, plus `git` through `subprocess` for the version comparison. `NAME` is the naming rule for hand-written files: lowercase letters and hyphens, one extension. `STANDARD` lets the usual source-file names through (`README`, `COPYING`, `LICENSE`, `MANIFEST`, `AUTHORS`, `NOTICE`, `CHANGELOG`, with any ending; user decision): they need no version and are not packed. `SOURCE` is the source manifest's name, `IMPORTED` the one allowed folder, and `VERSION_LINE` the version line of a non-TOML hand-written file (`# version = N`). B1 adds the bundles folder's name, the fields a bundle file has, the form of an Android application id, and the plain app's own id, which no bundle may take.
 
-## standard (L44–L45)
+## standard (L48–L49)
 Says whether a name is one of those standard names.
 
-## file_version (L48–L67)
+## file_version (L52–L71)
 Finds the version a hand-written file carries. A TOML file must have a top-level whole number `version`; any other file must be text with a line `# version = N` among its opening comment lines (after the licence header); the search stops at the first line that is neither a comment nor blank. It returns the number, or a short reason why there is none (not TOML, not text, no version line), which becomes the problem's wording.
 
-## read_source (L70–L90)
+## read_source (L74–L94)
 Reads `pack.toml`: it must exist and parse, its `id` must equal the folder name, and it needs a `name`, a whole-number `version` of at least 1 and a `licence` for the hand-written files. Without a usable version the folder's other checks are skipped, since they all compare against it.
 
-## check_folder (L93–L140)
+## check_folder (L97–L144)
 The rules for one folder, in order. Every top-level entry other than `pack.toml` and the standard names is looked at: a folder other than `imported/` is refused; a file must follow the naming rule and carry the same version as `pack.toml`, and a mismatch names the file and both numbers. Then the `[[imported]]` list: each entry needs a path (listed once), a licence and a source. Then the files under `imported/` (no subfolders) are compared with the list in both directions, and a name that is both hand-written and imported is refused, since the built pack has no folders and both would land on the same path.
 
-## base_version and check_raised (L143–L160)
+## base_version and check_raised (L147–L164)
 For pull requests. `git diff --quiet` tells whether anything in the pack's folder differs from the base branch; if so, the base branch's `pack.toml` is read with `git show`, and the pack's version must be higher than that one. A pack that is new on the branch has no base version and passes.
 
-## folders and check (L163–L175)
-`folders` lists the pack folders in name order. `check` runs the folder rules on each, and the version comparison only on folders that passed them, and returns all problems together.
+## bundles_dir, read_bundle and check_bundles (L167–L237)
+B1. Bundle files live in `bundles/` beside `packs/` (in the workshop and in lipika-packs alike); without that folder there is nothing to check. Each file must be `<id>.toml` following the naming rule, readable TOML with exactly the five fields, and: a whole `version` of at least 1; an `id` equal to the file name and different from every pack id (both name a `.lipika` file on the release); an `app_id` that is a valid Android application id, not the plain app's and not shared with another bundle; an `app_name`; and a non-empty `packs` list of existing packs, none twice. With a base branch, a changed bundle file must have a higher version than there.
 
-## main (L178–L190)
-Checks the arguments, prints each problem with the prefix `pack-check:`, and exits with a failure if there was any; otherwise it says that all packs pass.
+## bundles (L240–L259)
+Lists the bundles for the builder and the Android build: for each file in name order, its id, app id and app name, its own version, the bundle version (`<version>.<sum of the member packs' versions>`, so it rises whenever the file or any member changes), and its packs in name order.
+
+## folders and check (L262–L274)
+`folders` lists the pack folders in name order. `check` runs the folder rules on each, and the version comparison only on folders that passed them, then the bundle checks, and returns all problems together.
+
+## main (L277–L289)
+Checks the arguments, prints each problem with the prefix `pack-check:`, and exits with a failure if there was any; otherwise it says that all packs and bundles pass.

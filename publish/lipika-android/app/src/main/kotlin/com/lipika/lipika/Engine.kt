@@ -283,7 +283,13 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
             return engine
         }
 
-        fun checkPack(manifest: ByteArray, signature: ByteArray, files: Map<String, ByteArray>, keys: ByteArray): Pair<Int, String> {
+        fun checkPack(
+            manifest: ByteArray,
+            signature: ByteArray,
+            files: Map<String, ByteArray>,
+            keys: ByteArray,
+            bundle: Boolean = false,
+        ): Pair<Int, String> {
             val paths = files.keys.toList()
             val raw = Native.checkPack(
                 manifest,
@@ -291,6 +297,7 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
                 Array(paths.size) { utf8(paths[it]) },
                 Array(paths.size) { files.getValue(paths[it]) },
                 keys,
+                bundle,
             )
             val status = ByteBuffer.wrap(raw).order(ByteOrder.nativeOrder()).int
             return status to body(raw)

@@ -28,6 +28,10 @@
 // copyright does hold, lipika is distributed under the GNU General Public
 // License, version 3 or (at your option) any later version, as stated above.
 
+import groovy.json.JsonSlurper
+import java.io.ByteArrayOutputStream
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -39,6 +43,88 @@ val repoRoot = rootProject.projectDir
 val coreRoot = providers.environmentVariable("LIPIKA_CORE").map { File(it) }.getOrElse(File(repoRoot, "../lipika-core"))
 val releaseStore = providers.environmentVariable("ANDROID_KEYSTORE_FILE").orNull
 val coreAssets = layout.buildDirectory.dir("generated/coreAssets")
+val packsRoot = providers.environmentVariable("LIPIKA_PACKS").map { File(it) }.getOrElse(File(repoRoot, "../lipika-packs"))
+val appVersion = "0.1.0"
+
+class Bundle(val id: String, val appId: String, val appName: String, val version: String, val packs: List<String>) {
+    val flavour: String = id.split('-').mapIndexed { i, part -> if (i == 0) part else part.replaceFirstChar { it.uppercase() } }.joinToString("")
+}
+
+val bundles: List<Bundle> = run {
+    val text = providers.exec {
+        commandLine("python3", "-I", File(packsRoot, "scripts/pack-build.py").path, "bundles", File(packsRoot, "packs").path)
+    }.standardOutput.asText.get()
+    @Suppress("UNCHECKED_CAST")
+    (JsonSlurper().parseText(text) as List<Map<String, Any>>).map {
+        Bundle(
+            it["id"] as String,
+            it["app_id"] as String,
+            it["app_name"] as String,
+            it["version"] as String,
+            (it["packs"] as List<*>).map { p -> p as String },
+        )
+    }
+}
+
+fun versionCodeOf(app: String, bundle: String?): Int {
+    val (major, minor, patch) = app.split('.').map { it.toInt() }
+    val base = (major * 10000 + minor * 100 + patch) * 100000
+    if (bundle == null) {
+        return base
+    }
+    val (file, sum) = bundle.split('.').map { it.toInt() }
+    require(file < 100 && sum < 1000) { "bundle version $bundle does not fit the versionCode formula" }
+    return base + file * 1000 + sum
+}
+
+abstract class PreloadPacks @Inject constructor(private val exec: ExecOperations) : DefaultTask() {
+    @get:Input
+    abstract val members: ListProperty<String>
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val packsDir: DirectoryProperty
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val scriptsDir: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val outputDir: DirectoryProperty
+
+    @TaskAction
+    fun build() {
+        val out = outputDir.get().asFile
+        out.deleteRecursively()
+        val work = temporaryDir
+        work.deleteRecursively()
+        work.mkdirs()
+        val scripts = scriptsDir.get().asFile
+        val staged = File(work, "staged")
+        val dist = File(work, "dist")
+        val key = File(work, "key.pem")
+        exec.exec { commandLine("python3", "-I", File(scripts, "pack-build.py").path, "stage", packsDir.get().asFile.path, staged.path) }
+        exec.exec { commandLine("openssl", "genpkey", "-algorithm", "ed25519", "-out", key.path) }
+        val public = ByteArrayOutputStream()
+        try {
+            exec.exec {
+                commandLine("bash", File(scripts, "pack-sign.sh").path, key.path, staged.path)
+                standardOutput = public
+            }
+        } finally {
+            key.delete()
+        }
+        exec.exec { commandLine("python3", "-I", File(scripts, "pack-build.py").path, "zip", staged.path, dist.path) }
+        val preload = File(out, "preload")
+        preload.mkdirs()
+        for (member in members.get()) {
+            File(dist, "$member.lipika").copyTo(File(preload, "$member.lipika"))
+        }
+        File(out, "keys").mkdirs()
+        File(out, "keys/build-public-key.hex").writeText(public.toString(Charsets.UTF_8).trim() + "\n")
+        work.deleteRecursively()
+    }
+}
 
 android {
     namespace = "com.lipika.lipika"
@@ -49,8 +135,8 @@ android {
         applicationId = "com.lipika.lipika"
         minSdk = 21
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = versionCodeOf(appVersion, null)
+        versionName = appVersion
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
@@ -95,6 +181,27 @@ android {
         }
     }
 
+    buildFeatures {
+        resValues = true
+    }
+
+    flavorDimensions += "bundle"
+    productFlavors {
+        create("lipika") {
+            dimension = "bundle"
+            resValue("string", "app_name", "lipika")
+        }
+        for (bundle in bundles) {
+            create(bundle.flavour) {
+                dimension = "bundle"
+                applicationId = bundle.appId
+                versionCode = versionCodeOf(appVersion, bundle.version)
+                versionNameSuffix = " (${bundle.id} ${bundle.version})"
+                resValue("string", "app_name", bundle.appName)
+            }
+        }
+    }
+
     lint {
         checkReleaseBuilds = false
     }
@@ -109,6 +216,19 @@ android {
     }
 
     sourceSets["main"].assets.srcDir(coreAssets)
+}
+
+androidComponents {
+    onVariants { variant ->
+        val bundle = bundles.firstOrNull { it.flavour == variant.flavorName } ?: return@onVariants
+        val name = variant.name.replaceFirstChar { it.uppercase() }
+        val preload = tasks.register<PreloadPacks>("preload$name") {
+            members.set(bundle.packs)
+            packsDir.set(File(packsRoot, "packs"))
+            scriptsDir.set(File(packsRoot, "scripts"))
+        }
+        variant.sources.assets?.addGeneratedSourceDirectory(preload, PreloadPacks::outputDir)
+    }
 }
 
 dependencies {

@@ -387,7 +387,8 @@ JNIEXPORT jbyteArray JNICALL NATIVE(tomlToJson)(JNIEnv *env, jclass cls, jbyteAr
 
 JNIEXPORT jbyteArray JNICALL NATIVE(checkPack)(JNIEnv *env, jclass cls, jbyteArray manifest,
                                                jbyteArray signature, jobjectArray paths,
-                                               jobjectArray contents, jbyteArray keys) {
+                                               jobjectArray contents, jbyteArray keys,
+                                               jboolean bundle) {
     (void)cls;
     Bytes *path_storage = NULL;
     Bytes *content_storage = NULL;
@@ -400,8 +401,10 @@ JNIEXPORT jbyteArray JNICALL NATIVE(checkPack)(JNIEnv *env, jclass cls, jbyteArr
     Bytes k = take(env, keys);
     LpBuffer buffer = {NULL, 0, 0};
     size_t count = (size_t)(path_count < content_count ? path_count : content_count);
-    int32_t status = lp_check_pack(view(m), view(s), path_views, content_views, count,
-                                   k.data, k.len / 32, &buffer);
+    int32_t status = bundle ? lp_check_bundle(view(m), view(s), path_views, content_views, count,
+                                              k.data, k.len / 32, &buffer)
+                            : lp_check_pack(view(m), view(s), path_views, content_views, count,
+                                            k.data, k.len / 32, &buffer);
     jbyteArray result = with_status(env, status, buffer.ptr, buffer.len);
     lp_free_buffer(buffer);
     free(m.data);

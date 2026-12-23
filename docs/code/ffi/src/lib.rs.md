@@ -91,11 +91,14 @@ The Unicode version the core follows, as three numbers.
 ## lp_toml_to_json (L527–L554)
 Converts a shell configuration file to JSON for shells without a TOML reader (user decision, A1). It needs no engine. On success the buffer holds the file as a JSON object; on failure it holds the error list (in English, as there is no engine with translations) and the status is an error. Either way the caller frees the buffer.
 
-## lp_check_pack (L556–L616)
-Checks a language pack (spec §3.1g) without an engine: the shell passes `pack.toml`, `pack.sig`, the pack's files as two parallel lists (paths and contents, `file_count` of each) and the trusted public keys as 32-byte keys one after another (`key_count` of them; the multiplication is checked so a huge count cannot overflow). Missing pointers or a path that is not UTF-8 become the usual argument errors. The core's `check_pack` decides; the answer is a buffer holding either the accepted pack as JSON (id, name, version, format, layout IDs, files with role, hash and licence) with `LP_OK`, or the errors as JSON with `LP_ERROR`. A panic becomes `LP_PANIC`.
+## lp_check_pack and lp_check_bundle (L555–L609)
+Checks a language pack (spec §3.1g) without an engine: the shell passes `pack.toml`, `pack.sig`, the pack's files as two parallel lists (paths and contents, `file_count` of each) and the trusted public keys as 32-byte keys one after another (`key_count` of them; the multiplication is checked so a huge count cannot overflow). Missing pointers or a path that is not UTF-8 become the usual argument errors. The core's `check_pack` decides; the answer is a buffer holding either the accepted pack as JSON (id, name, version, format, layout IDs, files with role, hash and licence) with `LP_OK`, or the errors as JSON with `LP_ERROR`. A panic becomes `LP_PANIC`. `lp_check_bundle` (B1) takes the same arguments for a bundle pack: `bundle.toml`, `bundle.sig`, and in the file lists both the member `.lipika` files and each member's unzipped files named `<member>/<file>`; it answers with the accepted bundle (id, name, version, members, and every member pack as `lp_check_pack` would describe it).
 
-## lp_free_buffer and lp_last_error (L618–L640)
+## CheckInput, Checker and check_signed (L611–L673)
+What both functions share: `CheckInput` gathers their C arguments, and `check_signed` reads them (manifest, signature, the two parallel lists, the trusted keys), runs the given checker (`check_pack` or `check_bundle` with its JSON writer) inside a panic guard, and hands the JSON back in a buffer.
+
+## lp_free_buffer and lp_last_error (L675–L697)
 Freeing a buffer this library returned, and the errors of the last failed call as JSON, each with ID, arguments and the text in the user's language (English if the engine could not be created).
 
-## tests (L642–L653)
+## tests (L699–L710)
 A unit test, inside the crate because it needs the private `guard`: a call body that panics returns the panic status, records `ffi-panic` and leaves the handle without an engine.

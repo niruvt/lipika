@@ -83,7 +83,18 @@ class InstallActivity : LipikaActivity() {
                 }
                 MaterialAlertDialogBuilder(this)
                     .setMessage(question)
-                    .setPositiveButton(R.string.pack_install) { _, _ -> install(uri, result) }
+                    .setPositiveButton(R.string.pack_install) { _, _ -> install(uri, listOf(result), name) }
+                    .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
+                    .setOnCancelListener { finish() }
+                    .show()
+            }
+            is PackCheck.Bundle -> {
+                val name = result.bundle.optString("name")
+                val size = String.format(Locale.ROOT, "%.1f", result.size / BYTES_PER_MB)
+                val languages = result.packs.joinToString(", ") { it.pack.optString("name") }
+                MaterialAlertDialogBuilder(this)
+                    .setMessage(getString(R.string.pack_bundle_question, name, languages, size))
+                    .setPositiveButton(R.string.pack_install) { _, _ -> install(uri, result.packs, name) }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> finish() }
                     .setOnCancelListener { finish() }
                     .show()
@@ -91,9 +102,9 @@ class InstallActivity : LipikaActivity() {
         }
     }
 
-    private fun install(uri: Uri, accepted: PackCheck.Accepted) {
+    private fun install(uri: Uri, accepted: List<PackCheck.Accepted>, name: String) {
         Thread({
-            val ok = runCatching { Packs.install(this, accepted) }.isSuccess
+            val ok = runCatching { accepted.forEach { Packs.install(this, it) } }.isSuccess
             handler.post {
                 if (!ok) {
                     MaterialAlertDialogBuilder(this)
@@ -103,7 +114,7 @@ class InstallActivity : LipikaActivity() {
                         .show()
                     return@post
                 }
-                installedName = accepted.pack.optString("name")
+                installedName = name
                 offerDelete(uri)
             }
         }, "lipika-pack-install").start()

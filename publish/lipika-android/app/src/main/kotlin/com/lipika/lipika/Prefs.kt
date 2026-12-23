@@ -69,6 +69,7 @@ object Prefs {
     private const val SWIPE = "swipe"
     private const val EMOJI = "emoji"
     private const val DELETE_CHOICE = "delete_choice"
+    private const val PRELOADED = "preloaded_stamp"
     const val DELETE = "delete"
     const val KEEP = "keep"
     private const val ORDER = "order"
@@ -214,7 +215,13 @@ object Prefs {
             )
         }
 
-    private fun installStamp(context: Context): Long =
+    fun preloadedStamp(context: Context): Long = of(context).getLong(PRELOADED, -1L)
+
+    fun setPreloadedStamp(context: Context, stamp: Long) {
+        of(context).edit().putLong(PRELOADED, stamp).apply()
+    }
+
+    fun installStamp(context: Context): Long =
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime }.getOrDefault(0L)
 
     fun data(context: Context, path: String): ByteArray? =

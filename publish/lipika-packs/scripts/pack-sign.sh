@@ -32,7 +32,7 @@
 set -euo pipefail
 
 if [ "$#" -ne 2 ]; then
-  echo "usage: pack-sign.sh <private-key.pem> <staged-packs-folder>" >&2
+  echo "usage: pack-sign.sh <private-key.pem> <staged-packs-or-bundles-folder>" >&2
   exit 2
 fi
 key="$1"
@@ -40,13 +40,15 @@ staged="$2"
 public="$(mktemp)"
 trap 'rm -f "$public"' EXIT
 openssl pkey -in "$key" -pubout -outform DER | tail -c 32 > "$public"
-for manifest in "$staged"/*/pack.toml; do
+shopt -s nullglob
+for manifest in "$staged"/*/pack.toml "$staged"/*/bundle.toml; do
   folder="$(dirname "$manifest")"
-  openssl pkeyutl -sign -inkey "$key" -rawin -in "$manifest" -out "$folder/pack.sig.raw"
-  cat "$public" "$folder/pack.sig.raw" > "$folder/pack.sig"
-  rm "$folder/pack.sig.raw"
-  if [ "$(wc -c < "$folder/pack.sig")" -ne 96 ]; then
-    echo "pack-sign: $folder/pack.sig is not 96 bytes" >&2
+  sig="$folder/$(basename "$manifest" .toml).sig"
+  openssl pkeyutl -sign -inkey "$key" -rawin -in "$manifest" -out "$sig.raw"
+  cat "$public" "$sig.raw" > "$sig"
+  rm "$sig.raw"
+  if [ "$(wc -c < "$sig")" -ne 96 ]; then
+    echo "pack-sign: $sig is not 96 bytes" >&2
     exit 1
   fi
 done

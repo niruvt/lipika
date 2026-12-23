@@ -50,12 +50,16 @@ class InstalledPack(
 
 sealed class PackCheck {
     class Accepted(val pack: JSONObject, val files: Map<String, ByteArray>, val size: Long) : PackCheck()
+    class Bundle(val bundle: JSONObject, val packs: List<Accepted>, val size: Long) : PackCheck()
     class Refused(val reason: String) : PackCheck()
 }
 
 object Packs {
     const val MIME = "application/vnd.lipika.pack"
-    private const val KEYS = "keys/pack-public-key.hex"
+    private val KEYS = listOf("keys/pack-public-key.hex", "keys/build-public-key.hex")
+    private const val PRELOAD = "preload"
+    private const val BUNDLE_MANIFEST = "bundle.toml"
+    private const val BUNDLE_SIGNATURE = "bundle.sig"
     private const val MAX_PACK_BYTES = 64L * 1024 * 1024
     private const val MAX_UNPACKED_BYTES = 256L * 1024 * 1024
     private const val MAX_ENTRIES = 260
@@ -90,7 +94,9 @@ object Packs {
     }
 
     fun trustedKeys(context: Context): ByteArray {
-        val text = runCatching { Prefs.asset(context, KEYS).toString(Charsets.UTF_8) }.getOrDefault("")
+        val text = KEYS.joinToString("\n") { name ->
+            runCatching { Prefs.asset(context, name).toString(Charsets.UTF_8) }.getOrDefault("")
+        }
         val out = ByteArrayOutputStream()
         for (line in text.lines().map { it.trim() }.filter { it.length == KEY_BYTES * 2 }) {
             val key = runCatching { ByteArray(KEY_BYTES) { line.substring(it * 2, it * 2 + 2).toInt(16).toByte() } }.getOrNull()
@@ -149,9 +155,21 @@ object Packs {
         return out
     }
 
+    private fun refused(context: Context, status: Int, body: String): PackCheck.Refused? {
+        if (status == Status.OK) {
+            return null
+        }
+        val errors = runCatching { JSONArray(body) }.getOrDefault(JSONArray())
+        val text = (0 until errors.length()).joinToString("\n") { errors.getJSONObject(it).optString("text") }
+        return PackCheck.Refused(text.ifBlank { context.getString(R.string.pack_not_a_pack) })
+    }
+
     fun check(context: Context, bytes: ByteArray): PackCheck {
         val entries = runCatching { unzip(bytes) }.getOrNull()
             ?: return PackCheck.Refused(context.getString(R.string.pack_not_a_pack))
+        if (BUNDLE_MANIFEST in entries) {
+            return checkBundle(context, entries, bytes.size.toLong())
+        }
         val manifest = entries["pack.toml"] ?: return PackCheck.Refused(context.getString(R.string.pack_not_a_pack))
         val signature = entries["pack.sig"] ?: return PackCheck.Refused(context.getString(R.string.pack_not_a_pack))
         val files = entries.filterKeys { it != "pack.toml" && it != "pack.sig" }
@@ -160,12 +178,64 @@ object Packs {
             return PackCheck.Refused(context.getString(R.string.pack_no_key))
         }
         val (status, body) = Engine.checkPack(manifest, signature, files, keys)
-        if (status != Status.OK) {
-            val errors = runCatching { JSONArray(body) }.getOrDefault(JSONArray())
-            val text = (0 until errors.length()).joinToString("\n") { errors.getJSONObject(it).optString("text") }
-            return PackCheck.Refused(text.ifBlank { context.getString(R.string.pack_not_a_pack) })
-        }
+        refused(context, status, body)?.let { return it }
         return PackCheck.Accepted(JSONObject(body), entries, bytes.size.toLong())
+    }
+
+    private fun checkBundle(context: Context, entries: Map<String, ByteArray>, size: Long): PackCheck {
+        val notPack = PackCheck.Refused(context.getString(R.string.pack_not_a_pack))
+        val manifest = entries[BUNDLE_MANIFEST] ?: return notPack
+        val signature = entries[BUNDLE_SIGNATURE] ?: return notPack
+        val members = LinkedHashMap<String, Map<String, ByteArray>>()
+        val files = LinkedHashMap<String, ByteArray>()
+        for ((name, data) in entries) {
+            if (name == BUNDLE_MANIFEST || name == BUNDLE_SIGNATURE) {
+                continue
+            }
+            val inner = runCatching { unzip(data) }.getOrNull() ?: return notPack
+            members[name] = inner
+            files[name] = data
+            for ((file, content) in inner) {
+                files["$name/$file"] = content
+            }
+        }
+        val keys = trustedKeys(context)
+        if (keys.isEmpty()) {
+            return PackCheck.Refused(context.getString(R.string.pack_no_key))
+        }
+        val (status, body) = Engine.checkPack(manifest, signature, files, keys, bundle = true)
+        refused(context, status, body)?.let { return it }
+        val bundle = JSONObject(body)
+        val listed = bundle.getJSONArray("members")
+        val packs = bundle.getJSONArray("packs")
+        val accepted = (0 until packs.length()).map { i ->
+            val path = listed.getJSONObject(i).getString("path")
+            PackCheck.Accepted(packs.getJSONObject(i), members.getValue(path), entries.getValue(path).size.toLong())
+        }
+        return PackCheck.Bundle(bundle, accepted, size)
+    }
+
+    fun preloadPending(context: Context): Boolean =
+        preloaded(context).isNotEmpty() && Prefs.preloadedStamp(context) != Prefs.installStamp(context)
+
+    private fun preloaded(context: Context): List<String> =
+        runCatching { context.assets.list(PRELOAD)?.filter { it.endsWith(".lipika") }?.sorted() }.getOrNull().orEmpty()
+
+    @Synchronized
+    fun preload(context: Context) {
+        if (!preloadPending(context)) {
+            return
+        }
+        val have = installed(context).associate { it.id to it.version }
+        for (name in preloaded(context)) {
+            val bytes = runCatching { Prefs.asset(context, "$PRELOAD/$name") }.getOrNull() ?: continue
+            val result = check(context, bytes) as? PackCheck.Accepted ?: continue
+            val id = result.pack.optString("id")
+            if ((have[id] ?: 0) < result.pack.optInt("version")) {
+                runCatching { install(context, result) }
+            }
+        }
+        Prefs.setPreloadedStamp(context, Prefs.installStamp(context))
     }
 
     fun install(context: Context, accepted: PackCheck.Accepted) {

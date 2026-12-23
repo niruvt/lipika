@@ -49,5 +49,5 @@ One method per event the shell sends: touches, cancel, timers, picking an elemen
 ## close, send, checked (L229–L271)
 `close` frees the engine once. `send` calls the bridge and reads the byte block back with a `ByteBuffer` in the device's byte order; a failed status throws `CoreException` with the engine's last error. `checked` does the same for JSON answers.
 
-## companion (L273–L312)
-`create` builds an engine; if creation failed it reads the errors, frees the error handle and throws. `tomlToJson` reads a shell configuration file through the core. `utf8` and `body` convert between strings and bytes. `checkPack` (P3) hands a pack's parts to the core's pack check, with the files in a fixed order, and returns the status code with the JSON answer (the accepted pack, or the errors with their English texts).
+## companion (L273–L319)
+`create` builds an engine; if creation failed it reads the errors, frees the error handle and throws. `tomlToJson` reads a shell configuration file through the core. `utf8` and `body` convert between strings and bytes. `checkPack` (P3) hands a pack's parts to the core's pack check, with the files in a fixed order, and returns the status code with the JSON answer (the accepted pack, or the errors with their English texts). Since B1 `bundle = true` checks a bundle pack instead (`lp_check_bundle`), with the members and their unzipped files in the same lists.
