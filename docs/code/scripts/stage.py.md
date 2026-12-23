@@ -47,7 +47,7 @@ Empties the tree, copies the mapped files (except README files), then the tree's
 Copies the story doc of every copied file to `docs/code/<repo>/<path>.md`, renaming its title, unless a doc is already there (the tree's own files and rewritten ones have hand-written docs).
 
 ## staged_workflow (L154–L187)
-Turns a tree's workflow into a workshop workflow `stage-<repo>.yml`: it runs on pushes to `main` that change `publish/` and by hand, may only read, sets `LIPIKA_STAGE` to the `publish/` folder (so the dependency scripts use the sibling trees instead of cloning the lipika repositories), runs every step inside `publish/<repo>` except the checkout, which fetches the workshop itself, and drops the packs' page job. Signing with the real key, releases and pages are skipped anyway, since they run only in the lipika repositories.
+Turns a tree's workflow into a workshop workflow `stage-<repo>.yml`: it runs on pushes to `main` that change `publish/` and by hand, may only read, sets `LIPIKA_STAGE` to the `publish/` folder (so the dependency scripts use the sibling trees instead of cloning the lipika repositories), runs every step inside `publish/<repo>` except the checkout, which fetches the workshop itself, and drops the packs' page job. Signing with the real key and pages are skipped, since they run only in the lipika repositories; the release jobs run as dry runs that stop before creating anything.
 
 ## main (L190–L204)
 Builds each tree, copies its docs and writes its staging workflow, printing how many files each tree has.

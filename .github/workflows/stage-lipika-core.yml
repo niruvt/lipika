@@ -163,3 +163,60 @@ jobs:
           name: failure-summary
           path: ${{ runner.temp }}/failure-summary.txt
           if-no-files-found: ignore
+
+  release:
+    name: Release
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (github.repository == 'lipika-keyboard/lipika-core' || github.repository == 'niruvt/lipika')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+        working-directory: publish/lipika-core
+    steps:
+      - name: Check out
+        id: checkout
+        working-directory: ${{ github.workspace }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          {
+            git clone -q --depth 1 --no-checkout "$auth" .
+            git fetch -q --depth 1 origin "$GITHUB_SHA"
+            git checkout -q FETCH_HEAD
+          } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+          git remote set-url origin "$url"
+          echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
+
+      - name: Release a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISPATCH_TOKEN: ${{ secrets.CORE_DISPATCH_TOKEN }}
+          DRY_RUN: ${{ github.repository != 'lipika-keyboard/lipika-core' }}
+        run: |
+          version="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)"
+          tag="v$version"
+          if [ -z "$version" ]; then
+            echo "No version in Cargo.toml."
+            exit 1
+          fi
+          if [ "$DRY_RUN" = true ]; then
+            echo "Dry run: would release $tag at $GITHUB_SHA unless it exists, then send core-release."
+            exit 0
+          fi
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "$tag is already released."
+            exit 0
+          fi
+          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "lipika-core $tag" --notes "lipika core $tag. Source only; the app and the packs are built from it."
+          owner="${GITHUB_REPOSITORY%%/*}"
+          for repo in lipika-android lipika-packs; do
+            GH_TOKEN="$DISPATCH_TOKEN" gh api -X POST "repos/$owner/$repo/dispatches" \
+              -f event_type=core-release -f "client_payload[tag]=$tag"
+            echo "sent core-release $tag to $owner/$repo"
+          done

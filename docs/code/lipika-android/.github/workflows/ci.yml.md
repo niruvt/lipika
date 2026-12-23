@@ -51,3 +51,7 @@ Keeps the APK as a run artifact for two weeks, for testing.
 
 ## Failure summary (L130–L140)
 The shared failure summary, naming the failed steps.
+
+## Job release (L142–L222)
+The project's release process (user decision, S1 step 5a): after the APK job passes on a push to `main` of lipika-keyboard/lipika-android, the job reads `versionName` from `app/build.gradle.kts`. If the release `v<versionName>` does not exist yet, it takes the very APK the build job made and tested (its run artifact), signs it again with the release key (the secrets `ANDROID_KEYSTORE`, base64, and its passwords and alias, through `apksigner` from the runner's Android SDK; the keystore file is deleted right after) and verifies the signature, then creates the release and its tag at this commit with the job's own token, with the APK as `lipika-<tag>.apk`. If it exists, nothing happens. In the workshop's staging run it is a dry run that stops after reading the version.
+

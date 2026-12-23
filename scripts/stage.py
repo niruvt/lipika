@@ -174,12 +174,10 @@ def staged_workflow(repo):
     body = body.replace(
         "    defaults:\n      run:\n        shell: bash\n",
         f"    defaults:\n      run:\n        shell: bash\n        working-directory: publish/{repo}\n",
-        1,
     )
     body = body.replace(
         "      - name: Check out\n        id: checkout\n",
         "      - name: Check out\n        id: checkout\n        working-directory: ${{ github.workspace }}\n",
-        1,
     )
     if "\n  page:\n" in body:
         body = body[: body.index("\n  page:\n") + 1]

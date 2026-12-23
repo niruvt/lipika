@@ -142,3 +142,87 @@ jobs:
           OUTCOME_NDK: ${{ steps.ndk.outcome }}
           OUTCOME_GRADLE: ${{ steps.gradle.outcome }}
         run: bash .github/scripts/failure-summary.sh
+
+  release:
+    name: Release
+    needs: apk
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (github.repository == 'lipika-keyboard/lipika-android' || github.repository == 'niruvt/lipika')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+        working-directory: publish/lipika-android
+    steps:
+      - name: Check out
+        id: checkout
+        working-directory: ${{ github.workspace }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          {
+            git clone -q --depth 1 --no-checkout "$auth" .
+            git fetch -q --depth 1 origin "$GITHUB_SHA"
+            git checkout -q FETCH_HEAD
+          } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+          git remote set-url origin "$url"
+          echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
+
+      - name: Version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRY_RUN: ${{ github.repository != 'lipika-keyboard/lipika-android' }}
+        run: |
+          version="$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)"
+          if [ -z "$version" ]; then
+            echo "No versionName in app/build.gradle.kts."
+            exit 1
+          fi
+          tag="v$version"
+          new=true
+          if [ "$DRY_RUN" = true ]; then
+            echo "Dry run: would release $tag at $GITHUB_SHA unless it exists."
+            new=false
+          elif gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "$tag is already released."
+            new=false
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "new=$new" >> "$GITHUB_OUTPUT"
+
+      - name: The tested APK
+        if: steps.version.outputs.new == 'true'
+        uses: actions/download-artifact@v5
+        with:
+          name: lipika-apk
+          path: ${{ runner.temp }}/apk
+
+      - name: Sign with the release key
+        if: steps.version.outputs.new == 'true'
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
+          printf '%s' "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
+            --out "$RUNNER_TEMP/lipika-$TAG.apk" "$RUNNER_TEMP/apk/lipika.apk"
+          rm -f "$RUNNER_TEMP/release.jks"
+          "$tools/apksigner" verify "$RUNNER_TEMP/lipika-$TAG.apk"
+
+      - name: GitHub release
+        if: steps.version.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" "$RUNNER_TEMP/lipika-$TAG.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "lipika $TAG" --notes "lipika for Android $TAG, built with lipika-core v$(tr -d ' \n' < core-version)."
