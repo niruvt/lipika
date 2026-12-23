@@ -56,6 +56,7 @@ const TOP_FIELDS: &[&str] = &[
     "screen",
     "swipe_screen",
     "physical",
+    "compose",
     "groups",
     "preview",
     "speech",
@@ -130,6 +131,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     }
     let swipe = p.screen_set(&root, "swipe_screen", &keys, &defaults);
     let physical = p.physical(&root);
+    let compose = p.compose(&root);
     let ipa = p.ipa(&root);
     let speech = p.speech(&root);
     p.check_array_refs();
@@ -192,6 +194,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         screens: main.map(|s| s.screens).unwrap_or_default(),
         swipe_screens: swipe.map(|s| s.screens),
         physical,
+        compose,
         ipa,
         standard_conjuncts,
         inflection,
@@ -1244,6 +1247,13 @@ impl Parser {
             map,
         };
         Some(p)
+    }
+
+    fn compose(&mut self, root: &Table) -> BTreeMap<String, String> {
+        let Some(t) = opt_table(root, "compose", "", &mut self.d) else {
+            return BTreeMap::new();
+        };
+        self.string_map(t, "compose")
     }
 
     fn ipa(&mut self, root: &Table) -> BTreeMap<String, Vec<String>> {

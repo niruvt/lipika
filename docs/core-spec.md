@@ -476,6 +476,7 @@ Applies only in `grapheme` mode and only when no text is selected (§6: `DeleteS
 9. While a chakra is open, **Ctrl+arrow and Alt+arrow belong to the chakra** and never reach the app. Any other unrecognized key (Ctrl+C, Tab, …) confirms the current state and is then passed through.
 10. With no chakra open, unhandled keys are passed through untouched.
 11. **Compose sequences.** A layout's optional `[compose]` table maps key sequences to output (`` "`e" = "è" ``). A sequence's first key is held as composing text; a complete sequence commits its output; an impossible continuation commits the keys typed so far as they are. Works on physical keyboards and touch alike.
+12. **Text keys.** A layout without `[physical]` reads characters from the OS layout (as `source = "os"`). A character or mapped text that is no key with elements is committed as it is. With no chakra open, Space commits a space; Enter is passed through, after taking back a provisional space (§9.2).
 
 ## 9. Lexicon, suggestions, swipe decoding, learning
 

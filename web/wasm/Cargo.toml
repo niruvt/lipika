@@ -42,7 +42,6 @@ crate-type = ["cdylib", "rlib"]
 getrandom = "0.3"
 getrandom02 = { package = "getrandom", version = "0.2", features = ["custom"] }
 lipika-core = { path = "../../core" }
-lipika-ffi = { path = "../../ffi" }
 serde_json = "1"
 
 [workspace]

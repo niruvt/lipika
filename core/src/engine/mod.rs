@@ -340,6 +340,9 @@ pub struct Engine {
     touch_hold: Option<TouchHold>,
     physical_repeats: u32,
     physical_held: bool,
+    phys: Option<physical::PhysChakra>,
+    swallowed: Vec<PhysKey>,
+    compose: String,
     backspace_tapped: Option<u64>,
     deferred: Option<u64>,
     choice: Option<choice::Choice>,
@@ -446,6 +449,9 @@ impl Engine {
             touch_hold: None,
             physical_repeats: 0,
             physical_held: false,
+            phys: None,
+            swallowed: Vec::new(),
+            compose: String::new(),
             backspace_tapped: None,
             deferred: None,
             choice: None,
@@ -475,7 +481,7 @@ impl Engine {
             layout: self.layout().id.clone(),
             screen: self.screen.clone(),
             pressed: self.pressed.and_then(|k| self.key_id(k)),
-            array: self.open_array_state(),
+            array: self.open_array_state().or_else(|| self.phys_array_state()),
             preview: self.preview_state(),
             suggestions: self.suggestions(),
             emoji_enabled: self.emoji_enabled(),
@@ -700,6 +706,9 @@ impl Engine {
             );
         let picked = matches!(event, Event::PickSuggestion { .. });
         let mut actions = self.dispatch(event);
+        if !picked && !searching && !converting {
+            actions = self.compose_sequences(actions);
+        }
         if !picked && !searching && !converting && self.provisional_word().is_some() {
             if let Some(at) = actions.iter().position(|a| matches!(a, Action::Commit(_))) {
                 if let Action::Commit(text) = &actions[at] {
@@ -997,7 +1006,12 @@ impl Engine {
             Event::TouchMove { id, x, y, .. } => self.touch_move(id, x, y),
             Event::TouchUp { id, .. } => self.touch_up(id),
             Event::TouchCancel { id, .. } => self.touch_cancel(id),
-            Event::KeyDown { key, repeat, t, .. } => self.key_down(&key, repeat, t),
+            Event::KeyDown {
+                key,
+                mods,
+                repeat,
+                t,
+            } => self.key_down(&key, mods, repeat, t),
             Event::KeyUp { key, .. } => self.key_up(&key),
             Event::Timer { t } => self.timer(t),
             Event::Context {
@@ -1016,6 +1030,8 @@ impl Engine {
                         None => {
                             self.reading.clear();
                             self.converting = None;
+                            self.phys = None;
+                            self.compose.clear();
                             out.push(Action::FinishComposing);
                         }
                     }

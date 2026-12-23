@@ -34,7 +34,9 @@ use lipika_core::engine::{Action, Event, FieldInfo, FieldPurpose, PointPx, RectP
 use lipika_core::layout::{WordFormat, WordRole};
 use lipika_core::message::Message;
 use lipika_core::Engine;
-use lipika_ffi::json;
+#[allow(dead_code)]
+#[path = "../../../ffi/src/json.rs"]
+mod json;
 use serde_json::{json, Value};
 
 thread_local! {

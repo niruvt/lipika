@@ -27,14 +27,138 @@
 // domain or under such terms as applicable law requires.  Wherever
 // copyright does hold, lipika is distributed under the GNU General Public
 // License, version 3 or (at your option) any later version, as stated above.
-
 use super::*;
+use crate::layout::PhysicalSource;
+use crate::state::Placement;
+
+const NUMPAD_ANGLES: [(u8, f32); 8] = [
+    (8, 0.0),
+    (9, 45.0),
+    (6, 90.0),
+    (3, 135.0),
+    (2, 180.0),
+    (1, 225.0),
+    (4, 270.0),
+    (7, 315.0),
+];
+
+#[derive(Debug, Clone, PartialEq)]
+pub(super) struct PhysChakra {
+    key: Key,
+    selected: Option<u8>,
+    pending: Option<(Dir4, u64)>,
+}
+
+enum Typed {
+    Text(String),
+    Other,
+}
 
 impl Engine {
-    pub(super) fn key_down(&mut self, key: &PhysKey, repeat: bool, t: u64) -> Vec<Action> {
+    pub(super) fn key_down(
+        &mut self,
+        key: &PhysKey,
+        mods: Mods,
+        repeat: bool,
+        t: u64,
+    ) -> Vec<Action> {
+        if self.phys.is_some() {
+            let actions = self.chakra_key(key, mods, repeat, t);
+            self.swallow(key, &actions);
+            return actions;
+        }
+        let actions = self.idle_key(key, mods, repeat, t);
+        if *key != PhysKey::Backspace || !self.physical_held {
+            self.swallow(key, &actions);
+        }
+        actions
+    }
+
+    pub(super) fn key_up(&mut self, key: &PhysKey) -> Vec<Action> {
+        if let Some(at) = self.swallowed.iter().position(|k| k == key) {
+            self.swallowed.remove(at);
+            return Vec::new();
+        }
         if *key != PhysKey::Backspace {
             return vec![Action::PassThrough];
         }
+        self.physical_repeats = 0;
+        self.physical_held = false;
+        self.backspace_released()
+    }
+
+    pub(super) fn chord_timer(&mut self, t: u64) -> Vec<Action> {
+        let window = u64::from(self.settings.global.chord_window_ms);
+        let due = self
+            .phys
+            .as_ref()
+            .and_then(|p| p.pending)
+            .filter(|(_, at)| t >= at + window);
+        let Some((dir, _)) = due else {
+            return Vec::new();
+        };
+        if let Some(p) = self.phys.as_mut() {
+            p.pending = None;
+        }
+        self.step(dir);
+        self.show()
+    }
+
+    pub(super) fn held_composing(&self) -> String {
+        match &self.phys {
+            Some(p) => self.phys_preview(p),
+            None => self.compose.clone(),
+        }
+    }
+
+    pub(super) fn phys_array_state(&self) -> Option<OpenArray> {
+        let p = self.phys.as_ref()?;
+        let array = p.key.array.as_ref()?;
+        let mut elements = chakra::element_ranges(array, self.start_angle(&p.key.id));
+        for range in &mut elements {
+            if range.first == range.last && !range.text.is_empty() {
+                let output = chakra::element_output(&p.key, range.first);
+                range.spoken = output.map(|o| self.spoken_name(&o)).unwrap_or_default();
+            }
+        }
+        Some(OpenArray {
+            key: p.key.id.clone(),
+            highlighted: p.selected,
+            elements,
+            center_px: PointPx::default(),
+            placement: Placement::AtTouch,
+        })
+    }
+
+    fn swallow(&mut self, key: &PhysKey, actions: &[Action]) {
+        if !actions.contains(&Action::PassThrough) && !self.swallowed.contains(key) {
+            self.swallowed.push(key.clone());
+        }
+    }
+
+    fn idle_key(&mut self, key: &PhysKey, mods: Mods, repeat: bool, t: u64) -> Vec<Action> {
+        let plain = !mods.ctrl && !mods.alt && !mods.meta;
+        match key {
+            PhysKey::Backspace if !self.compose.is_empty() => {
+                self.compose.pop();
+                vec![
+                    Action::SetComposing(self.compose.clone()),
+                    Action::StateChanged,
+                ]
+            }
+            PhysKey::Backspace => self.physical_backspace(repeat, t),
+            PhysKey::Space if plain => vec![Action::Commit(" ".to_string())],
+            PhysKey::Enter if plain && self.provisional_word().is_some() => {
+                vec![Action::DeleteBefore(" ".to_string()), Action::PassThrough]
+            }
+            _ => match self.typed(key, mods) {
+                Typed::Text(text) => self.type_text(&text),
+                Typed::Other => vec![Action::PassThrough],
+            },
+        }
+    }
+
+    fn physical_backspace(&mut self, repeat: bool, t: u64) -> Vec<Action> {
         self.physical_held = true;
         let actions = if repeat {
             self.physical_repeats = self.physical_repeats.saturating_add(1);
@@ -50,12 +174,365 @@ impl Engine {
         actions
     }
 
-    pub(super) fn key_up(&mut self, key: &PhysKey) -> Vec<Action> {
-        if *key != PhysKey::Backspace {
-            return vec![Action::PassThrough];
+    fn typed(&self, key: &PhysKey, mods: Mods) -> Typed {
+        if mods.ctrl || mods.alt || mods.meta {
+            return Typed::Other;
         }
-        self.physical_repeats = 0;
-        self.physical_held = false;
-        self.backspace_released()
+        let source = self
+            .layout()
+            .physical
+            .as_ref()
+            .map_or(PhysicalSource::Os, |p| p.source);
+        match (key, source) {
+            (PhysKey::Char(c), PhysicalSource::Os) if !c.is_control() => Typed::Text(c.to_string()),
+            (PhysKey::Code(name), PhysicalSource::Map) => {
+                let mapped = self
+                    .layout()
+                    .physical
+                    .as_ref()
+                    .and_then(|p| p.map.get(name));
+                match mapped {
+                    Some(text) => Typed::Text(text.clone()),
+                    None => Typed::Other,
+                }
+            }
+            _ => Typed::Other,
+        }
+    }
+
+    fn type_text(&mut self, text: &str) -> Vec<Action> {
+        let Some(key) = self.key_with_text(text) else {
+            return vec![Action::Commit(text.to_string())];
+        };
+        let opens = key
+            .array
+            .as_ref()
+            .is_some_and(|a| a.elements.iter().any(|e| !e.is_empty()));
+        if !opens {
+            return vec![Action::Commit(text.to_string())];
+        }
+        let shown = key.text().unwrap_or(text).to_string();
+        self.phys = Some(PhysChakra {
+            key,
+            selected: None,
+            pending: None,
+        });
+        vec![
+            Action::Feedback(Feedback::KeyTap),
+            Action::SetComposing(shown),
+            Action::StateChanged,
+        ]
+    }
+
+    fn key_with_text(&self, text: &str) -> Option<Key> {
+        let screens = self.screens();
+        let current = screens.get(&self.screen).into_iter();
+        let main = screens.get("main").into_iter();
+        let rest = screens.values();
+        let found = current
+            .chain(main)
+            .chain(rest)
+            .flat_map(|s| s.keys.iter())
+            .find(|k| k.action.is_none() && k.opens.is_none() && k.text() == Some(text));
+        found.cloned()
+    }
+
+    fn chakra_key(&mut self, key: &PhysKey, mods: Mods, repeat: bool, t: u64) -> Vec<Action> {
+        let plain = !mods.ctrl && !mods.alt && !mods.meta;
+        if let PhysKey::Arrow(dir) = key {
+            if plain && !repeat {
+                return self.arrow(*dir, t);
+            }
+            if !mods.meta {
+                let mut out = self.settle();
+                if mods.ctrl && !mods.alt {
+                    self.jump(compass_angle(*dir), Some(*dir));
+                } else {
+                    self.step(*dir);
+                }
+                out.extend(self.show());
+                return out;
+            }
+        }
+        let mut out = self.settle();
+        match key {
+            PhysKey::Numpad(5) | PhysKey::Enter | PhysKey::Space if plain => {
+                out.extend(self.confirm());
+            }
+            PhysKey::Numpad(n) if plain => {
+                if let Some((_, angle)) = NUMPAD_ANGLES.iter().find(|(k, _)| k == n) {
+                    self.jump(*angle, None);
+                }
+                out.extend(self.show());
+            }
+            PhysKey::Escape => {
+                let bare = self
+                    .phys
+                    .take()
+                    .and_then(|p| p.key.text().map(str::to_string));
+                out.push(Action::Commit(bare.unwrap_or_default()));
+                out.push(Action::StateChanged);
+            }
+            PhysKey::Backspace => {
+                self.phys = None;
+                out.push(Action::SetComposing(String::new()));
+                out.push(Action::StateChanged);
+            }
+            _ => {
+                out.extend(self.confirm());
+                match self.typed(key, mods) {
+                    Typed::Text(text) => out.extend(self.type_text(&text)),
+                    Typed::Other => out.push(Action::PassThrough),
+                }
+            }
+        }
+        out
+    }
+
+    fn arrow(&mut self, dir: Dir4, t: u64) -> Vec<Action> {
+        let window = u64::from(self.settings.global.chord_window_ms);
+        let pending = self.phys.as_ref().and_then(|p| p.pending);
+        let mut out = Vec::new();
+        if let Some((first, at)) = pending {
+            if let Some(p) = self.phys.as_mut() {
+                p.pending = None;
+            }
+            if let Some(angle) = diagonal(first, dir).filter(|_| t <= at + window) {
+                self.jump(angle, None);
+                return self.show();
+            }
+            self.step(first);
+            out.extend(self.show());
+        }
+        if let Some(p) = self.phys.as_mut() {
+            p.pending = Some((dir, t));
+        }
+        out.push(Action::RequestTimer { at: t + window });
+        out
+    }
+
+    fn settle(&mut self) -> Vec<Action> {
+        let pending = self.phys.as_mut().and_then(|p| p.pending.take());
+        match pending {
+            Some((dir, _)) => {
+                self.step(dir);
+                self.show()
+            }
+            None => Vec::new(),
+        }
+    }
+
+    fn step(&mut self, dir: Dir4) {
+        let Some(p) = self.phys.as_mut() else {
+            return;
+        };
+        let stops = stops(&p.key);
+        if stops.is_empty() {
+            return;
+        }
+        let clockwise = matches!(dir, Dir4::Down | Dir4::Right);
+        let last = stops.len() - 1;
+        let at = p
+            .selected
+            .and_then(|s| stops.iter().position(|(a, b)| (*a..=*b).contains(&s)));
+        let next = match (at, clockwise) {
+            (None, true) => 0,
+            (None, false) => last,
+            (Some(i), true) if i == last => 0,
+            (Some(i), true) => i + 1,
+            (Some(0), false) => last,
+            (Some(i), false) => i - 1,
+        };
+        p.selected = Some(stops[next].0);
+    }
+
+    fn jump(&mut self, angle: f32, compass: Option<Dir4>) {
+        let Some(p) = self.phys.as_ref() else {
+            return;
+        };
+        let id = p.key.id.clone();
+        let fixed = compass.and_then(|dir| self.compass_element(&id, dir));
+        let start = self.start_angle(&id);
+        let Some(p) = self.phys.as_mut() else {
+            return;
+        };
+        let Some(array) = p.key.array.as_ref() else {
+            return;
+        };
+        let n = array.elements.len();
+        let index = fixed
+            .filter(|i| usize::from(*i) < n)
+            .or_else(|| nearest(n, start, angle));
+        if let Some(index) = index {
+            let stop = stops(&p.key)
+                .into_iter()
+                .find(|(a, b)| (*a..=*b).contains(&index));
+            p.selected = stop.map(|(a, _)| a);
+        }
+    }
+
+    fn compass_element(&self, id: &str, dir: Dir4) -> Option<u8> {
+        let wheel = self.wheels.get(&self.layout().id)?;
+        let (_, compass) = wheel.compass.iter().find(|(key, _)| key == id)?;
+        match dir {
+            Dir4::Up => compass.north,
+            Dir4::Right => compass.east,
+            Dir4::Down => compass.south,
+            Dir4::Left => compass.west,
+        }
+    }
+
+    fn confirm(&mut self) -> Vec<Action> {
+        let Some(p) = self.phys.take() else {
+            return Vec::new();
+        };
+        let output = self.phys_preview(&p);
+        if output.is_empty() {
+            return vec![Action::SetComposing(String::new()), Action::StateChanged];
+        }
+        vec![Action::Commit(output), Action::StateChanged]
+    }
+
+    fn phys_preview(&self, p: &PhysChakra) -> String {
+        let own = p.key.text().unwrap_or("").to_string();
+        match p.selected {
+            Some(index) => chakra::element_output(&p.key, index).unwrap_or_default(),
+            None => own,
+        }
+    }
+
+    fn show(&self) -> Vec<Action> {
+        vec![
+            Action::Feedback(Feedback::ChakraSelect),
+            Action::SetComposing(self.held_composing()),
+            Action::StateChanged,
+        ]
+    }
+
+    pub(super) fn compose_sequences(&mut self, actions: Vec<Action>) -> Vec<Action> {
+        if self.layout().compose.is_empty() {
+            return actions;
+        }
+        let mut out = Vec::with_capacity(actions.len());
+        for action in actions {
+            match action {
+                Action::Commit(text) => self.compose_text(text, &mut out),
+                Action::DeleteBefore(_) if !self.compose.is_empty() => {
+                    self.compose.pop();
+                    out.push(Action::SetComposing(self.compose.clone()));
+                }
+                Action::Feedback(_)
+                | Action::StateChanged
+                | Action::RequestTimer { .. }
+                | Action::SaveUserData(_) => out.push(action),
+                other => {
+                    self.flush_compose(&mut out);
+                    out.push(other);
+                }
+            }
+        }
+        out
+    }
+
+    fn compose_text(&mut self, text: String, out: &mut Vec<Action>) {
+        let candidate = format!("{}{text}", self.compose);
+        let table = &self.layout().compose;
+        let longer = table
+            .keys()
+            .any(|k| k.len() > candidate.len() && k.starts_with(&candidate));
+        if longer {
+            out.push(Action::SetComposing(candidate.clone()));
+            self.compose = candidate;
+            return;
+        }
+        if let Some(output) = table.get(&candidate) {
+            out.push(Action::Commit(output.clone()));
+            self.compose.clear();
+            return;
+        }
+        if self.compose.is_empty() {
+            out.push(Action::Commit(text));
+            return;
+        }
+        self.flush_compose(out);
+        self.compose_text(text, out);
+    }
+
+    fn flush_compose(&mut self, out: &mut Vec<Action>) {
+        if self.compose.is_empty() {
+            return;
+        }
+        let held = std::mem::take(&mut self.compose);
+        let output = self.layout().compose.get(&held).cloned().unwrap_or(held);
+        out.push(Action::Commit(output));
+    }
+}
+
+fn stops(key: &Key) -> Vec<(u8, u8)> {
+    let Some(array) = key.array.as_ref() else {
+        return Vec::new();
+    };
+    let mut out: Vec<(u8, u8)> = Vec::new();
+    let mut previous_empty = false;
+    for (i, element) in array.elements.iter().enumerate() {
+        let Ok(i) = u8::try_from(i) else {
+            break;
+        };
+        let empty = element.is_empty();
+        match out.last_mut() {
+            Some(last) if empty && previous_empty => last.1 = i,
+            _ => out.push((i, i)),
+        }
+        previous_empty = empty;
+    }
+    out
+}
+
+fn nearest(n: usize, start: f32, target: f32) -> Option<u8> {
+    if n == 0 {
+        return None;
+    }
+    let slice = 360.0 / n as f32;
+    let mut best: Option<(u8, f32)> = None;
+    for i in 0..n {
+        let Ok(index) = u8::try_from(i) else {
+            break;
+        };
+        let angle = start + i as f32 * slice;
+        let offset = (angle - target + 540.0).rem_euclid(360.0) - 180.0;
+        let better = match best {
+            None => true,
+            Some((_, b)) => {
+                offset.abs() < b.abs() - 1e-3
+                    || ((offset.abs() - b.abs()).abs() <= 1e-3 && offset > b)
+            }
+        };
+        if better {
+            best = Some((index, offset));
+        }
+    }
+    best.map(|(i, _)| i)
+}
+
+fn compass_angle(dir: Dir4) -> f32 {
+    match dir {
+        Dir4::Up => 0.0,
+        Dir4::Right => 90.0,
+        Dir4::Down => 180.0,
+        Dir4::Left => 270.0,
+    }
+}
+
+fn diagonal(a: Dir4, b: Dir4) -> Option<f32> {
+    let vertical = |d: Dir4| matches!(d, Dir4::Up | Dir4::Down);
+    if vertical(a) == vertical(b) {
+        return None;
+    }
+    let (v, h) = if vertical(a) { (a, b) } else { (b, a) };
+    match (v, h) {
+        (Dir4::Up, Dir4::Right) => Some(45.0),
+        (Dir4::Down, Dir4::Right) => Some(135.0),
+        (Dir4::Down, Dir4::Left) => Some(225.0),
+        _ => Some(315.0),
     }
 }

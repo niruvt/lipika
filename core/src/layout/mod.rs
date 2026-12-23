@@ -70,6 +70,7 @@ pub struct Layout {
     pub screens: BTreeMap<String, Screen>,
     pub swipe_screens: Option<BTreeMap<String, Screen>>,
     pub physical: Option<Physical>,
+    pub compose: BTreeMap<String, String>,
     pub ipa: BTreeMap<String, Vec<String>>,
     pub standard_conjuncts: Vec<String>,
     pub inflection: Inflection,
