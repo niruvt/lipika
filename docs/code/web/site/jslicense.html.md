@@ -34,5 +34,5 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The JavaScript web-labels table (W1, LibreJS): for each script, its file, its licence (GPL-3.0-or-later) and its source, which for a hand-written script is the file itself.
 
-## Table (L6–L48)
+## Table (L34–L48)
 One row, for `app.js`. CI fails when a script has no row here.

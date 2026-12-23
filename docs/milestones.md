@@ -492,8 +492,8 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 
 ## Milestone D1: Linux keyboard (user request, 23 Dec 2026; planned by the implementation session)
 
-1. **An IBus engine** (`linux/`), written in Python with IBus's GObject bindings, on the core's C ABI (`liblipika_ffi.so` through `ctypes`): English QWERTY from a physical keyboard, suggestions in IBus's candidate list (pick with the mouse or the number keys), the preedit shown underlined.
-2. **Keys:** printable keys are typed through the core's `Commit` path for the layout's characters; Backspace and Enter go to the core (provisional space, deletion modes); everything else passes through to the application.
+1. **An IBus engine** (`linux/`), written in Python with IBus's GObject bindings, on the core's C ABI (`liblipika_ffi.so` through `ctypes`): English QWERTY from a physical keyboard, suggestions in IBus's candidate list (pick with the mouse or Alt+1…9).
+2. **Keys:** the engine mirrors the text before the cursor and sends it to the core as context, which gives the suggestions; a pick goes to the core, which replaces the word and adds the provisional space. Punctuation and Enter take that space back by the core's rule, repeated in Python because the core passes physical keys through until milestone 6. Backspace and every other key go to the application.
 3. **Install:** a `component` XML for IBus and a script that installs into `~/.local`; no packaging yet.
 4. **CI:** builds the shared library for Linux, checks the Python with `py_compile`, and runs a smoke test that drives the engine logic without an IBus daemon.
 5. **Open:** IBus or Fcitx5 (or both), packaging (Flatpak, distribution packages), and on-screen keyboards on Linux; see `docs/open-questions.md`.

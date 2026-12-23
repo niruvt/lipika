@@ -34,5 +34,5 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The web keyboard's page (W1).
 
-## Page (L6–L52)
+## Page (L34–L52)
 English, sized for phones; the stylesheet, the licence-labels link LibreJS looks for (`rel="jslicense"`), and the one script, loaded from its own file after the page is read (no inline script). The body holds the text box (it asks the phone not to open its own keyboard, `inputmode="none"`), the suggestion strip, the keyboard area, a status line for errors and the link to the licence table.

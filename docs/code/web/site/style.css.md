@@ -34,5 +34,5 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The web keyboard's look (W1).
 
-## Rules (L5–L47)
+## Rules (L33–L47)
 The colours of the purple Material theme, light or dark with the system. The page fills the screen: text box on top, the suggestion strip as a row of round buttons, the keyboard below. Keys are placed by the script at absolute positions; function keys are tinted towards the accent colour.
