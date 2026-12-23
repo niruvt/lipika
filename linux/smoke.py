@@ -32,7 +32,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ibus"))
-from lipika_core import Core, Typist  # noqa: E402
+import lipika_core as lc  # noqa: E402
 
 
 def fail(message):
@@ -40,37 +40,77 @@ def fail(message):
     sys.exit(1)
 
 
-def main():
-    library, packs = sys.argv[1], sys.argv[2]
-    with open(os.path.join(packs, "english", "layout.toml"), "rb") as f:
-        layout = f.read()
-    with open(os.path.join(packs, "english", "imported", "en-freq.txt.gz"), "rb") as f:
-        words = f.read()
-    typist = Typist(Core(library, layout, words))
-    typist.reset()
-    for letter in "hel":
-        typist.type(letter)
-    found = typist.suggestions()
+class Clock:
+    def __init__(self):
+        self.t = 0
+
+    def next(self, step=100):
+        self.t += step
+        return self.t
+
+
+def kinds(actions):
+    return [(kind, text) for kind, text, _ in actions]
+
+
+def typed(core, clock, text):
+    out = []
+    for char in text:
+        out += core.key(True, lc.PHYS_CHAR, ord(char), t=clock.next())
+        core.key(False, lc.PHYS_CHAR, ord(char), t=clock.next(10))
+    return out
+
+
+def english(library, packs):
+    core = lc.Core(library, lc.Pack(os.path.join(packs, "english")))
+    clock = Clock()
+    core.context("")
+    typed(core, clock, "hel")
+    found = core.suggestions()
     if not any(w.startswith("hel") for w in found):
         fail(f"suggestions after hel: {found}")
-    index = next(i for i, w in enumerate(found) if w.startswith("hel"))
-    picked = typist.pick(index)
-    if not picked or picked[-1][0] != "commit" or not picked[-1][1].endswith(" "):
+    picked = kinds(core.pick(next(i for i, w in enumerate(found) if w.startswith("hel"))))
+    if not any(kind == lc.ACTION_COMMIT and text.endswith(" ") for kind, text in picked):
         fail(f"pick gave {picked}")
-    stop = typist.type(".")
-    if stop != [("delete", " "), ("commit", ".")]:
+    stop = [a for a in kinds(typed(core, clock, ".")) if a[0] in (lc.ACTION_COMMIT, lc.ACTION_DELETE_BEFORE)]
+    if stop != [(lc.ACTION_DELETE_BEFORE, " "), (lc.ACTION_COMMIT, ".")]:
         fail(f"full stop after a pick gave {stop}")
-    typist.type(" ")
-    for letter in "wor":
-        typist.type(letter)
-    found = typist.suggestions()
-    if not found:
+    core.key(True, lc.PHYS_SPACE, t=clock.next())
+    typed(core, clock, "wor")
+    if not core.suggestions():
         fail("no suggestions after wor")
-    typist.pick(0)
-    line = typist.type("\n")
-    if line != [("delete", " "), ("commit", "\n")]:
+    core.pick(0)
+    line = kinds(core.key(True, lc.PHYS_ENTER, t=clock.next()))
+    if line != [(lc.ACTION_DELETE_BEFORE, " "), (lc.ACTION_PASS_THROUGH, "")]:
         fail(f"enter after a pick gave {line}")
-    print("smoke test:", repr(typist.before))
+    print("english: ok")
+
+
+def marathi(library, packs):
+    core = lc.Core(library, lc.Pack(os.path.join(packs, "marathi")))
+    clock = Clock()
+    opened = kinds(core.key(True, lc.PHYS_CHAR, ord("क"), t=clock.next()))
+    if (lc.ACTION_SET_COMPOSING, "क") not in opened:
+        fail(f"क did not open its chakra: {opened}")
+    waiting = core.key(True, lc.PHYS_ARROW, 3, t=clock.next())
+    if not any(kind == lc.ACTION_REQUEST_TIMER for kind, _, _ in waiting):
+        fail(f"an arrow did not ask for the chord timer: {waiting}")
+    stepped = kinds(core.timer(t=clock.next()))
+    shown = [text for kind, text in stepped if kind == lc.ACTION_SET_COMPOSING]
+    if not shown or not shown[-1].startswith("क") or shown[-1] == "क":
+        fail(f"the timer did not step: {stepped}")
+    done = kinds(core.key(True, lc.PHYS_SPACE, t=clock.next()))
+    if done.count((lc.ACTION_COMMIT, shown[-1])) != 1 or any(k == lc.ACTION_PASS_THROUGH for k, _ in done):
+        fail(f"space did not confirm {shown[-1]}: {done}")
+    if core.key(False, lc.PHYS_SPACE, t=clock.next()):
+        fail("the release of a confirming space reached the app")
+    print("marathi: ok", shown[-1])
+
+
+def main():
+    library, packs = sys.argv[1], sys.argv[2]
+    english(library, packs)
+    marathi(library, packs)
 
 
 if __name__ == "__main__":

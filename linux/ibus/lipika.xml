@@ -40,16 +40,5 @@
   <license>GPL-3.0-or-later</license>
   <homepage>https://github.com/lipika-keyboard</homepage>
   <textdomain>lipika</textdomain>
-  <engines>
-    <engine>
-      <name>lipika-english</name>
-      <language>en</language>
-      <license>GPL-3.0-or-later</license>
-      <author>the lipika authors</author>
-      <layout>default</layout>
-      <longname>lipika (English)</longname>
-      <description>English with word suggestions</description>
-      <rank>0</rank>
-    </engine>
-  </engines>
+  <engines exec="/usr/bin/env python3 @DIR@/lipika_ibus.py --xml"/>
 </component>

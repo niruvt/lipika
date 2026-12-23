@@ -31,53 +31,162 @@
 
 import os
 import sys
+from xml.sax.saxutils import escape
 
 import gi
 
 gi.require_version("IBus", "1.0")
-from gi.repository import GLib, GObject, IBus  # noqa: E402
+from gi.repository import GLib, IBus  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from lipika_core import Core, Typist  # noqa: E402
+import lipika_core as lc  # noqa: E402
 
-DATA = os.environ.get("LIPIKA_DATA", os.path.join(os.path.dirname(os.path.abspath(__file__)), "data"))
-LIBRARY = os.environ.get("LIPIKA_LIBRARY", os.path.join(os.path.dirname(os.path.abspath(__file__)), "liblipika_ffi.so"))
-ENGINE_NAME = "lipika-english"
+HERE = os.path.dirname(os.path.abspath(__file__))
+DATA = os.environ.get("LIPIKA_DATA", os.path.join(HERE, "data"))
+LIBRARY = os.environ.get("LIPIKA_LIBRARY", os.path.join(HERE, "liblipika_ffi.so"))
 BUS_NAME = "org.freedesktop.IBus.Lipika"
 PAGE = 9
-PICK_MODS = IBus.ModifierType.MOD1_MASK
+XKB = {
+    "english": ("us", ""),
+    "hindi": ("in", ""),
+    "marathi": ("in", "marathi"),
+    "bangla": ("in", "ben"),
+    "gujarati": ("in", "guj"),
+    "kannada": ("in", "kan"),
+    "malayalam": ("in", "mal"),
+    "odia": ("in", "ori"),
+    "punjabi": ("in", "guru"),
+    "tamil": ("in", "tam"),
+    "telugu": ("in", "tel"),
+}
+ROWS = {16: "QWERTYUIOP", 30: "ASDFGHJKL", 44: "ZXCVBNM"}
+CODES = {base + i: f"Key{c}" for base, row in ROWS.items() for i, c in enumerate(row)}
+CODES.update({2 + i: f"Digit{(i + 1) % 10}" for i in range(10)})
+CODES.update(
+    {
+        12: "Minus",
+        13: "Equal",
+        26: "BracketLeft",
+        27: "BracketRight",
+        39: "Semicolon",
+        40: "Quote",
+        41: "Backquote",
+        43: "Backslash",
+        51: "Comma",
+        52: "Period",
+        53: "Slash",
+    }
+)
+NUMPAD = {79: 1, 80: 2, 81: 3, 75: 4, 76: 5, 77: 6, 71: 7, 72: 8, 73: 9}
+ARROWS = {IBus.KEY_Up: 0, IBus.KEY_Down: 1, IBus.KEY_Left: 2, IBus.KEY_Right: 3}
+NAMED = {
+    IBus.KEY_Return: lc.PHYS_ENTER,
+    IBus.KEY_KP_Enter: lc.PHYS_ENTER,
+    IBus.KEY_space: lc.PHYS_SPACE,
+    IBus.KEY_Escape: lc.PHYS_ESCAPE,
+    IBus.KEY_BackSpace: lc.PHYS_BACKSPACE,
+}
+MODIFIER_KEYS = {
+    IBus.KEY_Shift_L,
+    IBus.KEY_Shift_R,
+    IBus.KEY_Control_L,
+    IBus.KEY_Control_R,
+    IBus.KEY_Alt_L,
+    IBus.KEY_Alt_R,
+    IBus.KEY_Super_L,
+    IBus.KEY_Super_R,
+    IBus.KEY_Meta_L,
+    IBus.KEY_Meta_R,
+    IBus.KEY_ISO_Level3_Shift,
+}
 
 
-def read(name):
-    with open(os.path.join(DATA, name), "rb") as f:
-        return f.read()
+def packs():
+    found = []
+    if os.path.isdir(DATA):
+        for name in sorted(os.listdir(DATA)):
+            if os.path.exists(os.path.join(DATA, name, "layout.toml")):
+                found.append(lc.Pack(os.path.join(DATA, name)))
+    return found
+
+
+def mods_of(state):
+    bits = 0
+    if state & IBus.ModifierType.CONTROL_MASK:
+        bits |= lc.MOD_CTRL
+    if state & IBus.ModifierType.MOD1_MASK:
+        bits |= lc.MOD_ALT
+    if state & IBus.ModifierType.SHIFT_MASK:
+        bits |= lc.MOD_SHIFT
+    if state & (IBus.ModifierType.SUPER_MASK | IBus.ModifierType.META_MASK):
+        bits |= lc.MOD_META
+    return bits
+
+
+def phys_key(source, keyval, keycode):
+    if keycode in NUMPAD:
+        return lc.PHYS_NUMPAD, NUMPAD[keycode], None
+    if keyval in ARROWS:
+        return lc.PHYS_ARROW, ARROWS[keyval], None
+    if keyval in NAMED:
+        return NAMED[keyval], 0, None
+    if source == "map" and keycode in CODES:
+        return lc.PHYS_CODE, 0, CODES[keycode]
+    char = IBus.keyval_to_unicode(keyval)
+    if source == "os" and char and char.isprintable():
+        return lc.PHYS_CHAR, ord(char), None
+    return lc.PHYS_OTHER, 0, None
 
 
 class LipikaEngine(IBus.Engine):
     __gtype_name__ = "LipikaEngine"
 
-    def __init__(self):
-        super().__init__()
-        self.typist = Typist(Core(LIBRARY, read("layout.toml"), read("en-freq.txt.gz")))
+    def __init__(self, pack, **kwargs):
+        super().__init__(**kwargs)
+        self.core = lc.Core(LIBRARY, pack)
+        self.source = pack.source
         self.table = IBus.LookupTable.new(PAGE, 0, True, False)
         self.table.set_orientation(IBus.Orientation.HORIZONTAL)
         self.words = []
+        self.preedit = ""
 
-    def apply(self, edits):
-        for kind, text in edits:
-            if kind == "delete":
-                for _ in range(len(text)):
-                    self.forward_key_event(IBus.BackSpace, 14, 0)
-                    self.forward_key_event(IBus.BackSpace, 14, IBus.ModifierType.RELEASE_MASK)
-            elif text == "\n":
-                self.forward_key_event(IBus.Return, 28, 0)
-                self.forward_key_event(IBus.Return, 28, IBus.ModifierType.RELEASE_MASK)
-            else:
+    def show_preedit(self, text):
+        self.preedit = text
+        shown = IBus.Text.new_from_string(text)
+        shown.append_attribute(IBus.AttrType.UNDERLINE, IBus.AttrUnderline.SINGLE, 0, len(text))
+        self.update_preedit_text(shown, len(text), bool(text))
+
+    def apply(self, actions):
+        handled = True
+        for kind, text, at in actions:
+            if kind == lc.ACTION_COMMIT:
+                if self.preedit:
+                    self.show_preedit("")
                 self.commit_text(IBus.Text.new_from_string(text))
+            elif kind == lc.ACTION_SET_COMPOSING:
+                self.show_preedit(text)
+            elif kind == lc.ACTION_FINISH_COMPOSING:
+                held = self.preedit
+                self.show_preedit("")
+                if held:
+                    self.commit_text(IBus.Text.new_from_string(held))
+            elif kind == lc.ACTION_DELETE_BEFORE:
+                for _ in range(len(text)):
+                    self.forward_key_event(IBus.KEY_BackSpace, 14, 0)
+                    self.forward_key_event(IBus.KEY_BackSpace, 14, IBus.ModifierType.RELEASE_MASK)
+            elif kind == lc.ACTION_PASS_THROUGH:
+                handled = False
+            elif kind == lc.ACTION_REQUEST_TIMER:
+                GLib.timeout_add(max(0, at - self.core.now()), self.fire)
         self.show_words()
+        return handled
+
+    def fire(self):
+        self.apply(self.core.timer())
+        return False
 
     def show_words(self):
-        self.words = self.typist.suggestions()[:PAGE]
+        self.words = self.core.suggestions()[:PAGE]
         self.table.clear()
         for i, word in enumerate(self.words):
             self.table.append_candidate(IBus.Text.new_from_string(word))
@@ -89,85 +198,100 @@ class LipikaEngine(IBus.Engine):
 
     def pick(self, index):
         if 0 <= index < len(self.words):
-            self.apply(self.typist.pick(index))
+            self.apply(self.core.pick(index))
             return True
         return False
 
+    def refresh_context(self):
+        before = ""
+        try:
+            text, cursor, _ = self.get_surrounding_text()
+            if text is not None:
+                before = text.get_text()[:cursor]
+        except (AttributeError, TypeError):
+            pass
+        self.apply(self.core.context(before))
+
     def do_process_key_event(self, keyval, keycode, state):
-        if state & IBus.ModifierType.RELEASE_MASK:
+        if keyval in MODIFIER_KEYS:
             return False
-        if state & PICK_MODS and IBus.KEY_1 <= keyval <= IBus.KEY_9:
+        down = not state & IBus.ModifierType.RELEASE_MASK
+        mods = mods_of(state)
+        if down and mods == lc.MOD_ALT and IBus.KEY_1 <= keyval <= IBus.KEY_9 and self.words:
             return self.pick(keyval - IBus.KEY_1)
-        if state & (IBus.ModifierType.CONTROL_MASK | IBus.ModifierType.MOD1_MASK | IBus.ModifierType.SUPER_MASK):
-            return False
-        if keyval == IBus.BackSpace:
-            self.typist.backspace()
-            self.show_words()
-            return False
-        if keyval in (IBus.Return, IBus.KP_Enter):
-            self.apply(self.typist.type("\n"))
-            return True
-        char = IBus.keyval_to_unicode(keyval)
-        if char and char.isprintable():
-            self.apply(self.typist.type(char))
-            return True
-        self.typist.reset()
-        self.show_words()
+        phys, value, code = phys_key(self.source, keyval, keycode)
+        handled = self.apply(self.core.key(down, phys, value, code, mods))
+        if down and not handled and phys != lc.PHYS_BACKSPACE:
+            GLib.idle_add(self.refresh_later)
+        return handled
+
+    def refresh_later(self):
+        self.refresh_context()
         return False
 
     def do_candidate_clicked(self, index, button, state):
         self.pick(index)
 
     def do_focus_in(self):
-        self.typist.reset()
-        self.show_words()
+        self.refresh_context()
 
     def do_focus_out(self):
+        if self.preedit:
+            self.apply([(lc.ACTION_FINISH_COMPOSING, "", 0)])
         self.hide_lookup_table()
 
     def do_reset(self):
-        self.typist.reset()
-        self.hide_lookup_table()
+        self.show_preedit("")
+        self.refresh_context()
 
 
-def component():
-    c = IBus.Component(
-        name=BUS_NAME,
-        description="lipika keyboard",
-        version="0.1",
-        license="GPL-3.0-or-later",
-        author="the lipika authors",
-        homepage="https://github.com/lipika-keyboard",
-        textdomain="lipika",
-    )
-    c.add_engine(
-        IBus.EngineDesc(
-            name=ENGINE_NAME,
-            longname="lipika (English)",
-            description="English with word suggestions",
-            language="en",
-            license="GPL-3.0-or-later",
-            author="the lipika authors",
-            layout="default",
-        )
-    )
-    return c
+def engines_xml():
+    lines = ["<engines>"]
+    for pack in packs():
+        layout, variant = XKB.get(pack.id, ("us", ""))
+        language = pack.languages[0] if pack.languages else ""
+        lines += [
+            "  <engine>",
+            f"    <name>lipika-{escape(pack.id)}</name>",
+            f"    <language>{escape(language)}</language>",
+            "    <license>GPL-3.0-or-later</license>",
+            "    <author>the lipika authors</author>",
+            f"    <layout>{layout}</layout>",
+            f"    <layout_variant>{variant}</layout_variant>",
+            f"    <longname>lipika ({escape(pack.name)})</longname>",
+            "    <description>lipika keyboard with word suggestions</description>",
+            "    <rank>0</rank>",
+            "  </engine>",
+        ]
+    lines.append("</engines>")
+    return "\n".join(lines)
 
 
 def main():
+    if "--xml" in sys.argv:
+        print(engines_xml())
+        return
     IBus.init()
     bus = IBus.Bus()
     if not bus.is_connected():
         sys.exit("lipika: no IBus daemon")
-    bus.connect("disconnected", lambda *_: loop.quit())
+    found = {f"lipika-{p.id}": p for p in packs()}
+    counter = [0]
+
+    def create(factory, name):
+        counter[0] += 1
+        return LipikaEngine(
+            found[name],
+            engine_name=name,
+            object_path=f"/org/freedesktop/IBus/Engine/Lipika/{counter[0]}",
+            connection=bus.get_connection(),
+        )
+
     factory = IBus.Factory.new(bus.get_connection())
-    factory.add_engine(ENGINE_NAME, GObject.type_from_name("LipikaEngine"))
-    if "--ibus" in sys.argv:
-        bus.request_name(BUS_NAME, 0)
-    else:
-        bus.register_component(component())
-        bus.set_global_engine_async(ENGINE_NAME, -1, None, None, None)
+    factory.connect("create-engine", create)
     loop = GLib.MainLoop()
+    bus.connect("disconnected", lambda *_: loop.quit())
+    bus.request_name(BUS_NAME, 0)
     loop.run()
 
 

@@ -204,6 +204,11 @@ pub fn layout_info(list: &[LayoutInfo]) -> Value {
                 "word_sources": sources,
                 "conversion_sources": conversion,
                 "affixes": l.affixes,
+                "languages": l.languages,
+                "physical_source": match l.physical_source {
+                    PhysicalSource::Os => "os",
+                    PhysicalSource::Map => "map",
+                },
             })
         })
         .collect()

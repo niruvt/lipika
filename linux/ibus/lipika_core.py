@@ -30,16 +30,37 @@
 
 import ctypes
 import json
+import os
 import time
+import tomllib
 
+KIND_KEY_DOWN = 7
+KIND_KEY_UP = 8
+KIND_TIMER = 9
 KIND_CONTEXT = 10
 KIND_PICK_SUGGESTION = 11
+PHYS_CODE = 0
+PHYS_CHAR = 1
+PHYS_ARROW = 2
+PHYS_NUMPAD = 3
+PHYS_ENTER = 4
+PHYS_SPACE = 5
+PHYS_ESCAPE = 6
+PHYS_BACKSPACE = 7
+PHYS_OTHER = 8
+MOD_CTRL = 1
+MOD_ALT = 2
+MOD_SHIFT = 4
+MOD_META = 8
 ACTION_COMMIT = 0
+ACTION_SET_COMPOSING = 1
+ACTION_FINISH_COMPOSING = 2
 ACTION_DELETE_BEFORE = 3
+ACTION_PASS_THROUGH = 4
+ACTION_STATE_CHANGED = 5
+ACTION_REQUEST_TIMER = 6
 CONTEXT_CHARS = 256
-ATTACHING = set(".,;:!?)]}\u201d\u2019\u00bb%")
 MASTER = b"format_version = 1\n"
-SETTINGS = b'format_version = 1\n\n[layout."english"]\nsuggestions = true\n'
 
 
 class LpStr(ctypes.Structure):
@@ -98,8 +119,33 @@ class CoreError(Exception):
     pass
 
 
+class Pack:
+    def __init__(self, folder):
+        self.folder = folder
+        with open(os.path.join(folder, "layout.toml"), "rb") as f:
+            self.layout = f.read()
+        parsed = tomllib.loads(self.layout.decode("utf-8"))
+        self.id = parsed["layout"]["id"]
+        self.name = parsed["layout"].get("name", self.id)
+        self.languages = parsed["layout"].get("languages", [])
+        self.source = parsed.get("physical", {}).get("source", "os")
+        self.sources = list(parsed["layout"].get("word_sources", []))
+        affixes = parsed.get("inflection", {}).get("affixes")
+        if affixes:
+            self.sources.append({"file": affixes, "format": "hunspell", "role": "affixes"})
+
+    def words(self):
+        for source in self.sources:
+            path = os.path.join(self.folder, source["file"])
+            if not os.path.exists(path):
+                path = os.path.join(self.folder, "imported", source["file"])
+            if os.path.exists(path):
+                with open(path, "rb") as f:
+                    yield source.get("format", "plain"), source.get("role", "words"), f.read()
+
+
 class Core:
-    def __init__(self, library, layout, words, layout_id="english"):
+    def __init__(self, library, pack):
         self.lib = ctypes.CDLL(library)
         self.lib.lp_engine_new.restype = ctypes.c_int32
         self.lib.lp_handle_event.restype = ctypes.c_int32
@@ -107,14 +153,16 @@ class Core:
         self.lib.lp_add_word_source.restype = ctypes.c_int32
         self.lib.lp_engine_free.restype = None
         self.keep = []
+        self.pack = pack
         self.engine = ctypes.c_void_p()
-        layouts = (LpStr * 1)(self.text(layout))
-        code = self.lib.lp_engine_new(self.text(MASTER), layouts, 1, self.text(SETTINGS), ctypes.byref(self.engine))
+        settings = f'format_version = 1\n\n[layout."{pack.id}"]\nsuggestions = true\n'.encode()
+        layouts = (LpStr * 1)(self.text(pack.layout))
+        code = self.lib.lp_engine_new(self.text(MASTER), layouts, 1, self.text(settings), ctypes.byref(self.engine))
         if code != 0 or not self.engine:
             raise CoreError(f"engine refused ({code})")
-        if words:
+        for fmt, role, data in pack.words():
             code = self.lib.lp_add_word_source(
-                self.engine, self.text(layout_id.encode()), self.text(b"freq"), self.text(b"words"), self.text(words)
+                self.engine, self.text(pack.id.encode()), self.text(fmt.encode()), self.text(role.encode()), self.text(data)
             )
             if code != 0:
                 raise CoreError(f"word list refused ({code})")
@@ -129,10 +177,10 @@ class Core:
     def now(self):
         return int((time.monotonic() - self.start) * 1000)
 
-    def send(self, event):
+    def send(self, event, t=None):
         actions = ctypes.POINTER(LpAction)()
         count = ctypes.c_size_t()
-        event.t = self.now()
+        event.t = self.now() if t is None else t
         code = self.lib.lp_handle_event(self.engine, ctypes.byref(event), ctypes.byref(actions), ctypes.byref(count))
         self.keep.clear()
         if code != 0:
@@ -141,8 +189,18 @@ class Core:
         for i in range(count.value):
             a = actions[i]
             data = ctypes.string_at(a.text.ptr, a.text.len) if a.text.ptr and a.text.len else b""
-            out.append((a.kind, data.decode("utf-8")))
+            out.append((a.kind, data.decode("utf-8"), a.at))
         return out
+
+    def key(self, down, phys, value=0, code=None, mods=0, repeat=False, t=None):
+        event = LpEvent(kind=KIND_KEY_DOWN if down else KIND_KEY_UP, phys=phys, value=value, mods=mods)
+        event.repeat = 1 if repeat else 0
+        if code is not None:
+            event.text = self.text(code.encode())
+        return self.send(event, t)
+
+    def timer(self, t=None):
+        return self.send(LpEvent(kind=KIND_TIMER), t)
 
     def context(self, before):
         event = LpEvent(kind=KIND_CONTEXT)
@@ -158,55 +216,10 @@ class Core:
             return {}
         return json.loads(ctypes.string_at(out.ptr, out.len).decode("utf-8"))
 
+    def suggestions(self):
+        return [s.get("text", "") for s in self.state().get("suggestions", [])]
+
     def close(self):
         if self.engine:
             self.lib.lp_engine_free(self.engine)
             self.engine = ctypes.c_void_p()
-
-
-class Typist:
-    def __init__(self, core):
-        self.core = core
-        self.before = ""
-        self.provisional = False
-
-    def reset(self, before=""):
-        self.before = before
-        self.provisional = False
-        self.core.context(self.before)
-
-    def apply(self, actions):
-        edits = []
-        for kind, text in actions:
-            if kind == ACTION_DELETE_BEFORE:
-                self.before = self.before[: len(self.before) - len(text)]
-                edits.append(("delete", text))
-            elif kind == ACTION_COMMIT:
-                self.before += text
-                edits.append(("commit", text))
-        return edits
-
-    def type(self, text):
-        edits = []
-        if self.provisional and (text[:1] in ATTACHING or text.startswith("\n")) and self.before.endswith(" "):
-            self.before = self.before[:-1]
-            edits.append(("delete", " "))
-        self.provisional = False
-        self.before += text
-        edits.append(("commit", text))
-        self.core.context(self.before)
-        return edits
-
-    def backspace(self):
-        self.provisional = False
-        self.before = self.before[:-1]
-        self.core.context(self.before)
-
-    def pick(self, index):
-        edits = self.apply(self.core.pick(index))
-        self.provisional = any(kind == "commit" and text.endswith(" ") for kind, text in edits)
-        self.core.context(self.before)
-        return edits
-
-    def suggestions(self):
-        return [s.get("text", "") for s in self.core.state().get("suggestions", [])]

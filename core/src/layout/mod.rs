@@ -85,6 +85,8 @@ pub struct LayoutInfo {
     pub word_sources: Vec<WordSource>,
     pub conversion_sources: Vec<ConversionSource>,
     pub affixes: Option<String>,
+    pub languages: Vec<String>,
+    pub physical_source: PhysicalSource,
 }
 
 impl Layout {
@@ -101,6 +103,11 @@ impl Layout {
                 .map(|c| c.sources.clone())
                 .unwrap_or_default(),
             affixes: self.inflection.affixes.clone(),
+            languages: self.languages.clone(),
+            physical_source: self
+                .physical
+                .as_ref()
+                .map_or(PhysicalSource::Os, |p| p.source),
         }
     }
 }

@@ -36,7 +36,7 @@ on:
       - "linux/**"
       - "core/**"
       - "ffi/**"
-      - "packs/english/**"
+      - "packs/**"
       - "Cargo.toml"
       - "Cargo.lock"
       - "rust-toolchain.toml"
@@ -54,8 +54,8 @@ env:
   CARGO_TERM_COLOR: never
 
 jobs:
-  ibus:
-    name: IBus engine
+  linux:
+    name: IBus engine, Fcitx5 add-on, XKB export
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -88,30 +88,41 @@ jobs:
         id: build
         run: cargo build --release -p lipika-ffi 2>&1 | tee "$RUNNER_TEMP/build.log"
 
-      - name: IBus bindings
+      - name: IBus, Fcitx5 and XKB tools
         id: deps
         run: |
           {
             sudo apt-get update -q
-            sudo apt-get install -q -y gir1.2-ibus-1.0 python3-gi
+            sudo apt-get install -q -y gir1.2-ibus-1.0 python3-gi libfcitx5core-dev extra-cmake-modules cmake g++ libxkbcommon-tools
           } 2>&1 | tail -n 20 | tee "$RUNNER_TEMP/deps.log"
-
-      - name: Python checks
-        id: python
-        run: |
-          {
-            /usr/bin/python3 -m py_compile linux/ibus/lipika_core.py linux/ibus/lipika_ibus.py linux/smoke.py
-            LIPIKA_LIBRARY="$PWD/target/release/liblipika_ffi.so" /usr/bin/python3 -c '
-          import sys
-          sys.path.insert(0, "linux/ibus")
-          import lipika_ibus
-          print("engine class", lipika_ibus.LipikaEngine.__gtype__.name, "component", lipika_ibus.component().get_name())
-          '
-          } 2>&1 | tee "$RUNNER_TEMP/python.log"
 
       - name: Smoke test
         id: smoke
         run: /usr/bin/python3 linux/smoke.py "$PWD/target/release/liblipika_ffi.so" packs 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+
+      - name: XKB export
+        id: xkb
+        run: |
+          {
+            /usr/bin/python3 -I linux/xkb-export.py core/tests/fixtures/mr.toml "$RUNNER_TEMP/xkb.txt"
+            mkdir -p "$RUNNER_TEMP/xkb/symbols"
+            cp "$RUNNER_TEMP/xkb.txt" "$RUNNER_TEMP/xkb/symbols/lipika"
+            xkbcli compile-keymap --include "$RUNNER_TEMP/xkb" --include-defaults --layout lipika --variant lipika-mr > "$RUNNER_TEMP/keymap.txt"
+            grep -c -i "0915" "$RUNNER_TEMP/keymap.txt"
+          } 2>&1 | tee "$RUNNER_TEMP/xkb.log"
+
+      - name: Fcitx5 add-on
+        id: fcitx
+        run: |
+          {
+            cmake -S linux/fcitx5 -B build/fcitx5 -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+              -DLIPIKA_LIBRARY="$PWD/target/release/liblipika_ffi.so" -DLIPIKA_DIR=/usr/share/lipika
+            cmake --build build/fcitx5
+            DESTDIR="$RUNNER_TEMP/lipika-linux" cmake --install build/fcitx5
+            module="$(find "$RUNNER_TEMP/lipika-linux" -name lipika.so)"
+            readelf -d "$module" | grep -E "NEEDED|RUNPATH|RPATH"
+            readelf -d "$module" | grep -q "Shared library: \[liblipika_ffi.so\]"
+          } 2>&1 | tee "$RUNNER_TEMP/fcitx.log"
 
       - name: Package
         id: package
@@ -119,6 +130,9 @@ jobs:
           {
             PREFIX="$RUNNER_TEMP/lipika-linux/usr" bash linux/install.sh target/release/liblipika_ffi.so
             sed -i "s|$RUNNER_TEMP/lipika-linux||" "$RUNNER_TEMP/lipika-linux/usr/share/ibus/component/lipika.xml"
+            /usr/bin/python3 -m py_compile linux/ibus/lipika_core.py linux/ibus/lipika_ibus.py linux/smoke.py linux/xkb-export.py
+            LIPIKA_DATA="$RUNNER_TEMP/lipika-linux/usr/share/lipika/data" /usr/bin/python3 linux/ibus/lipika_ibus.py --xml | tee "$RUNNER_TEMP/engines.xml"
+            grep -q "<name>lipika-marathi</name>" "$RUNNER_TEMP/engines.xml"
             tar -C "$RUNNER_TEMP/lipika-linux" -czf "$RUNNER_TEMP/lipika-linux.tar.gz" usr
             tar -tzf "$RUNNER_TEMP/lipika-linux.tar.gz"
           } 2>&1 | tee "$RUNNER_TEMP/package.log"
@@ -131,8 +145,8 @@ jobs:
           {
             gh release delete linux-latest --yes --cleanup-tag || true
             gh release create linux-latest "$RUNNER_TEMP/lipika-linux.tar.gz" \
-              --title "lipika for Linux, IBus (latest main)" \
-              --notes "Built from ${GITHUB_SHA} on Ubuntu. Unpack into / (sudo tar -C / -xzf lipika-linux.tar.gz), run ibus restart, then add lipika (English) in the input sources." \
+              --title "lipika for Linux, IBus and Fcitx5 (latest main)" \
+              --notes "Built from ${GITHUB_SHA} on Ubuntu. Unpack into / (sudo tar -C / -xzf lipika-linux.tar.gz), then restart IBus (ibus restart) or Fcitx5 and add a lipika keyboard in the input sources. Indian languages use the InScript layout of the system for their consonants; arrows, numpad and chords pick the vowel signs." \
               --target "$GITHUB_REF_NAME" --prerelease
           } 2>&1 | tee "$RUNNER_TEMP/release.log"
 
@@ -140,13 +154,14 @@ jobs:
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out toolchain:Toolchain build:Core-library deps:IBus-bindings python:Python-checks smoke:Smoke-test package:Package release:Release"
+          STEPS: "checkout:Check-out toolchain:Toolchain build:Core-library deps:Tools smoke:Smoke-test xkb:XKB-export fcitx:Fcitx5-add-on package:Package release:Release"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
           OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}
           OUTCOME_BUILD: ${{ steps.build.outcome }}
           OUTCOME_DEPS: ${{ steps.deps.outcome }}
-          OUTCOME_PYTHON: ${{ steps.python.outcome }}
           OUTCOME_SMOKE: ${{ steps.smoke.outcome }}
+          OUTCOME_XKB: ${{ steps.xkb.outcome }}
+          OUTCOME_FCITX: ${{ steps.fcitx.outcome }}
           OUTCOME_PACKAGE: ${{ steps.package.outcome }}
           OUTCOME_RELEASE: ${{ steps.release.outcome }}
         run: bash .github/scripts/failure-summary.sh

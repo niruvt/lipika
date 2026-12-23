@@ -42,6 +42,16 @@ install -d "$dir/data" "$prefix/share/ibus/component"
 install -m 644 "$root/linux/ibus/lipika_core.py" "$dir/"
 install -m 755 "$root/linux/ibus/lipika_ibus.py" "$dir/"
 install -m 644 "$library" "$dir/liblipika_ffi.so"
-install -m 644 "$root/packs/english/layout.toml" "$root/packs/english/imported/en-freq.txt.gz" "$dir/data/"
+for pack in english hindi marathi bangla gujarati kannada malayalam odia punjabi tamil telugu; do
+  install -d "$dir/data/$pack"
+  install -m 644 "$root/packs/$pack/layout.toml" "$dir/data/$pack/"
+  for file in "$root/packs/$pack/imported/"*; do
+    [ -e "$file" ] || continue
+    case "$(basename "$file")" in
+      names-*) ;;
+      *) install -m 644 "$file" "$dir/data/$pack/" ;;
+    esac
+  done
+done
 sed "s|@DIR@|$dir|" "$root/linux/ibus/lipika.xml" > "$prefix/share/ibus/component/lipika.xml"
-echo "installed into $dir; restart IBus (ibus restart) and add \"lipika (English)\" in the input settings"
+echo "installed into $dir; restart IBus (ibus restart) and add a lipika keyboard in the input settings"
