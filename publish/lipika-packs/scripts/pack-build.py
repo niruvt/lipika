@@ -79,6 +79,9 @@ def roles_of(folder, files):
             roles[source["file"]] = "words"
         for source in (layout.get("conversion") or {}).get("sources", []):
             roles[source["file"]] = "conversion"
+        physical = root.get("physical", {}).get("file")
+        if physical:
+            roles[physical] = "physical"
         affixes = root.get("inflection", {}).get("affixes")
         if affixes:
             roles[affixes] = "affixes"

@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 1
+version = 2
 format_version = 1
 
 [layout]
@@ -192,3 +192,6 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "�
 keys = ["1", "2", "3", "১", "২", "৩", "+", "@bksp", "4", "5", "6", "৪", "৫", "৬", "−", "7", "8", "9", "৭", "৮", "৯", "÷", "=", "#", "0", "*", ",", "০", ".", "×", "%", "₹", "@$", "√", "π", "~", "৽", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", "\"", "॥", "_", "@-", "^", "`", "|", "@চিহ্ন", "@", "™", "©", "®", "&", "ॐ", "¶", "@previous", "@globe", "@emoji", "@space", "@enter"]
 array = false
 
+[physical]
+source = "screens"
+file = "physical.toml"

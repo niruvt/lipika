@@ -49,7 +49,7 @@ Opens the profile with the usual checks (size, UTF-8, TOML, format version) and 
 ## roles and sign_order (L379–L441)
 Single characters are sorted by code point (varga order in the Brahmic blocks) and sorted into roles by their Indic syllabic category; the first virama-like and nukta character are kept, bindu, visarga, avagraha, tone marks and syllable modifiers count as modifiers. Anything else that is a letter becomes a plain letter, capitals folded to their lowercase form. `sign_order` puts the vowel signs in the order of their vowels, pairing each vowel with the sign at the fixed block distance; signs without a partner follow.
 
-## q, list, padded, key_def, header and chars (L443–L508)
+## q, list, padded, key_def, header and chars (L444–L508)
 Small writers of TOML text: `q` quotes a string with TOML's escapes, `list` writes a list, `padded` fills a list up to the ten elements of a wheel, `key_def` writes a key table with its label and its array (or `false`), and `header` writes the file's opening lines and the `[layout]` table with the profile's names, script and languages. `Built` is what a template returns: the layout text and the slots of the main and symbols screens.
 
 ## varga (L510–L750)

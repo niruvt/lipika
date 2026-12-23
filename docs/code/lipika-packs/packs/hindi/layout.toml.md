@@ -57,3 +57,6 @@ The old symbols page as a set of keys, without arrays except on dash, currency: 
 
 ## [inflection] (L208–L209)
 The affix file `hi-hunspell.aff` from the same LibreOffice package as the dictionary, so the dictionary's flags become ending classes. No hand-written classes.
+
+## [physical] (L211–L213)
+On a physical keyboard the layout types the Enhanced InScript layout of IS 16350:2016 (milestone E1): its four levels (plain, Shift, AltGr, AltGr with Shift) are the screens in `imported/physical.toml`. A consonant key there opens its chakra, so the vowel signs can also be chosen with the arrows, the numpad or chords; vowel-sign and other keys type their own text.

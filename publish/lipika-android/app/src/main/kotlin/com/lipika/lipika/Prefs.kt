@@ -69,6 +69,7 @@ object Prefs {
     private const val SWIPE = "swipe"
     private const val EMOJI = "emoji"
     private const val DELETE_CHOICE = "delete_choice"
+    private const val PERSONAL_KEYS = "personal_keys"
     private const val PRELOADED = "preloaded_stamp"
     const val DELETE = "delete"
     const val KEEP = "keep"
@@ -309,6 +310,12 @@ object Prefs {
 
     fun setDeleteChoice(context: Context, choice: String) {
         of(context).edit().putString(DELETE_CHOICE, choice).apply()
+    }
+
+    fun personalKeys(context: Context): Set<String> = of(context).getStringSet(PERSONAL_KEYS, emptySet())!!.toSet()
+
+    fun setPersonalKeys(context: Context, keys: Set<String>) {
+        of(context).edit().putStringSet(PERSONAL_KEYS, keys.toSet()).apply()
     }
 
     fun swipe(context: Context): Boolean = of(context).getBoolean(SWIPE, false)

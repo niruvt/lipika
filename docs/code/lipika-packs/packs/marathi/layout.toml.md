@@ -57,3 +57,6 @@ The old symbols page as a set of keys, without arrays except on dash, currency: 
 
 ## [inflection] (L207–L234)
 The affix file `mr-hunspell.aff` (the rules of the same Marathi dictionary) and three hand-written Marathi classes for common noun endings (ला, ने, चा, ची, चे, त, तून, वर, साठी, शी, कडे, पासून), all `applies_to_all`: after a consonant the oblique adds ा (घर → घराला); a final ा becomes ्या (मुलगा → मुलग्याला); after the vowel signs ी ू े ै ो ौ nothing changes (गाडी → गाडीला). Listed for review in `docs/gaps.md`.
+
+## [physical] (L236–L238)
+On a physical keyboard the layout types the Enhanced InScript layout of IS 16350:2016 (milestone E1): its four levels (plain, Shift, AltGr, AltGr with Shift) are the screens in `imported/physical.toml`. A consonant key there opens its chakra, so the vowel signs can also be chosen with the arrows, the numpad or chords; vowel-sign and other keys type their own text.

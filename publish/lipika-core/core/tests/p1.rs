@@ -31,7 +31,7 @@
 use ed25519_dalek::{Signer, SigningKey};
 use lipika_core::engine::Engine;
 use lipika_core::message::ids;
-use lipika_core::pack::{check_pack, Pack, PackRole};
+use lipika_core::pack::{check_pack, fingerprint, Pack, PackRole};
 use sha2::{Digest, Sha256};
 
 const MARATHI: &[u8] = include_bytes!("../../packs/marathi/layout.toml");
@@ -49,10 +49,11 @@ fn key() -> SigningKey {
 }
 
 fn hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    plain(&Sha256::digest(bytes))
+}
+
+fn plain(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 fn manifest(format: i64, files: &[(&str, &str, &[u8])]) -> Vec<u8> {
@@ -113,6 +114,7 @@ fn test_78_pack_check() {
         ("marathi", 3, "मराठी")
     );
     assert_eq!(pack.layouts, ["marathi"]);
+    assert_eq!(pack.signer, plain(&trusted[0]));
     assert_eq!(
         pack.files
             .iter()
@@ -252,4 +254,54 @@ fn test_79_installed_layouts() {
     assert_eq!(pack.layouts, [installed.state().layout.clone()]);
     assert_eq!(bundled.layout(), installed.layout());
     assert_eq!(bundled.state(), installed.state());
+}
+
+#[test]
+fn test_83_trust_levels() {
+    let project = key();
+    let community = key();
+    let personal = key();
+    let files = listed();
+    let text = manifest(1, &files);
+    let keys = [
+        project.verifying_key().to_bytes(),
+        community.verifying_key().to_bytes(),
+    ];
+    for (signer, public) in [(&project, keys[0]), (&community, keys[1])] {
+        match check_pack(&text, &sign(signer, &text), &given(&files), &keys) {
+            Ok(pack) => assert_eq!(pack.signer, plain(&public)),
+            Err(found) => panic!("pack rejected: {found:?}"),
+        }
+    }
+
+    let own = personal.verifying_key().to_bytes();
+    let signature = sign(&personal, &text);
+    let refused = match check_pack(&text, &signature, &given(&files), &keys) {
+        Ok(_) => panic!("a pack signed by an unknown key was accepted"),
+        Err(found) => found,
+    };
+    assert_eq!(refused.len(), 1);
+    assert_eq!(refused[0].id, ids::PACK_UNTRUSTED_KEY);
+    let arg = |name: &str| {
+        refused[0]
+            .args
+            .iter()
+            .find(|(n, _)| *n == name)
+            .map(|(_, v)| v.clone())
+            .unwrap_or_default()
+    };
+    assert_eq!(arg("key"), plain(&own));
+    let print = fingerprint(&own);
+    assert_eq!(arg("fingerprint"), print);
+    assert_eq!(print.len(), 19);
+    assert!(print
+        .split(' ')
+        .all(|g| g.len() == 4 && g.chars().all(|c| c.is_ascii_hexdigit())));
+    assert_eq!(print.replace(' ', ""), plain(&Sha256::digest(own))[..16]);
+
+    let with_personal = [keys[0], keys[1], own];
+    match check_pack(&text, &signature, &given(&files), &with_personal) {
+        Ok(pack) => assert_eq!(pack.signer, plain(&own)),
+        Err(found) => panic!("pack refused after its key was trusted: {found:?}"),
+    }
 }

@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 1
+version = 2
 format_version = 1
 
 [layout]
@@ -179,3 +179,6 @@ array = false
 keys = ["1", "2", "3", "൧", "൨", "൩", "+", "@bksp", "4", "5", "6", "൪", "൫", "൬", "−", "7", "8", "9", "൭", "൮", "൯", "÷", "=", "#", "0", "*", ",", "൦", ".", "×", "%", "₹", "@$", "√", "π", "~", "॰", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", "\"", "॥", "_", "@-", "^", "`", "|", "@ചിഹ്നങ്ങൾ", "@", "™", "©", "®", "&", "@൳", "¶", "@previous", "@globe", "@emoji", "@space", "@enter"]
 array = false
 
+[physical]
+source = "screens"
+file = "physical.toml"

@@ -48,3 +48,6 @@ The set of keys on the starting screen: punctuation and quotes, the vowel and ma
 
 ## Symbols screen `symbols` (L163–L165)
 The old symbols page as a set of keys, without arrays except on dash, currency: the ASCII digits beside the script's own digits, arithmetic signs, brackets and other symbols, then the symbols key (back to the letters), the two layout arrows, space and enter. Symbols this script lacks are simply absent.
+
+## [physical] (L167–L169)
+On a physical keyboard the layout types the Enhanced InScript layout of IS 16350:2016 (milestone E1): its four levels (plain, Shift, AltGr, AltGr with Shift) are the screens in `imported/physical.toml`. A consonant key there opens its chakra, so the vowel signs can also be chosen with the arrows, the numpad or chords; vowel-sign and other keys type their own text.

@@ -37,5 +37,5 @@ The source form of the मराठी pack's manifest (spec §3.1g), read by `s
 ## Header (L31–L34)
 The pack's id `marathi` (it must equal the folder name), its name as shown on the pack page and in the app, its `version` (every hand-written file of the folder carries the same number, and any change to the folder raises it), and the licence of the hand-written files, GPL-3.0-or-later.
 
-## [[imported]] entries (L36–L55)
-One entry per file under `imported/`, each with its licence (SPDX), where it came from and, where needed, a note on the licence: `mr-hunspell.aff`, `mr-hunspell.dic.gz`, `mr_IN-oak-README.txt`, `names-mr.tsv.gz`. The checker refuses a file under `imported/` that is not listed here, and an entry whose file is missing.
+## [[imported]] entries (L36–L60)
+One entry per file under `imported/`, each with its licence (SPDX), where it came from and, where needed, a note on the licence: `mr-hunspell.aff`, `mr-hunspell.dic.gz`, `mr_IN-oak-README.txt`, `names-mr.tsv.gz`. The checker refuses a file under `imported/` that is not listed here, and an entry whose file is missing. `physical.toml` holds the Enhanced InScript screens, converted by `scripts/inscript.py` from the inscript2 keymap of m17n-db (LGPL-2.1-or-later).

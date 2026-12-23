@@ -41,6 +41,7 @@ use std::collections::BTreeMap;
 use crate::conversion::{self, Converter};
 use crate::emoji::{self, EmojiData};
 use crate::i18n::Translations;
+use crate::layout::physical::{Level, PhysicalScreens};
 use crate::layout::{Key, Layout, LayoutInfo, Screen, WordFormat, WordRole};
 use crate::learn::{self, Store};
 use crate::lexicon::{self, Lexicon};
@@ -132,6 +133,7 @@ pub struct Mods {
     pub alt: bool,
     pub shift: bool,
     pub meta: bool,
+    pub altgr: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -340,6 +342,10 @@ pub struct Engine {
     touch_hold: Option<TouchHold>,
     physical_repeats: u32,
     physical_held: bool,
+    phys: Option<physical::PhysChakra>,
+    physical_screens: BTreeMap<String, PhysicalScreens>,
+    swallowed: Vec<PhysKey>,
+    compose: String,
     backspace_tapped: Option<u64>,
     deferred: Option<u64>,
     choice: Option<choice::Choice>,
@@ -446,6 +452,10 @@ impl Engine {
             touch_hold: None,
             physical_repeats: 0,
             physical_held: false,
+            phys: None,
+            physical_screens: BTreeMap::new(),
+            swallowed: Vec::new(),
+            compose: String::new(),
             backspace_tapped: None,
             deferred: None,
             choice: None,
@@ -475,7 +485,7 @@ impl Engine {
             layout: self.layout().id.clone(),
             screen: self.screen.clone(),
             pressed: self.pressed.and_then(|k| self.key_id(k)),
-            array: self.open_array_state(),
+            array: self.open_array_state().or_else(|| self.phys_array_state()),
             preview: self.preview_state(),
             suggestions: self.suggestions(),
             emoji_enabled: self.emoji_enabled(),
@@ -700,6 +710,9 @@ impl Engine {
             );
         let picked = matches!(event, Event::PickSuggestion { .. });
         let mut actions = self.dispatch(event);
+        if !picked && !searching && !converting {
+            actions = self.compose_sequences(actions);
+        }
         if !picked && !searching && !converting && self.provisional_word().is_some() {
             if let Some(at) = actions.iter().position(|a| matches!(a, Action::Commit(_))) {
                 if let Action::Commit(text) = &actions[at] {
@@ -767,6 +780,16 @@ impl Engine {
             .as_ref()
             .filter(|(before, _)| *before == self.before_cursor)
             .map(|(_, word)| word.as_str())
+    }
+
+    pub fn add_physical(&mut self, layout_id: &str, bytes: &[u8]) -> Result<(), Vec<Message>> {
+        if !self.layouts.iter().any(|l| l.id == layout_id) {
+            let m = Message::new(ids::WORD_SOURCE_UNKNOWN_LAYOUT).arg("layout", layout_id);
+            return Err(vec![m]);
+        }
+        let screens = crate::layout::physical::parse_screens(bytes)?;
+        self.physical_screens.insert(layout_id.to_string(), screens);
+        Ok(())
     }
 
     pub fn add_conversion_source(
@@ -997,7 +1020,12 @@ impl Engine {
             Event::TouchMove { id, x, y, .. } => self.touch_move(id, x, y),
             Event::TouchUp { id, .. } => self.touch_up(id),
             Event::TouchCancel { id, .. } => self.touch_cancel(id),
-            Event::KeyDown { key, repeat, t, .. } => self.key_down(&key, repeat, t),
+            Event::KeyDown {
+                key,
+                mods,
+                repeat,
+                t,
+            } => self.key_down(&key, mods, repeat, t),
             Event::KeyUp { key, .. } => self.key_up(&key),
             Event::Timer { t } => self.timer(t),
             Event::Context {
@@ -1016,6 +1044,8 @@ impl Engine {
                         None => {
                             self.reading.clear();
                             self.converting = None;
+                            self.phys = None;
+                            self.compose.clear();
                             out.push(Action::FinishComposing);
                         }
                     }

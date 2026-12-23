@@ -34,23 +34,23 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The safe half of the web adapter (groundwork for G2): engines kept by number, events read from JSON, actions and state written as JSON. The page talks to it through the unsafe half, `exports.rs`, which only moves bytes.
 
-## Imports, ENGINES, RESULT and codes (L31–L50)
+## Imports, ENGINES, RESULT and codes (L31–L51)
 `thread_local!` keeps two values for the module's one thread: the engines made so far (a list; an engine's number is its position plus one, so 0 can mean failure) and the last answer, as UTF-8 JSON, which the page copies out after every call. The codes say: done, refused with messages, no such engine, unreadable event. The FFI crate's JSON writer (`ffi/src/json.rs`) is compiled into this crate as its own module `json` (`#[path]` points at the file); the page uses only part of it, so unused-code warnings are switched off for that module.
 
-## answer, errors and with_engine (L52–L70)
+## answer, errors and with_engine (L53–L71)
 `answer` stores the JSON and returns the code; `errors` turns the core's messages into JSON with the FFI crate's writer; `with_engine` finds an engine by its number and runs a step with it, or answers "no engine".
 
-## create, drop_engine, words (L72–L102)
+## create, drop_engine, words (L73–L103)
 `create` builds an engine from the master file, the layout files and the settings, as on Android; `drop_engine` frees one. `words` adds a word list to a layout, with its format and role named as in the layout file (gzip files are fine; the core unpacks them).
 
-## event, state, layout, toml and result (L104–L134)
-`event` reads one event from JSON, lets the engine handle it and answers with the list of actions. `state` and `layout` answer with the same JSON the Android shell gets. `toml` turns a shell file (the hive, a pack's placement file) into JSON with the core's reader, so the page needs no TOML parser of its own. `result` hands out a copy of the stored answer.
+## event, state, layout, toml, generate, public_key, build and result (L105–L220)
+`event` reads one event from JSON, lets the engine handle it and answers with the list of actions. `state` and `layout` answer with the same JSON the Android shell gets. `toml` turns a shell file (the hive, a pack's placement file) into JSON with the core's reader, so the page needs no TOML parser of its own. `result` hands out a copy of the stored answer. For lipika-builder (G2): `generate` runs the layout generator and answers its files and warnings as JSON. `public_key` reads a request holding a 64-digit hex secret and answers the public key and its fingerprint. `build` reads a request with the pack's id, name, version, secret and files (path, role, licence, text), writes the manifest, signs it, and checks the result with `check_pack` trusting only that key, so the page never hands out a pack lipika would refuse; it answers the manifest, the signature and the public key in hex, or the check's errors. `secret_of` and `hex` read and write hex; a malformed request answers the bad-event code.
 
-## number, whole, rect and read_event (L136–L215)
+## number, whole, rect and read_event (L222–L301)
 Read the page's events: `kind` names the event (`geometry`, `down`, `move`, `up`, `cancel`, `timer`, `pick`, `context`, `dismiss`, `day`); positions are in CSS pixels and times in milliseconds since the page started. Geometry carries the screen, the keyboard's rectangle, its centre, every key's rectangle and the chakra radius. A context carries the text before the cursor, whether text is selected and the field's purpose. Anything else is refused as unreadable.
 
-## action (L217–L234)
+## action (L303–L320)
 Writes each action as a small JSON object with a `kind`: commit, composing, finish, delete (with the text to remove), state, timer (with its time), and the rest by name; the learning data's bytes are not handed out (the page keeps no learned words yet).
 
-## exports (L236–L237)
+## exports (L322–L323)
 The unsafe half exists only when building for WebAssembly.

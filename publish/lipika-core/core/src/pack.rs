@@ -30,7 +30,7 @@
 
 use std::collections::BTreeSet;
 
-use ed25519_dalek::{Signature, VerifyingKey};
+use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use sha2::{Digest, Sha256};
 use toml::Value;
 
@@ -46,6 +46,8 @@ const TOP_FIELDS: &[&str] = &["id", "name", "version", "format", "file"];
 const FILE_FIELDS: &[&str] = &["path", "role", "sha256", "licence"];
 const BUNDLE_FIELDS: &[&str] = &["id", "name", "version", "member"];
 const MEMBER_FIELDS: &[&str] = &["id", "version", "path", "sha256"];
+const FINGERPRINT_GROUP: usize = 4;
+const FINGERPRINT_GROUPS: usize = 4;
 pub const MEMBER_MANIFEST: &str = "pack.toml";
 pub const MEMBER_SIGNATURE: &str = "pack.sig";
 
@@ -57,6 +59,7 @@ pub enum PackRole {
     Affixes,
     Conversion,
     EmojiNames,
+    Physical,
     Notice,
 }
 
@@ -69,6 +72,7 @@ impl PackRole {
             "affixes" => Some(Self::Affixes),
             "conversion" => Some(Self::Conversion),
             "emoji_names" => Some(Self::EmojiNames),
+            "physical" => Some(Self::Physical),
             "notice" => Some(Self::Notice),
             _ => None,
         }
@@ -82,6 +86,7 @@ impl PackRole {
             Self::Affixes => "affixes",
             Self::Conversion => "conversion",
             Self::EmojiNames => "emoji_names",
+            Self::Physical => "physical",
             Self::Notice => "notice",
         }
     }
@@ -103,6 +108,58 @@ pub struct Pack {
     pub format: i64,
     pub files: Vec<PackFile>,
     pub layouts: Vec<String>,
+    pub signer: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SourceFile<'a> {
+    pub path: &'a str,
+    pub role: PackRole,
+    pub licence: &'a str,
+    pub bytes: &'a [u8],
+}
+
+pub fn write_manifest(id: &str, name: &str, version: u32, files: &[SourceFile]) -> String {
+    let q = crate::generate::q;
+    let mut lines = vec![
+        format!("id = {}", q(id)),
+        format!("name = {}", q(name)),
+        format!("version = {version}"),
+        format!("format = {LAYOUT_FORMAT}"),
+    ];
+    let mut sorted: Vec<&SourceFile> = files.iter().collect();
+    sorted.sort_by(|a, b| a.path.cmp(b.path));
+    for f in sorted {
+        lines.push(String::new());
+        lines.push("[[file]]".to_string());
+        lines.push(format!("path = {}", q(f.path)));
+        lines.push(format!("role = {}", q(f.role.name())));
+        lines.push(format!("sha256 = {}", q(&hex(&Sha256::digest(f.bytes)))));
+        lines.push(format!("licence = {}", q(f.licence)));
+    }
+    lines.join("\n") + "\n"
+}
+
+pub fn public_key(secret: &[u8; PUBLIC_KEY_BYTES]) -> [u8; PUBLIC_KEY_BYTES] {
+    SigningKey::from_bytes(secret).verifying_key().to_bytes()
+}
+
+pub fn sign(secret: &[u8; PUBLIC_KEY_BYTES], manifest: &[u8]) -> Vec<u8> {
+    let key = SigningKey::from_bytes(secret);
+    let mut out = key.verifying_key().to_bytes().to_vec();
+    out.extend_from_slice(&key.sign(manifest).to_bytes());
+    out
+}
+
+pub fn fingerprint(key: &[u8; PUBLIC_KEY_BYTES]) -> String {
+    let digest = hex(&Sha256::digest(key));
+    digest
+        .as_bytes()
+        .chunks(FINGERPRINT_GROUP)
+        .take(FINGERPRINT_GROUPS)
+        .map(|c| String::from_utf8_lossy(c).into_owned())
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -120,6 +177,7 @@ pub struct Bundle {
     pub version: String,
     pub members: Vec<BundleMember>,
     pub packs: Vec<Pack>,
+    pub signer: String,
 }
 
 pub fn check_bundle(
@@ -130,6 +188,7 @@ pub fn check_bundle(
 ) -> Result<Bundle, Vec<Message>> {
     check_signature(manifest, signature, trusted_keys).map_err(|m| vec![m])?;
     let mut bundle = read_bundle(manifest)?;
+    bundle.signer = hex(&signature[..PUBLIC_KEY_BYTES]);
     let mut errors = Vec::new();
     let outer: Vec<&(&str, &[u8])> = files.iter().filter(|(p, _)| !p.contains('/')).collect();
     for member in &bundle.members {
@@ -257,6 +316,7 @@ fn read_bundle(bytes: &[u8]) -> Result<Bundle, Vec<Message>> {
         version,
         members,
         packs: Vec::new(),
+        signer: String::new(),
     })
 }
 
@@ -275,6 +335,7 @@ pub fn check_pack(
 ) -> Result<Pack, Vec<Message>> {
     check_signature(manifest, signature, trusted_keys).map_err(|m| vec![m])?;
     let mut pack = read_manifest(manifest)?;
+    pack.signer = hex(&signature[..PUBLIC_KEY_BYTES]);
     let mut errors = Vec::new();
     if pack.format > LAYOUT_FORMAT {
         let m = Message::new(ids::PACK_FORMAT_NEWER);
@@ -303,6 +364,11 @@ pub fn check_pack(
         }
         if listed.role == PackRole::Placement && !placement_fits(bytes, pack.version) {
             errors.push(Message::new(ids::PACK_PLACEMENT_INVALID).arg("path", *path));
+        }
+        if listed.role == PackRole::Physical {
+            if let Err(found) = crate::layout::physical::parse_screens(bytes) {
+                errors.extend(found.into_iter().map(|m| m.arg("file", *path)));
+            }
         }
     }
     if errors.is_empty() {
@@ -333,7 +399,9 @@ fn check_signature(
     let mut key = [0u8; PUBLIC_KEY_BYTES];
     key.copy_from_slice(&bytes[..PUBLIC_KEY_BYTES]);
     if !trusted_keys.contains(&key) {
-        return Err(Message::new(ids::PACK_UNTRUSTED_KEY));
+        return Err(Message::new(ids::PACK_UNTRUSTED_KEY)
+            .arg("key", hex(&key))
+            .arg("fingerprint", fingerprint(&key)));
     }
     let mut sig = [0u8; SIGNATURE_FILE_BYTES - PUBLIC_KEY_BYTES];
     sig.copy_from_slice(&bytes[PUBLIC_KEY_BYTES..]);
@@ -417,6 +485,7 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
         format,
         files,
         layouts: Vec::new(),
+        signer: String::new(),
     })
 }
 

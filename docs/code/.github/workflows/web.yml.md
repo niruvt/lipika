@@ -34,8 +34,8 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The workshop's WebAssembly workflow: builds the core's web adapter (`web/wasm`), the groundwork for the G2 builder.
 
-## Trigger, permissions and concurrency (L33–L51)
+## Trigger, permissions and concurrency (L33–L56)
 Runs on pushes to `main` that touch the adapter, the core, the FFI crate, the toolchain pin or this workflow, and by hand; read-only; a newer run cancels an older one.
 
-## Job wasm (L53–L121)
-Checks out by hand (the workshop uses SHA-256 commit ids, which `actions/checkout` cannot fetch), installs the pinned Rust toolchain with the WebAssembly target, keeps a Cargo cache for the adapter's own target folder, and builds the module in release mode with getrandom told (through `RUSTFLAGS`) to use the adapter's own randomness source. Node then checks the module: it may import only `env.lipika_random` and must export every function a page needs. On failure, the shared failure summary names the step.
+## Job wasm (L58–L142)
+Checks out by hand (the workshop uses SHA-256 commit ids, which `actions/checkout` cannot fetch), installs the pinned Rust toolchain with the WebAssembly target, keeps a Cargo cache for the adapter's own target folder, and builds the module in release mode with getrandom told (through `RUSTFLAGS`) to use the adapter's own randomness source. Node then checks the module: it may import only `env.lipika_random` and must export every function a page needs. On failure, the shared failure summary names the step. The builder site step (G2) assembles `web/builder` with the icon and the freshly built WebAssembly, fails when `grids.json` no longer matches the Android grids, runs the LibreJS label check and the Node smoke test of the builder. It also runs on changes to the site, the icon, the Android grids and the builder scripts, and checks the three new exports.

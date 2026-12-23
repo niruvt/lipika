@@ -174,6 +174,7 @@ impl Engine {
         let mut actions = self.fire_long_presses(t);
         actions.extend(self.repeat_backspace(t));
         actions.extend(self.open_due_choice(t));
+        actions.extend(self.chord_timer(t));
         actions
     }
 

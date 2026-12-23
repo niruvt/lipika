@@ -46,8 +46,8 @@ Turn a position and a length into bytes or text; an empty or invalid pair become
 ## lp_engine_new, lp_engine_free, lp_words (L85–L123)
 Build an engine from three files (master, one layout, settings) and answer its number (0 if refused, the reasons in the result), free it, and add a word list to a layout.
 
-## lp_event, lp_state, lp_layout, lp_toml (L125–L143)
-Pass an event, ask for the state or the layout, or convert a TOML file; each answers a code and leaves the JSON in the result.
+## lp_event, lp_state, lp_layout, lp_generate, lp_build, lp_public_key, lp_toml (L125–L158)
+Pass an event, ask for the state or the layout, or convert a TOML file; each answers a code and leaves the JSON in the result. `lp_generate`, `lp_build` and `lp_public_key` (G2) pass a text from the page's memory to the matching functions.
 
-## lp_result_len and lp_result_copy (L145–L158)
+## lp_result_len and lp_result_copy (L160–L173)
 The page asks how long the last answer is, makes room and has it copied there.

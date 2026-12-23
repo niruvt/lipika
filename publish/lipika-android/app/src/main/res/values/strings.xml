@@ -76,6 +76,15 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="pack_installed">%1$s installed</string>
     <string name="pack_install_failed">The pack could not be stored.</string>
     <string name="pack_refused">This pack cannot be installed</string>
+    <string name="pack_community">Community pack: checked automatically, not reviewed.</string>
+    <string name="pack_personal">Signed by a key you trust, not by the lipika project.</string>
+    <string name="pack_unknown_signer">Unknown signer</string>
+    <string name="pack_unknown_signer_text">This pack is signed by a key lipika does not know. Its fingerprint is %1$s. Install it only if you know who made it and the fingerprint matches what they told you.</string>
+    <string name="pack_install_once">Install once</string>
+    <string name="pack_trust_key">Trust this key</string>
+    <string name="trusted_keys">Keys you trust</string>
+    <string name="trusted_keys_none">You trust no personal keys.</string>
+    <string name="trusted_key_remove">Stop trusting %1$s</string>
     <string name="pack_not_a_pack">This file is not a lipika language pack.</string>
     <string name="pack_no_key">This copy of lipika has no pack key built in, so it cannot check packs.</string>
     <string name="pack_delete_download">Delete the downloaded file? The installed pack is not affected.</string>

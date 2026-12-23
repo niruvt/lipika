@@ -81,9 +81,26 @@ TREES = {
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
     ],
+    "lipika-builder": [
+        ("web/wasm/Cargo.toml", "wasm/Cargo.toml"),
+        ("web/wasm/src", "wasm/src"),
+        ("web/builder", "site"),
+        ("assets/icon/lipika-icon.png", "site/icon/lipika-icon.png"),
+        ("COPYING", "COPYING"),
+        ("scripts/librejs-check.py", "scripts/librejs-check.py"),
+        ("scripts/builder-smoke.mjs", "scripts/builder-smoke.mjs"),
+        ("scripts/licence-header.txt", "scripts/licence-header.txt"),
+        (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
+    ],
 }
 LEFT_OUT = re.compile(r"(^|/)README\.md$")
 REWRITES = {
+    ("lipika-builder", "wasm/Cargo.toml"): [
+        ('lipika-core = { path = "../../core" }', 'lipika-core = { path = "../../lipika-core/core" }'),
+    ],
+    ("lipika-builder", "wasm/src/lib.rs"): [
+        ('#[path = "../../../ffi/src/json.rs"]', '#[path = "../../../lipika-core/ffi/src/json.rs"]'),
+    ],
     ("lipika-android", "app/build.gradle.kts"): [
         ("val repoRoot = rootProject.projectDir.parentFile", "val repoRoot = rootProject.projectDir"),
         (".getOrElse(repoRoot)", '.getOrElse(File(repoRoot, "../lipika-core"))'),
@@ -94,6 +111,7 @@ STAGED_WORKFLOWS = {
     "lipika-core": "ci.yml",
     "lipika-android": "ci.yml",
     "lipika-packs": "packs.yml",
+    "lipika-builder": "pages.yml",
 }
 
 

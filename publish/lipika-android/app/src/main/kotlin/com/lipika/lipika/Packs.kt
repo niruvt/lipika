@@ -37,6 +37,8 @@ import org.json.JSONObject
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.security.MessageDigest
+import java.util.Locale
 import java.util.zip.ZipInputStream
 
 class InstalledPack(
@@ -52,11 +54,18 @@ sealed class PackCheck {
     class Accepted(val pack: JSONObject, val files: Map<String, ByteArray>, val size: Long) : PackCheck()
     class Bundle(val bundle: JSONObject, val packs: List<Accepted>, val size: Long) : PackCheck()
     class Refused(val reason: String) : PackCheck()
+    class Untrusted(val key: String, val fingerprint: String) : PackCheck()
 }
 
 object Packs {
     const val MIME = "application/vnd.lipika.pack"
-    private val KEYS = listOf("keys/pack-public-key.hex", "keys/build-public-key.hex")
+    private val KEYS = listOf(
+        "keys/pack-public-key.hex",
+        "keys/build-public-key.hex",
+        COMMUNITY_KEY,
+    )
+    private const val COMMUNITY_KEY = "keys/community-public-key.hex"
+    private const val UNTRUSTED = "pack-untrusted-key"
     private const val PRELOAD = "preload"
     private const val BUNDLE_MANIFEST = "bundle.toml"
     private const val BUNDLE_SIGNATURE = "bundle.sig"
@@ -93,17 +102,47 @@ object Packs {
         }
     }
 
-    fun trustedKeys(context: Context): ByteArray {
-        val text = KEYS.joinToString("\n") { name ->
+    private fun keyLines(context: Context, names: List<String>): List<String> =
+        names.joinToString("\n") { name ->
             runCatching { Prefs.asset(context, name).toString(Charsets.UTF_8) }.getOrDefault("")
-        }
+        }.lines().map { it.trim().lowercase() }.filter { it.length == KEY_BYTES * 2 }
+
+    fun communityKeys(context: Context): Set<String> = keyLines(context, listOf(COMMUNITY_KEY)).toSet()
+
+    private fun keyBytes(lines: Collection<String>): ByteArray {
         val out = ByteArrayOutputStream()
-        for (line in text.lines().map { it.trim() }.filter { it.length == KEY_BYTES * 2 }) {
+        for (line in lines) {
             val key = runCatching { ByteArray(KEY_BYTES) { line.substring(it * 2, it * 2 + 2).toInt(16).toByte() } }.getOrNull()
             key?.let { out.write(it) }
         }
         return out.toByteArray()
     }
+
+    fun trustedKeys(context: Context, once: String? = null): ByteArray =
+        keyBytes(keyLines(context, KEYS) + Prefs.personalKeys(context) + listOfNotNull(once))
+
+    fun trust(context: Context, pack: JSONObject): Int {
+        val signer = pack.optString("signer")
+        return when {
+            signer in communityKeys(context) -> TRUST_COMMUNITY
+            signer in keyLines(context, KEYS) -> TRUST_PROJECT
+            else -> TRUST_PERSONAL
+        }
+    }
+
+    fun fingerprint(key: String): String {
+        val bytes = runCatching { ByteArray(KEY_BYTES) { key.substring(it * 2, it * 2 + 2).toInt(16).toByte() } }
+            .getOrNull() ?: return key
+        val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
+        val hex = digest.take(FINGERPRINT_BYTES).joinToString("") { String.format(Locale.ROOT, "%02x", it.toInt() and 0xff) }
+        return hex.chunked(FINGERPRINT_GROUP).joinToString(" ")
+    }
+
+    private const val FINGERPRINT_BYTES = 8
+    private const val FINGERPRINT_GROUP = 4
+    const val TRUST_PROJECT = 0
+    const val TRUST_COMMUNITY = 1
+    const val TRUST_PERSONAL = 2
 
     fun read(context: Context, uri: Uri): ByteArray? {
         val input = context.contentResolver.openInputStream(uri) ?: return null
@@ -155,25 +194,30 @@ object Packs {
         return out
     }
 
-    private fun refused(context: Context, status: Int, body: String): PackCheck.Refused? {
+    private fun refused(context: Context, status: Int, body: String): PackCheck? {
         if (status == Status.OK) {
             return null
         }
         val errors = runCatching { JSONArray(body) }.getOrDefault(JSONArray())
+        val first = errors.optJSONObject(0)
+        if (first?.optString("id") == UNTRUSTED) {
+            val args = first.optJSONObject("args") ?: JSONObject()
+            return PackCheck.Untrusted(args.optString("key"), args.optString("fingerprint"))
+        }
         val text = (0 until errors.length()).joinToString("\n") { errors.getJSONObject(it).optString("text") }
         return PackCheck.Refused(text.ifBlank { context.getString(R.string.pack_not_a_pack) })
     }
 
-    fun check(context: Context, bytes: ByteArray): PackCheck {
+    fun check(context: Context, bytes: ByteArray, once: String? = null): PackCheck {
         val entries = runCatching { unzip(bytes) }.getOrNull()
             ?: return PackCheck.Refused(context.getString(R.string.pack_not_a_pack))
         if (BUNDLE_MANIFEST in entries) {
-            return checkBundle(context, entries, bytes.size.toLong())
+            return checkBundle(context, entries, bytes.size.toLong(), once)
         }
         val manifest = entries["pack.toml"] ?: return PackCheck.Refused(context.getString(R.string.pack_not_a_pack))
         val signature = entries["pack.sig"] ?: return PackCheck.Refused(context.getString(R.string.pack_not_a_pack))
         val files = entries.filterKeys { it != "pack.toml" && it != "pack.sig" }
-        val keys = trustedKeys(context)
+        val keys = trustedKeys(context, once)
         if (keys.isEmpty()) {
             return PackCheck.Refused(context.getString(R.string.pack_no_key))
         }
@@ -182,7 +226,7 @@ object Packs {
         return PackCheck.Accepted(JSONObject(body), entries, bytes.size.toLong())
     }
 
-    private fun checkBundle(context: Context, entries: Map<String, ByteArray>, size: Long): PackCheck {
+    private fun checkBundle(context: Context, entries: Map<String, ByteArray>, size: Long, once: String?): PackCheck {
         val notPack = PackCheck.Refused(context.getString(R.string.pack_not_a_pack))
         val manifest = entries[BUNDLE_MANIFEST] ?: return notPack
         val signature = entries[BUNDLE_SIGNATURE] ?: return notPack
@@ -199,7 +243,7 @@ object Packs {
                 files["$name/$file"] = content
             }
         }
-        val keys = trustedKeys(context)
+        val keys = trustedKeys(context, once)
         if (keys.isEmpty()) {
             return PackCheck.Refused(context.getString(R.string.pack_no_key))
         }

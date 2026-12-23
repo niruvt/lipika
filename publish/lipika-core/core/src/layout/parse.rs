@@ -56,6 +56,7 @@ const TOP_FIELDS: &[&str] = &[
     "screen",
     "swipe_screen",
     "physical",
+    "compose",
     "groups",
     "preview",
     "speech",
@@ -110,7 +111,7 @@ const GENERATE_FIELDS: &[&str] = &[
 const PREVIEW_FIELDS: &[&str] = &["starts_after", "keys"];
 const OPENS_FIELDS: &[&str] = &["screen", "return"];
 const ARRAY_FIELDS: &[&str] = &["elements", "mode"];
-const PHYSICAL_FIELDS: &[&str] = &["source", "map"];
+const PHYSICAL_FIELDS: &[&str] = &["source", "map", "file"];
 const SCREEN_EXTRA: &[&str] = &["keys", "generate"];
 
 pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
@@ -130,6 +131,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     }
     let swipe = p.screen_set(&root, "swipe_screen", &keys, &defaults);
     let physical = p.physical(&root);
+    let compose = p.compose(&root);
     let ipa = p.ipa(&root);
     let speech = p.speech(&root);
     p.check_array_refs();
@@ -192,6 +194,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         screens: main.map(|s| s.screens).unwrap_or_default(),
         swipe_screens: swipe.map(|s| s.screens),
         physical,
+        compose,
         ipa,
         standard_conjuncts,
         inflection,
@@ -1239,11 +1242,20 @@ impl Parser {
             Some(m) => self.string_map(m, "physical.map"),
             None => BTreeMap::new(),
         };
-        let p = Physical {
-            source: source?,
-            map,
-        };
+        let file = opt_str(t, "file", b, &mut self.d);
+        let source = source?;
+        if source == PhysicalSource::Screens && file.is_none() {
+            self.d.error(with_path(ids::MISSING_FIELD, "physical.file"));
+        }
+        let p = Physical { source, map, file };
         Some(p)
+    }
+
+    fn compose(&mut self, root: &Table) -> BTreeMap<String, String> {
+        let Some(t) = opt_table(root, "compose", "", &mut self.d) else {
+            return BTreeMap::new();
+        };
+        self.string_map(t, "compose")
     }
 
     fn ipa(&mut self, root: &Table) -> BTreeMap<String, Vec<String>> {

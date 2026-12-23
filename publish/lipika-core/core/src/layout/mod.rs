@@ -29,6 +29,7 @@
 // License, version 3 or (at your option) any later version, as stated above.
 
 mod parse;
+pub mod physical;
 
 use std::collections::BTreeMap;
 
@@ -70,6 +71,7 @@ pub struct Layout {
     pub screens: BTreeMap<String, Screen>,
     pub swipe_screens: Option<BTreeMap<String, Screen>>,
     pub physical: Option<Physical>,
+    pub compose: BTreeMap<String, String>,
     pub ipa: BTreeMap<String, Vec<String>>,
     pub standard_conjuncts: Vec<String>,
     pub inflection: Inflection,
@@ -84,6 +86,9 @@ pub struct LayoutInfo {
     pub word_sources: Vec<WordSource>,
     pub conversion_sources: Vec<ConversionSource>,
     pub affixes: Option<String>,
+    pub languages: Vec<String>,
+    pub physical_source: PhysicalSource,
+    pub physical_file: Option<String>,
 }
 
 impl Layout {
@@ -100,6 +105,12 @@ impl Layout {
                 .map(|c| c.sources.clone())
                 .unwrap_or_default(),
             affixes: self.inflection.affixes.clone(),
+            languages: self.languages.clone(),
+            physical_source: self
+                .physical
+                .as_ref()
+                .map_or(PhysicalSource::Os, |p| p.source),
+            physical_file: self.physical.as_ref().and_then(|p| p.file.clone()),
         }
     }
 }
@@ -389,12 +400,14 @@ impl KeyAction {
 pub struct Physical {
     pub source: PhysicalSource,
     pub map: BTreeMap<String, String>,
+    pub file: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PhysicalSource {
     Os,
     Map,
+    Screens,
 }
 
 impl PhysicalSource {
@@ -402,6 +415,7 @@ impl PhysicalSource {
         match name {
             "os" => Some(Self::Os),
             "map" => Some(Self::Map),
+            "screens" => Some(Self::Screens),
             _ => None,
         }
     }

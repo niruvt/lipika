@@ -88,6 +88,17 @@ class SettingsActivity : LipikaActivity() {
                 button.isEnabled = false
             })
         }
+        packs.add(label(R.string.trusted_keys))
+        val personal = Prefs.personalKeys(this).sorted()
+        if (personal.isEmpty()) {
+            packs.add(label(R.string.trusted_keys_none))
+        }
+        for (key in personal) {
+            packs.add(outlined(R.string.trusted_keys) { button ->
+                Prefs.setPersonalKeys(this, Prefs.personalKeys(this) - key)
+                button.isEnabled = false
+            }.apply { text = getString(R.string.trusted_key_remove, Packs.fingerprint(key)) })
+        }
         column.addView(card(R.string.language_packs, packs))
         val version = Native.unicodeVersion().joinToString(".")
         column.addView(TextView(this).apply {

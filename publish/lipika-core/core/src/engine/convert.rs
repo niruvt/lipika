@@ -74,7 +74,8 @@ impl Engine {
     pub(super) fn composing(&self) -> String {
         match &self.converting {
             Some(c) => c.text(),
-            None => self.reading.clone(),
+            None if !self.reading.is_empty() => self.reading.clone(),
+            None => self.held_composing(),
         }
     }
 

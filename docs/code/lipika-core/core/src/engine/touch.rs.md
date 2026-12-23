@@ -49,20 +49,20 @@ Releasing a touch clears the pressed key. If the touch was holding backspace, or
 ## touch_cancel (L161–L171)
 A cancelled touch (the system took it away) ends everything, including an open chakra and a pending long-press, and commits nothing. Its swipe path is dropped too.
 
-## timer (L173–L178)
-The shell calls back when a requested time is reached. Due long-presses fire first, then the backspace repeat is checked. A timer may also open a due choice list.
+## timer (L173–L179)
+The shell calls back when a requested time is reached. Due long-presses fire first, then the backspace repeat is checked. A timer may also open a due choice list. Last, a waiting arrow of the physical chakra whose chord window has passed becomes a single step (`chord_timer`).
 
-## fire_long_presses and long_press (L180–L219)
+## fire_long_presses and long_press (L181–L220)
 Every touch whose long-press time has come is marked as long-pressed (so its release types nothing) and its key's long-press runs. An `action` long-press performs that action, exactly as a tap of an action key would. A `lock` long-press opens the key's screen and locks it. A `keys` long-press opens the key's one-key page, the generated screen `long_press.<key id>`, as a one-key screen.
 
-## repeat_backspace (L221–L235)
+## repeat_backspace (L222–L236)
 If backspace is still held and the repeat is due, the repeat counter goes up, the next repeat is scheduled, and the engine deletes: a word once the repeat is escalated, otherwise per the backspace mode. A timer that arrives early, or after the hold ended, does nothing. Counters and times use saturating arithmetic, which stops at the largest value instead of overflowing, so no input can make the engine panic. The first repeat ends the tap logic: a put-off tap and the quick series are forgotten, and repeats delete whole clusters.
 
-## hit, pick_element, release, is_backspace (L237–L268)
+## hit, pick_element, release, is_backspace (L238–L269)
 `hit` (also used by the engine module for swipe) finds the key ID whose rectangle contains a point and then that key on the active screen; a key absent from the screen is never hit, so touching where it would be does nothing. `pick_element` serves list shells (`PickElement`): it finds the key by ID and commits the chosen element of its array by its mode, which uses up a one-key screen like any typed text; an empty element commits nothing. `release` clears the pressed key if it belongs to the released touch. `is_backspace` tells whether a key's action is backspace.
 
-## tap, perform and action (L270–L318)
+## tap, perform and action (L271–L319)
 A tap first gives tap feedback. A key that opens a screen switches screens and does nothing else. A key with an action performs it; any other key commits its own text (for a key table, its label). Every action key ends a preview mode. Space commits a space, enter a newline (the shell may turn it into the field's editor action), backspace deletes, the input-method and hide keys become their own actions, and the emoji key opens the emoji screen if it is enabled. `next_layout` and `previous_layout` are handled inside the engine: they switch to the next or previous enabled layout and only tell the shell to redraw. Only a key that types text (a commit) uses up a one-key screen; backspace and the other actions leave it open, so correcting a typo does not lose shift or nukta (spec §7.1). The `layouts` action emits only `ShowLayouts`.
 
-## open_screen, lock_screen, open_page, go_back, end_one_shot (L320–L361)
+## open_screen, lock_screen, open_page, go_back, end_one_shot (L321–L363)
 Opening a screen remembers the current one and switches. With `after_one` the next typed text returns. With `stay` the screen remains. Pressing the key of the screen already shown goes back for `after_one` and `toggle`, and does nothing for `stay`, unless the screen is locked: a locked screen always goes back when its key is pressed again. Locking opens the screen if needed and keeps it there whatever is typed. A one-key page is opened like an `after_one` screen. Going back returns to the remembered screen, or to `main` if there is none, and clears any lock.

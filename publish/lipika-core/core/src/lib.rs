@@ -34,6 +34,7 @@ pub mod conversion;
 
 pub mod emoji;
 pub mod engine;
+pub mod generate;
 pub mod i18n;
 pub mod lattice;
 pub mod layout;
