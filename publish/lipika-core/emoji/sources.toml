@@ -28,17 +28,12 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-id = "emoji"
-name = "Emoji"
-version = 1
-licence = "GPL-3.0-or-later"
-
-[[imported]]
+[[file]]
 path = "emoji-test.txt.gz"
 licence = "Unicode-3.0"
 source = "Unicode 17.0 emoji-test.txt (https://github.com/unicode-org/unicodetools, unicodetools/data/emoji/17.0/), gzip-compressed"
 
-[[imported]]
+[[file]]
 path = "names-en.tsv.gz"
 licence = "Unicode-3.0"
 source = "CLDR 49 common/annotations/en.xml and common/annotationsDerived/en.xml (https://github.com/unicode-org/cldr), converted by scripts/emoji-names.py"

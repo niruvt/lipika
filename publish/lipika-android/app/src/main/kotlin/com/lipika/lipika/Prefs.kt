@@ -67,6 +67,7 @@ object Prefs {
     const val DEFAULT_BACKSPACE_QUICK = 300
     private const val LEARNING = "learning"
     private const val SWIPE = "swipe"
+    private const val EMOJI = "emoji"
     private const val ORDER = "order"
     private const val THEME = "theme"
     private const val CHAKRA_DELAY = "chakra_delay"
@@ -290,6 +291,9 @@ object Prefs {
     const val SUGGESTIONS_FLAG = SUGGESTIONS
     const val LEARNING_FLAG = LEARNING
     const val SWIPE_FLAG = SWIPE
+    const val EMOJI_FLAG = EMOJI
+
+    fun emoji(context: Context): Boolean = of(context).getBoolean(EMOJI, true)
 
     fun swipe(context: Context): Boolean = of(context).getBoolean(SWIPE, false)
 
@@ -304,7 +308,7 @@ object Prefs {
     fun settingsToml(context: Context, order: List<String>, full: Boolean): ByteArray {
         val listed = order.joinToString(", ") { JSONObject.quote(it) }
         val locale = JSONObject.quote(Locale.getDefault().language.ifEmpty { "en" })
-        val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$listed]\nlayout_order = [$listed]\nbackspace_quick_ms = ${backspaceQuick(context)}\n")
+        val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$listed]\nlayout_order = [$listed]\nbackspace_quick_ms = ${backspaceQuick(context)}\nemoji = ${emoji(context)}\n")
         val suggest = full && suggestions(context)
         val learn = full && learning(context)
         if (suggest || learn || swipe(context)) {

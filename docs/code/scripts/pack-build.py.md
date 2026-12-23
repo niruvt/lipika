@@ -43,20 +43,20 @@ Python's own TOML reader, hashing, HTML escaping, JSON, zip support and a module
 ## gather (L57–L64)
 Collects the files that go into a pack, by the name they will have inside it: the hand-written files at the top of the folder (not `pack.toml` and not the standard names such as `README.md`), licensed under the pack's own `licence`, and every file listed under `[[imported]]`, taken from `imported/` with its own licence. The built pack has no folders, so imported files land beside the hand-written ones.
 
-## roles_of (L67–L93)
-Works out what each file of a pack is for. A hand-written TOML file with a `[layout]` table is a layout, and the files it names are words (`word_sources`), conversion tables (`conversion.sources`) or affix rules (`[inflection] affixes`); any other hand-written TOML file is shell placement data (`touch.toml`). Unicode's emoji list (`emoji-test…`) and CLDR emoji names (`names-….tsv.gz`) are recognised by name. Everything else is a notice. A file a layout names but the folder lacks stops the build.
+## roles_of (L67–L91)
+Works out what each file of a pack is for. A hand-written TOML file with a `[layout]` table is a layout, and the files it names are words (`word_sources`), conversion tables (`conversion.sources`) or affix rules (`[inflection] affixes`); any other hand-written TOML file is shell placement data (`touch.toml`). CLDR emoji names (`names-….tsv.gz`) are recognised by name (the emoji list is core data since S2). Everything else is a notice. A file a layout names but the folder lacks stops the build.
 
-## quote (L96–L97)
+## quote (L94–L95)
 Writes a TOML string; JSON's string syntax is valid TOML.
 
-## stage (L100–L131)
+## stage (L98–L129)
 First runs the checker on all packs and stops, listing every problem, if it found any, so a release with a version mismatch or an unlisted file never gets built. Then, for every pack folder, it reads `pack.toml`, copies the pack's files into a staging folder of the same name, and writes the manifest that ships in the pack: id (the folder name), name and version from the source manifest, format, and for each file its path, role, SHA-256 and licence.
 
-## zip_all (L134–L146)
+## zip_all (L132–L144)
 After signing, zips each staged pack into `<id>.lipika`: `pack.toml`, `pack.sig`, then the listed files. A pack without `pack.sig` stops the build.
 
-## page and TEMPLATE (L149–L215)
+## page and TEMPLATE (L147–L213)
 Writes the pack page, `index.html`, and the same data as `packs.json` for the app (P3). Each pack is a table row with its native name, version, size, licences and a download link to the release. The page's small script reads an optional `?installed=marathi:3,hindi:2` query (the app can open the page with it) and marks each installed pack as installed or, if the page lists a higher version, as having an update.
 
-## main (L218–L227)
+## main (L216–L225)
 Picks the command and checks its number of arguments.

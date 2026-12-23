@@ -83,9 +83,7 @@ def roles_of(folder, files):
         if affixes:
             roles[affixes] = "affixes"
     for name in files:
-        if name.startswith("emoji-test"):
-            roles[name] = "emoji_list"
-        elif name.startswith("names-") and name.endswith(".tsv.gz"):
+        if name.startswith("names-") and name.endswith(".tsv.gz"):
             roles[name] = "emoji_names"
     for name, role in roles.items():
         if name not in files:

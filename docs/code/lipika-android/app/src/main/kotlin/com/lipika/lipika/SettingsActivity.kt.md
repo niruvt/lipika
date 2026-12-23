@@ -34,17 +34,17 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The app's settings screen, styled after Swarachakra's Material 3 screens with Android's built-in widgets: rounded cards on a light surface, pill-shaped buttons and switches, in the chosen theme's colour.
 
-## Fields, onResume and build (L49–L97)
-The settings screen, opened from the gear on the home screen (S1) and from Android's keyboard settings. It is rebuilt each time it comes back into view, so a theme picked on the theme screen shows at once. Two cards: **Typing** (switches for suggestions, swipe typing and learning, the quick-backspace window, and a button that deletes the learning data) and **Look** (the colour theme, the keyboard height and the chakra delay), then the Unicode version the core follows. Languages, packs and licences moved to the home screen.
+## Fields, onResume and build (L49–L98)
+The settings screen, opened from the gear on the home screen (S1) and from Android's keyboard settings. It is rebuilt each time it comes back into view, so a theme picked on the theme screen shows at once. Two cards: **Typing** (switches for suggestions, swipe typing, learning and the emoji key (S2), the quick-backspace window, and a button that deletes the learning data) and **Look** (the colour theme, the keyboard height and the chakra delay), then the Unicode version the core follows. Languages, packs and licences moved to the home screen.
 
-## card, accent, outlined, flag, label, hint (L99–L157)
+## card, accent, outlined, flag, label, hint (L100–L158)
 Small builders: a rounded white card with a bold title in the theme's colour (dark grey when that colour is too light to read), an outlined button, a switch bound to a stored flag, and plain and small texts.
 
-## heightChoice and delayChoice (L159–L203)
+## heightChoice and delayChoice (L160–L204)
 The keyboard height as a row of numbered choices (the levels of `hive.toml`), and the delay before a chakra appears as a slider with its value in milliseconds.
 
-## quickChoice (L205–L233)
+## quickChoice (L206–L234)
 The quick-backspace window (spec §6.3) as a slider with its value and a hint.
 
-## dp and companion (L235–L254)
+## dp and companion (L236–L255)
 Converts sizes to pixels, and names the sizes, steps and colours used.

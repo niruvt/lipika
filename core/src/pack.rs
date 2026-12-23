@@ -52,7 +52,6 @@ pub enum PackRole {
     Words,
     Affixes,
     Conversion,
-    EmojiList,
     EmojiNames,
     Notice,
 }
@@ -65,7 +64,6 @@ impl PackRole {
             "words" => Some(Self::Words),
             "affixes" => Some(Self::Affixes),
             "conversion" => Some(Self::Conversion),
-            "emoji_list" => Some(Self::EmojiList),
             "emoji_names" => Some(Self::EmojiNames),
             "notice" => Some(Self::Notice),
             _ => None,
@@ -79,7 +77,6 @@ impl PackRole {
             Self::Words => "words",
             Self::Affixes => "affixes",
             Self::Conversion => "conversion",
-            Self::EmojiList => "emoji_list",
             Self::EmojiNames => "emoji_names",
             Self::Notice => "notice",
         }
@@ -245,10 +242,7 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
             });
         }
     }
-    if !files
-        .iter()
-        .any(|f| f.role == PackRole::Layout || f.role == PackRole::EmojiList)
-    {
+    if !files.iter().any(|f| f.role == PackRole::Layout) {
         d.error(with_path(ids::MISSING_FIELD, "file"));
     }
     if !d.errors.is_empty() {

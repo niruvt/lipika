@@ -48,6 +48,7 @@ TREES = {
         ("ffi", "ffi"),
         ("i18n", "i18n"),
         ("speech", "speech"),
+        ("emoji", "emoji"),
         ("scripts/speech-names.py", "scripts/speech-names.py"),
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),

@@ -172,7 +172,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         emojiLoading = true
         val enabledPacks = layouts.mapNotNull { it.pack }.toSet()
         Thread({
-            val list = Packs.file(this, EMOJI_PACK, "emoji-test.txt.gz")
+            val list = runCatching { Prefs.asset(this, "$EMOJI_DIR/emoji-test.txt.gz") }.getOrNull()
             val data = EmojiData(list, emojiNames(enabledPacks))
             handler.post {
                 emojiData = data
@@ -186,10 +186,11 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
     private fun emojiNames(enabled: Set<String>): List<Pair<String, ByteArray>> {
         val ui = Locale.getDefault().language
         val names = ArrayList<Pair<String, ByteArray>>()
+        runCatching { Prefs.asset(this, "$EMOJI_DIR/names-en.tsv.gz") }.onSuccess { names.add("en" to it) }
         for (pack in Packs.installed(this)) {
             for (file in pack.emojiNames) {
                 val locale = file.removePrefix("names-").substringBefore('.')
-                val wanted = pack.id == EMOJI_PACK || pack.id in enabled || locale == ui || locale == "en"
+                val wanted = pack.id in enabled || locale == ui
                 if (wanted && names.none { it.first == locale }) {
                     Packs.file(this, pack.id, file)?.let { names.add(locale to it) }
                 }
@@ -475,7 +476,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         private const val TAG = "lipika"
         private const val DAY_MS = 86_400_000L
         private const val CONTEXT_CHARS = 256
-        private const val EMOJI_PACK = "emoji"
+        private const val EMOJI_DIR = "emoji"
         private const val PROMPT_PADDING_DP = 24
         private const val FOCUS_COLOR = 0x5533B5E5
         private val PLAIN_SETTINGS = "format_version = 1\n".toByteArray(Charsets.UTF_8)

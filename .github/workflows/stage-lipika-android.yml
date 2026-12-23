@@ -226,3 +226,9 @@ jobs:
         run: |
           gh release create "$TAG" "$RUNNER_TEMP/lipika-$TAG.apk" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "lipika $TAG" --notes "lipika for Android $TAG, built with lipika-core v$(tr -d ' \n' < core-version)."
+          for old in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName -q '.[].tagName'); do
+            if [ "$old" != "$TAG" ]; then
+              gh release delete "$old" --repo "$GITHUB_REPOSITORY" --yes
+              echo "deleted the older release $old (its tag stays)"
+            fi
+          done

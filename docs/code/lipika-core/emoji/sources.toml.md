@@ -30,12 +30,7 @@ copyright does hold, lipika is distributed under the GNU General Public
 License, version 3 or (at your option) any later version, as stated above.
 -->
 
-# packs/emoji/pack.toml
+# lipika-core/emoji/sources.toml
 
-The source form of the Emoji pack's manifest (spec §3.1g), read by `scripts/pack-check.py` and `scripts/pack-build.py`; the builder turns it into the signed `pack.toml` that ships inside the pack.
-
-## Header (L31–L34)
-The pack's id `emoji` (it must equal the folder name), its name as shown on the pack page and in the app, its `version` (every hand-written file of the folder carries the same number, and any change to the folder raises it), and the licence of the hand-written files, GPL-3.0-or-later.
-
-## [[imported]] entries (L36–L44)
-One entry per file under `imported/`, each with its licence (SPDX), where it came from and, where needed, a note on the licence: `emoji-test.txt.gz`, `names-en.tsv.gz`. The checker refuses a file under `imported/` that is not listed here, and an entry whose file is missing.
+## Sources (L31–L39)
+The emoji data that is part of the core since S2 (spec §3.1f, §3.1g), with the licence and source of each file, as a pack's `pack.toml` lists its imported files: Unicode's emoji list (`emoji-test.txt.gz`) and the English emoji names from CLDR (`names-en.tsv.gz`), both under the Unicode licence. Every shell ships the two files, so emoji works with no pack installed; other languages' names stay in their packs.

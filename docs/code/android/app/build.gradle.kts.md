@@ -43,5 +43,5 @@ CMake is told where the core's static library (`target/` of `coreRoot`) and its 
 ## kotlin (L114–L118)
 Kotlin compiles for Java 17.
 
-## copyCoreAssets and preBuild (L120–L131)
-Before every build, the core's `i18n/` (UI messages) and `speech/` (spoken Unicode names, which the app keeps since they belong to no language), this repository's `keys/` (the public key the app checks packs with) and the app's own `licences/` (notices of included works, shown on the settings screen) are copied into the app's assets, skipping empty folders. Since S1 the app carries no language and no master file: every language, English included, is a pack the user installs.
+## copyCoreAssets and preBuild (L120–L135)
+Before every build, the core's `i18n/` (UI messages), `speech/` (spoken Unicode names, which the app keeps since they belong to no language) and the compressed files of `emoji/` (the emoji list and English names, part of the core since S2), this repository's `keys/` (the public key the app checks packs with) and the app's own `licences/` (notices of included works, shown on the settings screen) are copied into the app's assets, skipping empty folders. Since S1 the app carries no language and no master file: every language, English included, is a pack the user installs.

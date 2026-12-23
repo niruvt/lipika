@@ -224,6 +224,12 @@ jobs:
           fi
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "lipika-core $tag" --notes "lipika core $tag. Source only; the app and the packs are built from it."
+          for old in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName -q '.[].tagName'); do
+            if [ "$old" != "$tag" ]; then
+              gh release delete "$old" --repo "$GITHUB_REPOSITORY" --yes
+              echo "deleted the older release $old (its tag stays)"
+            fi
+          done
           owner="${GITHUB_REPOSITORY%%/*}"
           for repo in lipika-android lipika-packs; do
             GH_TOKEN="$DISPATCH_TOKEN" gh api -X POST "repos/$owner/$repo/dispatches" \

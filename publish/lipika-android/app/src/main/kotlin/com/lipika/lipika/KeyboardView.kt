@@ -216,6 +216,14 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         preview?.optJSONArray("keys")?.let { list -> for (k in 0 until list.length()) previewKeys.add(list.getString(k)) }
         val out = ArrayList<DrawnKey>()
         val oneLayout = (state?.optInt("layout_count", 2) ?: 2) < 2
+        val noEmoji = state?.optBoolean("emoji_enabled", true) == false
+        val emojiSlot = if (!noEmoji) null else (0 until screenKeys.length()).map { screenKeys.getJSONObject(it) }
+            .firstOrNull { it.str("action") == "emoji" }
+            ?.let { slotOfKey[it.getString("id")] ?: slotOfKey[it.str("source")] }
+            ?.let { slots[it] }
+        val emojiShift = emojiSlot?.let { e ->
+            slots.values.filter { it.y == e.y && it.x > e.x }.minOfOrNull { it.x }?.minus(e.x)
+        } ?: 0f
         for (i in 0 until screenKeys.length()) {
             val key = screenKeys.getJSONObject(i)
             val id = key.getString("id")
@@ -236,11 +244,23 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
                     rect.union(a.x * viewWidth, top + a.y * height, (a.x + a.w) * viewWidth, top + (a.y + a.h) * height)
                 }
             }
+            val e = emojiSlot
+            if (e != null && slot.y == e.y && slot.x > e.x && rect.left <= spaceLeft(slots, slotOfKey, viewWidth)) {
+                rect.left -= emojiShift * viewWidth
+                if (action != "space") {
+                    rect.right -= emojiShift * viewWidth
+                }
+            }
             val drawnKey = drawn(id, rect, key)
             val previewed = previewPrefix.isNotEmpty() && drawnKey.text in previewKeys
             out.add(if (previewed) drawnKey.copy(label = previewPrefix + drawnKey.text, lead = previewPrefix) else drawnKey)
         }
         keys = out
+    }
+
+    private fun spaceLeft(slots: Map<String, Slot>, slotOfKey: Map<String, String>, viewWidth: Float): Float {
+        val space = slotOfKey["space"]?.let { slots[it] } ?: return Float.MAX_VALUE
+        return space.x * viewWidth
     }
 
     private fun drawn(id: String, rect: RectF, key: JSONObject): DrawnKey {

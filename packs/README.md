@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # Language packs
 
-Every language, English included, is one folder here (spec §3.1g). CI builds each folder into a signed file `<id>.lipika` that the app installs on demand; the English pack is built into the app instead. `emoji/` holds the emoji list and the English emoji names.
+Every language, English included, is one folder here (spec §3.1g). CI builds each folder into a signed file `<id>.lipika` that the app installs on demand. The emoji list and the English emoji names are part of the core (`emoji/` in lipika-core), so there is no emoji pack.
 
 ## A pack folder
 

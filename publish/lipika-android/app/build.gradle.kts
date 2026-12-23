@@ -121,6 +121,10 @@ val copyCoreAssets by tasks.registering(Copy::class) {
     includeEmptyDirs = false
     from(File(coreRoot, "i18n")) { into("i18n") }
     from(File(coreRoot, "speech")) { into("speech") }
+    from(File(coreRoot, "emoji")) {
+        include("*.gz")
+        into("emoji")
+    }
     from(File(repoRoot, "keys")) { into("keys") }
     from(File(rootProject.projectDir, "licences")) { into("licences") }
     into(coreAssets)
