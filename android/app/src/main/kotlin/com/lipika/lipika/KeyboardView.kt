@@ -200,16 +200,17 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             gridHeight = 0f
             return
         }
+        val own = placement.screens[screen]
         val symbols = screen == placement.symbolsScreen
-        val grid = if (symbols) {
-            hive.grid(placement.symbolsGrid, host.level)
-        } else {
-            hive.grid(placement.mainGrid, host.level)?.rows(placement.mainRows)
+        val grid = when {
+            own != null -> hive.grid(own.grid, host.level)
+            symbols -> hive.grid(placement.symbolsGrid, host.level)
+            else -> hive.grid(placement.mainGrid, host.level)?.rows(placement.mainRows)
         }
-        val bySlot = if (symbols) placement.symbols else placement.main
+        val bySlot = own?.slots ?: if (symbols) placement.symbols else placement.main
         val slotOfKey = HashMap<String, String>()
         bySlot.forEach { (slot, key) -> slotOfKey[key] = slot }
-        val moved = if (symbols) emptyMap() else placement.mainSlots
+        val moved = if (symbols || own != null) emptyMap() else placement.mainSlots
         val slots = grid?.slots?.associate { s ->
             val m = moved[s.id]
             s.id to if (m == null) s else Slot(s.id, m.first, s.y, m.second, s.h)

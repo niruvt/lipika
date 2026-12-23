@@ -49,5 +49,6 @@ Geometry and a tap on `b` commit `b`. State, layout, layout headers (`lp_layout_
 ## toml_converts_to_json (L445–L487)
 `lp_toml_to_json` turns a small shell file into JSON, also one without `format_version` (a pack manifest or placement file, R1), and a broken one into an error list naming `config-toml-syntax`.
 
-## the_android_hive_places_existing_keys (L489–L509)
-Checks each pack's `touch.toml` against its layout: it has a placement for that layout, and every key on each layout's main and symbols screen, the layout arrows included, has exactly one slot, all naming keys that exist. A layout change that the placement does not follow fails here, before it reaches a phone. The globe key (`next_layout`) is not counted: the Android shell has no globe key since A4.
+## the_android_hive_places_existing_keys (L488–L520)
+Checks each pack's `touch.toml` against its layout: it has a placement for that layout, and every key on each layout's main and symbols screen, the layout arrows included, has exactly one slot, all naming keys that exist. A layout change that the placement does not follow fails here, before it reaches a phone. The globe key (`next_layout`) is not counted: the Android shell has no globe key since A4. Since T1 the same holds for each further screen a placement lists under `screens` (Tamil's fractions screen).
+

@@ -34,20 +34,23 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The Tamil layout (T1): designed fresh from the Unicode Tamil block (U+0B80–0BFF) after the Malayalam layout, the closest Dravidian one; nothing is copied. It lists which keys each screen has and what they type; placement is the shell's. After the licence header, `version = N` is the pack's version, shared by every hand-written file of the pack (spec §3.1g); the core ignores it. Screen and key IDs are English until a native speaker confirms Tamil names (milestone T1, item 5).
 
-## [layout] (L34–L42)
-ID `tamil`, the native name தமிழ் with an English display name, the ISO 15924 script code `Taml`, left to right, no swipe. No `short_name`, so the shells show the first akshara, த. No `backspace` is declared: Unicode decides (spec §6.1). The Tamil pulli (U+0BCD) is not a virama that joins consonants (Unicode classes it as a pure killer and the grapheme rules never join across it), so `grapheme` is available and is the default, and every consonant with its pulli stays one unit: backspace after க்க removes க, then க். `languages = ["ta"]` drives the coverage check; `word_sources` names the dictionary `ta-freq.txt.gz` under `imported/` (sources in `pack.toml`).
+## [layout] (L34–L43)
+ID `tamil`, the native name தமிழ் with an English display name, the ISO 15924 script code `Taml`, left to right, no swipe. No `short_name`, so the shells show the first akshara, த. No `backspace` is declared. `virama = "visible"` (user decision, spec §6.1) says that the pulli is always written and forms no conjuncts. Unicode classes the pulli as a virama that its grapheme rules do not join, exactly like the Kannada virama, whose conjuncts Unicode simply does not cluster yet, so only the layout can tell the two apart. With the flag, `grapheme` is available and the default, and `akshara` behaves the same, so every consonant with its pulli stays one unit: backspace after க்க removes க, then க். `languages = ["ta"]` drives the coverage check; `word_sources` names the dictionary `ta-freq.txt.gz` under `imported/` (sources in `pack.toml`).
 
-## [groups] (L44–L50)
+## [groups] (L45–L51)
 `consonants` lists the 18 Tamil consonants in alphabet order, then the five Grantha letters ஜ ஶ ஷ ஸ ஹ; `conjuncts` holds க்ஷ. There is no `[preview]`: Tamil writes the pulli visibly and forms no conjuncts, so there is nothing to preview after it.
 
-## [defaults] and [array.matras] (L52–L57)
+## [defaults] and [array.matras] (L53–L58)
 Every key gets the `matras` array unless it says otherwise: twelve elements in `append` mode, the pulli first (as in Malayalam), then the vowel signs ா ி ீ ு ூ ெ ே ை and the two-part signs ொ ோ ௌ, so a swipe types the consonant followed by the sign and a tap the bare consonant. The two-part signs are their single code points (U+0BCA–0BCC), never ெ/ே followed by ா/ௗ; all output is NFC (spec §6), and should the app already hold கெ when ா is typed alone, the core replaces it with the composed கொ.
 
-## Key tables (L59–L143)
-Punctuation, the āytam ஃ and the key ஸ்ரீ have `array = false`, so they type their label and open no wheel (ஸ்ரீ is a whole syllable; a sign after it would make no sense). The matra key ா types the aa sign alone and offers every sign of the consonant array; the vowel key அ types அ and offers all twelve vowels in the same order as their signs (ஆ where ா is, இ where ி is, and so on). The quote and dash keys keep their small arrays. The symbols key (label ௧௨௩) toggles the symbols screen. On the symbols screen the currency key starts with the Tamil rupee sign ௹, the key ௰ offers the Tamil numbers ten, hundred and thousand (௰ ௱ ௲), and the key ௳ the six calendar and accounting signs (day, month, year, debit, credit, as above: ௳–௸). Backspace, space (long-press: the list of layouts), enter, the layout arrows and the emoji key are the usual action keys.
+## Key tables (L60–L145)
+Punctuation, the āytam ஃ and the key ஸ்ரீ have `array = false`, so they type their label and open no wheel (ஸ்ரீ is a whole syllable; a sign after it would make no sense). The matra key ா types the aa sign alone and offers every sign of the consonant array; the vowel key அ types அ and offers all twelve vowels in the same order as their signs (ஆ where ா is, இ where ி is, and so on). The quote and dash keys keep their small arrays. The symbols key (label ௧௨௩) toggles the symbols screen. On the symbols screen the currency key starts with the Tamil rupee sign ௹, the key ௰ offers the Tamil numbers ten, hundred and thousand (௰ ௱ ௲), and the fractions key (label 𑿐, the quarter) opens the fractions screen and, pressed there, returns. Backspace, space (long-press: the list of layouts), enter, the layout arrows and the emoji key are the usual action keys.
 
-## Main screen (L145–L146)
+## Main screen (L147–L148)
 Punctuation and quotes, the matra and vowel keys, the 18 consonants in alphabet order, ஃ, the Grantha letters with க்ஷ and ஸ்ரீ, the symbols key and the action keys. Where each sits is the placement file's business.
 
-## Symbols screen (L148–L150)
-The symbols page of the other Indic layouts with the Tamil digits ௦–௯ beside the ASCII digits, Om ௐ, the Tamil number sign ௺ and the two Tamil sign keys in place of other scripts' signs. The Tamil Supplement fractions (U+11FC0–11FFF, over fifty signs) do not fit one array of at most twelve elements, so they are left out (milestone T1, item 4).
+## Symbols screen (L150–L152)
+The symbols page of the other Indic layouts with the Tamil digits ௦–௯ beside the ASCII digits, Om ௐ, the Tamil number sign ௺, the number key ௰ and the fractions key in place of other scripts' signs.
+
+## Fractions screen (L154–L156)
+The whole Tamil Supplement block (U+11FC0–11FFF, 51 signs; user decision: a screen of its own, like the nukta screen) and the calendar and accounting signs ௳–௸, each as its own key without a wheel, so every sign is in sight. The order follows meaning: the fractions from three quarters down to one three-hundred-and-twentieth with the downscaling factor kiizh last; the eight grain measures nel … mukkuruni; money, weight and land measures (kaacu, panam, pon, varaakan, paaram, kuzhi, veli); the cultivation and land signs with day, month and year; the accounting signs (debit, credit, as above, traditional credit and number, current, and odd, spent, total, in possession, starting from); muthaliya, vakaiyaraa and the end-of-text sign. Then backspace, the fractions key back to the symbols, and the usual bottom row.

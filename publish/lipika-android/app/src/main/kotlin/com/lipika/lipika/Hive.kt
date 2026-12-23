@@ -61,6 +61,8 @@ class Grid(val height: Float, val slots: List<Slot>) {
     }
 }
 
+class ScreenPlacement(val grid: String, val slots: Map<String, String>)
+
 class Placement(
     val mainGrid: String,
     val symbolsGrid: String,
@@ -69,6 +71,7 @@ class Placement(
     val symbols: Map<String, String>,
     val mainSlots: Map<String, Pair<Float, Float>> = emptyMap(),
     val mainRows: List<Int> = emptyList(),
+    val screens: Map<String, ScreenPlacement> = emptyMap(),
 )
 
 class Hive(json: JSONObject) {
@@ -116,7 +119,16 @@ class Hive(json: JSONObject) {
             strings(p.getJSONObject("symbols")),
             widths(p.optJSONObject("main_slots")),
             p.optJSONArray("main_rows")?.let { rows -> (0 until rows.length()).map { rows.getInt(it) } } ?: emptyList(),
+            screens(p.optJSONObject("screens")),
         )
+    }
+
+    private fun screens(o: JSONObject?): Map<String, ScreenPlacement> {
+        o ?: return emptyMap()
+        return o.keys().asSequence().mapNotNull { name ->
+            val s = o.optJSONObject(name) ?: return@mapNotNull null
+            name to ScreenPlacement(s.getString("grid"), strings(s.getJSONObject("slots")))
+        }.toMap()
     }
 
     private fun widths(o: JSONObject?): Map<String, Pair<Float, Float>> {

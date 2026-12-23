@@ -39,3 +39,6 @@ The pack's version, the same as in `pack.toml`.
 
 ## [placement.tamil] (L33–L39)
 The main screen uses the hive (`indic_main`) but keeps only six of its nine rows (`main_rows`, T1): Tamil has far fewer letters than the other Indic scripts, so the hive's three middle rows would stay empty. The kept rows read in alphabet order: க ங ச ஞ ட; then the matra key and ண த ந ப ம; then ய ர ல வ ழ; then the vowel key and ள ற ன ஃ; then, after the symbols key, the Grantha letters ஜ ஶ ஷ ஸ ஹ with க்ஷ and ஸ்ரீ; then the space row. Punctuation and quotes sit at the row ends as in the other Indic layouts. The symbols screen uses the usual symbols grid with the other Indic layouts' slots. Every key of each screen has a slot (checked by the ABI test `the_android_hive_places_existing_keys`). Not checked on a device; key order and slots await native review.
+
+## [placement.tamil.screens.fractions] (L41–L43)
+A screen that is neither the main nor the symbols screen gets its own grid and slots (`screens`, T1); the fractions screen uses the symbols grid, row by row in the order of the layout file, with backspace, the fractions key (in the symbols key's place, to go back) and the bottom row where they always are. Fonts on older Android may lack the Tamil Supplement signs; not checked on a device.

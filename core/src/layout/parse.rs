@@ -76,6 +76,7 @@ const CLASS_FIELDS: &[&str] = &[
 const CONVERSION_FIELDS: &[&str] = &["engine", "sources"];
 const CONVERSION_SOURCE_FIELDS: &[&str] = &["file", "format"];
 const SHORT_NAME_CLUSTERS: usize = 3;
+const VISIBLE_VIRAMA: &str = "visible";
 const LAYOUT_FIELDS: &[&str] = &[
     "id",
     "name",
@@ -85,6 +86,7 @@ const LAYOUT_FIELDS: &[&str] = &[
     "direction",
     "swipe_allowed",
     "backspace",
+    "virama",
     "word_sources",
     "conversion",
     "languages",
@@ -137,7 +139,8 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     p.check_ipa(&ipa, &sets, physical.as_ref());
     p.check_coverage(&header.languages, &sets, physical.as_ref());
     let texts = all_texts(&sets, physical.as_ref());
-    let grapheme_ok = text::conjuncts_cluster(texts.iter().map(String::as_str));
+    let grapheme_ok =
+        header.visible_virama || text::conjuncts_cluster(texts.iter().map(String::as_str));
     let backspace_modes = text::backspace_modes(grapheme_ok);
     if header.backspace == Some(BackspaceMode::Grapheme) && !grapheme_ok {
         let m = with_path(ids::LAYOUT_BACKSPACE_UNAVAILABLE, "layout.backspace");
@@ -176,6 +179,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         script: header.script,
         direction: header.direction.unwrap_or(TextDirection::Ltr),
         swipe_allowed: header.swipe_allowed,
+        visible_virama: header.visible_virama,
         backspace: header.backspace.unwrap_or(backspace_modes[0]),
         backspace_modes,
         word_sources: header.word_sources,
@@ -317,6 +321,7 @@ struct Header {
     direction: Option<TextDirection>,
     swipe_allowed: bool,
     backspace: Option<BackspaceMode>,
+    visible_virama: bool,
     word_sources: Vec<WordSource>,
     conversion: Option<Conversion>,
     languages: Vec<String>,
@@ -369,6 +374,11 @@ impl Parser {
         let swipe = opt_bool(t, "swipe_allowed", b, &mut self.d);
         h.swipe_allowed = swipe.unwrap_or(false);
         h.backspace = opt_enum(t, "backspace", b, &mut self.d, BackspaceMode::named);
+        match opt_str(t, "virama", b, &mut self.d) {
+            Some(v) if v == VISIBLE_VIRAMA => h.visible_virama = true,
+            Some(v) => self.d.error(invalid_value(join(b, "virama"), &v)),
+            None => {}
+        }
         if let Some(list) = opt_array(t, "languages", b, &mut self.d) {
             let lb = join(b, "languages");
             for (i, tag) in self.strings(list, &lb).into_iter().enumerate() {

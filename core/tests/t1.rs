@@ -36,6 +36,7 @@ use lipika_core::text;
 const TAMIL: &[u8] = include_bytes!("../../packs/tamil/layout.toml");
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"tamil.toml\"]\n";
 const DEFAULTS: &[u8] = b"format_version = 1\n";
+const AKSHARA: &[u8] = b"format_version = 1\n[layout.tamil]\nbackspace = \"akshara\"\n";
 const ROW: usize = 11;
 const KEY_SIZE: f32 = 100.0;
 const OFFSET: f32 = 100.0;
@@ -141,6 +142,19 @@ fn tamil_layout_validates_and_types_its_letters() {
     assert_eq!(commits(&swipe(&mut e, "க்ஷ", Some(0))), ["க்ஷ்"]);
     let digits = e.layout().screens["symbols"].key("௧");
     assert!(digits.is_some());
+    let fractions = &e.layout().screens["fractions"];
+    let supplement = fractions
+        .keys
+        .iter()
+        .filter(|k| {
+            k.text()
+                .is_some_and(|t| t.chars().all(|c| ('\u{11FC0}'..='\u{11FFF}').contains(&c)))
+        })
+        .count();
+    assert_eq!(supplement, 51);
+    for sign in ["௳", "௴", "௵", "௶", "௷", "௸"] {
+        assert!(fractions.key(sign).is_some(), "{sign}");
+    }
 }
 
 #[test]
@@ -170,11 +184,41 @@ fn two_part_vowel_signs_are_single_code_points() {
 #[test]
 fn pulli_backspace_keeps_each_consonant_with_its_pulli() {
     let e = engine();
+    assert!(e.layout().visible_virama);
     assert_eq!(e.backspace_modes("tamil")[0], BackspaceMode::Grapheme);
-    for mode in [BackspaceMode::Grapheme, BackspaceMode::Akshara] {
-        assert_eq!(deletions("க்க", mode), ["க", "க்"], "{mode:?}");
-        assert_eq!(deletions("சொல்", mode), ["ல்", "சொ"], "{mode:?}");
-        assert_eq!(deletions("க்ஷ", mode), ["ஷ", "க்"], "{mode:?}");
+    assert_eq!(deletions("க்க", BackspaceMode::Grapheme), ["க", "க்"]);
+    assert_eq!(deletions("சொல்", BackspaceMode::Grapheme), ["ல்", "சொ"]);
+    assert_eq!(deletions("க்ஷ", BackspaceMode::Grapheme), ["ஷ", "க்"]);
+    for settings in [DEFAULTS, AKSHARA] {
+        let mut e = match Engine::new(ONE, &[TAMIL], settings) {
+            Ok(e) => e,
+            Err(errors) => panic!("engine rejected: {errors:?}"),
+        };
+        e.handle_event(Event::Context {
+            field: FieldInfo::default(),
+            before_cursor: "சொல்க்க".to_string(),
+            has_selection: false,
+        });
+        let mut gone = Vec::new();
+        for t in 0..3 {
+            let actions = e.handle_event(Event::KeyDown {
+                key: PhysKey::Backspace,
+                mods: Mods::default(),
+                repeat: false,
+                t: t * 1000,
+            });
+            e.handle_event(Event::KeyUp {
+                key: PhysKey::Backspace,
+                mods: Mods::default(),
+                t: t * 1000 + 50,
+            });
+            for action in actions {
+                if let Action::DeleteBefore(text) = action {
+                    gone.push(text);
+                }
+            }
+        }
+        assert_eq!(gone, ["க", "க்", "ல்"]);
     }
     assert_eq!(text::nfc("க\u{0BC6}\u{0BBE}"), "\u{0B95}\u{0BCA}");
 }

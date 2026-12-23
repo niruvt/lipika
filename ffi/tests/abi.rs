@@ -505,5 +505,16 @@ fn the_android_hive_places_existing_keys() {
             }
             assert_eq!(placed.len(), keys.keys.len(), "{id} {screen}");
         }
+        if let Some(own) = p.get("screens").and_then(|v| v.as_table()) {
+            for (screen, table) in own {
+                let keys = &layout.screens[screen.as_str()];
+                let placed = table["slots"].as_table().expect("slots");
+                for key in placed.values() {
+                    let key = key.as_str().expect("key id");
+                    assert!(keys.key(key).is_some(), "{id} {screen}: {key}");
+                }
+                assert_eq!(placed.len(), keys.keys.len(), "{id} {screen}");
+            }
+        }
     }
 }

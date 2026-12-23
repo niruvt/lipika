@@ -1271,6 +1271,9 @@ impl Engine {
         if escalated {
             mode = BackspaceMode::Word;
         }
+        if mode == BackspaceMode::Akshara && self.layout().visible_virama {
+            mode = BackspaceMode::Grapheme;
+        }
         let gone = match &self.last_input {
             Some(last)
                 if mode == BackspaceMode::LastInput
