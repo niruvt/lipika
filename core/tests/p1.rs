@@ -49,10 +49,11 @@ fn key() -> SigningKey {
 }
 
 fn hex(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|b| format!("{b:02x}"))
-        .collect()
+    plain(&Sha256::digest(bytes))
+}
+
+fn plain(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
 fn manifest(format: i64, files: &[(&str, &str, &[u8])]) -> Vec<u8> {
@@ -113,7 +114,7 @@ fn test_78_pack_check() {
         ("marathi", 3, "मराठी")
     );
     assert_eq!(pack.layouts, ["marathi"]);
-    assert_eq!(pack.signer, hex(&trusted[0]).to_lowercase());
+    assert_eq!(pack.signer, plain(&trusted[0]));
     assert_eq!(
         pack.files
             .iter()
@@ -268,7 +269,7 @@ fn test_83_trust_levels() {
     ];
     for (signer, public) in [(&project, keys[0]), (&community, keys[1])] {
         match check_pack(&text, &sign(signer, &text), &given(&files), &keys) {
-            Ok(pack) => assert_eq!(pack.signer, hex(&public).to_lowercase()),
+            Ok(pack) => assert_eq!(pack.signer, plain(&public)),
             Err(found) => panic!("pack rejected: {found:?}"),
         }
     }
@@ -289,21 +290,18 @@ fn test_83_trust_levels() {
             .map(|(_, v)| v.clone())
             .unwrap_or_default()
     };
-    assert_eq!(arg("key"), hex(&own).to_lowercase());
+    assert_eq!(arg("key"), plain(&own));
     let print = fingerprint(&own);
     assert_eq!(arg("fingerprint"), print);
     assert_eq!(print.len(), 19);
     assert!(print
         .split(' ')
         .all(|g| g.len() == 4 && g.chars().all(|c| c.is_ascii_hexdigit())));
-    assert_eq!(
-        print.replace(' ', ""),
-        hex(&Sha256::digest(own)).to_lowercase()[..16]
-    );
+    assert_eq!(print.replace(' ', ""), plain(&Sha256::digest(own))[..16]);
 
     let with_personal = [keys[0], keys[1], own];
     match check_pack(&text, &signature, &given(&files), &with_personal) {
-        Ok(pack) => assert_eq!(pack.signer, hex(&own).to_lowercase()),
+        Ok(pack) => assert_eq!(pack.signer, plain(&own)),
         Err(found) => panic!("pack refused after its key was trusted: {found:?}"),
     }
 }
