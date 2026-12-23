@@ -1,4 +1,4 @@
-# Chakra
+# lipika
 
 A redesign of the Swarachakra keyboard: chakra (directional matra) typing and optional swipe typing for Indian and other scripts. A small portable Rust core holds all logic; thin native shells (libre Android and Linux first; proprietary platforms later and optional) connect it to each operating system.
 

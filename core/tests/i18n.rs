@@ -1,9 +1,9 @@
 use std::collections::BTreeSet;
 
-use swarachakra_core::limits;
-use swarachakra_core::message::ids;
+use lipika_core::limits;
+use lipika_core::message::ids;
 
-use swarachakra_core::{Message, Translations};
+use lipika_core::{Message, Translations};
 
 const ENGLISH: &str = include_str!("../../i18n/en/core.ftl");
 const MESSAGE_SOURCE: &str = include_str!("../src/message.rs");

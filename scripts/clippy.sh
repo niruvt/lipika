@@ -7,7 +7,7 @@ if ! cargo clippy --version >/dev/null 2>&1; then
   echo "clippy.sh: no local clippy for toolchain $RUSTUP_TOOLCHAIN; skipped" >&2
   exit 0
 fi
-export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/tmp/chakra-clippy-target}"
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-/tmp/lipika-clippy-target}"
 saved="$(mktemp)"
 cp Cargo.lock "$saved"
 trap 'cp "$saved" Cargo.lock; rm -f "$saved"' EXIT

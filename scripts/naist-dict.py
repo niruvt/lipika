@@ -36,7 +36,7 @@ def main(source, target):
             continue
         functional = fields[4] in FUNCTIONAL_POS or fields[5] in FUNCTIONAL_SUB
         rows.add((reading, int(fields[3]), fields[0], int(fields[1]), "f" if functional else "c"))
-    lines = ["# chakra-lattice 1"]
+    lines = ["# lipika-lattice 1"]
     for reading, cost, surface, ident, kind in sorted(rows):
         lines.append(f"{reading}\t{surface}\t{ident}\t{cost}\t{kind}")
     write(target / "ja-naist-words.txt.gz", "\n".join(lines) + "\n")
@@ -47,7 +47,7 @@ def main(source, target):
         if line.strip():
             right, left, cost = (int(n) for n in line.split())
             table[right][left] = cost
-    out = [f"# chakra-matrix {rows_n} {cols_n}"] + [" ".join(map(str, row)) for row in table]
+    out = [f"# lipika-matrix {rows_n} {cols_n}"] + [" ".join(map(str, row)) for row in table]
     write(target / "ja-naist-matrix.txt.gz", "\n".join(out) + "\n")
     print(len(rows), "words;", rows_n, "x", cols_n, "matrix")
 

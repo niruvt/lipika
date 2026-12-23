@@ -1,6 +1,6 @@
 [package]
-name = "swarachakra-core"
-description = "Portable core of the Swarachakra keyboard"
+name = "lipika-core"
+description = "Portable core of the lipika keyboard"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

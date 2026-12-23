@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "chakra"
+rootProject.name = "lipika"
 include(":app")

@@ -18,7 +18,7 @@ A pack is named after its layout's native name (मराठी); a pack without
 For every pack folder: reads `version` and `licences.toml`, copies the pack's files into a staging folder of the same name, and writes `pack.toml` there: id (the folder name), name, version, format, and for each file its path, role, SHA-256 and licence. A file without a licence entry, or a licence entry for a file that does not exist, stops the build, so no file ships with an unknown licence.
 
 ## zip_all (L94–L106)
-After signing, zips each staged pack into `<id>.chakra`: `pack.toml`, `pack.sig`, then the listed files. A pack without `pack.sig` stops the build.
+After signing, zips each staged pack into `<id>.lipika`: `pack.toml`, `pack.sig`, then the listed files. A pack without `pack.sig` stops the build.
 
 ## page and TEMPLATE (L109–L175)
 Writes the pack page, `index.html`, and the same data as `packs.json` for the app (P3). Each pack is a table row with its native name, version, size, licences and a download link to the release. The page's small script reads an optional `?installed=marathi:3,hindi:2` query (the app can open the page with it) and marks each installed pack as installed or, if the page lists a higher version, as having an update.

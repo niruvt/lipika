@@ -98,7 +98,7 @@ def zip_all(staged, dist):
             fail(f"{folder.name}: not signed")
         manifest = tomllib.loads((folder / "pack.toml").read_text(encoding="utf-8"))
         names = ["pack.toml", "pack.sig"] + [f["path"] for f in manifest["file"]]
-        with zipfile.ZipFile(Path(dist) / f"{folder.name}.chakra", "w") as archive:
+        with zipfile.ZipFile(Path(dist) / f"{folder.name}.lipika", "w") as archive:
             for name in names:
                 info = zipfile.ZipInfo(name, ZIP_TIME)
                 info.compress_type = zipfile.ZIP_STORED if name.endswith(STORED) else zipfile.ZIP_DEFLATED
@@ -110,7 +110,7 @@ def page(staged, dist, base_url):
     packs = []
     for folder in sorted(p for p in Path(staged).iterdir() if p.is_dir()):
         manifest = tomllib.loads((folder / "pack.toml").read_text(encoding="utf-8"))
-        archive = Path(dist) / f"{folder.name}.chakra"
+        archive = Path(dist) / f"{folder.name}.lipika"
         licences = sorted({f["licence"] for f in manifest["file"]})
         packs.append({
             "id": manifest["id"],
@@ -118,13 +118,13 @@ def page(staged, dist, base_url):
             "version": manifest["version"],
             "size": archive.stat().st_size,
             "licences": licences,
-            "url": f"{base_url.rstrip('/')}/{folder.name}.chakra",
+            "url": f"{base_url.rstrip('/')}/{folder.name}.lipika",
         })
     rows = "\n".join(
         f'<tr data-id="{html.escape(p["id"])}" data-version="{p["version"]}">'
         f'<td>{html.escape(p["name"])}</td><td>{p["version"]}</td>'
         f'<td>{p["size"] / 1048576:.1f} MB</td><td>{html.escape(", ".join(p["licences"]))}</td>'
-        f'<td><a href="{html.escape(p["url"])}" type="application/vnd.chakra.pack">Download</a>'
+        f'<td><a href="{html.escape(p["url"])}" type="application/vnd.lipika.pack">Download</a>'
         f'<span class="state"></span></td></tr>'
         for p in packs
     )
@@ -138,7 +138,7 @@ TEMPLATE = """<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chakra language packs</title>
+<title>lipika language packs</title>
 <style>
 body { font-family: system-ui, sans-serif; margin: 1.5rem auto; max-width: 48rem; padding: 0 1rem; color: #1b1b1b; }
 table { border-collapse: collapse; width: 100%; }
@@ -149,8 +149,8 @@ td:first-child { font-size: 1.2rem; }
 </style>
 </head>
 <body>
-<h1>Chakra language packs</h1>
-<p>Download a pack and open it with Chakra to add a language. Every pack is signed; the app installs only packs it can verify.</p>
+<h1>lipika language packs</h1>
+<p>Download a pack and open it with lipika to add a language. Every pack is signed; the app installs only packs it can verify.</p>
 <table>
 <thead><tr><th>Language</th><th>Version</th><th>Size</th><th>Licences</th><th></th></tr></thead>
 <tbody>

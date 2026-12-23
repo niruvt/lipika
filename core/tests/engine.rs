@@ -1,8 +1,8 @@
-use swarachakra_core::engine::*;
-use swarachakra_core::layout::KeyAction;
-use swarachakra_core::state::Placement;
+use lipika_core::engine::*;
+use lipika_core::layout::KeyAction;
+use lipika_core::state::Placement;
 
-use swarachakra_core::Translations;
+use lipika_core::Translations;
 
 const MR: &[u8] = include_bytes!("fixtures/mr.toml");
 const EN: &[u8] = include_bytes!("fixtures/en.toml");

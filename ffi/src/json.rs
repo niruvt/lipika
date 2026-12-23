@@ -1,13 +1,13 @@
-use serde_json::{json, Map, Value};
-use swarachakra_core::layout::{
+use lipika_core::layout::{
     Array, ArrayMode, ConversionFormat, ConversionSource, Key, KeyAction, Layout, LayoutInfo,
     LongPress, Physical, PhysicalSource, Screen, ScreenReturn, TextDirection, WordFormat, WordRole,
 };
-use swarachakra_core::lexicon::Lexicon;
-use swarachakra_core::pack::Pack;
-use swarachakra_core::settings::BackspaceMode;
-use swarachakra_core::state::{OpenArray, Placement, State, SuggestionKind};
-use swarachakra_core::{Engine, Message, Translations};
+use lipika_core::lexicon::Lexicon;
+use lipika_core::pack::Pack;
+use lipika_core::settings::BackspaceMode;
+use lipika_core::state::{OpenArray, Placement, State, SuggestionKind};
+use lipika_core::{Engine, Message, Translations};
+use serde_json::{json, Map, Value};
 
 pub fn messages(list: &[Message], engine: Option<&Engine>) -> Value {
     let items = list.iter().map(|m| {

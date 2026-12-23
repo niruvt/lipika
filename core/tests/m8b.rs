@@ -1,6 +1,6 @@
-use swarachakra_core::engine::*;
-use swarachakra_core::message::ids;
-use swarachakra_core::state::SuggestionKind;
+use lipika_core::engine::*;
+use lipika_core::message::ids;
+use lipika_core::state::SuggestionKind;
 
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const SETTINGS: &[u8] = b"format_version = 1\n";

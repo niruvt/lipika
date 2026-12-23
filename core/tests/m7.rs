@@ -2,12 +2,12 @@ use std::io::Write;
 
 use flate2::write::GzEncoder;
 use flate2::Compression;
-use swarachakra_core::engine::*;
-use swarachakra_core::layout::{WordFormat, WordRole};
-use swarachakra_core::lexicon::read_source;
-use swarachakra_core::message::ids;
-use swarachakra_core::settings::BackspaceMode;
-use swarachakra_core::text;
+use lipika_core::engine::*;
+use lipika_core::layout::{WordFormat, WordRole};
+use lipika_core::lexicon::read_source;
+use lipika_core::message::ids;
+use lipika_core::settings::BackspaceMode;
+use lipika_core::text;
 
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const DEFAULTS: &[u8] = b"format_version = 1\n";
@@ -76,7 +76,7 @@ fn add(e: &mut Engine, format: WordFormat, role: WordRole, bytes: &[u8]) {
     }
 }
 
-fn error_ids(result: Result<(), Vec<swarachakra_core::Message>>) -> Vec<&'static str> {
+fn error_ids(result: Result<(), Vec<lipika_core::Message>>) -> Vec<&'static str> {
     match result {
         Ok(()) => Vec::new(),
         Err(found) => found.iter().map(|m| m.id).collect(),

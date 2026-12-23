@@ -1,6 +1,6 @@
-use swarachakra_core::engine::*;
-use swarachakra_core::layout;
-use swarachakra_core::message::ids;
+use lipika_core::engine::*;
+use lipika_core::layout;
+use lipika_core::message::ids;
 
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const TWO: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\", \"latin.toml\"]\n";

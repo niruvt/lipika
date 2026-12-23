@@ -5,24 +5,24 @@ mod types;
 
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
+use lipika_core::layout::{WordFormat, WordRole};
+use lipika_core::message::ids;
+use lipika_core::pack::{check_pack, PUBLIC_KEY_BYTES};
+use lipika_core::shell::read_shell_config;
+use lipika_core::{text, Action, Engine, Message};
 use serde_json::Value;
-use swarachakra_core::layout::{WordFormat, WordRole};
-use swarachakra_core::message::ids;
-use swarachakra_core::pack::{check_pack, PUBLIC_KEY_BYTES};
-use swarachakra_core::shell::read_shell_config;
-use swarachakra_core::{text, Action, Engine, Message};
 use types::{arg_bytes, arg_text, list, Bad};
 
 pub use types::*;
 
-pub const SC_OK: i32 = 0;
-pub const SC_ERROR: i32 = 1;
-pub const SC_NULL_ARGUMENT: i32 = 2;
-pub const SC_INVALID_ARGUMENT: i32 = 3;
-pub const SC_NO_ENGINE: i32 = 4;
-pub const SC_PANIC: i32 = 5;
+pub const LP_OK: i32 = 0;
+pub const LP_ERROR: i32 = 1;
+pub const LP_NULL_ARGUMENT: i32 = 2;
+pub const LP_INVALID_ARGUMENT: i32 = 3;
+pub const LP_NO_ENGINE: i32 = 4;
+pub const LP_PANIC: i32 = 5;
 
-pub const SC_USER_DATA_KEY_BYTES: usize = 32;
+pub const LP_USER_DATA_KEY_BYTES: usize = 32;
 
 pub struct ScEngine {
     engine: Option<Engine>,
@@ -83,19 +83,19 @@ fn status(fail: Fail, errors: &mut Vec<Message>) -> i32 {
     match fail {
         Fail::Messages(list) => {
             *errors = list;
-            SC_ERROR
+            LP_ERROR
         }
         Fail::Bad(Bad::Null(name)) => {
             *errors = vec![Message::new(ids::FFI_NULL_ARGUMENT).arg("name", name)];
-            SC_NULL_ARGUMENT
+            LP_NULL_ARGUMENT
         }
         Fail::Bad(Bad::Utf8(name) | Bad::Value(name)) => {
             *errors = vec![Message::new(ids::FFI_INVALID_ARGUMENT).arg("name", name)];
-            SC_INVALID_ARGUMENT
+            LP_INVALID_ARGUMENT
         }
         Fail::NoEngine => {
             *errors = vec![Message::new(ids::FFI_NO_ENGINE)];
-            SC_NO_ENGINE
+            LP_NO_ENGINE
         }
     }
 }
@@ -106,16 +106,16 @@ fn guard(
     f: impl FnOnce(&mut ScEngine) -> Done,
 ) -> i32 {
     let Some(h) = (unsafe { handle.as_mut() }) else {
-        return SC_NULL_ARGUMENT;
+        return LP_NULL_ARGUMENT;
     };
     h.errors.clear();
     match catch_unwind(AssertUnwindSafe(|| f(&mut *h))) {
-        Ok(Ok(())) => SC_OK,
+        Ok(Ok(())) => LP_OK,
         Ok(Err(fail)) => status(fail, &mut h.errors),
         Err(_) => {
             h.engine = None;
             h.errors = vec![Message::new(ids::FFI_PANIC).arg("function", function)];
-            SC_PANIC
+            LP_PANIC
         }
     }
 }
@@ -155,7 +155,7 @@ unsafe fn build(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_engine_new(
+pub unsafe extern "C" fn lp_engine_new(
     master: ScStr,
     layouts: *const ScStr,
     layouts_len: usize,
@@ -163,12 +163,12 @@ pub unsafe extern "C" fn sc_engine_new(
     out: *mut *mut ScEngine,
 ) -> i32 {
     let Some(out) = (unsafe { out.as_mut() }) else {
-        return SC_NULL_ARGUMENT;
+        return LP_NULL_ARGUMENT;
     };
     *out = std::ptr::null_mut();
     let built = catch_unwind(AssertUnwindSafe(|| {
         match unsafe { build(master, layouts, layouts_len, settings) } {
-            Ok(engine) => (SC_OK, ScEngine::new(Some(engine), Vec::new())),
+            Ok(engine) => (LP_OK, ScEngine::new(Some(engine), Vec::new())),
             Err(fail) => {
                 let mut errors = Vec::new();
                 let code = status(fail, &mut errors);
@@ -182,15 +182,15 @@ pub unsafe extern "C" fn sc_engine_new(
             code
         }
         Err(_) => {
-            let errors = vec![Message::new(ids::FFI_PANIC).arg("function", "sc_engine_new")];
+            let errors = vec![Message::new(ids::FFI_PANIC).arg("function", "lp_engine_new")];
             *out = Box::into_raw(Box::new(ScEngine::new(None, errors)));
-            SC_PANIC
+            LP_PANIC
         }
     }
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_engine_free(engine: *mut ScEngine) {
+pub unsafe extern "C" fn lp_engine_free(engine: *mut ScEngine) {
     if engine.is_null() {
         return;
     }
@@ -199,13 +199,13 @@ pub unsafe extern "C" fn sc_engine_free(engine: *mut ScEngine) {
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_handle_event(
+pub unsafe extern "C" fn lp_handle_event(
     engine: *mut ScEngine,
     event: *const ScEvent,
     actions: *mut *const ScAction,
     actions_len: *mut usize,
 ) -> i32 {
-    guard(engine, "sc_handle_event", |h| {
+    guard(engine, "lp_handle_event", |h| {
         let event = unsafe { event.as_ref() }.ok_or(Bad::Null("event"))?;
         let actions = unsafe { actions.as_mut() }.ok_or(Bad::Null("actions"))?;
         let actions_len = unsafe { actions_len.as_mut() }.ok_or(Bad::Null("actions_len"))?;
@@ -220,32 +220,32 @@ pub unsafe extern "C" fn sc_handle_event(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_state(engine: *mut ScEngine, out: *mut ScStr) -> i32 {
-    guard(engine, "sc_state", |h| {
+pub unsafe extern "C" fn lp_state(engine: *mut ScEngine, out: *mut ScStr) -> i32 {
+    guard(engine, "lp_state", |h| {
         let value = json::state(&h.engine()?.state());
         h.reply_json(&value, out)
     })
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_layout(engine: *mut ScEngine, out: *mut ScStr) -> i32 {
-    guard(engine, "sc_layout", |h| {
+pub unsafe extern "C" fn lp_layout(engine: *mut ScEngine, out: *mut ScStr) -> i32 {
+    guard(engine, "lp_layout", |h| {
         let value = json::layout(h.engine()?.layout());
         h.reply_json(&value, out)
     })
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_layout_info(engine: *mut ScEngine, out: *mut ScStr) -> i32 {
-    guard(engine, "sc_layout_info", |h| {
+pub unsafe extern "C" fn lp_layout_info(engine: *mut ScEngine, out: *mut ScStr) -> i32 {
+    guard(engine, "lp_layout_info", |h| {
         let value = json::layout_info(&h.engine()?.layout_info());
         h.reply_json(&value, out)
     })
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_warnings(engine: *mut ScEngine, out: *mut ScStr) -> i32 {
-    guard(engine, "sc_warnings", |h| {
+pub unsafe extern "C" fn lp_warnings(engine: *mut ScEngine, out: *mut ScStr) -> i32 {
+    guard(engine, "lp_warnings", |h| {
         let e: &Engine = h.engine()?;
         let value = json::messages(e.warnings(), Some(e));
         h.reply_json(&value, out)
@@ -253,12 +253,12 @@ pub unsafe extern "C" fn sc_warnings(engine: *mut ScEngine, out: *mut ScStr) -> 
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_backspace_modes(
+pub unsafe extern "C" fn lp_backspace_modes(
     engine: *mut ScEngine,
     layout_id: ScStr,
     out: *mut ScStr,
 ) -> i32 {
-    guard(engine, "sc_backspace_modes", |h| {
+    guard(engine, "lp_backspace_modes", |h| {
         let id = unsafe { arg_text(layout_id, "layout_id") }?;
         let value = json::modes(&h.engine()?.backspace_modes(id));
         h.reply_json(&value, out)
@@ -266,14 +266,14 @@ pub unsafe extern "C" fn sc_backspace_modes(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_add_word_source(
+pub unsafe extern "C" fn lp_add_word_source(
     engine: *mut ScEngine,
     layout_id: ScStr,
     format: ScStr,
     role: ScStr,
     data: ScStr,
 ) -> i32 {
-    guard(engine, "sc_add_word_source", |h| {
+    guard(engine, "lp_add_word_source", |h| {
         let id = unsafe { arg_text(layout_id, "layout_id") }?;
         let format = unsafe { arg_text(format, "format") }?;
         let format = WordFormat::named(format).ok_or(Bad::Value("format"))?;
@@ -285,12 +285,12 @@ pub unsafe extern "C" fn sc_add_word_source(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_add_conversion_source(
+pub unsafe extern "C" fn lp_add_conversion_source(
     engine: *mut ScEngine,
     layout_id: ScStr,
     data: ScStr,
 ) -> i32 {
-    guard(engine, "sc_add_conversion_source", |h| {
+    guard(engine, "lp_add_conversion_source", |h| {
         let id = unsafe { arg_text(layout_id, "layout_id") }?;
         let data = unsafe { arg_bytes(data, "data") }?;
         Ok(h.engine()?.add_conversion_source(id, data)?)
@@ -298,20 +298,20 @@ pub unsafe extern "C" fn sc_add_conversion_source(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_add_emoji_list(engine: *mut ScEngine, data: ScStr) -> i32 {
-    guard(engine, "sc_add_emoji_list", |h| {
+pub unsafe extern "C" fn lp_add_emoji_list(engine: *mut ScEngine, data: ScStr) -> i32 {
+    guard(engine, "lp_add_emoji_list", |h| {
         let data = unsafe { arg_bytes(data, "data") }?;
         Ok(h.engine()?.add_emoji_list(data)?)
     })
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_add_emoji_names(
+pub unsafe extern "C" fn lp_add_emoji_names(
     engine: *mut ScEngine,
     locale: ScStr,
     data: ScStr,
 ) -> i32 {
-    guard(engine, "sc_add_emoji_names", |h| {
+    guard(engine, "lp_add_emoji_names", |h| {
         let locale = unsafe { arg_text(locale, "locale") }?;
         let data = unsafe { arg_bytes(data, "data") }?;
         Ok(h.engine()?.add_emoji_names(locale, data)?)
@@ -319,14 +319,14 @@ pub unsafe extern "C" fn sc_add_emoji_names(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_lexicon_complete(
+pub unsafe extern "C" fn lp_lexicon_complete(
     engine: *mut ScEngine,
     layout_id: ScStr,
     prefix: ScStr,
     limit: u32,
     out: *mut ScStr,
 ) -> i32 {
-    guard(engine, "sc_lexicon_complete", |h| {
+    guard(engine, "lp_lexicon_complete", |h| {
         let id = unsafe { arg_text(layout_id, "layout_id") }?;
         let prefix = unsafe { arg_text(prefix, "prefix") }?;
         let limit = usize::try_from(limit).unwrap_or(usize::MAX);
@@ -336,12 +336,12 @@ pub unsafe extern "C" fn sc_lexicon_complete(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_add_speech_source(
+pub unsafe extern "C" fn lp_add_speech_source(
     engine: *mut ScEngine,
     locale: ScStr,
     data: ScStr,
 ) -> i32 {
-    guard(engine, "sc_add_speech_source", |h| {
+    guard(engine, "lp_add_speech_source", |h| {
         let locale = unsafe { arg_text(locale, "locale") }?;
         let data = unsafe { arg_bytes(data, "data") }?;
         Ok(h.engine()?.add_speech_source(locale, data)?)
@@ -349,12 +349,12 @@ pub unsafe extern "C" fn sc_add_speech_source(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_spoken_name(
+pub unsafe extern "C" fn lp_spoken_name(
     engine: *mut ScEngine,
     output: ScStr,
     out: *mut ScStr,
 ) -> i32 {
-    guard(engine, "sc_spoken_name", |h| {
+    guard(engine, "lp_spoken_name", |h| {
         let output = unsafe { arg_text(output, "output") }?;
         let name = h.engine()?.spoken_name(output);
         h.reply(name.into_bytes(), out)
@@ -362,13 +362,13 @@ pub unsafe extern "C" fn sc_spoken_name(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_spoken_key_name(
+pub unsafe extern "C" fn lp_spoken_key_name(
     engine: *mut ScEngine,
     screen: ScStr,
     key: ScStr,
     out: *mut ScStr,
 ) -> i32 {
-    guard(engine, "sc_spoken_key_name", |h| {
+    guard(engine, "lp_spoken_key_name", |h| {
         let screen = unsafe { arg_text(screen, "screen") }?;
         let key = unsafe { arg_text(key, "key") }?;
         let name = h.engine()?.spoken_key_name(screen, key).unwrap_or_default();
@@ -377,58 +377,58 @@ pub unsafe extern "C" fn sc_spoken_key_name(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_compile_lexicon(engine: *mut ScEngine, out: *mut ScBuffer) -> i32 {
-    guard(engine, "sc_compile_lexicon", |h| {
+pub unsafe extern "C" fn lp_compile_lexicon(engine: *mut ScEngine, out: *mut ScBuffer) -> i32 {
+    guard(engine, "lp_compile_lexicon", |h| {
         buffer(h.engine()?.compile_lexicon(), out)
     })
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_load_compiled_lexicon(engine: *mut ScEngine, data: ScStr) -> i32 {
-    guard(engine, "sc_load_compiled_lexicon", |h| {
+pub unsafe extern "C" fn lp_load_compiled_lexicon(engine: *mut ScEngine, data: ScStr) -> i32 {
+    guard(engine, "lp_load_compiled_lexicon", |h| {
         let data = unsafe { arg_bytes(data, "data") }?;
         Ok(h.engine()?.load_compiled_lexicon(data)?)
     })
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_load_user_data(
+pub unsafe extern "C" fn lp_load_user_data(
     engine: *mut ScEngine,
     blob: ScStr,
     key: *const u8,
 ) -> i32 {
-    guard(engine, "sc_load_user_data", |h| {
+    guard(engine, "lp_load_user_data", |h| {
         let blob = unsafe { arg_bytes(blob, "blob") }?;
         if key.is_null() {
             return Err(Bad::Null("key").into());
         }
-        let key = unsafe { &*key.cast::<[u8; SC_USER_DATA_KEY_BYTES]>() };
+        let key = unsafe { &*key.cast::<[u8; LP_USER_DATA_KEY_BYTES]>() };
         Ok(h.engine()?.load_user_data(blob, key)?)
     })
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_export_user_data(engine: *mut ScEngine, out: *mut ScBuffer) -> i32 {
-    guard(engine, "sc_export_user_data", |h| {
+pub unsafe extern "C" fn lp_export_user_data(engine: *mut ScEngine, out: *mut ScBuffer) -> i32 {
+    guard(engine, "lp_export_user_data", |h| {
         buffer(h.engine()?.export_user_data().into_bytes(), out)
     })
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_wipe_user_data(engine: *mut ScEngine) -> i32 {
-    guard(engine, "sc_wipe_user_data", |h| {
+pub unsafe extern "C" fn lp_wipe_user_data(engine: *mut ScEngine) -> i32 {
+    guard(engine, "lp_wipe_user_data", |h| {
         h.engine()?.wipe_user_data();
         Ok(())
     })
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_load_translations(
+pub unsafe extern "C" fn lp_load_translations(
     engine: *mut ScEngine,
     locale: ScStr,
     data: ScStr,
 ) -> i32 {
-    guard(engine, "sc_load_translations", |h| {
+    guard(engine, "lp_load_translations", |h| {
         let locale = unsafe { arg_text(locale, "locale") }?;
         let data = unsafe { arg_bytes(data, "data") }?;
         Ok(h.engine()?.load_translations(locale, data)?)
@@ -436,13 +436,13 @@ pub unsafe extern "C" fn sc_load_translations(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_message(
+pub unsafe extern "C" fn lp_message(
     engine: *mut ScEngine,
     id: ScStr,
     args_json: ScStr,
     out: *mut ScStr,
 ) -> i32 {
-    guard(engine, "sc_message", |h| {
+    guard(engine, "lp_message", |h| {
         let id = unsafe { arg_text(id, "id") }?;
         let raw = unsafe { arg_text(args_json, "args_json") }?;
         let args: Vec<(String, String)> = if raw.trim().is_empty() {
@@ -466,30 +466,30 @@ pub unsafe extern "C" fn sc_message(
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_unicode_version(
+pub unsafe extern "C" fn lp_unicode_version(
     major: *mut u32,
     minor: *mut u32,
     patch: *mut u32,
 ) -> i32 {
     let found = catch_unwind(text::unicode_version);
     let Ok((a, b, c)) = found else {
-        return SC_PANIC;
+        return LP_PANIC;
     };
     let (Some(major), Some(minor), Some(patch)) = (
         unsafe { major.as_mut() },
         unsafe { minor.as_mut() },
         unsafe { patch.as_mut() },
     ) else {
-        return SC_NULL_ARGUMENT;
+        return LP_NULL_ARGUMENT;
     };
     (*major, *minor, *patch) = (u32::from(a), u32::from(b), u32::from(c));
-    SC_OK
+    LP_OK
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_toml_to_json(toml: ScStr, out: *mut ScBuffer) -> i32 {
+pub unsafe extern "C" fn lp_toml_to_json(toml: ScStr, out: *mut ScBuffer) -> i32 {
     if out.is_null() {
-        return SC_NULL_ARGUMENT;
+        return LP_NULL_ARGUMENT;
     }
     let result = catch_unwind(AssertUnwindSafe(|| {
         let parsed = match unsafe { arg_bytes(toml, "toml") } {
@@ -501,22 +501,22 @@ pub unsafe extern "C" fn sc_toml_to_json(toml: ScStr, out: *mut ScBuffer) -> i32
             }
         };
         match parsed {
-            Ok(table) => (SC_OK, Value::from(serde_json::to_value(table).ok())),
-            Err(errors) => (SC_ERROR, json::messages(&errors, None)),
+            Ok(table) => (LP_OK, Value::from(serde_json::to_value(table).ok())),
+            Err(errors) => (LP_ERROR, json::messages(&errors, None)),
         }
     }));
     let (code, value) = match result {
         Ok(pair) => pair,
-        Err(_) => return SC_PANIC,
+        Err(_) => return LP_PANIC,
     };
     match buffer(value.to_string().into_bytes(), out) {
         Ok(()) => code,
-        Err(_) => SC_NULL_ARGUMENT,
+        Err(_) => LP_NULL_ARGUMENT,
     }
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_check_pack(
+pub unsafe extern "C" fn lp_check_pack(
     manifest: ScStr,
     signature: ScStr,
     paths: *const ScStr,
@@ -527,7 +527,7 @@ pub unsafe extern "C" fn sc_check_pack(
     out: *mut ScBuffer,
 ) -> i32 {
     if out.is_null() {
-        return SC_NULL_ARGUMENT;
+        return LP_NULL_ARGUMENT;
     }
     let result = catch_unwind(AssertUnwindSafe(|| {
         let read = || -> Result<_, Bad> {
@@ -563,22 +563,22 @@ pub unsafe extern "C" fn sc_check_pack(
             }
         };
         match check_pack(manifest, signature, &files, &trusted) {
-            Ok(pack) => (SC_OK, json::pack(&pack)),
-            Err(errors) => (SC_ERROR, json::messages(&errors, None)),
+            Ok(pack) => (LP_OK, json::pack(&pack)),
+            Err(errors) => (LP_ERROR, json::messages(&errors, None)),
         }
     }));
     let (code, value) = match result {
         Ok(pair) => pair,
-        Err(_) => return SC_PANIC,
+        Err(_) => return LP_PANIC,
     };
     match buffer(value.to_string().into_bytes(), out) {
         Ok(()) => code,
-        Err(_) => SC_NULL_ARGUMENT,
+        Err(_) => LP_NULL_ARGUMENT,
     }
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_free_buffer(buffer: ScBuffer) {
+pub unsafe extern "C" fn lp_free_buffer(buffer: ScBuffer) {
     if buffer.ptr.is_null() {
         return;
     }
@@ -586,18 +586,18 @@ pub unsafe extern "C" fn sc_free_buffer(buffer: ScBuffer) {
 }
 
 #[no_mangle]
-pub unsafe extern "C" fn sc_last_error(engine: *mut ScEngine, out: *mut ScStr) -> i32 {
+pub unsafe extern "C" fn lp_last_error(engine: *mut ScEngine, out: *mut ScStr) -> i32 {
     let Some(h) = (unsafe { engine.as_mut() }) else {
-        return SC_NULL_ARGUMENT;
+        return LP_NULL_ARGUMENT;
     };
     let result = catch_unwind(AssertUnwindSafe(|| {
         let value = json::messages(&h.errors, h.engine.as_ref());
         h.reply_json(&value, out)
     }));
     match result {
-        Ok(Ok(())) => SC_OK,
-        Ok(Err(_)) => SC_NULL_ARGUMENT,
-        Err(_) => SC_PANIC,
+        Ok(Ok(())) => LP_OK,
+        Ok(Err(_)) => LP_NULL_ARGUMENT,
+        Err(_) => LP_PANIC,
     }
 }
 
@@ -609,7 +609,7 @@ mod tests {
     fn a_panic_becomes_a_status() {
         let mut handle = ScEngine::new(None, Vec::new());
         let code = guard(&mut handle, "test", |_| panic!("boom"));
-        assert_eq!(code, SC_PANIC);
+        assert_eq!(code, LP_PANIC);
         assert_eq!(handle.errors[0].id, ids::FFI_PANIC);
         assert!(handle.engine.is_none());
     }

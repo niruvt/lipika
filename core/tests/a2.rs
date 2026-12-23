@@ -1,5 +1,5 @@
-use swarachakra_core::engine::*;
-use swarachakra_core::state::SuggestionKind;
+use lipika_core::engine::*;
+use lipika_core::state::SuggestionKind;
 
 const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\"]\n";
 const DEVANAGARI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");

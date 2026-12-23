@@ -1,6 +1,6 @@
-use swarachakra_core::engine::*;
-use swarachakra_core::layout::{WordFormat, WordRole};
-use swarachakra_core::state::SuggestionKind;
+use lipika_core::engine::*;
+use lipika_core::layout::{WordFormat, WordRole};
+use lipika_core::state::SuggestionKind;
 
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const ON: &str = "format_version = 1\n[layout.x]\nsuggestions = true\n";
@@ -150,7 +150,7 @@ fn suffixes_attach_to_a_known_word() {
 #[test]
 fn next_words_follow_a_space() {
     let mut e = engine(ON);
-    assert_eq!(swarachakra_core::text::words("आज मी "), ["आज", "मी"]);
+    assert_eq!(lipika_core::text::words("आज मी "), ["आज", "मी"]);
     context(&mut e, "मी ", FieldPurpose::Normal);
     assert_eq!(texts(&e), ["घरी", "जातो", "पाणी"]);
     assert!(shown(&e)

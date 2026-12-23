@@ -2,7 +2,7 @@ use std::fs;
 use std::path::Path;
 use std::process::ExitCode;
 
-use swarachakra_core::pack::{check_pack, PUBLIC_KEY_BYTES};
+use lipika_core::pack::{check_pack, PUBLIC_KEY_BYTES};
 
 fn key(hex: &str) -> Option<[u8; PUBLIC_KEY_BYTES]> {
     let digits = hex.trim();

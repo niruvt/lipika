@@ -21,7 +21,7 @@ Installs the Rust version named in `rust-toolchain.toml` and shows what is activ
 Four checks, each run only when the toolchain step succeeded, but regardless of whether an earlier check failed, so one run reports every kind of problem at once. Format checks that the code matches `rustfmt`'s layout. Clippy, the linter, treats every warning as an error. Build compiles only the ffi crate's library, which the C header check links; Test compiles everything else itself, so building it all twice is avoided. Test runs all tests, continuing past failures (`--no-fail-fast`). `--message-format=short` prints each compiler diagnostic on one line, which keeps the failure summary compact.
 
 ## C header (L70–L76)
-Runs once the build succeeded. It compiles `ffi/tests/c/smoke.c` as strict C11 (all warnings are errors) against the hand-written header `ffi/include/swarachakra.h`, links it with the static library the build produced, and runs it. A header that no longer matches the Rust structs or functions fails here, either when compiling or when the program checks a real tap through the ABI.
+Runs once the build succeeded. It compiles `ffi/tests/c/smoke.c` as strict C11 (all warnings are errors) against the hand-written header `ffi/include/lipika.h`, links it with the static library the build produced, and runs it. A header that no longer matches the Rust structs or functions fails here, either when compiling or when the program checks a real tap through the ABI.
 
 ## cargo-deny (L78–L87)
 Installs a prebuilt `cargo-deny` and checks licences, advisories, bans and sources as configured in `deny.toml`. It needs only the checked-out files.

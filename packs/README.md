@@ -1,6 +1,6 @@
 # Language packs
 
-Every language except English ships as a **pack** (spec §3.1g): one folder here per pack, built by CI into a signed file `<id>.chakra` that the app installs on demand. The app itself carries only the Latin layout and its word list (`layouts/`, `words/`), the UI translations and the speech names.
+Every language except English ships as a **pack** (spec §3.1g): one folder here per pack, built by CI into a signed file `<id>.lipika` that the app installs on demand. The app itself carries only the Latin layout and its word list (`layouts/`, `words/`), the UI translations and the speech names.
 
 ## A pack folder
 

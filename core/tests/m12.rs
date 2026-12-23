@@ -1,8 +1,8 @@
 use std::time::{Duration, Instant};
 
-use swarachakra_core::engine::*;
-use swarachakra_core::layout::{WordFormat, WordRole};
-use swarachakra_core::{parse_layout, parse_settings};
+use lipika_core::engine::*;
+use lipika_core::layout::{WordFormat, WordRole};
+use lipika_core::{parse_layout, parse_settings};
 
 const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\", \"latin.toml\"]\n";
 const DEVANAGARI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");

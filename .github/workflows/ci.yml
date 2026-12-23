@@ -57,7 +57,7 @@ jobs:
         id: build
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: >-
-          cargo build -p swarachakra-ffi --lib --message-format=short
+          cargo build -p lipika-ffi --lib --message-format=short
           2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Test
@@ -72,7 +72,7 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: >-
           cc -std=c11 -Wall -Wextra -Werror -Iffi/include ffi/tests/c/smoke.c
-          target/debug/libswarachakra_ffi.a -lpthread -ldl -lm -o "$RUNNER_TEMP/smoke"
+          target/debug/liblipika_ffi.a -lpthread -ldl -lm -o "$RUNNER_TEMP/smoke"
           2>&1 | tee "$RUNNER_TEMP/c_abi.log" && "$RUNNER_TEMP/smoke" 2>&1 | tee -a "$RUNNER_TEMP/c_abi.log"
 
       - name: Install cargo-deny

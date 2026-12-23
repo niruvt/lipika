@@ -87,7 +87,7 @@ jobs:
 
       - name: Check with the core
         id: check
-        run: cargo run -q -p swarachakra-core --example check_pack -- "$RUNNER_TEMP/staged" "$PUBLIC_KEY" 2>&1 | tee "$RUNNER_TEMP/check.log"
+        run: cargo run -q -p lipika-core --example check_pack -- "$RUNNER_TEMP/staged" "$PUBLIC_KEY" 2>&1 | tee "$RUNNER_TEMP/check.log"
 
       - name: Zip and page
         id: zip
@@ -107,14 +107,14 @@ jobs:
         run: |
           {
             gh release view packs --repo "$PACKS_REPO" > /dev/null 2>&1 \
-              || gh release create packs --repo "$PACKS_REPO" --title "Chakra language packs" \
-                   --notes "Signed language packs for Chakra. See the pack page."
+              || gh release create packs --repo "$PACKS_REPO" --title "lipika language packs" \
+                   --notes "Signed language packs for lipika. See the pack page."
             release_id="$(gh api "repos/$PACKS_REPO/releases/tags/packs" -q .id)"
             for asset in $(gh api "repos/$PACKS_REPO/releases/$release_id/assets" --paginate -q '.[].id'); do
               gh api -X DELETE "repos/$PACKS_REPO/releases/assets/$asset"
             done
-            for file in "$RUNNER_TEMP"/dist/*.chakra; do
-              gh api -X POST -H "Content-Type: application/vnd.chakra.pack" \
+            for file in "$RUNNER_TEMP"/dist/*.lipika; do
+              gh api -X POST -H "Content-Type: application/vnd.lipika.pack" \
                 "https://uploads.github.com/repos/$PACKS_REPO/releases/$release_id/assets?name=$(basename "$file")" \
                 --input "$file" -q .name
             done

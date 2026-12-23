@@ -9,12 +9,12 @@ val repoRoot = rootProject.projectDir.parentFile
 val coreAssets = layout.buildDirectory.dir("generated/coreAssets")
 
 android {
-    namespace = "io.github.niruvt.chakra"
+    namespace = "com.lipika.lipika"
     compileSdk = 35
     ndkVersion = providers.environmentVariable("ANDROID_NDK_VERSION").getOrElse("27.2.12479018")
 
     defaultConfig {
-        applicationId = "io.github.niruvt.chakra"
+        applicationId = "com.lipika.lipika"
         minSdk = 21
         targetSdk = 35
         versionCode = 1

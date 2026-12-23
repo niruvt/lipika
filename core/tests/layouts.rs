@@ -1,8 +1,8 @@
+use lipika_core::engine::*;
 use std::collections::BTreeMap;
-use swarachakra_core::engine::*;
 
-use swarachakra_core::layout;
-use swarachakra_core::message::ids;
+use lipika_core::layout;
+use lipika_core::message::ids;
 
 const KEYBOARDS: &[u8] = include_bytes!("../../layouts/keyboards.toml");
 const FILES: [(&str, &[u8]); 13] = [

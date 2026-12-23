@@ -29,7 +29,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | 10 | Swipe capture and decoding | §7.3, §9.3, §13 | 17–19 | done |
 | 12 | Fuzzing, determinism, benchmarks | §11, §13 | 34–35 | done |
 | A2 | **Android shell corrections** after testing on a device (see "Milestone A2") | "Milestone A2" below | user's checklist | done |
-| A3 | Comparison report: Swarachakra vs Chakra Android (see "Milestone A3") | "Milestone A3" below | report written | done |
+| A3 | Comparison report: Swarachakra vs lipika Android (see "Milestone A3") | "Milestone A3" below | report written | done |
 | A4 | Android bottom row and space bar (see "Milestone A4") | "Milestone A4" below | user's checklist | done |
 | I1 | Inflection: stems and ending classes; provisional space (see "Milestone I1") | §9.1a, §9.2, tests 23, 71–74 | tests pass | done |
 | A4b | Space long-press really opens the layout list (see "Milestone A4b") | "Milestone A4b" below | test 47; on device | done |
@@ -180,7 +180,7 @@ The user tested the A1 app on a device. Reference for "as in Swarachakra": the u
 
 ## Milestone A3: Swarachakra comparison (after A2)
 
-A written report, `docs/comparison.md`, comparing `niruvt/swarachakra` with the Chakra Android app, feature by feature: typing (chakra, screens, preview, backspace), layouts and scripts, suggestions and dictionaries, swipe, learning and privacy, themes and settings, accessibility, size and speed. For each: where Chakra is better, where it is not yet there, and what would close the gap. No code changes; the gaps become proposals for the user.
+A written report, `docs/comparison.md`, comparing `niruvt/swarachakra` with the lipika Android app, feature by feature: typing (chakra, screens, preview, backspace), layouts and scripts, suggestions and dictionaries, swipe, learning and privacy, themes and settings, accessibility, size and speed. For each: where lipika is better, where it is not yet there, and what would close the gap. No code changes; the gaps become proposals for the user.
 
 ## Milestone A4: Android bottom row and space bar
 
@@ -201,7 +201,7 @@ Found on the device after A2 (recreate Swarachakra's behaviour, never copy).
 
 ## Milestone A4b: space long-press (before L1)
 
-**Why A2 and A4 did not work:** two long-press timers race. Every layout gives the space key `long_press = { action = "next_input_method" }`, so the core fires after `long_press_ms` (400 ms) and the shell's `ChakraIme` answers `NextInputMethod` with `switchToNextInputMethod`, a direct switch. The shell's own timer in `KeyboardView.watchSpace` (`ViewConfiguration.getLongPressTimeout()`, also about 400 ms) opens the menu at the same moment or later, so the switch wins.
+**Why A2 and A4 did not work:** two long-press timers race. Every layout gives the space key `long_press = { action = "next_input_method" }`, so the core fires after `long_press_ms` (400 ms) and the shell's `LipikaIme` answers `NextInputMethod` with `switchToNextInputMethod`, a direct switch. The shell's own timer in `KeyboardView.watchSpace` (`ViewConfiguration.getLongPressTimeout()`, also about 400 ms) opens the menu at the same moment or later, so the switch wins.
 
 1. **One owner: the core.** In every layout, the space key becomes `long_press = { action = "layouts" }`; the core emits `ShowLayouts` (spec §3.1b, §5.2, test 47).
 2. **Shell:** delete the shell's own space timer (`spaceLongPress`, `watchSpace`'s long-press part); on `ShowLayouts`, show the layout menu (enabled layouts, then "Other keyboards…" → system picker). `NextInputMethod` keeps its direct switch (physical keyboards).
@@ -226,7 +226,7 @@ Purpose: test how far the spec carries new scripts. Report anything that still d
 
 ## Milestone A5: keyboard opens at once (after L1)
 
-**Why it is slow:** `ChakraIme.onCreate` does everything on the main thread before the first draw: it parses all bundled layouts twice (`Prefs.layouts` for headers, then `Engine.create`), loads the dictionaries of every layout, even disabled ones (about 4.5 MB compressed), decompresses the whole emoji list and names, reads conversion tables and decrypts learning data. The compiled-lexicon cache is keyed by the app's update time and the settings version, so every installed CI build and every settings change rebuilds all dictionaries. The published APK is a debug build.
+**Why it is slow:** `LipikaIme.onCreate` does everything on the main thread before the first draw: it parses all bundled layouts twice (`Prefs.layouts` for headers, then `Engine.create`), loads the dictionaries of every layout, even disabled ones (about 4.5 MB compressed), decompresses the whole emoji list and names, reads conversion tables and decrypts learning data. The compiled-lexicon cache is keyed by the app's update time and the settings version, so every installed CI build and every settings change rebuilds all dictionaries. The published APK is a debug build.
 
 1. **Show first, load after.** At start the core is created with the enabled layouts only, and the keyboard is drawn at once. Dictionaries, conversion tables and learning data are loaded into a second engine on a background thread, which then replaces the first on the main thread (spec §5: engine hand-over); events typed meanwhile go to the first engine, and the context is sent again after the swap. Suggestions may appear a moment later.
 2. **Only enabled layouts** and their data are loaded; changing the enabled set rebuilds as now.
@@ -257,8 +257,8 @@ Purpose: test how far the spec carries new scripts. Report anything that still d
 ## Milestone P2: language packs, repository and CI (after P1)
 
 1. **One folder per pack:** `packs/<id>/` holds the layout, its word sources, affix and conversion files, and their notices (moved from `layouts/`, `words/`, `words/notices/`); `packs/emoji/` holds the emoji data. The Latin `En` layout and its word list stay in the app (`layouts/`, `words/`). Tests and the Android asset copy follow the new paths.
-2. **Pack builder:** a script writes `pack.toml` (file list, roles, SHA-256, licences taken from the notices) and zips `<id>.chakra`; `version` comes from `packs/<id>/version` (raised by hand on any change).
-3. **CI workflow `packs.yml`:** on changes under `packs/`, builds every pack, signs each `pack.toml` with the key in the secret `PACK_SIGNING_KEY`, uploads the packs to a release `packs` with the MIME type `application/vnd.chakra.pack`, and publishes the pack page.
+2. **Pack builder:** a script writes `pack.toml` (file list, roles, SHA-256, licences taken from the notices) and zips `<id>.lipika`; `version` comes from `packs/<id>/version` (raised by hand on any change).
+3. **CI workflow `packs.yml`:** on changes under `packs/`, builds every pack, signs each `pack.toml` with the key in the secret `PACK_SIGNING_KEY`, uploads the packs to a release `packs` with the MIME type `application/vnd.lipika.pack`, and publishes the pack page.
 4. **Pack page:** a static HTML page listing each pack's native name, version, size and licences, with a download link. It reads an optional `?installed=marathi:3,hindi:2` query and marks packs with newer versions as updates.
 5. **Things the user adds:** the signing key pair (the private key as the repository secret `PACK_SIGNING_KEY`, the public key committed for the app; a script `scripts/pack-key.sh` explains how to make them), and the choice of the public repository that hosts the release and page (open).
 
@@ -266,8 +266,8 @@ Purpose: test how far the spec carries new scripts. Report anything that still d
 
 1. **No network permission, ever:** the manifest has no `INTERNET` permission. Downloads happen only in the browser.
 2. **Add a layout:** Settings opens the pack page in the browser, with `?installed=…` for the installed packs.
-3. **Install:** an activity handles `ACTION_VIEW` for `application/vnd.chakra.pack` (and `.chakra` files), so "Open" in the browser's download notification leads straight to "Install Marathi (2.1 MB)?". It unzips in memory, calls `check_pack` with the built-in public key, and only then stores the pack under the app's own storage (`files/packs/<id>/`). A newer version replaces the older one.
-4. **Fallback:** Settings has "Install from file", opening the system file picker in Downloads with only `.chakra` files shown.
+3. **Install:** an activity handles `ACTION_VIEW` for `application/vnd.lipika.pack` (and `.lipika` files), so "Open" in the browser's download notification leads straight to "Install Marathi (2.1 MB)?". It unzips in memory, calls `check_pack` with the built-in public key, and only then stores the pack under the app's own storage (`files/packs/<id>/`). A newer version replaces the older one.
+4. **Fallback:** Settings has "Install from file", opening the system file picker in Downloads with only `.lipika` files shown.
 5. **Cleanup:** after installing, offer to delete the downloaded file (Android's own confirmation dialog).
 6. **Use:** the keyboard reads layouts and data from the app (Latin) and from installed packs (A5's loading and caches unchanged otherwise); Settings lists installed packs with version, size and a remove button; removing an enabled layout disables it first.
 7. **First run:** with only `En` installed, Settings offers "Add your language".
@@ -280,13 +280,13 @@ Goal: anyone can read, change or add a language by editing plain files in one fo
 1. **Renaming the app at all the levels, removing the reference to chakra from everywhere and using the new name: lipika.**
    - **The name is written `lipika`, always lowercase,** wherever people see it (launcher label, Android's keyboard list, settings title, pack page and release titles, every UI translation) and in identifiers alike. Never `Lipika`, never लिपिका.
    - Repository files: `README.md`, `CLAUDE.md`, `docs/` (all of it, including `docs/code/`), scripts, workflows, comments and messages.
-   - Rust: crates `swarachakra-core`, `swarachakra-ffi` → `lipika-core`, `lipika-ffi`; library and header names; the C prefix `sc_` → `lp_`.
-   - Android: application id `io.github.niruvt.chakra` → `io.github.niruvt.lipika` (a new app id: it installs beside the old app instead of updating it, so settings and learning data start fresh; say so in the report), Kotlin package, class names (`ChakraIme` → `LipikaIme`, …), the native bridge library, app and keyboard names in every UI string and translation.
-   - Packs: file extension `.chakra` → `.lipika`, MIME type `application/vnd.lipika.pack`, pack page title, release title.
+   - Rust: crates `lipika-core`, `lipika-ffi` → `lipika-core`, `lipika-ffi`; library and header names; the C prefix `lp_` → `lp_`.
+   - Android: application id `io.github.niruvt.chakra` → `com.lipika.lipika` (a new app id: it installs beside the old app instead of updating it, so settings and learning data start fresh; say so in the report), Kotlin package, class names (`LipikaIme` → `LipikaIme`, …), the native bridge library, app and keyboard names in every UI string and translation.
+   - Packs: file extension `.lipika` → `.lipika`, MIME type `application/vnd.lipika.pack`, pack page title, release title.
    - Pack page address: `https://lipika-keyboard.github.io/lipika-packs/`.
    - **"Chakra" stays as the name of the typing method** (the directional matra wheel: spec terms, `[chakra]` settings, layout keys, UI text about the wheel). Only the app and project name changes.
    - Keep the credit to Swarachakra in the README ("Inspired by Swarachakra…"), which names the original project, not this app.
-   - The workshop repository is `niruvt/lipika` (renamed from `niruvt/chakra` by the user); update every reference to the old name.
+   - The workshop repository is `niruvt/lipika` (renamed from `niruvt/lipika` by the user); update every reference to the old name.
 2. **One folder per pack, every language the same way**, English included (`packs/english/`, still built into the app rather than downloaded) and the emoji pack:
    ```
    packs/marathi/
@@ -381,7 +381,7 @@ Besides its own tasks, add message IDs for the default labels of action keys (`b
 
 ## Milestone 1: tasks (done)
 
-1. **Workspace** as in spec §2: root `Cargo.toml` workspace with `core/` (`swarachakra-core`) and `ffi/` (`swarachakra-ffi`, an empty stub for now). Edition 2021.
+1. **Workspace** as in spec §2: root `Cargo.toml` workspace with `core/` (`lipika-core`) and `ffi/` (`lipika-ffi`, an empty stub for now). Edition 2021.
 2. **`rust-toolchain.toml`** pinning a current stable Rust version.
 3. **`deny.toml`** for `cargo-deny`: licence allowlist of GPLv3-compatible licences (spec §1.5) and the advisory check.
 4. **GitHub Actions workflow** `.github/workflows/ci.yml`, triggered on every push:

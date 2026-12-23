@@ -1,5 +1,5 @@
-use swarachakra_core::engine::*;
-use swarachakra_core::layout::KeyAction;
+use lipika_core::engine::*;
+use lipika_core::layout::KeyAction;
 
 const MARATHI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");
 const HINDI: &[u8] = include_bytes!("../../packs/hindi/hindi.toml");
@@ -91,7 +91,7 @@ fn test_77_layout_arrows() {
 #[test]
 fn every_layout_has_both_arrows_beside_space() {
     for (name, bytes) in [("marathi", MARATHI), ("hindi", HINDI), ("latin", LATIN)] {
-        let parsed = swarachakra_core::layout::parse_layout(bytes)
+        let parsed = lipika_core::layout::parse_layout(bytes)
             .expect("layout")
             .value;
         let main = &parsed.screens["main"];

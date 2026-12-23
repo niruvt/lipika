@@ -1,9 +1,7 @@
-use swarachakra_core::conversion::converter;
-use swarachakra_core::engine::*;
-use swarachakra_core::layout::{
-    ConversionEngine, Inflection, InflectionClass, WordFormat, WordRole,
-};
-use swarachakra_core::state::SuggestionKind;
+use lipika_core::conversion::converter;
+use lipika_core::engine::*;
+use lipika_core::layout::{ConversionEngine, Inflection, InflectionClass, WordFormat, WordRole};
+use lipika_core::state::SuggestionKind;
 
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const KEY: [u8; 32] = [7; 32];

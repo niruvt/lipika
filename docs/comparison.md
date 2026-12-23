@@ -1,21 +1,21 @@
-# Swarachakra and Chakra for Android: a comparison
+# Swarachakra and lipika for Android: a comparison
 
-Milestone A3. This report compares `niruvt/swarachakra` (the modernised fork of IIT Bombay's Swarachakra, one Java app for ten scripts) with the Chakra Android app (a Kotlin shell over the Rust core of this repository), as of December 2026. It is based on the two code bases and on the first tests on a phone. Each section covers the same three points: where Chakra is ahead, where it is not there yet, and what would close the gap. Proposals are collected at the end for the user to decide on. Nothing here changes code.
+Milestone A3. This report compares `niruvt/swarachakra` (the modernised fork of IIT Bombay's Swarachakra, one Java app for ten scripts) with the lipika Android app (a Kotlin shell over the Rust core of this repository), as of December 2026. It is based on the two code bases and on the first tests on a phone. Each section covers the same three points: where lipika is ahead, where it is not there yet, and what would close the gap. Proposals are collected at the end for the user to decide on. Nothing here changes code.
 
 ## 1. Typing: chakra, screens, preview, backspace
 
-**Chakra is ahead**
-- **One model for every script.** In Swarachakra, each script is a Java class of about 900 lines with 135 hand-written key entries, and its special keys (rafar, trakar, eyelash-ra, nukta) are code paths in a 1,050-line exception handler. In Chakra, a layout is a TOML file. Arrays, groups, generated screens (rafar and nukta forms, spec §3.1b) and long presses are data, so a script can be added or corrected without code.
-- **Chakra placement follows a rule.** Swarachakra opens the chakra at the key and centres it on the keyboard only for keys marked by hand (`centerChakraOnKeyboard`). Chakra moves a chakra only when it would leave the allowed area (spec §7.2). Since A2 it is drawn over the app as in Swarachakra, so edge and bottom keys are handled without per-key marks.
+**lipika is ahead**
+- **One model for every script.** In Swarachakra, each script is a Java class of about 900 lines with 135 hand-written key entries, and its special keys (rafar, trakar, eyelash-ra, nukta) are code paths in a 1,050-line exception handler. In lipika, a layout is a TOML file. Arrays, groups, generated screens (rafar and nukta forms, spec §3.1b) and long presses are data, so a script can be added or corrected without code.
+- **lipika placement follows a rule.** Swarachakra opens the chakra at the key and centres it on the keyboard only for keys marked by hand (`centerChakraOnKeyboard`). lipika moves a chakra only when it would leave the allowed area (spec §7.2). Since A2 it is drawn over the app as in Swarachakra, so edge and bottom keys are handled without per-key marks.
 - **Gesture details are specified and tested.** These include the dead zone, hysteresis, the movement gate for a moved chakra, multi-touch (several fingers at once) and long presses with their timers, in acceptance tests 4–9.
 - **The preview after a virama.** Typing a consonant with virama opens a screen of combined forms (spec §3.5), configured per layout (`starts_after`). Swarachakra has a fixed halant mode in its listener.
-- **Backspace.** Swarachakra deletes a whole grapheme using character tables, and Punjabi falls back to the Devanagari tables (noted as likely wrong in its own README). Chakra offers five modes (grapheme, peel, code point, akshara, word), optional escalation while held, selection deletion, and the choice on backspace: one unhurried tap on a conjunct offers how much to keep, and quick taps delete one character each (spec §6.3, tests 61–66).
+- **Backspace.** Swarachakra deletes a whole grapheme using character tables, and Punjabi falls back to the Devanagari tables (noted as likely wrong in its own README). lipika offers five modes (grapheme, peel, code point, akshara, word), optional escalation while held, selection deletion, and the choice on backspace: one unhurried tap on a conjunct offers how much to keep, and quick taps delete one character each (spec §6.3, tests 61–66).
 - **Physical keyboards.** The core already accepts physical backspace with repeats. The full physical-keyboard chakra is milestone 6.
 
 **Not there yet**
 - **Muscle memory is still being checked.** The hive geometry was reproduced from Swarachakra's files (A1), but the A2 corrections (label sizes, chakra drawing, placement) are fresh and have been confirmed on one phone only. The first device test reported a misplaced Devanagari chakra; the fix (positions measured from the real windows) awaits a test.
-- **Latin long-press variants.** Swarachakra's long press on a Latin letter opens a full-page grid of up to 70 Unicode variants, generated from a mapping file. Chakra's Latin layout has only a few long presses.
-- **Wheel text sizes.** Swarachakra shrinks wide labels per arc. Chakra does the same, but Malayalam and Tamil-width labels have not been reviewed on a device.
+- **Latin long-press variants.** Swarachakra's long press on a Latin letter opens a full-page grid of up to 70 Unicode variants, generated from a mapping file. lipika's Latin layout has only a few long presses.
+- **Wheel text sizes.** Swarachakra shrinks wide labels per arc. lipika does the same, but Malayalam and Tamil-width labels have not been reviewed on a device.
 
 **What would close the gap**
 - A side-by-side device session with both apps, key by key, against a short checklist: chakra size, position, label sizes, timing.
@@ -23,7 +23,7 @@ Milestone A3. This report compares `niruvt/swarachakra` (the modernised fork of 
 
 ## 2. Layouts and scripts
 
-**Chakra is ahead**
+**lipika is ahead**
 - **The same ten scripts, as data:** Asomiya, Odia, Kannada, Gujarati, Telugu, Devanagari, Punjabi, Bangla, Malayalam and Latin. Each layout is checked when loaded: coverage of the script's letters, references, locks and IPA (spec §3, tests 1–3). Swarachakra's per-script ports are "structural, linguistically unverified" by its own account.
 - **Unicode-current text handling.** NFC normalisation and grapheme rules come from ICU4X (the latest Unicode version, shown on the settings page), so the deletion units are the standard's, not tables kept by hand.
 - **Conversion engines.** A layout can declare a conversion table (for example, a reading turned into characters), so Chinese and Japanese style input is possible. Swarachakra has none.
@@ -41,8 +41,8 @@ Milestone A3. This report compares `niruvt/swarachakra` (the modernised fork of 
 
 ## 3. Suggestions and dictionaries
 
-**Chakra is ahead**
-- **Suggestions for Indic scripts.** Swarachakra suggests only for Latin (one SCOWL word list of 576 KB). Chakra completes words and suffixes and predicts the next word from n-grams (longest match, then back-off) in every layout that has word sources. That is up to 16 suggestions, shown as many as fit the width, and up to 64 conversion candidates.
+**lipika is ahead**
+- **Suggestions for Indic scripts.** Swarachakra suggests only for Latin (one SCOWL word list of 576 KB). lipika completes words and suffixes and predicts the next word from n-grams (longest match, then back-off) in every layout that has word sources. That is up to 16 suggestions, shown as many as fit the width, and up to 64 conversion candidates.
 - **Bundled dictionaries with recorded licences:** FrequencyWords for English, Bangla and Malayalam (CC BY-SA 4.0), and LibreOffice Hunspell for Hindi, Asomiya, Gujarati and Telugu (GPL), with notices in `words/`. The lexicon is compiled once and cached.
 - **Many formats:** plain, frequency, Hunspell, AOSP, WordNet, corpus and n-gram, gzip included.
 
@@ -57,12 +57,12 @@ Milestone A3. This report compares `niruvt/swarachakra` (the modernised fork of 
 
 ## 4. Swipe
 
-**Chakra is ahead**
+**lipika is ahead**
 - **Swipe is a property of the layout** (`swipe_allowed`), with a user switch. Decoding uses the layout's own lexicon and learned words, with deterministic ranking and bounded work (spec §9.3, tests 17–19). Up to three alternatives fill the suggestion bar and replace the swiped word when picked.
 - **Benchmarked on 100,000 words** (test in M12).
 
 **Not there yet**
-- **Swarachakra's decoder is tuned on a phone; Chakra's is tuned only on synthetic tests.** Both use the same kind of algorithm (comparing the drawn path with each word's ideal path, pruned by first and last letter).
+- **Swarachakra's decoder is tuned on a phone; lipika's is tuned only on synthetic tests.** Both use the same kind of algorithm (comparing the drawn path with each word's ideal path, pruned by first and last letter).
 - **Swipe is allowed only in the Latin layout.**
 - **A failed swipe gives no feedback in the app** (the core reports `SwipeFailed`).
 
@@ -73,8 +73,8 @@ Milestone A3. This report compares `niruvt/swarachakra` (the modernised fork of 
 
 ## 5. Learning and privacy
 
-**Chakra is ahead**
-- **Learning is encrypted.** Swarachakra's personal dictionary is a plain file in app storage. Chakra's learning store is encrypted (XChaCha20-Poly1305, key kept apart and zeroed after use) and size-limited. It is pruned by count and age, wiped by forgetting the key, and saved every 20 changes, on hide and on keyboard switch.
+**lipika is ahead**
+- **Learning is encrypted.** Swarachakra's personal dictionary is a plain file in app storage. lipika's learning store is encrypted (XChaCha20-Poly1305, key kept apart and zeroed after use) and size-limited. It is pruned by count and age, wiped by forgetting the key, and saved every 20 changes, on hide and on keyboard switch.
 - **Learning respects the app's wishes.** It is off in password fields and when the app asks for no personalised learning, and it is off by default (spec §4).
 - **Learning covers every layout.** It learns words, suffixes and word pairs. Swarachakra learns Latin words only.
 - **No network in either app.**
@@ -93,14 +93,14 @@ Milestone A3. This report compares `niruvt/swarachakra` (the modernised fork of 
 - Drag-to-reorder layouts with enable boxes.
 - Long press on the space bar opens the system's keyboard list.
 
-**Chakra is ahead**
+**lipika is ahead**
 - **Settings Swarachakra lacks:** the chakra delay, the quick-backspace window, and switches for suggestions, swipe and learning.
 - **Every core message is translatable** (spec §10).
 
 **Not there yet**
-- **Material 3 look.** Swarachakra uses the Material Components library. Chakra imitates the look with Android's built-in widgets (gap 30).
-- **UI language.** Swarachakra has its own UI language picker with Marathi strings. Chakra follows the system language, and only English messages exist (`i18n/en`).
-- **Onboarding.** Swarachakra has a short screen-by-screen guide for enabling the keyboard. Chakra has two buttons.
+- **Material 3 look.** Swarachakra uses the Material Components library. lipika imitates the look with Android's built-in widgets (gap 30).
+- **UI language.** Swarachakra has its own UI language picker with Marathi strings. lipika follows the system language, and only English messages exist (`i18n/en`).
+- **Onboarding.** Swarachakra has a short screen-by-screen guide for enabling the keyboard. lipika has two buttons.
 
 **What would close the gap**
 - Approve the Material Components library (Apache-2.0), or accept the imitation.
@@ -109,23 +109,23 @@ Milestone A3. This report compares `niruvt/swarachakra` (the modernised fork of 
 
 ## 7. Accessibility
 
-**Chakra is ahead (in the core)**
+**lipika is ahead (in the core)**
 - **Spoken names.** The core gives a spoken name for every key and character, per locale, with a fallback for marks and invisible characters (`speech/`). Swarachakra has no accessibility support.
 
 **Not there yet**
 - **The Android shell does not use the spoken names yet.** Keys are drawn on a canvas without an accessibility node tree, so TalkBack cannot read them.
 
 **What would close the gap**
-- An accessibility node provider in the keyboard view that announces keys, chakra elements while a finger moves, and suggestions, using the core's spoken names. This would make Chakra the first accessible Swarachakra-style keyboard.
+- An accessibility node provider in the keyboard view that announces keys, chakra elements while a finger moves, and suggestions, using the core's spoken names. This would make lipika the first accessible Swarachakra-style keyboard.
 
 ## 8. Size and speed
 
-**Chakra is ahead**
+**lipika is ahead**
 - **A tested core.** The core has property and fuzz-style tests, determinism checks and performance bounds (M12), and runs the same code on every platform (Android now, desktop later).
 - **Bounded work everywhere:** suggestion and swipe candidate caps, input-size limits and storage limits.
 
 **Not there yet**
-- **Size.** Chakra ships a native library (Rust core with ICU4X data) and about 4.7 MB of data (3.6 MB of dictionaries and 1.1 MB of emoji data), against Swarachakra's Java-only app with one 576 KB word list. The APK sizes have not been compared.
+- **Size.** lipika ships a native library (Rust core with ICU4X data) and about 4.7 MB of data (3.6 MB of dictionaries and 1.1 MB of emoji data), against Swarachakra's Java-only app with one 576 KB word list. The APK sizes have not been compared.
 - **Speed on a device has not been measured.** The CI bounds are loose by design (spec §11 targets an old 32-bit phone).
 
 **What would close the gap**

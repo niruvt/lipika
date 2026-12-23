@@ -1,6 +1,6 @@
 # android/app/src/main/cpp/bridge.c
 
-The JNI glue (user decision, A1): Java and Kotlin can only call C through JNI, Android's foreign-function interface, so this file turns JNI calls into calls of the C ABI in `ffi/include/swarachakra.h`. It keeps no state; every text crosses as UTF-8 bytes, never as Java strings, so characters outside the Basic Multilingual Plane arrive unchanged.
+The JNI glue (user decision, A1): Java and Kotlin can only call C through JNI, Android's foreign-function interface, so this file turns JNI calls into calls of the C ABI in `ffi/include/lipika.h`. It keeps no state; every text crosses as UTF-8 bytes, never as Java strings, so characters outside the Basic Multilingual Plane arrive unchanged.
 
 ## Helpers (L1–L76)
 `NATIVE` spells the JNI name of each function (`Java_<package>_Native_<name>`). `take` copies a Java byte array into C memory, `view` wraps it as an `ScStr`. `Out` is a growing byte buffer: `put` appends, `finish` turns it into a Java byte array and frees it, and `with_status` makes the common answer "status, then bytes". `engine_of` turns the Java `long` back into the engine pointer.
@@ -18,4 +18,4 @@ Builds one `ScEvent` from two number arrays (nine integers: kind, pointer, index
 `query` answers the read calls, chosen by number: state, layout, warnings, last error, backspace modes, spoken name, spoken key name, layout headers; the answer is the status followed by the JSON or text. `load` passes data in: a translation catalog, a speech source, a compiled lexicon, a layout's conversion table, the emoji list, a locale's emoji names, or the learning data with its 32-byte key (which is overwritten in C memory right after use); it also wipes the learning store, and returns the status.
 
 ## addWordSource, compileLexicon, tomlToJson, checkPack, unicodeVersion (L319–L394)
-One call each: a word source for a layout; the lexicon cache as bytes; a shell configuration file converted to JSON by the core (user decision, A1), with the status in front; and the Unicode version as three numbers. `checkPack` (P3) copies the pack's file names and contents with `names`, passes them, the manifest, the signature and the trusted keys (32 bytes each) to `sc_check_pack`, and returns the status with the JSON answer; every copy is freed.
+One call each: a word source for a layout; the lexicon cache as bytes; a shell configuration file converted to JSON by the core (user decision, A1), with the status in front; and the Unicode version as three numbers. `checkPack` (P3) copies the pack's file names and contents with `names`, passes them, the manifest, the signature and the trusted keys (32 bytes each) to `lp_check_pack`, and returns the status with the JSON answer; every copy is freed.

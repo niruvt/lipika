@@ -1,5 +1,5 @@
-use swarachakra_core::settings::BackspaceMode;
-use swarachakra_core::text;
+use lipika_core::settings::BackspaceMode;
+use lipika_core::text;
 
 const SCHOOL: &str = "स्कूल";
 const KANNADA_LAKSHMI: &str = "ಲಕ್ಷ್ಮಿ";

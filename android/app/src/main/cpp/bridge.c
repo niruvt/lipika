@@ -2,9 +2,9 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "swarachakra.h"
+#include "lipika.h"
 
-#define NATIVE(name) Java_io_github_niruvt_chakra_Native_##name
+#define NATIVE(name) Java_com_lipika_lipika_Native_##name
 
 typedef struct {
     uint8_t *data;
@@ -90,7 +90,7 @@ JNIEXPORT jlongArray JNICALL NATIVE(newEngine)(JNIEnv *env, jclass cls, jbyteArr
     Bytes m = take(env, master);
     Bytes s = take(env, settings);
     ScEngine *engine = NULL;
-    int32_t status = sc_engine_new(view(m), views, (size_t)count, view(s), &engine);
+    int32_t status = lp_engine_new(view(m), views, (size_t)count, view(s), &engine);
     for (jsize i = 0; i < count; i++) {
         free(files[i].data);
     }
@@ -109,7 +109,7 @@ JNIEXPORT jlongArray JNICALL NATIVE(newEngine)(JNIEnv *env, jclass cls, jbyteArr
 JNIEXPORT void JNICALL NATIVE(free)(JNIEnv *env, jclass cls, jlong handle) {
     (void)env;
     (void)cls;
-    sc_engine_free(engine_of(handle));
+    lp_engine_free(engine_of(handle));
 }
 
 static ScStr *names(JNIEnv *env, jobjectArray ids, Bytes **storage, jsize *count) {
@@ -179,7 +179,7 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
     }
     e.keys = rects;
     e.keys_len = (size_t)key_count;
-    if (e.kind == SC_EVENT_SET_WHEEL) {
+    if (e.kind == LP_EVENT_SET_WHEEL) {
         e.share_empty = key_names;
         e.share_empty_len = (size_t)key_count;
     }
@@ -202,11 +202,11 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
 
     const ScAction *actions = NULL;
     size_t count = 0;
-    int32_t status = sc_handle_event(engine_of(handle), &e, &actions, &count);
+    int32_t status = lp_handle_event(engine_of(handle), &e, &actions, &count);
 
     Out o = {NULL, 0, 0};
     put(&o, &status, sizeof status);
-    uint32_t n = status == SC_OK ? (uint32_t)count : 0;
+    uint32_t n = status == LP_OK ? (uint32_t)count : 0;
     put(&o, &n, sizeof n);
     for (uint32_t k = 0; k < n; k++) {
         uint32_t len = (uint32_t)actions[k].text.len;
@@ -239,36 +239,36 @@ JNIEXPORT jbyteArray JNICALL NATIVE(query)(JNIEnv *env, jclass cls, jlong handle
     int32_t status;
     switch (which) {
     case 0:
-        status = sc_state(engine, &out);
+        status = lp_state(engine, &out);
         break;
     case 1:
-        status = sc_layout(engine, &out);
+        status = lp_layout(engine, &out);
         break;
     case 2:
-        status = sc_warnings(engine, &out);
+        status = lp_warnings(engine, &out);
         break;
     case 3:
-        status = sc_last_error(engine, &out);
+        status = lp_last_error(engine, &out);
         break;
     case 4:
-        status = sc_backspace_modes(engine, view(a), &out);
+        status = lp_backspace_modes(engine, view(a), &out);
         break;
     case 5:
-        status = sc_spoken_name(engine, view(a), &out);
+        status = lp_spoken_name(engine, view(a), &out);
         break;
     case 6:
-        status = sc_spoken_key_name(engine, view(a), view(b), &out);
+        status = lp_spoken_key_name(engine, view(a), view(b), &out);
         break;
     case 7:
-        status = sc_layout_info(engine, &out);
+        status = lp_layout_info(engine, &out);
         break;
     default:
-        status = SC_INVALID_ARGUMENT;
+        status = LP_INVALID_ARGUMENT;
         break;
     }
     free(a.data);
     free(b.data);
-    return with_status(env, status, out.ptr, status == SC_OK ? out.len : 0);
+    return with_status(env, status, out.ptr, status == LP_OK ? out.len : 0);
 }
 
 JNIEXPORT jint JNICALL NATIVE(load)(JNIEnv *env, jclass cls, jlong handle, jint which,
@@ -280,35 +280,35 @@ JNIEXPORT jint JNICALL NATIVE(load)(JNIEnv *env, jclass cls, jlong handle, jint 
     int32_t status;
     switch (which) {
     case 0:
-        status = sc_load_translations(engine, view(a), view(b));
+        status = lp_load_translations(engine, view(a), view(b));
         break;
     case 1:
-        status = sc_add_speech_source(engine, view(a), view(b));
+        status = lp_add_speech_source(engine, view(a), view(b));
         break;
     case 2:
-        status = sc_load_compiled_lexicon(engine, view(a));
+        status = lp_load_compiled_lexicon(engine, view(a));
         break;
     case 3:
-        status = sc_add_conversion_source(engine, view(a), view(b));
+        status = lp_add_conversion_source(engine, view(a), view(b));
         break;
     case 4:
-        status = sc_add_emoji_list(engine, view(a));
+        status = lp_add_emoji_list(engine, view(a));
         break;
     case 5:
-        status = sc_add_emoji_names(engine, view(a), view(b));
+        status = lp_add_emoji_names(engine, view(a), view(b));
         break;
     case 6:
-        status = b.len == SC_USER_DATA_KEY_BYTES ? sc_load_user_data(engine, view(a), b.data)
-                                                 : SC_INVALID_ARGUMENT;
+        status = b.len == LP_USER_DATA_KEY_BYTES ? lp_load_user_data(engine, view(a), b.data)
+                                                 : LP_INVALID_ARGUMENT;
         if (b.data != NULL) {
             memset(b.data, 0, b.len);
         }
         break;
     case 7:
-        status = sc_wipe_user_data(engine);
+        status = lp_wipe_user_data(engine);
         break;
     default:
-        status = SC_INVALID_ARGUMENT;
+        status = LP_INVALID_ARGUMENT;
         break;
     }
     free(a.data);
@@ -324,7 +324,7 @@ JNIEXPORT jint JNICALL NATIVE(addWordSource)(JNIEnv *env, jclass cls, jlong hand
     Bytes f = take(env, format);
     Bytes r = take(env, role);
     Bytes d = take(env, data);
-    int32_t status = sc_add_word_source(engine_of(handle), view(l), view(f), view(r), view(d));
+    int32_t status = lp_add_word_source(engine_of(handle), view(l), view(f), view(r), view(d));
     free(l.data);
     free(f.data);
     free(r.data);
@@ -335,9 +335,9 @@ JNIEXPORT jint JNICALL NATIVE(addWordSource)(JNIEnv *env, jclass cls, jlong hand
 JNIEXPORT jbyteArray JNICALL NATIVE(compileLexicon)(JNIEnv *env, jclass cls, jlong handle) {
     (void)cls;
     ScBuffer buffer = {NULL, 0, 0};
-    int32_t status = sc_compile_lexicon(engine_of(handle), &buffer);
-    jbyteArray result = with_status(env, status, buffer.ptr, status == SC_OK ? buffer.len : 0);
-    sc_free_buffer(buffer);
+    int32_t status = lp_compile_lexicon(engine_of(handle), &buffer);
+    jbyteArray result = with_status(env, status, buffer.ptr, status == LP_OK ? buffer.len : 0);
+    lp_free_buffer(buffer);
     return result;
 }
 
@@ -345,10 +345,10 @@ JNIEXPORT jbyteArray JNICALL NATIVE(tomlToJson)(JNIEnv *env, jclass cls, jbyteAr
     (void)cls;
     Bytes t = take(env, toml);
     ScBuffer buffer = {NULL, 0, 0};
-    int32_t status = sc_toml_to_json(view(t), &buffer);
+    int32_t status = lp_toml_to_json(view(t), &buffer);
     free(t.data);
     jbyteArray result = with_status(env, status, buffer.ptr, buffer.len);
-    sc_free_buffer(buffer);
+    lp_free_buffer(buffer);
     return result;
 }
 
@@ -367,10 +367,10 @@ JNIEXPORT jbyteArray JNICALL NATIVE(checkPack)(JNIEnv *env, jclass cls, jbyteArr
     Bytes k = take(env, keys);
     ScBuffer buffer = {NULL, 0, 0};
     size_t count = (size_t)(path_count < content_count ? path_count : content_count);
-    int32_t status = sc_check_pack(view(m), view(s), path_views, content_views, count,
+    int32_t status = lp_check_pack(view(m), view(s), path_views, content_views, count,
                                    k.data, k.len / 32, &buffer);
     jbyteArray result = with_status(env, status, buffer.ptr, buffer.len);
-    sc_free_buffer(buffer);
+    lp_free_buffer(buffer);
     free(m.data);
     free(s.data);
     free(k.data);
@@ -384,7 +384,7 @@ JNIEXPORT jbyteArray JNICALL NATIVE(checkPack)(JNIEnv *env, jclass cls, jbyteArr
 JNIEXPORT jintArray JNICALL NATIVE(unicodeVersion)(JNIEnv *env, jclass cls) {
     (void)cls;
     uint32_t major = 0, minor = 0, patch = 0;
-    sc_unicode_version(&major, &minor, &patch);
+    lp_unicode_version(&major, &minor, &patch);
     jint values[3] = {(jint)major, (jint)minor, (jint)patch};
     jintArray result = (*env)->NewIntArray(env, 3);
     if (result != NULL) {

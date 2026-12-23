@@ -1,10 +1,10 @@
-use swarachakra_core::layout;
-use swarachakra_core::limits;
-use swarachakra_core::message::ids;
-use swarachakra_core::settings;
+use lipika_core::layout;
+use lipika_core::limits;
+use lipika_core::message::ids;
+use lipika_core::settings;
 
-type Errors = Vec<swarachakra_core::Message>;
-type ParsedLayout = swarachakra_core::Parsed<layout::Layout>;
+type Errors = Vec<lipika_core::Message>;
+type ParsedLayout = lipika_core::Parsed<layout::Layout>;
 
 const MR: &[u8] = include_bytes!("fixtures/mr.toml");
 const EN: &[u8] = include_bytes!("fixtures/en.toml");

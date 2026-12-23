@@ -1,4 +1,4 @@
-# Swarachakra Core: Specification v1.0
+# lipika core: Specification v1.0
 
 Scope: the **core only**, a Rust library with no knowledge of any operating system. Platform shells (Android, Linux, iOS, …) come later and do not affect this document.
 
@@ -21,11 +21,11 @@ Priority of platforms (for context only): libre Android (AOSP-based, GrapheneOS,
 ## 2. Repository layout
 
 ```
-swarachakra/
+lipika/
   Cargo.toml              # workspace
   rust-toolchain.toml
   deny.toml               # cargo-deny: licences + advisories
-  core/                   # crate: swarachakra-core (no unsafe)
+  core/                   # crate: lipika-core (no unsafe)
     src/
       lib.rs
       layout/             # TOML parsing + validation → Layout model
@@ -43,8 +43,8 @@ swarachakra/
       i18n.rs             # message catalog, locale fallback
       state.rs            # logical state exposed to shells
     tests/                # acceptance tests (§13)
-  ffi/                    # crate: swarachakra-ffi (cdylib + staticlib)
-    include/swarachakra.h # generated once by cbindgen, committed, CI-checked
+  ffi/                    # crate: lipika-ffi (cdylib + staticlib)
+    include/lipika.h # generated once by cbindgen, committed, CI-checked
   i18n/
     en/core.ftl           # English source catalog
   layouts/                # test fixtures: mr.toml, en.toml, ur.toml
@@ -93,7 +93,7 @@ emoji = true                        # emoji screen on or off by default
 - The engine is created from the master file plus the bytes of every **installed** layout (bundled with the app or from packs, §3.1g); the master's `layouts` list (optional) only gives the default order of layouts it names, an entry naming the layout whose `id` equals the entry or the entry without `.toml` (`marathi.toml` names `marathi`); entries naming no installed layout are ignored, and installed layouts it does not name follow in id order; layout `id`s must be unique. User settings `layout_order` and `enabled` (lists of layout ids, edited by the front ends) override the master's order; layouts missing from `layout_order` follow at the end in master order; unknown ids are ignored with a warning. `next_layout` cycles through the enabled layouts in that order. At least one layout must be enabled.
 
 ### 3.1g Language packs
-- Layouts and their data are distributed as **packs**, one file per language (`<id>.chakra`), so an app installs only what its user wants. The app itself carries only what it needs to work alone (on Android: the English `En` layout and its word list, the UI translations, the speech names).
+- Layouts and their data are distributed as **packs**, one file per language (`<id>.lipika`), so an app installs only what its user wants. The app itself carries only what it needs to work alone (on Android: the English `En` layout and its word list, the UI translations, the speech names).
 - A pack is a zip file holding `pack.toml`, `pack.sig` and the pack's files. `pack.toml`:
 ```toml
 id = "marathi"                       # unique pack id
@@ -110,7 +110,7 @@ licence = "GPL-3.0-or-later"         # SPDX expression of this file
 - Core interface (pure, no I/O): `check_pack(manifest, signature, [(path, bytes)…], trusted_keys)` checks the signature, every file's hash, that the files are exactly those listed, that `format` is not newer than the core's `LAYOUT_FORMAT`, and validates every layout (§3.5); it returns the pack's id, version, name, layouts and files by role, or an error naming what failed. Shells unzip and store; they never trust a pack the core has not accepted.
 - The emoji pack (`role = emoji_list`) supplies the emoji list and the English names (§3.1f); without it, the shell treats the emoji screen as disabled. Each language pack carries its own language's emoji names (`role = emoji_names`, e.g. `imported/names-mr.tsv.gz` in the Marathi pack). The shell passes a pack's names to the core **only while at least one of its layouts is enabled** (plus English and the UI locale), so a pack that is installed but switched off costs nothing in search. A pack without an emoji names file is normal: no error, no warning, its language is simply not searchable.
 - `role = placement`: shell data for one platform, e.g. `android.toml` (where each key of each screen sits); the core only checks that it parses as TOML and carries the pack's version.
-- **Pack sources** (the folder `packs/<id>/` in the repository, from which CI builds the `.chakra` file):
+- **Pack sources** (the folder `packs/<id>/` in the repository, from which CI builds the `.lipika` file):
   - `pack.toml` (hand-written source form): `id` (same as the folder), `name`, `version`, default `licence` for the hand-written files, and one `[[imported]]` table per imported file: `path`, `licence`, `source` (where it came from, with version or commit), optional `notes`.
   - Files at the top of the folder are **hand-written**: the layout(s) (`layout.toml`, or `layout-<variant>.toml` for several), shell placements (`android.toml`, later `linux.toml`, …) and any other file the contributor wrote. Each carries the pack's version: TOML files a top-level `version = N`, other text files a first line `# version = N`. All must equal `pack.toml`'s `version`.
   - Files under `imported/` are taken verbatim or converted by a script from outside data (dictionaries, CLDR emoji names, licence notices). They carry no version, keep any name, and must each be listed in `pack.toml` with licence and source.
@@ -129,7 +129,7 @@ All data below comes from ICU4X / CLDR (Unicode-3.0 licence, GPLv3-compatible).
 ### 3.1e Conversion engines (Chinese, Japanese, and similar)
 - A layout may declare `conversion = { engine = "<name>", sources = [ { file = "…", format = "…" } ] }`.
 - With conversion active, keys type into a **reading** shown with `SetComposing`; the engine returns **candidates**, shown in the suggestion bar (kind `Conversion`); picking one commits it and clears the reading; backspace edits the reading first; space or enter follow the engine's rules (default: space picks the first candidate, enter commits the reading as typed).
-- Engines sit behind one core interface (reading in, candidates out, optional learning through the encrypted store). Built in: `table` (reading → candidates from a TSV file, `reading<TAB>candidate<TAB>frequency`, or SKK files), enough for table-based methods; and `lattice` (J1), whole-phrase conversion: the reading is covered by a lattice of dictionary words (sources `lattice_words`: `# chakra-lattice 1`, then `reading<TAB>surface<TAB>connection id<TAB>word cost<TAB>c|f` for content or functional words; `lattice_matrix`: `# chakra-matrix <rows> <cols>`, then one line of connection costs per row; plus optional `table`/SKK sources as extra words) and the cheapest path by word and connection costs is cut into **segments** (a content word with the functional words after it). With a `lattice` engine, space starts the conversion (the reading shown as the converted phrase), then picks the focused segment's next candidate; the suggestion bar holds the focused segment's candidates; picking one sets it and moves the focus on (on the last segment it commits the phrase); events `ConversionFocus { forward }` and `ConversionResize { grow }` move the focus or make the focused segment one character shorter or longer (the rest is cut again); enter commits the phrase; backspace returns to the reading; typing commits the phrase and starts a new reading. `state().conversion` lists the segments (reading, text) and the focus. Choices other than the first are learned (per segment reading and text, in the encrypted store, when learning is allowed) and promoted next time. Other engines (e.g. Rime, Mozc) may be added later behind the same interface; a layout naming an engine that is not built in is **rejected** with a message.
+- Engines sit behind one core interface (reading in, candidates out, optional learning through the encrypted store). Built in: `table` (reading → candidates from a TSV file, `reading<TAB>candidate<TAB>frequency`, or SKK files), enough for table-based methods; and `lattice` (J1), whole-phrase conversion: the reading is covered by a lattice of dictionary words (sources `lattice_words`: `# lipika-lattice 1`, then `reading<TAB>surface<TAB>connection id<TAB>word cost<TAB>c|f` for content or functional words; `lattice_matrix`: `# lipika-matrix <rows> <cols>`, then one line of connection costs per row; plus optional `table`/SKK sources as extra words) and the cheapest path by word and connection costs is cut into **segments** (a content word with the functional words after it). With a `lattice` engine, space starts the conversion (the reading shown as the converted phrase), then picks the focused segment's next candidate; the suggestion bar holds the focused segment's candidates; picking one sets it and moves the focus on (on the last segment it commits the phrase); events `ConversionFocus { forward }` and `ConversionResize { grow }` move the focus or make the focused segment one character shorter or longer (the rest is cut again); enter commits the phrase; backspace returns to the reading; typing commits the phrase and starts a new reading. `state().conversion` lists the segments (reading, text) and the focus. Choices other than the first are learned (per segment reading and text, in the encrypted store, when learning is allowed) and promoted next time. Other engines (e.g. Rime, Mozc) may be added later behind the same interface; a layout naming an engine that is not built in is **rejected** with a message.
 - Transliteration input (typing one script to get another) is **not supported**, for any script.
 
 ### 3.1f Emoji screen
@@ -507,11 +507,11 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 
 ## 12. C ABI
 
-- Opaque engine pointer; events in and actions out as plain `#[repr(C)]` structs; state, layout, warnings, errors, backspace modes and completions out as UTF-8 JSON; strings as UTF-8 pointer + length, owned by the engine, valid until the next call; byte buffers handed over as `ScBuffer` and released with `sc_free_buffer`. The header `ffi/include/swarachakra.h` is written by hand and compiled against the library in CI.
-- `sc_engine_new` always returns a handle when given a valid output pointer; if creation failed, the handle holds only the errors (read with `sc_last_error`) and must still be freed. After a caught panic the handle loses its engine.
+- Opaque engine pointer; events in and actions out as plain `#[repr(C)]` structs; state, layout, warnings, errors, backspace modes and completions out as UTF-8 JSON; strings as UTF-8 pointer + length, owned by the engine, valid until the next call; byte buffers handed over as `ScBuffer` and released with `lp_free_buffer`. The header `ffi/include/lipika.h` is written by hand and compiled against the library in CI.
+- `lp_engine_new` always returns a handle when given a valid output pointer; if creation failed, the handle holds only the errors (read with `lp_last_error`) and must still be freed. After a caught panic the handle loses its engine.
 - Every function returns a status code and is wrapped in `catch_unwind`. Errors carry a message ID, arguments and the rendered text.
 - Not thread-safe: one engine per keyboard instance, called from one thread. A shell may build a second engine on another thread (e.g. with dictionaries) and then hand it over to replace the first; each engine is still used by only one thread at a time.
-- Functions: `sc_engine_new`, `sc_engine_free`, `sc_handle_event`, `sc_state`, `sc_layout`, `sc_layout_info`, `sc_add_word_source`, `sc_compile_lexicon`, `sc_load_compiled_lexicon`, `sc_load_user_data`, `sc_export_user_data`, `sc_wipe_user_data`, `sc_load_translations`, `sc_message`, `sc_unicode_version`, `sc_free_buffer`, `sc_last_error`; and, to cover all of §5: `sc_warnings`, `sc_backspace_modes`, `sc_lexicon_complete`, `sc_add_speech_source`, `sc_spoken_name`, `sc_spoken_key_name`; `sc_add_conversion_source`, and `sc_check_pack` (§3.1g; files as parallel lists of paths and contents, trusted keys as 32-byte public keys one after another; the accepted pack, or the errors, as JSON), and `sc_toml_to_json`, which reads a shell's own configuration file (same checks as other files: 1 MiB, UTF-8, TOML, `format_version = 1`) and returns it as JSON, for shells without a TOML reader. Until their milestones, the user-data calls accept their input and return empty results.
+- Functions: `lp_engine_new`, `lp_engine_free`, `lp_handle_event`, `lp_state`, `lp_layout`, `lp_layout_info`, `lp_add_word_source`, `lp_compile_lexicon`, `lp_load_compiled_lexicon`, `lp_load_user_data`, `lp_export_user_data`, `lp_wipe_user_data`, `lp_load_translations`, `lp_message`, `lp_unicode_version`, `lp_free_buffer`, `lp_last_error`; and, to cover all of §5: `lp_warnings`, `lp_backspace_modes`, `lp_lexicon_complete`, `lp_add_speech_source`, `lp_spoken_name`, `lp_spoken_key_name`; `lp_add_conversion_source`, and `lp_check_pack` (§3.1g; files as parallel lists of paths and contents, trusted keys as 32-byte public keys one after another; the accepted pack, or the errors, as JSON), and `lp_toml_to_json`, which reads a shell's own configuration file (same checks as other files: 1 MiB, UTF-8, TOML, `format_version = 1`) and returns it as JSON, for shells without a TOML reader. Until their milestones, the user-data calls accept their input and return empty results.
 - Android and iOS builds must include 32-bit ARM targets (Replicant devices); minimum Android API is the lowest the Rust toolchain supports (to be verified, target API 21–23).
 
 ## 13. Acceptance tests

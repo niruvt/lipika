@@ -1,5 +1,5 @@
-use swarachakra_core::engine::*;
-use swarachakra_core::message::ids;
+use lipika_core::engine::*;
+use lipika_core::message::ids;
 
 const ONE: &str = "format_version = 1\nlayouts = [\"x.toml\"]\n";
 const OFF_MASTER: &str = "format_version = 1\nlayouts = [\"x.toml\"]\nemoji = false\n";

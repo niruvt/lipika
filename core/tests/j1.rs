@@ -1,7 +1,7 @@
-use swarachakra_core::conversion::converter;
-use swarachakra_core::engine::*;
-use swarachakra_core::layout::{self, ConversionEngine, ConversionFormat};
-use swarachakra_core::learn::Store;
+use lipika_core::conversion::converter;
+use lipika_core::engine::*;
+use lipika_core::layout::{self, ConversionEngine, ConversionFormat};
+use lipika_core::learn::Store;
 
 const ONE: &[u8] = b"format_version = 1\n";
 const JAPANESE: &[u8] = include_bytes!("../../packs/japanese/japanese.toml");
@@ -34,7 +34,7 @@ action = "backspace"
 keys = ["きょう", "は", "いい", "てんき", "です", "@space", "@enter", "@bksp"]
 "#;
 
-const WORDS: &str = "# chakra-lattice 1\n\
+const WORDS: &str = "# lipika-lattice 1\n\
 きょう\t今日\t1\t100\tc\n\
 きょう\t京\t1\t300\tc\n\
 きょうは\t京葉\t1\t500\tc\n\
@@ -45,7 +45,7 @@ const WORDS: &str = "# chakra-lattice 1\n\
 き\t木\t1\t100\tc\n\
 です\tです\t1\t50\tf\n";
 
-const MATRIX: &str = "# chakra-matrix 2 2\n0 0\n0 0\n";
+const MATRIX: &str = "# lipika-matrix 2 2\n0 0\n0 0\n";
 
 fn engine(learning: bool) -> Engine {
     let settings = if learning {

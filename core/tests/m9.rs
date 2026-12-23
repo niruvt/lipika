@@ -1,6 +1,6 @@
-use swarachakra_core::engine::*;
-use swarachakra_core::layout::{WordFormat, WordRole};
-use swarachakra_core::message::ids;
+use lipika_core::engine::*;
+use lipika_core::layout::{WordFormat, WordRole};
+use lipika_core::message::ids;
 
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const KEY: [u8; 32] = [7; 32];
@@ -105,7 +105,7 @@ fn saved(actions: &[Action]) -> Option<Vec<u8>> {
     })
 }
 
-fn error_ids(result: Result<(), Vec<swarachakra_core::Message>>) -> Vec<&'static str> {
+fn error_ids(result: Result<(), Vec<lipika_core::Message>>) -> Vec<&'static str> {
     result
         .err()
         .unwrap_or_default()

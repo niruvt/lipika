@@ -1,8 +1,8 @@
-use swarachakra_core::conversion::converter;
-use swarachakra_core::engine::*;
-use swarachakra_core::layout::{self, Key};
-use swarachakra_core::layout::{ConversionEngine, ConversionFormat};
-use swarachakra_core::message::ids;
+use lipika_core::conversion::converter;
+use lipika_core::engine::*;
+use lipika_core::layout::{self, Key};
+use lipika_core::layout::{ConversionEngine, ConversionFormat};
+use lipika_core::message::ids;
 
 const JAPANESE: &[u8] = include_bytes!("../../packs/japanese/japanese.toml");
 const KOREAN: &[u8] = include_bytes!("../../packs/korean/korean.toml");

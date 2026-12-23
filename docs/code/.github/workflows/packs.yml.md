@@ -15,7 +15,7 @@ With the secret `PACK_SIGNING_KEY` set, the packs are signed with it; without it
 Runs `core/examples/check_pack.rs` on every staged pack with the signing key's public half; any refused pack fails the run. Then zips the packs and writes the page and `packs.json`, with download links into the `packs` release of `PACKS_REPO`.
 
 ## Release (L102–L125)
-Only with the real key. Creates the `packs` release if it does not exist, removes its old files, uploads each `.chakra` file through GitHub's upload API with the type `application/vnd.chakra.pack` (so a phone hands it to Chakra), and adds `packs.json` and `index.html`. A token in the secret `PACKS_TOKEN` is used if set, for a hosting repository other than this one.
+Only with the real key. Creates the `packs` release if it does not exist, removes its old files, uploads each `.lipika` file through GitHub's upload API with the type `application/vnd.lipika.pack` (so a phone hands it to lipika), and adds `packs.json` and `index.html`. A token in the secret `PACKS_TOKEN` is used if set, for a hosting repository other than this one.
 
 ## Page files, Upload page (L126–L137)
 Only with the real key and the repository variable `PACKS_PAGES` set to `true`: collects the page and `packs.json` and hands them to GitHub Pages.

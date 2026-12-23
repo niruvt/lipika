@@ -1,5 +1,5 @@
-use swarachakra_core::engine::*;
-use swarachakra_core::layout::{WordFormat, WordRole};
+use lipika_core::engine::*;
+use lipika_core::layout::{WordFormat, WordRole};
 
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const ROWS: [&str; 3] = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];

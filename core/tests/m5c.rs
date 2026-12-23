@@ -1,7 +1,7 @@
-use swarachakra_core::engine::*;
-use swarachakra_core::layout::{self, KeyContent};
-use swarachakra_core::message::ids;
-use swarachakra_core::settings::BackspaceMode;
+use lipika_core::engine::*;
+use lipika_core::layout::{self, KeyContent};
+use lipika_core::message::ids;
+use lipika_core::settings::BackspaceMode;
 
 const MR: &[u8] = include_bytes!("fixtures/mr.toml");
 const EN: &[u8] = include_bytes!("fixtures/en.toml");

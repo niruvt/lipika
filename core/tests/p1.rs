@@ -1,8 +1,8 @@
 use ed25519_dalek::{Signer, SigningKey};
+use lipika_core::engine::Engine;
+use lipika_core::message::ids;
+use lipika_core::pack::{check_pack, Pack, PackRole};
 use sha2::{Digest, Sha256};
-use swarachakra_core::engine::Engine;
-use swarachakra_core::message::ids;
-use swarachakra_core::pack::{check_pack, Pack, PackRole};
 
 const MARATHI: &[u8] = include_bytes!("../../packs/marathi/marathi.toml");
 const HINDI: &[u8] = include_bytes!("../../packs/hindi/hindi.toml");
@@ -58,7 +58,7 @@ fn given(
         .collect()
 }
 
-fn errors(result: Result<Pack, Vec<swarachakra_core::Message>>) -> Vec<&'static str> {
+fn errors(result: Result<Pack, Vec<lipika_core::Message>>) -> Vec<&'static str> {
     match result {
         Ok(pack) => panic!("pack {} was accepted", pack.id),
         Err(found) => found.iter().map(|m| m.id).collect(),

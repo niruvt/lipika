@@ -1,4 +1,4 @@
--keep class io.github.niruvt.chakra.Native { *; }
+-keep class com.lipika.lipika.Native { *; }
 -keepclasseswithmembernames class * {
     native <methods>;
 }

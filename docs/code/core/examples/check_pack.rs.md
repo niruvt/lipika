@@ -1,6 +1,6 @@
 # core/examples/check_pack.rs
 
-A small program, built only by the `packs.yml` workflow, that checks the signed, staged packs with the core's own `check_pack`, exactly as the app will (`cargo run -p swarachakra-core --example check_pack -- <staged-folder> <public-key-hex>`). So a pack that the core would refuse never gets published.
+A small program, built only by the `packs.yml` workflow, that checks the signed, staged packs with the core's own `check_pack`, exactly as the app will (`cargo run -p lipika-core --example check_pack -- <staged-folder> <public-key-hex>`). So a pack that the core would refuse never gets published.
 
 ## key (L7–L17)
 Turns the 64 hex digits of a public key into its 32 bytes, or nothing if the text is not exactly that.

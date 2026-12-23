@@ -1,7 +1,7 @@
-use swarachakra_core::engine::*;
-use swarachakra_core::layout;
-use swarachakra_core::message::ids;
-use swarachakra_core::text;
+use lipika_core::engine::*;
+use lipika_core::layout;
+use lipika_core::message::ids;
+use lipika_core::text;
 
 const MR: &[u8] = include_bytes!("fixtures/mr.toml");
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
@@ -88,7 +88,7 @@ fn parse(text: &str) -> layout::Layout {
     }
 }
 
-fn warnings(text: &str, id: &str) -> Vec<swarachakra_core::Message> {
+fn warnings(text: &str, id: &str) -> Vec<lipika_core::Message> {
     match layout::parse_layout(text.as_bytes()) {
         Ok(parsed) => parsed.warnings.into_iter().filter(|m| m.id == id).collect(),
         Err(errors) => panic!("layout rejected: {errors:?}"),
@@ -289,7 +289,7 @@ fn spoken_names_default_to_the_output() {
         Some("ZERO WIDTH JOINER")
     );
     let bad = e.add_speech_source("mr", b"no tab here\n");
-    let ids_of = |r: Result<(), Vec<swarachakra_core::Message>>| match r {
+    let ids_of = |r: Result<(), Vec<lipika_core::Message>>| match r {
         Ok(()) => Vec::new(),
         Err(found) => found.iter().map(|m| m.id).collect(),
     };

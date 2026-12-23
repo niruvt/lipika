@@ -6,8 +6,8 @@ use crate::learn::Store;
 use crate::lexicon::read::unpack;
 use crate::message::{ids, Message};
 
-const WORDS_HEADER: &str = "# chakra-lattice 1";
-const MATRIX_HEADER: &str = "# chakra-matrix ";
+const WORDS_HEADER: &str = "# lipika-lattice 1";
+const MATRIX_HEADER: &str = "# lipika-matrix ";
 const LONGEST_WORD: usize = 32;
 const UNKNOWN_COST: i32 = 20_000;
 const TABLE_COST: i32 = 7_000;
