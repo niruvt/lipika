@@ -74,6 +74,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below, §3.1 conversion | 80 | done |
 | R1 | Rename the app to lipika; pack sources: one transparent folder per language, one version, checks that fail the release (see "Milestone R1") | "Milestone R1" below; §3.1, §3.1g | packs workflow passes; a mismatched version fails it | done |
 | S1 | Publish lipika 0.1.0 to the organisation (see "Milestone S1") | "Milestone S1" below | staged CI green in the workshop; one commit per repo; `v0.1.0` released by CI | todo |
+| S2 | Anonymous republish of lipika 0.1.0 (see "Milestone S2") | "Milestone S2" below | each lipika repo: one fresh commit; staged CI green | todo |
 | A7 | Android corrections: Hindi row, emoji tray, English symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
@@ -375,7 +376,17 @@ The user is renaming the GitHub organisation `lipika-keyboard`. Use its new name
    - `phosphor-licence.txt`: Phosphor's MIT notice (© Phosphor Icons); ship it in `lipika-android` (e.g. `licences/phosphor.txt`) and list it on the app's licences screen.
    - Copy them as they are into the lipika repos; do not redraw.
 
-## Milestone A7: Android corrections (after S1; in the lipika repos)
+## Milestone S2: anonymous republish (after S1; user decision, 23 Dec 2026)
+
+The user wants to stay as anonymous as possible.
+
+1. **Licence header:** in `scripts/licence-header.txt` the first line becomes `Copyright © 2026 the lipika authors`; apply it to every file that carries the header, in the workshop and in every staged tree (story-doc line ranges unchanged, the header keeps its length).
+2. **Release signal through the organisation's GitHub App, not a personal token:** `lipika-core`'s release job makes a token with `actions/create-github-app-token@v3` (`client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}`, `private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}`, `owner: ${{ github.repository_owner }}`, `repositories: lipika-android,lipika-packs`) and sends `core-release` with it. Remove every use of `CORE_DISPATCH_TOKEN`.
+3. **No personal identity anywhere** in the published trees or commits: author and committer `Claude <noreply@anthropic.com>`; no user name or e-mail in files, metadata or workflow text.
+4. **Clean republish (approved by the user):** in each of `lipika-core`, `lipika-android`, `lipika-packs`, replace the whole history with one new root commit `lipika 0.1.0` (plus the trailer) from the staged tree, and force-push it to `main`; delete any other branches and tags. Core first, then packs, then Android. The CI release job then publishes `v0.1.0`.
+5. Stage and check everything in the workshop first; the republish happens once.
+
+## Milestone A7: Android corrections (after S2; in the lipika repos)
 
 1. **Hindi row without ळ.** Hindi has no ळ, but its placement leaves slot 34 empty. In the Hindi placement only: the row ष स ह becomes ष स ह क्ष ज्ञ (क्ष takes slot 34's place, x 0.544; ज्ञ takes slot 35's, x 0.66; ः stays at the right end). The next row then holds श्र त्र नुक्ता रकार ऱ्य रफार after the symbols key: six keys of width 0.116 placed with equal free space on both sides between the symbols key (ends at 0.146) and the row's right edge (0.992), i.e. starting at x 0.221. Marathi and every other layout keep their rows. After R1 this is a change to `packs/hindi/android.toml` only (with a version bump).
 2. **Emoji tray corrections** (spec §3.1f, tests 80–81):
