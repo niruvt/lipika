@@ -282,10 +282,10 @@ Goal: anyone can read, change or add a language by editing plain files in one fo
    - Rust: crates `swarachakra-core`, `swarachakra-ffi` → `lipika-core`, `lipika-ffi`; library and header names; the C prefix `sc_` → `lp_`.
    - Android: application id `io.github.niruvt.chakra` → `io.github.niruvt.lipika` (a new app id: it installs beside the old app instead of updating it, so settings and learning data start fresh; say so in the report), Kotlin package, class names (`ChakraIme` → `LipikaIme`, …), the native bridge library, app and keyboard names in every UI string and translation.
    - Packs: file extension `.chakra` → `.lipika`, MIME type `application/vnd.lipika.pack`, pack page title, release title.
-   - Pack page address: `https://niruvt.github.io/lipika/` (it follows the repository name; see the user's steps below).
+   - Pack page address: `https://lipika-keyboard.github.io/lipika-packs/`.
    - **"Chakra" stays as the name of the typing method** (the directional matra wheel: spec terms, `[chakra]` settings, layout keys, UI text about the wheel). Only the app and project name changes.
    - Keep the credit to Swarachakra in the README ("Inspired by Swarachakra…"), which names the original project, not this app.
-   - **The user's steps** (GitHub settings, not files): rename the repository `niruvt/chakra` → `niruvt/lipika` (Settings → General → Repository name; GitHub redirects the old address), then update the local clone's remote. Do the code rename right after, in one push.
+   - The chakra repository keeps its name: it stays the workshop (see S1).
 2. **One folder per pack, every language the same way**, English included (`packs/english/`, still built into the app rather than downloaded) and the emoji pack:
    ```
    packs/marathi/
@@ -322,8 +322,8 @@ Goal: anyone can read, change or add a language by editing plain files in one fo
 `lipika-keyboard/lipika-core`, `lipika-android`, `lipika-packs` are a publishing archive, not a workspace: product files only (code, tests, fixtures, build and CI files, pack data, `COPYING` copied from chakra). No `CLAUDE.md`, `docs/`, README, story docs or Claude tooling. Code stays comment-less.
 
 1. **Stage in chakra first.** Build each repo's exact tree under `publish/<repo>/` in chakra, with staging workflows (`stage-*.yml`, `workflow_dispatch` and on changes under `publish/`) that run each tree's CI. Fix everything here until green.
-2. **lipika-core:** Cargo workspace (`core`, `ffi`), toolchain pin, `deny.toml`, CI. Release workflow on tag `v*`: GitHub release, then a `repository_dispatch` (`core-release`, with the tag) to `lipika-android` and `lipika-packs`, using the secret `CORE_DISPATCH_TOKEN`.
-3. **lipika-android:** the app. The core version it builds is pinned in one file (`core-version`, `0.1.0`); CI checks out `lipika-core` at that tag. On `core-release`: build and test against the new tag only, no commit. Release workflow on tag `v*`: release APK signed with the secrets `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Pack page address `https://lipika-keyboard.github.io/lipika-packs/`; pack public key from the user.
+2. **lipika-core:** Cargo workspace (`core`, `ffi`), toolchain pin, `deny.toml`, CI. Release workflow on tag `v*`: GitHub release, then a `repository_dispatch` (`core-release`, with the tag) to `lipika-android` and `lipika-packs`, using the secret `CORE_DISPATCH_TOKEN` (present in all three repos).
+3. **lipika-android:** the app. The core version it builds is pinned in one file (`core-version`, `0.1.0`); CI checks out `lipika-core` at that tag. On `core-release`: build and test against the new tag only, no commit. Release workflow on tag `v*`: release APK signed with the secrets `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Pack page address `https://lipika-keyboard.github.io/lipika-packs/`. Pack public key (Ed25519, given by the user): `6c4b2513e96fa9cb1e40a4d0529f3a14830ecf41bbccaf7152cd6ad4032fb42c`, in both `lipika-android` and `lipika-packs` (`keys/pack-public-key.hex`).
 4. **lipika-packs:** pack folders, checker, builder, signer, public key, the packs workflow (PR checks; on `main`: build, sign with `PACK_SIGNING_KEY`, release, Pages). It validates with `lipika-core` at its pinned tag; on `core-release` it re-checks every pack against the new tag, no commit.
 5. **Publish:** when the staged CI is green, push each tree as **one commit** (`Lipika 0.1.0` plus the trailer) and tag `v0.1.0`; core first, then packs, then Android.
 6. Story docs move to `docs/code/lipika-core/…`, `docs/code/lipika-android/…`, `docs/code/lipika-packs/…` in chakra.
