@@ -46,5 +46,5 @@ set_target_properties(lipika_ffi PROPERTIES
   IMPORTED_LOCATION ${RUST_TARGET_DIR}/${RUST_TRIPLE}/release/liblipika_ffi.a)
 
 add_library(lipika_bridge SHARED bridge.c)
-target_include_directories(lipika_bridge PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../../../../../ffi/include)
+target_include_directories(lipika_bridge PRIVATE ${LIPIKA_INCLUDE})
 target_link_libraries(lipika_bridge lipika_ffi log m dl)

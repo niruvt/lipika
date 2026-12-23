@@ -190,6 +190,7 @@ object Packs {
         }
         old.deleteRecursively()
         Prefs.packsChanged(context)
+        Prefs.addInstalled(context, Prefs.layoutFiles(context).filterValues { it.pack == id }.keys.toList())
     }
 
     fun remove(context: Context, pack: InstalledPack) {

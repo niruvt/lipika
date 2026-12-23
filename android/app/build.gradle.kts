@@ -36,6 +36,8 @@ plugins {
 }
 
 val repoRoot = rootProject.projectDir.parentFile
+val coreRoot = providers.environmentVariable("LIPIKA_CORE").map { File(it) }.getOrElse(repoRoot)
+val releaseStore = providers.environmentVariable("ANDROID_KEYSTORE_FILE").orNull
 val coreAssets = layout.buildDirectory.dir("generated/coreAssets")
 
 android {
@@ -54,7 +56,10 @@ android {
         }
         externalNativeBuild {
             cmake {
-                arguments += listOf("-DRUST_TARGET_DIR=${File(repoRoot, "target").absolutePath}")
+                arguments += listOf(
+                    "-DRUST_TARGET_DIR=${File(coreRoot, "target").absolutePath}",
+                    "-DLIPIKA_INCLUDE=${File(coreRoot, "ffi/include").absolutePath}",
+                )
             }
         }
     }
@@ -72,13 +77,21 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = providers.environmentVariable("ANDROID_KEYSTORE_PASSWORD").get()
+                keyAlias = providers.environmentVariable("ANDROID_KEY_ALIAS").get()
+                keyPassword = providers.environmentVariable("ANDROID_KEY_PASSWORD").get()
+            }
+        }
     }
 
     buildTypes {
         getByName("release") {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(if (releaseStore != null) "release" else "debug")
         }
     }
 
@@ -106,15 +119,10 @@ kotlin {
 
 val copyCoreAssets by tasks.registering(Copy::class) {
     includeEmptyDirs = false
-    from(File(repoRoot, "layouts")) { into("layouts") }
-    from(File(repoRoot, "i18n")) { into("i18n") }
-    from(File(repoRoot, "speech")) { into("speech") }
-    from(File(repoRoot, "packs/english")) {
-        include("*.toml", "imported/*")
-        exclude("pack.toml")
-        eachFile { path = "packs/english/$name" }
-    }
+    from(File(coreRoot, "i18n")) { into("i18n") }
+    from(File(coreRoot, "speech")) { into("speech") }
     from(File(repoRoot, "keys")) { into("keys") }
+    from(File(rootProject.projectDir, "licences")) { into("licences") }
     into(coreAssets)
 }
 

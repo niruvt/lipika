@@ -34,7 +34,7 @@ use std::collections::BTreeMap;
 use lipika_core::layout;
 use lipika_core::message::ids;
 
-const KEYBOARDS: &[u8] = include_bytes!("../../layouts/keyboards.toml");
+const KEYBOARDS: &[u8] = b"format_version = 1\n";
 const FILES: [(&str, &[u8]); 13] = [
     ("asomiya", include_bytes!("../../packs/asomiya/layout.toml")),
     ("odia", include_bytes!("../../packs/odia/layout.toml")),

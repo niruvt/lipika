@@ -108,6 +108,11 @@ class SettingsActivity : Activity() {
             delayChoice(),
         )))
 
+        column.addView(card(R.string.about, listOf(
+            hint(R.string.app_licence),
+            outlined(R.string.licences) { showLicences() },
+        )))
+
         val version = Native.unicodeVersion().joinToString(".")
         column.addView(TextView(this).apply {
             text = getString(R.string.unicode_version, version)
@@ -384,6 +389,23 @@ class SettingsActivity : Activity() {
             .show()
     }
 
+    private fun showLicences() {
+        val names = runCatching { assets.list(LICENCES)?.sorted() }.getOrNull().orEmpty()
+        val text = names.joinToString("\n\n") { name ->
+            runCatching { Prefs.asset(this, "$LICENCES/$name").toString(Charsets.UTF_8) }.getOrDefault("")
+        }
+        val body = TextView(this).apply {
+            setText(text)
+            setTextIsSelectable(true)
+            setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
+        }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.licences)
+            .setView(ScrollView(this).apply { addView(body) })
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
     private fun openPackPage() {
         runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Packs.pageUrl(this)))) }
     }
@@ -426,6 +448,7 @@ class SettingsActivity : Activity() {
     private fun dp(value: Float): Int = (density * value).toInt()
 
     companion object {
+        private const val LICENCES = "licences"
         private const val PADDING_DP = 16f
         private const val PICK_PACK = 7
         private const val BODY_SP = 16f

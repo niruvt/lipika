@@ -33,4 +33,4 @@ License, version 3 or (at your option) any later version, as stated above.
 # android/app/src/main/cpp/CMakeLists.txt
 
 ## Build the bridge (L31–L52)
-Maps Android's processor name to the matching Rust target name, imports the core's static library that `cargo ndk` built for it, and builds `liblipika_bridge.so` from `bridge.c` against the C header in `ffi/include`. Linking statically puts the core inside the one library the app loads, so no second shared library has to be found at run time.
+Maps Android's processor name to the matching Rust target name, imports the core's static library that `cargo ndk` built for it, and builds `liblipika_bridge.so` from `bridge.c` against the core's C header, whose folder Gradle passes in as `LIPIKA_INCLUDE` (the core may be checked out anywhere). Linking statically puts the core inside the one library the app loads, so no second shared library has to be found at run time.

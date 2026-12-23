@@ -34,6 +34,11 @@ License, version 3 or (at your option) any later version, as stated above.
 <resources>
     <string name="app_name">lipika</string>
     <string name="ime_name">lipika</string>
+    <string name="about">About</string>
+    <string name="app_licence">lipika is free software under the GNU General Public License, version 3 or later.</string>
+    <string name="licences">Licences of included works</string>
+    <string name="no_language">No language is installed yet.</string>
+    <string name="install_language">Install a language</string>
     <string name="engine_failed">The keyboard could not start. Open the lipika app to check its settings.</string>
     <string name="enable_keyboard">Enable the keyboard</string>
     <string name="choose_keyboard">Choose the keyboard</string>

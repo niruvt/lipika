@@ -31,6 +31,7 @@
 package com.lipika.lipika
 
 import android.content.Context
+import android.content.Intent
 import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
@@ -45,6 +46,9 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.view.Gravity
+import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.TextView
 import java.io.File
 import java.security.MessageDigest
@@ -61,6 +65,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         private set
 
     private lateinit var hive: Hive
+    private var noLanguage = false
     private var keyboard: KeyboardView? = null
     private var builtVersion = -1
     private val handler = Handler(Looper.getMainLooper())
@@ -97,8 +102,15 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         emojiData = null
         level = Prefs.level(this, hive.defaultLevel).coerceIn(1, hive.levels)
         suggestionsOn = Prefs.suggestions(this)
+        noLanguage = false
         try {
             val start = Prefs.startup(this)
+            if (start.layouts.isEmpty()) {
+                noLanguage = true
+                layouts = emptyList()
+                keyboard?.reset()
+                return
+            }
             val first = Engine.create(start.master, start.layouts, Prefs.settingsToml(this, start.order, false))
             loadTranslations(first)
             val infos = Prefs.fromInfo(first.layoutInfo(), start.files)
@@ -234,7 +246,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
     }
 
     private fun compileAlone(layout: LayoutInfo, layoutBytes: ByteArray, sources: List<Pair<WordSourceInfo, ByteArray>>): ByteArray? {
-        val alone = Engine.create(Prefs.master(this), listOf(layoutBytes), PLAIN_SETTINGS)
+        val alone = Engine.create(Prefs.master(), listOf(layoutBytes), PLAIN_SETTINGS)
         try {
             for ((source, data) in sources) {
                 if (alone.addWordSource(layout.id, source.format, source.role, data) != Status.OK) {
@@ -280,13 +292,39 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
     }
 
     override fun onCreateInputView(): View {
+        if (noLanguage) {
+            keyboard = null
+            return installPrompt()
+        }
         if (engine == null) {
+            keyboard = null
             return TextView(this).apply { text = getString(R.string.engine_failed) }
         }
         val view = KeyboardView(this, this, hive)
         keyboard = view
         view.refresh()
         return view
+    }
+
+    private fun installPrompt(): View {
+        val pad = (PROMPT_PADDING_DP * resources.displayMetrics.density).toInt()
+        return LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(pad, pad, pad, pad)
+            addView(TextView(this@LipikaIme).apply {
+                text = getString(R.string.no_language)
+                gravity = Gravity.CENTER
+            })
+            addView(Button(this@LipikaIme).apply {
+                text = getString(R.string.install_language)
+                setOnClickListener {
+                    val intent = Intent(this@LipikaIme, SettingsActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    runCatching { startActivity(intent) }
+                }
+            })
+        }
     }
 
     override fun onStartInputView(info: EditorInfo, restarting: Boolean) {
@@ -438,6 +476,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         private const val DAY_MS = 86_400_000L
         private const val CONTEXT_CHARS = 256
         private const val EMOJI_PACK = "emoji"
+        private const val PROMPT_PADDING_DP = 24
         private const val FOCUS_COLOR = 0x5533B5E5
         private val PLAIN_SETTINGS = "format_version = 1\n".toByteArray(Charsets.UTF_8)
     }

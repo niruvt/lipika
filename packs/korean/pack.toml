@@ -30,7 +30,7 @@
 
 id = "korean"
 name = "한국어"
-version = 3
+version = 1
 licence = "GPL-3.0-or-later"
 
 [[imported]]

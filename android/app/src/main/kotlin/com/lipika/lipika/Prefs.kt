@@ -71,10 +71,7 @@ object Prefs {
     private const val THEME = "theme"
     private const val CHAKRA_DELAY = "chakra_delay"
     const val DEFAULT_CHAKRA_DELAY = 70
-    private const val MASTER = "layouts/keyboards.toml"
-    const val BUNDLED = "english"
-    private const val BUNDLED_DIR = "packs/$BUNDLED"
-    private const val BUNDLED_LAYOUT = "layout.toml"
+    private val MASTER = "format_version = 1\n".toByteArray(Charsets.UTF_8)
     private const val PLACEMENT = "android.toml"
     private const val HIVE = "shell/hive.toml"
     private const val LAYOUT_FILES = "layout_files"
@@ -86,14 +83,10 @@ object Prefs {
     fun asset(context: Context, path: String): ByteArray = context.assets.open(path).use { it.readBytes() }
 
     fun layoutBytes(context: Context, source: LayoutSource): ByteArray =
-        if (source.pack == null) {
-            asset(context, "$BUNDLED_DIR/${source.file}")
-        } else {
-            Packs.file(context, source.pack, source.file) ?: throw java.io.FileNotFoundException(source.file)
-        }
+        source.pack?.let { Packs.file(context, it, source.file) } ?: throw java.io.FileNotFoundException(source.file)
 
     fun wordData(context: Context, pack: String?, file: String): ByteArray? =
-        if (pack == null) data(context, "$BUNDLED_DIR/$file") else Packs.file(context, pack, file)
+        pack?.let { Packs.file(context, it, file) }
 
     fun hive(context: Context): Hive {
         val hive = Hive(Engine.tomlToJson(asset(context, HIVE)))
@@ -103,7 +96,6 @@ object Prefs {
 
     fun placements(context: Context): List<JSONObject> {
         val found = ArrayList<JSONObject>()
-        runCatching { Engine.tomlToJson(asset(context, "$BUNDLED_DIR/$PLACEMENT")) }.onSuccess { found.add(it) }
         for (pack in Packs.installed(context)) {
             val bytes = Packs.file(context, pack.id, PLACEMENT) ?: continue
             runCatching { Engine.tomlToJson(bytes) }.onSuccess { found.add(it) }
@@ -145,9 +137,6 @@ object Prefs {
             }
         }
         val found = ArrayList<LayoutSource>()
-        if (runCatching { context.assets.open("$BUNDLED_DIR/$BUNDLED_LAYOUT").close() }.isSuccess) {
-            found.add(LayoutSource(BUNDLED_LAYOUT, null))
-        }
         for (pack in Packs.installed(context)) {
             pack.layoutFiles.forEach { found.add(LayoutSource(it, pack.id)) }
         }
@@ -189,7 +178,7 @@ object Prefs {
         val enabled = enabledIds(context, ids)
         val loaded = ids.filter { it in enabled }
         return Startup(
-            master(context),
+            master(),
             files,
             loaded.map { layoutBytes(context, files.getValue(it)) },
             orderedIds(context, ids).filter { it in enabled },
@@ -228,7 +217,18 @@ object Prefs {
         runCatching { asset(context, path) }.getOrNull()
             ?: runCatching { asset(context, path.removeSuffix(".gz")) }.getOrNull()
 
-    fun master(context: Context): ByteArray = asset(context, MASTER)
+    fun master(): ByteArray = MASTER
+
+    fun addInstalled(context: Context, ids: List<String>) {
+        if (ids.isEmpty()) {
+            return
+        }
+        val prefs = of(context)
+        val saved = prefs.getString(ORDER, "")!!.split(',').filter { it.isNotEmpty() }
+        val edit = prefs.edit().putString(ORDER, (saved + ids.filter { it !in saved }).joinToString(","))
+        prefs.getStringSet(ENABLED, null)?.let { edit.putStringSet(ENABLED, it + ids) }
+        edit.putInt(VERSION, version(context) + 1).apply()
+    }
 
     fun ordered(context: Context, all: List<LayoutInfo>): List<LayoutInfo> {
         val ids = orderedIds(context, all.map { it.id })
