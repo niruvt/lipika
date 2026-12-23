@@ -40,7 +40,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | P2 | Language packs: repository and CI (see "Milestone P2") | "Milestone P2" below, §3.1g | packs and page built by CI | done |
 | P3 | Language packs: Android (see "Milestone P3") | "Milestone P3" below, §3.1g | on device | done |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below, §3.1 conversion | 80 | done |
-| R1 | Pack sources: one transparent folder per language, one version, checks that fail the release (see "Milestone R1") | "Milestone R1" below; §3.1, §3.1g | packs workflow passes; a mismatched version fails it | todo |
+| R1 | Rename the app to Lipika; pack sources: one transparent folder per language, one version, checks that fail the release (see "Milestone R1") | "Milestone R1" below; §3.1, §3.1g | packs workflow passes; a mismatched version fails it | todo |
 | A7 | Android corrections: Hindi row, emoji tray, English symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
@@ -276,7 +276,15 @@ Purpose: test how far the spec carries new scripts. Report anything that still d
 
 Goal: anyone can read, change or add a language by editing plain files in one folder, and a pull request shows at once whether it is acceptable (spec §3.1g "Pack sources").
 
-1. **One folder per pack, every language the same way**, English included (`packs/english/`, still built into the app rather than downloaded) and the emoji pack:
+1. **Renaming the app at all the levels, removing the reference to chakra from everywhere and using the new name: Lipika (लिपिका).**
+   - Repository files: `README.md`, `CLAUDE.md`, `docs/` (all of it, including `docs/code/`), scripts, workflows, comments and messages.
+   - Rust: crates `swarachakra-core`, `swarachakra-ffi` → `lipika-core`, `lipika-ffi`; library and header names; the C prefix `sc_` → `lp_`.
+   - Android: application id `io.github.niruvt.chakra` → `io.github.niruvt.lipika` (a new app id: it installs beside the old app instead of updating it, so settings and learning data start fresh; say so in the report), Kotlin package, class names (`ChakraIme` → `LipikaIme`, …), the native bridge library, app and keyboard names in every UI string and translation.
+   - Packs: file extension `.chakra` → `.lipika`, MIME type `application/vnd.lipika.pack`, pack page title, release title.
+   - Pack page address: `https://niruvt.github.io/lipika/` (it follows the repository name; see the user's steps below).
+   - Keep the credit to Swarachakra in the README ("Inspired by Swarachakra…"), which names the original project, not this app.
+   - **The user's steps** (GitHub settings, not files): rename the repository `niruvt/chakra` → `niruvt/lipika` (Settings → General → Repository name; GitHub redirects the old address), then update the local clone's remote. Do the code rename right after, in one push.
+2. **One folder per pack, every language the same way**, English included (`packs/english/`, still built into the app rather than downloaded) and the emoji pack:
    ```
    packs/marathi/
      pack.toml          id, name, version, licence, [[imported]] list
@@ -294,18 +302,18 @@ Goal: anyone can read, change or add a language by editing plain files in one fo
    - Move dictionaries, emoji names and notices into `imported/`; replace `version` and `licences.toml` with `pack.toml` (with each imported file's source, taken from `packs/README.md`'s table and the notices).
    - Emoji names move into their language packs (`imported/names-<lang>.tsv.gz`); `packs/emoji/` keeps the emoji list and English names.
    - Rename hand-written files to the naming rule; imported files keep their names.
-2. **Checker `scripts/pack-check.py`** (spec §3.1g), run by the builder and on its own:
+3. **Checker `scripts/pack-check.py`** (spec §3.1g), run by the builder and on its own:
    - `pack.toml` present, `id` equals the folder name;
    - every top-level file carries `version = N` (or `# version = N`) equal to `pack.toml`'s; a mismatch names the file and both versions;
    - every file under `imported/` is listed with licence and source, and every listed file exists;
    - hand-written names follow the naming rule;
    - on a pull request: if anything in a pack changed, its version must be higher than on `main`.
    Each failure prints one clear line per problem.
-3. **Builder:** `scripts/pack-build.py` runs the checker first and stops on any failure, so a release with a version mismatch fails.
-4. **Pull requests:** the packs workflow also runs on `pull_request` (check and core validation only, with a throw-away key; no signing, release or page), so a contributor's PR shows pass or fail. The CI and Android workflows also run on `pull_request`.
-5. **Shell:** Android reads its placements from each pack's `android.toml` (bundled English and installed packs alike) and loads a pack's emoji names only while one of its layouts is enabled; a pack without names is silently fine.
-6. Update tests, the Android asset copy, `packs/README.md` (structure, the data-source table) and `docs/code/` for moved files; bump every pack's version once (the format changed).
-7. Report the Android parts as **not checked on a device**.
+4. **Builder:** `scripts/pack-build.py` runs the checker first and stops on any failure, so a release with a version mismatch fails.
+5. **Pull requests:** the packs workflow also runs on `pull_request` (check and core validation only, with a throw-away key; no signing, release or page), so a contributor's PR shows pass or fail. The CI and Android workflows also run on `pull_request`.
+6. **Shell:** Android reads its placements from each pack's `android.toml` (bundled English and installed packs alike) and loads a pack's emoji names only while one of its layouts is enabled; a pack without names is silently fine.
+7. Update tests, the Android asset copy, `packs/README.md` (structure, the data-source table) and `docs/code/` for moved files; bump every pack's version once (the format changed).
+8. Report the Android parts as **not checked on a device**.
 
 ## Milestone A7: Android corrections (after R1)
 
