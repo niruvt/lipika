@@ -566,6 +566,35 @@ pub unsafe extern "C" fn lp_toml_to_json(toml: LpStr, out: *mut LpBuffer) -> i32
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn lp_generate(profile: LpStr, out: *mut LpBuffer) -> i32 {
+    if out.is_null() {
+        return LP_NULL_ARGUMENT;
+    }
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let raw = match unsafe { arg_bytes(profile, "profile") } {
+            Ok(raw) => raw,
+            Err(bad) => {
+                let mut errors = Vec::new();
+                let code = status(Fail::Bad(bad), &mut errors);
+                return (code, json::messages(&errors, None));
+            }
+        };
+        match lipika_core::generate::generate(raw) {
+            Ok(generated) => (LP_OK, json::generated(&generated)),
+            Err(errors) => (LP_ERROR, json::messages(&errors, None)),
+        }
+    }));
+    let (code, value) = match result {
+        Ok(pair) => pair,
+        Err(_) => return LP_PANIC,
+    };
+    match buffer(value.to_string().into_bytes(), out) {
+        Ok(()) => code,
+        Err(_) => LP_NULL_ARGUMENT,
+    }
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn lp_check_pack(
     manifest: LpStr,
     signature: LpStr,

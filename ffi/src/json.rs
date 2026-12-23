@@ -28,6 +28,7 @@
 // copyright does hold, lipika is distributed under the GNU General Public
 // License, version 3 or (at your option) any later version, as stated above.
 
+use lipika_core::generate::Generated;
 use lipika_core::layout::{
     Array, ArrayMode, ConversionFormat, ConversionSource, Key, KeyAction, Layout, LayoutInfo,
     LongPress, Physical, PhysicalSource, Screen, ScreenReturn, TextDirection, WordFormat, WordRole,
@@ -38,6 +39,15 @@ use lipika_core::settings::BackspaceMode;
 use lipika_core::state::{EmojiCategory, OpenArray, Placement, State, SuggestionKind};
 use lipika_core::{Engine, Message, Translations};
 use serde_json::{json, Map, Value};
+
+pub fn generated(g: &Generated) -> Value {
+    let files: Vec<Value> = g
+        .files
+        .iter()
+        .map(|(path, text)| json!({ "path": path, "text": text }))
+        .collect();
+    json!({ "files": files, "warnings": messages(&g.warnings, None) })
+}
 
 pub fn messages(list: &[Message], engine: Option<&Engine>) -> Value {
     let items = list.iter().map(|m| {

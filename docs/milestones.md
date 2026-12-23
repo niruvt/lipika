@@ -78,7 +78,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | A7 | Android corrections: Hindi row, emoji tray, English symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | done |
 | B1 | Bundles: premixed APKs and bundle packs built from the same sources (see "Milestone B1") | "Milestone B1" below; §3.1g; test 82 | CI builds every bundle pack and APK; a change to one pack rebuilds exactly its dependants | done |
 | T1 | Tamil pack (see "Milestone T1") | "Milestone T1" below; §3, §6 | layout and tests pass; on device | done |
-| G1 | Layout generator in the core; trust list in lipika (see "Milestone G1") | "Milestone G1" below; §3, §3.1g | tests pass | todo |
+| G1 | Layout generator in the core; trust list in lipika (see "Milestone G1") | "Milestone G1" below; §3.1g, §3.6 | 83, 85 | todo |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
 | D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | done |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences; on Linux: IBus engine, Fcitx5 add-on, XKB export | §5, §8, §13 | 10–16, 60 | done |

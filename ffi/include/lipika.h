@@ -211,6 +211,7 @@ int32_t lp_load_translations(LpEngine *engine, LpStr locale, LpStr data);
 int32_t lp_message(LpEngine *engine, LpStr id, LpStr args_json, LpStr *out);
 int32_t lp_unicode_version(uint32_t *major, uint32_t *minor, uint32_t *patch);
 int32_t lp_toml_to_json(LpStr toml, LpBuffer *out);
+int32_t lp_generate(LpStr profile, LpBuffer *out);
 int32_t lp_check_pack(LpStr manifest, LpStr signature, const LpStr *paths, const LpStr *contents,
                       size_t file_count, const uint8_t *keys, size_t key_count, LpBuffer *out);
 int32_t lp_check_bundle(LpStr manifest, LpStr signature, const LpStr *paths, const LpStr *contents,

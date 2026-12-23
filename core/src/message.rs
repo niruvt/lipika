@@ -127,6 +127,11 @@ pub mod ids {
     pub const SETTINGS_NO_LAYOUT_ENABLED: &str = "settings-no-layout-enabled";
     pub const SETTINGS_BACKSPACE_UNAVAILABLE: &str = "settings-backspace-unavailable";
 
+    pub const GENERATE_NO_LETTERS: &str = "generate-no-letters";
+    pub const GENERATE_REVIEW: &str = "generate-review";
+    pub const GENERATE_LEFT_OUT: &str = "generate-left-out";
+    pub const GENERATE_INVALID: &str = "generate-invalid";
+
     pub const LABEL_BACKSPACE: &str = "label-backspace";
     pub const LABEL_ENTER: &str = "label-enter";
     pub const LABEL_SPACE: &str = "label-space";
@@ -199,6 +204,10 @@ pub mod ids {
         SETTINGS_UNKNOWN_LAYOUT,
         SETTINGS_NO_LAYOUT_ENABLED,
         SETTINGS_BACKSPACE_UNAVAILABLE,
+        GENERATE_NO_LETTERS,
+        GENERATE_REVIEW,
+        GENERATE_LEFT_OUT,
+        GENERATE_INVALID,
         LABEL_BACKSPACE,
         LABEL_ENTER,
         LABEL_SPACE,
