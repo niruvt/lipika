@@ -12,6 +12,8 @@ const LONGEST_WORD: usize = 32;
 const UNKNOWN_COST: i32 = 20_000;
 const TABLE_COST: i32 = 7_000;
 const LEARNED_BONUS: i32 = 4_000;
+const TABLE_RANK_BONUS: i32 = 2_000;
+const TABLE_RANKS: usize = 8;
 const LEARNED_MAX: u32 = 5;
 const NOUN_ID: u16 = 1358;
 const CANDIDATES_MAX: usize = 64;
@@ -168,9 +170,13 @@ impl Lattice {
             let limit = forced.iter().copied().find(|&f| f > i).unwrap_or(n);
             for j in (i + 1)..=limit.min(i + LONGEST_WORD) {
                 let part = &reading[bounds[i]..bounds[j]];
+                let ranked = self.table.candidates(part, TABLE_RANKS);
                 for word in self.lookup(part) {
                     let surface = slice(&self.surfaces, word.surface).to_string();
-                    let cost = i32::from(word.cost) - bonus(store, part, &surface);
+                    let rank_bonus = ranked.iter().position(|c| *c == surface).map_or(0, |r| {
+                        TABLE_RANK_BONUS / (i32::try_from(r).unwrap_or(i32::MAX - 1) + 1)
+                    });
+                    let cost = i32::from(word.cost) - rank_bonus - bonus(store, part, &surface);
                     starts[i].push(Node {
                         start: i,
                         end: j,
@@ -180,7 +186,7 @@ impl Lattice {
                         functional: word.functional,
                     });
                 }
-                for surface in self.table.candidates(part, 8) {
+                for surface in ranked {
                     if starts[i].iter().any(|n| n.end == j && n.surface == surface) {
                         continue;
                     }

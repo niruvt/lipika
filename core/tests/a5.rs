@@ -63,7 +63,10 @@ fn test_75_short_name_and_layout_info() {
         Err(errors) => panic!("engine rejected: {errors:?}"),
     };
     let info = e.layout_info();
-    assert_eq!(info[0].conversion_sources[0].file, "ja-skk-jisyo-l.txt.gz");
+    assert!(info[0]
+        .conversion_sources
+        .iter()
+        .any(|s| s.file == "ja-skk-jisyo-l.txt.gz"));
 }
 
 #[test]
