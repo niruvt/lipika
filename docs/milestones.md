@@ -466,7 +466,7 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
    - Templates: `varga` (Brahmic consonants in rows of five, following Unicode order), `alphabet` (balanced rows by a line-breaking calculation), `hive`. Row breaks and key moves can be given as edits on top.
    - Scripts with rules the generator cannot design well (visual-order vowels as in Thai and Lao, Khmer and Myanmar stacking, Tibetan, Tamil's visible pulli) produce a draft plus warnings naming what needs review.
    - Every result passes the validator (§3.5).
-2. **Trust list in lipika:** a pack is accepted if it is signed by the **project key**, the **community key** (shown as "Community pack: checked automatically, not reviewed"), or a **personal key** the user chose to trust (fingerprint shown, "install once" or "trust this key"). Same-phone packs from lipika-builder through a signature-level permission stay a last resort (shown as "made with lipika-builder on this phone"). Spec §3.1g: trust levels and how each is shown.
+2. **Trust list in lipika:** a pack is accepted if it is signed by the **project key**, the **community key** (shown as "Community pack: checked automatically, not reviewed"), or a **personal key** the user chose to trust (fingerprint shown, "install once" or "trust this key"). Spec §3.1g: trust levels and how each is shown.
 3. Tests: generated packs for a Brahmic profile and an alphabet validate; same profile gives identical bytes; each trust level is accepted or refused correctly.
 
 ## Milestone G2: lipika-builder (web) and community packs (after G1)
