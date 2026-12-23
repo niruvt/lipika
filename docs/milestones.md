@@ -401,7 +401,11 @@ The user wants to stay as anonymous as possible.
    - row 3: the shift slot stays empty (Swarachakra showed a disabled shift there), then `! " ' : ; / ?` in the slots of z … m, then backspace;
    - row 4: as on the letter screen.
    The letter screen is unchanged; `,` stays out of it, as in Swarachakra.
-4. Report all of it as **not checked on a device**.
+4. **Home screen:** the round plus button a little smaller, with an icon stroke as thick as the other icons'; the top bar (settings gear, copyleft) moves below the status bar (apply the system-bar insets), so both are touchable.
+5. **Default theme purple** instead of green (Material 3's baseline purple, `#6750A4` as seed); existing users keep their chosen theme.
+6. **Pack page without licences:** drop the licence column from the page `pack-build.py` writes (licences stay in `pack.toml` for the checker).
+7. Item 2's search move is still open on the device: the magnifier must leave the space bar (top left, before recents).
+8. Report all of it as **not checked on a device**.
 
 ## Milestone J1: whole-sentence Japanese conversion (after P3)
 
