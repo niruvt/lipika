@@ -43,14 +43,14 @@ The safe half of the web adapter (groundwork for G2): engines kept by number, ev
 ## create, drop_engine, words (L73–L103)
 `create` builds an engine from the master file, the layout files and the settings, as on Android; `drop_engine` frees one. `words` adds a word list to a layout, with its format and role named as in the layout file (gzip files are fine; the core unpacks them).
 
-## event, state, layout, toml, generate, public_key, build and result (L105–L220)
-`event` reads one event from JSON, lets the engine handle it and answers with the list of actions. `state` and `layout` answer with the same JSON the Android shell gets. `toml` turns a shell file (the hive, a pack's placement file) into JSON with the core's reader, so the page needs no TOML parser of its own. `result` hands out a copy of the stored answer. For lipika-builder (G2): `generate` runs the layout generator and answers its files and warnings as JSON. `public_key` reads a request holding a 64-digit hex secret and answers the public key and its fingerprint. `build` reads a request with the pack's id, name, version, secret and files (path, role, licence, text), writes the manifest, signs it, and checks the result with `check_pack` trusting only that key, so the page never hands out a pack lipika would refuse; it answers the manifest, the signature and the public key in hex, or the check's errors. `secret_of` and `hex` read and write hex; a malformed request answers the bad-event code.
+## event, state, layout, toml, generate, public_key, build and result (L105–L239)
+`event` reads one event from JSON, lets the engine handle it and answers with the list of actions. `state` and `layout` answer with the same JSON the Android shell gets. `toml` turns a shell file (the hive, a pack's placement file) into JSON with the core's reader, so the page needs no TOML parser of its own. `result` hands out a copy of the stored answer. For lipika-builder (G2): `generate` runs the layout generator and answers its files and warnings as JSON. `public_key` reads a request holding a 64-digit hex secret and answers the public key and its fingerprint. `build` reads a request with the pack's id, name, version, secret and files (path, role, licence, text), writes the manifest, signs it, and checks the result with `check_pack` trusting only that key, so the page never hands out a pack lipika would refuse; it answers the manifest, the signature and the public key in hex, or the check's errors. `secret_of` and `hex` read and write hex; a malformed request answers the bad-event code. A file may give its bytes as `hex` instead of `text`, for binary files such as gzip-compressed emoji names; `unhex` decodes it.
 
-## number, whole, rect and read_event (L222–L301)
+## number, whole, rect and read_event (L241–L320)
 Read the page's events: `kind` names the event (`geometry`, `down`, `move`, `up`, `cancel`, `timer`, `pick`, `context`, `dismiss`, `day`); positions are in CSS pixels and times in milliseconds since the page started. Geometry carries the screen, the keyboard's rectangle, its centre, every key's rectangle and the chakra radius. A context carries the text before the cursor, whether text is selected and the field's purpose. Anything else is refused as unreadable.
 
-## action (L303–L320)
+## action (L322–L339)
 Writes each action as a small JSON object with a `kind`: commit, composing, finish, delete (with the text to remove), state, timer (with its time), and the rest by name; the learning data's bytes are not handed out (the page keeps no learned words yet).
 
-## exports (L322–L323)
+## exports (L341–L342)
 The unsafe half exists only when building for WebAssembly.

@@ -33,6 +33,10 @@
 
 const PACKS_REPO = "https://github.com/lipika-keyboard/lipika-packs";
 const CLDR = "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-misc-full/main/";
+const CLDR_EMOJI = [
+  "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-annotations-full/annotations/",
+  "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-annotations-derived-full/annotationsDerived/",
+];
 const KEY_STORE = "lipika-builder-key";
 const SCRIPTS = [
   "Deva", "Beng", "Gujr", "Guru", "Knda", "Mlym", "Orya", "Taml", "Telu", "Sinh", "Thai", "Laoo", "Khmr",
@@ -53,6 +57,7 @@ const state = {
   moves: {},
   secret: null,
   dragged: null,
+  emojiNames: null,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -146,10 +151,54 @@ async function fetchLanguage() {
     if (!$("id").value) {
       $("id").value = lang.toLowerCase().replace(/[^a-z]+/g, "-");
     }
-    show("status", `CLDR gave ${main.length} characters. Correct the lists if needed, then build.`);
+    state.emojiNames = await emojiNames(lang);
+    const emoji = state.emojiNames ? ` and ${state.emojiNames.count} emoji names` : "";
+    show("status", `CLDR gave ${main.length} characters${emoji}. Correct the lists if needed, then build.`);
   } catch (e) {
     show("status", `Could not fetch CLDR data for ${lang}: ${e.message}`);
   }
+}
+
+async function emojiNames(lang) {
+  const names = new Map();
+  const keywords = new Map();
+  for (const base of CLDR_EMOJI) {
+    let data;
+    try {
+      data = await (await cached(`${base}${lang}/annotations.json`)).json();
+    } catch (e) {
+      continue;
+    }
+    const table = Object.values(data)[0].annotations || {};
+    for (const [emoji, entry] of Object.entries(table)) {
+      if (entry.tts && entry.tts[0]) {
+        names.set(emoji, entry.tts[0].trim());
+      }
+      if (entry.default) {
+        keywords.set(emoji, entry.default.map((k) => k.trim()).filter((k) => k));
+      }
+    }
+  }
+  if (names.size === 0) {
+    return null;
+  }
+  const lines = [`# CLDR emoji names and keywords for ${lang}`];
+  const byCodePoint = (a, b) => {
+    const x = Array.from(a, (c) => c.codePointAt(0));
+    const y = Array.from(b, (c) => c.codePointAt(0));
+    for (let i = 0; i < Math.min(x.length, y.length); i++) {
+      if (x[i] !== y[i]) {
+        return x[i] - y[i];
+      }
+    }
+    return x.length - y.length;
+  };
+  for (const emoji of [...names.keys()].sort(byCodePoint)) {
+    lines.push(`${emoji}\t${names.get(emoji)}\t${(keywords.get(emoji) || []).join(" | ")}`);
+  }
+  const stream = new Blob([`${lines.join("\n")}\n`]).stream().pipeThrough(new CompressionStream("gzip"));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  return { lang, bytes, count: names.size };
 }
 
 function words(id) {
@@ -368,6 +417,10 @@ function sendToFriend() {
     { path: "layout.toml", role: "layout", licence: "GPL-3.0-or-later", text: file("layout.toml") },
     { path: "touch.toml", role: "placement", licence: "GPL-3.0-or-later", text: file("touch.toml") },
   ];
+  const names = state.emojiNames;
+  if (names) {
+    files.push({ path: `names-${names.lang}.tsv.gz`, role: "emoji_names", licence: "Unicode-3.0", hex: hex(names.bytes) });
+  }
   const built = LipikaCore.build({
     id: packId(),
     name: $("name").value.trim(),
@@ -382,7 +435,7 @@ function sendToFriend() {
   const zip = LipikaZip.make([
     { name: "pack.toml", data: built.value.manifest },
     { name: "pack.sig", data: unhex(built.value.signature) },
-    ...files.map((f) => ({ name: f.path, data: f.text })),
+    ...files.map((f) => ({ name: f.path, data: f.hex ? unhex(f.hex) : f.text })),
   ]);
   download(zip, `${packId()}.lipika`);
   show("status", "Send this file to your friend; lipika installs it through Import and shows your key's fingerprint.");
@@ -396,7 +449,20 @@ function shareWithEveryone() {
     return;
   }
   const folder = packId();
-  const zip = LipikaZip.make(state.generated.files.map((f) => ({ name: `${folder}/${f.path}`, data: f.text })));
+  const names = state.emojiNames;
+  const entries = state.generated.files.map((f) => {
+    let text = f.text;
+    if (f.path === "pack.toml" && names) {
+      text +=
+        `\n[[imported]]\npath = ${quote(`names-${names.lang}.tsv.gz`)}\nlicence = "Unicode-3.0"\n` +
+        `source = ${quote(`CLDR (unicode-org/cldr-json) annotations and annotationsDerived for ${names.lang}, converted by lipika-builder`)}\n`;
+    }
+    return { name: `${folder}/${f.path}`, data: text };
+  });
+  if (names) {
+    entries.push({ name: `${folder}/imported/names-${names.lang}.tsv.gz`, data: names.bytes });
+  }
+  const zip = LipikaZip.make(entries);
   download(zip, `${folder}.zip`);
   show(
     "status",

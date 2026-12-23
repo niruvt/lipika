@@ -83,6 +83,21 @@ const built = core.build({
 });
 if (!built.ok) fail(`build: ${JSON.stringify(built.value)}`);
 if (built.value.signature.length !== 192) fail("the signature is not 96 bytes");
+const gz = new Uint8Array(
+  await new Response(new Blob(["# CLDR emoji names and keywords for hi\n😀\tमुस्कान\tचेहरा\n"]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer(),
+);
+const withNames = core.build({
+  id: "smoke",
+  name: "हिंदी",
+  version: 1,
+  secret,
+  files: [
+    { path: "layout.toml", role: "layout", licence: "GPL-3.0-or-later", text: text("layout.toml") },
+    { path: "touch.toml", role: "placement", licence: "GPL-3.0-or-later", text: text("touch.toml") },
+    { path: "names-hi.tsv.gz", role: "emoji_names", licence: "Unicode-3.0", hex: Buffer.from(gz).toString("hex") },
+  ],
+});
+if (!withNames.ok || !withNames.value.manifest.includes('path = "names-hi.tsv.gz"')) fail(`emoji names: ${JSON.stringify(withNames.value)}`);
 if (!built.value.signature.startsWith(key.value.public_key)) fail("the signature does not start with the public key");
 const alphabet = core.generate(
   'format_version = 1\nid = "smoke-latin"\nname = "Smoke"\nscript = "Latn"\ntemplate = "alphabet"\ncharacters = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l"]\nrows = [7, 5]\n',

@@ -149,6 +149,15 @@ fn secret_of(v: &Value) -> Option<[u8; 32]> {
     Some(out)
 }
 
+fn unhex(text: &str) -> Option<Vec<u8>> {
+    if !text.len().is_multiple_of(2) {
+        return None;
+    }
+    (0..text.len() / 2)
+        .map(|i| u8::from_str_radix(text.get(i * 2..i * 2 + 2)?, 16).ok())
+        .collect()
+}
+
 fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
@@ -191,7 +200,14 @@ pub fn build(text: &str) -> i32 {
         let Some(role) = pack::PackRole::named(text("role")) else {
             return answer(BAD_EVENT, Value::Null);
         };
-        files.push((text("path"), role, text("licence"), text("text").as_bytes()));
+        let bytes = match f.get("hex").and_then(Value::as_str) {
+            Some(hex) => match unhex(hex) {
+                Some(bytes) => bytes,
+                None => return answer(BAD_EVENT, Value::Null),
+            },
+            None => text("text").as_bytes().to_vec(),
+        };
+        files.push((text("path"), role, text("licence"), bytes));
     }
     let sources: Vec<pack::SourceFile> = files
         .iter()
@@ -199,13 +215,16 @@ pub fn build(text: &str) -> i32 {
             path,
             role: *role,
             licence,
-            bytes,
+            bytes: bytes.as_slice(),
         })
         .collect();
     let manifest = pack::write_manifest(field("id"), field("name"), version, &sources);
     let signature = pack::sign(&secret, manifest.as_bytes());
     let key = pack::public_key(&secret);
-    let given: Vec<(&str, &[u8])> = files.iter().map(|(p, _, _, b)| (*p, *b)).collect();
+    let given: Vec<(&str, &[u8])> = files
+        .iter()
+        .map(|(p, _, _, b)| (*p, b.as_slice()))
+        .collect();
     match pack::check_pack(manifest.as_bytes(), &signature, &given, &[key]) {
         Ok(_) => answer(
             OK,
