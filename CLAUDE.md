@@ -115,3 +115,4 @@ Anything the user can add from the internet is left to the user: licence texts, 
 - The core has no I/O, no threads, no clock, no global state, no `unsafe`.
 - Every user-facing string is a translatable message ID (spec §10).
 - Follow the latest Unicode standard by default (spec §1, §6).
+- Android screens keep all their content inside the system bars and display cutouts, on every build of the screen, also after it is rebuilt (user rule).

@@ -34,7 +34,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The app module: a Kotlin input method with a small native library.
 
-## Imports and paths (L31–L47)
+## Imports and paths (L31–L46)
 `repoRoot` is the repository above `android/` (in lipika-android, where the Gradle project is the repository itself, the project folder). `coreRoot` is where the core's sources are: the environment variable `LIPIKA_CORE` if set (CI points it at a checkout of lipika-core), otherwise `repoRoot` in the workshop, or `../lipika-core` beside lipika-android. `releaseStore` is the release keystore file, if the release workflow has set `ANDROID_KEYSTORE_FILE`. Generated assets go to a build folder. B1 adds `packsRoot`, where the pack sources are: `LIPIKA_PACKS` if set (CI points it at lipika-packs at the commit pinned in `packs-commit`), otherwise the workshop itself, or `../lipika-packs` beside lipika-android; and `appVersion`, the app's version, written once here (the release workflow reads it).
 
 ## Bundle, bundles and versionCodeOf (L49–L78)

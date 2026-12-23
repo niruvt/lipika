@@ -69,12 +69,24 @@ abstract class LipikaActivity : AppCompatActivity() {
     }
 
     protected fun fitBars(view: View): View {
+        ViewCompat.getRootWindowInsets(window.decorView)?.let { pad(view, it) }
         ViewCompat.setOnApplyWindowInsetsListener(view) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            pad(v, insets)
             insets
         }
+        view.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                ViewCompat.requestApplyInsets(v)
+            }
+
+            override fun onViewDetachedFromWindow(v: View) = Unit
+        })
         return view
+    }
+
+    private fun pad(view: View, insets: WindowInsetsCompat) {
+        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+        view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
     }
 
     protected fun withToolbar(title: Int, content: View): View = LinearLayout(this).apply {

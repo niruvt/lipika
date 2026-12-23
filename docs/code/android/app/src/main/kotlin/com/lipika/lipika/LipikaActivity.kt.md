@@ -37,8 +37,8 @@ The common base of every lipika screen (A7). It makes each screen a Material 3 s
 ## LipikaActivity, onCreate and onResume (L44–L69)
 `AppCompatActivity` is AndroidX's activity class that Material Components need; "abstract" means it is only ever used through the screens built on it. Before the screen is created, `Look.apply` recolours it from the chosen theme, and the theme's name is remembered. The window is then told to draw behind the status and navigation bars (Android 15 does this anyway), both bars become transparent, and their icons are dark on a light screen and light in night mode. When the screen comes back into view and the theme has changed meanwhile (on the theme screen), it is rebuilt so the new colours show.
 
-## fitBars (L71–L78)
-Pads a screen's content by the size of the system bars and any display cutout, so nothing sits under the clock or the gesture bar. This is what moves the home screen's gear and copyleft below the status bar.
+## fitBars and pad (L71–L90)
+Pads a screen's content by the size of the system bars and any display cutout, so nothing sits under the clock or the gesture bar; this keeps the home screen's gear and copyleft below the status bar. Screens are rebuilt often (on return, after a pack install, after the preloaded packs of a bundle app are in), and Android does not send the bar sizes again to a view that replaces an earlier one. So the padding is applied at once from the insets the window already knows, again whenever Android reports new ones, and a fresh report is asked for as soon as the new view is attached. `pad` applies one report. User rule: every screen keeps all its content inside the bars on every build.
 
-## withToolbar (L80–L88)
+## withToolbar (L92–L100)
 Stacks a Material top bar (title and a back arrow that closes the screen) above the given content, for Settings and the theme screen.
