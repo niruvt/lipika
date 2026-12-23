@@ -282,6 +282,7 @@ Goal: anyone can read, change or add a language by editing plain files in one fo
    - Android: application id `io.github.niruvt.chakra` → `io.github.niruvt.lipika` (a new app id: it installs beside the old app instead of updating it, so settings and learning data start fresh; say so in the report), Kotlin package, class names (`ChakraIme` → `LipikaIme`, …), the native bridge library, app and keyboard names in every UI string and translation.
    - Packs: file extension `.chakra` → `.lipika`, MIME type `application/vnd.lipika.pack`, pack page title, release title.
    - Pack page address: `https://niruvt.github.io/lipika/` (it follows the repository name; see the user's steps below).
+   - **"Chakra" stays as the name of the typing method** (the directional matra wheel: spec terms, `[chakra]` settings, layout keys, UI text about the wheel). Only the app and project name changes.
    - Keep the credit to Swarachakra in the README ("Inspired by Swarachakra…"), which names the original project, not this app.
    - **The user's steps** (GitHub settings, not files): rename the repository `niruvt/chakra` → `niruvt/lipika` (Settings → General → Repository name; GitHub redirects the old address), then update the local clone's remote. Do the code rename right after, in one push.
 2. **One folder per pack, every language the same way**, English included (`packs/english/`, still built into the app rather than downloaded) and the emoji pack:
