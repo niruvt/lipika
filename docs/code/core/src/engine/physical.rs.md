@@ -56,20 +56,20 @@ A key with Ctrl, Alt or Meta held types nothing. The layout's `[physical]` sourc
 ## type_text and key_with_text (L211–L245)
 The text is looked up among the layout's plain keys, on the current screen first, then `main`, then the rest. A key whose array appends its elements to the key's text (a consonant with its vowel signs) and has at least one non-empty element opens its chakra; a key whose array replaces its text, such as the vowel-sign key of the touch layout, only types its own text, because a physical keyboard has a key for each sign: the key's own text becomes composing text and nothing is selected. Any other text, found or not, is committed as it is.
 
-## chakra_key (L247–L297)
-With a chakra open. A plain arrow goes to `arrow`, where chords are decided. An auto-repeated arrow or one with Alt steps at once; Ctrl with an arrow jumps to the element nearest that compass direction. Before any other key, a waiting arrow is settled as a single step. Numpad 5, Enter and Space confirm and insert nothing; the other numpad keys jump to their direction. Escape commits the bare consonant, even if a sign was selected. Backspace cancels the chakra, consonant included. Anything else confirms first; if it types text, that text follows (a next consonant opens its own chakra), otherwise the key passes through to the app (Ctrl+C, Tab).
+## chakra_key (L247–L301)
+With a chakra open. A plain arrow goes to `arrow`, where chords are decided. An auto-repeated arrow or one with Alt steps at once; Ctrl with an arrow jumps to the element nearest that compass direction. Before any other key, a waiting arrow is settled as a single step. Numpad 5 and Enter confirm and insert nothing; Space confirms and then types a space (user decision); the other numpad keys jump to their direction. Escape commits the bare consonant, even if a sign was selected. Backspace cancels the chakra, consonant included. Anything else confirms first; if it types text, that text follows (a next consonant opens its own chakra), otherwise the key passes through to the app (Ctrl+C, Tab).
 
-## arrow and settle (L299–L330)
+## arrow and settle (L303–L334)
 The first plain arrow waits: the engine asks for a timer at the end of the chord window. A second arrow within the window at right angles to the first makes a diagonal (up and right is north-east). Otherwise the waiting arrow becomes a single step, and the new arrow waits in its turn. `settle` turns a waiting arrow into its step when some other key arrives.
 
-## step, jump and compass_element (L332–L390)
+## step, jump and compass_element (L336–L394)
 The elements are walked as stops: each element is a stop, but a run of empty elements is one stop. Down and right go clockwise, up and left anticlockwise; from the centre, clockwise reaches the first stop and anticlockwise the last, and the walk wraps round without returning to the centre. `jump` selects by angle: the layout's `compass` entry for the key wins for the four compass directions, otherwise the element whose wheel angle (start angle plus its share of the circle) is nearest, ties going clockwise. Landing on an empty element selects its whole stop.
 
-## confirm, phys_preview and show (L392–L417)
+## confirm, phys_preview and show (L396–L421)
 `confirm` closes the chakra and commits what it shows; an empty stop types nothing and only clears the composing text. `phys_preview` is that text: the element's output by the array's mode, or the bare consonant when nothing is selected. `show` reports a new selection with chakra feedback, the new composing text and `StateChanged`.
 
-## compose_sequences, compose_text and flush_compose (L419–L475)
+## compose_sequences, compose_text and flush_compose (L423–L479)
 Run by `handle_event` over the actions of every typing event, touch or physical, of a layout that has a `[compose]` table. A commit is added to the keys held so far. If some longer sequence starts with them, they are held and shown as composing text. If they are a complete sequence, its output is committed instead. Otherwise the held keys are committed as they are (or as their sequence's output, when they were complete but could have gone on) and the new text is tried again on its own. A deletion while keys are held takes back the last held key. Any other action, such as a key passed through, first commits what is held; feedback, state changes and timers leave it alone.
 
-## stops, nearest, compass_angle and diagonal (L478–L545)
+## stops, nearest, compass_angle and diagonal (L482–L549)
 `stops` lists the stops of a key's array as first and last element, merging runs of empty elements. `nearest` finds the element whose angle lies closest to a target, measuring the signed difference round the circle, and on a tie takes the one clockwise of the target. `compass_angle` gives north, east, south and west in degrees; `diagonal` gives the angle between two arrows at right angles, or nothing for two arrows on the same axis.

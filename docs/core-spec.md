@@ -482,7 +482,7 @@ Applies only in `grapheme` mode and only when no text is selected (§6: `DeleteS
 3. **Ctrl + arrow** jumps to the element nearest N / W / S / E by `SetWheel` angles (ties: clockwise; `SetWheel.compass` may override).
 4. **Two arrows together** select a diagonal: on the first arrow the core waits `chord_window_ms` (`RequestTimer`); a second arrow in time makes a diagonal, otherwise it is a single step.
 5. **Numpad 1–9 (except 5)** select their direction directly (by `SetWheel` angles).
-6. **Confirm:** Numpad 5, Enter, Space, or the next consonant. Confirming commits the selection, or the bare consonant if nothing is selected. Space and Enter only confirm and insert nothing. The next consonant then opens its own chakra.
+6. **Confirm:** Numpad 5, Enter, Space, or the next consonant. Confirming commits the selection, or the bare consonant if nothing is selected. Numpad 5 and Enter only confirm and insert nothing; Space confirms and then types a space (user decision, 24 Dec 2026: "space isn't for selecting, we have return for that"). The next consonant then opens its own chakra.
 7. **Esc** closes the chakra and commits the bare consonant, even if a matra was highlighted.
 8. **Backspace** with a chakra open cancels it, consonant included.
 9. While a chakra is open, **Ctrl+arrow and Alt+arrow belong to the chakra** and never reach the app. Any other unrecognized key (Ctrl+C, Tab, …) confirms the current state and is then passed through.
@@ -598,7 +598,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 13. With a chakra open, Ctrl+← and Alt+← are consumed; with none open, they give `PassThrough`.
 14. A second consonant confirms the first chakra and opens its own.
 15. Ctrl+C with a chakra open confirms, then passes through.
-16. Numpad 5, Enter or Space with nothing selected → `क`; Space and Enter insert nothing.
+16. Numpad 5 or Enter with nothing selected → `क` and nothing else; Space → `क` and then a space.
 
 **Swipe**
 17. Swipe with an empty lexicon: no commit, `Feedback(SwipeFailed)`.

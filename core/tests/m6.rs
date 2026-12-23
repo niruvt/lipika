@@ -188,11 +188,15 @@ fn test_15_other_key_confirms_then_passes() {
 
 #[test]
 fn test_16_confirm_keys_insert_nothing() {
-    for key in [PhysKey::Numpad(5), PhysKey::Enter, PhysKey::Space] {
+    for (key, typed) in [
+        (PhysKey::Numpad(5), vec!["क"]),
+        (PhysKey::Enter, vec!["क"]),
+        (PhysKey::Space, vec!["क", " "]),
+    ] {
         let mut e = engine(MR);
         ka(&mut e);
         let actions = plain(&mut e, key.clone(), 10);
-        assert_eq!(commits(&actions), vec!["क".to_string()], "{key:?}");
+        assert_eq!(commits(&actions), typed, "{key:?}");
         assert!(!actions.contains(&Action::PassThrough));
         let released = e.handle_event(Event::KeyUp {
             key,

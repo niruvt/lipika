@@ -263,8 +263,12 @@ impl Engine {
         }
         let mut out = self.settle();
         match key {
-            PhysKey::Numpad(5) | PhysKey::Enter | PhysKey::Space if plain => {
+            PhysKey::Numpad(5) | PhysKey::Enter if plain => {
                 out.extend(self.confirm());
+            }
+            PhysKey::Space if plain => {
+                out.extend(self.confirm());
+                out.push(Action::Commit(" ".to_string()));
             }
             PhysKey::Numpad(n) if plain => {
                 if let Some((_, angle)) = NUMPAD_ANGLES.iter().find(|(k, _)| k == n) {
