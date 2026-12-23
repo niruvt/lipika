@@ -33,4 +33,4 @@ License, version 3 or (at your option) any later version, as stated above.
 # lipika-android/.github/scripts/deps.sh
 
 ## Core (L1–L42)
-Finds the core the app is built against. The tag is `CORE_REF` when a `core-release` event brought one, otherwise `v` plus the version pinned in `core-version` (one file, `0.1.0`). In the workshop's staging run it is the staged lipika-core beside this tree; otherwise a shallow clone of lipika-core at that tag. Its path goes to `LIPIKA_CORE` for the later steps and for Gradle.
+Finds the core the app is built against. The tag is `CORE_REF` when a `core-release` event brought one, otherwise `v` plus the version pinned in `core-version` (one file, `0.2.0` since A7). In the workshop's staging run it is the staged lipika-core beside this tree; otherwise a shallow clone of lipika-core at that tag. Its path goes to `LIPIKA_CORE` for the later steps and for Gradle.
