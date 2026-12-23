@@ -319,7 +319,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
             addView(Button(this@LipikaIme).apply {
                 text = getString(R.string.install_language)
                 setOnClickListener {
-                    val intent = Intent(this@LipikaIme, SettingsActivity::class.java)
+                    val intent = Intent(this@LipikaIme, HomeActivity::class.java)
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     runCatching { startActivity(intent) }
                 }

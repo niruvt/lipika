@@ -41,14 +41,20 @@ License, version 3 or (at your option) any later version, as stated above.
         android:theme="@style/LipikaSettings">
 
         <activity
-            android:name=".SettingsActivity"
+            android:name=".HomeActivity"
             android:exported="true"
-            android:label="@string/app_name">
+            android:label="@string/app_name"
+            android:theme="@android:style/Theme.Material.NoActionBar">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="true"
+            android:label="@string/settings" />
 
         <activity
             android:name=".InstallActivity"
