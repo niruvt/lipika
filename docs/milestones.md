@@ -41,7 +41,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | P3 | Language packs: Android (see "Milestone P3") | "Milestone P3" below, §3.1g | on device | done |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below, §3.1 conversion | 80 | done |
 | R1 | Rename the app to Lipika; pack sources: one transparent folder per language, one version, checks that fail the release (see "Milestone R1") | "Milestone R1" below; §3.1, §3.1g | packs workflow passes; a mismatched version fails it | todo |
-| S1 | Publish Lipika 0.1.0 to `lipika-keyboard` (see "Milestone S1") | "Milestone S1" below | staged CI green in chakra; one commit and tag `v0.1.0` per repo | todo |
+| S1 | Publish Lipika 0.1.0 to `lipika-keyboard` (see "Milestone S1") | "Milestone S1" below | staged CI green in the workshop; one commit and tag `v0.1.0` per repo | todo |
 | A7 | Android corrections: Hindi row, emoji tray, English symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
@@ -286,7 +286,7 @@ Goal: anyone can read, change or add a language by editing plain files in one fo
    - Pack page address: `https://lipika-keyboard.github.io/lipika-packs/`.
    - **"Chakra" stays as the name of the typing method** (the directional matra wheel: spec terms, `[chakra]` settings, layout keys, UI text about the wheel). Only the app and project name changes.
    - Keep the credit to Swarachakra in the README ("Inspired by Swarachakra…"), which names the original project, not this app.
-   - The chakra repository keeps its name: it stays the workshop (see S1).
+   - The workshop repository is `niruvt/lipika` (renamed from `niruvt/chakra` by the user); update every reference to the old name.
 2. **One folder per pack, every language the same way**, English included (`packs/english/`, still built into the app rather than downloaded) and the emoji pack:
    ```
    packs/marathi/
@@ -320,14 +320,15 @@ Goal: anyone can read, change or add a language by editing plain files in one fo
 
 ## Milestone S1: publish Lipika 0.1.0 (after R1)
 
-`lipika-keyboard/lipika-core`, `lipika-android`, `lipika-packs` are a publishing archive, not a workspace: product files only (code, tests, fixtures, build and CI files, pack data, `COPYING` copied from chakra). No `CLAUDE.md`, `docs/`, README, story docs or Claude tooling. Code stays comment-less.
+`lipika-keyboard/lipika-core`, `lipika-android`, `lipika-packs` are a publishing archive, not a workspace: product files only (code, tests, fixtures, build and CI files, pack data, `COPYING` copied from the workshop). No `CLAUDE.md`, `docs/`, README, story docs or Claude tooling. Code stays comment-less.
 
-1. **Stage in chakra first.** Build each repo's exact tree under `publish/<repo>/` in chakra, with staging workflows (`stage-*.yml`, `workflow_dispatch` and on changes under `publish/`) that run each tree's CI. Fix everything here until green.
+1. **Stage in the workshop first.** Build each repo's exact tree under `publish/<repo>/` in `niruvt/lipika`, with staging workflows (`stage-*.yml`, `workflow_dispatch` and on changes under `publish/`) that run each tree's CI. Fix everything here until green.
 2. **lipika-core:** Cargo workspace (`core`, `ffi`), toolchain pin, `deny.toml`, CI. Release workflow on tag `v*`: GitHub release, then a `repository_dispatch` (`core-release`, with the tag) to `lipika-android` and `lipika-packs`, using the secret `CORE_DISPATCH_TOKEN` (present in all three repos).
 3. **lipika-android:** the app. The core version it builds is pinned in one file (`core-version`, `0.1.0`); CI checks out `lipika-core` at that tag. On `core-release`: build and test against the new tag only, no commit. Release workflow on tag `v*`: release APK signed with the secrets `ANDROID_KEYSTORE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Pack page address `https://lipika-keyboard.github.io/lipika-packs/`. Pack public key (Ed25519, given by the user): `6c4b2513e96fa9cb1e40a4d0529f3a14830ecf41bbccaf7152cd6ad4032fb42c`, in both `lipika-android` and `lipika-packs` (`keys/pack-public-key.hex`).
 4. **lipika-packs:** pack folders, checker, builder, signer, public key, the packs workflow (PR checks; on `main`: build, sign with `PACK_SIGNING_KEY`, release, Pages). It validates with `lipika-core` at its pinned tag; on `core-release` it re-checks every pack against the new tag, no commit.
 5. **Publish:** when the staged CI is green, push each tree as **one commit** (`Lipika 0.1.0` plus the trailer) and tag `v0.1.0`; core first, then packs, then Android.
-6. Story docs move to `docs/code/lipika-core/…`, `docs/code/lipika-android/…`, `docs/code/lipika-packs/…` in chakra.
+6. Story docs move to `docs/code/lipika-core/…`, `docs/code/lipika-android/…`, `docs/code/lipika-packs/…` in the workshop.
+7. **App icon:** the user supplies the icon (Phosphor `PenNib`, bold, `#343330` on ivory `#EEEAE3`; MIT, © Phosphor Icons). Use it as the Android adaptive icon (background colour plus foreground), and list Phosphor's MIT notice with the app's licences.
 
 ## Milestone A7: Android corrections (after S1; in the lipika repos)
 

@@ -159,3 +159,4 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - "Chakra" remains the name of the typing method (the matra wheel); only the app is renamed to Lipika.
 - Lipika is published in the organisation `lipika-keyboard` (`lipika-core`, `lipika-android`, `lipika-packs`), fresh history from 0.1.0, product files only; chakra stays the workshop (rules, spec, plans, story docs, history). Work moves to the lipika repos after S1. Pack page: `lipika-keyboard.github.io/lipika-packs/`.
 - The app's visible name is लिपिका (Devanagari) in every UI and locale; `lipika` only in identifiers, file names and URLs.
+- The workshop repository is `niruvt/lipika` (renamed from `niruvt/chakra`). App icon: Phosphor PenNib (MIT), bold, stone `#343330` on vellum `#EEEAE3` (Phosphor's homepage palette).

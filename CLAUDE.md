@@ -13,9 +13,9 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
 
 ## Lipika repositories (from S1 on)
 
-- Read from chakra (rules, spec, plans, decisions, story docs); write product code in `lipika-keyboard/lipika-core`, `lipika-android`, `lipika-packs`.
-- The lipika repos are a publishing archive: product files only, no Claude files, no docs. Commits there are rare, one line plus the usual trailer, direct to `main`, unsigned. Test anything uncertain in chakra first (staging, see S1); never use lipika to try things.
-- Story docs for lipika files live in chakra under `docs/code/<repo>/…`.
+- Read from the workshop `niruvt/lipika` (rules, spec, plans, decisions, story docs); write product code in `lipika-keyboard/lipika-core`, `lipika-android`, `lipika-packs`.
+- The lipika repos are a publishing archive: product files only, no Claude files, no docs. Commits there are rare, one line plus the usual trailer, direct to `main`, unsigned. Test anything uncertain in the workshop first (staging, see S1); never use lipika to try things.
+- Story docs for lipika files live in the workshop under `docs/code/<repo>/…`.
 
 ## Build policy (strict)
 
@@ -26,7 +26,7 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
 3. **Never wait for a CI run, and never poll CI status.** After pushing, report and stop.
 4. The user reports the result:
    - "proceed" means CI passed;
-   - "failed" means: fetch the **trimmed failure summary** yourself, once, from the run's error annotation titled `failure-summary` (artifacts can't be downloaded from these sessions). Get the latest run id with `gh run list --branch main --limit 1 --json databaseId -q '.[0].databaseId'`, its job ids with `gh run view <run-id> --json jobs -q '.jobs[].databaseId'`, then read only that annotation with `gh api repos/niruvt/chakra/check-runs/<job-id>/annotations`. **Never fetch full logs.** If this fails or the annotation is missing, ask the user to paste the summary from the run's Summary page (Actions tab → the failed run).
+   - "failed" means: fetch the **trimmed failure summary** yourself, once, from the run's error annotation titled `failure-summary` (artifacts can't be downloaded from these sessions). Get the latest run id with `gh run list --branch main --limit 1 --json databaseId -q '.[0].databaseId'`, its job ids with `gh run view <run-id> --json jobs -q '.jobs[].databaseId'`, then read only that annotation with `gh api repos/niruvt/lipika/check-runs/<job-id>/annotations`. **Never fetch full logs.** If this fails or the annotation is missing, ask the user to paste the summary from the run's Summary page (Actions tab → the failed run).
    - Fix the problem from that summary only. Ask for more lines only if the summary is genuinely insufficient.
 
 ## Things the user adds, not Claude
