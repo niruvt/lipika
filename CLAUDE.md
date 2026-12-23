@@ -61,6 +61,12 @@ Anything the user can add from the internet is left to the user: licence texts, 
 - Never print full logs or large files into the conversation.
 - Keep replies short: what changed, the commit, open questions.
 
+## Language packs
+
+- Every language lives in one folder `packs/<id>/` (spec §3.1g): hand-written files at the top, each carrying the pack's `version`; outside data under `imported/`, listed in `pack.toml` with licence and source. Any change to a pack raises its version in `pack.toml` **and** in every hand-written file of that pack.
+- Hand-written file names: lowercase, hyphens, no underscores, spaces, capitals or digits.
+- **When a language is added, add its emoji names too** (CLDR `annotations/<lang>.xml` and `annotationsDerived/<lang>.xml`, converted with `scripts/emoji-names.py` into `imported/names-<lang>.tsv.gz`). If CLDR has none for that language, leave it out; that is allowed.
+
 ## Code rules (summary; the spec is authoritative)
 
 - The core has no I/O, no threads, no clock, no global state, no `unsafe`.

@@ -40,6 +40,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | P2 | Language packs: repository and CI (see "Milestone P2") | "Milestone P2" below, §3.1g | packs and page built by CI | done |
 | P3 | Language packs: Android (see "Milestone P3") | "Milestone P3" below, §3.1g | on device | done |
 | J1 | Whole-sentence Japanese conversion (see "Milestone J1") | "Milestone J1" below, §3.1 conversion | 80 | done |
+| R1 | Pack sources: one transparent folder per language, one version, checks that fail the release (see "Milestone R1") | "Milestone R1" below; §3.1, §3.1g | packs workflow passes; a mismatched version fails it | todo |
 | A7 | Android corrections: Hindi row, emoji tray, Latin symbols (see "Milestone A7") | "Milestone A7" below; §3.1f, §3.1g; tests 80–81 | tests pass; on device | todo |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences | §5, §8, §13 | 10–16, 60 | todo (desktop stage) |
 
@@ -271,15 +272,49 @@ Purpose: test how far the spec carries new scripts. Report anything that still d
 7. **First run:** with only `En` installed, Settings offers "Add your language".
 8. Report all of it as **not checked on a device**.
 
-## Milestone A7: Android corrections (after J1)
+## Milestone R1: pack sources, versions and checks (after J1; immediate priority)
 
-1. **Hindi row without ळ.** Hindi has no ळ, but its placement leaves slot 34 empty. In the Hindi placement only: the row ष स ह becomes ष स ह क्ष ज्ञ (क्ष takes slot 34's place, x 0.544; ज्ञ takes slot 35's, x 0.66; ः stays at the right end). The next row then holds श्र त्र नुक्ता रकार ऱ्य रफार after the symbols key: six keys of width 0.116 placed with equal free space on both sides between the symbols key (ends at 0.146) and the row's right edge (0.992), i.e. starting at x 0.221. Marathi and every other layout keep their rows. Add the variant through the hive generator, not by hand-editing `hive.toml`.
+Goal: anyone can read, change or add a language by editing plain files in one folder, and a pull request shows at once whether it is acceptable (spec §3.1g "Pack sources").
+
+1. **One folder per pack, every language the same way**, Latin included (`packs/latin/`, still built into the app rather than downloaded) and the emoji pack:
+   ```
+   packs/marathi/
+     pack.toml          id, name, version, licence, [[imported]] list
+     layout.toml        the layout (version = N at the top)
+     android.toml       Android placement of this layout's keys (version = N)
+     imported/          verbatim or converted outside data, listed in pack.toml
+       mr-hunspell.dic.gz
+       mr-hunspell.aff
+       names-mr.tsv.gz
+       ...
+   ```
+   - Move each layout `packs/<id>/<id>.toml` → `layout.toml` (and `layouts/latin.toml`, `words/en-freq.txt.gz` → `packs/latin/`).
+   - Move each layout's `[placement.<id>]` (and its `[wheel.<id>]`, if any) out of `android/app/src/main/assets/shell/hive.toml` into `packs/<id>/android.toml`; `hive.toml` keeps only what all layouts share (chakra, sizes, grids). Placements are hand-edited from now on; `scripts/android-hive.py` no longer writes them.
+   - Move dictionaries, emoji names and notices into `imported/`; replace `version` and `licences.toml` with `pack.toml` (with each imported file's source, taken from `packs/README.md`'s table and the notices).
+   - Emoji names move into their language packs (`imported/names-<lang>.tsv.gz`); `packs/emoji/` keeps the emoji list and English names.
+   - Rename hand-written files to the naming rule; imported files keep their names.
+2. **Checker `scripts/pack-check.py`** (spec §3.1g), run by the builder and on its own:
+   - `pack.toml` present, `id` equals the folder name;
+   - every top-level file carries `version = N` (or `# version = N`) equal to `pack.toml`'s; a mismatch names the file and both versions;
+   - every file under `imported/` is listed with licence and source, and every listed file exists;
+   - hand-written names follow the naming rule;
+   - on a pull request: if anything in a pack changed, its version must be higher than on `main`.
+   Each failure prints one clear line per problem.
+3. **Builder:** `scripts/pack-build.py` runs the checker first and stops on any failure, so a release with a version mismatch fails.
+4. **Pull requests:** the packs workflow also runs on `pull_request` (check and core validation only, with a throw-away key; no signing, release or page), so a contributor's PR shows pass or fail. The CI and Android workflows also run on `pull_request`.
+5. **Shell:** Android reads its placements from each pack's `android.toml` (bundled Latin and installed packs alike) and loads a pack's emoji names only while one of its layouts is enabled; a pack without names is silently fine.
+6. Update tests, the Android asset copy, `packs/README.md` (structure, the data-source table) and `docs/code/` for moved files; bump every pack's version once (the format changed).
+7. Report the Android parts as **not checked on a device**.
+
+## Milestone A7: Android corrections (after R1)
+
+1. **Hindi row without ळ.** Hindi has no ळ, but its placement leaves slot 34 empty. In the Hindi placement only: the row ष स ह becomes ष स ह क्ष ज्ञ (क्ष takes slot 34's place, x 0.544; ज्ञ takes slot 35's, x 0.66; ः stays at the right end). The next row then holds श्र त्र नुक्ता रकार ऱ्य रफार after the symbols key: six keys of width 0.116 placed with equal free space on both sides between the symbols key (ends at 0.146) and the row's right edge (0.992), i.e. starting at x 0.221. Marathi and every other layout keep their rows. After R1 this is a change to `packs/hindi/android.toml` only (with a version bump).
 2. **Emoji tray corrections** (spec §3.1f, tests 80–81):
    - The key back to text (the layout's `short_name`) uses the same text size as the other keys' labels.
    - Search moves to the **top left**, first in the category row, before recents (as in WhatsApp). Its icon is monochrome, drawn in the key text colour like ☺︎ and ↵: U+2315 ⌕ from the system font, or a drawn magnifier (circle and handle) if the font lacks it; never the colour emoji 🔍.
    - The bottom bar keeps the key back to text in the emoji key's place and backspace in its place; the space slot types a space.
    - **One continuous list:** all categories in one vertical scroll, each starting with a small category heading. Tapping a category tab scrolls to it, and the highlighted tab follows the scroll. The shell gets the whole list once from `emoji_all()` and keeps it; the core's `EmojiCategory` event goes.
-   - **Search in every installed language:** the core matches all loaded names locales (test 80). Emoji names move from the emoji pack into the language packs (`packs/marathi/names-mr.tsv.gz`, …; the emoji pack keeps `emoji-test.txt.gz` and `names-en.tsv.gz`), and the shell loads the names of every installed pack plus the UI locale. Japanese and Korean names are missing: the user adds them (CLDR `annotations/ja.xml`, `ko.xml` and their `annotationsDerived` files, converted with `scripts/emoji-names.py`).
+   - **Search in every installed language:** the core matches all loaded names locales (test 80). Names come only from packs with an enabled layout, plus English and the UI locale (R1 moves them; Japanese and Korean names were added by Claude, CLDR 49).
 3. **Latin symbols as in Swarachakra** (`port_english_symbols_themea.xml` there, recreated, not copied). The symbols screen now reuses the letter grid, whose second row has only 9 slots, so `)` lands on the shift slot and everything after it shifts. Give the symbols screen its own grid:
    - row 1: `1 2 3 4 5 6 7 8 9 0` (as now);
    - row 2: **ten** keys `@ # $ _ \ * - = ( )` at the same x positions as row 1;

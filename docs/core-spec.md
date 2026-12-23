@@ -57,6 +57,7 @@ swarachakra/
 - `format_version` is required; unknown versions are refused.
 - A screen lists its keys in `keys = [ … ]`. An entry is either **literal text** (a key that types that text) or **`@id`**, a reference to a `[key.id]` table. Every `@id` needs its own `[key.id]` table. A lone `@` is ordinary text; an empty entry `""` is rejected.
 - **Key IDs.** Every key has an ID: a literal key's ID is its text (`ന`), a `[key.id]` key's ID is `id` (`chillu`, `bksp`). IDs are unique within a screen. **An ID only identifies a key; it never decides placement.** The same ID may appear on several screens at different places (e.g. `.` on main and on symbols). Shells, settings and tests refer to keys only by ID. **IDs and screen names are written in the layout's own language** once a native speaker has confirmed them; until then they stay in English (quoted TOML keys: `[key."ചില്ല്"]`, `[screen."नुक्ता"]`, `"@ऱ्य"`). Only `main` (required screen) and the shared action keys (`bksp`, `space`, `enter`, `shift`, `globe`, `emoji`, …), which are the same in every layout, keep neutral names.
+- A layout file may start with a top-level `version = N` (its pack's version, §3.1g); the core ignores it.
 - `[layout]` requires `id`, `name` and `script`; `direction` defaults to `ltr`. Optional `short_name`: the layout's representative text, shown wherever a shell needs a small sign for the layout (e.g. the emoji screen's key back to this layout). Default: the first akshara of `name` (the first grapheme cluster for scripts without aksharas), e.g. हिन्दी → हि, मराठी → म, മലയാളം → മ. Latin-script layouts set it explicitly with the language, e.g. `short_name = "En"` (later `De`, `Fr`, `Es`). At most 3 grapheme clusters (validator).
 - Every arrangement (`screen.*` and, if present, `swipe_screen.*`) needs a screen named `main`.
 - A key's `opens` target must exist in every arrangement that uses the key.
@@ -101,13 +102,20 @@ version = 3                          # integer, raised on every change
 format = 1                           # layout format version the pack is written for
 [[file]]
 path = "marathi.toml"
-role = "layout"                      # layout | words | affixes | conversion | emoji_list | emoji_names | notice
+role = "layout"                      # layout | placement | words | affixes | conversion | emoji_list | emoji_names | notice
 sha256 = "…"
 licence = "GPL-3.0-or-later"         # SPDX expression of this file
 ```
 - `pack.sig` is an Ed25519 signature of the exact bytes of `pack.toml`, stored as 96 bytes: the signer's 32-byte public key, then the 64-byte signature (so an unknown key and a bad signature are told apart). File paths are plain names (letters, digits, `.`, `_`, `-`; no folders). Shells pass the trusted public keys (built into the app) to the core; the private key is held only by the project's CI.
 - Core interface (pure, no I/O): `check_pack(manifest, signature, [(path, bytes)…], trusted_keys)` checks the signature, every file's hash, that the files are exactly those listed, that `format` is not newer than the core's `LAYOUT_FORMAT`, and validates every layout (§3.5); it returns the pack's id, version, name, layouts and files by role, or an error naming what failed. Shells unzip and store; they never trust a pack the core has not accepted.
-- The emoji pack (`role = emoji_list`) supplies the emoji list and the English names (§3.1f); without it, the shell treats the emoji screen as disabled. Each language pack carries its own language's emoji names (`role = emoji_names`, e.g. `names-mr.tsv.gz` in the Marathi pack), so emoji search gains a language exactly when its pack is installed.
+- The emoji pack (`role = emoji_list`) supplies the emoji list and the English names (§3.1f); without it, the shell treats the emoji screen as disabled. Each language pack carries its own language's emoji names (`role = emoji_names`, e.g. `imported/names-mr.tsv.gz` in the Marathi pack). The shell passes a pack's names to the core **only while at least one of its layouts is enabled** (plus English and the UI locale), so a pack that is installed but switched off costs nothing in search. A pack without an emoji names file is normal: no error, no warning, its language is simply not searchable.
+- `role = placement`: shell data for one platform, e.g. `android.toml` (where each key of each screen sits); the core only checks that it parses as TOML and carries the pack's version.
+- **Pack sources** (the folder `packs/<id>/` in the repository, from which CI builds the `.chakra` file):
+  - `pack.toml` (hand-written source form): `id` (same as the folder), `name`, `version`, default `licence` for the hand-written files, and one `[[imported]]` table per imported file: `path`, `licence`, `source` (where it came from, with version or commit), optional `notes`.
+  - Files at the top of the folder are **hand-written**: the layout(s) (`layout.toml`, or `layout-<variant>.toml` for several), shell placements (`android.toml`, later `linux.toml`, …) and any other file the contributor wrote. Each carries the pack's version: TOML files a top-level `version = N`, other text files a first line `# version = N`. All must equal `pack.toml`'s `version`.
+  - Files under `imported/` are taken verbatim or converted by a script from outside data (dictionaries, CLDR emoji names, licence notices). They carry no version, keep any name, and must each be listed in `pack.toml` with licence and source.
+  - Names of hand-written files and folders: lowercase letters, hyphens and one extension dot only; no capitals, underscores, spaces or digits.
+  - The builder writes the signed manifest from this source (adding roles and SHA-256) and refuses to build a pack that breaks any of these rules.
 - Packs are installed, updated (a higher `version` replaces a lower one) and removed by the shell; learning data stays keyed by layout id and survives an update or reinstall.
 
 ### 3.1d Unicode-driven layout features
