@@ -34,18 +34,18 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The workshop's CI workflow (see `docs/code/.github/workflows/ci.yml.md`, whose sections apply here unchanged), with three differences: it can also be started by hand, a step after the checkout runs `.github/scripts/deps.sh` to bring in the language packs the tests need, and the failure summary names that step too.
 
-## Trigger, permissions, environment (L33–L49)
-Every push and pull request except documentation-only ones, and by hand; the token may only read.
+## Trigger, permissions, environment (L33–L47)
+Every push to a branch and every pull request, and by hand; the token may only read. Unlike the workshop, there is no filter for documentation-only changes (the repository has no documentation), and none may be added: GitHub finds no changed files in a force-pushed fresh history, so a path filter would silently skip the run (S2).
 
-## Check out and Language packs for the tests (L59–L76)
+## Check out and Language packs for the tests (L57–L74)
 Fetches the pushed commit as in the workshop, then links `packs` to lipika-packs (`main`).
 
-## Toolchain, cache, Format, Clippy, Build, Test, C header, cargo-deny (L78–L130)
+## Toolchain, cache, Format, Clippy, Build, Test, C header, cargo-deny (L76–L128)
 As in the workshop.
 
-## Failure summary and upload (L132–L165)
+## Failure summary and upload (L130–L163)
 As in the workshop, with the packs step among the steps it reports.
 
-## Job release (L167–L230)
+## Job release (L165–L228)
 The project's release process (user decision, S1 step 5a): after the checks pass on a push to `main` of lipika-keyboard/lipika-core, the job checks out the commit and reads the version from `[workspace.package]` in `Cargo.toml`. If the release `v<version>` does not exist yet, it creates the release and its tag at this commit with the job's own token, then sends the `core-release` event with the tag to lipika-android and lipika-packs since a release made with the job's token starts no other workflow. The event is sent with a short-lived token of the organisation's own GitHub App (`actions/create-github-app-token`, from the secrets `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY`, limited to those two repositories), so no personal token is involved (S2). If it exists, nothing happens; a release is never moved or re-created. So a session releases by pushing a commit that raises the version. In the workshop's staging run (any repository other than lipika-keyboard/lipika-core) it is a dry run that stops before creating anything.
 

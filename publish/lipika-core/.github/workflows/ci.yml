@@ -32,13 +32,11 @@ name: CI
 
 on:
   push:
-    paths-ignore:
-      - "docs/**"
-      - "**/*.md"
+    branches:
+      - "**"
   pull_request:
-    paths-ignore:
-      - "docs/**"
-      - "**/*.md"
+    branches:
+      - "**"
   workflow_dispatch:
 
 permissions:
