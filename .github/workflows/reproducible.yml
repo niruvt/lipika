@@ -131,6 +131,7 @@ jobs:
           retention-days: 3
 
   compare:
+    timeout-minutes: 20
     name: Compare
     needs: build
     runs-on: ubuntu-latest
@@ -163,9 +164,18 @@ jobs:
         run: |
           report() { s="$1"; s="${s//'%'/'%25'}"; s="${s//$'\n'/'%0A'}"; echo "::error title=failure-summary::$s"; }
           report "$(head -c 3000 "$RUNNER_TEMP/compare.log" || true)"
-          sudo apt-get install -y -qq diffoscope-minimal > /dev/null 2>&1 || true
-          apk="$(grep -m 1 -o '^[^:]*\.apk: [^0-9]' "$RUNNER_TEMP/compare.log" | cut -d: -f1 || true)"
-          apk="${apk:-$(ls "$RUNNER_TEMP/builds/apks-first" | head -n 1)}"
-          timeout 600 diffoscope --text "$RUNNER_TEMP/diffoscope.txt" --max-report-size 200000 \
-            "$RUNNER_TEMP/builds/apks-first/$apk" "$RUNNER_TEMP/builds/apks-second-copy-in-a-longer-folder/$apk" || true
-          report "$(head -c 3000 "$RUNNER_TEMP/diffoscope.txt" 2>/dev/null || echo 'diffoscope gave no report')"
+          line="$(grep -m 1 '\.apk: lib/' "$RUNNER_TEMP/compare.log" || grep -m 1 '\.apk: ' "$RUNNER_TEMP/compare.log" | grep -v 'entries compared' || true)"
+          apk="${line%%: *}"; entry="${line#*: }"
+          one="$RUNNER_TEMP/one"; two="$RUNNER_TEMP/two"; mkdir -p "$one" "$two"
+          unzip -q -o "$RUNNER_TEMP/builds/apks-first/$apk" "$entry" -d "$one" || true
+          unzip -q -o "$RUNNER_TEMP/builds/apks-second-copy-in-a-longer-folder/$apk" "$entry" -d "$two" || true
+          {
+            echo "$apk $entry: $(cmp -l "$one/$entry" "$two/$entry" 2>/dev/null | wc -l) bytes differ, sizes $(stat -c %s "$one/$entry" "$two/$entry" 2>/dev/null | tr '\n' ' ')"
+            readelf -n "$one/$entry" 2>/dev/null | grep -i 'build id' || true
+            readelf -n "$two/$entry" 2>/dev/null | grep -i 'build id' || true
+            readelf -S -W "$one/$entry" 2>/dev/null | awk '{print $2, $6}' > "$one.sec" || true
+            readelf -S -W "$two/$entry" 2>/dev/null | awk '{print $2, $6}' > "$two.sec" || true
+            diff "$one.sec" "$two.sec" | head -n 20 || true
+            diff <(strings -n 8 "$one/$entry" | sort -u) <(strings -n 8 "$two/$entry" | sort -u) | head -n 30 || true
+          } > "$RUNNER_TEMP/detail.txt" 2>&1
+          report "$(head -c 3000 "$RUNNER_TEMP/detail.txt")"
