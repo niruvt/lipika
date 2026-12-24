@@ -42,7 +42,8 @@ Rule (user): every layout follows the script's own system as natives learn it (l
 
 Shared by all Arabic-script languages: every screen except the home screen.
 - **Letters:** all Arabic-block letters arranged by *rasm* (base shape) families, the order every Arabic-script alphabet is taught in (ب پ ت ٹ ث …), with long-press variants; covers letters of every language below.
-- **Marks:** harakat, tanwin, shadda, sukun/jazm, superscript alef, hamza above and below, wavy hamza, inverted damma, small v, honorific marks (ؐ ؑ ؒ ؓ ؔ), Quranic marks as far as useful.
+- **Marks:** harakat, tanwin, shadda, sukun/jazm, superscript alef, hamza above and below, wavy hamza, inverted damma, small v, Quranic marks as far as useful. The small honorific marks (ؐ ؑ ؒ ؓ) and the takhallus sign ؔ are a South Asian habit (Urdu, Sindhi, Punjabi, Kashmiri, Pashto in Pakistan); they sit on those languages' screens only.
+- **Religious and textual signs:** ﷽ (basmala), ﷲ, ﷺ, ﷻ, ﷾, ﷿, the honorific ligatures of U+FD40–FD4F (Unicode 14), ۞ (rub el hizb), ۩ (place of prostration), ؎ (verse sign), ؏ (misra sign), plus ﷼ (rial). Shown only where the language's font draws them.
 - **Punctuation and controls:** ، ؛ ؟ ۔ ٫ ٬ « » ‹ ›, ZWNJ, tatweel, RLM/LRM.
 - **Numbers screen** per the K1 policy, in each language's digits.
 
