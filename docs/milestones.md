@@ -588,15 +588,20 @@ The enter key always commits a line break. A browser's address bar turns it into
 
 ## Milestone R2: F-Droid ready (after K1; user decision, 24 Dec 2026)
 
-Goal: F-Droid can build each app from source and sign it with its own key (no reproducible builds needed). Apps: plain lipika and the bundles indo-aryan, dravidian, indic and a new CJK bundle.
+Goal: F-Droid builds each app from source, finds it identical to ours and publishes it with **our** signature (reproducible builds, user decision), so F-Droid and GitHub installs update each other. Apps: plain lipika and the bundles indo-aryan, dravidian and indic. A CJK bundle waits until Korean and Chinese are known to work (user decision).
 1. **App ids:** the organisation owns `lipika-keyboard.github.io`, so ids move to `io.github.lipika_keyboard.lipika` (plain) and `io.github.lipika_keyboard.<bundle>` (hyphens are not allowed in ids). The change needs a reinstall once; do it before the first F-Droid release.
 2. **Bundles without the secret key:** packs inside an APK are covered by the APK's own signature, so the app trusts packs from its own assets without `pack.sig`; the bundle build then needs no `PACK_SIGNING_KEY` and F-Droid can build it. Downloaded and imported packs are still checked as now.
-3. **CJK bundle:** Japanese and Korean (Chinese once a layout exists), with its own app name and id.
+3. **Reproducible builds:**
+   - Rust: build with `--remap-path-prefix` for the source folders and the Cargo home (absolute paths otherwise end up in the library), `Cargo.lock` and the toolchain pinned, `codegen-units = 1`, symbols stripped; NDK and cargo-ndk versions pinned.
+   - Android: AGP, build tools and Gradle pinned; no baseline profile (`baseline.prof` is a known source of differences) unless shown stable.
+   - Our own files: every zip and gzip written by our scripts (packs, assets) with fixed timestamps, sorted entries and no build paths.
+   - A workshop CI job builds each APK twice, in different folders and on different days' runners, and compares the unsigned APKs (`diffoscope` on a difference); it must match before R2 is done.
+   - Releases attach the signed APKs F-Droid compares against; the recipe names our signing certificate.
 4. **versionCode:** written plainly where F-Droid's update checker can read it (for example in `gradle.properties` per app, or one line per bundle), not only computed by a Gradle function; CI checks the written value equals the formula.
 5. **Gradle wrapper** in lipika-android (the standard wrapper with its checksum), used by CI too.
 6. **Recipes:** one F-Droid metadata file per app, kept in the workshop: sources lipika-android at the tag, lipika-core at `core-version` and lipika-packs at `packs-commit` as extra sources, Rust and cargo-ndk installed in the recipe, the Gradle flavour, update by tags. Store texts and screenshots go into these files (F-Droid's repository), never into the lipika repos. A workshop CI job builds them with F-Droid's build tools.
 7. **User does:** submit the recipes to F-Droid's data repository (needs a GitLab account; anonymity as the user chooses).
-8. F-Droid's builds carry F-Droid's signature: an app from F-Droid cannot update one installed from GitHub releases or the reverse; users reinstall once to switch.
+8. If a build ever does not match, F-Droid does not publish that version; the job in item 3 catches it first.
 
 ## Milestone R3: more ABIs (user decision, 24 Dec 2026)
 
