@@ -82,6 +82,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | A8 | Swarachakra fidelity audit, emoji fixes, English swipe (see "Milestone A8") | "Milestone A8" below | report approved by the user; tests pass; on device | done |
 | F1 | Language forms with the phone's own font: every layout asks for its language's OpenType forms (see "Milestone F1"; done together with F2) | "Milestone F1" below; §3.1 `languages`, §3.1g | test; on device | todo |
 | F2 | Fonts for labels: shipped in packs or added by the user, off until enabled, with OpenType features (see "Milestone F2") | "Milestone F2" below; §3.1g | tests; on device | todo |
+| K1 | Math keyboard (built in, like emoji), numbers pad, math-only symbols and Latin digits off the language layouts; preview build first (see "Milestone K1") | "Milestone K1" below; §3.1g | user's approval of the preview on a phone; tests | todo |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
 | D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | done |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences; on Linux: IBus engine, Fcitx5 add-on, XKB export | §5, §8, §13 | 10–16, 60 | done |
@@ -525,6 +526,25 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
    - a pack that cannot work at all without a newer core raises `format`; the app then shows the translatable "This pack needs a newer version of lipika. Update the app, then try again." instead of field errors, and the pack page (given the app's format with `?installed=…&format=N`) marks such packs "needs an update";
    - raw validation messages never reach the user: the dialog shows one translatable sentence, the details go to the log;
    - tests: a pack with an unknown role installs and the entry is ignored; a pack with a higher `format` gives the update message.
+
+## Milestone K1: math keyboard and numbers pad (after F2; user decision, 24 Dec 2026)
+
+**Stage 1 ends in a preview, not a release.** Nothing of the layout change goes into the lipika repos until the user has approved the screens on a phone.
+
+1. **Opening it:** a key labelled **∑** on every symbols screen opens the math keyboard, built in like emoji (same bottom bar; the back key shows the language's first syllable and returns to text). A key labelled **123** opens the numbers pad; on the pad the same position shows **∑** and returns to math.
+2. **Numbers pad:** imitate the standard AOSP pads rather than inventing one: read AOSP LatinIME's `kbd_number`/`kbd_rows_number`, `kbd_phone`/`kbd_rows_phone` and `kbd_phone_symbols` and match their key positions and contents (recreate in our own TOML; never copy files). Used for passwords, phone numbers and sums.
+3. **Tabs** (order; grouping after UTR #25): basic (`+ − × ÷ ± ∓ = ≠ ≈ < > ≤ ≥ ∞ % ‰ √ ∛ ∜ ° ′ ″`), super- and subscripts, Greek, letter styles, relations, sets and logic, calculus (`∫ ∬ ∭ ∮ ∂ ∇ ∑ ∏ ∐ ⅆ ⅇ ⅈ`), arrows, brackets (`⟨ ⟩ ⌈ ⌉ ⌊ ⌋ ‖ ⟦ ⟧ ⦃ ⦄`), geometry and other. As comprehensive as the screens allow; long-press holds variants (`=` → `≝ ≟ ≜`, `<` → `≤ ≦ ⪕ ≮`, `∫` → every integral). Recents row and search, as on the emoji screen.
+4. **Greek:** math Greek is its own Unicode characters (Mathematical Alphanumeric Symbols), not text Greek; NewCM has no feature that switches between them (checked in the NewCM documentation). The tab types math italic lowercase and upright capitals by default, with a style switch (upright, italic, bold, bold italic, sans bold, sans bold italic) and the variants `ϑ ϕ ϖ ϰ ϱ ϵ`; upright with ϰ and ϱ serves chemistry. Text Greek stays with a Greek layout; the text fonts' Greek sets (ss06, ss07, cv04) do not apply here.
+5. **Letter styles:** one A–Z/a–z/0–9 grid with a style switch over the Mathematical Alphanumeric Symbols (bold, italic, bold italic, script, bold script, fraktur, bold fraktur, double-struck, sans, sans bold, sans italic, sans bold italic, monospace). Script capitals are offered twice, chancery and roundhand, by the standardized variation selectors (U+FE00, U+FE01) after the letter. Arabic and Urdu layouts also get Unicode's Arabic Mathematical Alphabetic Symbols as a style.
+6. **Math font features** offered in the math font slot (F2), each off by default: `ss01` roundhand script, `ss06` chancery script, `ss02` upright integrals, `ss03` Computer Modern blackboard bold, `ss05` small-capital blackboard bold, `cv01` Unicode's variant forms. Not offered: `ss04` (Devanagari digits, meant for LaTeX) and `cv02` (slashed-zero empty set): the empty set stays NewCM's default, the round Unicode-correct ∅.
+7. **Search names:** Unicode names plus the entity names and descriptions of UTR #25's data file MathClassEx (Unicode data; read the licence in the file itself before using it, as for dictionaries). Not UTN #28's control-word list (no licence found for it) and not the unicode-math table (LPPL).
+8. **Off the language layouts:** only symbols that are math and nothing else leave the language layouts (e.g. `× ÷ ± − ≠ ≤ ≥ √ ∞`); all printable ASCII (`+ < = > | ~ ^ * / %` …) stays everywhere it is now, for passwords, addresses and code. Latin digits leave the Indic (and other non-Latin) layouts; the Latin layouts keep them; the math keyboard's pad has them too. Native digits stay.
+9. **Stage 1, proof of concept:**
+   - a table of every key that leaves each layout (math-only symbols, Latin digits), per screen;
+   - a proposal for the freed space on the Indic and similar symbol screens, including a numbers-pad-like screen for native digits (the user suspects many keys will go and wants to see it before deciding);
+   - a **preview APK** built by the workshop's CI from the staged repos, with its own app id `com.lipika.preview` (and name "lipika preview") so it installs beside lipika; the user downloads it from the workshop's Actions run. No release, no push to the lipika repos;
+   - stop and report; the user tries it on a phone.
+10. **Stage 2,** after approval: the agreed corrections, then publishing as usual (pack versions raised).
 
 ## Milestone G2: lipika-builder (web) and community packs (after G1)
 
