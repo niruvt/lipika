@@ -38,7 +38,7 @@ use crate::config::{check_fields, invalid_value, join, open, with_path, Diag};
 use crate::layout::parse_layout;
 use crate::limits::SETTINGS_FILE_MAX_BYTES;
 use crate::message::{ids, Message};
-use crate::text::nfc;
+use crate::text::{first_cluster, nfc};
 
 const FORMAT_VERSION: i64 = 1;
 const FIELDS: &[&str] = &[
@@ -91,75 +91,139 @@ const REVIEW_SCRIPTS: &[(&str, &str)] = &[
     ("Tibt", "stacking"),
     ("Taml", "the visible pulli"),
 ];
-const LATIN_SYMBOLS: &str = r##"["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "@", "#", "$", "_", "\\", "*", "-", "=", "(", ")", "!", "\"", "'", ":", ";", "/", "?", "@bksp", "@symbols", "@emoji", "@previous", "@space", "@globe", ".", "@enter"]"##;
-const LATIN_SYMBOL_SLOTS: &str = r##"{ "55" = "1", "56" = "2", "57" = "3", "58" = "4", "59" = "5", "60" = "6", "61" = "7", "62" = "8", "63" = "9", "64" = "0", "65" = "@", "66" = "#", "67" = "$", "68" = "_", "69" = "\\", "70" = "*", "71" = "-", "72" = "=", "73" = "(", "74" = ")", "75" = "!", "76" = "\"", "77" = "'", "78" = ":", "79" = ";", "80" = "/", "81" = "?", "@string/backspace" = "bksp", "@string/symbols" = "symbols", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "53" = ".", "@string/enter" = "enter" }"##;
-const INDIC_SYMBOLS: [(&str, &str); 67] = [
-    ("110", "1"),
-    ("111", "2"),
-    ("112", "3"),
-    ("56", "#1"),
-    ("57", "#2"),
-    ("58", "#3"),
-    ("59", "+"),
+const LATIN_SYMBOLS: [(&str, &str); 35] = [
+    ("1", "1"),
+    ("2", "2"),
+    ("3", "3"),
+    ("4", "4"),
+    ("5", "5"),
+    ("6", "6"),
+    ("7", "7"),
+    ("8", "8"),
+    ("9", "9"),
+    ("10", "0"),
+    ("11", "@"),
+    ("12", "#"),
+    ("13", "$"),
+    ("14", "%"),
+    ("15", "&"),
+    ("16", "-"),
+    ("17", "*"),
+    ("18", "("),
+    ("19", ")"),
+    ("@string/shift", "@more"),
+    ("20", ":"),
+    ("21", "'"),
+    ("22", "\""),
+    ("23", "/"),
+    ("24", ","),
+    ("25", "!"),
+    ("26", "?"),
     ("@string/backspace", "@bksp"),
-    ("113", "4"),
-    ("114", "5"),
-    ("115", "6"),
-    ("62", "#4"),
-    ("63", "#5"),
-    ("64", "#6"),
-    ("65", "−"),
-    ("116", "7"),
-    ("117", "8"),
-    ("118", "9"),
-    ("68", "#7"),
-    ("69", "#8"),
-    ("70", "#9"),
-    ("78", "÷"),
-    ("72", "="),
-    ("77", "#"),
-    ("119", "0"),
-    ("75", "*"),
-    ("42", ","),
-    ("76", "#0"),
-    ("41", "."),
-    ("71", "×"),
-    ("82", "%"),
-    ("80", "₹"),
-    ("81", "@$"),
-    ("133", "√"),
-    ("134", "π"),
-    ("91", "~"),
-    ("92", "<"),
-    ("93", ">"),
-    ("85", "/"),
-    ("86", "\\"),
-    ("105", "{"),
-    ("106", "}"),
-    ("99", "("),
-    ("100", ")"),
-    ("125", "["),
-    ("126", "]"),
-    ("73", ":"),
-    ("66", "\""),
-    ("61", "॥"),
-    ("67", "_"),
-    ("74", "@-"),
-    ("94", "^"),
-    ("127", "`"),
-    ("79", "|"),
-    ("@string/symbols", "@symbols"),
-    ("87", "@"),
-    ("83", "™"),
-    ("84", "©"),
-    ("90", "®"),
-    ("88", "&"),
-    ("95", "ॐ"),
-    ("132", "¶"),
+    ("@string/symbols", "@abc"),
+    ("@string/emoji", "@math"),
     ("@string/previous_layout", "@previous"),
-    ("@string/next_layout", "@globe"),
-    ("@string/emoji", "@emoji"),
     ("@string/space", "@space"),
+    ("@string/next_layout", "@globe"),
+    ("53", "."),
+    ("@string/enter", "@enter"),
+];
+const LATIN_MORE: [(&str, &str); 35] = [
+    ("1", "_"),
+    ("2", "+"),
+    ("3", "="),
+    ("4", "`"),
+    ("5", ";"),
+    ("6", "|"),
+    ("7", "£"),
+    ("8", "€"),
+    ("9", "₹"),
+    ("10", "\\"),
+    ("11", "{"),
+    ("12", "}"),
+    ("13", "["),
+    ("14", "]"),
+    ("15", "©"),
+    ("16", "®"),
+    ("17", "™"),
+    ("18", "<"),
+    ("19", ">"),
+    ("@string/shift", "@less"),
+    ("20", "^"),
+    ("21", "·"),
+    ("22", "~"),
+    ("23", ":"),
+    ("24", ","),
+    ("25", "!"),
+    ("26", "?"),
+    ("@string/backspace", "@bksp"),
+    ("@string/symbols", "@abc"),
+    ("@string/emoji", "@emoji"),
+    ("@string/previous_layout", "@previous"),
+    ("@string/space", "@space"),
+    ("@string/next_layout", "@globe"),
+    ("53", "."),
+    ("@string/enter", "@enter"),
+];
+const LATIN_MATH: [(&str, &str); 8] = [
+    ("@string/symbols", "@abc"),
+    ("@string/emoji", "@tosymbols"),
+    ("@string/previous_layout", "@previous"),
+    ("@string/space", "@space"),
+    ("@string/next_layout", "@globe"),
+    ("@string/enter", "@enter"),
+    ("53", "."),
+    ("n4", "@bksp"),
+];
+const CENTER: [&str; 15] = [
+    "n3", "n4", "n5", "n10", "n11", "n12", "n17", "n18", "n19", "n24", "n25", "n26", "n6", "n13",
+    "n20",
+];
+const GROUPS: [(&str, &str, &str, &[&str]); 7] = [
+    ("ops", "+=", "n1", &["+", "=", "*", "/", "%", "^", "~", "x"]),
+    (
+        "brackets",
+        "()",
+        "n2",
+        &["(", ")", "[", "]", "{", "}", "<", ">"],
+    ),
+    (
+        "punct",
+        ",.?",
+        "n6",
+        &[",", ".", ":", ";", "!", "?", "…", "·", "¶"],
+    ),
+    (
+        "currency",
+        "₹$",
+        "n15",
+        &[
+            "₹", "$", "€", "£", "¥", "¢", "₩", "₽", "₺", "₿", "৳", "௹", "₤", "₰", "﷼",
+        ],
+    ),
+    (
+        "signs",
+        "@#",
+        "n16",
+        &["@", "#", "&", "©", "®", "™", "§", "°", "•", "¦"],
+    ),
+    (
+        "quotes",
+        "‘’",
+        "n20",
+        &["'", "\"", "‘", "’", "“", "”", "«", "»", "‹", "›"],
+    ),
+    (
+        "lines",
+        "_|",
+        "n21",
+        &["_", "-", "–", "—", "|", "\\", "/", "`", "~", "^"],
+    ),
+];
+const SPACE_ROW: [(&str, &str); 4] = [
+    ("@string/previous_layout", "@previous"),
+    ("@string/space", "@space"),
+    ("@string/next_layout", "@globe"),
     ("@string/enter", "@enter"),
 ];
 const FIXED_KEYS: &str = r#"[key.bksp]
@@ -266,23 +330,33 @@ pub fn generate(profile: &[u8]) -> Result<Generated, Vec<Message>> {
     if let Some((_, what)) = REVIEW_SCRIPTS.iter().find(|(s, _)| *s == profile.script) {
         warnings.push(Message::new(ids::GENERATE_REVIEW).arg("what", *what));
     }
-    let (layout, mut slots, symbols, grid) = match profile.template {
+    let built = match profile.template {
         Template::Varga => varga(&profile, &roles, &mut warnings)?,
         Template::Alphabet => alphabet(&profile, &roles, &mut warnings, false)?,
         Template::Hive => alphabet(&profile, &roles, &mut warnings, true)?,
     };
+    let Built {
+        layout,
+        mut slots,
+        symbols,
+        grid,
+        symbols_grid,
+        symbols_screen,
+        screens,
+    } = built;
     apply_moves(&profile.moves, &mut slots, &mut warnings);
     let main_grid = match (&grid, profile.template) {
         (Some((name, _)), _) => name.as_str(),
         (None, Template::Varga) => "indic_main",
         (None, _) => "latin",
     };
-    let symbols_grid = if profile.template == Template::Varga {
-        "indic_symbols"
-    } else {
-        "latin_symbols"
-    };
-    let mut touch = touch(&profile, (main_grid, symbols_grid), &slots, &symbols);
+    let mut touch = touch(
+        &profile,
+        (main_grid, symbols_grid, symbols_screen),
+        &slots,
+        &symbols,
+        &screens,
+    );
     if let Some((_, text)) = &grid {
         touch.push('\n');
         touch.push_str(text);
@@ -554,7 +628,185 @@ fn header(profile: &Profile, extra: &str) -> String {
     )
 }
 
-type Built = (String, Vec<Slot>, Vec<Slot>, Option<(String, String)>);
+struct Built {
+    layout: String,
+    slots: Vec<Slot>,
+    symbols: String,
+    grid: Option<(String, String)>,
+    symbols_grid: &'static str,
+    symbols_screen: &'static str,
+    screens: String,
+}
+
+#[derive(Default)]
+struct Screens {
+    keys: String,
+    layout: String,
+    touch: String,
+    first: Vec<Slot>,
+}
+
+impl Screens {
+    fn opener(&mut self, id: &str, label: &str, screen: &str, back: &str) {
+        self.keys.push_str(&format!(
+            "[key.{}]\nlabel = {}\narray = false\nswipeable = false\nopens = {{ screen = {}, return = {} }}\n\n",
+            q(id),
+            q(label),
+            q(screen),
+            q(back)
+        ));
+    }
+
+    fn screen(&mut self, layout: &str, name: &str, grid: &str, entries: &[(String, String)]) {
+        let texts: Vec<String> = entries.iter().map(|(_, e)| e.clone()).collect();
+        self.layout.push_str(&format!(
+            "\n[screen.{}]\nkeys = {}\nswipeable = false\narray = false\n",
+            q(name),
+            list(&texts)
+        ));
+        let slots: Vec<Slot> = entries
+            .iter()
+            .map(|(slot, e)| Slot {
+                slot: slot.clone(),
+                key: e
+                    .strip_prefix('@')
+                    .filter(|k| !k.is_empty())
+                    .unwrap_or(e)
+                    .to_string(),
+            })
+            .collect();
+        if self.first.is_empty() {
+            self.first = slots;
+        } else {
+            self.touch.push_str(&format!(
+                "\n[placement.{}.screens.{}]\ngrid = {}\nslots = {}\n",
+                q(layout),
+                q(name),
+                q(grid),
+                slot_map(&slots)
+            ));
+        }
+    }
+}
+
+fn pairs(items: &[(&str, &str)]) -> Vec<(String, String)> {
+    items
+        .iter()
+        .map(|(a, b)| ((*a).to_string(), (*b).to_string()))
+        .collect()
+}
+
+fn indic_numbers(profile: &Profile, digits: &[String], marks: &[String]) -> Screens {
+    let ascii: Vec<String> = (0..10).map(|d| d.to_string()).collect();
+    let d = if digits.len() == 10 { digits } else { &ascii };
+    let short = first_cluster(&nfc(&profile.name)).to_string();
+    let marks: Vec<String> = marks.iter().take(CENTER.len()).cloned().collect();
+    let mut groups: Vec<(String, String, String, Vec<String>)> = GROUPS
+        .iter()
+        .map(|(name, label, slot, items)| {
+            (
+                (*name).to_string(),
+                (*label).to_string(),
+                (*slot).to_string(),
+                items.iter().map(|s| (*s).to_string()).collect(),
+            )
+        })
+        .collect();
+    if !marks.is_empty() {
+        let label: String = marks.iter().take(2).cloned().collect();
+        groups.push((
+            "marks".to_string(),
+            label,
+            "@string/emoji".to_string(),
+            marks.clone(),
+        ));
+    }
+    let mut out = Screens::default();
+    out.opener("numbers", &d[1..4].concat(), "numbers", "stay");
+    out.opener("totext", &short, "main", "stay");
+    out.opener("math", "∑", "math", "stay");
+    for (name, label, _, _) in &groups {
+        out.opener(&format!("group-{name}"), label, name, "stay");
+    }
+    let lead = if marks.is_empty() {
+        "@emoji"
+    } else {
+        "@group-marks"
+    };
+    let mut pad = pairs(&[
+        ("n1", "@group-ops"),
+        ("n2", "@group-brackets"),
+        ("n3", d[1].as_str()),
+        ("n4", d[2].as_str()),
+        ("n5", d[3].as_str()),
+        ("n6", "@group-punct"),
+        ("n7", "@bksp"),
+        ("n8", "+"),
+        ("n9", "-"),
+        ("n10", d[4].as_str()),
+        ("n11", d[5].as_str()),
+        ("n12", d[6].as_str()),
+        ("n13", ","),
+        ("n14", "."),
+        ("n15", "@group-currency"),
+        ("n16", "@group-signs"),
+        ("n17", d[7].as_str()),
+        ("n18", d[8].as_str()),
+        ("n19", d[9].as_str()),
+        ("n20", "@group-quotes"),
+        ("n21", "@group-lines"),
+        ("n22", "@math"),
+        ("n23", "="),
+        ("n24", "*"),
+        ("n25", d[0].as_str()),
+        ("n26", "#"),
+        ("n27", "/"),
+        ("n28", "%"),
+        ("@string/symbols", "@totext"),
+        ("@string/emoji", lead),
+    ]);
+    pad.extend(pairs(&SPACE_ROW));
+    out.screen(&profile.id, "numbers", "numpad_center", &pad);
+    let tail = |back: &str| {
+        let mut t = pairs(&[
+            (back, "@numbers"),
+            ("n7", "@bksp"),
+            ("@string/symbols", "@totext"),
+        ]);
+        t.extend(pairs(&SPACE_ROW));
+        t
+    };
+    out.screen(&profile.id, "math", "numpad_center", &tail("n22"));
+    for (name, _, back, items) in &groups {
+        let mut entries: Vec<(String, String)> = CENTER
+            .iter()
+            .zip(items)
+            .map(|(slot, c)| ((*slot).to_string(), c.clone()))
+            .collect();
+        entries.extend(tail(back.as_str()));
+        out.screen(&profile.id, name, "numpad_center", &entries);
+    }
+    out
+}
+
+fn latin_numbers(profile: &Profile, letters: &[char]) -> Screens {
+    let abc: String = letters
+        .iter()
+        .take(3)
+        .flat_map(|c| c.to_uppercase())
+        .collect();
+    let mut out = Screens::default();
+    out.opener("symbols", "123", "symbols", "toggle");
+    out.opener("abc", &abc, "main", "stay");
+    out.opener("more", "<~+", "more-symbols", "stay");
+    out.opener("less", "@#$", "symbols", "stay");
+    out.opener("math", "∑", "math", "stay");
+    out.opener("tosymbols", "123", "symbols", "stay");
+    out.screen(&profile.id, "symbols", "latin", &pairs(&LATIN_SYMBOLS));
+    out.screen(&profile.id, "more-symbols", "latin", &pairs(&LATIN_MORE));
+    out.screen(&profile.id, "math", "numpad_latin", &pairs(&LATIN_MATH));
+    out
+}
 
 fn chars(items: &[char]) -> Vec<String> {
     items.iter().map(char::to_string).collect()
@@ -681,15 +933,11 @@ fn varga(
             q(&format!("{ra}{v}"))
         ));
     }
-    let label: String = if digits.len() == 10 {
-        digits[1..4].concat()
-    } else {
-        "123".to_string()
-    };
-    keys.push_str(&format!(
-        "[key.symbols]\nlabel = {}\narray = false\nopens = {{ screen = \"symbols\", return = \"toggle\" }}\n\n[key.\"-\"]\nlabel = \"-\"\narray = [\"–\", \"—\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\"]\n\n[key.\"$\"]\nlabel = \"$\"\narray = [\"€\", \"£\", \"¥\", \"¢\", \"\", \"\", \"\", \"\", \"\", \"\"]\n\n",
-        q(&label)
-    ));
+    if danda.is_none() {
+        keys.push_str("[key.\"-\"]\nlabel = \"-\"\narray = [\"–\", \"—\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\"]\n\n");
+    }
+    let numbers = indic_numbers(profile, &digits, &script_marks);
+    keys.push_str(&numbers.keys);
     keys.push_str(FIXED_KEYS);
 
     board.put("41", ".", false);
@@ -725,7 +973,7 @@ fn varga(
     if let Some(m) = &mod2 {
         board.put("50", m, false);
     }
-    board.put("@string/symbols", "symbols", false);
+    board.put("@string/symbols", "numbers", false);
     board.run(&consonants, 35, CONSONANT_SLOTS);
     if joined {
         board.put("52", "trakar", false);
@@ -739,28 +987,6 @@ fn varga(
         ("@string/enter", "enter"),
     ] {
         board.put(slot, key, false);
-    }
-
-    let mut symbol_screen = Vec::new();
-    let mut symbols = Vec::new();
-    for (slot, item) in INDIC_SYMBOLS {
-        let text = match item.strip_prefix('#') {
-            Some(d) if !d.is_empty() => match d.parse::<usize>().ok().and_then(|i| digits.get(i)) {
-                Some(digit) => digit.clone(),
-                None => continue,
-            },
-            _ => item.to_string(),
-        };
-        let key = text
-            .strip_prefix('@')
-            .filter(|k| !k.is_empty())
-            .unwrap_or(&text)
-            .to_string();
-        symbol_screen.push(text);
-        symbols.push(Slot {
-            slot: slot.to_string(),
-            key,
-        });
     }
 
     let mut extra = String::new();
@@ -790,16 +1016,21 @@ fn varga(
             q(&format!("{}{}", ra.clone().unwrap_or_default(), virama.clone().unwrap_or_default()))
         ));
     }
-    screens.push_str(&format!(
-        "[screen.symbols]\nkeys = {}\narray = false\n",
-        list(&symbol_screen)
-    ));
+    screens.push_str(numbers.layout.trim_start());
     let layout = format!(
         "{}{groups}{preview}\n[defaults]\narray = \"matras\"\n\n[array.matras]\nmode = \"append\"\nelements = {}\n\n{keys}\n{screens}",
         header(profile, &extra),
         list(&padded(wheel))
     );
-    Ok((layout, board.slots, symbols, None))
+    Ok(Built {
+        layout,
+        slots: board.slots,
+        symbols: slot_map(&numbers.first),
+        grid: None,
+        symbols_grid: "numpad_center",
+        symbols_screen: "numbers",
+        screens: numbers.touch,
+    })
 }
 
 fn balanced_rows(n: usize, hive: bool) -> Vec<usize> {
@@ -867,7 +1098,8 @@ fn alphabet(
     if cased {
         keys.push_str("[key.shift]\narray = false\nopens = { screen = \"shifted\" }\nlong_press = { lock = true }\n\n");
     }
-    keys.push_str("[key.symbols]\nlabel = \"123\"\narray = false\nopens = { screen = \"symbols\", return = \"toggle\" }\n\n");
+    let numbers = latin_numbers(profile, &roles.letters);
+    keys.push_str(&numbers.keys);
     keys.push_str(FIXED_KEYS);
     let mut board = Board::default();
     let mut grid = Vec::new();
@@ -913,11 +1145,20 @@ fn alphabet(
         ""
     };
     let layout = format!(
-        "{}\n[defaults]\narray = false\n\n{keys}\n[screen.main]\nkeys = {}\n\n{shifted}[screen.symbols]\nkeys = {LATIN_SYMBOLS}\n",
+        "{}\n[defaults]\narray = false\n\n{keys}\n[screen.main]\nkeys = {}\n\n{shifted}{}",
         header(profile, ""),
-        list(&board.screen)
+        list(&board.screen),
+        numbers.layout.trim_start()
     );
-    Ok((layout, board.slots, Vec::new(), Some((name, text))))
+    Ok(Built {
+        layout,
+        slots: board.slots,
+        symbols: slot_map(&numbers.first),
+        grid: Some((name, text)),
+        symbols_grid: "latin",
+        symbols_screen: "symbols",
+        screens: numbers.touch,
+    })
 }
 
 fn apply_moves(moves: &BTreeMap<String, String>, slots: &mut [Slot], warnings: &mut Vec<Message>) {
@@ -946,18 +1187,20 @@ fn slot_map(slots: &[Slot]) -> String {
     format!("{{ {} }}", items.join(", "))
 }
 
-fn touch(profile: &Profile, grids: (&str, &str), slots: &[Slot], symbols: &[Slot]) -> String {
-    let symbols = if symbols.is_empty() {
-        LATIN_SYMBOL_SLOTS.to_string()
-    } else {
-        slot_map(symbols)
-    };
+fn touch(
+    profile: &Profile,
+    grids: (&str, &str, &str),
+    slots: &[Slot],
+    symbols: &str,
+    screens: &str,
+) -> String {
     format!(
-        "# Generated by lipika's layout generator.\nversion = {}\n\n[placement.{}]\nmain_grid = {}\nsymbols_grid = {}\nsymbols_screen = \"symbols\"\nmain = {}\nsymbols = {}\n",
+        "# Generated by lipika's layout generator.\nversion = {}\n\n[placement.{}]\nmain_grid = {}\nsymbols_grid = {}\nsymbols_screen = {}\nmain = {}\nsymbols = {}\n{screens}",
         profile.version,
         q(&profile.id),
         q(grids.0),
         q(grids.1),
+        q(grids.2),
         slot_map(slots),
         symbols
     )

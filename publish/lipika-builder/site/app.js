@@ -308,7 +308,8 @@ function draw() {
     return;
   }
   const slots = slotsOf(touch, screen === "symbols" ? "symbols" : "main");
-  const keys = new Map((screens[screen] || screens.main || []).map((k) => [k.id, k]));
+  const shown = screen === "symbols" ? gridOf(touch, "symbols_screen") || "symbols" : screen;
+  const keys = new Map((screens[shown] || screens.main || []).map((k) => [k.id, k]));
   const board = $("keyboard");
   board.lang = $("language").value.trim();
   const width = board.clientWidth || 360;

@@ -35,4 +35,4 @@ License, version 3 or (at your option) any later version, as stated above.
 Writes `web/builder/grids.json`, the touch grids the builder draws keyboards on (G2), from the Android shell's `hive.toml`, so the drawing matches the phone. CI runs it and fails if the committed file is out of date.
 
 ## GRIDS and main (L36–L59)
-For the four grids the generator uses (Indic main and symbols, Latin main and symbols) it takes the portrait phone variant at the default size, moves the top row to zero, and writes every slot's position and size (in screen widths, rounded to four places) and the grid's height as compact, sorted JSON.
+For the grids the generator uses (Indic main and symbols, Latin main and symbols, and since K1 the two number pads `numpad_center` and `numpad_latin`) it takes the portrait phone variant at the default size, moves the top row to zero, and writes every slot's position and size (in screen widths, rounded to four places) and the grid's height as compact, sorted JSON.

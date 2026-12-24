@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 10
+version = 11
 
 [placement.gujarati]
 main_grid = "indic_main"
@@ -76,7 +76,7 @@ slots = { "n3" = "_", "n4" = "-", "n5" = "–", "n10" = "—", "n11" = "|", "n12
 
 [placement.gujarati.screens.indic]
 grid = "numpad_center"
-slots = { "n3" = "।", "n4" = "॥", "n5" = "ॐ", "n10" = "૱", "n11" = "૰", "n12" = "ૐ", "n23" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n3" = "।", "n4" = "॥", "n5" = "ॐ", "n10" = "૱", "n11" = "૰", "n12" = "ૐ", "@string/emoji" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [[grid.numpad_center_port_phone]]
 height = 0.4608

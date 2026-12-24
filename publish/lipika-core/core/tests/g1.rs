@@ -102,7 +102,7 @@ fn test_85_generated_brahmic_pack() {
     let array = ka.array.as_ref().expect("क has the vowel signs");
     assert_eq!(array.elements[0], "्");
     assert_eq!(array.elements[1], "ा");
-    for screen in ["trakar", "rafar", "symbols"] {
+    for screen in ["trakar", "rafar", "numbers", "math"] {
         assert!(e.layout().screens.contains_key(screen), "{screen}");
     }
     let touch = file(&generated.files, "touch.toml");
@@ -112,15 +112,51 @@ fn test_85_generated_brahmic_pack() {
             "placed key {id} is not on the main screen"
         );
     }
-    let symbols = &e.layout().screens["symbols"];
+    let numbers = &e.layout().screens["numbers"];
     for id in placed_keys(touch, "symbols") {
         assert!(
-            symbols.key(&id).is_some(),
-            "placed key {id} is not on the symbols screen"
+            numbers.key(&id).is_some(),
+            "placed key {id} is not on the numbers screen"
         );
     }
-    assert!(symbols.key("१").is_some());
+    assert!(numbers.key("१").is_some());
+    assert!(numbers.key("1").is_none(), "no Latin digits");
+    assert!(touch.contains("symbols_screen = \"numbers\""));
+    assert_eq!(
+        main.key("numbers").expect("numbers key").label.as_deref(),
+        Some("१२३")
+    );
+    assert_eq!(
+        numbers
+            .key("totext")
+            .expect("back to text")
+            .label
+            .as_deref(),
+        Some("हिं")
+    );
+    screens_match_placements(&e, touch);
+    let marks = &e.layout().screens["marks"];
+    assert!(marks.key("॥").is_some());
     assert!(generated.warnings.is_empty(), "{:?}", generated.warnings);
+}
+
+fn screens_match_placements(e: &Engine, touch: &str) {
+    let root: toml::Table = touch.parse().expect("touch.toml is TOML");
+    let placement = root["placement"].as_table().expect("placement");
+    let (_, entry) = placement.iter().next().expect("one placement");
+    let screens = entry["screens"].as_table().expect("screens");
+    assert!(screens.contains_key("math"));
+    for (name, place) in screens {
+        let screen = e
+            .layout()
+            .screens
+            .get(name)
+            .unwrap_or_else(|| panic!("no screen {name}"));
+        for id in place["slots"].as_table().expect("slots").values() {
+            let id = id.as_str().expect("key id");
+            assert!(screen.key(id).is_some(), "{id} is not on {name}");
+        }
+    }
 }
 
 #[test]
@@ -139,6 +175,13 @@ fn test_85_generated_alphabet_pack() {
     let touch = file(&generated.files, "touch.toml");
     assert!(touch.contains("main_grid = \"russian_test_main\""));
     assert!(touch.contains("[[grid.russian_test_main_port_phone]]"));
+    screens_match_placements(&e, touch);
+    let symbols = &e.layout().screens["symbols"];
+    assert_eq!(
+        symbols.key("abc").expect("back to text").label.as_deref(),
+        Some("АБВ")
+    );
+    assert!(symbols.key("math").is_some());
     assert_eq!(
         row_count(touch),
         5,
