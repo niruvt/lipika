@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 2
+version = 3
 format_version = 1
 
 [layout]
@@ -114,12 +114,12 @@ label = "'"
 array = ["‘", "’", "", "", "", "", "", "", "", ""]
 
 [key.trakar]
-label = "್ರ"
+label = "◌್ರ"
 array = false
 opens = { screen = "trakar" }
 
 [key.rafar]
-label = "ರ್"
+label = "ರ್◌"
 array = false
 opens = { screen = "rafar" }
 
@@ -161,8 +161,12 @@ array = false
 action = "emoji"
 array = false
 
+[key."ೃ"]
+label = "ೃ"
+array = ["ೢ", "ಋ", "ೃ", "ೠ", "", "", "ಽ", "", "", "ಌ"]
+
 [screen.main]
-keys = ["@.", "ಕ", "ಖ", "ಗ", "ಘ", "ಙ", "@bksp", "@,", "@ಾ", "ಚ", "ಛ", "ಜ", "ಝ", "ಞ", "@!", "ಟ", "ಠ", "ಡ", "ಢ", "ಣ", "@ಂ", "@?", "@ಅ", "ತ", "ಥ", "ದ", "ಧ", "ನ", "@ಎ", "@।", "ಪ", "ಫ", "ಬ", "ಭ", "ಮ", "@ೆ", "@\"", "ಯ", "ರ", "ಲ", "ವ", "ಶ", "@'", "ಷ", "ಸ", "ಹ", "ಳ", "ಕ್ಷ", "@ಃ", "@symbols", "ಜ್ಞ", "ಱ", "@trakar", "@rafar", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@.", "ಕ", "ಖ", "ಗ", "ಘ", "ಙ", "@bksp", "@,", "@ಾ", "ಚ", "ಛ", "ಜ", "ಝ", "ಞ", "@!", "ಟ", "ಠ", "ಡ", "ಢ", "ಣ", "@ಂ", "@?", "@ಅ", "ತ", "ಥ", "ದ", "ಧ", "ನ", "@ಎ", "@।", "ಪ", "ಫ", "ಬ", "ಭ", "ಮ", "@ೆ", "@\"", "ಯ", "ರ", "ಲ", "ವ", "ಶ", "@'", "ಷ", "ಸ", "ಹ", "ಳ", "ಕ್ಷ", "@ಃ", "@symbols", "ಜ್ಞ", "ಱ", "@trakar", "@rafar", "@ೃ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.trakar]
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "್ರ", others = "keep" }
@@ -171,7 +175,7 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "�
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "ರ್", others = "keep" }
 
 [screen.symbols]
-keys = ["1", "2", "3", "೧", "೨", "೩", "+", "@bksp", "4", "5", "6", "೪", "೫", "೬", "−", "7", "8", "9", "೭", "೮", "೯", "÷", "=", "#", "0", "*", ",", "೦", ".", "×", "%", "₹", "@$", "√", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", "\"", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "ॐ", "¶", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["1", "2", "3", "೧", "೨", "೩", "+", "@bksp", "4", "5", "6", "೪", "೫", "೬", "−", "7", "8", "9", "೭", "೮", "೯", "÷", "=", "#", "0", "*", ",", "೦", ".", "x", "%", "₹", "@$", "√", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
 array = false
 
 [physical]

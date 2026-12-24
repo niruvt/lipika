@@ -80,6 +80,8 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | T1 | Tamil pack (see "Milestone T1") | "Milestone T1" below; §3, §6 | layout and tests pass; on device | done |
 | G1 | Layout generator in the core; trust list in lipika (see "Milestone G1") | "Milestone G1" below; §3.1g, §3.6 | 83, 85 | done |
 | A8 | Swarachakra fidelity audit, emoji fixes, English swipe (see "Milestone A8") | "Milestone A8" below | report approved by the user; tests pass; on device | todo |
+| F1 | Language forms with the phone's own font: every layout asks for its language's OpenType forms (see "Milestone F1") | "Milestone F1" below; §3.1 `languages` | test; on device | todo |
+| F2 | Fonts for labels: shipped in packs or added by the user, off until enabled, with OpenType features (see "Milestone F2") | "Milestone F2" below; §3.1g | tests; on device | todo |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
 | D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | done |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences; on Linux: IBus engine, Fcitx5 add-on, XKB export | §5, §8, §13 | 10–16, 60 | done |
@@ -487,6 +489,22 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 3. **English swipe:** `LipikaIme.loadWords` returns early when suggestions are off, so with suggestions off no word list is loaded and swipe has nothing to decode. Load word lists when suggestions **or** swipe (or learning) is on. Check swipe end to end for English: `swipe_allowed`, swipeable keys, geometry sent, lexicon loaded.
 4. **Defaults:** suggestions, swipe and learning are **on** by default for new installs (learning data is encrypted); existing users keep their choices.
 5. Report device behaviour as **not checked on a device**.
+
+## Milestone F1: language forms with the phone's own font (after A8; user decision, 24 Dec 2026)
+
+1. **Every label is shaped in its layout's language**, with no font of lipika's own: key labels, chakra elements, previews, the suggestion bar and the layout menu entries use the layout's first `languages` entry as the text locale (on Android `Paint.setTextLocale`), so the system font's OpenType language system is chosen (`locl` and the language's own forms: Marathi forms for Marathi, Hindi forms for Hindi, and likewise for every pack). A font without that language system silently uses its default forms. Nothing is shown or configured; it is always on, for every pack that declares `languages`.
+2. Packs whose `languages` is missing or too general get it (BCP 47, e.g. `mr`, `hi`, `ne`, `sa`); a pack-check rule refuses a pack without `languages`.
+3. **Half-letter labels** use the dotted circle (U+25CC) as the stand-in consonant (`◌्र`, `र्◌`, already done in A8). If the dotted circle does not shape well on the user's phone, glyphs taken from a font or drawn icons follow later, optional, only when the user asks.
+4. Test: the label paint's locale follows the active layout (unit test of the shell's locale choice); report the look as not checked on a device.
+
+## Milestone F2: fonts for labels (after F1; user decision, 24 Dec 2026)
+
+1. **No font is enabled by default.** A font is used only after the user enables it in a language's display settings. Packs may ship fonts (under `fonts/`, listed in `pack.toml` with source and licence; fonts are added by the user, never fetched by Claude), but never enable them.
+2. **Fonts the user adds:** "Add font…" in a language's display settings picks a TTF or OTF file on the phone; it is copied into the app's storage and offered alongside the pack's fonts. A font can be removed again.
+3. **OpenType settings per language:** the language system always comes from the layout (F1); in addition the user may set feature tags (stylistic sets `ss01`–`ss20`, `onum`, `lnum`, `tnum`, `smcp` and any other four-letter tag, on or off) and, for variable fonts, axes (`wght` etc.). A tag the font lacks is silently ignored.
+4. The enabled font and its settings apply to key labels, chakra, previews and the suggestion bar of that language only; characters the font lacks fall back to the system font.
+5. Web keyboard and builder: the same through CSS (`@font-face`, `font-feature-settings`, `lang`). The Linux front ends draw with the desktop's font and are not affected.
+6. Spec: the pack format gets the font entries and the core checks them (file type, size limit, listed licence). Tests for the checks; the look is reported as not checked on a device.
 
 ## Milestone G2: lipika-builder (web) and community packs (after G1)
 

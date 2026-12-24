@@ -50,7 +50,7 @@ Punctuation, the āytam ஃ and the key ஸ்ரீ have `array = false`, so th
 Punctuation and quotes, the matra and vowel keys, the 18 consonants in alphabet order, ஃ, the Grantha letters with க்ஷ and ஸ்ரீ, the symbols key and the action keys. Where each sits is the placement file's business.
 
 ## Symbols screen (L150–L152)
-The symbols page of the other Indic layouts with the Tamil digits ௦–௯ beside the ASCII digits, Om ௐ, the Tamil number sign ௺, the number key ௰ and the fractions key in place of other scripts' signs.
+The symbols page of the other Indic layouts with the Tamil digits ௦–௯ beside the ASCII digits, Om ௐ, the Tamil number sign ௺, the number key ௰ and the fractions key in place of other scripts' signs. Since A8 `;` and `x` replace `"` and `×`, as in Swarachakra, and the screen also lists `¦` and `'`, which only the landscape grid places.
 
 ## Fractions screen (L154–L156)
 The whole Tamil Supplement block (U+11FC0–11FFF, 51 signs; user decision: a screen of its own, like the nukta screen) and the calendar and accounting signs ௳–௸, each as its own key without a wheel, so every sign is in sight. The order follows meaning: the fractions from three quarters down to one three-hundred-and-twentieth with the downscaling factor kiizh last; the eight grain measures nel … mukkuruni; money, weight and land measures (kaacu, panam, pon, varaakan, paaram, kuzhi, veli); the cultivation and land signs with day, month and year; the accounting signs (debit, credit, as above, traditional credit and number, current, and odd, spent, total, in possession, starting from); muthaliya, vakaiyaraa and the end-of-text sign. Then backspace, the fractions key back to the symbols, and the usual bottom row.

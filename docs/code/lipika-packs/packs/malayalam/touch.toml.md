@@ -37,8 +37,10 @@ Where a touchscreen keyboard puts each key of this layout (spec §3.1g, `role = 
 ## version (L31)
 The pack's version, the same as in `pack.toml`.
 
-## [placement.malayalam] (L33–L38)
+## [placement.malayalam] (L33–L39)
 Which grid the main and symbols screens use (`main_grid`, `symbols_grid`, named grids of `hive.toml`), which screen of the layout is its symbols screen, and two tables mapping each grid slot to the ID of the key that sits there (`main`, `symbols`). Slots are the old Swarachakra's key codes or `@string/…` names for the shared action keys; every key of the screen must have a slot (checked by the ABI test `the_android_hive_places_existing_keys`).
 
-## [wheel.malayalam] (L40–L41)
+Since A8: symbols slots 66 and 71 hold `;` and `x`, as in Swarachakra (the user's answer). `main_land` and `symbols_land` hold the slots that differ in landscape, where Swarachakra's grid has slots the portrait one lacks (main 38 and 123, symbols 135 and 47) and drops main 45; an empty ID leaves a slot free there. In landscape the symbols screen gets `¦` and `'`; slot 49 now holds the e-sign key െ and the dot reph ഻ moves to slot 121, as in Swarachakra.
+
+## [wheel.malayalam] (L41–L42)
 Wheel data for this layout's chakras, sent to the core with `SetWheel`: `per_key` start-angle overrides.

@@ -35,6 +35,7 @@ from pathlib import Path
 
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 LEVELS = [5, 4, 3, 2, 1]
+VARIANTS = ["port_phone", "port_tablet", "land_phone"]
 ARROW_W = 0.06
 COMPACT_ROWS = [0, 1, 2, 7, 8]
 LATIN_BASE = 0.084218
@@ -60,7 +61,7 @@ def grid(path):
             x += fraction(key.get(ANDROID + "horizontalGap"), gap_x)
             w = fraction(key.get(ANDROID + "keyWidth"), row_w)
             h = fraction(key.get(ANDROID + "keyHeight"), row_h)
-            if h > 0:
+            if h > 0 and w > 0:
                 slots.append({"slot": key.get(ANDROID + "codes"), "x": x, "y": y, "w": w, "h": h})
             x += w
         y += row_h + gap_y
@@ -131,12 +132,14 @@ def main(old_repo, out_path):
     old = Path(old_repo) / "app/src"
     hex_dir = old / "swarachakra/res/layout"
     grids = {}
-    for screen in ("default", "symbols"):
-        name = f"indic_{'main' if screen == 'default' else 'symbols'}_port_phone"
-        grids[name] = [grid(hex_dir / f"hex_port_phone_main_{screen}_themea_{n}.xml") for n in LEVELS]
+    for variant in VARIANTS:
+        for screen in ("default", "symbols"):
+            name = f"indic_{'main' if screen == 'default' else 'symbols'}_{variant}"
+            grids[name] = [grid(hex_dir / f"hex_{variant}_main_{screen}_themea_{n}.xml") for n in LEVELS]
     grids["compact_port_phone"] = [compact(g) for g in grids["indic_main_port_phone"]]
     latin = grid(old / "main/res/layout/port_english_default_themea.xml")
     grids["latin_port_phone"] = [latin]
+    grids["latin_land_phone"] = [grid(old / "main/res/layout/land_english_default_themea.xml")]
     grids["latin_symbols_port_phone"] = [latin_symbols(latin, grid(old / "main/res/layout/port_english_symbols_themea.xml"))]
     write(out_path, grids)
 

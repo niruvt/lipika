@@ -79,3 +79,14 @@ Compared for the nine languages with a Swarachakra language class (Marathi, Asom
 4. Keys lipika added where Swarachakra has icons or nothing (Marathi ZWJ-rafar on 51, Odia `ୟ` on 49, and others): keep them, or empty those slots?
 5. Bangla: `ব` twice as in Swarachakra, or `ৎ` on slot 29?
 6. Asomiya: keep the Assamese ra (ৰ) in `শ্ৰ`, `ত্ৰ`, which is correct for Assamese, or follow Swarachakra's Bengali ra?
+
+## Answers (user, 24 Dec 2026) and what was done
+
+1. Swarachakra's grids: done (portrait tablet, landscape phone, English landscape; landscape tablets use the landscape phone hive).
+2. `;` and `x`: done in every Indic pack.
+3. Dotted circle on trakar, rafar and eyelash-ra labels: done. Fonts and OpenType language forms: milestones F1 and F2.
+4. Keep Odia ୟ (49) and Asomiya ৎ (122) in portrait. In landscape both move to slot 38, as in Swarachakra.
+5. Bangla ব on 29, ৎ to 122: waits for open question 8 (a second key typing the same letter needs a spec change).
+6. Asomiya keeps ৰ.
+
+Also done: English symbols and more-symbols screens on the letter grid; Kannada and Telugu ṛ keys; Malayalam 49 `െ` and 121 `഻`. Punjabi needed nothing (already the normalised form).

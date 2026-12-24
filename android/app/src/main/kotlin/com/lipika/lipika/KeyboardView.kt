@@ -32,6 +32,7 @@ package com.lipika.lipika
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -136,7 +137,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
 
     private val screenWidth: Float get() = resources.displayMetrics.widthPixels.toFloat()
     private val screenHeight: Float get() = resources.displayMetrics.heightPixels.toFloat()
-    private val tablet: Boolean get() = resources.configuration.smallestScreenWidthDp >= TABLET_DP
+    private val tablet: Boolean
+        get() = (resources.configuration.screenLayout and Configuration.SCREENLAYOUT_SIZE_MASK) >= Configuration.SCREENLAYOUT_SIZE_LARGE
+    private val landscape: Boolean get() = screenWidth > screenHeight
     private var converting = false
     private var latinScript = true
     private val emoji: JSONObject? get() = state?.optJSONObject("emoji")
@@ -204,15 +207,20 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         }
         val own = placement.screens[screen]
         val symbols = screen == placement.symbolsScreen
+        val rowsPicked = own == null && !symbols && placement.mainRows.isNotEmpty()
+        val land = landscape && !rowsPicked
         val grid = when {
-            own != null -> hive.grid(own.grid, host.level)
-            symbols -> hive.grid(placement.symbolsGrid, host.level)
-            else -> hive.grid(placement.mainGrid, host.level)?.rows(placement.mainRows)
+            own != null -> hive.grid(own.grid, host.level, land, tablet)
+            symbols -> hive.grid(placement.symbolsGrid, host.level, land, tablet)
+            else -> hive.grid(placement.mainGrid, host.level, land, tablet)?.rows(placement.mainRows)
         }
-        val bySlot = own?.slots ?: if (symbols) placement.symbols else placement.main
+        val bySlot = (own?.slots ?: if (symbols) placement.symbols else placement.main).toMutableMap()
+        if (land && own == null) {
+            bySlot.putAll(if (symbols) placement.symbolsLand else placement.mainLand)
+        }
         val slotOfKey = HashMap<String, String>()
-        bySlot.forEach { (slot, key) -> slotOfKey[key] = slot }
-        val moved = if (symbols || own != null) emptyMap() else placement.mainSlots
+        bySlot.forEach { (slot, key) -> if (key.isNotEmpty()) slotOfKey[key] = slot }
+        val moved = if (symbols || own != null || land) emptyMap() else placement.mainSlots
         val slots = grid?.slots?.associate { s ->
             val m = moved[s.id]
             s.id to if (m == null) s else Slot(s.id, m.first, s.y, m.second, s.h)
@@ -744,7 +752,6 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val TABLET_LABEL_SP = 18f
         private const val LABEL_FILL = 0.9f
         private const val FALLBACK_HEIGHT = 0.4f
-        private const val TABLET_DP = 600
         private const val STRIP_DP = 40f
         private const val STRIP_SP = 16f
         private const val STRIP_INDIC_SP = 17f

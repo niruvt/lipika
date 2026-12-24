@@ -27,7 +27,7 @@
 // domain or under such terms as applicable law requires.  Wherever
 // copyright does hold, lipika is distributed under the GNU General Public
 
-use lipika_core::engine::Engine;
+use lipika_core::engine::*;
 
 const SHIPPED_LIST: &[u8] = include_bytes!("../../emoji/emoji-test.txt.gz");
 const SHIPPED_NAMES: &[u8] = include_bytes!("../../emoji/names-en.tsv.gz");
@@ -49,4 +49,189 @@ fn the_shipped_emoji_data_loads() {
     assert!(all.len() >= 8, "only {} emoji groups", all.len());
     let total: usize = all.iter().map(|g| g.emojis.len()).sum();
     assert!(total > 1000, "only {total} emoji");
+}
+
+const PACKS: [(&str, &[u8], &str); 12] = [
+    (
+        "asomiya",
+        include_bytes!("../../packs/asomiya/layout.toml"),
+        include_str!("../../packs/asomiya/touch.toml"),
+    ),
+    (
+        "bangla",
+        include_bytes!("../../packs/bangla/layout.toml"),
+        include_str!("../../packs/bangla/touch.toml"),
+    ),
+    (
+        "english",
+        include_bytes!("../../packs/english/layout.toml"),
+        include_str!("../../packs/english/touch.toml"),
+    ),
+    (
+        "gujarati",
+        include_bytes!("../../packs/gujarati/layout.toml"),
+        include_str!("../../packs/gujarati/touch.toml"),
+    ),
+    (
+        "hindi",
+        include_bytes!("../../packs/hindi/layout.toml"),
+        include_str!("../../packs/hindi/touch.toml"),
+    ),
+    (
+        "kannada",
+        include_bytes!("../../packs/kannada/layout.toml"),
+        include_str!("../../packs/kannada/touch.toml"),
+    ),
+    (
+        "malayalam",
+        include_bytes!("../../packs/malayalam/layout.toml"),
+        include_str!("../../packs/malayalam/touch.toml"),
+    ),
+    (
+        "marathi",
+        include_bytes!("../../packs/marathi/layout.toml"),
+        include_str!("../../packs/marathi/touch.toml"),
+    ),
+    (
+        "odia",
+        include_bytes!("../../packs/odia/layout.toml"),
+        include_str!("../../packs/odia/touch.toml"),
+    ),
+    (
+        "punjabi",
+        include_bytes!("../../packs/punjabi/layout.toml"),
+        include_str!("../../packs/punjabi/touch.toml"),
+    ),
+    (
+        "tamil",
+        include_bytes!("../../packs/tamil/layout.toml"),
+        include_str!("../../packs/tamil/touch.toml"),
+    ),
+    (
+        "telugu",
+        include_bytes!("../../packs/telugu/layout.toml"),
+        include_str!("../../packs/telugu/touch.toml"),
+    ),
+];
+const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
+const DEFAULTS: &[u8] = b"format_version = 1\n";
+const ROW: usize = 11;
+const KEY_SIZE: f32 = 100.0;
+const OFFSET: f32 = 100.0;
+
+fn engine(layout: &[u8]) -> Engine {
+    match Engine::new(ONE, &[layout], DEFAULTS) {
+        Ok(e) => e,
+        Err(errors) => panic!("engine rejected: {errors:?}"),
+    }
+}
+
+fn slot_maps(touch: &str) -> Vec<(String, String, toml::Table)> {
+    let root: toml::Table = touch.parse().expect("touch.toml is TOML");
+    let (_, entry) = root["placement"]
+        .as_table()
+        .and_then(|p| p.iter().next())
+        .expect("one placement");
+    let symbols = entry["symbols_screen"].as_str().expect("symbols_screen");
+    let mut out = Vec::new();
+    for (field, screen) in [
+        ("main", "main"),
+        ("main_land", "main"),
+        ("symbols", symbols),
+        ("symbols_land", symbols),
+    ] {
+        if let Some(map) = entry.get(field).and_then(|v| v.as_table()) {
+            out.push((field.to_string(), screen.to_string(), map.clone()));
+        }
+    }
+    if let Some(screens) = entry.get("screens").and_then(|v| v.as_table()) {
+        for (name, s) in screens {
+            let map = s["slots"].as_table().expect("slots").clone();
+            out.push((format!("screens.{name}"), name.clone(), map));
+        }
+    }
+    out
+}
+
+#[test]
+fn swarachakra_symbols_slots() {
+    for (id, _, touch) in PACKS {
+        if id == "english" {
+            continue;
+        }
+        for (field, _, map) in slot_maps(touch) {
+            if field == "symbols" {
+                assert_eq!(map["66"].as_str(), Some(";"), "{id}");
+                assert_eq!(map["71"].as_str(), Some("x"), "{id}");
+            }
+            if field == "symbols_land" {
+                assert_eq!(map["135"].as_str(), Some("\u{a6}"), "{id}");
+                assert_eq!(map["47"].as_str(), Some("'"), "{id}");
+            }
+        }
+    }
+}
+
+fn add_geometry(e: &mut Engine, screen: &str) {
+    let mut keys = Vec::new();
+    for (i, key) in e.layout().screens[screen].keys.iter().enumerate() {
+        let rect = RectPx {
+            x: OFFSET + (i % ROW) as f32 * KEY_SIZE,
+            y: OFFSET + (i / ROW) as f32 * KEY_SIZE,
+            width: KEY_SIZE,
+            height: KEY_SIZE,
+        };
+        keys.push((key.id.clone(), rect));
+    }
+    e.handle_event(Event::SetGeometry {
+        screen: screen.to_string(),
+        keyboard_rect: RectPx {
+            x: 0.0,
+            y: 0.0,
+            width: 1200.0,
+            height: 1200.0,
+        },
+        optical_center: PointPx { x: 600.0, y: 600.0 },
+        keys,
+        chakra_radius_px: 80.0,
+    });
+}
+
+fn tap(e: &mut Engine, id: &str) -> Vec<String> {
+    let screen = e.state().screen;
+    add_geometry(e, &screen);
+    let keys = &e.layout().screens[&screen].keys;
+    let i = keys
+        .iter()
+        .position(|k| k.id == id)
+        .unwrap_or_else(|| panic!("{id} not on {screen}"));
+    let x = OFFSET + ((i % ROW) as f32 + 0.5) * KEY_SIZE;
+    let y = OFFSET + ((i / ROW) as f32 + 0.5) * KEY_SIZE;
+    let mut actions = e.handle_event(Event::TouchDown { id: 1, x, y, t: 0 });
+    actions.extend(e.handle_event(Event::TouchUp { id: 1, x, y, t: 20 }));
+    actions
+        .into_iter()
+        .filter_map(|a| match a {
+            Action::Commit(text) => Some(text),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn english_symbols_and_more_symbols() {
+    let mut e = engine(PACKS[2].1);
+    tap(&mut e, "symbols");
+    assert_eq!(e.state().screen, "symbols");
+    assert_eq!(tap(&mut e, "%"), ["%"]);
+    assert_eq!(e.state().screen, "symbols");
+    tap(&mut e, "more");
+    assert_eq!(e.state().screen, "more-symbols");
+    assert_eq!(tap(&mut e, "\u{20b9}"), ["\u{20b9}"]);
+    assert_eq!(e.state().screen, "more-symbols");
+    tap(&mut e, "less");
+    assert_eq!(e.state().screen, "symbols");
+    tap(&mut e, "abc");
+    assert_eq!(e.state().screen, "main");
+    assert_eq!(tap(&mut e, "q"), ["q"]);
 }

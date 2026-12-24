@@ -498,10 +498,20 @@ fn the_android_hive_places_existing_keys() {
         let symbols = p["symbols_screen"].as_str().expect("symbols screen");
         for (screen, field) in [("main", "main"), (symbols, "symbols")] {
             let keys = &layout.screens[screen];
-            let placed = p[field].as_table().expect("slots");
-            for key in placed.values() {
-                let key = key.as_str().expect("key id");
-                assert!(keys.key(key).is_some(), "{id} {screen}: {key}");
+            let mut placed = std::collections::BTreeSet::new();
+            let land = format!("{field}_land");
+            for table in [Some(&p[field]), p.get(land.as_str())]
+                .into_iter()
+                .flatten()
+            {
+                for key in table.as_table().expect("slots").values() {
+                    let key = key.as_str().expect("key id");
+                    if key.is_empty() {
+                        continue;
+                    }
+                    assert!(keys.key(key).is_some(), "{id} {screen}: {key}");
+                    placed.insert(key);
+                }
             }
             assert_eq!(placed.len(), keys.keys.len(), "{id} {screen}");
         }

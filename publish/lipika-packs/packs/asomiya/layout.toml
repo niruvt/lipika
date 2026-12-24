@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 2
+version = 3
 format_version = 1
 
 [layout]
@@ -129,12 +129,12 @@ opens = { screen = "নুক্তা" }
 long_press = { lock = true }
 
 [key."ৰ-ফলা"]
-label = "্ৰ"
+label = "◌্ৰ"
 array = false
 opens = { screen = "ৰ-ফলা" }
 
 [key."ৰেফ"]
-label = "ৰ্"
+label = "ৰ্◌"
 array = false
 opens = { screen = "ৰেফ" }
 
@@ -189,7 +189,7 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "�
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "ৰ্", others = "keep" }
 
 [screen."চিহ্ন"]
-keys = ["1", "2", "3", "১", "২", "৩", "+", "@bksp", "4", "5", "6", "৪", "৫", "৬", "−", "7", "8", "9", "৭", "৮", "৯", "÷", "=", "#", "0", "*", ",", "০", ".", "×", "%", "₹", "@$", "√", "π", "~", "৽", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", "\"", "॥", "_", "@-", "^", "`", "|", "@চিহ্ন", "@", "™", "©", "®", "&", "ॐ", "¶", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["1", "2", "3", "১", "২", "৩", "+", "@bksp", "4", "5", "6", "৪", "৫", "৬", "−", "7", "8", "9", "৭", "৮", "৯", "÷", "=", "#", "0", "*", ",", "০", ".", "x", "%", "₹", "@$", "√", "π", "~", "৽", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@চিহ্ন", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
 array = false
 
 [physical]

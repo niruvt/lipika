@@ -34,22 +34,22 @@ License, version 3 or (at your option) any later version, as stated above.
 
 Reads the shell's visual configuration, `assets/shell/hive.toml` (spec §2: placement lives in the shell, keyed by key ID).
 
-## Slot, Grid, Placement (L35–L75)
-A slot is one place on a grid: its name and its rectangle as fractions of the screen width (x, w) and height (y, h). A grid is a list of slots and its total height. A placement says, for one layout, which grids it uses, which screen is its symbols screen, and which key ID sits in which slot. Since A7 it may also carry `mainSlots`: for single slots on the main screen only, a new x position and width (Hindi spreads its ज्ञ-row keys this way). Since T1 it may also carry `mainRows`: the rows of the main grid that the layout keeps (`main_rows`). A `ScreenPlacement` (T1) gives a further screen, neither main nor symbols, its own grid and slots (`screens.<name>`, read by `screens`); Tamil's fractions screen uses it.
+## Slot, Grid, Placement (L35–L77)
+A slot is one place on a grid: its name and its rectangle as fractions of the screen width (x, w) and height (y, h). A grid is a list of slots and its total height. A placement says, for one layout, which grids it uses, which screen is its symbols screen, and which key ID sits in which slot. Since A7 it may also carry `mainSlots`: for single slots on the main screen only, a new x position and width (Hindi spreads its ज्ञ-row keys this way). Since T1 it may also carry `mainRows`: the rows of the main grid that the layout keeps (`main_rows`). A `ScreenPlacement` (T1) gives a further screen, neither main nor symbols, its own grid and slots (`screens.<name>`, read by `screens`); Tamil's fractions screen uses it. Since A8 it may carry `mainLand` and `symbolsLand` (`main_land`, `symbols_land`): slots that hold another key, or none (an empty ID), in landscape, where Swarachakra's grid has slots the portrait one lacks.
 
 `Grid.rows` (T1) makes such a grid: rows are told apart by their slots' heights (rounded to four decimals), the kept rows move up so they follow each other at the grid's own row spacing, the others are dropped, and the grid gets shorter by the rows left out, the same way the compact grid is made from the hive. With no rows named, the grid stays as it is.
 
-## Hive (L77–L96)
+## Hive (L79–L98)
 Takes the JSON of the file and reads the chakra radius (a fraction of the smaller screen side, smaller on tablets), the start angle, the number of size levels and the default, and the Latin height table. The placement and wheel tables start as whatever the file holds (since R1, nothing). `overflow` says how far, in radii, a chakra may reach past the screen edges before the core moves it (0 when the file does not say).
 
-## setPacks and merged (L98–L112)
+## setPacks and merged (L100–L114)
 Since R1 each layout's placement and wheel data come from its pack's `touch.toml`, not from `hive.toml`. `setPacks` takes those files (as JSON) and rebuilds the placement and wheel tables from what `hive.toml` itself still holds plus every pack's tables; `merged` copies the tables' entries one after another, so a later file's entry for the same layout wins. The keyboard calls it on every rebuild, so a pack installed or removed meanwhile is seen at once. Packs may also bring touch grids (G2, made by the layout generator's alphabet and hive templates); they are merged over the shell's own grids the same way.
 
-## placement, widths, perKeyAngles and shareEmpty (L114–L152)
+## placement, widths, perKeyAngles and shareEmpty (L116–L156)
 Look up one layout's placement (with `widths` reading its optional `main_slots` table, each entry a table with `x` and `w`, and the optional `main_rows` list), its per-key wheel angles (Malayalam's എ wheel turned by 15°) and the keys whose empty wheel slots are shared (Japanese や and the 拗音 letters).
 
-## grid and latinScale (L154–L180)
-Indic grids have one version per size level. The Latin grid has one version; for other levels it is stretched vertically so its key height matches that level's Latin key height, as the old app scaled it.
+## grid and latinScale (L158–L186)
+Since A8 a grid is asked for with the screen's orientation and size: it takes the grid named for them (`_land_phone`, `_port_tablet`, …), else the landscape or portrait phone grid of the same orientation, else the portrait phone grid, so a grid without variants is stretched as before. Indic grids have one version per size level. The Latin grid has one version; for other levels it is stretched vertically so its key height matches that level's Latin key height, as the old app scaled it.
 
-## strings (L182–L184)
+## strings (L188–L190)
 Turns a JSON object into a map of texts.

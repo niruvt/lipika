@@ -72,6 +72,8 @@ class Placement(
     val mainSlots: Map<String, Pair<Float, Float>> = emptyMap(),
     val mainRows: List<Int> = emptyList(),
     val screens: Map<String, ScreenPlacement> = emptyMap(),
+    val mainLand: Map<String, String> = emptyMap(),
+    val symbolsLand: Map<String, String> = emptyMap(),
 )
 
 class Hive(json: JSONObject) {
@@ -122,6 +124,8 @@ class Hive(json: JSONObject) {
             widths(p.optJSONObject("main_slots")),
             p.optJSONArray("main_rows")?.let { rows -> (0 until rows.length()).map { rows.getInt(it) } } ?: emptyList(),
             screens(p.optJSONObject("screens")),
+            p.optJSONObject("main_land")?.let { strings(it) } ?: emptyMap(),
+            p.optJSONObject("symbols_land")?.let { strings(it) } ?: emptyMap(),
         )
     }
 
@@ -151,8 +155,10 @@ class Hive(json: JSONObject) {
         return (0 until list.length()).map { list.getString(it) }
     }
 
-    fun grid(name: String, level: Int): Grid? {
-        val list = grids.optJSONArray("${name}_port_phone") ?: return null
+    fun grid(name: String, level: Int, landscape: Boolean = false, tablet: Boolean = false): Grid? {
+        val orientation = if (landscape) "land" else "port"
+        val list = listOf("${orientation}_${if (tablet) "tablet" else "phone"}", "${orientation}_phone", "port_phone")
+            .firstNotNullOfOrNull { grids.optJSONArray("${name}_$it") } ?: return null
         val single = list.length() == 1
         val index = if (single) 0 else (level - 1).coerceIn(0, list.length() - 1)
         val scale = if (single) latinScale(level) else 1f

@@ -37,7 +37,9 @@ Where a touchscreen keyboard puts each key of this layout (spec §3.1g, `role = 
 ## version (L31)
 The pack's version, the same as in `pack.toml`.
 
-## [placement.hindi] (L33–L39)
+## [placement.hindi] (L33–L41)
 Which grid the main and symbols screens use (`main_grid`, `symbols_grid`, named grids of `hive.toml`), which screen of the layout is its symbols screen, and two tables mapping each grid slot to the ID of the key that sits there (`main`, `symbols`). Slots are the old Swarachakra's key codes or `@string/…` names for the shared action keys; every key of the screen must have a slot (checked by the ABI test `the_android_hive_places_existing_keys`).
 
 Hindi has no ळ, so since A7 (version 2) its rows close up: ष स ह is followed by क्ष and ज्ञ in slots 34 and 35, and the next row holds श्र त्र नुक्ता रकार ऱ्य रफार after the symbols key. `main_slots` gives those six keys width 0.116 each and spreads them with equal free space between the symbols key (ending at 0.146) and the row's right edge (0.992), starting at x 0.221; Marathi and the other layouts keep their rows.
+
+Since A8: symbols slots 66 and 71 hold `;` and `x`, as in Swarachakra (the user's answer). `main_land` and `symbols_land` hold the slots that differ in landscape, where Swarachakra's grid has slots the portrait one lacks (main 38 and 123, symbols 135 and 47) and drops main 45; an empty ID leaves a slot free there. In landscape the symbols screen gets `¦` and `'`; the main screen gets प्र (slot 38) and ॲ (123), keys only landscape shows, as in Marathi.

@@ -40,4 +40,8 @@ The pack's version, the same as in `pack.toml`.
 ## [placement.english] (L33–L38)
 Which grid the main and symbols screens use (`main_grid`, `symbols_grid`, named grids of `hive.toml`), which screen of the layout is its symbols screen, and two tables mapping each grid slot to the ID of the key that sits there (`main`, `symbols`). Slots are the old Swarachakra's key codes or `@string/…` names for the shared action keys; every key of the screen must have a slot (checked by the ABI test `the_android_hive_places_existing_keys`).
 
-Since A7 (version 2) the symbols screen uses its own grid, `latin_symbols`, as in Swarachakra: the digits 1–0 in row 1; ten keys `@ # $ _ \ * - = ( )` in row 2; in row 3 the shift slot left empty, then `! " ' : ; / ?` and backspace; and the letter screen's bottom row. The letter screen is unchanged.
+Since A8 (version 3) the symbols screen follows the modern Swarachakra and uses the letter grid itself (`symbols_grid = "latin"`): `1`–`0` on the top row; `@ # $ % & - * ( )` on the second; on the third the shift slot holds `<~+`, which opens the more-symbols screen, then `: ' " / , ! ?` and backspace; the symbols slot holds `ABC`, back to the letters. A7's own Latin symbols grid stays in `hive.toml` only for older English packs.
+
+## [placement.english.screens.more-symbols] (L40–L42)
+The more-symbols screen on the same letter grid: `` _ + = ` ; | £ € ₹ \ `` on the top row, `{ } [ ] © ® ™ < >` on the second, and on the third `@#$` in the shift slot (back to the symbols screen), then `^ · ~ : , ! ?`. The full stop, space row and `ABC` stay where they are on the symbols screen.
+
