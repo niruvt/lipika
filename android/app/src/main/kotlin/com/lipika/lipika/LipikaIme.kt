@@ -424,7 +424,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         val ic = currentInputConnection
         var changed = false
         ic?.beginBatchEdit()
-        if (heldSpace) {
+        if (heldSpace && actions.any { it.kind in TEXT_CHANGES }) {
             ic?.finishComposingText()
             heldSpace = false
         }
@@ -436,7 +436,9 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
                 ActionKind.DELETE_BEFORE -> ic?.deleteSurroundingText(action.text.length, 0)
                 ActionKind.STATE_CHANGED -> changed = true
                 ActionKind.REQUEST_TIMER -> handler.postAtTime({ fire(action.at) }, action.at)
-                ActionKind.FEEDBACK -> keyboard?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                ActionKind.FEEDBACK -> if (Prefs.vibrate(this)) {
+                    keyboard?.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                }
                 ActionKind.SAVE_USER_DATA -> save(action.bytes)
                 ActionKind.NEXT_LAYOUT -> changed = true
                 ActionKind.NEXT_INPUT_METHOD -> nextInputMethod()
@@ -542,6 +544,15 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         private const val PROMPT_PADDING_DP = 24
         private const val FOCUS_COLOR = 0x5533B5E5
         private const val SPACE_ALPHA = 0x66000000
+        private val TEXT_CHANGES = setOf(
+            ActionKind.COMMIT,
+            ActionKind.SET_COMPOSING,
+            ActionKind.FINISH_COMPOSING,
+            ActionKind.DELETE_BEFORE,
+            ActionKind.DELETE_SELECTION,
+            ActionKind.EDITOR_ACTION,
+            ActionKind.PASS_THROUGH,
+        )
         private val PLAIN_SETTINGS = "format_version = 1\n".toByteArray(Charsets.UTF_8)
     }
 }

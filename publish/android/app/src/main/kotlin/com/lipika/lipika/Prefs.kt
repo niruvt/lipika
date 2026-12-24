@@ -69,6 +69,7 @@ object Prefs {
     const val DEFAULT_BACKSPACE_QUICK = 300
     private const val LEARNING = "learning"
     private const val SWIPE = "swipe"
+    private const val VIBRATE = "vibrate"
     private const val DEFAULTS_ON = "defaults_on"
     private const val EMOJI = "emoji"
     private const val DELETE_CHOICE = "delete_choice"
@@ -344,6 +345,7 @@ object Prefs {
     const val LEARNING_FLAG = LEARNING
     const val SWIPE_FLAG = SWIPE
     const val EMOJI_FLAG = EMOJI
+    const val VIBRATE_FLAG = VIBRATE
 
     fun emoji(context: Context): Boolean = of(context).getBoolean(EMOJI, true)
 
@@ -360,6 +362,8 @@ object Prefs {
     }
 
     fun swipe(context: Context): Boolean = of(context).getBoolean(SWIPE, true)
+
+    fun vibrate(context: Context): Boolean = of(context).getBoolean(VIBRATE, true)
 
     fun learning(context: Context): Boolean = of(context).getBoolean(LEARNING, true)
 

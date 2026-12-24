@@ -65,6 +65,7 @@ class SettingsActivity : LipikaActivity() {
             flag(R.string.swipe, Prefs.SWIPE_FLAG, Prefs.swipe(this)),
             flag(R.string.learning, Prefs.LEARNING_FLAG, Prefs.learning(this)),
             flag(R.string.emoji, Prefs.EMOJI_FLAG, Prefs.emoji(this)),
+            flag(R.string.vibrate, Prefs.VIBRATE_FLAG, Prefs.vibrate(this)),
             quickChoice(),
             outlined(R.string.forget_learning) { button ->
                 UserKey.forget(this)

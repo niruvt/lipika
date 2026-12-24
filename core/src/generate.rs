@@ -1128,7 +1128,7 @@ fn alphabet(
         .any(|c| c.to_uppercase().collect::<String>() != c.to_string());
     let mut keys = String::new();
     if cased {
-        keys.push_str("[key.shift]\narray = false\nopens = { screen = \"shifted\" }\nlong_press = { lock = true }\n\n");
+        keys.push_str("[key.shift]\nlabel = \"⇧\"\narray = false\nopens = { screen = \"shifted\" }\nlong_press = { lock = true }\n\n");
     }
     let numbers = latin_numbers(profile, &roles.letters);
     keys.push_str(&numbers.keys);

@@ -158,3 +158,35 @@ fn the_urdu_layout_is_right_to_left_with_its_own_digits() {
         }
     }
 }
+
+#[test]
+fn urdu_function_keys_sit_where_the_common_template_puts_them() {
+    let template = [
+        ("@string/backspace", 0.856, 0.11875),
+        ("@string/symbols", 0.00875, 0.135),
+        ("@string/emoji", 0.14725, 0.0925),
+        ("@string/previous_layout", 0.24325, 0.06),
+        ("@string/space", 0.30675, 0.3865),
+        ("@string/next_layout", 0.69675, 0.06),
+        ("@string/enter", 0.85625, 0.135),
+    ];
+    let root: toml::Table = URDU_TOUCH.parse().expect("touch.toml is TOML");
+    let grids = root["grid"]["urdu_main_port_phone"]
+        .as_array()
+        .expect("Urdu grid");
+    for grid in grids {
+        let slots = grid["slots"].as_array().expect("slots");
+        for (name, x, w) in template {
+            let slot = slots
+                .iter()
+                .find(|s| s["slot"].as_str() == Some(name))
+                .unwrap_or_else(|| panic!("{name} in the Urdu grid"));
+            let at = slot["x"].as_float().expect("x");
+            let width = slot["w"].as_float().expect("w");
+            assert!(
+                (at - x).abs() < 1e-4 && (width - w).abs() < 1e-4,
+                "{name} at {at} width {width}, template {x} width {w}"
+            );
+        }
+    }
+}

@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 7
+version = 8
 format_version = 1
 
 [layout]
@@ -45,6 +45,7 @@ word_sources = [{ file = "en-freq.txt.gz", format = "freq", role = "words" }]
 array = false
 
 [key.shift]
+label = "⇧"
 array = false
 opens = { screen = "shifted" }
 long_press = { lock = true }

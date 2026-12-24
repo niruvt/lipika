@@ -30,7 +30,7 @@
 
 id = "english"
 name = "English"
-version = 7
+version = 8
 licence = "GPL-3.0-or-later"
 
 [[imported]]
