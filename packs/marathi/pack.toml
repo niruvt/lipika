@@ -30,7 +30,7 @@
 
 id = "marathi"
 name = "मराठी"
-version = 4
+version = 5
 licence = "GPL-3.0-or-later"
 
 [[imported]]
@@ -100,3 +100,8 @@ path = "Mukta-SemiBold.ttf"
 licence = "OFL-1.1"
 source = "Mukta 2.538 by Girish Dalvi, Ek Type (https://github.com/EkType/Mukta), supplied by the user"
 notes = "a label font offered in settings, never enabled by default (F2)"
+
+[[imported]]
+path = "OFL.txt"
+licence = "OFL-1.1"
+source = "The licence of the Mukta fonts, https://github.com/EkType/Mukta/blob/master/OFL.txt"

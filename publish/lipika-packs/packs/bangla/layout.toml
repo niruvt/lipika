@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 4
+version = 5
 format_version = 1
 
 [layout]
@@ -179,6 +179,12 @@ array = false
 [key.va]
 label = "ব"
 
+[key.vaphala]
+label = "ব্র"
+
+[key.vareph]
+label = "র্ব"
+
 [screen.main]
 keys = ["@.", "ক", "খ", "গ", "ঘ", "ঙ", "@bksp", "@,", "@া", "চ", "ছ", "জ", "ঝ", "ঞ", "@!", "ট", "ঠ", "ড", "ঢ", "ণ", "@ং", "@?", "@অ", "ত", "থ", "দ", "ধ", "ন", "@ঁ", "@।", "প", "ফ", "ব", "ভ", "ম", "@্য", "@\"", "@ৃ", "@va", "য", "র", "ল", "শ", "@'", "ষ", "স", "হ", "ৎ", "ক্ষ", "জ্ঞ", "@ঃ", "@চিহ্ন", "শ্র", "ত্র", "@নুক্তা", "@র-ফলা", "@রেফ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
@@ -186,10 +192,10 @@ keys = ["@.", "ক", "খ", "গ", "ঘ", "ঙ", "@bksp", "@,", "@া", "চ", "
 generate = { base = "main", map = { "ড" = "ড়", "ঢ" = "ঢ়", "য" = "য়" }, add = ["@়"], others = "drop" }
 
 [screen."র-ফলা"]
-generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "্র", others = "keep" }
+generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "্র", map = { "va" = "@vaphala" }, others = "keep" }
 
 [screen."রেফ"]
-generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "র্", others = "keep" }
+generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "র্", map = { "va" = "@vareph" }, others = "keep" }
 
 [screen."চিহ্ন"]
 keys = ["1", "2", "3", "১", "২", "৩", "+", "@bksp", "4", "5", "6", "৪", "৫", "৬", "−", "7", "8", "9", "৭", "৮", "৯", "÷", "=", "#", "0", "*", ",", "০", ".", "x", "%", "₹", "@$", "√", "π", "~", "৽", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@চিহ্ন", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
