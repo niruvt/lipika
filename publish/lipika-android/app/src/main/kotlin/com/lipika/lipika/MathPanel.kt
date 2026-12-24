@@ -34,6 +34,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import android.view.MotionEvent
+import java.util.zip.GZIPInputStream
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -96,8 +97,26 @@ class MathPanel(private val owner: KeyboardView) {
         }.take(SEARCH_MAX)
     }
 
+    private val extraNames: Map<String, String> by lazy {
+        val out = HashMap<String, StringBuilder>()
+        runCatching {
+            GZIPInputStream(owner.context.assets.open(MATH_NAMES)).bufferedReader().useLines { lines ->
+                for (line in lines) {
+                    if (line.startsWith("#") || line.isBlank()) continue
+                    val fields = line.split(';').map { it.trim() }
+                    if (fields.size < 7 || fields[0].contains("..")) continue
+                    val text = fields[0].split(' ').joinToString("") { hex ->
+                        String(Character.toChars(hex.toInt(16)))
+                    }
+                    out.getOrPut(text) { StringBuilder() }.append(fields[3]).append(' ').append(fields[5]).append(' ')
+                }
+            }
+        }
+        out.mapValues { it.value.toString().lowercase() }
+    }
+
     private fun names(text: String): String {
-        val out = StringBuilder()
+        val out = StringBuilder(extraNames[text] ?: "")
         var i = 0
         while (i < text.length) {
             val cp = text.codePointAt(i)
@@ -268,6 +287,7 @@ class MathPanel(private val owner: KeyboardView) {
     }
 
     companion object {
+        private const val MATH_NAMES = "math/MathClassEx.txt.gz"
         private const val ROWS = 5
         private const val COLUMNS = 8
         private const val HEAD = 0

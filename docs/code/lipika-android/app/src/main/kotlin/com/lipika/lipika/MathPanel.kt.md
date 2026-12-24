@@ -34,20 +34,20 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The math keyboard (K1 preview), drawn by the app over the pad area of the layout's `math` screen; the screen's own keys (the way back to the numbers or symbols screen, back-to-text, space, enter, backspace) stay on top of it.
 
-## MathPanel, state, recents and everything (L40–L76)
+## MathPanel, state, recents and everything (L41–L77)
 Remembers the chosen letter and Greek styles, scrolling, a pending long press, search mode and query, and the cells laid out last. Recent symbols are kept in the settings (at most 24). `everything` is every symbol of every category in every style, for search.
 
-## items, found and names (L78–L108)
-A category's symbols in its current style. Search looks up each symbol's Unicode name (Android's own copy of the names, read character by character) and keeps symbols whose name contains every word typed.
+## items, found, extraNames and names (L79–L127)
+A category's symbols in its current style. Search looks up each symbol's Unicode name (Android's own copy of the names, read character by character) and keeps symbols whose name contains every word typed. Since K1 item 7 the search also knows the entity names and descriptions of UTR #25's MathClassEx (from `assets/math/MathClassEx.txt.gz`, read once when first searched): each line's entity name (`le`, `infin` …) and description (`less-than-or-equal`, `/infty` …) are added to the names of its character, so `infin` finds ∞.
 
-## layout (L110–L182)
+## layout (L129–L201)
 One row at the top holds the search button, stopping before any key of the screen (backspace). Below it everything scrolls as one list, no category bar: variants of a held symbol (while open), recent symbols, then the ten categories one after another, each with a small heading; Greek and letter styles start with their style switches. Cells under a key of the screen are left out. In search mode the panel shows a back arrow, the query, a row of results and three rows of small letter keys with space and delete.
 
-## remember, draw and inset (L184–L232)
+## remember, draw and inset (L203–L251)
 Typing a symbol makes it the first recent. Headings are drawn small and faint at the left; the chosen style and the query get a rounded highlight; symbols are drawn through the layout's `Labels`, so a chosen math font applies.
 
-## touch (L234–L268)
+## touch (L253–L287)
 A drag scrolls the list; a tap types a symbol, picks a style or a letter of the query, or opens and closes search; holding a symbol with variants for 0.4 s shows them at the top of the list.
 
-## companion (L270–L294)
+## companion (L289–L314)
 Sizes, kinds of cells, timings, the recents' setting name and the search and back marks (plain characters, no emoji).
