@@ -192,9 +192,8 @@ fn name(table: &[u8], id: u16) -> Option<String> {
 }
 
 fn utf16(raw: &[u8]) -> Option<String> {
-    let units: Vec<u16> = raw
-        .chunks_exact(2)
-        .map(|c| u16::from_be_bytes([c[0], c[1]]))
+    let units: Vec<u16> = (0..raw.len() / 2)
+        .map(|i| u16::from_be_bytes([raw[2 * i], raw[2 * i + 1]]))
         .collect();
     String::from_utf16(&units).ok()
 }
