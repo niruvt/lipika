@@ -506,7 +506,15 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
    - **Global, by script:** Settings → Fonts lists every Unicode script (Script property: everything that counts as Devanagari, Arabic, Latin …) used by the installed layouts. Each script may get one font from the installed packs' fonts and the user's own, with its own feature tags and axes. Example: Latin = New Computer Modern with `onum`, Devanagari = Mukta with `ss03`; the Marathi number screen then shows old-style Latin digits while everything else is Mukta.
    - **Per language, override:** a language's display settings may set another font for its own script (Awami Nastaliq for Urdu over a global Amiri for Arabic; Shobhika for Marathi over a global Mukta), or keep the global font and change only its feature tags and axes.
    - **Which script a character belongs to:** its Script property. Shared characters whose Script_Extensions include the language's script (danda, double danda, Vedic signs …) follow that script. ASCII digits and other Latin characters always follow Latin, on every layout.
-   - **Order for each character:** the language's override, then the global font for its script, then the phone's font; whenever a font lacks a character, the next one is used.
+   - **Shared characters, per-language switches (user decision, 24 Dec 2026):**
+     - *Digits* 0–9: off by default, so Latin's font; on uses the language's font.
+     - *Punctuation* (`, . ; : ! ? ( ) [ ] { } - – — … ' " ‘ ’ “ ”`): on by default, so the language's font; off uses Latin's.
+     - *Shared script marks* (Script_Extensions: danda, ، ؟, 、。「」ー …): on by default, so the language's script; off uses the font of the script whose block holds the mark (the danda: Devanagari).
+     - *Other symbols* (`& @ # * \ ₹ $ € © ® ™ ° •` and the like): always Latin's font.
+   - **Math, a global slot of its own:** characters with the Unicode Math property (`+ − × ÷ = < > ± …`) use the chosen math font on every layout, before any script font; the user picks its face (serif book, serif bold, sans). Test fonts in the English pack (offered globally like every pack font): NewCMMath-Book, NewCMMath-Bold, NewCMSansMath-Regular (GUST Font License, supplied by the user, in `packs/english/imported/`). Unset: the script and phone fonts as usual.
+   - **Never switchable:** combining marks, ZWJ, ZWNJ and variation selectors follow the character before them; emoji always use the phone's emoji font.
+   - **Han:** Japanese, Chinese and Korean share the script; the language override plus the forced language forms give each its own glyphs.
+   - **Order for each character:** math font (Math characters only), then the language's override, then the global font for its script, then the phone's font; whenever a font lacks a character, the next one is used.
    - **Language forms stay forced:** the layout's OpenType language system (F1) is applied whichever level supplied the font.
    - Applies to key labels, chakra, previews and the suggestion bar.
 5. Web: the builder's preview carries the language (`lang`); fonts on the web wait until there is a web keyboard page. The Linux front ends draw with the desktop's font and are not affected.
