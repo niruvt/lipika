@@ -44,7 +44,7 @@ val coreRoot = providers.environmentVariable("LIPIKA_CORE").map { File(it) }.get
 val releaseStore = providers.environmentVariable("ANDROID_KEYSTORE_FILE").orNull
 val coreAssets = layout.buildDirectory.dir("generated/coreAssets")
 val packsRoot = providers.environmentVariable("LIPIKA_PACKS").map { File(it) }.getOrElse(repoRoot.absoluteFile)
-val appVersion = "0.4.0"
+val appVersion = "0.5.0"
 
 class Bundle(val id: String, val appId: String, val appName: String, val version: String, val packs: List<String>) {
     val flavour: String = id.split('-').mapIndexed { i, part -> if (i == 0) part else part.replaceFirstChar { it.uppercase() } }.joinToString("")
