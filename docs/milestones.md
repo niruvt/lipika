@@ -82,8 +82,10 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | A8 | Swarachakra fidelity audit, emoji fixes, English swipe (see "Milestone A8") | "Milestone A8" below | report approved by the user; tests pass; on device | done |
 | F1 | Language forms with the phone's own font: every layout asks for its language's OpenType forms (see "Milestone F1"; done together with F2) | "Milestone F1" below; §3.1 `languages`, §3.1g | test; on device | done |
 | F2 | Fonts for labels: shipped in packs or added by the user, off until enabled, with OpenType features (see "Milestone F2") | "Milestone F2" below; §3.1g | tests; on device | done |
+| X1 | Anonymous publishing: the lipika repos are written only by the org's GitHub App from the workshop; fresh start at 0.1.0 (see "Milestone X1") | "Milestone X1" below | a publish run by `lipika-bot[bot]` | todo |
 | W1 | Chakra wheel: size follows the keys, and only a wheel whose letters would be cut off is moved, towards the opposite corner, while the swipe still starts at the key (see "Milestone W1") | "Milestone W1" below; §5 geometry | tests; on device | todo |
 | E1 | Smart enter: the field's action (Go, Search, Send, Next, Done) instead of a line break where the field asks for it (see "Milestone E1") | "Milestone E1" below; §5 | tests; on device | todo |
+| RT1 | Right-to-left and Arabic script support in core and Android, before any Arabic-script layout (see "Milestone RT1") | "Milestone RT1" below; §3, §5, §6 | tests; on device | todo |
 | K1 | Math keyboard (built in, like emoji), numbers pad, math-only symbols and Latin digits off the language layouts; preview build first (see "Milestone K1") | "Milestone K1" below; §3.1g | user's approval of the preview on a phone; tests | in progress |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
 | R2 | F-Droid ready: plain and bundle apps buildable by F-Droid from source (see "Milestone R2") | "Milestone R2" below | F-Droid recipe builds in CI; user submits | todo |
@@ -534,6 +536,28 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
    - raw validation messages never reach the user: the dialog shows one translatable sentence, the details go to the log;
    - tests: a pack with an unknown role installs and the entry is ignored; a pack with a higher `format` gives the update message.
 9. **Fix: enter after a pick keeps the space** (user report, 24 Dec 2026; the T1 rule exists but fails). The core removes the provisional space only while `before_cursor` equals the text stored at the pick, exactly. The mirror appends committed text without trimming, so with about 250 or more characters before the cursor the stored text is longer than the 256-character context Android sends back after the pick (`set_before_cursor` trims), the comparison fails and enter keeps `word ` + line break. Short texts work. Fix: trim in the mirror too (one rule for both paths), or compare only the end (the text still ends with the picked word and its space, and nothing was typed since). Tests: a pick after more than 256 characters, a context update, then enter gives no space; the same with a short text; Japanese unchanged. Check on a device as well, since another context path may differ.
+
+## Milestone X1: anonymous publishing and a fresh start (first; user decision, 24 Dec 2026)
+
+**Why:** pushes from the sessions use the user's GitHub login, so every CI run in the lipika repos shows "triggered by" the user and the Activity tab shows the user pushing. Commits (author Claude) and releases (`github-actions[bot]`) are already anonymous.
+1. **One writer:** sessions never push to the lipika repos again. They write product files only in the workshop's `publish/<repo>/` trees (already used for staging) and commit there. A workshop workflow `publish.yml`, on pushes to `main` that change `publish/<repo>/`, runs that tree's checks, then pushes the tree to `lipika-keyboard/<repo>` with a token of the org's GitHub App (`lipika-bot`), as one commit authored `Claude <noreply@anthropic.com>`, whose message is the line `Publish: <one line>` from the workshop commit (a commit changing `publish/` without that line fails the check). Every public push and CI run then shows `lipika-bot[bot]`.
+2. The App needs write access to the three repos' contents and workflows; its id and key become workshop secrets (user adds `PUBLISH_APP_CLIENT_ID`, `PUBLISH_APP_PRIVATE_KEY`; the existing release App may be reused).
+3. **Fresh start:** the user deletes and recreates `lipika-core`, `lipika-android`, `lipika-packs` empty (secrets are lost with a deleted repo: the user re-adds them from the checklist the session gives). The first publish pushes each tree as a single commit; the pack page and releases are rebuilt by CI.
+4. **One version until the public release (user decision):** the app stays `0.1.0` and the core `0.1.0`. Each publish rebuilds the release `v0.1.0` in place (the release job replaces the assets and moves the tag to the new commit; the "only the latest release" rule already holds). Pack versions keep rising, since the phone uses them to update packs. Raising versions starts again with the public release.
+5. `CLAUDE.md`'s "Lipika repositories" section is rewritten for this flow (with the user's approval of the wording).
+6. Test the whole flow against a throwaway repo in the org before the real switch.
+
+## Milestone RT1: right-to-left and Arabic script (before any Arabic-script layout; user decision, 24 Dec 2026)
+
+Study first and report what is needed, then implement: UAX #9 (bidi), UTR #53 (Arabic mark rendering and the AMTRA order of marks), UAX #29 (word boundaries, ZWNJ inside words), the Arabic chapter of the Unicode core specification, and what HarfBuzz does on its own (shaping, joining, mark positioning, mirroring), so lipika adds only what HarfBuzz and the phone do not.
+1. **Direction:** a layout's direction follows its script (ICU4X); key positions stay as each layout defines them, labels and previews are drawn right to left; the suggestion bar and previews give each word its own direction.
+2. **Cursor:** arrow keys move visually on right-to-left layouts; the core's text before the cursor stays in logical order.
+3. **Marks:** combining marks (harakat, hamza above and below, wavy hamza, honorific marks) are labelled on a dotted circle (U+25CC); typed marks are put into canonical order, and the core emits the composed letters (NFC: آ, أ, ۂ, ۓ …).
+4. **Joining controls:** ZWNJ (Persian half space) and tatweel as keys where a language needs them; ZWNJ counts as part of a word for suggestions and swipe.
+5. **Digits:** each language's own digits on its numbers screen and its numbers key label: Urdu and Kashmiri (and Persian) U+06F0–06F9 with the Urdu forms ۴ ۶ ۷ through the forced language forms of F1 (Persian gets its own forms the same way); Arabic U+0660–0669.
+6. **Fonts:** Awami Nastaliq for Urdu, Kashmiri and Persian, Amiri for Arabic, in the respective packs; the user adds the font files (SIL Open Font License). Nastaliq is tall: the suggestion bar, previews and key labels take their height from the font's own metrics, so nothing is cut off.
+7. **Swipe and suggestions** on right-to-left grids: path matching does not depend on direction; tests with Arabic-script words.
+8. Tests for each item; the look as not checked on a device.
 
 ## Milestone W1: wheel size and placement (after F2; user report, 24 Dec 2026)
 
