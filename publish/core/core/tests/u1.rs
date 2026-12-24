@@ -126,3 +126,35 @@ fn other_endings_and_letters_are_left_alone() {
     assert_eq!(type_after("کو", "space"), [Action::Commit(" ".to_string())]);
     assert_eq!(type_after("کی", "م"), [Action::Commit("م".to_string())]);
 }
+
+const URDU: &[u8] = include_bytes!("../../packs/urdu/layout.toml");
+const URDU_TOUCH: &str = include_str!("../../packs/urdu/touch.toml");
+
+#[test]
+fn the_urdu_layout_is_right_to_left_with_its_own_digits() {
+    let parsed = parse_layout(URDU).expect("Urdu layout parses");
+    let layout = parsed.value;
+    assert_eq!(layout.direction, lipika_core::layout::TextDirection::Rtl);
+    let main = &layout.screens["main"];
+    for c in ["ا", "ٹ", "ں", "ے", "۔", "\u{064E}"] {
+        assert!(main.key(c).is_some(), "{c} on the main screen");
+    }
+    let numbers = &layout.screens["numbers"];
+    assert!(numbers.key("۱").is_some());
+    assert!(numbers.key("1").is_none(), "no ASCII digits");
+    assert!(layout.screens["arabic"].key("؟").is_some());
+    let root: toml::Table = URDU_TOUCH.parse().expect("touch.toml is TOML");
+    let placement = root["placement"]["urdu"].as_table().expect("placement");
+    for (field, screen) in [("main", "main"), ("symbols", "numbers")] {
+        for id in placement[field].as_table().expect("slots").values() {
+            let id = id.as_str().expect("key id");
+            assert!(layout.screens[screen].key(id).is_some(), "{id} on {screen}");
+        }
+    }
+    for (name, place) in placement["screens"].as_table().expect("screens") {
+        for id in place["slots"].as_table().expect("slots").values() {
+            let id = id.as_str().expect("key id");
+            assert!(layout.screens[name].key(id).is_some(), "{id} on {name}");
+        }
+    }
+}
