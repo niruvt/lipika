@@ -82,8 +82,11 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | A8 | Swarachakra fidelity audit, emoji fixes, English swipe (see "Milestone A8") | "Milestone A8" below | report approved by the user; tests pass; on device | done |
 | F1 | Language forms with the phone's own font: every layout asks for its language's OpenType forms (see "Milestone F1"; done together with F2) | "Milestone F1" below; §3.1 `languages`, §3.1g | test; on device | todo |
 | F2 | Fonts for labels: shipped in packs or added by the user, off until enabled, with OpenType features (see "Milestone F2") | "Milestone F2" below; §3.1g | tests; on device | todo |
+| E1 | Smart enter: the field's action (Go, Search, Send, Next, Done) instead of a line break where the field asks for it (see "Milestone E1") | "Milestone E1" below; §5 | tests; on device | todo |
 | K1 | Math keyboard (built in, like emoji), numbers pad, math-only symbols and Latin digits off the language layouts; preview build first (see "Milestone K1") | "Milestone K1" below; §3.1g | user's approval of the preview on a phone; tests | in progress |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
+| R2 | F-Droid ready: plain and bundle apps buildable by F-Droid from source (see "Milestone R2") | "Milestone R2" below | F-Droid recipe builds in CI; user submits | todo |
+| R3 | More ABIs: armeabi-v7a and x86_64 besides arm64-v8a (see "Milestone R3") | "Milestone R3" below | CI | todo |
 | D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | done |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences; on Linux: IBus engine, Fcitx5 add-on, XKB export | §5, §8, §13 | 10–16, 60 | done |
 | E1 | Enhanced InScript (IS 16350) on physical keyboards: physical screens per level (see "Milestone E1") | §8.13 | 84 | done |
@@ -531,6 +534,15 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
    - tests: a pack with an unknown role installs and the entry is ignored; a pack with a higher `format` gives the update message.
 9. **Fix: enter after a pick keeps the space** (user report, 24 Dec 2026; the T1 rule exists but fails). The core removes the provisional space only while `before_cursor` equals the text stored at the pick, exactly. The mirror appends committed text without trimming, so with about 250 or more characters before the cursor the stored text is longer than the 256-character context Android sends back after the pick (`set_before_cursor` trims), the comparison fails and enter keeps `word ` + line break. Short texts work. Fix: trim in the mirror too (one rule for both paths), or compare only the end (the text still ends with the picked word and its space, and nothing was typed since). Tests: a pick after more than 256 characters, a context update, then enter gives no space; the same with a short text; Japanese unchanged. Check on a device as well, since another context path may differ.
 
+## Milestone E1: smart enter (after F2; user report, 24 Dec 2026)
+
+The enter key always commits a line break. A browser's address bar turns it into a space instead of going to the page; the old Swarachakra performed the field's action.
+1. The shell reports the field's enter behaviour with the context (spec §5): `newline`, or an action `go`, `search`, `send`, `next`, `previous`, `done`. Android: the action from `EditorInfo.imeOptions` unless `IME_FLAG_NO_ENTER_ACTION` is set or the action is none/unspecified, in which case `newline`; a multi-line field without an explicit action is `newline`.
+2. With an action, enter emits a new action `editor_action` (the shell performs it: `performEditorAction` on Android) instead of committing a line break, after removing a provisional space. With `newline`, behaviour is unchanged.
+3. The enter key shows the action as a translatable label or icon (Go, Search, Send, Next, Done); `newline` keeps today's icon.
+4. Long-press on enter types a line break in a multi-line field even when it has an action.
+5. Tests in the core for each behaviour; the shell's mapping of `imeOptions` as a unit test; the look and real apps (browser address bar, messenger send, search fields, forms with Next) as not checked on a device.
+
 ## Milestone K1: math keyboard and numbers pad (after F2; user decision, 24 Dec 2026)
 
 **Stage 1 ends in a preview, not a release.** Nothing of the layout change goes into the lipika repos until the user has approved the screens on a phone.
@@ -573,6 +585,24 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 8. **Groundwork already in the workshop:** `web/wasm` (`lipika-wasm`) builds the core for `wasm32-unknown-unknown` without new dependencies (plain exports, JSON in and out, randomness from the page through getrandom's custom backend); CI checks its imports and exports. The builder adds its own exports (generator, validator, signing) there.
 9. **User adds:** the private repo `lipika-admin`, the community key pair (`scripts/pack-key.sh`; private key as the `lipika-packs` secret `COMMUNITY_SIGNING_KEY`, public key line to Claude), the empty repo `lipika-builder` with Pages set to GitHub Actions.
 10. From G1 (user decision, 24 Dec 2026): the generator's `hive` template and row-break edits. Done in the workshop: packs may define touch grids in `touch.toml` (Android merges them over its own), and `alphabet` and `hive` make their own grid with balanced or given row lengths.
+
+## Milestone R2: F-Droid ready (after K1; user decision, 24 Dec 2026)
+
+Goal: F-Droid can build each app from source and sign it with its own key (no reproducible builds needed). Apps: plain lipika and the bundles indo-aryan, dravidian, indic and a new CJK bundle.
+1. **App ids:** the organisation owns `lipika-keyboard.github.io`, so ids move to `io.github.lipika_keyboard.lipika` (plain) and `io.github.lipika_keyboard.<bundle>` (hyphens are not allowed in ids). The change needs a reinstall once; do it before the first F-Droid release.
+2. **Bundles without the secret key:** packs inside an APK are covered by the APK's own signature, so the app trusts packs from its own assets without `pack.sig`; the bundle build then needs no `PACK_SIGNING_KEY` and F-Droid can build it. Downloaded and imported packs are still checked as now.
+3. **CJK bundle:** Japanese and Korean (Chinese once a layout exists), with its own app name and id.
+4. **versionCode:** written plainly where F-Droid's update checker can read it (for example in `gradle.properties` per app, or one line per bundle), not only computed by a Gradle function; CI checks the written value equals the formula.
+5. **Gradle wrapper** in lipika-android (the standard wrapper with its checksum), used by CI too.
+6. **Recipes:** one F-Droid metadata file per app, kept in the workshop: sources lipika-android at the tag, lipika-core at `core-version` and lipika-packs at `packs-commit` as extra sources, Rust and cargo-ndk installed in the recipe, the Gradle flavour, update by tags. Store texts and screenshots go into these files (F-Droid's repository), never into the lipika repos. A workshop CI job builds them with F-Droid's build tools.
+7. **User does:** submit the recipes to F-Droid's data repository (needs a GitLab account; anonymity as the user chooses).
+8. F-Droid's builds carry F-Droid's signature: an app from F-Droid cannot update one installed from GitHub releases or the reverse; users reinstall once to switch.
+
+## Milestone R3: more ABIs (user decision, 24 Dec 2026)
+
+1. Build the core for `armeabi-v7a` and `x86_64` besides `arm64-v8a` (cargo-ndk targets, `abiFilters`).
+2. One APK per ABI (smaller downloads) with distinct versionCodes by the usual offset, or one universal APK if the size stays small; report the sizes and let the user choose.
+3. CI time: report it; cache per target.
 
 ## Milestone D1: Linux keyboard (user request, 23 Dec 2026; planned by the implementation session)
 
