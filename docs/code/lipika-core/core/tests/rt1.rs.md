@@ -51,3 +51,9 @@ A Persian word with a zero-width non-joiner (half space) counts as one word.
 
 ## generated_arabic_script_layouts_get_their_own_digits_and_direction (L161–L186)
 The generator makes an alphabet layout from the Arabic letters twice: for Urdu its symbols screen has the extended Arabic-Indic one ۱, for Arabic the Arabic-Indic one ١, never the ASCII 1, and both layouts are right to left without saying so.
+
+## Swipe setup: ROWS, centre_rtl, swipe_engine and trace (L188–L290)
+Three rows of Arabic letters laid out from the right, as a right-to-left grid would put them (the first letter of a row at the right edge), with four known words ranked by frequency and swiping switched on. `trace` draws a finger path through the centres of a word's keys in small steps and returns what was committed.
+
+## swipe_decodes_arabic_words_on_a_right_to_left_grid (L292–L299)
+The layout is right to left, and each traced word is typed with its space: path matching does not depend on the direction of the grid (RT1 item 7).

@@ -29,7 +29,7 @@
 // License, version 3 or (at your option) any later version, as stated above.
 
 use lipika_core::engine::*;
-use lipika_core::layout::{parse_layout, TextDirection};
+use lipika_core::layout::{parse_layout, TextDirection, WordFormat, WordRole};
 use lipika_core::text;
 
 const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
@@ -182,5 +182,118 @@ fn generated_arabic_script_layouts_get_their_own_digits_and_direction() {
         let symbols = &parsed.value.screens["symbols"];
         assert!(symbols.key(one).is_some(), "{language}: {one}");
         assert!(symbols.key("1").is_none(), "{language}: no ASCII one");
+    }
+}
+
+const ROWS: [&str; 3] = ["ضصثقفغعهخحج", "شسيبلاتنمك", "ئءؤرىةوزظط"];
+const SWIPED: [&str; 4] = ["كتب", "قلب", "حرف", "نور"];
+
+fn centre_rtl(c: char) -> (f32, f32) {
+    for (row, keys) in ROWS.iter().enumerate() {
+        let letters: Vec<char> = keys.chars().collect();
+        if let Some(col) = letters.iter().position(|k| *k == c) {
+            let from_right = (letters.len() - 1 - col) as f32;
+            return (from_right * KEY + KEY / 2.0, row as f32 * KEY + KEY / 2.0);
+        }
+    }
+    panic!("no key {c}");
+}
+
+fn swipe_engine() -> Engine {
+    let keys: Vec<String> = ROWS
+        .iter()
+        .flat_map(|r| r.chars())
+        .map(|c| format!("\"{c}\""))
+        .collect();
+    let text = format!(
+        "format_version = 1\n[layout]\nid = \"x\"\nname = \"X\"\nscript = \"Arab\"\nswipe_allowed = true\n[screen.main]\nkeys = [{}]\n",
+        keys.join(", ")
+    );
+    let settings = b"format_version = 1\n[layout.x]\nswipe = true\n";
+    let mut e = match Engine::new(MASTER, &[text.as_bytes()], settings) {
+        Ok(e) => e,
+        Err(errors) => panic!("engine rejected: {errors:?}"),
+    };
+    let words: String = SWIPED
+        .iter()
+        .enumerate()
+        .map(|(i, w)| format!("{w}\t{}\n", 100 - i * 10))
+        .collect();
+    if let Err(errors) = e.add_word_source("x", WordFormat::Freq, WordRole::Words, words.as_bytes())
+    {
+        panic!("words rejected: {errors:?}");
+    }
+    let mut placed = Vec::new();
+    for keys in ROWS {
+        for c in keys.chars() {
+            let (x, y) = centre_rtl(c);
+            let rect = RectPx {
+                x: x - KEY / 2.0,
+                y: y - KEY / 2.0,
+                width: KEY,
+                height: KEY,
+            };
+            placed.push((c.to_string(), rect));
+        }
+    }
+    e.handle_event(Event::SetGeometry {
+        screen: "main".to_string(),
+        keyboard_rect: RectPx {
+            x: 0.0,
+            y: 0.0,
+            width: 11.0 * KEY,
+            height: 3.0 * KEY,
+        },
+        keys: placed,
+        chakra_scale: 1.5,
+        letter_reach: 1.0,
+    });
+    e
+}
+
+fn trace(e: &mut Engine, word: &str) -> Vec<String> {
+    let points: Vec<(f32, f32)> = word.chars().map(centre_rtl).collect();
+    let (x0, y0) = points[0];
+    let mut out = e.handle_event(Event::TouchDown {
+        id: 1,
+        x: x0,
+        y: y0,
+        t: 0,
+    });
+    let mut t = 0;
+    for pair in points.windows(2) {
+        let ((ax, ay), (bx, by)) = (pair[0], pair[1]);
+        for step in 1..=10 {
+            let f = step as f32 / 10.0;
+            t += 5;
+            out.extend(e.handle_event(Event::TouchMove {
+                id: 1,
+                x: ax + (bx - ax) * f,
+                y: ay + (by - ay) * f,
+                t,
+            }));
+        }
+    }
+    let (xn, yn) = points[points.len() - 1];
+    out.extend(e.handle_event(Event::TouchUp {
+        id: 1,
+        x: xn,
+        y: yn,
+        t: t + 5,
+    }));
+    out.into_iter()
+        .filter_map(|a| match a {
+            Action::Commit(t) => Some(t),
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn swipe_decodes_arabic_words_on_a_right_to_left_grid() {
+    let mut e = swipe_engine();
+    assert_eq!(e.layout().direction, TextDirection::Rtl);
+    for word in SWIPED {
+        assert_eq!(trace(&mut e, word), [format!("{word} ")], "{word}");
     }
 }
