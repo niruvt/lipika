@@ -32,6 +32,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "graphite.h"
 #include "lipika.h"
 
 #define NATIVE(name) Java_com_lipika_lipika_Native_##name
@@ -458,5 +459,69 @@ JNIEXPORT jintArray JNICALL NATIVE(unicodeVersion)(JNIEnv *env, jclass cls) {
     if (result != NULL) {
         (*env)->SetIntArrayRegion(env, result, 0, 3, values);
     }
+    return result;
+}
+
+JNIEXPORT jlong JNICALL NATIVE(graphiteOpen)(JNIEnv *env, jclass cls, jbyteArray font) {
+    (void)cls;
+    Bytes b = take(env, font);
+    LpGraphite *g = lp_graphite_open(b.data, b.len);
+    free(b.data);
+    return (jlong)(intptr_t)g;
+}
+
+JNIEXPORT void JNICALL NATIVE(graphiteClose)(JNIEnv *env, jclass cls, jlong handle) {
+    (void)env;
+    (void)cls;
+    lp_graphite_close((LpGraphite *)(intptr_t)handle);
+}
+
+JNIEXPORT jfloatArray JNICALL NATIVE(graphiteShape)(JNIEnv *env, jclass cls, jlong handle,
+                                                   jbyteArray text, jfloat size, jboolean rtl,
+                                                   jint language) {
+    (void)cls;
+    LpGraphite *g = (LpGraphite *)(intptr_t)handle;
+    Bytes t = take(env, text);
+    int capacity = 256;
+    uint16_t *glyphs = NULL;
+    float *xy = NULL;
+    float advance = 0;
+    int count = -1;
+    for (int attempt = 0; attempt < 2; attempt++) {
+        glyphs = realloc(glyphs, (size_t)capacity * sizeof *glyphs);
+        xy = realloc(xy, (size_t)capacity * 2 * sizeof *xy);
+        if (glyphs == NULL || xy == NULL) {
+            count = -1;
+            break;
+        }
+        count = lp_graphite_shape(g, (const char *)t.data, t.len, size, rtl, (uint32_t)language,
+                                  glyphs, xy, capacity, &advance);
+        if (count <= capacity) {
+            break;
+        }
+        capacity = count;
+    }
+    jfloatArray result = NULL;
+    if (count >= 0 && count <= capacity) {
+        jsize n = 2 + 3 * count;
+        float *values = malloc((size_t)n * sizeof *values);
+        if (values != NULL) {
+            values[0] = (float)count;
+            values[1] = advance;
+            for (int i = 0; i < count; i++) {
+                values[2 + 3 * i] = glyphs[i];
+                values[3 + 3 * i] = xy[2 * i];
+                values[4 + 3 * i] = xy[2 * i + 1];
+            }
+            result = (*env)->NewFloatArray(env, n);
+            if (result != NULL) {
+                (*env)->SetFloatArrayRegion(env, result, 0, n, values);
+            }
+            free(values);
+        }
+    }
+    free(glyphs);
+    free(xy);
+    free(t.data);
     return result;
 }

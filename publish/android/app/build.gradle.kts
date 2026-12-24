@@ -136,6 +136,7 @@ android {
                 arguments += listOf(
                     "-DRUST_TARGET_DIR=${File(coreRoot, "target").absolutePath}",
                     "-DLIPIKA_INCLUDE=${File(coreRoot, "ffi/include").absolutePath}",
+                    "-DANDROID_STL=c++_static",
                 )
             }
         }

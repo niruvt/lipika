@@ -34,26 +34,26 @@ License, version 3 or (at your option) any later version, as stated above.
 
 Builds the JSON the ABI returns for data too deep for C structs (user decision, M11), using `serde_json`'s `json!` macro. Field names match the Rust names; enums become their TOML or lower-case names.
 
-## font_info (L43–L67)
-The font reader's answer for `lp_font_info`: family, face, weight, italic, every feature, the choosable features and those of them on by default, the language systems and the axes (F2). Axes carry their own names; `names` and `samples` give the font's own feature names and the characters each feature changes.
+## font_info (L43–L68)
+The font reader's answer for `lp_font_info`: family, face, weight, italic, every feature, the choosable features and those of them on by default, the language systems and the axes (F2). Axes carry their own names; `names` and `samples` give the font's own feature names and the characters each feature changes. `graphite` (GR1) is passed on as is.
 
-## generated and messages (L69–L92)
+## generated and messages (L70–L93)
 A list of messages as `[{"id", "args", "text"}]`. The text is rendered with the engine's translations in the user's language, or with the built-in English catalog when there is no engine. `generated` (G1) writes a generator result: the files as path and text, and the warnings as messages.
 
-## state and open_array (L94–L169)
+## state and open_array (L95–L170)
 The logical state of §5.3: layout, screen, pressed key, the running conversion (its segments' reading and text, and the focus; J1), the open array (key, highlighted element, element ranges with angles, text, combining flag and spoken name, centre and placement), the preview the suggestions with their kind, whether the emoji screen is enabled, the number of enabled layouts (`layout_count`), and the open emoji screen (whether its data is there yet, `loaded`; the search results with names and variants, query, recents) (`completion`, `suffix`, `next_word`, `conversion`). The kind `DeleteChoice` is written as `delete_choice`.
 
-## layout, emoji_all, layout_info and conversion_source (L171–L263)
+## layout, emoji_all, layout_info and conversion_source (L172–L264)
 The whole active layout as shells need it: names, short name, script, direction, swipe permission, backspace default and modes, word sources, the conversion engine and its sources, languages, spoken names, groups, preview, array templates, screens and swipe screens, the physical section and IPA. `emoji_all` (A7) writes the emoji categories, each with its name and its emojis (text, name, variants); `layout_info` lists every loaded layout's header (ID, name, display names, short name, word sources, conversion sources, affix file, languages, the physical source `os`, `map` or `screens`, and the screens file), and `conversion_source` names a conversion file's format (`table` or `skk`).
 
-## pack and bundle (L265–L297)
+## pack and bundle (L266–L298)
 An accepted language pack as JSON: id, name, version, format, the IDs of its layouts, its files with path, role name, SHA-256 and licence, and its signer's public key (G1). `bundle` (B1) writes an accepted bundle: id, name, version, its signer, its members (id, version, file name, hash) and each member pack in the same form as `pack`.
 
-## modes and completions (L299–L308)
+## modes and completions (L300–L309)
 Backspace modes as names; completions as `[word, frequency]` pairs, empty when the layout has no lexicon.
 
-## screens, key, array, physical (L310–L360)
+## screens, key, array, physical (L311–L361)
 Each screen is a list of keys in order; each key gives its ID, source key, text, label, combining flag, array, swipeability, the screen it opens, its action and its long-press. The physical section gives its source (`os`, `map` or `screens`), the map and the screens file.
 
-## action_name, format_name, role_name (L362–L395)
+## action_name, format_name, role_name (L363–L396)
 The names used in layout files, so the JSON reads like the TOML. The role `affixes` is named too. The key action `layouts` is named too.

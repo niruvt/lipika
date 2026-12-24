@@ -29,7 +29,7 @@
 # License, version 3 or (at your option) any later version, as stated above.
 
 cmake_minimum_required(VERSION 3.22.1)
-project(lipika_bridge C)
+project(lipika_bridge C CXX)
 
 if(ANDROID_ABI STREQUAL "arm64-v8a")
   set(RUST_TRIPLE aarch64-linux-android)
@@ -45,6 +45,17 @@ add_library(lipika_ffi STATIC IMPORTED)
 set_target_properties(lipika_ffi PROPERTIES
   IMPORTED_LOCATION ${RUST_TARGET_DIR}/${RUST_TRIPLE}/release/liblipika_ffi.a)
 
-add_library(lipika_bridge SHARED bridge.c)
+set(GRAPHITE2_SOURCES
+  call_machine.cpp gr_char_info.cpp gr_features.cpp gr_face.cpp gr_font.cpp gr_logging.cpp
+  gr_segment.cpp gr_slot.cpp CmapCache.cpp Code.cpp Collider.cpp Decompressor.cpp Face.cpp
+  FeatureMap.cpp Font.cpp GlyphFace.cpp GlyphCache.cpp Intervals.cpp Justifier.cpp NameTable.cpp
+  Pass.cpp Position.cpp Segment.cpp Silf.cpp Slot.cpp Sparse.cpp TtfUtil.cpp UtfCodec.cpp)
+list(TRANSFORM GRAPHITE2_SOURCES PREPEND graphite2/src/)
+add_library(graphite2 STATIC ${GRAPHITE2_SOURCES})
+target_include_directories(graphite2 PUBLIC graphite2/include PRIVATE graphite2/src)
+target_compile_definitions(graphite2 PUBLIC GRAPHITE2_STATIC PRIVATE GRAPHITE2_NTRACING GRAPHITE2_NFILEFACE)
+target_compile_options(graphite2 PRIVATE -fno-rtti -fno-exceptions -fvisibility=hidden -w)
+
+add_library(lipika_bridge SHARED bridge.c graphite.c)
 target_include_directories(lipika_bridge PRIVATE ${LIPIKA_INCLUDE})
-target_link_libraries(lipika_bridge lipika_ffi log m dl)
+target_link_libraries(lipika_bridge lipika_ffi graphite2 log m dl)

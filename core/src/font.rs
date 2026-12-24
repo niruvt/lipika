@@ -64,6 +64,7 @@ pub struct FontInfo {
     pub axes: Vec<FontAxis>,
     pub names: BTreeMap<String, String>,
     pub samples: BTreeMap<String, String>,
+    pub graphite: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -290,6 +291,7 @@ fn read(bytes: &[u8]) -> Option<FontInfo> {
         axes,
         names: feature_names,
         samples,
+        graphite: find(b"Silf").is_some(),
     })
 }
 

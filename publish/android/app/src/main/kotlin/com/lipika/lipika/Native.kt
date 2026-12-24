@@ -89,4 +89,13 @@ object Native {
 
     @JvmStatic
     external fun unicodeVersion(): IntArray
+
+    @JvmStatic
+    external fun graphiteOpen(font: ByteArray): Long
+
+    @JvmStatic
+    external fun graphiteClose(handle: Long)
+
+    @JvmStatic
+    external fun graphiteShape(handle: Long, text: ByteArray, size: Float, rtl: Boolean, language: Int): FloatArray?
 }

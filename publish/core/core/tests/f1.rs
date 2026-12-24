@@ -157,3 +157,43 @@ fn characters_find_their_font_slot() {
     assert_eq!(names("\u{a9}@\u{20b9}", "Deva"), [(3, "latin".to_string())]);
     assert_eq!(slots("12", "Deva"), [(2, Slot::Digit)]);
 }
+
+fn tiny_font(with_silf: bool) -> Vec<u8> {
+    let family: Vec<u8> = "Tiny".encode_utf16().flat_map(u16::to_be_bytes).collect();
+    let mut name = Vec::new();
+    for value in [0u16, 1, 18, 3, 1, 0x409, 1, family.len() as u16, 0] {
+        name.extend_from_slice(&value.to_be_bytes());
+    }
+    name.extend_from_slice(&family);
+    let mut tables: Vec<(&[u8; 4], Vec<u8>)> = vec![(b"name", name)];
+    if with_silf {
+        tables.insert(0, (b"Silf", vec![0, 5, 0, 0, 0, 0, 0, 0]));
+    }
+    let mut out = Vec::new();
+    for value in [0x0001u16, 0, tables.len() as u16, 0, 0, 0] {
+        out.extend_from_slice(&value.to_be_bytes());
+    }
+    let mut offset = 12 + 16 * tables.len();
+    for (tag, data) in &tables {
+        out.extend_from_slice(*tag);
+        out.extend_from_slice(&0u32.to_be_bytes());
+        out.extend_from_slice(&(offset as u32).to_be_bytes());
+        out.extend_from_slice(&(data.len() as u32).to_be_bytes());
+        offset += data.len();
+    }
+    for (_, data) in &tables {
+        out.extend_from_slice(data);
+    }
+    out
+}
+
+#[test]
+fn graphite_fonts_are_recognised() {
+    let graphite = font_info(&tiny_font(true), "tiny.ttf").expect("a readable font");
+    assert_eq!(graphite.family, "Tiny");
+    assert!(graphite.graphite);
+    let plain = font_info(&tiny_font(false), "tiny.ttf").expect("a readable font");
+    assert!(!plain.graphite);
+    let mukta = font_info(MUKTA[2], "Mukta-Regular.ttf").expect("Mukta");
+    assert!(!mukta.graphite);
+}

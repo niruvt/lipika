@@ -63,6 +63,7 @@ pub fn font_info(f: &lipika_core::font::FontInfo) -> Value {
         "axes": axes,
         "names": f.names,
         "samples": f.samples,
+        "graphite": f.graphite,
     })
 }
 

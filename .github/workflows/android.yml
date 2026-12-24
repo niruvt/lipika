@@ -182,3 +182,53 @@ jobs:
           OUTCOME_GRADLE: ${{ steps.gradle.outcome }}
           OUTCOME_RELEASE: ${{ steps.release.outcome }}
         run: bash .github/scripts/failure-summary.sh
+
+  graphite:
+    name: Graphite
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        id: checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          {
+            git clone -q --depth 1 --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+            git fetch -q --depth 1 origin "$GITHUB_SHA"
+            git checkout -q FETCH_HEAD
+          } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+
+      - name: Shape with graphite2 and compare with HarfBuzz
+        id: shape
+        run: |
+          {
+            sudo apt-get install -y -qq libharfbuzz-bin cmake > /dev/null
+            hb-shape --list-shapers | grep -qx graphite2 || { echo "hb-shape has no graphite2 shaper"; exit 1; }
+            cmake -S android/app/src/test/graphite -B "$RUNNER_TEMP/gr" -DCMAKE_BUILD_TYPE=Release > /dev/null
+            cmake --build "$RUNNER_TEMP/gr" -j 4 > /dev/null
+            font=android/app/src/test/graphite/AwamiNastaliq-Regular.ttf
+            plain=packs/marathi/imported/Mukta-Regular.ttf
+            [ "$("$RUNNER_TEMP/gr/shape-test" "$plain" "क" || true)" = "not graphite" ] || { echo "Mukta was taken for a Graphite font"; exit 1; }
+            for word in اردو نستعلیق پاکستان; do
+              ours="$("$RUNNER_TEMP/gr/shape-test" "$font" "$word")"
+              ref="$(hb-shape --shapers=graphite2 --direction=rtl --language=ur --no-glyph-names --no-positions --no-clusters "$font" "$word" | tr -d '[]' | tr '|' ' ')"
+              rev="$(printf '%s\n' $ref | tac | paste -sd ' ')"
+              if [ "$ours" != "$ref" ] && [ "$ours" != "$rev" ]; then
+                echo "$word: graphite2 gives $ours, HarfBuzz with Graphite gives $ref"
+                exit 1
+              fi
+              echo "$word: $ours"
+            done
+          } 2>&1 | tee "$RUNNER_TEMP/shape.log"
+
+      - name: Failure summary
+        if: failure()
+        env:
+          LOG_DIR: ${{ runner.temp }}
+          STEPS: "checkout:Check-out shape:Shape"
+          OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
+          OUTCOME_SHAPE: ${{ steps.shape.outcome }}
+        run: bash .github/scripts/failure-summary.sh

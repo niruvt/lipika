@@ -53,6 +53,8 @@ class Face(
     val samples: Map<String, String>,
     val axes: List<Axis>,
     private val load: () -> Typeface,
+    val file: File? = null,
+    val graphite: Boolean = false,
 ) {
     val typeface: Typeface by lazy { load() }
 }
@@ -68,7 +70,13 @@ class Family(val key: String, val name: String, val faces: List<Face>, val user:
     }
 }
 
-class FontPick(val typeface: Typeface, val features: String, val axes: String)
+class FontPick(
+    val typeface: Typeface,
+    val features: String,
+    val axes: String,
+    val file: File? = null,
+    val graphite: Boolean = false,
+)
 
 class LabelFonts(
     val locale: Locale?,
@@ -142,6 +150,7 @@ class Labels(private val fonts: LabelFonts, private val script: String) {
     }
 
     private fun covers(pick: FontPick, text: String, paint: Paint): Boolean {
+        if (pick.graphite && !Graphite.usable(Build.VERSION.SDK_INT)) return false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
         configure(work, paint, pick)
         return work.hasGlyph(text)
@@ -160,10 +169,7 @@ class Labels(private val fonts: LabelFonts, private val script: String) {
 
     fun measure(text: String, paint: Paint): Float {
         if (fonts.plain) return paint.measureText(text)
-        return segments(text, paint).sumOf { (part, pick) ->
-            configure(work, paint, pick)
-            work.measureText(part).toDouble()
-        }.toFloat()
+        return segments(text, paint).sumOf { (part, pick) -> width(part, pick, paint).toDouble() }.toFloat()
     }
 
     fun draw(canvas: Canvas, text: String, cx: Float, baseline: Float, paint: Paint) {
@@ -176,16 +182,37 @@ class Labels(private val fonts: LabelFonts, private val script: String) {
         val rtl = rightToLeft(text)
         var x = if (rtl) cx + half else cx - half
         for ((part, pick) in parts) {
-            configure(work, paint, pick)
-            val width = work.measureText(part)
+            val width = width(part, pick, paint)
             if (rtl) {
                 x -= width
-                canvas.drawText(part, x, baseline, work)
+                drawPart(canvas, part, pick, x, baseline, paint)
             } else {
-                canvas.drawText(part, x, baseline, work)
+                drawPart(canvas, part, pick, x, baseline, paint)
                 x += width
             }
         }
+    }
+
+    private fun shaped(part: String, pick: FontPick?, paint: Paint): Graphite.Shaped? {
+        val file = pick?.file ?: return null
+        if (!pick.graphite || !Graphite.usable(Build.VERSION.SDK_INT)) return null
+        return Graphite.shape(file, part, paint.textSize, rightToLeft(part), fonts.locale)
+    }
+
+    private fun width(part: String, pick: FontPick?, paint: Paint): Float {
+        shaped(part, pick, paint)?.let { return it.advance }
+        configure(work, paint, pick)
+        return work.measureText(part)
+    }
+
+    private fun drawPart(canvas: Canvas, part: String, pick: FontPick?, x: Float, baseline: Float, paint: Paint) {
+        val glyphs = shaped(part, pick, paint)
+        val file = pick?.file
+        if (glyphs != null && file != null && Graphite.draw(canvas, glyphs, file, x, baseline, paint)) {
+            return
+        }
+        configure(work, paint, pick)
+        canvas.drawText(part, x, baseline, work)
     }
 
     private fun rightToLeft(text: String): Boolean {
@@ -228,7 +255,7 @@ object Fonts {
         infoCache.getOrPut(id) { runCatching { Engine.fontInfo(bytes()) }.getOrNull() }
     }
 
-    private fun face(json: JSONObject, load: () -> Typeface): Face {
+    private fun face(json: JSONObject, file: File? = null, load: () -> Typeface): Face {
         val axes = json.optJSONArray("axes")
         return Face(
             json.getString("face"),
@@ -249,6 +276,8 @@ object Fonts {
                 )
             },
             load,
+            file,
+            json.optBoolean("graphite", false),
         )
     }
 
@@ -267,7 +296,7 @@ object Fonts {
 
     private fun fileFaces(files: List<File>): List<Pair<String, Face>> = files.mapNotNull { file ->
         val json = info("${file.path}/${file.length()}/${file.lastModified()}") { file.readBytes() } ?: return@mapNotNull null
-        json.getString("family") to face(json) { Typeface.createFromFile(file) }
+        json.getString("family") to face(json, file) { Typeface.createFromFile(file) }
     }
 
     private fun generic(context: Context): List<Family> = listOf(
@@ -382,7 +411,7 @@ object Fonts {
         val settings = chosen.entries.sortedBy { it.key }.joinToString(", ") { "'${it.key}' ${if (it.value) 1 else 0}" }
         val known = face.axes.map { it.tag }.toSet()
         val variation = axes.filterKeys { it in known }.entries.joinToString(", ") { "'${it.key}' ${it.value}" }
-        return FontPick(face.typeface, settings, variation)
+        return FontPick(face.typeface, settings, variation, face.file, face.graphite)
     }
 
     private fun resolve(context: Context, target: String, layouts: List<LayoutInfo>, familyKey: String = family(context, target)): Face? {
