@@ -174,6 +174,7 @@ def staged_workflow(repo):
     ) + body[end:]
     body = re.sub(r"\npermissions:\n(  .*\n)+", "\npermissions:\n  contents: read\n", body, count=1)
     body = re.sub(r"(\nconcurrency:\n  group: )", rf"\1stage-{repo}-", body, count=1)
+    body = body.replace("  cancel-in-progress: true\n", "  cancel-in-progress: false\n", 1)
     body = body.replace(
         "\nenv:\n", "\nenv:\n  LIPIKA_STAGE: ${{ github.workspace }}/publish\n", 1
     )

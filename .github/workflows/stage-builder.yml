@@ -43,7 +43,7 @@ permissions:
 
 concurrency:
   group: stage-builder-pages-${{ github.ref }}-${{ github.event_name }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 env:
   LIPIKA_STAGE: ${{ github.workspace }}/publish

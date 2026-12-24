@@ -43,8 +43,8 @@ Builds the exact trees of the three lipika repositories under `publish/` in the 
 ## copy_tree (L132–L157)
 Empties the tree, copies the mapped files (except README files), then the tree's own files from `stage/<repo>/` (its workflows, its dependency script, its `.gitignore`, `core-version`), and applies the rewrites, stopping if a line to rewrite is not found exactly once.
 
-## staged_workflow (L160–L191)
-Turns a tree's workflow into a workshop workflow `stage-<repo>.yml`: it runs on pushes to `main` that change `publish/` and by hand, may only read, sets `LIPIKA_STAGE` to the `publish/` folder (so the dependency scripts use the sibling trees instead of cloning the lipika repositories), runs every step inside `publish/<repo>` except the checkout, which fetches the workshop itself, and drops the packs' page job. Signing with the real key and pages are skipped, since they run only in the lipika repositories; the release jobs run as dry runs that stop before creating anything.
+## staged_workflow (L160–L192)
+Turns a tree's workflow into a workshop workflow `stage-<repo>.yml`: it runs on pushes to `main` that change `publish/` and by hand, may only read, sets `LIPIKA_STAGE` to the `publish/` folder (so the dependency scripts use the sibling trees instead of cloning the lipika repositories), runs every step inside `publish/<repo>` except the checkout, which fetches the workshop itself, and drops the packs' page job. Signing with the real key and pages are skipped, since they run only in the lipika repositories; the release jobs run as dry runs that stop before creating anything. A newer push no longer cancels a running staging run but waits for it (`cancel-in-progress: false`), because the publish follows only a finished run: the Android run takes about eight minutes, and with cancelling, frequent pushes kept lipika-keyboard/android from ever being published.
 
-## main (L194–L207)
+## main (L195–L208)
 Builds each tree and writes its staging workflow, printing how many files each tree has. Since the repositories lost their `lipika-` prefix (24 Dec 2026) the trees are `publish/core`, `android`, `packs` and `builder`, and their files get no copied story docs: their user documentation in `stage/<repo>/` replaces them (user decision).
