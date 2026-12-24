@@ -502,10 +502,21 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 1. **No font is enabled by default.** A font is used only after the user enables it in a language's display settings. Packs may ship fonts (under `fonts/`, listed in `pack.toml` with source and licence; fonts are added by the user, never fetched by Claude), but never enable them.
 2. **Fonts the user adds:** "Add font…" in a language's display settings picks a TTF or OTF file on the phone; it is copied into the app's storage and offered alongside the pack's fonts. A font can be removed again.
 3. **OpenType settings per language:** the language system always comes from the layout (F1); in addition the user may set feature tags (stylistic sets `ss01`–`ss20`, `onum`, `lnum`, `tnum`, `smcp` and any other four-letter tag, on or off) and, for variable fonts, axes (`wght` etc.). A tag the font lacks is silently ignored.
-4. The enabled font and its settings apply to key labels, chakra, previews and the suggestion bar of that language only; characters the font lacks fall back to the system font.
+4. **Two levels (user decision, 24 Dec 2026), replacing "per language only":**
+   - **Global, by script:** Settings → Fonts lists every Unicode script (Script property: everything that counts as Devanagari, Arabic, Latin …) used by the installed layouts. Each script may get one font from the installed packs' fonts and the user's own, with its own feature tags and axes. Example: Latin = New Computer Modern with `onum`, Devanagari = Mukta with `ss03`; the Marathi number screen then shows old-style Latin digits while everything else is Mukta.
+   - **Per language, override:** a language's display settings may set another font for its own script (Awami Nastaliq for Urdu over a global Amiri for Arabic; Shobhika for Marathi over a global Mukta), or keep the global font and change only its feature tags and axes.
+   - **Which script a character belongs to:** its Script property. Shared characters whose Script_Extensions include the language's script (danda, double danda, Vedic signs …) follow that script. ASCII digits and other Latin characters always follow Latin, on every layout.
+   - **Order for each character:** the language's override, then the global font for its script, then the phone's font; whenever a font lacks a character, the next one is used.
+   - **Language forms stay forced:** the layout's OpenType language system (F1) is applied whichever level supplied the font.
+   - Applies to key labels, chakra, previews and the suggestion bar.
 5. Web: the builder's preview carries the language (`lang`); fonts on the web wait until there is a web keyboard page. The Linux front ends draw with the desktop's font and are not affected.
 6. Spec: the pack format gets the font entries and the core checks them (file type, size limit, listed licence). Tests for the checks; the look is reported as not checked on a device.
 7. **Styles (user, 24 Dec 2026):** every face a family provides is offered (thin, light, book, regular, medium, bold, black, italic, bold italic …), and only those: a family without italics lists none. Test fonts: Mukta (Marathi pack), New Computer Modern serif and sans (English pack).
+8. **Fix: older apps refuse newer packs with raw errors** (user report, 24 Dec 2026). Installing the English pack (eight New Computer Modern faces) showed "This pack cannot be installed" with `file[1].role has an invalid value: "font"` eight times. Cause: lipika-packs 02bc1e5 published packs with the new `font` role at 07:13 UTC; an app built on core 0.6 or older (before app 0.3.0, released 07:18) does not know the role, and the check rejects the whole pack. Fix:
+   - the core accepts file entries with an unknown role (still checking path, size, sha256 and signature) and ignores them, so an older app installs a newer pack without the parts it cannot use;
+   - a pack that cannot work at all without a newer core raises `format`; the app then shows the translatable "This pack needs a newer version of lipika. Update the app, then try again." instead of field errors, and the pack page (given the app's format with `?installed=…&format=N`) marks such packs "needs an update";
+   - raw validation messages never reach the user: the dialog shows one translatable sentence, the details go to the log;
+   - tests: a pack with an unknown role installs and the entry is ignored; a pack with a higher `format` gives the update message.
 
 ## Milestone G2: lipika-builder (web) and community packs (after G1)
 
