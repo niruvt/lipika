@@ -54,17 +54,33 @@ jobs:
       run:
         shell: bash
     steps:
+      - name: Check out the workshop
+        env:
+          TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git clone -q --depth 1 --no-checkout "$auth" .
+          git fetch -q --depth 100 origin "$SHA"
+          git checkout -q FETCH_HEAD
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          echo "HEAD $(git rev-parse HEAD), tested $SHA"
+
       - name: Which repository
         id: which
         env:
           RUN_NAME: ${{ github.event.workflow_run.name }}
-          TEST_REPO: ${{ vars.PUBLISH_TEST_REPO }}
-          LIVE: ${{ vars.PUBLISH_LIVE }}
         run: |
           repo="${RUN_NAME#Stage }"
           case "$repo" in
             lipika-core|lipika-android|lipika-packs|lipika-builder) ;;
             *) echo "Not a lipika repository: $repo"; exit 1 ;;
+          esac
+          read -r mode_word test_repo < publish/mode 2>/dev/null || mode_word=dry
+          TEST_REPO=""; LIVE=""
+          case "$mode_word" in
+            test) TEST_REPO="$test_repo" ;;
+            live) LIVE=true ;;
           esac
           if [ -n "$TEST_REPO" ]; then
             target="$TEST_REPO"; branch="$repo"; mode=test
@@ -81,18 +97,6 @@ jobs:
             echo "mode=$mode"
           } >> "$GITHUB_OUTPUT"
           echo "$repo -> $target ($branch, $mode)"
-
-      - name: Check out the workshop
-        env:
-          TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
-        run: |
-          auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git clone -q --depth 1 --no-checkout "$auth" .
-          git fetch -q --depth 100 origin "$SHA"
-          git checkout -q FETCH_HEAD
-          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          echo "HEAD $(git rev-parse HEAD), tested $SHA"
 
       - name: Publish line
         id: line

@@ -37,14 +37,17 @@ The one writer of the lipika repositories (milestone X1, user decision): session
 ## Trigger and job condition (L31–L56)
 It runs when one of the four staging workflows finishes. Only a successful run of a push to `main` leads to a publish, so a tree is published only after its own checks passed. Runs for the same repository wait for each other in order.
 
-## Which repository (L57–L83)
-The repository comes from the staging workflow's name. Three modes are chosen by the workshop's variables: with `PUBLISH_TEST_REPO` set, every tree goes to that throwaway repository, each on a branch named after it (item 6, testing the flow); with `PUBLISH_LIVE` set to `true`, each tree goes to `main` of its lipika repository; otherwise it is a dry run that only reports what would change.
+## Check out the workshop (L57–L67)
+The workshop is checked out at the commit the staging workflow tested, first, so that the mode file can be read.
 
-## Check out the workshop and publish line (L85–L109)
-The workshop is checked out at the commit the staging run tested, with plain git as the other workshop workflows do (the workshop uses SHA-256 commit names, which the stock checkout action does not handle), and with enough history to find the last commit of the tree. The last commit that changed this tree must carry a line `Publish: <one line>`; its text becomes the public commit message. Without it the job fails with a `failure-summary` annotation.
+## Which repository (L69–L99)
+The repository comes from the staging workflow's name. The mode comes from the file `publish/mode` in the workshop (a file, so that sessions can switch it without the settings page): `test <owner>/<repo>` sends every tree to that throwaway repository, each on a branch named after it (item 6, testing the flow); `live` sends each tree to `main` of its lipika repository; without the file it is a dry run that only reports what would change. The file itself is never published.
 
-## Token of the publishing app (L111–L119)
+## Publish line (L101–L113)
+The last workshop commit that changed the tree must carry a `Publish: <one line>` line; that line becomes the lipika commit message.
+
+## Token of the publishing app (L115–L123)
 A short-lived token of the GitHub App from the secrets `PUBLISH_APP_CLIENT_ID` and `PUBLISH_APP_PRIVATE_KEY`, limited to the one target repository. A dry run needs none.
 
-## Push the tree (L121–L175)
+## Push the tree (L125–L179)
 The target branch is fetched (or started empty for a new repository) and emptied, except what the public repository owns itself: `community/` in lipika-packs (community packs) and `packs-commit` in lipika-android (the pin its CI writes). The tree is copied in; a new lipika-android without a pin gets lipika-packs' newest commit. If nothing changed, it stops. Otherwise it commits everything as one commit by `Claude <noreply@anthropic.com>` with the publish line as message and pushes it with the App's token.
