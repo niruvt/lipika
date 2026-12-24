@@ -39,6 +39,7 @@ import android.os.Build
 import android.provider.OpenableColumns
 import org.json.JSONObject
 import java.io.File
+import java.text.BreakIterator
 import java.util.Locale
 
 class Axis(val tag: String, val name: String, val min: Float, val default: Float, val max: Float)
@@ -153,7 +154,17 @@ class Labels(private val fonts: LabelFonts, private val script: String) {
         if (pick.graphite && !Graphite.usable(Build.VERSION.SDK_INT)) return false
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
         configure(work, paint, pick)
-        return work.hasGlyph(text)
+        val clusters = BreakIterator.getCharacterInstance()
+        clusters.setText(text)
+        var start = clusters.first()
+        var end = clusters.next()
+        while (end != BreakIterator.DONE) {
+            val cluster = text.substring(start, end).filter { Character.getType(it) != Character.FORMAT.toInt() }
+            if (cluster.isNotBlank() && !work.hasGlyph(cluster)) return false
+            start = end
+            end = clusters.next()
+        }
+        return true
     }
 
     private fun configure(target: Paint, base: Paint, pick: FontPick?) {
