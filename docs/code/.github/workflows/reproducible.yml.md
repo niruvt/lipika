@@ -34,17 +34,17 @@ License, version 3 or (at your option) any later version, as stated above.
 
 R2 (F-Droid publishes our own signed APKs only if its build gives the same bytes): builds every APK twice and compares them.
 
-## Trigger and settings (L31–L58)
+## Trigger and settings (L31–L59)
 Runs on pushes to `main` that touch the app, the core, the packs or this workflow, and by hand. A newer push cancels an older run.
 
-## build: Check out (L60–L83)
+## build: Check out (L61–L83)
 Two copies run side by side on separate runners, each checking the workshop out into a different folder (one with a longer name), so any absolute path that leaks into the build shows up as a difference. `SOURCE_DATE_EPOCH` is set to the commit's time.
 
-## build: Toolchains, cargo-ndk, Java and Gradle (L85–L110)
+## build: Toolchains, cargo-ndk, Java and Gradle (L85–L111)
 The Rust targets, the NDK and cargo-ndk at the versions pinned in `android/gradle.properties`, Java 17 and Gradle through the repository's wrapper (8.11.1, checksum-pinned), with Gradle's cache switched off so nothing is reused between the two copies.
 
-## build: Core and APKs, Keep the APKs (L112–L130)
+## build: Core and APKs, Keep the APKs (L113–L131)
 The core is built with the folder names remapped, then every flavour's release APK; each copy keeps its APKs as a run artifact for three days.
 
-## compare (L132–L171)
+## compare (L133–L172)
 Downloads both sets and runs `scripts/apk-compare.py` on them. If they differ, it installs diffoscope, compares the first APK in detail and puts the start of both reports into the `failure-summary` annotation.
