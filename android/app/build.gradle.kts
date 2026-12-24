@@ -43,7 +43,8 @@ val coreRoot = providers.environmentVariable("LIPIKA_CORE").map { File(it) }.get
 val releaseStore = providers.environmentVariable("ANDROID_KEYSTORE_FILE").orNull
 val coreAssets = layout.buildDirectory.dir("generated/coreAssets")
 val packsRoot = providers.environmentVariable("LIPIKA_PACKS").map { File(it) }.getOrElse(repoRoot.absoluteFile)
-val appVersion = "0.1.0"
+val appVersion = providers.gradleProperty("lipika.versionName").get()
+val appVersionCode = providers.gradleProperty("lipika.versionCode").get().toInt()
 
 class Bundle(val id: String, val appId: String, val appName: String, val version: String, val packs: List<String>) {
     val flavour: String = id.split('-').mapIndexed { i, part -> if (i == 0) part else part.replaceFirstChar { it.uppercase() } }.joinToString("")
@@ -126,7 +127,10 @@ android {
         applicationId = "io.github.lipika_keyboard.lipika"
         minSdk = 21
         targetSdk = 35
-        versionCode = versionCodeOf(appVersion, null)
+        versionCode = appVersionCode
+        require(appVersionCode == versionCodeOf(appVersion, null)) {
+            "lipika.versionCode in gradle.properties must be ${versionCodeOf(appVersion, null)} for version $appVersion"
+        }
         versionName = appVersion
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")

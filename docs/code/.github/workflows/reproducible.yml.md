@@ -40,11 +40,11 @@ Runs on pushes to `main` that touch the app, the core, the packs or this workflo
 ## build: Check out (L60–L83)
 Two copies run side by side on separate runners, each checking the workshop out into a different folder (one with a longer name), so any absolute path that leaks into the build shows up as a difference. `SOURCE_DATE_EPOCH` is set to the commit's time.
 
-## build: Toolchains, cargo-ndk, Java and Gradle (L85–L112)
-The Rust targets, the NDK and cargo-ndk at the versions pinned in `android/gradle.properties`, Java 17 and Gradle 8.11.1, with Gradle's cache switched off so nothing is reused between the two copies.
+## build: Toolchains, cargo-ndk, Java and Gradle (L85–L110)
+The Rust targets, the NDK and cargo-ndk at the versions pinned in `android/gradle.properties`, Java 17 and Gradle through the repository's wrapper (8.11.1, checksum-pinned), with Gradle's cache switched off so nothing is reused between the two copies.
 
-## build: Core and APKs, Keep the APKs (L114–L132)
+## build: Core and APKs, Keep the APKs (L112–L130)
 The core is built with the folder names remapped, then every flavour's release APK; each copy keeps its APKs as a run artifact for three days.
 
-## compare (L134–L172)
+## compare (L132–L171)
 Downloads both sets and runs `scripts/apk-compare.py` on them. If they differ, it installs diffoscope, compares the first APK in detail and puts the start of both reports into the `failure-summary` annotation.

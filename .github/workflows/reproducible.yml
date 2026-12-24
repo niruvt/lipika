@@ -108,7 +108,6 @@ jobs:
       - name: Gradle
         uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: "8.11.1"
           cache-disabled: true
 
       - name: Core and APKs
@@ -117,7 +116,7 @@ jobs:
           export RUSTFLAGS="--remap-path-prefix=$PWD=/lipika --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
           cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 21 build -p lipika-ffi --release
           cd android
-          gradle --no-daemon --no-build-cache --console=plain assembleRelease
+          ./gradlew --no-daemon --no-build-cache --console=plain assembleRelease
           mkdir -p "$RUNNER_TEMP/apks"
           for apk in app/build/outputs/apk/*/release/*.apk; do
             cp "$apk" "$RUNNER_TEMP/apks/$(basename "$(dirname "$(dirname "$apk")")").apk"
@@ -163,10 +162,11 @@ jobs:
         if: failure() && steps.compare.outcome == 'failure'
         run: |
           sudo apt-get install -y -qq diffoscope-minimal > /dev/null 2>&1 || true
-          apk="$(ls "$RUNNER_TEMP/builds/apks-first" | head -n 1)"
+          apk="$(grep -m 1 -o '^[^:]*\.apk: [^0-9]' "$RUNNER_TEMP/compare.log" | cut -d: -f1 || true)"
+          apk="${apk:-$(ls "$RUNNER_TEMP/builds/apks-first" | head -n 1)}"
           diffoscope --text "$RUNNER_TEMP/diffoscope.txt" --max-report-size 200000 \
             "$RUNNER_TEMP/builds/apks-first/$apk" "$RUNNER_TEMP/builds/apks-second-copy-in-a-longer-folder/$apk" || true
-          summary="$(head -c 3000 "$RUNNER_TEMP/compare.log"; echo; head -c 3000 "$RUNNER_TEMP/diffoscope.txt" 2>/dev/null)"
+          summary="$(head -c 3000 "$RUNNER_TEMP/compare.log" || true; echo; head -c 3000 "$RUNNER_TEMP/diffoscope.txt" 2>/dev/null || true)"
           summary="${summary//'%'/'%25'}"
           summary="${summary//$'\n'/'%0A'}"
           echo "::error title=failure-summary::$summary"

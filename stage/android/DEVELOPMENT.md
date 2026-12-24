@@ -62,7 +62,7 @@ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-and
 cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 21 build -p lipika-ffi --release
 
 cd ../android
-gradle assembleLipikaRelease
+./gradlew assembleLipikaRelease
 ```
 
 The APK is in `app/build/outputs/apk/lipika/release/`. It is signed with the debug key in this repository, so Android refuses to install it over a released copy. Uninstall that copy first; this deletes its learned words.
@@ -79,7 +79,7 @@ These variables change where the build looks:
 
 ### Flavours
 
-There is one build flavour without languages, `lipika`, and one for each file in `packs/bundles/`. Each bundle has its own application id and name, and carries its packs inside the APK. `gradle assembleRelease` builds them all; `gradle assembleIndoAryanRelease` builds one.
+There is one build flavour without languages, `lipika`, and one for each file in `packs/bundles/`. Each bundle has its own application id and name, and carries its packs inside the APK. `./gradlew assembleRelease` builds them all; `./gradlew assembleIndoAryanRelease` builds one. The Gradle wrapper (`gradlew`) downloads Gradle 8.11.1 and checks its checksum, so no Gradle needs to be installed.
 
 ## How it works
 
@@ -117,6 +117,6 @@ The app installs a pack only if it is signed by a key it trusts: the project key
 
 ## Release
 
-The version is `appVersion` in `app/build.gradle.kts`. CI builds every push. On `main` it also publishes the release `v<version>`. If that release exists, it is replaced by the new build; releases of other versions are deleted, but their tags stay. When a bundle changes, the packs repository asks this one to update `packs-commit` and release again.
+The version is `lipika.versionName` in `gradle.properties`, with its version code `lipika.versionCode` beside it (major × 1 000 000 000 + minor × 10 000 000 + patch × 100 000; the build refuses a code that does not match), written out so F-Droid can read it. CI builds every push. On `main` it also publishes the release `v<version>`. If that release exists, it is replaced by the new build; releases of other versions are deleted, but their tags stay. When a bundle changes, the packs repository asks this one to update `packs-commit` and release again.
 
 To move to a new core, change `core-version`.
