@@ -39,6 +39,7 @@ VARIANTS = ["port_phone", "port_tablet", "land_phone"]
 PAD_ROWS = 4
 PAD_COLUMNS = 4
 CENTER_COLUMNS = 7
+CENTER_WEIGHTS = [1.0, 1.0, 1.6, 1.6, 1.6, 1.0, 1.0]
 GAP_SHARE = 0.15
 ASPECT = {"port_phone": 2.1, "port_tablet": 1.5, "land_phone": 0.47}
 ARROW_W = 0.06
@@ -99,8 +100,9 @@ def split_space(slots):
     return [s for s in slots if s not in row] + placed
 
 
-def numpad(g, columns=None, aspect=None):
+def numpad(g, columns=None, aspect=None, weights=None):
     columns = columns or PAD_COLUMNS
+    weights = weights or [1.0] * columns
     slots = g["slots"]
     bottom_y = space_y(slots)
     row = [s for s in slots if s["y"] == bottom_y]
@@ -110,27 +112,31 @@ def numpad(g, columns=None, aspect=None):
     right = max(s["x"] + s["w"] for s in slots)
     top = min(s["y"] for s in slots)
     floor = min(s["y"] for s in kept)
+    unit_count = sum(weights)
     if aspect is None:
         gap_x = gap_y = common_gap(slots, row)
     else:
         gap = 0.0
         for _ in range(8):
-            w = (right - left - (columns - 1) * gap) / columns
+            unit = (right - left - (columns - 1) * gap) / unit_count
             h = ((floor - top) * aspect - PAD_ROWS * gap) / PAD_ROWS
-            gap = GAP_SHARE * min(w, h)
+            gap = GAP_SHARE * min(unit * min(weights), h)
         gap_x, gap_y = gap, gap / aspect
-    width = (right - left - (columns - 1) * gap_x) / columns
+    unit = (right - left - (columns - 1) * gap_x) / unit_count
     height = (floor - gap_y - top - (PAD_ROWS - 1) * gap_y) / PAD_ROWS
     pad = []
     for r in range(PAD_ROWS):
+        x = left
         for c in range(columns):
+            w = unit * weights[c]
             pad.append({
                 "slot": f"n{r * columns + c + 1}",
-                "x": left + c * (width + gap_x),
+                "x": x,
                 "y": top + r * (height + gap_y),
-                "w": width,
+                "w": w,
                 "h": height,
             })
+            x += w + gap_x
     return {"height": g["height"], "slots": pad + kept}
 
 
@@ -185,7 +191,7 @@ def main(old_repo, out_path):
         grids[f"numpad_latin_{variant}"] = [numpad(g) for g in grids[f"latin_{variant}"]]
     for variant in VARIANTS:
         grids[f"numpad_indic_{variant}"] = [numpad(g) for g in grids[f"indic_main_{variant}"]]
-        grids[f"numpad_center_{variant}"] = [numpad(g, CENTER_COLUMNS, ASPECT[variant]) for g in grids[f"indic_main_{variant}"]]
+        grids[f"numpad_center_{variant}"] = [numpad(g, CENTER_COLUMNS, ASPECT[variant], CENTER_WEIGHTS) for g in grids[f"indic_main_{variant}"]]
     write(out_path, grids)
 
 

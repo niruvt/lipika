@@ -43,6 +43,7 @@ class Theme(
     val special: Int = shifted(neutral, if (value(neutral) > HALF) -SPECIAL_SHIFT else SPECIAL_SHIFT)
     val keyStroke: Int get() = stroke(background, neutral)
     val specialStroke: Int get() = stroke(background, special)
+    val featured: Int get() = mix(neutral, primaryLight, FEATURED_SHARE)
 
     fun textOn(fill: Int): Int {
         val brightness = (Color.red(fill) * 299 + Color.green(fill) * 587 + Color.blue(fill) * 114) / 1000.0
@@ -53,6 +54,7 @@ class Theme(
         private const val HALF = 0.5f
         private const val BRIGHT = 128.0
         private const val SPECIAL_SHIFT = 0.09f
+        private const val FEATURED_SHARE = 0.35f
         private const val PRESSED_SHIFT = 0.08f
         private const val STROKE_CONTRAST = 0.16f
         private const val TEXT_DARK = 0xFF1B1D21.toInt()
@@ -85,6 +87,16 @@ class Theme(
             val hsv = FloatArray(3)
             Color.colorToHSV(color, hsv)
             return hsv[2]
+        }
+
+        private fun mix(a: Int, b: Int, share: Float): Int {
+            fun part(x: Int, y: Int) = (x + (y - x) * share).toInt().coerceIn(0, 255)
+            return Color.argb(
+                Color.alpha(a),
+                part(Color.red(a), Color.red(b)),
+                part(Color.green(a), Color.green(b)),
+                part(Color.blue(a), Color.blue(b)),
+            )
         }
 
         private fun shifted(color: Int, by: Float): Int {

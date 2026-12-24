@@ -62,6 +62,7 @@ data class DrawnKey(
     val text: String,
     val action: String,
     val lead: String = "",
+    val featured: Boolean = false,
 )
 
 @SuppressLint("ViewConstructor")
@@ -226,6 +227,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             symbols -> hive.grid(placement.symbolsGrid, host.level, land, tablet)
             else -> hive.grid(placement.mainGrid, host.level, land, tablet)?.rows(placement.mainRows)
         }
+        val gridName = own?.grid ?: if (symbols) placement.symbolsGrid else placement.mainGrid
         val bySlot = (own?.slots ?: if (symbols) placement.symbols else placement.main).toMutableMap()
         if (land && own == null) {
             bySlot.putAll(if (symbols) placement.symbolsLand else placement.mainLand)
@@ -283,7 +285,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
                     rect.right -= emojiShift * viewWidth
                 }
             }
-            val drawnKey = drawn(id, rect, key)
+            val featured = gridName.startsWith(CENTER_GRID) && slotId in CENTER_SLOTS
+            val drawnKey = drawn(id, rect, key).copy(featured = featured)
             val previewed = previewPrefix.isNotEmpty() && drawnKey.text in previewKeys
             out.add(if (previewed) drawnKey.copy(label = previewPrefix + drawnKey.text, lead = previewPrefix) else drawnKey)
         }
@@ -677,7 +680,11 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val pressed = state?.str("pressed") ?: ""
         val half = strokePaint.strokeWidth / 2f
         for (key in keys) {
-            val base = if (key.special) theme.special else theme.neutral
+            val base = when {
+                key.featured -> theme.featured
+                key.special -> theme.special
+                else -> theme.neutral
+            }
             val fill = if (key.id == pressed) Theme.pressed(base) else base
             keyPaint.color = fill
             canvas.drawRect(key.rect, keyPaint)
@@ -803,6 +810,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val MENU_ELEVATION_DP = 8f
         private val ARROW_SLOTS = listOf("@string/previous_layout", "@string/next_layout")
         private const val MATH_SCREEN = "math"
+        private const val CENTER_GRID = "numpad_center"
+        private val CENTER_SLOTS = setOf("n3", "n4", "n5", "n10", "n11", "n12", "n17", "n18", "n19", "n24", "n25", "n26")
         private val PAD_SLOT = Regex("n[0-9]+")
         private const val SHIFT_GLYPH = "⇧"
         private const val TRAIL_WIDTH = 8f

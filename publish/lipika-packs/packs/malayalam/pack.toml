@@ -30,7 +30,7 @@
 
 id = "malayalam"
 name = "മലയാളം"
-version = 7
+version = 8
 licence = "GPL-3.0-or-later"
 
 [[imported]]

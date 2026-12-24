@@ -34,11 +34,11 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The colour themes, recreated from what Swarachakra offers: each theme is four colours and everything else is derived from them.
 
-## Theme and textOn (L36–L50)
-A theme has an ID, a main colour (`primary`, the chakra's slices), a light colour (the highlighted slice), a key colour (`neutral`) and a background. The function-key colour (`special`) is the key colour made 9% brighter, or darker when the key colour is already light. The key outlines use the background, unless it is too close in brightness to the key, see `stroke`. `textOn` picks dark or white text by the fill's perceived brightness.
+## Theme and textOn (L36–L51)
+A theme has an ID, a main colour (`primary`, the chakra's slices), a light colour (the highlighted slice), a key colour (`neutral`) and a background. The function-key colour (`special`) is the key colour made 9% brighter, or darker when the key colour is already light. The key outlines use the background, unless it is too close in brightness to the key, see `stroke`. `textOn` picks dark or white text by the fill's perceived brightness. `featured` mixes a third of the theme's light primary colour into the key colour, for the digits of the number pad (K1).
 
-## Constants, ALL, selected, pressed (L52–L80)
+## Constants, ALL, selected, pressed (L53–L82)
 The themes: purple (Material 3's baseline, `#6750A4`, first and so the default since A7), "system" (the wallpaper's colours; its own colours are only the fallback before Android 12), then five dark and five light. Since A7 a theme is mostly a seed: its primary colour seeds the Material colour scheme (`Look`), and its other colours are used only where dynamic colour is unavailable. `selected` returns the stored theme, or the first one. A pressed key is its fill made 8% darker.
 
-## hex, value, shifted, stroke (L82–L113)
+## hex, value, shifted, stroke (L84–L125)
 Colour arithmetic in HSV (hue, saturation, value). `shifted` moves the brightness value up or down within its range. `stroke` keeps the background as the outline colour when its brightness differs from the key's by at least 0.16; otherwise it uses the background's hue at a brightness 0.16 away from the key, on whichever side stays within range.
