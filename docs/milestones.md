@@ -85,12 +85,14 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | X1 | Anonymous publishing: the lipika repos are written only by the org's GitHub App from the workshop; fresh start at 0.1.0 (see "Milestone X1") | "Milestone X1" below | a publish run by `lipika-bot[bot]` | done |
 | W1 | Chakra wheel: size follows the keys, and only a wheel whose letters would be cut off is moved, towards the opposite corner, while the swipe still starts at the key (see "Milestone W1") | "Milestone W1" below; §5 geometry | tests; on device | done |
 | E1 | Smart enter: the field's action (Go, Search, Send, Next, Done) instead of a line break where the field asks for it (see "Milestone E1") | "Milestone E1" below; §5 | tests; on device | done |
+| AN1 | Ancient Indian scripts (Brahmi, Grantha, Sharada and others): study, then build chakra packs; **next priority** (see "Milestone AN1") | "Milestone AN1" below; `docs/scripts.md` | study report; tests; on device | todo |
 | RT1 | Right-to-left and Arabic script support in core and Android, before any Arabic-script layout (see "Milestone RT1") | "Milestone RT1" below; §3, §5, §6 | tests; on device | in progress |
 | GR1 | Graphite fonts in the Android shell: Awami Nastaliq drawn properly in lipika's own keys, previews and suggestions (see "Milestone GR1") | "Milestone GR1" below | tests; on device | done |
 | U1 | Urdu and Kashur packs and the shared Arabic-script screens, after RT1 and GR1 (see `docs/layouts-urdu-kashur.md`) | that proposal; §3, §6 | tests; preview on device | todo |
 | K1 | Math keyboard (built in, like emoji), numbers pad, math-only symbols and Latin digits off the language layouts; preview build first (see "Milestone K1") | "Milestone K1" below; §3.1g | user's approval of the preview on a phone; tests | done |
 | FX1 | Fixes: haptic feedback switch; visible shift key; provisional space kept across screen switches (see "Milestone FX1") | "Milestone FX1" below | tests; on device | todo |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
+| SE1 | Sinhala, Thai, Lao, Khmer, Myanmar, Tibetan: study, then build, before the F-Droid release (see "Milestone SE1") | "Milestone SE1" below; `docs/scripts.md` | study report; tests; on device | todo |
 | R2 | F-Droid ready: plain and bundle apps buildable by F-Droid from source (see "Milestone R2") | "Milestone R2" below | F-Droid recipe builds in CI; user submits | todo |
 | R3 | More ABIs: armeabi-v7a and x86_64 besides arm64-v8a (see "Milestone R3") | "Milestone R3" below | CI | done |
 | D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | done |
@@ -551,6 +553,21 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 6. **Secrets script:** the session cannot and must not hold secret values. Add `scripts/set-secrets.sh` for the user to run on their own computer after recreating the repos: it reads the key files from a folder the user names and sets every secret of every repo with `gh secret set` (the checklist in one command).
 7. `CLAUDE.md`'s "Lipika repositories" section is rewritten for this flow (with the user's approval of the wording).
 8. Test the whole flow against a throwaway repo in the org before the real switch.
+
+## Milestone AN1: ancient Indian scripts (immediate next priority; user decision, 25 Dec 2026)
+
+**Stage 1, study (report before building).** For each script: its Unicode block and version, how the virama behaves (conjuncts, visible virama, explicit joiners), special characters (Brahmi number joiner U+1107F, Grantha's Tamil-shared marks and nukta, Siddham and Sharada variants, Kharoshthi's right-to-left direction), the letter order its learners use (the Indic varnamala in almost all), what HarfBuzz's Universal Shaping Engine or Indic shaper already does, and a free font (fetch under the policy, licence checked; e.g. Noto Sans Brahmi, Grantha, Sharada, Siddham, Modi, Tirhuta, Nandinagari, Kharoshthi, Takri, Kaithi, Bhaiksuki, Newa, Tulu-Tigalari, all SIL OFL as far as known).
+Scripts, in this order: **Brahmi, Grantha, Sharada, Siddham, Modi, Tirhuta, Nandinagari, Kharoshthi, Takri, Kaithi, Tulu-Tigalari, Bhaiksuki, Newa**; add any other historic Indian script in Unicode the study finds (Dogra, Khojki, Khudawadi, Mahajani, Multani, Gunjala Gondi, Masaram Gondi, Ahom …) to a second list.
+
+**Stage 2, build.** One chakra pack per script, made with the generator (G1) from a profile, like the Indic packs: consonants in varnamala order on the hive, each consonant's wheel with its vowel signs, plus virama, anusvara, visarga, candrabindu and the script's own marks; the numbers key and numbers screen in the script's own digits where Unicode has them (Brahmi, Sharada, Modi, Tirhuta, …). Kharoshthi follows RT1's right-to-left rule (only content mirrored). No suggestions or swipe (no word lists); emoji names none.
+- Language and name per pack: the script's name in itself where known (e.g. 𑀩𑁆𑀭𑀸𑀳𑁆𑀫𑀻 for Brahmi), with the language it mainly writes for forms and fonts (Sanskrit, Prakrit, Marathi for Modi, Maithili for Tirhuta, Dogri for Takri …).
+- The pack page lists them together as a group "Historic scripts".
+- Tests per pack (generated layout loads, every element renders as one cluster with its font); look and wheels as not checked on a device.
+
+## Milestone SE1: Sinhala and Southeast Asian scripts (before the F-Droid release; user decision, 25 Dec 2026)
+
+**Stage 1, study (report before building):** Sinhala, Thai, Lao, Khmer, Myanmar, Tibetan, following `docs/scripts.md`: each script's own learning order and syllable chart, the standard keyboards (Wijesekara, Kedmanee, NiDA, Myanmar3/Pyidaungsu) as reference only, encoding rules (Thai and Lao pre-base vowels stored first; Khmer coeng; Myanmar Unicode only, never Zawgyi; Sinhala ZWJ forms; Tibetan subjoined letters and tsheg), word boundaries for scripts without spaces (ICU4X segmenter data; suggestions need it), word lists if any are free, and fonts (Noto families, SIL OFL; fetch under the policy).
+**Stage 2, build:** one chakra pack each, as `docs/scripts.md` says (consonant key, wheel of vowel signs; tone marks and finals as keys for Thai and Lao; subscript forms on Khmer and Myanmar wheels or long-press); no swipe where words are not separated by spaces; suggestions where a word list and segmentation exist. Each needs a native reviewer before release; until then they are marked "preview" on the pack page.
 
 ## Milestone RT1: right-to-left and Arabic script (before any Arabic-script layout; user decision, 24 Dec 2026)
 
