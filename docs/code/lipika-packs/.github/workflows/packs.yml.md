@@ -35,7 +35,7 @@ License, version 3 or (at your option) any later version, as stated above.
 Checks, builds, signs and publishes the language packs (spec §3.1g).
 
 ## Triggers, permissions and settings (L33–L53)
-Runs on pushes to `main` and tags `v*`, on pull requests, by hand, and when lipika-core announces a release. It may write releases and publish GitHub Pages. `PUBLISH` is true only for a push in lipika-keyboard/lipika-packs itself, so pull requests, the core's release event and the workshop's staging run check everything but publish nothing.
+Runs on pushes to `main` and tags `v*`, on pull requests, by hand, and when lipika-core announces a release. It may write releases and publish GitHub Pages. `PUBLISH` is true only for a push in lipika-keyboard/packs itself, so pull requests, the core's release event and the workshop's staging run check everything but publish nothing.
 
 ## Check out, Base branch and Pack sources (L65–L100)
 Fetches the commit; on a pull request also the base branch, so `pack-check.py --base` can require a higher version for every changed pack. Then every folder is checked against the pack rules. The community folder (G2) is checked the same way in community mode: no bundles there, and no id a project pack already has.
@@ -62,7 +62,7 @@ Hands the page to GitHub Pages.
 The shared failure summary, naming the failed steps.
 
 ## Job page (L263–L274)
-After a really signed run, publishes the page at `https://lipika-keyboard.github.io/lipika-packs/`.
+After a really signed run, publishes the page at `https://lipika-keyboard.github.io/packs/`.
 
 ## Job notify (L276–L299)
 Runs after the packs job when something was really published and a bundle changed; it is its own job (after T1), so a problem with the organisation's app can never stop the release or the page. With a short-lived token of the organisation's GitHub App (the secrets `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY`, for lipika-android) it sends lipika-android `packs-release` with this commit and the changed bundle ids, which pins the commit, rebuilds the APKs and releases them.

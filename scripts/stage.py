@@ -97,15 +97,15 @@ TREES = {
 LEFT_OUT = re.compile(r"(^|/)README\.md$|^app/src/test/|^app/test\.gradle\.kts$")
 REWRITES = {
     ("lipika-builder", "wasm/Cargo.toml"): [
-        ('lipika-core = { path = "../../core" }', 'lipika-core = { path = "../../lipika-core/core" }'),
+        ('lipika-core = { path = "../../core" }', 'lipika-core = { path = "../../core/core" }'),
     ],
     ("lipika-builder", "wasm/src/lib.rs"): [
-        ('#[path = "../../../ffi/src/json.rs"]', '#[path = "../../../lipika-core/ffi/src/json.rs"]'),
+        ('#[path = "../../../ffi/src/json.rs"]', '#[path = "../../../core/ffi/src/json.rs"]'),
     ],
     ("lipika-android", "app/build.gradle.kts"): [
         ("val repoRoot = rootProject.projectDir.parentFile", "val repoRoot = rootProject.projectDir"),
-        (".getOrElse(repoRoot)", '.getOrElse(File(repoRoot, "../lipika-core"))'),
-        (".getOrElse(repoRoot.absoluteFile)", '.getOrElse(File(repoRoot, "../lipika-packs"))'),
+        (".getOrElse(repoRoot)", '.getOrElse(File(repoRoot, "../core"))'),
+        (".getOrElse(repoRoot.absoluteFile)", '.getOrElse(File(repoRoot, "../packs"))'),
     ],
 }
 STAGED_WORKFLOWS = {

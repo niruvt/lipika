@@ -65,18 +65,18 @@ set_text() {
 set_text "$workshop" PUBLISH_APP_CLIENT_ID publish-app-client-id.txt
 set_file "$workshop" PUBLISH_APP_PRIVATE_KEY publish-app-private-key.pem
 
-for repo in "$org/lipika-core" "$org/lipika-packs"; do
+for repo in "$org/core" "$org/packs"; do
   set_text "$repo" RELEASE_APP_CLIENT_ID release-app-client-id.txt
   set_file "$repo" RELEASE_APP_PRIVATE_KEY release-app-private-key.pem
 done
 
-base64 < "$dir/android-keystore.jks" | tr -d '\n' | gh secret set ANDROID_KEYSTORE --repo "$org/lipika-android"
-echo "set ANDROID_KEYSTORE in $org/lipika-android"
-set_text "$org/lipika-android" ANDROID_KEYSTORE_PASSWORD android-keystore-password.txt
-set_text "$org/lipika-android" ANDROID_KEY_ALIAS android-key-alias.txt
-set_text "$org/lipika-android" ANDROID_KEY_PASSWORD android-key-password.txt
+base64 < "$dir/android-keystore.jks" | tr -d '\n' | gh secret set ANDROID_KEYSTORE --repo "$org/android"
+echo "set ANDROID_KEYSTORE in $org/android"
+set_text "$org/android" ANDROID_KEYSTORE_PASSWORD android-keystore-password.txt
+set_text "$org/android" ANDROID_KEY_ALIAS android-key-alias.txt
+set_text "$org/android" ANDROID_KEY_PASSWORD android-key-password.txt
 
-set_file "$org/lipika-packs" PACK_SIGNING_KEY pack-signing-key.pem
-set_file "$org/lipika-packs" COMMUNITY_SIGNING_KEY community-signing-key.pem
+set_file "$org/packs" PACK_SIGNING_KEY pack-signing-key.pem
+set_file "$org/packs" COMMUNITY_SIGNING_KEY community-signing-key.pem
 
 echo "All secrets are set."

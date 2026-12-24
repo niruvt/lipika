@@ -32,7 +32,7 @@ name: Publish
 
 on:
   workflow_run:
-    workflows: [Stage lipika-core, Stage lipika-android, Stage lipika-packs, Stage lipika-builder]
+    workflows: [Stage core, Stage android, Stage packs, Stage builder]
     types: [completed]
 
 permissions:
@@ -73,7 +73,7 @@ jobs:
         run: |
           repo="${RUN_NAME#Stage }"
           case "$repo" in
-            lipika-core|lipika-android|lipika-packs|lipika-builder) ;;
+            core|android|packs|builder) ;;
             *) echo "Not a lipika repository: $repo"; exit 1 ;;
           esac
           read -r mode_word test_repo < publish/mode 2>/dev/null || mode_word=dry
@@ -146,8 +146,8 @@ jobs:
           fi
           keep=()
           case "$REPO" in
-            lipika-packs) keep=(community) ;;
-            lipika-android) keep=(packs-commit) ;;
+            packs) keep=(community) ;;
+            android) keep=(packs-commit) ;;
           esac
           skip=(! -name .git)
           for k in "${keep[@]}"; do
@@ -160,8 +160,8 @@ jobs:
             fi
           done
           cp -a "publish/$REPO/." "$out/"
-          if [ "$REPO" = lipika-android ] && ! git -C "$out" cat-file -e HEAD:packs-commit 2>/dev/null; then
-            git ls-remote https://github.com/lipika-keyboard/lipika-packs HEAD | cut -f1 > "$out/packs-commit"
+          if [ "$REPO" = android ] && ! git -C "$out" cat-file -e HEAD:packs-commit 2>/dev/null; then
+            git ls-remote https://github.com/lipika-keyboard/packs HEAD | cut -f1 > "$out/packs-commit"
           fi
           git -C "$out" add -A
           if git -C "$out" diff --cached --quiet; then
