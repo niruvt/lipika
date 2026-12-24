@@ -161,12 +161,11 @@ jobs:
       - name: What differs
         if: failure() && steps.compare.outcome == 'failure'
         run: |
+          report() { s="$1"; s="${s//'%'/'%25'}"; s="${s//$'\n'/'%0A'}"; echo "::error title=failure-summary::$s"; }
+          report "$(head -c 3000 "$RUNNER_TEMP/compare.log" || true)"
           sudo apt-get install -y -qq diffoscope-minimal > /dev/null 2>&1 || true
           apk="$(grep -m 1 -o '^[^:]*\.apk: [^0-9]' "$RUNNER_TEMP/compare.log" | cut -d: -f1 || true)"
           apk="${apk:-$(ls "$RUNNER_TEMP/builds/apks-first" | head -n 1)}"
-          diffoscope --text "$RUNNER_TEMP/diffoscope.txt" --max-report-size 200000 \
+          timeout 600 diffoscope --text "$RUNNER_TEMP/diffoscope.txt" --max-report-size 200000 \
             "$RUNNER_TEMP/builds/apks-first/$apk" "$RUNNER_TEMP/builds/apks-second-copy-in-a-longer-folder/$apk" || true
-          summary="$(head -c 3000 "$RUNNER_TEMP/compare.log" || true; echo; head -c 3000 "$RUNNER_TEMP/diffoscope.txt" 2>/dev/null || true)"
-          summary="${summary//'%'/'%25'}"
-          summary="${summary//$'\n'/'%0A'}"
-          echo "::error title=failure-summary::$summary"
+          report "$(head -c 3000 "$RUNNER_TEMP/diffoscope.txt" 2>/dev/null || echo 'diffoscope gave no report')"

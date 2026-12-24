@@ -46,5 +46,5 @@ The Rust targets, the NDK and cargo-ndk at the versions pinned in `android/gradl
 ## build: Core and APKs, Keep the APKs (L113–L131)
 The core is built with the folder names remapped, then every flavour's release APK; each copy keeps its APKs as a run artifact for three days.
 
-## compare (L133–L172)
-Downloads both sets and runs `scripts/apk-compare.py` on them. If they differ, it installs diffoscope, compares the first APK in detail and puts the start of both reports into the `failure-summary` annotation.
+## compare (L133–L171)
+Downloads both sets and runs `scripts/apk-compare.py` on them. If they differ, it first puts the comparison's list of differing entries into a `failure-summary` annotation, so the cause is visible even if the next part is slow. Then it installs diffoscope, compares the first differing APK in detail for at most ten minutes (whole APKs with native libraries can take far longer), and puts the start of that report into a second annotation.
