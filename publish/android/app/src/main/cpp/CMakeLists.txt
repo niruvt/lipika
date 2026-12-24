@@ -41,6 +41,9 @@ else()
   message(FATAL_ERROR "Unsupported ABI ${ANDROID_ABI}")
 endif()
 
+get_filename_component(LIPIKA_TOP "${CMAKE_SOURCE_DIR}/../../../../.." ABSOLUTE)
+add_compile_options("-ffile-prefix-map=${LIPIKA_TOP}=/lipika")
+
 add_library(lipika_ffi STATIC IMPORTED)
 set_target_properties(lipika_ffi PROPERTIES
   IMPORTED_LOCATION ${RUST_TARGET_DIR}/${RUST_TRIPLE}/release/liblipika_ffi.a)
