@@ -140,7 +140,7 @@ fn tamil_layout_validates_and_types_its_letters() {
     assert_eq!(commits(&swipe(&mut e, "அ", Some(11))), ["ஔ"]);
     assert_eq!(commits(&swipe(&mut e, "ஸ்ரீ", None)), ["ஸ்ரீ"]);
     assert_eq!(commits(&swipe(&mut e, "க்ஷ", Some(0))), ["க்ஷ்"]);
-    let digits = e.layout().screens["symbols"].key("௧");
+    let digits = e.layout().screens["numbers"].key("௧");
     assert!(digits.is_some());
     let fractions = &e.layout().screens["fractions"];
     let supplement = fractions
