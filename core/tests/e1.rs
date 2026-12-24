@@ -30,18 +30,23 @@
 use lipika_core::engine::*;
 use lipika_core::message::ids;
 
-const MARATHI: &[u8] = include_bytes!("../../packs/marathi/layout.toml");
-const SCREENS: &[u8] = include_bytes!("../../packs/marathi/imported/physical.toml");
+const MARATHI: &str = include_str!("fixtures/mr.toml");
+const SCREENS: &[u8] = include_bytes!("fixtures/mr-physical.toml");
 const MASTER: &[u8] = b"format_version = 1\n";
+const LAYOUT_ID: &str = "mr";
 const NO_ALTGR_SHIFT: &[u8] =
     b"format_version = 1\n[screen.altgr]\nrows = [[\"\", \"\", \"\", \"\", \"\\u20b9\"]]\n";
 
 fn engine(screens: &[u8]) -> Engine {
-    let mut engine = match Engine::new(MASTER, &[MARATHI], b"format_version = 1\n") {
+    let layout = MARATHI.replace(
+        "source = \"map\"",
+        "source = \"screens\"\nfile = \"physical.toml\"",
+    );
+    let mut engine = match Engine::new(MASTER, &[layout.as_bytes()], b"format_version = 1\n") {
         Ok(engine) => engine,
         Err(errors) => panic!("engine rejected: {errors:?}"),
     };
-    if let Err(errors) = engine.add_physical("marathi", screens) {
+    if let Err(errors) = engine.add_physical(LAYOUT_ID, screens) {
         panic!("screens rejected: {errors:?}");
     }
     engine
@@ -130,7 +135,7 @@ fn test_84_bad_screens_refused() {
         vec!["\"x\""; 14].join(", ")
     );
     let found = e
-        .add_physical("marathi", long.as_bytes())
+        .add_physical(LAYOUT_ID, long.as_bytes())
         .expect_err("long row accepted");
     assert_eq!(found[0].id, ids::OUT_OF_RANGE);
 }
