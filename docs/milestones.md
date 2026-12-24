@@ -85,8 +85,8 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | X1 | Anonymous publishing: the lipika repos are written only by the org's GitHub App from the workshop; fresh start at 0.1.0 (see "Milestone X1") | "Milestone X1" below | a publish run by `lipika-bot[bot]` | todo |
 | W1 | Chakra wheel: size follows the keys, and only a wheel whose letters would be cut off is moved, towards the opposite corner, while the swipe still starts at the key (see "Milestone W1") | "Milestone W1" below; §5 geometry | tests; on device | done |
 | E1 | Smart enter: the field's action (Go, Search, Send, Next, Done) instead of a line break where the field asks for it (see "Milestone E1") | "Milestone E1" below; §5 | tests; on device | done |
-| RT1 | Right-to-left and Arabic script support in core and Android, before any Arabic-script layout (see "Milestone RT1") | "Milestone RT1" below; §3, §5, §6 | tests; on device | todo |
-| K1 | Math keyboard (built in, like emoji), numbers pad, math-only symbols and Latin digits off the language layouts; preview build first (see "Milestone K1") | "Milestone K1" below; §3.1g | user's approval of the preview on a phone; tests | in progress |
+| RT1 | Right-to-left and Arabic script support in core and Android, before any Arabic-script layout (see "Milestone RT1") | "Milestone RT1" below; §3, §5, §6 | tests; on device | in progress |
+| K1 | Math keyboard (built in, like emoji), numbers pad, math-only symbols and Latin digits off the language layouts; preview build first (see "Milestone K1") | "Milestone K1" below; §3.1g | user's approval of the preview on a phone; tests | done |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
 | R2 | F-Droid ready: plain and bundle apps buildable by F-Droid from source (see "Milestone R2") | "Milestone R2" below | F-Droid recipe builds in CI; user submits | todo |
 | R3 | More ABIs: armeabi-v7a and x86_64 besides arm64-v8a (see "Milestone R3") | "Milestone R3" below | CI | todo |
