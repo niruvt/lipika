@@ -46,7 +46,7 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
 ## Lipika repositories (from S1 on)
 
 - Read from the workshop `niruvt/lipika` (rules, spec, plans, decisions, story docs); write product code in `lipika-keyboard/lipika-core`, `lipika-android`, `lipika-packs`.
-- The lipika repos are a publishing archive: product files only, no Claude files, no docs. Commits there are rare, one line plus the usual trailer, direct to `main`, unsigned. Test anything uncertain in the workshop first (staging, see S1); never use lipika to try things.
+- The lipika repos are a publishing archive: product files and their user documentation (kept in the workshop under `stage/<repo>/`, user decision 24 Dec 2026), no Claude files, no workshop docs, no test-only dependencies such as JUnit. Commits there are rare, one line plus the usual trailer, direct to `main`, unsigned. Test anything uncertain in the workshop first (staging, see S1); never use lipika to try things.
 - Story docs for lipika files live in the workshop under `docs/code/<repo>/…`.
 - **Releasing (user decision):** a session releases by pushing a commit that raises the version (one line, e.g. `lipika 0.2.0`); CI tags and publishes it after the tests pass (S1 step 5a). Sessions never push tags, create releases through the API or handle release tokens themselves. Only the latest release is kept: the release job deletes older releases (never tags).
 

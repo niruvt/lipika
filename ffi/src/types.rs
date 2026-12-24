@@ -29,7 +29,7 @@
 // License, version 3 or (at your option) any later version, as stated above.
 
 use lipika_core::engine::{
-    Action, Compass, Dir4, Event, Feedback, FieldInfo, FieldPurpose, Mods, PhysKey, RectPx,
+    Action, Compass, Dir4, Enter, Event, Feedback, FieldInfo, FieldPurpose, Mods, PhysKey, RectPx,
 };
 
 pub const LP_EVENT_SET_GEOMETRY: u32 = 0;
@@ -83,6 +83,7 @@ pub const LP_ACTION_NEXT_INPUT_METHOD: u32 = 10;
 pub const LP_ACTION_HIDE: u32 = 11;
 pub const LP_ACTION_DELETE_SELECTION: u32 = 12;
 pub const LP_ACTION_SHOW_LAYOUTS: u32 = 13;
+pub const LP_ACTION_EDITOR_ACTION: u32 = 14;
 
 pub const LP_COMPASS_NONE: i32 = -1;
 
@@ -170,9 +171,11 @@ pub struct LpEvent {
     pub value: u32,
     pub mods: u32,
     pub purpose: u32,
+    pub enter: u32,
     pub repeat: u8,
     pub no_learning: u8,
     pub has_selection: u8,
+    pub multi_line: u8,
     pub text: LpStr,
     pub keyboard_rect: LpRect,
     pub chakra_scale: f32,
@@ -345,6 +348,8 @@ pub(crate) unsafe fn event(e: &LpEvent) -> Result<Event, Bad> {
             field: FieldInfo {
                 purpose: purpose(e.purpose)?,
                 no_learning: e.no_learning != 0,
+                enter: enter(e.enter)?,
+                multi_line: e.multi_line != 0,
             },
             before_cursor: unsafe { arg_text(e.text, "before_cursor") }?.to_string(),
             has_selection: e.has_selection != 0,
@@ -402,6 +407,20 @@ fn mods(bits: u32) -> Mods {
     }
 }
 
+fn enter(n: u32) -> Result<Enter, Bad> {
+    let enter = match n {
+        0 => Enter::Newline,
+        1 => Enter::Go,
+        2 => Enter::Search,
+        3 => Enter::Send,
+        4 => Enter::Next,
+        5 => Enter::Previous,
+        6 => Enter::Done,
+        _ => return Err(Bad::Value("enter")),
+    };
+    Ok(enter)
+}
+
 fn purpose(n: u32) -> Result<FieldPurpose, Bad> {
     let purpose = match n {
         0 => FieldPurpose::Normal,
@@ -449,6 +468,7 @@ pub(crate) fn action(a: &Action) -> LpAction {
         Action::Hide => out.kind = LP_ACTION_HIDE,
         Action::DeleteSelection => out.kind = LP_ACTION_DELETE_SELECTION,
         Action::ShowLayouts => out.kind = LP_ACTION_SHOW_LAYOUTS,
+        Action::EditorAction => out.kind = LP_ACTION_EDITOR_ACTION,
     }
     out
 }

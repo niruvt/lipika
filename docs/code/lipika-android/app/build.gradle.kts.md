@@ -49,12 +49,12 @@ CMake is told where the core's static library (`target/` of `coreRoot`) and its 
 ## androidComponents (L226–L237)
 For each bundle flavour's variants, registers a `PreloadPacks` task with the bundle's members and adds its output folder to that variant's assets; the plain app gets none.
 
-## dependencies (L239–L241)
-The one library (A7, approved by the user): Material Components for Android (Apache-2.0), which brings Material 3 widgets, dialogs and dynamic colour, and with them AndroidX's AppCompat and Core. It is user-interface code only: no network access, analytics or Google Play services.
+## dependencies and the workshop's test file (L239–L245)
+The one library (A7, approved by the user): Material Components for Android (Apache-2.0), which brings Material 3 widgets, dialogs and dynamic colour, and with them AndroidX's AppCompat and Core. It is user-interface code only: no network access, analytics or Google Play services. Since E1 a file `test.gradle.kts` next to this one is applied when it exists: the workshop has it (it adds JUnit for the unit tests), the published lipika-android does not (user decision: JUnit stays out of the actual repository).
 
-## kotlin (L243–L247)
+## kotlin (L247–L251)
 Kotlin compiles for Java 17.
 
-## copyCoreAssets and preBuild (L249–L268)
+## copyCoreAssets and preBuild (L253–L272)
 Before every build, the core's `i18n/` (UI messages), `speech/` (spoken Unicode names, which the app keeps since they belong to no language) and the compressed files of `emoji/` (the emoji list and English names, part of the core since S2), this repository's `keys/` (the public key the app checks packs with) and the app's own `licences/` (notices of included works, shown on the settings screen) are copied into the app's assets, skipping empty folders. Since S1 the app carries no language and no master file: every language, English included, is a pack the user installs. Since F2 it also copies the core's `fonts/` (the math fonts and their licence texts) into the app's assets.
 

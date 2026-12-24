@@ -34,23 +34,23 @@ License, version 3 or (at your option) any later version, as stated above.
 
 Acceptance test 33 (spec §11–§13) and a walk through the whole ABI, calling the `lp_` functions from Rust exactly as C would.
 
-## Imports, constants and helpers (L31–L192)
+## Imports, constants and helpers (L31–L194)
 A small layout with `a`, `b` and backspace, every pack's Android placement file (`touch.toml`) and every layout file. `s` wraps bytes as an `LpStr`; `read` copies a returned `LpStr` into a Rust string; `new_engine` and `good` create engines; `error_ids` reads the last error as JSON, checks that every message has a rendered text, and lists the IDs; `blank_event` fills every field of an event (no shared wheel keys); `send` passes an event and collects the returned actions. The layout files include Marathi and Hindi separately, and Japanese and Korean (thirteen layouts), so the placement test checks theirs too.
 
-## inputs_over_every_limit_are_errors (L194–L253)
+## inputs_over_every_limit_are_errors (L196–L255)
 Test 33. A master file, layout and settings file one byte over their limits each give an engine handle without an engine, with `config-file-too-large`, and other calls on it answer "no engine". On a working engine, an oversized word source, translation catalog and speech source are refused the same way, a 64 MiB lump of junk as a compiled lexicon is refused as damaged, and text before the cursor far over 256 characters is accepted without trouble. Nothing panics.
 
-## bad_arguments_are_errors_not_crashes (L255–L315)
+## bad_arguments_are_errors_not_crashes (L257–L317)
 Null engine and output pointers, a non-empty string with a null pointer, invalid UTF-8, an unknown format name, an unknown event kind, numpad digit 0, a null user-data key and message arguments that are not a JSON object each give their status code and message. An unknown layout gives the core's own error. The Unicode version is readable, and freeing a null engine is harmless.
 
-## the_api_works_through_the_abi (L317–L443)
+## the_api_works_through_the_abi (L319–L445)
 Geometry and a tap on `b` commit `b`. State, layout, layout headers (`lp_layout_info`, with the layout's ID, short name and word sources), backspace modes and warnings come back as JSON with the expected content. A word source gives completions; its compiled cache loads into a second engine with the same result. Backspace's spoken name, a rendered message with an argument, and the user-data stubs work as documented.
 
-## toml_converts_to_json (L445–L487)
+## toml_converts_to_json (L447–L489)
 `lp_toml_to_json` turns a small shell file into JSON, also one without `format_version` (a pack manifest or placement file, R1), and a broken one into an error list naming `config-toml-syntax`.
 
-## the_android_hive_places_existing_keys (L488–L530)
+## the_android_hive_places_existing_keys (L490–L532)
 Checks each pack's `touch.toml` against its layout: it has a placement for that layout, and every key on each layout's main and symbols screen, the layout arrows included, has exactly one slot, all naming keys that exist. A layout change that the placement does not follow fails here, before it reaches a phone. The globe key (`next_layout`) is not counted: the Android shell has no globe key since A4. Since A8 a key may instead have its slot only in the placement's landscape table (`main_land`, `symbols_land`: keys that Swarachakra shows only in landscape), so the check counts the keys placed by either table, once each, and skips the empty IDs that free a slot in landscape. Since T1 the same holds for each further screen a placement lists under `screens` (Tamil's fractions screen).
 
-## font_info_reads_a_pack_font_and_refuses_other_bytes (L532–L566)
+## font_info_reads_a_pack_font_and_refuses_other_bytes (L534–L568)
 `lp_font_info` reads Mukta Bold from the Marathi pack as family Mukta, face Bold, weight 700, upright; bytes that only start like an OpenType font are refused with `font-invalid` (F2).

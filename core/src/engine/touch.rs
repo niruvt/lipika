@@ -73,7 +73,9 @@ impl Engine {
             return actions;
         }
         touch.chakra = self.open_chakra(key_ref, down);
-        let has_long_press = self.key(key_ref).is_some_and(|k| k.long_press.is_some());
+        let has_long_press = self
+            .key(key_ref)
+            .is_some_and(|k| k.long_press.is_some() || self.enter_line_break(k));
         if touch.chakra.is_none() && has_long_press {
             let delay = u64::from(self.settings.global.long_press_ms);
             let at = t.saturating_add(delay);
@@ -214,9 +216,19 @@ impl Engine {
                 self.open_page(page);
                 actions.push(Action::StateChanged);
             }
+            (None, _) if self.enter_line_break(&key) => {
+                actions.push(Action::Commit("\n".to_string()));
+            }
             _ => {}
         }
         actions
+    }
+
+    fn enter_line_break(&self, key: &Key) -> bool {
+        key.long_press.is_none()
+            && key.action == Some(KeyAction::Enter)
+            && self.field.multi_line
+            && self.field.enter != Enter::Newline
     }
 
     fn repeat_backspace(&mut self, t: u64) -> Vec<Action> {
@@ -301,7 +313,10 @@ impl Engine {
         self.preview = None;
         match action {
             KeyAction::Backspace => self.delete(false),
-            KeyAction::Enter => vec![Action::Commit("\n".to_string())],
+            KeyAction::Enter => {
+                self.entered = true;
+                vec![Action::Commit("\n".to_string())]
+            }
             KeyAction::Space => vec![Action::Commit(" ".to_string())],
             KeyAction::NextLayout => {
                 self.next_layout();

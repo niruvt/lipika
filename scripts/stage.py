@@ -94,7 +94,7 @@ TREES = {
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
     ],
 }
-LEFT_OUT = re.compile(r"(^|/)README\.md$")
+LEFT_OUT = re.compile(r"(^|/)README\.md$|^app/src/test/|^app/test\.gradle\.kts$")
 REWRITES = {
     ("lipika-builder", "wasm/Cargo.toml"): [
         ('lipika-core = { path = "../../core" }', 'lipika-core = { path = "../../lipika-core/core" }'),

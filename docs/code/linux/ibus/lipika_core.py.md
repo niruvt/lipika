@@ -37,11 +37,11 @@ The part of the Linux keyboard that talks to the core, with no IBus in it, so CI
 ## Constants (L31–L64)
 The numbers of the C ABI that the keyboard uses (`lipika.h`): event kinds (key down, key up, timer, context, pick), physical key kinds, modifier bits (AltGr included, E1) and action kinds, how much text before the cursor a context sends, and a master file that only sets the format.
 
-## LpStr, LpRect, LpPoint, LpEvent and LpAction (L67–L116)
-The C structures mirrored field by field in the same order, so `ctypes` lays them out exactly as the library expects.
+## LpStr, LpRect, LpPoint, LpEvent and LpAction (L67–L118)
+The C structures mirrored field by field in the same order, so `ctypes` lays them out exactly as the library expects. The event mirrors the C struct, with `enter` and `multi_line` since E1.
 
-## CoreError and Pack (L119–L155)
+## CoreError and Pack (L121–L157)
 A `Pack` is one folder of the installed data: it reads `layout.toml` with Python's TOML reader and takes from it the layout's ID, name and languages, where physical keys get their characters (`os` when there is no `[physical]` table), and the word sources, plus the Hunspell affix file when the layout names one. It also notes the physical screens file a layout names (E1). `read` finds a pack file next to the layout or in `imported/` (the folder layout of the repository); `words` yields each word source's format, role and bytes, skipping files that are missing; `screens` gives the screens file when the layout uses one.
 
-## Core (L158–L242)
+## Core (L160–L244)
 Loads the library, creates an engine from the pack's layout with suggestions switched on for it, adds its word sources, and hands over the physical screens file if the pack has one (`lp_add_physical`). `text` wraps bytes for one call and keeps them alive until the call returns. `send` stamps an event with milliseconds since start (or a given time, for tests), hands it over and copies each action out as kind, text and time. `key` sends a key press or release (with a W3C code name when the key is read by code), `timer` a timer callback, `context` the text before the cursor, `pick` a suggestion choice. `state` and `suggestions` read the logical state as JSON. `close` frees the engine.

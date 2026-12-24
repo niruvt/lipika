@@ -43,13 +43,13 @@ Copies the master file, every layout file and the settings, creates the engine, 
 ## names and release (L145–L163)
 Copy an array of key IDs (each a byte array) into `LpStr`s and free them again.
 
-## event (L165–L260)
-Builds one `LpEvent` from two number arrays (nine integers: kind, pointer, index, physical key, value, modifiers, purpose, repeat, no-learning; ten floats: position, keyboard rectangle, chakra scale, letter reach, one unused, start angle), the time, an optional text and the optional key lists of `SetGeometry` and `SetWheel`. It passes the event to the engine and writes the actions as one byte block: status, count, then for each action its kind, feedback, timer time and text. For `SetWheel` the key-name list (without rectangles) becomes `share_empty`, the keys whose empty wheel slots are shared; rectangles are read only when the shell sends them. Everything copied is freed before returning. The tenth integer, when the shell sends one, says whether text is selected (`has_selection`); shorter arrays leave it 0.
+## event (L165–L262)
+Builds one `LpEvent` from two number arrays (nine integers: kind, pointer, index, physical key, value, modifiers, purpose, repeat, no-learning; ten floats: position, keyboard rectangle, chakra scale, letter reach, one unused, start angle), the time, an optional text and the optional key lists of `SetGeometry` and `SetWheel`. It passes the event to the engine and writes the actions as one byte block: status, count, then for each action its kind, feedback, timer time and text. For `SetWheel` the key-name list (without rectangles) becomes `share_empty`, the keys whose empty wheel slots are shared; rectangles are read only when the shell sends them. Everything copied is freed before returning. The tenth integer, when the shell sends one, says whether text is selected (`has_selection`); shorter arrays leave it 0. Since E1 up to twelve integers are read: the eleventh is the field's enter kind, the twelfth whether it is multi-line.
 
-## query and load (L262–L350)
+## query and load (L264–L352)
 `query` answers the read calls, chosen by number: state, layout, warnings, last error, backspace modes, spoken name, spoken key name, layout headers, and (A7) the whole emoji list from `lp_emoji_all`; the answer is the status followed by the JSON or text. `load` passes data in: a translation catalog, a speech source, a compiled lexicon, a layout's conversion table, the emoji list, a locale's emoji names, or the learning data with its 32-byte key (which is overwritten in C memory right after use); it also wipes the learning store, and returns the status.
 
-## addWordSource, compileLexicon, tomlToJson, fontInfo, checkPack, unicodeVersion (L352–L454)
+## addWordSource, compileLexicon, tomlToJson, fontInfo, checkPack, unicodeVersion (L354–L456)
 One call each: a word source for a layout; the lexicon cache as bytes; a shell configuration file converted to JSON by the core (user decision, A1), with the status in front; and the Unicode version as three numbers. `checkPack` (P3) copies the pack's file names and contents with `names`, passes them, the manifest, the signature and the trusted keys (32 bytes each) to `lp_check_pack`, or to `lp_check_bundle` when its last argument says the file is a bundle pack (B1), and returns the status with the JSON answer; every copy is freed. `fontInfo` (F2) passes a font file's bytes to `lp_font_info` and returns the status and JSON the same way as `tomlToJson`. `fontSlots` passes a label and a script code to `lp_font_slots`.
 
 

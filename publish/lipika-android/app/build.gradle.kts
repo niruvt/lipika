@@ -240,6 +240,10 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
 }
 
+if (file("test.gradle.kts").exists()) {
+    apply(from = "test.gradle.kts")
+}
+
 kotlin {
     compilerOptions {
         jvmTarget.set(JvmTarget.JVM_17)

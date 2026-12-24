@@ -86,6 +86,7 @@ fn context(e: &mut Engine, before: &str, purpose: FieldPurpose) -> Vec<Action> {
         field: FieldInfo {
             purpose,
             no_learning: false,
+            ..FieldInfo::default()
         },
         before_cursor: before.to_string(),
         has_selection: false,

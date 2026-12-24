@@ -98,6 +98,7 @@ extern "C" {
 #define LP_ACTION_HIDE 11
 #define LP_ACTION_DELETE_SELECTION 12
 #define LP_ACTION_SHOW_LAYOUTS 13
+#define LP_ACTION_EDITOR_ACTION 14
 
 #define LP_COMPASS_NONE (-1)
 
@@ -155,9 +156,11 @@ typedef struct {
     uint32_t value;
     uint32_t mods;
     uint32_t purpose;
+    uint32_t enter;
     uint8_t repeat;
     uint8_t no_learning;
     uint8_t has_selection;
+    uint8_t multi_line;
     LpStr text;
     LpRect keyboard_rect;
     float chakra_scale;

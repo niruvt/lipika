@@ -373,6 +373,8 @@ struct Mods { ctrl: bool, alt: bool, shift: bool, meta: bool, altgr: bool }   //
 struct FieldInfo {
   purpose: Normal | Password | Number | Phone | Email | Url,
   no_learning: bool,   // Android flag; Wayland / IBus hints
+  enter: Newline | Go | Search | Send | Next | Previous | Done,   // what enter does in this field (E1)
+  multi_line: bool,    // the field takes several lines
 }
 ```
 
@@ -393,8 +395,11 @@ enum Action {
   SaveUserData(Vec<u8>),       // encrypted blob for the shell to store
   NextLayout, NextInputMethod, Hide,
   ShowLayouts,                 // show the list of enabled layouts (the shell answers with SelectLayout or its system picker)
+  EditorAction,                // perform the field's enter action (E1; Android: performEditorAction)
 }
 ```
+
+**Smart enter (E1).** With `enter = Newline` the enter key commits a line break, as before. With an action, a tap on enter emits `EditorAction` instead of the line break, after removing a provisional space (§9.2); while a conversion reading or an emoji search is open, enter keeps accepting it and no action is emitted. In a `multi_line` field with an action, a long-press on an enter key that has no `long_press` of its own types a line break. The shell labels the enter key with the action (translatable: Go, Search, Send, Next, Previous, Done); `Newline` keeps the usual icon. Android maps `EditorInfo.imeOptions`: the action, unless `IME_FLAG_NO_ENTER_ACTION` is set or the action is none or unspecified, in which case `Newline`.
 
 ### 5.3 `state()`: logical state only
 - active layout id, active screen id, pressed key

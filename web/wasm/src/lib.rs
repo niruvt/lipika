@@ -303,6 +303,7 @@ fn read_event(v: &Value) -> Option<Event> {
                     .get("no_learning")
                     .and_then(Value::as_bool)
                     .unwrap_or(false),
+                ..FieldInfo::default()
             },
             before_cursor: v.get("before")?.as_str()?.to_string(),
             has_selection: v.get("selection").and_then(Value::as_bool).unwrap_or(false),
@@ -331,6 +332,7 @@ fn action(a: &Action) -> Value {
         Action::Hide => json!({ "kind": "hide" }),
         Action::DeleteSelection => json!({ "kind": "delete_selection" }),
         Action::ShowLayouts => json!({ "kind": "show_layouts" }),
+        Action::EditorAction => json!({ "kind": "editor_action" }),
     }
 }
 

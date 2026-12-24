@@ -122,6 +122,7 @@ fn field(e: &mut Engine, purpose: FieldPurpose, no_learning: bool) {
         field: FieldInfo {
             purpose,
             no_learning,
+            ..FieldInfo::default()
         },
         before_cursor: String::new(),
         has_selection: false,

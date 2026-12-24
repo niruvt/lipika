@@ -151,9 +151,11 @@ fn blank_event(kind: u32) -> LpEvent {
         value: 0,
         mods: 0,
         purpose: 0,
+        enter: 0,
         repeat: 0,
         no_learning: 0,
         has_selection: 0,
+        multi_line: 0,
         text: LpStr {
             ptr: ptr::null(),
             len: 0,

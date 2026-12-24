@@ -148,9 +148,23 @@ pub enum FieldPurpose {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Enter {
+    #[default]
+    Newline,
+    Go,
+    Search,
+    Send,
+    Next,
+    Previous,
+    Done,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct FieldInfo {
     pub purpose: FieldPurpose,
     pub no_learning: bool,
+    pub enter: Enter,
+    pub multi_line: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -267,6 +281,7 @@ pub enum Action {
     Hide,
     DeleteSelection,
     ShowLayouts,
+    EditorAction,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -351,6 +366,7 @@ pub struct Engine {
     choice: Option<choice::Choice>,
     picked_choice: Option<String>,
     provisional: Option<(String, String)>,
+    entered: bool,
     picking: bool,
 }
 
@@ -461,6 +477,7 @@ impl Engine {
             choice: None,
             picked_choice: None,
             provisional: None,
+            entered: false,
             picking: false,
         })
     }
@@ -733,6 +750,14 @@ impl Engine {
             actions
         };
         let mut actions = actions;
+        if std::mem::take(&mut self.entered) && self.field.enter != Enter::Newline {
+            if let Some(at) = actions
+                .iter()
+                .rposition(|a| *a == Action::Commit("\n".to_string()))
+            {
+                actions[at] = Action::EditorAction;
+            }
+        }
         self.mirror(&actions);
         if std::mem::take(&mut self.picking) {
             let word = text::words(&self.before_cursor)

@@ -46,11 +46,11 @@ The safe half of the web adapter (groundwork for G2): engines kept by number, ev
 ## event, state, layout, toml, generate, public_key, build and result (L105–L239)
 `event` reads one event from JSON, lets the engine handle it and answers with the list of actions. `state` and `layout` answer with the same JSON the Android shell gets. `toml` turns a shell file (the hive, a pack's placement file) into JSON with the core's reader, so the page needs no TOML parser of its own. `result` hands out a copy of the stored answer. For lipika-builder (G2): `generate` runs the layout generator and answers its files and warnings as JSON. `public_key` reads a request holding a 64-digit hex secret and answers the public key and its fingerprint. `build` reads a request with the pack's id, name, version, secret and files (path, role, licence, text), writes the manifest, signs it, and checks the result with `check_pack` trusting only that key, so the page never hands out a pack lipika would refuse; it answers the manifest, the signature and the public key in hex, or the check's errors. `secret_of` and `hex` read and write hex; a malformed request answers the bad-event code. A file may give its bytes as `hex` instead of `text`, for binary files such as gzip-compressed emoji names; `unhex` decodes it.
 
-## number, whole, rect and read_event (L241–L316)
+## number, whole, rect and read_event (L241–L317)
 Read the page's events: `kind` names the event (`geometry`, `down`, `move`, `up`, `cancel`, `timer`, `pick`, `context`, `dismiss`, `day`); positions are in CSS pixels and times in milliseconds since the page started. Geometry carries the screen, the keyboard's rectangle, every key's rectangle, the chakra scale (`scale`) and the letter reach (`reach`) of W1. A context carries the text before the cursor, whether text is selected and the field's purpose. Anything else is refused as unreadable.
 
-## action (L318–L335)
-Writes each action as a small JSON object with a `kind`: commit, composing, finish, delete (with the text to remove), state, timer (with its time), and the rest by name; the learning data's bytes are not handed out (the page keeps no learned words yet).
+## action (L319–L337)
+Writes each action as a small JSON object with a `kind`: commit, composing, finish, delete (with the text to remove), state, timer (with its time), and the rest by name; the learning data's bytes are not handed out (the page keeps no learned words yet). `EditorAction` becomes `editor_action` (E1).
 
-## exports (L337–L338)
+## exports (L339–L340)
 The unsafe half exists only when building for WebAssembly.

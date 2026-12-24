@@ -143,7 +143,7 @@ jobs:
           LIPIKA_PREVIEW: "1"
         run: |
           cd android
-          gradle --no-daemon --console=plain assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          gradle --no-daemon --console=plain testLipikaReleaseUnitTest assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"
           mkdir -p "$RUNNER_TEMP/apks"
           for apk in app/build/outputs/apk/*/release/*.apk; do
             flavour="$(basename "$(dirname "$(dirname "$apk")")" | sed 's/\([A-Z]\)/-\L\1/g')"

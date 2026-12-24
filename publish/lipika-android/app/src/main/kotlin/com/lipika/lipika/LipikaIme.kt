@@ -386,8 +386,12 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         val before = currentInputConnection?.getTextBeforeCursor(CONTEXT_CHARS, 0)?.toString() ?: ""
         val noLearning = info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         val selected = !currentInputConnection?.getSelectedText(0).isNullOrEmpty()
+        val enter = enterKind(info.imeOptions)
+        val multiLine = info.inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT &&
+            info.inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0
+        keyboard?.enterLabel = ENTER_LABELS[enter]?.let { getString(it) } ?: ""
         try {
-            apply(engine.context(before, purpose(info.inputType), noLearning, selected))
+            apply(engine.context(before, purpose(info.inputType), noLearning, selected, enter, multiLine))
         } catch (e: CoreException) {
             report(e)
         }
@@ -439,6 +443,9 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
                 ActionKind.HIDE -> requestHideSelf(0)
                 ActionKind.DELETE_SELECTION -> ic?.commitText("", 1)
                 ActionKind.SHOW_LAYOUTS -> keyboard?.showLayoutMenu()
+                ActionKind.EDITOR_ACTION -> ic?.performEditorAction(
+                    (currentInputEditorInfo?.imeOptions ?: 0) and EditorInfo.IME_MASK_ACTION,
+                )
                 ActionKind.PASS_THROUGH -> Unit
             }
         }
@@ -523,6 +530,14 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         private const val TAG = "lipika"
         private const val DAY_MS = 86_400_000L
         private const val CONTEXT_CHARS = 256
+        private val ENTER_LABELS = mapOf(
+            EnterKind.GO to R.string.enter_go,
+            EnterKind.SEARCH to R.string.enter_search,
+            EnterKind.SEND to R.string.enter_send,
+            EnterKind.NEXT to R.string.enter_next,
+            EnterKind.PREVIOUS to R.string.enter_previous,
+            EnterKind.DONE to R.string.enter_done,
+        )
         private const val EMOJI_DIR = "emoji"
         private const val PROMPT_PADDING_DP = 24
         private const val FOCUS_COLOR = 0x5533B5E5

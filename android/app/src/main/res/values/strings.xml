@@ -89,6 +89,12 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="trusted_key_remove">Stop trusting %1$s</string>
     <string name="pack_not_a_pack">This file is not a lipika language pack.</string>
     <string name="pack_needs_update">This pack needs a newer version of lipika. Update the app, then try again.</string>
+    <string name="enter_go">Go</string>
+    <string name="enter_search">Search</string>
+    <string name="enter_send">Send</string>
+    <string name="enter_next">Next</string>
+    <string name="enter_previous">Previous</string>
+    <string name="enter_done">Done</string>
     <string name="pack_broken">This pack is damaged or was not made correctly.</string>
     <string name="pack_no_key">This copy of lipika has no pack key built in, so it cannot check packs.</string>
     <string name="pack_delete_download">Delete the downloaded file? The installed pack is not affected.</string>

@@ -84,6 +84,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val wheelSent = HashSet<String>()
     private val geometrySent = HashMap<String, String>()
     private var sentTop = Int.MIN_VALUE
+    var enterLabel = ""
     private var shownPreview = ""
     private var bottomInset = 0
     private var keys: List<DrawnKey> = emptyList()
@@ -314,6 +315,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val text = key.str("text")
         val label = key.str("label")
         val shown = when {
+            action == "enter" && enterLabel.isNotEmpty() -> enterLabel
             action.isNotEmpty() -> ACTION_GLYPHS[action] ?: ""
             label.isNotEmpty() -> label
             text.isNotEmpty() -> text
@@ -701,7 +703,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             edge.inset(half, half)
             canvas.drawRect(edge, strokePaint)
             textPaint.color = if (key.action.isNotEmpty()) theme.textOn(theme.neutral) else theme.textOn(fill)
-            val bigIcon = key.action == "emoji" || key.action == "enter"
+            val bigIcon = key.action == "emoji" || (key.action == "enter" && enterLabel.isEmpty())
             textPaint.isFakeBoldText = bigIcon
             drawKeyLabel(canvas, key.label, edge, if (bigIcon) BIG_ICON else 1f)
             textPaint.isFakeBoldText = false

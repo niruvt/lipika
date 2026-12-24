@@ -34,13 +34,13 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The C header for the ABI, written by hand (user decision, M11) and checked by CI with `ffi/tests/c/smoke.c`. Its contents mirror `ffi/src/lib.rs` and `ffi/src/types.rs` exactly; change both together.
 
-## Guards and codes (L31–L102)
-The usual include guard and `extern "C"` for C++ callers. The status codes, the user-data key size, and the numbers for event kinds, physical keys, modifier bits, action kinds and "no compass element". `LP_ACTION_DELETE_SELECTION` is 12. `LP_EVENT_DISMISS` is 17. `LP_EVENT_SELECT_LAYOUT` is 18. `LP_ACTION_SHOW_LAYOUTS` is 13. `LP_MOD_ALTGR` is 16 (E1).
+## Guards and codes (L31–L103)
+The usual include guard and `extern "C"` for C++ callers. The status codes, the user-data key size, and the numbers for event kinds, physical keys, modifier bits, action kinds and "no compass element". `LP_ACTION_DELETE_SELECTION` is 12. `LP_EVENT_DISMISS` is 17. `LP_EVENT_SELECT_LAYOUT` is 18. `LP_ACTION_SHOW_LAYOUTS` is 13. `LP_MOD_ALTGR` is 16 (E1). `LP_ACTION_EDITOR_ACTION` (E1) asks the shell to perform its field's action.
 
-## Types (L104–L181)
-`LpEngine` is opaque: C only ever holds a pointer to it. The structs (`LpStr`, `LpBuffer`, `LpPoint`, `LpRect`, the key entries, `LpEvent`, `LpAction`) have the same fields in the same order and with the same sizes as their Rust twins; booleans are `uint8_t`. `LpEvent.has_selection` follows `no_learning`; `share_empty` and its length end `LpEvent`.
+## Types (L105–L184)
+`LpEngine` is opaque: C only ever holds a pointer to it. The structs (`LpStr`, `LpBuffer`, `LpPoint`, `LpRect`, the key entries, `LpEvent`, `LpAction`) have the same fields in the same order and with the same sizes as their Rust twins; booleans are `uint8_t`. `LpEvent.has_selection` follows `no_learning`; `share_empty` and its length end `LpEvent`. `LpEvent` carries the field's `enter` and `multi_line` since E1.
 
-## Functions (L183–L228)
+## Functions (L186–L231)
 Every `lp_` function with its parameters. Strings and bytes go in as `LpStr`; strings come out as `LpStr` valid until the next call on the engine; buffers come out as `LpBuffer` and are freed with `lp_free_buffer`. Every function except the two freeing ones returns a status code. `lp_toml_to_json` and `lp_check_pack` need no engine; `lp_check_pack` takes the pack's files as parallel path and content lists and the trusted keys as 32-byte public keys in a row. `lp_layout_info` gives the headers of all loaded layouts as JSON, and `lp_emoji_all` (A7) every emoji category with its emojis; `lp_check_bundle` (B1) checks a bundle pack with the same arguments as `lp_check_pack`; the event code `LP_EVENT_EMOJI_CATEGORY` is gone. J1 adds the event kinds `LP_EVENT_CONVERSION_FOCUS` (19) and `LP_EVENT_CONVERSION_RESIZE` (20), which take their direction in `index`. `lp_add_physical` (E1) takes a layout ID and the bytes of its physical screens file. `lp_generate` (G1) takes a profile and gives the generated files and warnings as JSON in a buffer. Since F2: `lp_font_info`. And `lp_font_slots`.
 
 

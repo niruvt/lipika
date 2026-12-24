@@ -80,6 +80,17 @@ object ActionKind {
     const val HIDE = 11
     const val DELETE_SELECTION = 12
     const val SHOW_LAYOUTS = 13
+    const val EDITOR_ACTION = 14
+}
+
+object EnterKind {
+    const val NEWLINE = 0
+    const val GO = 1
+    const val SEARCH = 2
+    const val SEND = 3
+    const val NEXT = 4
+    const val PREVIOUS = 5
+    const val DONE = 6
 }
 
 object FieldPurpose {
@@ -188,9 +199,16 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
     fun pickSuggestion(index: Int, t: Long): List<Action> =
         send(intArrayOf(EventKind.PICK_SUGGESTION, 0, index, 0, 0, 0, 0, 0, 0), FloatArray(10), t)
 
-    fun context(beforeCursor: String, purpose: Int, noLearning: Boolean, hasSelection: Boolean): List<Action> {
-        val flags = intArrayOf(if (noLearning) 1 else 0, if (hasSelection) 1 else 0)
-        val ints = intArrayOf(EventKind.CONTEXT, 0, 0, 0, 0, 0, purpose, 0, flags[0], flags[1])
+    fun context(
+        beforeCursor: String,
+        purpose: Int,
+        noLearning: Boolean,
+        hasSelection: Boolean,
+        enter: Int,
+        multiLine: Boolean,
+    ): List<Action> {
+        val flags = intArrayOf(if (noLearning) 1 else 0, if (hasSelection) 1 else 0, if (multiLine) 1 else 0)
+        val ints = intArrayOf(EventKind.CONTEXT, 0, 0, 0, 0, 0, purpose, 0, flags[0], flags[1], enter, flags[2])
         return send(ints, FloatArray(10), 0L, utf8(beforeCursor))
     }
 
