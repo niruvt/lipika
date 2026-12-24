@@ -739,6 +739,9 @@ impl Engine {
                 }
             }
         }
+        if !picked && !searching && !converting && !self.layout().word_final.is_empty() {
+            actions = self.word_final(actions);
+        }
         if !picked && !searching && !converting {
             actions = self.compose_with_before(actions);
         }
@@ -766,6 +769,36 @@ impl Engine {
             self.provisional = word.map(|w| (self.before_cursor.clone(), w));
         }
         self.save_if_due(&mut actions);
+        actions
+    }
+
+    fn word_final(&self, mut actions: Vec<Action>) -> Vec<Action> {
+        let mut before = self.before_cursor.clone();
+        for i in 0..actions.len() {
+            match &actions[i] {
+                Action::DeleteBefore(text) => {
+                    if let Some(rest) = before.strip_suffix(text.as_str()) {
+                        before = rest.to_string();
+                    }
+                }
+                Action::Commit(text) if text::ends_word(text) => {
+                    let rule = self
+                        .layout()
+                        .word_final
+                        .iter()
+                        .filter(|(from, _)| before.ends_with(from.as_str()))
+                        .max_by_key(|(from, _)| from.len());
+                    if let Some((from, to)) = rule {
+                        let (from, to) = (from.clone(), to.clone());
+                        actions.insert(i, Action::Commit(to));
+                        actions.insert(i, Action::DeleteBefore(from));
+                    }
+                    return actions;
+                }
+                Action::Commit(_) => return actions,
+                _ => {}
+            }
+        }
         actions
     }
 

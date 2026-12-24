@@ -64,6 +64,7 @@ const TOP_FIELDS: &[&str] = &[
     "speech",
     "ipa",
     "inflection",
+    "word_final",
 ];
 const INFLECTION_FIELDS: &[&str] = &["affixes", "class"];
 const CLASS_FIELDS: &[&str] = &[
@@ -134,6 +135,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let swipe = p.screen_set(&root, "swipe_screen", &keys, &defaults);
     let physical = p.physical(&root);
     let compose = p.compose(&root);
+    let word_final = p.word_final(&root);
     let ipa = p.ipa(&root);
     let speech = p.speech(&root);
     p.check_array_refs();
@@ -202,6 +204,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         swipe_screens: swipe.map(|s| s.screens),
         physical,
         compose,
+        word_final,
         ipa,
         standard_conjuncts,
         inflection,
@@ -1263,6 +1266,23 @@ impl Parser {
             return BTreeMap::new();
         };
         self.string_map(t, "compose")
+    }
+
+    fn word_final(&mut self, root: &Table) -> BTreeMap<String, String> {
+        let Some(t) = opt_table(root, "word_final", "", &mut self.d) else {
+            return BTreeMap::new();
+        };
+        let raw = self.string_map(t, "word_final");
+        raw.into_iter()
+            .filter_map(|(k, v)| {
+                let k = nfc(&k);
+                if k.is_empty() {
+                    self.d.error(invalid_value(join("word_final", &k), &k));
+                    return None;
+                }
+                Some((k, v))
+            })
+            .collect()
     }
 
     fn ipa(&mut self, root: &Table) -> BTreeMap<String, Vec<String>> {

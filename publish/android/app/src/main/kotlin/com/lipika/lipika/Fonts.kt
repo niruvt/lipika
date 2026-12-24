@@ -329,7 +329,8 @@ object Fonts {
                 emptyMap(),
                 emptyMap(),
                 emptyList(),
-            ) { Typeface.create(base, style) }
+                { Typeface.create(base, style) },
+            )
         }
         Family("generic:$id", name, faces, false)
     }

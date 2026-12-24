@@ -201,6 +201,20 @@ pub fn attaches_to_previous(text: &str) -> bool {
     mark || closing
 }
 
+pub fn ends_word(text: &str) -> bool {
+    let Some(c) = text.chars().next() else {
+        return false;
+    };
+    c.is_whitespace()
+        || matches!(
+            CodePointMapData::<GeneralCategory>::new().get(c),
+            GeneralCategory::OtherPunctuation
+                | GeneralCategory::FinalPunctuation
+                | GeneralCategory::ClosePunctuation
+                | GeneralCategory::DashPunctuation
+        )
+}
+
 pub fn last_cluster(text: &str) -> usize {
     last_grapheme(text)
 }
