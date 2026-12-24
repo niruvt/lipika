@@ -32,5 +32,5 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # android/app/src/main/assets/math/sources.toml
 
-## file (L31–L35)
+## file (L31–L34)
 Records the one outside data file of the math keyboard: UTR #25's MathClassEx, revision 15, from unicode.org, under the Unicode License v3 (its text ships as `android/licences/unicode.txt`, shown in the app's licences). The math search reads its entity names and descriptions (K1 item 7).
