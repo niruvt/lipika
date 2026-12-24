@@ -30,7 +30,7 @@
 
 id = "urdu"
 name = "اردو"
-version = 1
+version = 2
 licence = "GPL-3.0-or-later"
 
 [[imported]]

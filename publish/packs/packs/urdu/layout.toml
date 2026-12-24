@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 1
+version = 2
 format_version = 1
 
 [layout]
@@ -108,6 +108,90 @@ label = "،؟"
 array = false
 swipeable = false
 opens = { screen = "arabic", return = "stay" }
+
+[key.group-letters]
+label = "ا…ی"
+array = false
+swipeable = false
+opens = { screen = "letters", return = "stay" }
+
+[key.family-1]
+label = "ا…"
+array = false
+swipeable = false
+opens = { screen = "letters-1", return = "stay" }
+
+[key.family-2]
+label = "ب…"
+array = false
+swipeable = false
+opens = { screen = "letters-2", return = "stay" }
+
+[key.family-3]
+label = "ج…"
+array = false
+swipeable = false
+opens = { screen = "letters-3", return = "stay" }
+
+[key.family-4]
+label = "د…"
+array = false
+swipeable = false
+opens = { screen = "letters-4", return = "stay" }
+
+[key.family-5]
+label = "ر…"
+array = false
+swipeable = false
+opens = { screen = "letters-5", return = "stay" }
+
+[key.family-6]
+label = "س…"
+array = false
+swipeable = false
+opens = { screen = "letters-6", return = "stay" }
+
+[key.family-7]
+label = "ط…"
+array = false
+swipeable = false
+opens = { screen = "letters-7", return = "stay" }
+
+[key.family-8]
+label = "ف…"
+array = false
+swipeable = false
+opens = { screen = "letters-8", return = "stay" }
+
+[key.family-9]
+label = "ک…"
+array = false
+swipeable = false
+opens = { screen = "letters-9", return = "stay" }
+
+[key.family-10]
+label = "ل…"
+array = false
+swipeable = false
+opens = { screen = "letters-10", return = "stay" }
+
+[key.family-11]
+label = "ہ…"
+array = false
+swipeable = false
+opens = { screen = "letters-11", return = "stay" }
+
+[key.family-12]
+label = "و…"
+array = false
+swipeable = false
+opens = { screen = "letters-12", return = "stay" }
+
+[key.family-13]
+label = "ی…"
+array = false
+swipeable = false
+opens = { screen = "letters-13", return = "stay" }
 
 [key."ا"]
 long_press = { keys = ["آ"] }
@@ -202,7 +286,7 @@ swipeable = false
 array = false
 
 [screen."quotes"]
-keys = ["'", "\"", "‘", "’", "“", "”", "«", "»", "‹", "›", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["'", "\"", "‘", "’", "“", "”", "«", "»", "‹", "›", "@group-letters", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -213,5 +297,75 @@ array = false
 
 [screen."arabic"]
 keys = ["،", "؛", "؟", "۔", "٫", "٬", "٪", "٭", "«", "»", "‹", "›", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters"]
+keys = ["@family-1", "@family-2", "@family-3", "@family-4", "@family-5", "@family-6", "@family-7", "@family-8", "@family-9", "@family-10", "@family-11", "@family-12", "@family-13", "@group-arabic", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-1"]
+keys = ["ا", "آ", "أ", "إ", "ٱ", "ٲ", "ٳ", "ٵ", "ء", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-2"]
+keys = ["ب", "پ", "ت", "ٹ", "ث", "ٻ", "ڀ", "ٺ", "ټ", "ٽ", "ٿ", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-3"]
+keys = ["ج", "چ", "ح", "خ", "ڄ", "ڃ", "ڇ", "ڿ", "ځ", "څ", "ڂ", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-4"]
+keys = ["د", "ڈ", "ذ", "ڊ", "ڌ", "ڍ", "ڎ", "ډ", "ڏ", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-5"]
+keys = ["ر", "ڑ", "ز", "ژ", "ړ", "ږ", "ڙ", "ۯ", "ڒ", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-6"]
+keys = ["س", "ش", "ښ", "ڜ", "ص", "ض", "ڝ", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-7"]
+keys = ["ط", "ظ", "ع", "غ", "ڠ", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-8"]
+keys = ["ف", "ق", "ڤ", "ڦ", "ڨ", "ڧ", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-9"]
+keys = ["ک", "ك", "گ", "ڪ", "ګ", "ڳ", "ڱ", "ڭ", "ݢ", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-10"]
+keys = ["ل", "م", "ن", "ں", "ڻ", "ڼ", "ڽ", "ݨ", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-11"]
+keys = ["ہ", "ھ", "ه", "ة", "ۃ", "ۂ", "ۀ", "ۿ", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-12"]
+keys = ["و", "ؤ", "ۆ", "ۇ", "ۈ", "ۋ", "ۉ", "ۊ", "ۏ", "ۅ", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."letters-13"]
+keys = ["ی", "ي", "ى", "ئ", "ے", "ۓ", "ې", "ۍ", "ێ", "ؠ", "ۑ", "@group-letters", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false

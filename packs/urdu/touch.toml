@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 1
+version = 2
 
 [placement.urdu]
 main_grid = "urdu_main"
@@ -75,7 +75,63 @@ slots = { "n3" = "_", "n4" = "-", "n5" = "–", "n10" = "—", "n11" = "|", "n12
 
 [placement.urdu.screens."arabic"]
 grid = "numpad_center"
-slots = { "n3" = "،", "n4" = "؛", "n5" = "؟", "n10" = "۔", "n11" = "٫", "n12" = "٬", "n17" = "٪", "n18" = "٭", "n19" = "«", "n24" = "»", "n25" = "‹", "n26" = "›", "@string/emoji" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n3" = "،", "n4" = "؛", "n5" = "؟", "n10" = "۔", "n11" = "٫", "n12" = "٬", "n17" = "٪", "n18" = "٭", "n19" = "«", "n24" = "»", "n25" = "‹", "n26" = "›", "n6" = "group-letters", "@string/emoji" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters"]
+grid = "numpad_center"
+slots = { "n3" = "family-1", "n4" = "family-2", "n5" = "family-3", "n10" = "family-4", "n11" = "family-5", "n12" = "family-6", "n17" = "family-7", "n18" = "family-8", "n19" = "family-9", "n24" = "family-10", "n25" = "family-11", "n26" = "family-12", "n6" = "family-13", "@string/emoji" = "group-arabic", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-1"]
+grid = "numpad_center"
+slots = { "n3" = "ا", "n4" = "آ", "n5" = "أ", "n10" = "إ", "n11" = "ٱ", "n12" = "ٲ", "n17" = "ٳ", "n18" = "ٵ", "n19" = "ء", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-2"]
+grid = "numpad_center"
+slots = { "n3" = "ب", "n4" = "پ", "n5" = "ت", "n10" = "ٹ", "n11" = "ث", "n12" = "ٻ", "n17" = "ڀ", "n18" = "ٺ", "n19" = "ټ", "n24" = "ٽ", "n25" = "ٿ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-3"]
+grid = "numpad_center"
+slots = { "n3" = "ج", "n4" = "چ", "n5" = "ح", "n10" = "خ", "n11" = "ڄ", "n12" = "ڃ", "n17" = "ڇ", "n18" = "ڿ", "n19" = "ځ", "n24" = "څ", "n25" = "ڂ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-4"]
+grid = "numpad_center"
+slots = { "n3" = "د", "n4" = "ڈ", "n5" = "ذ", "n10" = "ڊ", "n11" = "ڌ", "n12" = "ڍ", "n17" = "ڎ", "n18" = "ډ", "n19" = "ڏ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-5"]
+grid = "numpad_center"
+slots = { "n3" = "ر", "n4" = "ڑ", "n5" = "ز", "n10" = "ژ", "n11" = "ړ", "n12" = "ږ", "n17" = "ڙ", "n18" = "ۯ", "n19" = "ڒ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-6"]
+grid = "numpad_center"
+slots = { "n3" = "س", "n4" = "ش", "n5" = "ښ", "n10" = "ڜ", "n11" = "ص", "n12" = "ض", "n17" = "ڝ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-7"]
+grid = "numpad_center"
+slots = { "n3" = "ط", "n4" = "ظ", "n5" = "ع", "n10" = "غ", "n11" = "ڠ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-8"]
+grid = "numpad_center"
+slots = { "n3" = "ف", "n4" = "ق", "n5" = "ڤ", "n10" = "ڦ", "n11" = "ڨ", "n12" = "ڧ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-9"]
+grid = "numpad_center"
+slots = { "n3" = "ک", "n4" = "ك", "n5" = "گ", "n10" = "ڪ", "n11" = "ګ", "n12" = "ڳ", "n17" = "ڱ", "n18" = "ڭ", "n19" = "ݢ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-10"]
+grid = "numpad_center"
+slots = { "n3" = "ل", "n4" = "م", "n5" = "ن", "n10" = "ں", "n11" = "ڻ", "n12" = "ڼ", "n17" = "ڽ", "n18" = "ݨ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-11"]
+grid = "numpad_center"
+slots = { "n3" = "ہ", "n4" = "ھ", "n5" = "ه", "n10" = "ة", "n11" = "ۃ", "n12" = "ۂ", "n17" = "ۀ", "n18" = "ۿ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-12"]
+grid = "numpad_center"
+slots = { "n3" = "و", "n4" = "ؤ", "n5" = "ۆ", "n10" = "ۇ", "n11" = "ۈ", "n12" = "ۋ", "n17" = "ۉ", "n18" = "ۊ", "n19" = "ۏ", "n24" = "ۅ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.urdu.screens."letters-13"]
+grid = "numpad_center"
+slots = { "n3" = "ی", "n4" = "ي", "n5" = "ى", "n10" = "ئ", "n11" = "ے", "n12" = "ۓ", "n17" = "ې", "n18" = "ۍ", "n19" = "ێ", "n24" = "ؠ", "n25" = "ۑ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [[grid.urdu_main_port_phone]]
 height = 0.478746
