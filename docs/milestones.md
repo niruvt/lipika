@@ -588,7 +588,7 @@ The enter key always commits a line break. A browser's address bar turns it into
 Awami Nastaliq is a Graphite-only font; Android's own text stack shapes with HarfBuzz without Graphite, so it draws Awami unjoined. lipika draws its keyboard itself, so it can shape its own text:
 1. Bundle HarfBuzz built with graphite2 in the Android shell (NDK, every ABI). Check both licences in their sources first (HarfBuzz: MIT-style; graphite2: read its licence file, keep only a GPL-3.0-compatible option).
 2. A font with a Graphite table (`Silf`) is shaped by this HarfBuzz with Graphite; others keep the platform path. Glyph runs are drawn with `Canvas.drawGlyphs` (Android 12+); on older Android the OpenType fallback (Noto Nastaliq Urdu) is used.
-3. Applies to what lipika draws: key labels, wheels, previews, suggestions. Text in other apps is drawn by those apps; say so in the font settings ("in lipika's keyboard only").
+3. Applies to what lipika draws: key labels, wheels, previews, suggestions. Text in other apps is drawn by those apps; no note about this in the settings (user).
 4. The core is untouched. Size and speed: report the APK growth and the time to shape a key label; shape results are cached per label.
 5. Tests: a Graphite font is detected; a known Urdu word gives Awami's joined glyph sequence (compare with a reference shaped in CI by HarfBuzz with Graphite); fallback below Android 12.
 
