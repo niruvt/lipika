@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 2
+version = 3
 format_version = 1
 
 [layout]
@@ -286,7 +286,7 @@ swipeable = false
 array = false
 
 [screen."quotes"]
-keys = ["'", "\"", "‘", "’", "“", "”", "«", "»", "‹", "›", "@group-letters", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["'", "\"", "‘", "’", "“", "”", "«", "»", "‹", "›", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -296,7 +296,7 @@ swipeable = false
 array = false
 
 [screen."arabic"]
-keys = ["،", "؛", "؟", "۔", "٫", "٬", "٪", "٭", "«", "»", "‹", "›", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["،", "؛", "؟", "۔", "٫", "٬", "٪", "٭", "«", "»", "‹", "›", "@group-letters", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
