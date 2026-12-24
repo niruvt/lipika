@@ -776,9 +776,9 @@ impl Engine {
             match action {
                 Action::Commit(text) if !text.is_empty() => {
                     let cluster = before[text::last_cluster(&before)..].to_string();
-                    let joined = text::nfc(&format!("{cluster}{text}"));
-                    let parts = cluster.chars().count() + text.chars().count();
-                    if !cluster.is_empty() && joined.chars().count() < parts {
+                    let typed = format!("{cluster}{text}");
+                    let joined = text::nfc(&typed);
+                    if !cluster.is_empty() && joined != typed {
                         before.truncate(before.len() - cluster.len());
                         before.push_str(&joined);
                         out.push(Action::DeleteBefore(cluster));

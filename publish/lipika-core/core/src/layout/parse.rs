@@ -43,6 +43,8 @@ use crate::message::ids;
 
 use icu_locale::exemplar_chars::ExemplarCharacters;
 use icu_locale_core::{LanguageIdentifier, Locale};
+use icu_properties::props::BidiClass;
+use icu_properties::CodePointMapData;
 
 use crate::message::{Message, Parsed};
 
@@ -173,13 +175,18 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
             }
         }
     }
+    let direction = header.direction.unwrap_or_else(|| {
+        main.as_ref()
+            .and_then(|s| s.screens.get("main"))
+            .map_or(TextDirection::Ltr, script_direction)
+    });
     let layout = Layout {
         id: header.id,
         name: header.name,
         display_names: header.display_names,
         short_name: header.short_name,
         script: header.script,
-        direction: header.direction.unwrap_or(TextDirection::Ltr),
+        direction,
         swipe_allowed: header.swipe_allowed,
         visible_virama: header.visible_virama,
         backspace: header.backspace.unwrap_or(backspace_modes[0]),
@@ -1526,4 +1533,21 @@ fn undefined_screen(path: String, screen: &str) -> Message {
     Message::new(ids::LAYOUT_UNDEFINED_SCREEN)
         .arg("path", path)
         .arg("screen", screen)
+}
+
+fn script_direction(screen: &Screen) -> TextDirection {
+    let classes = CodePointMapData::<BidiClass>::new();
+    for c in screen
+        .keys
+        .iter()
+        .filter_map(|k| k.text())
+        .flat_map(str::chars)
+    {
+        match classes.get(c) {
+            BidiClass::LeftToRight => return TextDirection::Ltr,
+            BidiClass::RightToLeft | BidiClass::ArabicLetter => return TextDirection::Rtl,
+            _ => {}
+        }
+    }
+    TextDirection::Ltr
 }
