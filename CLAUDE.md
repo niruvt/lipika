@@ -45,9 +45,8 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
 
 ## Lipika repositories (from S1 on)
 
-- Read from the workshop `niruvt/lipika` (rules, spec, plans, decisions, story docs); write product code in the workshop's `publish/<repo>/` trees; the org's App publishes them to `lipika-keyboard/core`, `android`, `packs`, `builder` (repos renamed without the `lipika-` prefix, 24 Dec 2026; sessions never push to them).
+- Read from the workshop `niruvt/lipika` (rules, spec, plans, decisions); write product code in the workshop's `publish/<repo>/` trees; the org's App publishes them to `lipika-keyboard/core`, `android`, `packs`, `builder` (repos renamed without the `lipika-` prefix, 24 Dec 2026; sessions never push to them).
 - The lipika repos are a publishing archive: product files and their user documentation (kept in the workshop under `stage/<repo>/`, user decision 24 Dec 2026), no Claude files, no workshop docs, no test-only dependencies such as JUnit. Commits there are rare, one line plus the usual trailer, direct to `main`, unsigned. Test anything uncertain in the workshop first (staging, see S1); never use lipika to try things.
-- Files of the lipika repos have no story docs (user decision, 24 Dec 2026): their user documentation in `stage/<repo>/` replaces them. `docs/code/` covers the workshop's own files only.
 - **The org's GitHub App (`lipika-bot`) has every permission on every repository of the org** (user): never ask the user about its permissions.
 - **Releasing (user decision):** a session releases by pushing a commit that raises the version (one line, e.g. `lipika 0.2.0`); CI tags and publishes it after the tests pass (S1 step 5a). Sessions never push tags, create releases through the API or handle release tokens themselves. Only the latest release is kept: the release job deletes older releases (never tags).
 
@@ -73,23 +72,16 @@ Until the user says otherwise, Claude finds and fetches everything it can and sh
 2. Read `docs/milestones.md`. Work on the milestone the user names; if none is named, take the first one with status `todo`.
 3. Read **only** the spec sections listed for that milestone in `docs/core-spec.md`. Do not read the whole spec.
 4. Implement the milestone and its acceptance tests. Stay strictly within its scope.
-5. At the end of the milestone, write or update the story documentation in `docs/code/` for every file added or changed (see "Code documentation").
-6. Run `bash scripts/format.sh`, then commit with a message starting `MN:` (for example `M1: workspace and layout parsing`), run `git pull --rebase`, and push to `main`.
-7. Tell the user in a few lines what was done and anything left open, then stop. **Never report device behaviour as working unless a test covers it:** CI cannot check touch, timing or UI on a phone, so list such tasks as "done, not verified on a device".
+5. Run `bash scripts/format.sh`, then commit with a message starting `MN:` (for example `M1: workspace and layout parsing`), run `git pull --rebase`, and push to `main`.
+6. Tell the user in a few lines what was done and anything left open, then stop. **Never report device behaviour as working unless a test covers it:** CI cannot check touch, timing or UI on a phone, so list such tasks as "done, not verified on a device".
 
 ## Code documentation (strict)
 
 **No comment blocks in code.** No `/* */` blocks, no multi-line `//` comments, no `///` or `//!` doc comments. Informative text goes into `docs/code/`, never into the code. A one- or two-word comment is tolerated but discouraged. Do not enable lints that require doc comments.
 
-**Licence header (the one exception).** Every file that can hold comments starts with the text of `scripts/licence-header.txt` as comments in its own syntax (`//`, `#`, `###` in Fluent, `<!-- -->` in XML and Markdown), after a shebang or XML declaration if there is one, followed by one blank line. New files get it too. Files that cannot hold comments (TSV, CSV, gzip, keys, word-list fixtures), imported or third-party files, `COPYING` and `Cargo.lock` do not. Story-doc line ranges count the header.
+**Licence header (the one exception).** Every file that can hold comments starts with the text of `scripts/licence-header.txt` as comments in its own syntax (`//`, `#`, `###` in Fluent, `<!-- -->` in XML and Markdown), after a shebang or XML declaration if there is one, followed by one blank line. New files get it too. Files that cannot hold comments (TSV, CSV, gzip, keys, word-list fixtures), imported or third-party files, `COPYING` and `Cargo.lock` do not.
 
-**All code is explained in `docs/code/`, as a story.** This applies to every file in the repository that is code or configuration (Rust, TOML, CI workflows, scripts), including tests and fixtures.
-- One Markdown file per source file, mirroring its path: `core/src/layout/mod.rs` → `docs/code/core/src/layout/mod.rs.md`.
-- One short section per block of code (a function, type, test or config section), headed by its **name** and line range, for example `## parse_layout (L40–L95)`. Names keep sections findable when line numbers shift.
-- Each section tells what happens as the code unfolds from top to bottom, like a story: what comes in, what is decided and why, what goes out. It doesn't repeat the code or describe syntax mechanically. Aim for understanding, not one sentence per line.
-- Written for a reader who does not know Rust: plain language; explain a Rust concept briefly the first time it matters.
-- Economical: as long as understanding needs, no longer. A small file may need a single paragraph.
-- Written once, at the end of each milestone, so it matches the final code. When a later milestone changes a file, only the affected sections are rewritten, and line ranges are updated.
+**No story docs (user decision, 25 Dec 2026).** `docs/code/` is removed; do not write or update story documentation.
 
 ## Scope and permission
 
