@@ -59,7 +59,7 @@ Letters in the order Urdu children learn them (حروفِ تہجی), each family
 | 5 | `۱۲۳` · emoji · space · ۔ · enter |
 
 - 11 keys a row, one more than English; to check on a phone in the preview.
-- Long-press: ا → آ; ہ → ۂ ۃ; و → ؤ; ی → ئ; ے → ۓ; ء → ئ؛ ک → ك (Arabic kaf, for quotations); the marks key holds the marks of screen 3.
+- Long-press: ا → آ; ہ → ۂ ۃ; و → ؤ; ی → ئ; ے → ۓ; ء → ئ; ک → ك (Arabic kaf, for quotations); the marks key holds the marks of screen 3.
 - Swipe and suggestions need an Urdu word list: fetched under the policy, licence checked.
 - Font: Awami Nastaliq.
 
