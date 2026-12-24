@@ -159,7 +159,8 @@ jobs:
             flavour="$(basename "$(dirname "$(dirname "$apk")")" | sed 's/\([A-Z]\)/-\L\1/g')"
             if [ "$flavour" = lipika ]; then name=lipika; else name="lipika-$flavour"; fi
             cp "$apk" "$RUNNER_TEMP/apks/$name.apk"
-            unzip -l "$apk" | grep -q 'assets/emoji/emoji-test.txt.gz' || { echo "$apk has no emoji/emoji-test.txt.gz"; exit 1; }
+            unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-files.txt"
+            grep -Eq '^assets/emoji/emoji-test\.txt(\.gz)?$' "$RUNNER_TEMP/apk-files.txt" || { echo "$apk has no emoji list" | tee -a "$RUNNER_TEMP/gradle.log"; exit 1; }
           done
           python3 -I "$LIPIKA_PACKS/scripts/pack-build.py" bundles "$LIPIKA_PACKS/packs" > "$RUNNER_TEMP/apks/bundles.json"
           ls -l "$RUNNER_TEMP/apks"

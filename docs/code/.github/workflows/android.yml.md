@@ -43,11 +43,11 @@ Fetches the commit the run is for with plain `git`, as the CI workflow does (the
 ## Core for Android (L133–L138)
 `cargo ndk` builds the ffi crate for 64-bit ARM (`arm64-v8a`, nearly every phone in use) at API level 21 in release mode. Only one target is built to keep CI short (user decision); 32-bit ARM and x86_64 for emulators can be added back here, in the toolchain step and in the app's `abiFilters`.
 
-## APK (L140–L152)
+## APK (L140–L153)
 Gradle builds the release APK (A5; signed with the repository's debug key so it installs over earlier builds), which also builds `bridge.c` against the core. Since B1 it builds every flavour (the plain app and one per bundle, with its packs preloaded from the workshop's own pack sources) and copies them as `lipika.apk` and `lipika-<bundle>.apk`.
 
-## Release (L154–L166)
+## Release (L155–L167)
 Skipped on pull requests. Replaces the release `android-latest` with one holding the APKs of every flavour (its notes say it is a release build), marked as a pre-release and tagged on `main` (a SHA-256 commit name cannot be passed to GitHub's release API). GitHub always adds source archives to a release; those cannot be removed.
 
-## Failure summary (L168–L178)
-On failure, the shared summary script reports the failed steps of this workflow as the `failure-summary` annotation. Every APK must contain `assets/emoji/emoji-test.txt.gz` (A8), or the step fails.
+## Failure summary (L169–L179)
+On failure, the shared summary script reports the failed steps of this workflow as the `failure-summary` annotation. Every APK must contain the emoji list `assets/emoji/emoji-test.txt` (gzipped or not, A8), or the step fails; the APK's file list is saved first and searched afterwards, because a search that stops early inside a pipe would make the step fail by itself.

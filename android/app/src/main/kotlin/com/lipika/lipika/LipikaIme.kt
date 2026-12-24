@@ -182,13 +182,15 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         emojiLoading = true
         val enabledPacks = layouts.mapNotNull { it.pack }.toSet()
         Thread({
-            val read = runCatching { Prefs.asset(this, "$EMOJI_DIR/emoji-test.txt.gz") }
-            read.exceptionOrNull()?.let { Log.w(TAG, "emoji list: ${it.message}") }
-            val data = EmojiData(read.getOrNull(), runCatching { emojiNames(enabledPacks) }.getOrDefault(emptyList()))
+            val list = Prefs.data(this, "$EMOJI_DIR/emoji-test.txt.gz")
+            if (list == null) {
+                Log.w(TAG, "emoji list: $EMOJI_DIR/emoji-test.txt(.gz) is not in the app")
+            }
+            val data = EmojiData(list, runCatching { emojiNames(enabledPacks) }.getOrDefault(emptyList()))
             handler.post {
                 emojiData = data
                 emojiLoading = false
-                emojiProblem = if (data.list == null) "$EMOJI_DIR/emoji-test.txt.gz: ${read.exceptionOrNull()?.message}" else null
+                emojiProblem = if (data.list == null) "$EMOJI_DIR/emoji-test.txt: not in the app" else null
                 engine?.let { addEmoji(it, data) }
                 keyboard?.refresh()
             }
@@ -198,7 +200,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
     private fun emojiNames(enabled: Set<String>): List<Pair<String, ByteArray>> {
         val ui = Locale.getDefault().language
         val names = ArrayList<Pair<String, ByteArray>>()
-        runCatching { Prefs.asset(this, "$EMOJI_DIR/names-en.tsv.gz") }.onSuccess { names.add("en" to it) }
+        Prefs.data(this, "$EMOJI_DIR/names-en.tsv.gz")?.let { names.add("en" to it) }
         for (pack in Packs.installed(this)) {
             for (file in pack.emojiNames) {
                 val locale = file.removePrefix("names-").substringBefore('.')
