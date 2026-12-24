@@ -79,7 +79,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | B1 | Bundles: premixed APKs and bundle packs built from the same sources (see "Milestone B1") | "Milestone B1" below; §3.1g; test 82 | CI builds every bundle pack and APK; a change to one pack rebuilds exactly its dependants | done |
 | T1 | Tamil pack (see "Milestone T1") | "Milestone T1" below; §3, §6 | layout and tests pass; on device | done |
 | G1 | Layout generator in the core; trust list in lipika (see "Milestone G1") | "Milestone G1" below; §3.1g, §3.6 | 83, 85 | done |
-| A8 | Swarachakra fidelity audit, emoji fixes, English swipe (see "Milestone A8") | "Milestone A8" below | report approved by the user; tests pass; on device | todo |
+| A8 | Swarachakra fidelity audit, emoji fixes, English swipe (see "Milestone A8") | "Milestone A8" below | report approved by the user; tests pass; on device | done |
 | F1 | Language forms with the phone's own font: every layout asks for its language's OpenType forms (see "Milestone F1"; done together with F2) | "Milestone F1" below; §3.1 `languages`, §3.1g | test; on device | todo |
 | F2 | Fonts for labels: shipped in packs or added by the user, off until enabled, with OpenType features (see "Milestone F2") | "Milestone F2" below; §3.1g | tests; on device | todo |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
