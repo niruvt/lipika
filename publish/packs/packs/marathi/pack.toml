@@ -30,7 +30,7 @@
 
 id = "marathi"
 name = "मराठी"
-version = 13
+version = 14
 licence = "GPL-3.0-or-later"
 
 [[imported]]
@@ -42,7 +42,7 @@ source = "Shantanu Oak and Omkar Joshi, https://github.com/shantanuo/marathi_spe
 path = "mr-hunspell.dic.gz"
 licence = "GPL-3.0-only"
 source = "Shantanu Oak and Omkar Joshi, https://github.com/shantanuo/marathi_spell_check, dicts/mr_IN.dic (commit 743c56f, 2021-02-08), gzip-compressed"
-notes = "GPL-3.0 as published there; the user is confirming distribution rights with the author"
+notes = "GPL-3.0 as published in the source repository (file LICENCE)"
 
 [[imported]]
 path = "mr_IN-oak-README.txt"
