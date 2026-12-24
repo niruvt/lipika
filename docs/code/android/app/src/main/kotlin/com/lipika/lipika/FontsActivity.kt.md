@@ -32,19 +32,22 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # FontsActivity.kt
 
-The Fonts screen, opened from Settings → Look (F2).
+The Fonts screen, opened from Settings → Look (F2), in three parts: math symbols, one card per script (every language of that script), one card per enabled language.
 
-## FontsActivity, build (L46–L80)
-A short note first: labels always use each language's own forms, and a font is used only once chosen. A card "Your fonts" with "Add a font…" and a remove button per family the user added. Then one card per enabled layout, in the user's order.
+## FontsActivity, build and scriptName (L52–L97)
+Reads the layouts, then lays out a short note, the math card, a card for Latin and for every other script the enabled layouts use, and a card per enabled layout in the user's order. Scripts are named by Android's script names (Android 7 and later), else by their code.
 
-## rows (L82–L138)
-A layout's card: "Font" opens a single choice between the phone's font and every family (a pack's or the user's); choosing one starts with its face nearest to upright regular. "Style" appears when the family has more than one face and lists exactly the faces present. "Features" appears when the face has choosable features: a list of checkboxes, each ticked by the stored choice or the font's default; on OK only choices that differ from the defaults are stored, and choices for features of other faces are kept.
+## rows and inheritedFace (L99–L163)
+A card's buttons. "Font" opens a choice between "none" and the families listed for that place; "none" means the phone's font for a script, the other text's font for math, and the script's font for a language ("Same as for Devanagari"). "Style" appears when the family has more than one face and lists exactly the faces present. "Features" and "Variable settings" appear when the face has them; a language that keeps its script's font tunes that font's features and axes for itself. A language card also has the three switches: digits in the language's font (off), punctuation (on) and shared marks such as the danda (on). Last come "Add a font…", which adds a font to this place only, and a remove button for each font added here.
 
-## describe (L140–L148)
-A feature's name in the user's language with its tag: "Stylistic set 1 (ss01)", "Old-style numbers (onum)"; an unknown tag shows as itself.
+## featuresButton and sampleRow (L165–L215)
+The features dialog: a checkbox per feature, named in the order of F2 item 3 (the font's own name, else the standard name, else "Style set 3" or "Character variant 2"; tags are never shown), each ticked by the stored choice or the font's default. Under it, when the font has sample characters for the feature, they are drawn twice in the face, feature off → on. On OK only choices that differ from the defaults are stored.
 
-## pick and onActivityResult (L150–L170)
-Opens the system file picker for any file; the picked file goes to `Fonts.add`, and a short message says whether it was added or refused. The screen is then rebuilt.
+## axesButton and axisName (L217–L249)
+A slider per variable axis between its minimum and maximum, starting at the stored value or the default; axes are named by the font's own name, else Weight, Width, Italic, Slant or Optical size, else a generic name.
 
-## card, outlined, dp, companion (L172–L226)
-The card and button helpers of the Settings screen, here with free text titles, and the names of the common features.
+## describe, flag, pick and onActivityResult (L251–L293)
+The feature name rule; a switch stored per language; the system file picker for the place being added to, and the message whether the file was added or refused.
+
+## section, card, outlined, dp, companion (L295–L375)
+Layout helpers, the axis names and the standard feature names, each a translatable string.

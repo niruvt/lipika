@@ -46,6 +46,8 @@ class LayoutInfo(
     val conversionSources: List<String>,
     val shortName: String = "",
     val pack: String? = null,
+    val script: String = "",
+    val languages: List<String> = emptyList(),
 )
 
 class LayoutSource(val file: String, val pack: String?)
@@ -149,7 +151,18 @@ object Prefs {
                 val rules = if (affixes.isEmpty()) emptyList() else listOf(WordSourceInfo(affixes, "hunspell", "affixes"))
                 val table = header.optJSONObject("conversion")?.optJSONArray("sources")
                 val conversion = (0 until (table?.length() ?: 0)).map { k -> table!!.getJSONObject(k).getString("file") }
-                LayoutInfo(id, header.getString("name"), source.file, rules + listed, conversion, "", source.pack)
+                val langs = header.optJSONArray("languages")
+                LayoutInfo(
+                    id,
+                    header.getString("name"),
+                    source.file,
+                    rules + listed,
+                    conversion,
+                    "",
+                    source.pack,
+                    header.optString("script", ""),
+                    (0 until (langs?.length() ?: 0)).map { langs!!.getString(it) },
+                )
             }.getOrNull()
         }
 
@@ -239,6 +252,8 @@ object Prefs {
                 conversion,
                 layout.optString("short_name", ""),
                 source?.pack,
+                layout.optString("script", ""),
+                layout.optJSONArray("languages").let { l -> (0 until (l?.length() ?: 0)).map { l!!.getString(it) } },
             )
         }
 

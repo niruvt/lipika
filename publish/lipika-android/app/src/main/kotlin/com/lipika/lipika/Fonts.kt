@@ -31,24 +31,33 @@
 package com.lipika.lipika
 
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.provider.OpenableColumns
 import org.json.JSONObject
 import java.io.File
 import java.util.Locale
 
+class Axis(val tag: String, val name: String, val min: Float, val default: Float, val max: Float)
+
 class Face(
-    val file: File,
     val name: String,
     val weight: Int,
     val italic: Boolean,
     val choosable: List<String>,
     val onByDefault: Set<String>,
-)
+    val names: Map<String, String>,
+    val samples: Map<String, String>,
+    val axes: List<Axis>,
+    private val load: () -> Typeface,
+) {
+    val typeface: Typeface by lazy { load() }
+}
 
-class Family(val key: String, val name: String, val pack: String?, val faces: List<Face>) {
+class Family(val key: String, val name: String, val faces: List<Face>, val user: Boolean) {
     fun face(name: String): Face =
         faces.firstOrNull { it.name == name }
             ?: faces.minByOrNull { Math.abs(it.weight - REGULAR) + if (it.italic) ITALIC_PENALTY else 0 }!!
@@ -59,110 +68,350 @@ class Family(val key: String, val name: String, val pack: String?, val faces: Li
     }
 }
 
-class LabelStyle(val typeface: Typeface?, val features: String, val locale: Locale?) {
-    fun apply(paint: Paint) {
-        paint.typeface = typeface
-        paint.fontFeatureSettings = features.ifEmpty { null }
-        locale?.let { paint.textLocale = it }
+class FontPick(val typeface: Typeface, val features: String, val axes: String)
+
+class LabelFonts(
+    val locale: Locale?,
+    private val script: String,
+    private val math: FontPick?,
+    private val override: FontPick?,
+    private val global: Map<String, FontPick>,
+    private val digits: Boolean,
+    private val punctuation: Boolean,
+    private val marks: Boolean,
+) {
+    val plain: Boolean = math == null && override == null && global.isEmpty()
+
+    fun chain(slot: String): List<FontPick?> {
+        val target = when {
+            slot == "emoji" -> return listOf(null)
+            slot == "digit" -> if (digits) script else LATIN
+            slot == "punctuation" -> if (punctuation) script else LATIN
+            slot.startsWith("mark:") -> if (marks) script else slot.removePrefix("mark:")
+            slot.startsWith("script:") -> slot.removePrefix("script:")
+            else -> LATIN
+        }
+        val list = ArrayList<FontPick?>()
+        if (slot == "math") list.add(math)
+        if (target == script) list.add(override)
+        list.add(global[target])
+        list.add(null)
+        return list.filterIndexed { i, p -> p != null || i == list.lastIndex }
     }
 
     companion object {
-        val PLAIN = LabelStyle(null, "", null)
+        const val LATIN = "Latn"
+    }
+}
+
+class Labels(private val fonts: LabelFonts, private val script: String) {
+    private val runs = object : LinkedHashMap<String, List<Pair<String, String>>>(CACHE, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, List<Pair<String, String>>>?) = size > CACHE
+    }
+    private val work = Paint(Paint.ANTI_ALIAS_FLAG)
+
+    fun prepare(paint: Paint) {
+        fonts.locale?.let { paint.textLocale = it }
+    }
+
+    private fun segments(text: String, paint: Paint): List<Pair<String, FontPick?>> {
+        val slots = runs.getOrPut(text) {
+            var at = 0
+            runCatching { Engine.fontSlots(text, script) }.getOrDefault(listOf(text.length to "latin")).map { (n, slot) ->
+                val part = text.substring(at, minOf(text.length, at + n))
+                at += n
+                part to slot
+            }
+        }
+        val out = ArrayList<Pair<String, FontPick?>>()
+        for ((part, slot) in slots) {
+            if (slot == "follow" && out.isNotEmpty()) {
+                val (before, pick) = out.removeAt(out.lastIndex)
+                out.add(before + part to pick)
+                continue
+            }
+            val pick = fonts.chain(slot).firstOrNull { it == null || covers(it, part, paint) }
+            if (out.isNotEmpty() && out.last().second === pick) {
+                val (before, _) = out.removeAt(out.lastIndex)
+                out.add(before + part to pick)
+            } else {
+                out.add(part to pick)
+            }
+        }
+        return out
+    }
+
+    private fun covers(pick: FontPick, text: String, paint: Paint): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+        configure(work, paint, pick)
+        return work.hasGlyph(text)
+    }
+
+    private fun configure(target: Paint, base: Paint, pick: FontPick?) {
+        target.set(base)
+        target.textAlign = Paint.Align.LEFT
+        target.typeface = pick?.typeface ?: base.typeface
+        target.fontFeatureSettings = pick?.features?.ifEmpty { null }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            target.fontVariationSettings = pick?.axes?.ifEmpty { null }
+        }
+        fonts.locale?.let { target.textLocale = it }
+    }
+
+    fun measure(text: String, paint: Paint): Float {
+        if (fonts.plain) return paint.measureText(text)
+        return segments(text, paint).sumOf { (part, pick) ->
+            configure(work, paint, pick)
+            work.measureText(part).toDouble()
+        }.toFloat()
+    }
+
+    fun draw(canvas: Canvas, text: String, cx: Float, baseline: Float, paint: Paint) {
+        if (fonts.plain) {
+            canvas.drawText(text, cx, baseline, paint)
+            return
+        }
+        val parts = segments(text, paint)
+        var x = cx - measure(text, paint) / 2f
+        for ((part, pick) in parts) {
+            configure(work, paint, pick)
+            canvas.drawText(part, x, baseline, work)
+            x += work.measureText(part)
+        }
+    }
+
+    companion object {
+        private const val CACHE = 512
+        val PLAIN = Labels(LabelFonts(null, LabelFonts.LATIN, null, null, emptyMap(), false, true, true), LabelFonts.LATIN)
     }
 }
 
 object Fonts {
+    const val MATH = "math"
     private const val USER_DIR = "fonts"
-    private const val FAMILY = "font_family."
-    private const val FACE = "font_face."
-    private const val FEATURES = "font_features."
-    private const val USER = "user"
+    private const val MATH_ASSETS = "fonts"
+    private const val PREFIX = "font."
     private const val MAX_BYTES = 32L * 1024 * 1024
     private val infoCache = HashMap<String, JSONObject?>()
-    private val typefaces = HashMap<String, Typeface>()
 
-    fun userDir(context: Context): File = File(context.filesDir, USER_DIR)
+    fun scriptTarget(script: String) = "script:$script"
 
-    private fun info(file: File): JSONObject? {
-        val key = "${file.path}/${file.length()}/${file.lastModified()}"
-        return synchronized(infoCache) {
-            infoCache.getOrPut(key) { runCatching { Engine.fontInfo(file.readBytes()) }.getOrNull() }
-        }
+    fun languageTarget(layout: String) = "lang:$layout"
+
+    private fun key(target: String, field: String) = "$PREFIX$target.$field"
+
+    fun userDir(context: Context, target: String): File =
+        File(File(context.filesDir, USER_DIR), target.replace(':', '-'))
+
+    private fun info(id: String, bytes: () -> ByteArray): JSONObject? = synchronized(infoCache) {
+        infoCache.getOrPut(id) { runCatching { Engine.fontInfo(bytes()) }.getOrNull() }
     }
 
-    fun families(context: Context): List<Family> {
-        val sources = ArrayList<Pair<String?, File>>()
-        for (pack in Packs.installed(context)) {
-            pack.fonts.forEach { sources.add(pack.id to File(Packs.dir(context, pack.id), it)) }
-        }
-        userDir(context).listFiles()?.sortedBy { it.name }?.forEach { sources.add(null to it) }
-        val grouped = LinkedHashMap<String, MutableList<Face>>()
-        val names = HashMap<String, Pair<String, String?>>()
-        for ((pack, file) in sources) {
-            val json = info(file) ?: continue
-            val family = json.getString("family")
-            val key = "${pack ?: USER}:$family"
-            names[key] = family to pack
-            grouped.getOrPut(key) { ArrayList() }.add(
-                Face(
-                    file,
-                    json.getString("face"),
-                    json.getInt("weight"),
-                    json.getBoolean("italic"),
-                    strings(json, "choosable"),
-                    strings(json, "on_by_default").toSet(),
-                ),
-            )
-        }
-        return grouped.map { (key, faces) ->
-            val (name, pack) = names.getValue(key)
-            Family(key, name, pack, faces.sortedWith(compareBy({ it.weight }, { it.italic })))
-        }
+    private fun face(json: JSONObject, load: () -> Typeface): Face {
+        val axes = json.optJSONArray("axes")
+        return Face(
+            json.getString("face"),
+            json.getInt("weight"),
+            json.getBoolean("italic"),
+            strings(json, "choosable"),
+            strings(json, "on_by_default").toSet(),
+            map(json.optJSONObject("names")),
+            map(json.optJSONObject("samples")),
+            (0 until (axes?.length() ?: 0)).map {
+                val a = axes!!.getJSONObject(it)
+                Axis(
+                    a.getString("tag"),
+                    a.optString("name"),
+                    a.getDouble("min").toFloat(),
+                    a.getDouble("default").toFloat(),
+                    a.getDouble("max").toFloat(),
+                )
+            },
+            load,
+        )
     }
+
+    private fun map(json: JSONObject?): Map<String, String> =
+        json?.keys()?.asSequence()?.associateWith { json.getString(it) } ?: emptyMap()
 
     private fun strings(json: JSONObject, name: String): List<String> {
         val list = json.optJSONArray(name) ?: return emptyList()
         return (0 until list.length()).map { list.getString(it) }
     }
 
-    fun familyKey(context: Context, layout: String): String = Prefs.of(context).getString(FAMILY + layout, "")!!
+    private fun group(prefix: String, user: Boolean, faces: List<Pair<String, Face>>): List<Family> =
+        faces.groupBy({ it.first }, { it.second }).map { (name, list) ->
+            Family("$prefix:$name", name, list.sortedWith(compareBy({ it.weight }, { it.italic })), user)
+        }
 
-    fun faceName(context: Context, layout: String): String = Prefs.of(context).getString(FACE + layout, "")!!
+    private fun fileFaces(files: List<File>): List<Pair<String, Face>> = files.mapNotNull { file ->
+        val json = info("${file.path}/${file.length()}/${file.lastModified()}") { file.readBytes() } ?: return@mapNotNull null
+        json.getString("family") to face(json) { Typeface.createFromFile(file) }
+    }
 
-    fun features(context: Context, layout: String): Map<String, Boolean> =
-        Prefs.of(context).getString(FEATURES + layout, "")!!
+    private fun generic(context: Context): List<Family> = listOf(
+        "default" to Typeface.DEFAULT,
+        "serif" to Typeface.SERIF,
+        "sans" to Typeface.SANS_SERIF,
+        "mono" to Typeface.MONOSPACE,
+    ).map { (id, base) ->
+        val name = context.getString(
+            when (id) {
+                "serif" -> R.string.font_generic_serif
+                "sans" -> R.string.font_generic_sans
+                "mono" -> R.string.font_generic_mono
+                else -> R.string.font_generic_default
+            },
+        )
+        val styles = listOf(
+            Triple(R.string.font_style_regular, Typeface.NORMAL, 400),
+            Triple(R.string.font_style_italic, Typeface.ITALIC, 400),
+            Triple(R.string.font_style_bold, Typeface.BOLD, 700),
+            Triple(R.string.font_style_bold_italic, Typeface.BOLD_ITALIC, 700),
+        )
+        val faces = styles.map { (label, style, weight) ->
+            Face(
+                context.getString(label),
+                weight,
+                style == Typeface.ITALIC || style == Typeface.BOLD_ITALIC,
+                emptyList(),
+                emptySet(),
+                emptyMap(),
+                emptyMap(),
+                emptyList(),
+            ) { Typeface.create(base, style) }
+        }
+        Family("generic:$id", name, faces, false)
+    }
+
+    private fun mathFamilies(context: Context): List<Family> {
+        val names = runCatching { context.assets.list(MATH_ASSETS)?.toList() }.getOrNull().orEmpty()
+            .filter { it.endsWith(".otf") || it.endsWith(".ttf") }
+            .sorted()
+        val faces = names.mapNotNull { name ->
+            val path = "$MATH_ASSETS/$name"
+            val json = info("asset:$path") { context.assets.open(path).use { it.readBytes() } } ?: return@mapNotNull null
+            json.getString("family") to face(json) { Typeface.createFromAsset(context.assets, path) }
+        }
+        return group("core", false, faces)
+    }
+
+    fun families(context: Context, target: String, layouts: List<LayoutInfo>): List<Family> {
+        if (target == MATH) {
+            return mathFamilies(context) + group("user:$target", true, fileFaces(userFiles(context, target)))
+        }
+        val out = ArrayList(generic(context))
+        for (pack in Packs.installed(context)) {
+            if (pack.fonts.isEmpty()) continue
+            val own = layouts.filter { it.pack == pack.id }
+            val fits = own.any { scriptTarget(it.script) == target || languageTarget(it.id) == target }
+            if (!fits) continue
+            out.addAll(group(pack.id, false, fileFaces(pack.fonts.map { File(Packs.dir(context, pack.id), it) })))
+        }
+        out.addAll(group("user:$target", true, fileFaces(userFiles(context, target))))
+        return out
+    }
+
+    private fun userFiles(context: Context, target: String): List<File> =
+        userDir(context, target).listFiles()?.filter { it.isFile }?.sortedBy { it.name }.orEmpty()
+
+    fun family(context: Context, target: String): String = Prefs.of(context).getString(key(target, "family"), "")!!
+
+    fun faceName(context: Context, target: String): String = Prefs.of(context).getString(key(target, "face"), "")!!
+
+    fun features(context: Context, target: String): Map<String, Boolean> =
+        Prefs.of(context).getString(key(target, "features"), "")!!
             .split(',')
             .filter { it.length > 1 }
             .associate { if (it.startsWith("-")) it.drop(1) to false else it to true }
 
-    fun choose(context: Context, layout: String, family: String, face: String) {
-        Prefs.of(context).edit().putString(FAMILY + layout, family).putString(FACE + layout, face).apply()
+    fun axes(context: Context, target: String): Map<String, Float> =
+        Prefs.of(context).getString(key(target, "axes"), "")!!
+            .split(',')
+            .mapNotNull { part -> part.split('=').takeIf { it.size == 2 }?.let { (t, v) -> v.toFloatOrNull()?.let { t to it } } }
+            .toMap()
+
+    fun switch(context: Context, target: String, name: String, default: Boolean): Boolean =
+        Prefs.of(context).getBoolean(key(target, name), default)
+
+    fun setSwitch(context: Context, target: String, name: String, on: Boolean) {
+        Prefs.of(context).edit().putBoolean(key(target, name), on).apply()
         Prefs.touch(context)
     }
 
-    fun setFeatures(context: Context, layout: String, chosen: Map<String, Boolean>) {
+    fun choose(context: Context, target: String, family: String, face: String) {
+        Prefs.of(context).edit().putString(key(target, "family"), family).putString(key(target, "face"), face).apply()
+        Prefs.touch(context)
+    }
+
+    fun setFeatures(context: Context, target: String, chosen: Map<String, Boolean>) {
         val text = chosen.entries.sortedBy { it.key }.joinToString(",") { if (it.value) it.key else "-${it.key}" }
-        Prefs.of(context).edit().putString(FEATURES + layout, text).apply()
+        Prefs.of(context).edit().putString(key(target, "features"), text).apply()
         Prefs.touch(context)
     }
 
-    fun style(context: Context, layout: String, languages: List<String>): LabelStyle {
-        val locale = languages.firstOrNull()?.let { Locale.forLanguageTag(it) }
-        val key = familyKey(context, layout)
-        val family = if (key.isEmpty()) null else families(context).firstOrNull { it.key == key }
-        if (family == null) {
-            return LabelStyle(null, "", locale)
-        }
-        val face = family.face(faceName(context, layout))
-        val typeface = synchronized(typefaces) {
-            typefaces.getOrPut(face.file.path) { Typeface.createFromFile(face.file) }
-        }
-        val chosen = features(context, layout).filterKeys { it in face.choosable }
-        val settings = chosen.entries.sortedBy { it.key }.joinToString(", ") { "'${it.key}' ${if (it.value) 1 else 0}" }
-        return LabelStyle(typeface, settings, locale)
+    fun setAxes(context: Context, target: String, values: Map<String, Float>) {
+        val text = values.entries.sortedBy { it.key }.joinToString(",") { "${it.key}=${it.value}" }
+        Prefs.of(context).edit().putString(key(target, "axes"), text).apply()
+        Prefs.touch(context)
     }
 
-    fun add(context: Context, uri: Uri): String? {
+    private fun pick(face: Face, features: Map<String, Boolean>, axes: Map<String, Float>): FontPick {
+        val chosen = features.filterKeys { it in face.choosable }
+        val settings = chosen.entries.sortedBy { it.key }.joinToString(", ") { "'${it.key}' ${if (it.value) 1 else 0}" }
+        val known = face.axes.map { it.tag }.toSet()
+        val variation = axes.filterKeys { it in known }.entries.joinToString(", ") { "'${it.key}' ${it.value}" }
+        return FontPick(face.typeface, settings, variation)
+    }
+
+    private fun resolve(context: Context, target: String, layouts: List<LayoutInfo>, familyKey: String = family(context, target)): Face? {
+        if (familyKey.isEmpty()) return null
+        val family = families(context, target, layouts).firstOrNull { it.key == familyKey } ?: return null
+        return family.face(faceName(context, target))
+    }
+
+    fun labels(context: Context, layout: String, script: String, languages: List<String>): Labels {
+        val locale = languages.firstOrNull()?.let { Locale.forLanguageTag(it) }
+        val own = script.ifEmpty { LabelFonts.LATIN }
+        val chosen = Prefs.of(context).all.any { (k, v) -> k.startsWith(PREFIX) && k.endsWith(".family") && v != "" }
+        val tuned = Prefs.of(context).all.keys.any { it.startsWith(PREFIX + languageTarget(layout)) }
+        if (!chosen && !tuned) {
+            return Labels(LabelFonts(locale, own, null, null, emptyMap(), false, true, true), own)
+        }
+        val layouts = runCatching { Prefs.layouts(context) }.getOrDefault(emptyList())
+        val scripts = (layouts.map { it.script } + LabelFonts.LATIN + own).filter { it.isNotEmpty() }.toSet()
+        val global = HashMap<String, FontPick>()
+        for (sc in scripts) {
+            val target = scriptTarget(sc)
+            resolve(context, target, layouts)?.let { global[sc] = pick(it, features(context, target), axes(context, target)) }
+        }
+        val lang = languageTarget(layout)
+        val ownFace = resolve(context, lang, layouts)
+        val override = when {
+            ownFace != null -> pick(ownFace, features(context, lang), axes(context, lang))
+            features(context, lang).isNotEmpty() || axes(context, lang).isNotEmpty() -> {
+                val target = scriptTarget(own)
+                resolve(context, target, layouts)?.let {
+                    pick(it, features(context, target) + features(context, lang), axes(context, target) + axes(context, lang))
+                }
+            }
+            else -> null
+        }
+        val math = resolve(context, MATH, layouts)?.let { pick(it, features(context, MATH), axes(context, MATH)) }
+        val fonts = LabelFonts(
+            locale,
+            own,
+            math,
+            override,
+            global,
+            switch(context, lang, "digits", false),
+            switch(context, lang, "punctuation", true),
+            switch(context, lang, "marks", true),
+        )
+        return Labels(fonts, own)
+    }
+
+    fun add(context: Context, target: String, uri: Uri): String? {
         val shown = runCatching {
             context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
                 if (it.moveToFirst()) it.getString(0) else null
@@ -187,7 +436,7 @@ object Fonts {
         val json = runCatching { Engine.fontInfo(bytes) }.getOrNull() ?: return null
         val ext = if (bytes.size >= 4 && String(bytes, 0, 4, Charsets.ISO_8859_1) == "OTTO") ".otf" else ".ttf"
         val base = name.substringBeforeLast('.').ifEmpty { "font" }
-        val dir = userDir(context).apply { mkdirs() }
+        val dir = userDir(context, target).apply { mkdirs() }
         var file = File(dir, base + ext)
         var n = 2
         while (file.exists()) {
@@ -199,17 +448,13 @@ object Fonts {
         return json.getString("family")
     }
 
-    fun remove(context: Context, family: Family) {
-        if (family.pack != null) {
-            return
+    fun remove(context: Context, target: String, family: Family) {
+        if (!family.user) return
+        userFiles(context, target).forEach { file ->
+            val json = info("${file.path}/${file.length()}/${file.lastModified()}") { file.readBytes() }
+            if (json?.getString("family") == family.name) file.delete()
         }
-        family.faces.forEach { it.file.delete() }
-        val prefs = Prefs.of(context)
-        val editor = prefs.edit()
-        prefs.all.keys.filter { it.startsWith(FAMILY) && prefs.getString(it, "") == family.key }.forEach {
-            editor.remove(it).remove(FACE + it.removePrefix(FAMILY))
-        }
-        editor.apply()
+        if (family(context, target) == family.key) choose(context, target, "", "")
         Prefs.touch(context)
     }
 }

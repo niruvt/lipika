@@ -32,8 +32,11 @@ package com.lipika.lipika
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.widget.CheckBox
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -42,10 +45,14 @@ import androidx.core.widget.TextViewCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.materialswitch.MaterialSwitch
+import com.google.android.material.slider.Slider
 
 class FontsActivity : LipikaActivity() {
 
     private val density: Float get() = resources.displayMetrics.density
+    private var adding: String = ""
+    private var layouts: List<LayoutInfo> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,101 +60,217 @@ class FontsActivity : LipikaActivity() {
     }
 
     private fun build() {
+        layouts = runCatching { Prefs.layouts(this) }.getOrDefault(emptyList())
         val pad = dp(PADDING_DP)
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(pad, 0, pad, pad)
         }
-        val families = Fonts.families(this)
         column.addView(TextView(this).apply {
             setText(R.string.fonts_hint)
             setPadding(0, dp(GAP_DP), 0, 0)
         })
-        val own = arrayListOf<View>(outlined(getString(R.string.font_add)) { pick() })
-        families.filter { it.pack == null }.forEach { family ->
-            own.add(outlined(getString(R.string.font_remove, family.name)) {
-                Fonts.remove(this, family)
-                build()
-            })
+        val enabledIds = Prefs.enabled(this, Prefs.ordered(this, layouts)).toSet()
+        val enabled = Prefs.ordered(this, layouts).filter { it.id in enabledIds }
+        column.addView(section(getString(R.string.fonts_math)))
+        column.addView(card(getString(R.string.fonts_math_title), rows(Fonts.MATH, null)))
+        column.addView(section(getString(R.string.fonts_by_script)))
+        val scripts = (listOf(LabelFonts.LATIN) + enabled.map { it.script }).filter { it.isNotEmpty() }.distinct()
+        for (sc in scripts) {
+            column.addView(card(scriptName(sc), rows(Fonts.scriptTarget(sc), null)))
         }
-        column.addView(card(getString(R.string.fonts_yours), own))
-        val all = Prefs.ordered(this, Prefs.layouts(this))
-        val enabled = Prefs.enabled(this, all).toSet()
-        for (layout in all.filter { it.id in enabled }) {
-            column.addView(card(layout.name, rows(layout.id, families)))
+        column.addView(section(getString(R.string.fonts_by_language)))
+        for (layout in enabled) {
+            column.addView(card(layout.name, rows(Fonts.languageTarget(layout.id), layout)))
         }
         setContentView(fitBars(withToolbar(R.string.fonts, ScrollView(this).apply { addView(column) })))
     }
 
-    private fun rows(layout: String, families: List<Family>): List<View> {
-        val family = families.firstOrNull { it.key == Fonts.familyKey(this, layout) }
+    private fun scriptName(code: String): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            runCatching {
+                val id = android.icu.lang.UScript.getCodeFromName(code)
+                if (id >= 0) return android.icu.lang.UScript.getName(id)
+            }
+        }
+        return code
+    }
+
+    private fun rows(target: String, layout: LayoutInfo?): List<View> {
+        val families = Fonts.families(this, target, layouts)
+        val key = Fonts.family(this, target)
+        val family = families.firstOrNull { it.key == key }
         val out = ArrayList<View>()
-        val shown = family?.name ?: getString(R.string.font_phone)
-        out.add(outlined(getString(R.string.font_family, shown)) {
-            val names = listOf(getString(R.string.font_phone)) + families.map { it.name }
+        val inherited = layout?.let { scriptName(it.script.ifEmpty { LabelFonts.LATIN }) }
+        val none = when {
+            target == Fonts.MATH -> getString(R.string.font_math_none)
+            inherited != null -> getString(R.string.font_same_as_script, inherited)
+            else -> getString(R.string.font_phone)
+        }
+        out.add(outlined(getString(R.string.font_family, family?.name ?: none)) {
+            val names = listOf(none) + families.map { it.name }
             val checked = if (family == null) 0 else families.indexOf(family) + 1
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.font_family_title)
                 .setSingleChoiceItems(names.toTypedArray(), checked) { dialog, which ->
                     val picked = if (which == 0) null else families[which - 1]
-                    Fonts.choose(this, layout, picked?.key ?: "", picked?.face("")?.name ?: "")
+                    Fonts.choose(this, target, picked?.key ?: "", picked?.face("")?.name ?: "")
                     dialog.dismiss()
                     build()
                 }
                 .show()
         })
-        if (family == null) {
-            return out
-        }
-        val face = family.face(Fonts.faceName(this, layout))
-        if (family.faces.size > 1) {
-            out.add(outlined(getString(R.string.font_face, face.name)) {
+        val face = family?.face(Fonts.faceName(this, target))
+            ?: layout?.let { inheritedFace(it) }
+        if (family != null && family.faces.size > 1) {
+            out.add(outlined(getString(R.string.font_face, face!!.name)) {
                 MaterialAlertDialogBuilder(this)
                     .setTitle(R.string.font_face_title)
                     .setSingleChoiceItems(family.faces.map { it.name }.toTypedArray(), family.faces.indexOf(face)) { dialog, which ->
-                        Fonts.choose(this, layout, family.key, family.faces[which].name)
+                        Fonts.choose(this, target, family.key, family.faces[which].name)
                         dialog.dismiss()
                         build()
                     }
                     .show()
             })
         }
-        if (face.choosable.isNotEmpty()) {
-            val saved = Fonts.features(this, layout)
-            val state = face.choosable.map { saved[it] ?: (it in face.onByDefault) }.toBooleanArray()
-            val on = face.choosable.filterIndexed { i, _ -> state[i] }
-            val summary = if (on.isEmpty()) getString(R.string.font_features_none) else on.joinToString(", ")
-            out.add(outlined(getString(R.string.font_features, summary)) {
-                MaterialAlertDialogBuilder(this)
-                    .setTitle(R.string.font_features_title)
-                    .setMultiChoiceItems(face.choosable.map { describe(it) }.toTypedArray(), state) { _, which, checked ->
-                        state[which] = checked
-                    }
-                    .setPositiveButton(android.R.string.ok) { _, _ ->
-                        val chosen = face.choosable.indices
-                            .filter { state[it] != (face.choosable[it] in face.onByDefault) }
-                            .associate { face.choosable[it] to state[it] }
-                        Fonts.setFeatures(this, layout, saved.filterKeys { it !in face.choosable } + chosen)
-                        build()
-                    }
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .show()
+        if (face != null && face.choosable.isNotEmpty()) {
+            out.add(featuresButton(target, face))
+        }
+        if (face != null && face.axes.isNotEmpty()) {
+            out.add(axesButton(target, face))
+        }
+        if (layout != null) {
+            out.add(flag(R.string.font_switch_digits, target, "digits", false))
+            out.add(flag(R.string.font_switch_punctuation, target, "punctuation", true))
+            out.add(flag(R.string.font_switch_marks, target, "marks", true))
+        }
+        out.add(outlined(getString(R.string.font_add)) { pick(target) })
+        families.filter { it.user }.forEach { user ->
+            out.add(outlined(getString(R.string.font_remove, user.name)) {
+                Fonts.remove(this, target, user)
+                build()
             })
         }
         return out
     }
 
-    private fun describe(tag: String): String {
-        val number = tag.drop(2).toIntOrNull()
-        val name = when {
-            tag.startsWith("ss") && number != null -> getString(R.string.feature_stylistic_set, number)
-            tag.startsWith("cv") && number != null -> getString(R.string.feature_character_variant, number)
-            else -> NAMES[tag]?.let { getString(it) }
-        }
-        return if (name == null) tag else "$name ($tag)"
+    private fun inheritedFace(layout: LayoutInfo): Face? {
+        val target = Fonts.scriptTarget(layout.script.ifEmpty { LabelFonts.LATIN })
+        val key = Fonts.family(this, target)
+        if (key.isEmpty()) return null
+        return Fonts.families(this, target, layouts).firstOrNull { it.key == key }?.face(Fonts.faceName(this, target))
     }
 
-    private fun pick() {
+    private fun featuresButton(target: String, face: Face): View {
+        val saved = Fonts.features(this, target)
+        val state = face.choosable.map { saved[it] ?: (it in face.onByDefault) }.toBooleanArray()
+        val on = face.choosable.filterIndexed { i, _ -> state[i] }.map { describe(face, it) }
+        val summary = if (on.isEmpty()) getString(R.string.font_features_none) else on.joinToString(", ")
+        return outlined(getString(R.string.font_features, summary)) {
+            val list = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                val p = dp(PADDING_DP)
+                setPadding(p, dp(GAP_DP), p, 0)
+            }
+            face.choosable.forEachIndexed { i, tag ->
+                list.addView(CheckBox(this).apply {
+                    text = describe(face, tag)
+                    isChecked = state[i]
+                    setOnCheckedChangeListener { _, checked -> state[i] = checked }
+                })
+                face.samples[tag]?.let { sample -> list.addView(sampleRow(face.typeface, tag, sample)) }
+            }
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.font_features_title)
+                .setView(ScrollView(this).apply { addView(list) })
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    val chosen = face.choosable.indices
+                        .filter { state[it] != (face.choosable[it] in face.onByDefault) }
+                        .associate { face.choosable[it] to state[it] }
+                    Fonts.setFeatures(this, target, saved.filterKeys { it !in face.choosable } + chosen)
+                    build()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun sampleRow(typeface: Typeface, tag: String, sample: String): View = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        setPadding(dp(SAMPLE_INDENT_DP), 0, 0, dp(GAP_DP))
+        fun part(on: Boolean) = TextView(context).apply {
+            text = sample
+            this.typeface = typeface
+            fontFeatureSettings = "'$tag' ${if (on) 1 else 0}"
+            textSize = SAMPLE_SP
+        }
+        addView(part(false))
+        addView(TextView(context).apply {
+            text = getString(R.string.font_sample_arrow)
+            textSize = SAMPLE_SP
+            setPadding(dp(GAP_DP), 0, dp(GAP_DP), 0)
+        })
+        addView(part(true))
+    }
+
+    private fun axesButton(target: String, face: Face): View {
+        val saved = Fonts.axes(this, target)
+        return outlined(getString(R.string.font_axes)) {
+            val values = HashMap(saved)
+            val list = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                val p = dp(PADDING_DP)
+                setPadding(p, dp(GAP_DP), p, 0)
+            }
+            for (axis in face.axes) {
+                list.addView(TextView(this).apply { text = axisName(axis) })
+                list.addView(Slider(this).apply {
+                    valueFrom = axis.min
+                    valueTo = if (axis.max > axis.min) axis.max else axis.min + 1f
+                    value = (values[axis.tag] ?: axis.default).coerceIn(valueFrom, valueTo)
+                    addOnChangeListener { _, v, _ -> values[axis.tag] = v }
+                })
+            }
+            MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.font_axes_title)
+                .setView(ScrollView(this).apply { addView(list) })
+                .setPositiveButton(android.R.string.ok) { _, _ ->
+                    Fonts.setAxes(this, target, values)
+                    build()
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
+    }
+
+    private fun axisName(axis: Axis): String = axis.name.ifEmpty {
+        AXES[axis.tag]?.let { getString(it) } ?: getString(R.string.axis_generic)
+    }
+
+    private fun describe(face: Face, tag: String): String {
+        face.names[tag]?.takeIf { it.isNotBlank() }?.let { return it }
+        NAMES[tag]?.let { return getString(it) }
+        val number = tag.drop(2).toIntOrNull()
+        return when {
+            tag.startsWith("ss") && number != null -> getString(R.string.feature_stylistic_set, number)
+            tag.startsWith("cv") && number != null -> getString(R.string.feature_character_variant, number)
+            else -> getString(R.string.feature_generic)
+        }
+    }
+
+    private fun flag(text: Int, target: String, name: String, default: Boolean): View = MaterialSwitch(this).apply {
+        setText(text)
+        isChecked = Fonts.switch(context, target, name, default)
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+        ).apply { topMargin = dp(GAP_DP) }
+        setOnCheckedChangeListener { _, on -> Fonts.setSwitch(context, target, name, on) }
+    }
+
+    private fun pick(target: String) {
+        adding = target
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
             addCategory(Intent.CATEGORY_OPENABLE)
             type = "*/*"
@@ -160,20 +283,26 @@ class FontsActivity : LipikaActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         val uri = data?.data
-        if (requestCode != PICK_FONT || resultCode != Activity.RESULT_OK || uri == null) {
+        if (requestCode != PICK_FONT || resultCode != Activity.RESULT_OK || uri == null || adding.isEmpty()) {
             return
         }
-        val family = Fonts.add(this, uri)
+        val family = Fonts.add(this, adding, uri)
         val message = if (family == null) getString(R.string.font_refused) else getString(R.string.font_added, family)
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         build()
+    }
+
+    private fun section(title: String): View = TextView(this).apply {
+        text = title
+        TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_TitleSmall)
+        setPadding(0, dp(PADDING_DP), 0, 0)
     }
 
     private fun card(title: String, rows: List<View>): View = MaterialCardView(this).apply {
         layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT,
-        ).apply { topMargin = dp(PADDING_DP) }
+        ).apply { topMargin = dp(GAP_DP) }
         addView(LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             val inner = dp(PADDING_DP)
@@ -203,24 +332,44 @@ class FontsActivity : LipikaActivity() {
         private const val PICK_FONT = 7301
         private const val PADDING_DP = 16f
         private const val GAP_DP = 8f
+        private const val SAMPLE_INDENT_DP = 32f
+        private const val SAMPLE_SP = 18f
+        private val AXES = mapOf(
+            "wght" to R.string.axis_wght,
+            "wdth" to R.string.axis_wdth,
+            "ital" to R.string.axis_ital,
+            "slnt" to R.string.axis_slnt,
+            "opsz" to R.string.axis_opsz,
+        )
         private val NAMES = mapOf(
-            "onum" to R.string.feature_onum,
-            "lnum" to R.string.feature_lnum,
-            "pnum" to R.string.feature_pnum,
-            "tnum" to R.string.feature_tnum,
-            "smcp" to R.string.feature_smcp,
+            "afrc" to R.string.feature_afrc,
+            "c2pc" to R.string.feature_c2pc,
             "c2sc" to R.string.feature_c2sc,
-            "liga" to R.string.feature_liga,
-            "dlig" to R.string.feature_dlig,
             "calt" to R.string.feature_calt,
-            "salt" to R.string.feature_salt,
-            "swsh" to R.string.feature_swsh,
-            "zero" to R.string.feature_zero,
-            "frac" to R.string.feature_frac,
-            "sups" to R.string.feature_sups,
-            "subs" to R.string.feature_subs,
             "case" to R.string.feature_case,
+            "clig" to R.string.feature_clig,
+            "cpsp" to R.string.feature_cpsp,
+            "cswh" to R.string.feature_cswh,
+            "dlig" to R.string.feature_dlig,
+            "frac" to R.string.feature_frac,
             "hist" to R.string.feature_hist,
+            "hlig" to R.string.feature_hlig,
+            "liga" to R.string.feature_liga,
+            "lnum" to R.string.feature_lnum,
+            "onum" to R.string.feature_onum,
+            "ordn" to R.string.feature_ordn,
+            "pcap" to R.string.feature_pcap,
+            "pnum" to R.string.feature_pnum,
+            "salt" to R.string.feature_salt,
+            "sinf" to R.string.feature_sinf,
+            "smcp" to R.string.feature_smcp,
+            "subs" to R.string.feature_subs,
+            "sups" to R.string.feature_sups,
+            "swsh" to R.string.feature_swsh,
+            "titl" to R.string.feature_titl,
+            "tnum" to R.string.feature_tnum,
+            "unic" to R.string.feature_unic,
+            "zero" to R.string.feature_zero,
         )
     }
 }

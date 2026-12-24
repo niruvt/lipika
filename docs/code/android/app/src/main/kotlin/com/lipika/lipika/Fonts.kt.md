@@ -32,22 +32,31 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # Fonts.kt
 
-The Android side of fonts for labels (F1/F2): which fonts exist, which one each layout uses, and the drawing style that follows from it. No font is used until the user chooses one; the language forms are always asked for.
+The Android side of fonts for labels (F1/F2): which fonts exist for each place, what the user chose, and drawing a label with the right font for each of its characters. No font is used until chosen; the language forms are always asked for.
 
-## Face and Family (L42–L60)
-A face is one font file with its name (Bold, Book Italic …), weight, slant, the features a user may choose and those on by default. A family is the faces sharing a family name from one source (a pack, or the user's own fonts), with a key such as `marathi:Mukta` or `user:Gentium`. `face` finds a face by name, else the one closest to an upright regular.
+## Axis, Face, Family (L44–L69)
+A face is one font with its name, weight, slant, choosable features (with the font's own names and sample characters), features on by default and variable axes; its typeface is loaded only when first needed. A family groups faces under one name with a key such as `marathi:Mukta`, `user:script:Latn:Gentium`, `core:NewComputerModern Math` or `generic:serif`; `face` finds a face by name, else the one nearest to upright regular.
 
-## LabelStyle (L62–L72)
-What a paint needs: a typeface (none means the phone's font), an OpenType feature string in CSS form (`'ss01' 1, 'liga' 0`) and the layout's language. Setting the paint's text locale is what makes the shaping engine pick the language's own forms (Marathi rather than Hindi shapes) in whichever font is drawn; a font without them is unaffected. `PLAIN` changes nothing.
+## FontPick and LabelFonts (L71–L105)
+A pick is a typeface with its feature string (`'onum' 1, 'liga' 0`) and axis string (`'wght' 500`). `LabelFonts` holds, for one layout, its language, its script, the math pick, the language's own pick, the picks per script and the three switches. `chain` gives the fonts to try for a slot, in the order of F2 item 4: the math font for math signs; then, if the slot counts as the layout's own script, the language's pick; then the pick for that script; then the phone's font. Which script a slot counts as: digits follow the language only when the digits switch is on (else Latin), punctuation when its switch is on (default; else Latin), shared marks when the marks switch is on (default; else the script of their block), Latin and other symbols always Latin, emoji always the phone's emoji font.
 
-## Fonts, info and families (L74–L121)
-Fonts the user adds live in the app's `fonts` folder. `info` asks the core (`Engine.fontInfo`) about a file and remembers the answer per file, size and date, so files are read once per process. `families` goes through every installed pack's files with the font role and then the user's folder, reads each, and groups faces by source and family, sorted by weight and slant; only faces that exist are listed, so Mukta has no italic.
+## Labels (L107–L187)
+Measures and draws a label. With no font chosen anywhere it draws as before, only with the layout's language set on the paint. Otherwise it asks the core for the label's slots (`Engine.fontSlots`, remembered for the last 512 labels), and builds segments: a `follow` run joins the run before it (so marks stay with their letter), every other run takes the first font in its chain that has all its characters (`hasGlyph`, Android 6 and later; earlier, the first font), and neighbouring runs with the same font are joined. Drawing centres the whole label and draws the segments one after another, each with its typeface, features, axes (Android 8 and later) and the layout's language.
 
-## Settings per layout (L123–L147)
-For each layout the settings keep the chosen family key, face name and feature choices (`font_family.<layout>`, `font_face.<layout>`, `font_features.<layout>`, the last as `ss01,-liga`). Only choices that differ from the font's defaults are stored. Changing any of them raises the settings version, so the keyboard rebuilds.
+## Fonts: places, keys and reading fonts (L189–L250)
+Fonts are chosen for a place: `math`, `script:<code>` or `lang:<layout>`; each place keeps family, face, features and axes in the settings (`font.<place>.family` …). Fonts the user adds go into a folder per place. `info` asks the core about a font file once per file, size and date. `face` turns the core's answer into a face; `group` sorts faces into families by name.
 
-## style (L149–L163)
-Builds the style for a layout: the locale from its first language always; with no font chosen (or the chosen one gone) nothing else. Otherwise the chosen face's typeface, kept per file, and the stored feature choices the face actually has.
+## generic and mathFamilies (L252–L297)
+The phone's generic fonts (default, serif, sans serif, monospace) with regular, italic, bold and bold italic, offered for every script and language. The math place offers the core's math fonts, read from the app's `fonts/` assets (New Computer Modern Math Book and Bold, Sans Math).
 
-## add and remove (L165–L214)
-`add` reads a file the user picked (at most 32 MiB), takes its shown name for the copy, and keeps it only if the core reads it as a font; the copy goes into the fonts folder as `.otf` or `.ttf` by its first bytes, numbered if the name is taken. It returns the family name, or nothing for a refused file. `remove` deletes a user family's files (never a pack's) and clears it from every layout that used it.
+## families (L299–L316)
+What a place lists: for math, the core's math fonts and the user's own; otherwise the generic fonts, then a pack's fonts only where the pack's own layouts use that script or are that language (Mukta under Devanagari and Marathi, never under Latin), then the fonts the user added to that place.
+
+## Settings per place (L318–L357)
+Reading and writing family and face, the feature choices (stored as `onum,-liga`, only those differing from the font's defaults), the axis values (`wght=500`) and the three switches of a language. Every change raises the settings version, so the keyboard rebuilds.
+
+## pick, resolve and labels (L359–L412)
+`pick` keeps only the features and axes the face has. `resolve` finds the chosen face of a place, if its family still exists. `labels` builds a layout's `Labels`: if nothing is chosen anywhere and the language has no settings of its own, only the language. Otherwise the picks for every script of the installed layouts and Latin, the language's own pick (its own font, or the script's font with the language's feature and axis changes laid over it), the math pick, and the switches (digits off, punctuation and shared marks on by default).
+
+## add and remove (L414–L460)
+`add` reads a picked file (at most 32 MiB), keeps it only if the core reads it as a font, and stores it in the place's folder under its shown name. `remove` deletes a user family's files from that place and clears the choice if it was chosen.

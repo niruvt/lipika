@@ -44,7 +44,7 @@ pub fn font_info(f: &lipika_core::font::FontInfo) -> Value {
     let axes: Vec<Value> = f
         .axes
         .iter()
-        .map(|a| json!({ "tag": a.tag, "min": a.min, "default": a.default, "max": a.max }))
+        .map(|a| json!({ "tag": a.tag, "name": a.name, "min": a.min, "default": a.default, "max": a.max }))
         .collect();
     let on: Vec<&String> = f
         .choosable
@@ -61,6 +61,8 @@ pub fn font_info(f: &lipika_core::font::FontInfo) -> Value {
         "on_by_default": on,
         "languages": f.languages,
         "axes": axes,
+        "names": f.names,
+        "samples": f.samples,
     })
 }
 

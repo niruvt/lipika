@@ -249,6 +249,10 @@ val copyCoreAssets by tasks.registering(Copy::class) {
         include("*.gz")
         into("emoji")
     }
+    from(File(coreRoot, "fonts")) {
+        include("*.otf", "*.txt")
+        into("fonts")
+    }
     from(File(repoRoot, "keys")) { into("keys") }
     from(File(rootProject.projectDir, "licences")) { into("licences") }
     into(coreAssets)

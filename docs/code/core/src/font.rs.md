@@ -32,34 +32,46 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # core/src/font.rs
 
-Reads what a shell needs to know about a TrueType or OpenType font file, without drawing anything (F1/F2): its family, the name of its face, its weight and slant, the OpenType features it has, the languages it has special forms for, and its variable axes. The core does no I/O; the shell passes the file's bytes. Every read is bounds-checked, so a broken file is refused rather than misread.
+Everything the shells need to know about fonts without drawing anything (F1/F2): what a font file is (family, face, weight, slant, features with their own names and sample characters, languages, variable axes), and which font slot each character of a label belongs to. The core does no I/O; the shell passes bytes or text. Every read is bounds-checked, so a broken file is refused rather than misread.
 
-## Constants (L36–L45)
-The `OS/2` bits that mark a face italic or oblique, the regular weight used when a font has no `OS/2` table, the Windows US-English language code preferred for names, the features that fonts apply unless told not to (`calt`, `clig`, `liga`), and the optional features a user may sensibly switch (numerals, small capitals, ligatures, alternates, fractions and the like).
+## Imports and constants (L31–L54)
+ICU4X's character properties (Script, Script_Extensions, General_Category, Math, emoji properties); the `OS/2` bits for italic and oblique, the regular weight used without `OS/2`, how many sample characters a feature shows, the lookup type that wraps other lookups (extension), the Windows US-English name language, the features fonts apply unless told not to, and the optional features a user may sensibly switch.
 
-## FontInfo and FontAxis (L47–L65)
-What comes out: the family and face names, weight (100–900), whether it slants, every feature tag, the subset a user may choose, the OpenType language-system tags (such as `MAR` and `HIN`), and for a variable font each axis with its range.
+## FontInfo and FontAxis (L55–L76)
+What a font file gives: family and face, weight (100–900), slant, every feature tag, the choosable ones, language-system tags (`MAR`, `HIN` …), axes (each with the font's own name for it and its range), the font's own names for its stylistic sets and character variants, and for each choosable feature a few characters it changes.
 
-## on_by_default and choosable (L67–L84)
-`choosable` accepts the listed features plus the numbered ones: stylistic sets `ss01`–`ss20` and character variants `cv01` upward. Shaping features a script needs (half forms, reph and so on) are never offered, so a user cannot break the script by switching them off.
+## PUNCTUATION, Slot, slots (L78–L125)
+The font slots of F2 item 4. `slots` splits a label into runs of characters that share a slot, measuring each run in UTF-16 units (what Android and the web count in): `follow` (combining marks, ZWJ, ZWNJ and variation selectors, which stay with the character before), `emoji`, `math`, `digit` (ASCII 0–9), `punctuation` (the fixed set `, . ; : ! ? ( ) [ ] { } - – — … ' " ‘ ’ “ ”`), `mark:<block>` (a shared mark such as the danda that the layout's script also uses, with the script of the block that holds it), `latin` (Latin letters and every other common symbol) and `script:<code>`. The shell turns slots into fonts through the user's settings.
 
-## font_info and read (L86–L144)
-`font_info` wraps `read` and turns a refusal into the message `font-invalid` naming the file. `read` refuses files over 32 MiB, then checks the first four bytes: `0x00010000` or `true` (TrueType outlines) or `OTTO` (OpenType with CFF outlines); a font collection or a web font is refused. It reads the table directory and looks up tables by tag. The family is the typographic family name (name ID 16) if there is one, else the plain family (ID 1): that is how Mukta's seven files, some of which call themselves "Mukta ExtraBold", become one family "Mukta". The face is the typographic subfamily (ID 17), else the subfamily (ID 2). Weight and the italic/oblique bits come from `OS/2`; a face whose name says Italic or Oblique counts as slanted too. Feature and language tags are collected from both `GSUB` and `GPOS`, axes from `fvar`.
+## slot_of, block_script, short (L127–L196)
+One character's slot, in order: anything inherited or a nonspacing or enclosing mark follows; emoji are characters shown as emoji by default, or pictographs followed by the emoji variation selector (so © ® ™ stay text); then the Math property (`+ − × ÷ = < > ± ∑ …`), ASCII digits, the punctuation set, Latin letters. A common character whose Script_Extensions name real scripts is a shared mark if they include the layout's script, otherwise it belongs to the script of its block; any other common character counts as Latin. Everything else is its own script. A block's script is that of the first letter with a real script among the 128 code points around the character (the danda: Devanagari). Script codes are ICU's four-letter short names.
 
-## directory (L146–L163)
-The table directory follows a 12-byte header: 16 bytes per table, holding its tag, a checksum (ignored), its offset and length. Any table reaching past the end of the file makes the whole font unreadable.
+## on_by_default and choosable (L198–L215)
+`choosable` accepts the listed features plus stylistic sets `ss01`–`ss20` and character variants from `cv01`. Shaping features a script needs are never offered.
 
-## name and utf16 (L165–L199)
-The `name` table holds the same name in several platforms and languages. `name` collects every record with the wanted ID and keeps the best: Windows Unicode in US English first, then Windows Unicode in any language, then the Unicode platform, then old Macintosh Roman; empty names are skipped. Windows and Unicode names are UTF-16, big-endian.
+## font_info and read (L217–L294)
+`font_info` wraps `read` and turns a refusal into `font-invalid` naming the file. `read` refuses files over 32 MiB and anything that does not start like TrueType (`0x00010000`, `true`) or OpenType with CFF outlines (`OTTO`). It reads the table directory; the family is the typographic family name (name ID 16) else the family (ID 1), so Mukta's seven files form one family; the face is the typographic subfamily (ID 17) else the subfamily (ID 2). Weight and slant come from `OS/2` (a face named Italic or Oblique counts as slanted too). Feature and language tags come from `GSUB` and `GPOS`, axes from `fvar`. For every choosable `GSUB` feature it keeps the font's own name, if any, and the characters it changes.
 
-## face_name (L201–L219)
-Tidies a face name for people: leading numbers are dropped (New Computer Modern's "10 Book", where 10 is its design size, becomes "Book"), and a word ending in Italic or Oblique is split ("BookItalic" → "Book Italic").
+## directory (L296–L313)
+The table directory after the 12-byte header: tag, checksum (ignored), offset and length per table; a table reaching past the end makes the font unreadable.
 
-## layout_table (L221–L238)
-`GSUB` and `GPOS` share a header that points to a script list and a feature list. The feature list is a run of six-byte records, each starting with a four-letter tag. Each script in the script list has its language systems; their tags (trailing spaces removed) are the languages the font knows.
+## name and utf16 (L315–L349)
+Picks the best record of a name ID: Windows Unicode in US English, then Windows Unicode in any language, then the Unicode platform, then Macintosh Roman; empty names are skipped. Windows and Unicode names are big-endian UTF-16.
 
-## axes and fixed (L240–L260)
-`fvar` gives where its axis records start, how many there are and how long each is; each record holds a tag and three 16.16 fixed-point numbers: minimum, default and maximum.
+## face_name (L351–L369)
+Drops leading design-size numbers ("10 Book" → "Book") and splits Italic or Oblique off the end of a word ("BookItalic" → "Book Italic").
 
-## tag_text, tag_at, u16_at, u32_at (L262–L280)
-Small readers: a four-byte tag as text, and big-endian numbers at an offset, each returning nothing when the bytes run out.
+## layout_table (L371–L388)
+Collects feature tags from the feature list and language-system tags from every script of the script list shared by `GSUB` and `GPOS`.
+
+## gsub_features and feature_name (L390–L413)
+`gsub_features` lists each `GSUB` feature with its feature table. A stylistic set or character variant may carry parameters naming it: `feature_name` follows them to the name ID (the second number in both kinds of parameters) and reads that name (F2 item 3: the font's own name comes first).
+
+## feature_sample and covered (L415–L467)
+The characters a feature changes, found from the font itself: for each of the feature's lookups (unwrapping extension lookups) of the kinds single, multiple, alternate and ligature substitution, the glyphs of its coverage table are mapped back to characters; the first six in code point order, leaving out controls and spaces, are the sample. Contextual lookups give no sample; nothing is guessed. Coverage tables list glyphs either one by one or as ranges.
+
+## characters and cmap_subtable (L469–L548)
+The map from glyph to character: the Unicode subtables of `cmap` are read, format 4 (segments of the Basic Multilingual Plane, with either a delta or an index array per segment) and format 12 (ranges of any plane, capped so a huge range cannot run away). When several characters share a glyph, the lowest wins.
+
+## axes, fixed, tag_text, tag_at, u16_at, u32_at (L550–L591)
+`fvar` axis records give tag, minimum, default, maximum (16.16 fixed point) and the name ID of the axis's own name. The small readers return nothing when the bytes run out.

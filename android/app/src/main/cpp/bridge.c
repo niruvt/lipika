@@ -396,6 +396,19 @@ JNIEXPORT jbyteArray JNICALL NATIVE(fontInfo)(JNIEnv *env, jclass cls, jbyteArra
     return result;
 }
 
+JNIEXPORT jbyteArray JNICALL NATIVE(fontSlots)(JNIEnv *env, jclass cls, jbyteArray text, jbyteArray script) {
+    (void)cls;
+    Bytes t = take(env, text);
+    Bytes s = take(env, script);
+    LpBuffer buffer = {NULL, 0, 0};
+    int32_t status = lp_font_slots(view(t), view(s), &buffer);
+    free(t.data);
+    free(s.data);
+    jbyteArray result = with_status(env, status, buffer.ptr, buffer.len);
+    lp_free_buffer(buffer);
+    return result;
+}
+
 JNIEXPORT jbyteArray JNICALL NATIVE(checkPack)(JNIEnv *env, jclass cls, jbyteArray manifest,
                                                jbyteArray signature, jobjectArray paths,
                                                jobjectArray contents, jbyteArray keys,

@@ -318,6 +318,14 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
             return if (status == Status.OK) JSONObject(body(raw)) else null
         }
 
+        fun fontSlots(text: String, script: String): List<Pair<Int, String>> {
+            val raw = Native.fontSlots(utf8(text), utf8(script))
+            val status = ByteBuffer.wrap(raw).order(ByteOrder.nativeOrder()).int
+            if (status != Status.OK) return listOf(text.length to "latin")
+            val list = JSONArray(body(raw))
+            return (0 until list.length()).map { list.getJSONArray(it).let { r -> r.getInt(0) to r.getString(1) } }
+        }
+
         fun utf8(text: String): ByteArray = text.toByteArray(Charsets.UTF_8)
 
         private fun body(raw: ByteArray): String =

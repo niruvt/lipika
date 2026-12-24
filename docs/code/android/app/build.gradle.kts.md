@@ -55,5 +55,6 @@ The one library (A7, approved by the user): Material Components for Android (Apa
 ## kotlin (L238–L242)
 Kotlin compiles for Java 17.
 
-## copyCoreAssets and preBuild (L244–L259)
-Before every build, the core's `i18n/` (UI messages), `speech/` (spoken Unicode names, which the app keeps since they belong to no language) and the compressed files of `emoji/` (the emoji list and English names, part of the core since S2), this repository's `keys/` (the public key the app checks packs with) and the app's own `licences/` (notices of included works, shown on the settings screen) are copied into the app's assets, skipping empty folders. Since S1 the app carries no language and no master file: every language, English included, is a pack the user installs.
+## copyCoreAssets and preBuild (L244–L263)
+Before every build, the core's `i18n/` (UI messages), `speech/` (spoken Unicode names, which the app keeps since they belong to no language) and the compressed files of `emoji/` (the emoji list and English names, part of the core since S2), this repository's `keys/` (the public key the app checks packs with) and the app's own `licences/` (notices of included works, shown on the settings screen) are copied into the app's assets, skipping empty folders. Since S1 the app carries no language and no master file: every language, English included, is a pack the user installs. Since F2 it also copies the core's `fonts/` (the math fonts and their licence texts) into the app's assets.
+

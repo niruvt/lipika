@@ -28,7 +28,13 @@
 // copyright does hold, lipika is distributed under the GNU General Public
 // License, version 3 or (at your option) any later version, as stated above.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+
+use icu_properties::props::{
+    EmojiPresentation, ExtendedPictographic, GeneralCategory, Math, Script,
+};
+use icu_properties::script::ScriptWithExtensions;
+use icu_properties::{CodePointMapData, CodePointSetData, PropertyNamesShort, PropertyParser};
 
 use crate::limits::FONT_FILE_MAX_BYTES;
 use crate::message::{ids, Message};
@@ -36,6 +42,8 @@ use crate::message::{ids, Message};
 const ITALIC: u16 = 1;
 const OBLIQUE: u16 = 1 << 9;
 const REGULAR: u16 = 400;
+const SAMPLE_CHARS: usize = 6;
+const EXTENSION: u16 = 7;
 const ENGLISH_US: u16 = 0x0409;
 const CHOSEN_BY_DEFAULT: &[&str] = &["calt", "clig", "liga"];
 const CHOOSABLE: &[&str] = &[
@@ -54,14 +62,137 @@ pub struct FontInfo {
     pub choosable: Vec<String>,
     pub languages: Vec<String>,
     pub axes: Vec<FontAxis>,
+    pub names: BTreeMap<String, String>,
+    pub samples: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct FontAxis {
     pub tag: String,
+    pub name: String,
     pub min: f32,
     pub default: f32,
     pub max: f32,
+}
+
+const PUNCTUATION: &str =
+    ",.;:!?()[]{}-\u{2013}\u{2014}\u{2026}'\"\u{2018}\u{2019}\u{201c}\u{201d}";
+const ZWNJ: char = '\u{200c}';
+const ZWJ: char = '\u{200d}';
+const VS16: char = '\u{fe0f}';
+const BLOCK: u32 = 0x80;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Slot {
+    Follow,
+    Emoji,
+    Math,
+    Digit,
+    Punctuation,
+    Mark { block: String },
+    Latin,
+    Script(String),
+}
+
+impl Slot {
+    pub fn name(&self) -> String {
+        match self {
+            Self::Follow => "follow".to_string(),
+            Self::Emoji => "emoji".to_string(),
+            Self::Math => "math".to_string(),
+            Self::Digit => "digit".to_string(),
+            Self::Punctuation => "punctuation".to_string(),
+            Self::Mark { block } => format!("mark:{block}"),
+            Self::Latin => "latin".to_string(),
+            Self::Script(script) => format!("script:{script}"),
+        }
+    }
+}
+
+pub fn slots(text: &str, language_script: &str) -> Vec<(usize, Slot)> {
+    let own = PropertyParser::<Script>::new().get_strict(language_script);
+    let chars: Vec<char> = text.chars().collect();
+    let mut out: Vec<(usize, Slot)> = Vec::new();
+    for (i, &c) in chars.iter().enumerate() {
+        let slot = slot_of(c, chars.get(i + 1).copied(), own);
+        let len = c.len_utf16();
+        match out.last_mut() {
+            Some((n, last)) if *last == slot => *n += len,
+            _ => out.push((len, slot)),
+        }
+    }
+    out
+}
+
+fn slot_of(c: char, next: Option<char>, own: Option<Script>) -> Slot {
+    let script = CodePointMapData::<Script>::new().get(c);
+    let category = CodePointMapData::<GeneralCategory>::new().get(c);
+    let vs = matches!(c, '\u{fe00}'..='\u{fe0f}' | '\u{e0100}'..='\u{e01ef}');
+    if c == ZWJ
+        || c == ZWNJ
+        || vs
+        || script == Script::Inherited
+        || matches!(
+            category,
+            GeneralCategory::NonspacingMark | GeneralCategory::EnclosingMark
+        )
+    {
+        return Slot::Follow;
+    }
+    let pictographic = CodePointSetData::new::<ExtendedPictographic>().contains(c) && !c.is_ascii();
+    if CodePointSetData::new::<EmojiPresentation>().contains(c)
+        || (pictographic && next == Some(VS16))
+    {
+        return Slot::Emoji;
+    }
+    if CodePointSetData::new::<Math>().contains(c) {
+        return Slot::Math;
+    }
+    if c.is_ascii_digit() {
+        return Slot::Digit;
+    }
+    if PUNCTUATION.contains(c) {
+        return Slot::Punctuation;
+    }
+    if script == Script::Latin {
+        return Slot::Latin;
+    }
+    if script == Script::Common {
+        let extensions = ScriptWithExtensions::new();
+        let shared: Vec<Script> = extensions.get_script_extensions_val(c).iter().collect();
+        let specific = shared
+            .iter()
+            .any(|s| *s != Script::Common && *s != Script::Inherited);
+        if specific {
+            let block = block_script(c).or_else(|| shared.first().copied());
+            if let Some(own) = own.filter(|o| shared.contains(o)) {
+                return Slot::Mark {
+                    block: short(block.unwrap_or(own)),
+                };
+            }
+            if let Some(block) = block {
+                return Slot::Script(short(block));
+            }
+        }
+        return Slot::Latin;
+    }
+    Slot::Script(short(script))
+}
+
+fn block_script(c: char) -> Option<Script> {
+    let scripts = CodePointMapData::<Script>::new();
+    let start = u32::from(c) & !(BLOCK - 1);
+    (start..start + BLOCK)
+        .filter_map(char::from_u32)
+        .map(|x| scripts.get(x))
+        .find(|s| *s != Script::Common && *s != Script::Inherited && *s != Script::Unknown)
+}
+
+fn short(script: Script) -> String {
+    PropertyNamesShort::<Script>::new()
+        .get(script)
+        .unwrap_or("Zyyy")
+        .to_string()
 }
 
 pub fn on_by_default(tag: &str) -> bool {
@@ -119,9 +250,26 @@ fn read(bytes: &[u8]) -> Option<FontInfo> {
         }
     }
     let axes = match find(b"fvar") {
-        Some(fvar) => axes(fvar)?,
+        Some(fvar) => axes(fvar, names)?,
         None => Vec::new(),
     };
+    let mut feature_names = BTreeMap::new();
+    let mut samples = BTreeMap::new();
+    if let Some(gsub) = find(b"GSUB") {
+        let chars = find(b"cmap").map(characters).unwrap_or_default();
+        for (tag, feature) in gsub_features(gsub).unwrap_or_default() {
+            if !choosable(&tag) {
+                continue;
+            }
+            if let Some(name) = feature_name(&tag, feature, names) {
+                feature_names.insert(tag.clone(), name);
+            }
+            let sample = feature_sample(gsub, feature, &chars).unwrap_or_default();
+            if !sample.is_empty() {
+                samples.insert(tag, sample);
+            }
+        }
+    }
     let face = face_name(&raw_face);
     let italic =
         selection & (ITALIC | OBLIQUE) != 0 || face.contains("Italic") || face.contains("Oblique");
@@ -140,6 +288,8 @@ fn read(bytes: &[u8]) -> Option<FontInfo> {
         choosable,
         languages: languages.into_iter().collect(),
         axes,
+        names: feature_names,
+        samples,
     })
 }
 
@@ -237,7 +387,167 @@ fn layout_table(
     Some(())
 }
 
-fn axes(fvar: &[u8]) -> Option<Vec<FontAxis>> {
+fn gsub_features(gsub: &[u8]) -> Option<Vec<(String, &[u8])>> {
+    let list = gsub.get(usize::from(u16_at(gsub, 6)?)..)?;
+    let mut out: Vec<(String, &[u8])> = Vec::new();
+    for i in 0..usize::from(u16_at(list, 0)?) {
+        let tag = tag_text(tag_at(list, 2 + i * 6)?);
+        let feature = list.get(usize::from(u16_at(list, 2 + i * 6 + 4)?)..)?;
+        if !out
+            .iter()
+            .any(|(t, f)| *t == tag && f.as_ptr() == feature.as_ptr())
+        {
+            out.push((tag, feature));
+        }
+    }
+    Some(out)
+}
+
+fn feature_name(tag: &str, feature: &[u8], names: &[u8]) -> Option<String> {
+    let params = usize::from(u16_at(feature, 0)?);
+    if params == 0 || !(tag.starts_with("ss") || tag.starts_with("cv")) {
+        return None;
+    }
+    let block = feature.get(params..)?;
+    name(names, u16_at(block, 2)?).map(|n| n.trim().to_string())
+}
+
+fn feature_sample(gsub: &[u8], feature: &[u8], chars: &BTreeMap<u16, char>) -> Option<String> {
+    let lookups = gsub.get(usize::from(u16_at(gsub, 8)?)..)?;
+    let mut found = BTreeSet::new();
+    for i in 0..usize::from(u16_at(feature, 2)?) {
+        let index = usize::from(u16_at(feature, 4 + i * 2)?);
+        let lookup = lookups.get(usize::from(u16_at(lookups, 2 + index * 2)?)..)?;
+        let kind = u16_at(lookup, 0)?;
+        for j in 0..usize::from(u16_at(lookup, 4)?) {
+            let mut table = lookup.get(usize::from(u16_at(lookup, 6 + j * 2)?)..)?;
+            let mut kind = kind;
+            if kind == EXTENSION {
+                kind = u16_at(table, 2)?;
+                table = table.get(u32_at(table, 4)? as usize..)?;
+            }
+            if (1..=4).contains(&kind) {
+                let coverage = table.get(usize::from(u16_at(table, 2)?)..)?;
+                for glyph in covered(coverage)? {
+                    if let Some(c) = chars.get(&glyph) {
+                        found.insert(*c);
+                    }
+                }
+            }
+        }
+    }
+    Some(
+        found
+            .into_iter()
+            .filter(|c| !c.is_control() && !c.is_whitespace())
+            .take(SAMPLE_CHARS)
+            .collect(),
+    )
+}
+
+fn covered(coverage: &[u8]) -> Option<Vec<u16>> {
+    let count = usize::from(u16_at(coverage, 2)?);
+    let mut out = Vec::new();
+    match u16_at(coverage, 0)? {
+        1 => {
+            for i in 0..count {
+                out.push(u16_at(coverage, 4 + i * 2)?);
+            }
+        }
+        2 => {
+            for i in 0..count {
+                let start = u16_at(coverage, 4 + i * 6)?;
+                let end = u16_at(coverage, 4 + i * 6 + 2)?;
+                out.extend(start..=end.max(start));
+            }
+        }
+        _ => return None,
+    }
+    Some(out)
+}
+
+fn characters(cmap: &[u8]) -> BTreeMap<u16, char> {
+    let mut out = BTreeMap::new();
+    let Some(count) = u16_at(cmap, 2) else {
+        return out;
+    };
+    for i in 0..usize::from(count) {
+        let at = 4 + i * 8;
+        let (Some(platform), Some(encoding), Some(offset)) =
+            (u16_at(cmap, at), u16_at(cmap, at + 2), u32_at(cmap, at + 4))
+        else {
+            continue;
+        };
+        if !matches!((platform, encoding), (0, _) | (3, 1) | (3, 10)) {
+            continue;
+        }
+        if let Some(sub) = cmap.get(offset as usize..) {
+            cmap_subtable(sub, &mut out);
+        }
+    }
+    out
+}
+
+fn cmap_subtable(sub: &[u8], out: &mut BTreeMap<u16, char>) -> Option<()> {
+    let mut add = |code: u32, glyph: u16| {
+        if let Some(c) = char::from_u32(code) {
+            out.entry(glyph)
+                .and_modify(|old| *old = (*old).min(c))
+                .or_insert(c);
+        }
+    };
+    match u16_at(sub, 0)? {
+        4 => {
+            let segments = usize::from(u16_at(sub, 6)? / 2);
+            let ends = 14;
+            let starts = ends + segments * 2 + 2;
+            let deltas = starts + segments * 2;
+            let ranges = deltas + segments * 2;
+            for s in 0..segments {
+                let end = u16_at(sub, ends + s * 2)?;
+                let start = u16_at(sub, starts + s * 2)?;
+                let delta = u16_at(sub, deltas + s * 2)?;
+                let range = u16_at(sub, ranges + s * 2)?;
+                if start == 0xFFFF {
+                    continue;
+                }
+                for code in start..=end.max(start) {
+                    let glyph = if range == 0 {
+                        code.wrapping_add(delta)
+                    } else {
+                        let at =
+                            ranges + s * 2 + usize::from(range) + usize::from(code - start) * 2;
+                        match u16_at(sub, at)? {
+                            0 => 0,
+                            g => g.wrapping_add(delta),
+                        }
+                    };
+                    if glyph != 0 {
+                        add(u32::from(code), glyph);
+                    }
+                }
+            }
+        }
+        12 => {
+            let groups = u32_at(sub, 12)? as usize;
+            for g in 0..groups {
+                let at = 16 + g * 12;
+                let start = u32_at(sub, at)?;
+                let end = u32_at(sub, at + 4)?.min(start.saturating_add(0xFFFF));
+                let first = u32_at(sub, at + 8)?;
+                for code in start..=end {
+                    if let Ok(glyph) = u16::try_from(first.saturating_add(code - start)) {
+                        add(code, glyph);
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+    Some(())
+}
+
+fn axes(fvar: &[u8], names: &[u8]) -> Option<Vec<FontAxis>> {
     let first = usize::from(u16_at(fvar, 4)?);
     let count = usize::from(u16_at(fvar, 8)?);
     let size = usize::from(u16_at(fvar, 10)?);
@@ -246,6 +556,7 @@ fn axes(fvar: &[u8]) -> Option<Vec<FontAxis>> {
         let at = first + i * size;
         out.push(FontAxis {
             tag: tag_text(tag_at(fvar, at)?),
+            name: name(names, u16_at(fvar, at + 18)?).unwrap_or_default(),
             min: fixed(fvar, at + 4)?,
             default: fixed(fvar, at + 8)?,
             max: fixed(fvar, at + 12)?,

@@ -566,6 +566,35 @@ pub unsafe extern "C" fn lp_font_info(font: LpStr, out: *mut LpBuffer) -> i32 {
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn lp_font_slots(text: LpStr, script: LpStr, out: *mut LpBuffer) -> i32 {
+    if out.is_null() {
+        return LP_NULL_ARGUMENT;
+    }
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let raw = unsafe { arg_bytes(text, "text") }.ok();
+        let sc = unsafe { arg_bytes(script, "script") }.ok();
+        let (Some(raw), Some(sc)) = (raw, sc) else {
+            return (LP_NULL_ARGUMENT, json::messages(&[], None));
+        };
+        let text = String::from_utf8_lossy(raw);
+        let sc = String::from_utf8_lossy(sc);
+        let runs: Vec<serde_json::Value> = lipika_core::font::slots(&text, &sc)
+            .into_iter()
+            .map(|(n, slot)| serde_json::json!([n, slot.name()]))
+            .collect();
+        (LP_OK, serde_json::Value::Array(runs))
+    }));
+    let (code, value) = match result {
+        Ok(pair) => pair,
+        Err(_) => return LP_PANIC,
+    };
+    match buffer(value.to_string().into_bytes(), out) {
+        Ok(()) => code,
+        Err(_) => LP_NULL_ARGUMENT,
+    }
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn lp_toml_to_json(toml: LpStr, out: *mut LpBuffer) -> i32 {
     if out.is_null() {
         return LP_NULL_ARGUMENT;

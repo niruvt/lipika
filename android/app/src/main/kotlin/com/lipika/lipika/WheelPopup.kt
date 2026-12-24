@@ -67,8 +67,11 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
 
-    fun setStyle(style: LabelStyle) {
-        style.apply(text)
+    private var labels: Labels = Labels.PLAIN
+
+    fun setLabels(set: Labels) {
+        labels = set
+        set.prepare(text)
     }
 
     fun setTheme(selected: Theme) {
@@ -151,11 +154,11 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
             return
         }
         text.textSize = size
-        val measured = text.measureText(label)
+        val measured = labels.measure(label, text)
         if (measured > room && measured > 0f) {
             text.textSize = size * room / measured
         }
-        canvas.drawText(label, x, y - (text.descent() + text.ascent()) / 2f, text)
+        labels.draw(canvas, label, x, y - (text.descent() + text.ascent()) / 2f, text)
     }
 
     companion object {

@@ -113,3 +113,47 @@ fn what_is_not_a_font_is_refused() {
     cut.truncate(2000);
     assert!(font_info(&cut, "cut.ttf").is_err());
 }
+
+#[test]
+fn features_come_with_names_and_samples_from_the_font() {
+    let info = font_info(MUKTA[2], "Mukta-Regular.ttf").expect("Mukta reads");
+    let onum = info.samples.get("onum").expect("onum changes digits");
+    assert!(onum.contains('1') && onum.contains('0'), "{onum}");
+    assert!(info.samples.contains_key("smcp"));
+    let serif = font_info(SERIF_BOOK_ITALIC, "serif").expect("serif reads");
+    assert!(
+        serif.names.is_empty(),
+        "NewCM gives its sets no names of their own"
+    );
+    assert!(serif.samples.contains_key("onum"));
+}
+
+#[test]
+fn characters_find_their_font_slot() {
+    use lipika_core::font::{slots, Slot};
+    let names = |text: &str, script: &str| -> Vec<(usize, String)> {
+        slots(text, script)
+            .into_iter()
+            .map(|(n, s)| (n, s.name()))
+            .collect()
+    };
+    let got = names("\u{915}1+\u{964}a,\u{2211}", "Deva");
+    let want: Vec<(usize, String)> = [
+        (1, "script:Deva"),
+        (1, "digit"),
+        (1, "math"),
+        (1, "mark:Deva"),
+        (1, "latin"),
+        (1, "punctuation"),
+        (1, "math"),
+    ]
+    .iter()
+    .map(|(n, s)| (*n, s.to_string()))
+    .collect();
+    assert_eq!(got, want);
+    assert_eq!(names("\u{964}", "Latn"), [(1, "script:Deva".to_string())]);
+    assert_eq!(names("\u{915}\u{94d}", "Deva")[1].1, "follow");
+    assert_eq!(names("\u{1f600}", "Latn"), [(2, "emoji".to_string())]);
+    assert_eq!(names("\u{a9}@\u{20b9}", "Deva"), [(3, "latin".to_string())]);
+    assert_eq!(slots("12", "Deva"), [(2, Slot::Digit)]);
+}

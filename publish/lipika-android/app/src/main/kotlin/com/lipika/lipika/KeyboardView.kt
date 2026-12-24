@@ -99,7 +99,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
 
     private var theme = Look.keyboard(context)
     private val wheel = WheelPopup(context, this)
-    private val styles = HashMap<String, LabelStyle>()
+    private val labelSets = HashMap<String, Labels>()
+    private var labels: Labels = Labels.PLAIN
     private var wheelSince = 0L
     private val showWheel = Runnable { updateWheel() }
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -156,7 +157,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         applyTheme()
         emojiAll = null
         layouts.clear()
-        styles.clear()
+        labelSets.clear()
         wheelSent.clear()
         geometrySent.clear()
         refresh()
@@ -200,13 +201,13 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     }
 
     private fun place(layoutId: String, screen: String, layout: JSONObject) {
-        val style = styles.getOrPut(layoutId) {
+        labels = labelSets.getOrPut(layoutId) {
             val list = layout.optJSONArray("languages")
             val languages = (0 until (list?.length() ?: 0)).map { list!!.getString(it) }
-            runCatching { Fonts.style(context, layoutId, languages) }.getOrDefault(LabelStyle.PLAIN)
+            runCatching { Fonts.labels(context, layoutId, layout.optString("script"), languages) }.getOrDefault(Labels.PLAIN)
         }
-        style.apply(textPaint)
-        wheel.setStyle(style)
+        labels.prepare(textPaint)
+        wheel.setLabels(labels)
         val placement = hive.placement(layoutId)
         val screenKeys = layout.getJSONObject("screens").optJSONArray(screen) ?: JSONArray()
         if (placement == null) {
@@ -565,7 +566,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val shown = ArrayList<StripItem>()
         for (item in items) {
             val text = item.label
-            val width = maxOf(minimum, textPaint.measureText(text) + 2 * pad)
+            val width = maxOf(minimum, labels.measure(text, textPaint) + 2 * pad)
             if (x + width > total && cells.isNotEmpty()) {
                 break
             }
@@ -673,12 +674,12 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             return
         }
         textPaint.textSize = size
-        val measured = textPaint.measureText(label)
+        val measured = labels.measure(label, textPaint)
         if (measured > w * LABEL_FILL) {
             textPaint.textSize *= w * LABEL_FILL / measured
         }
         val baseline = cy - (textPaint.descent() + textPaint.ascent()) / 2f
-        canvas.drawText(label, cx, baseline, textPaint)
+        labels.draw(canvas, label, cx, baseline, textPaint)
     }
 
     private fun choices(): List<Pair<Int, String>> {
@@ -742,12 +743,12 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         }
         textPaint.textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, resources.displayMetrics) * scale
         val room = rect.width() * LABEL_FILL
-        val measured = textPaint.measureText(label)
+        val measured = labels.measure(label, textPaint)
         if (measured > room) {
             textPaint.textSize *= room / measured
         }
         val baseline = rect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f
-        canvas.drawText(label, rect.centerX(), baseline, textPaint)
+        labels.draw(canvas, label, rect.centerX(), baseline, textPaint)
     }
 
     companion object {

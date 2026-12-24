@@ -75,6 +75,7 @@ object Native {
     @JvmStatic
     external fun tomlToJson(toml: ByteArray): ByteArray
     external fun fontInfo(font: ByteArray): ByteArray
+    external fun fontSlots(text: ByteArray, script: ByteArray): ByteArray
 
     @JvmStatic
     external fun checkPack(
