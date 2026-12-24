@@ -58,11 +58,11 @@ A round button in the accent colour with a bold plus opens the pack page in the 
 ## icon, round, pill, rounded (L253–L290)
 Small builders: a tappable glyph with a spoken description; a round raised glyph button whose glyph is bold, so its stroke matches the other icons'; the wide setup button; a rounded background.
 
-## confirmRemove and showLicences (L292–L318)
-`confirmRemove` asks in a Material dialog before removing a pack (its layouts are switched off first) and rebuilds the screen. `showLicences` shows, under the copyleft sign as title, the app's own licence sentence and then every notice in the app's `licences/` assets, as selectable text.
+## confirmRemove and showLicences (L292–L313)
+`confirmRemove` asks in a Material dialog before removing a pack (its layouts are switched off first) and rebuilds the screen. `showLicences` shows, under the copyleft sign as title, the app's full licence notice (copyright, GPL terms, how lipika was written, the copyright caveat) as selectable text. Third-party notices travel in the APK's `licences/` assets but are not shown.
 
-## openPackPage (L320–L322)
+## openPackPage (L315–L317)
 Opens the pack page with `?installed=…` in the browser.
 
-## dp and constants (L324–L349)
+## dp and constants (L319–L343)
 Converts sizes to pixels, and names the message extra, the glyphs and the sizes.
