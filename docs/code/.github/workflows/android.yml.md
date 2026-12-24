@@ -52,5 +52,5 @@ Skipped on pull requests. Replaces the release `android-latest` with one holding
 ## Failure summary (L174–L184)
 On failure, the shared summary script reports the failed steps of this workflow as the `failure-summary` annotation. Every APK must contain the emoji list `assets/emoji/emoji-test.txt` (gzipped or not, A8), or the step fails; the APK's file list is saved first and searched afterwards, because a search that stops early inside a pipe would make the step fail by itself.
 
-## graphite (L186–L234)
-GR1: builds graphite2 and lipika's shaping code for the runner itself and shapes three Urdu words with Awami Nastaliq. Ubuntu's `hb-shape` with its graphite2 shaper gives the reference; the glyph ids must match (in either visual order). An OpenType font (Mukta) must not be taken for a Graphite font.
+## graphite (L186–L233)
+GR1: builds graphite2 and lipika's shaping code for the runner itself and shapes three Urdu words with Awami Nastaliq. Ubuntu's `hb-shape` with its graphite2 shaper gives the reference; the same glyphs must come out (compared as sets with repeats: graphite2 lists a base glyph before the marks attached to it, HarfBuzz in its own cluster order, so the order alone may differ). An OpenType font (Mukta) must not be taken for a Graphite font.
