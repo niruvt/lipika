@@ -146,11 +146,23 @@ jobs:
             ls -l "$RUNNER_TEMP/dist"
           } 2>&1 | tee "$RUNNER_TEMP/zip.log"
 
+      - name: Same bytes twice
+        id: twice
+        run: |
+          {
+            for run in one two; do
+              python3 -I scripts/pack-build.py stage packs "$RUNNER_TEMP/$run/staged"
+              python3 -I scripts/pack-build.py zip-preload "$RUNNER_TEMP/$run/staged" "$RUNNER_TEMP/$run/dist"
+            done
+            diff -r "$RUNNER_TEMP/one/dist" "$RUNNER_TEMP/two/dist"
+            echo "two builds of every pack are identical"
+          } 2>&1 | tee "$RUNNER_TEMP/twice.log"
+
       - name: Failure summary
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out sources:Pack-sources toolchain:Toolchain build:Build sign:Sign-and-zip check:Check zip:Page"
+          STEPS: "checkout:Check-out sources:Pack-sources toolchain:Toolchain build:Build sign:Sign-and-zip check:Check zip:Page twice:Same-bytes"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
           OUTCOME_SOURCES: ${{ steps.sources.outcome }}
           OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}
@@ -158,4 +170,5 @@ jobs:
           OUTCOME_SIGN: ${{ steps.sign.outcome }}
           OUTCOME_CHECK: ${{ steps.check.outcome }}
           OUTCOME_ZIP: ${{ steps.zip.outcome }}
+          OUTCOME_TWICE: ${{ steps.twice.outcome }}
         run: bash .github/scripts/failure-summary.sh

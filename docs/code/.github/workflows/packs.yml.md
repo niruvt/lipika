@@ -52,5 +52,9 @@ Signs the staged manifests with a key made on the spot, zips the packs, then (B1
 ## Check with the core and Page (L134–L147)
 Runs `core/examples/check_pack.rs` on every staged pack and bundle with the throw-away key's public half; any refused pack or bundle (a bad layout, a placement file with the wrong version, a member that does not match) fails the run. Then writes the pack page with its bundles table, to prove that it can be built.
 
-## Failure summary (L149–L161)
-On failure, writes the short summary the sessions read instead of the full log (`.github/scripts/failure-summary.sh`), naming the failed steps.
+## Same bytes twice (L149–L159)
+R2: every pack is staged and zipped twice into separate folders, without signatures, and the two results must be identical byte for byte, so packs inside the app never make two builds of the same sources differ.
+
+## Failure summary (L161–L174)
+On failure, writes the short summary the sessions read instead of the full log (`.github/scripts/failure-summary.sh`), naming the failed steps. The step "Same bytes twice" (R2) appears in it too.
+

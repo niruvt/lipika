@@ -50,7 +50,7 @@ def hiragana(katakana):
 
 
 def write(path, text):
-    with gzip.GzipFile(path, "wb", mtime=0) as out:
+    with open(path, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as out:
         out.write(text.encode("utf-8"))
 
 

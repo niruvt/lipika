@@ -120,8 +120,12 @@ jobs:
             rustup show active-toolchain || rustup toolchain install
             rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
           } 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
-          echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
-          echo "ANDROID_NDK_VERSION=$(basename "$ANDROID_NDK_LATEST_HOME")" >> "$GITHUB_ENV"
+          ndk="$(sed -n 's/^lipika.ndk=//p' gradle.properties)"
+          if [ ! -d "$ANDROID_HOME/ndk/$ndk" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" > /dev/null
+          fi
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+          echo "CARGO_NDK_VERSION=$(sed -n 's/^lipika.cargoNdk=//p' gradle.properties)" >> "$GITHUB_ENV"
 
       - name: Cache Cargo registry and target directory
         uses: Swatinem/rust-cache@v2
@@ -131,7 +135,7 @@ jobs:
       - name: Install cargo-ndk
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-ndk
+          tool: cargo-ndk@${{ env.CARGO_NDK_VERSION }}
 
       - name: Java
         uses: actions/setup-java@v5
@@ -148,6 +152,7 @@ jobs:
         id: ndk
         run: |
           cd "$LIPIKA_CORE"
+          export RUSTFLAGS="--remap-path-prefix=$PWD=/lipika --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
           cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 21 build -p lipika-ffi --release 2>&1 | tee "$RUNNER_TEMP/ndk.log"
 
       - name: APK

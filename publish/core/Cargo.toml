@@ -59,3 +59,7 @@ unic-langid = "0.9"
 
 [profile.dev]
 debug = "line-tables-only"
+
+[profile.release]
+codegen-units = 1
+strip = true

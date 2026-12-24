@@ -55,8 +55,7 @@ git -C packs checkout "$(cat android/packs-commit)"
 Build the core for the phone, then the app:
 
 ```sh
-export ANDROID_NDK_HOME=/path/to/ndk/<version>
-export ANDROID_NDK_VERSION=<version>
+export ANDROID_NDK_HOME=/path/to/ndk/27.2.12479018
 
 cd core
 rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
@@ -68,7 +67,7 @@ gradle assembleLipikaRelease
 
 The APK is in `app/build/outputs/apk/lipika/release/`. It is signed with the debug key in this repository, so Android refuses to install it over a released copy. Uninstall that copy first; this deletes its learned words.
 
-Gradle links the library that Cargo built but does not run Cargo. Run `cargo ndk` again whenever you change the core.
+The NDK version (`lipika.ndk`) and the cargo-ndk version (`lipika.cargoNdk`) are pinned in `gradle.properties`, so a build can be repeated byte for byte. Gradle links the library that Cargo built but does not run Cargo. Run `cargo ndk` again whenever you change the core.
 
 These variables change where the build looks:
 
@@ -76,7 +75,6 @@ These variables change where the build looks:
 |---|---|
 | `LIPIKA_CORE` | `../core` |
 | `LIPIKA_PACKS` | `../packs` |
-| `ANDROID_NDK_VERSION` | `27.2.12479018` |
 | `ANDROID_KEYSTORE_FILE`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` | the debug key |
 
 ### Flavours

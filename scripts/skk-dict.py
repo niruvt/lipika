@@ -56,6 +56,6 @@ for line in text.splitlines():
         letters.add(reading[-1])
     rows.append(reading + " /" + "/".join(kept) + "/")
 body = "\n".join(header + rows) + "\n"
-with gzip.GzipFile(target, "wb", mtime=0) as out:
+with open(target, "wb") as raw, gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0) as out:
     out.write(body.encode("utf-8"))
 print(len(rows), "entries; okurigana letters:", "".join(sorted(letters)))

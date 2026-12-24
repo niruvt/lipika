@@ -37,17 +37,17 @@ Builds the Android app on pushes to `main` and on pull requests that can change 
 ## Trigger, permissions, concurrency (L31–L81)
 Runs on pushes to `main` and on pull requests that touch something the APK is built from: the app, the core and ffi crates, the data packed into the app (`i18n`, `keys`, `speech`, and since B1 the pack sources, the bundle files and the pack scripts the bundle flavours are built with), the Cargo files, the toolchain pin, or this workflow and its failure script. A documentation-only change skips it. Runs for different branches or pull requests do not cancel each other. `workflow_dispatch` adds a "Run workflow" button on the Actions tab for a manual build. It may write releases. A newer push cancels a running build.
 
-## Setup (L83–L131)
-Fetches the commit the run is for with plain `git`, as the CI workflow does (the repository uses SHA-256 object names, which `actions/checkout` cannot fetch), uses the pinned Rust toolchain with the 64-bit ARM Android target, points to the runner's newest NDK, caches Cargo's work, and installs `cargo-ndk`, Java 17 and Gradle 8.11.1.
+## Setup (L83–L135)
+Fetches the commit the run is for with plain `git`, as the CI workflow does (the repository uses SHA-256 object names, which `actions/checkout` cannot fetch), uses the pinned Rust toolchain with the 64-bit ARM Android target, points to the runner's newest NDK, caches Cargo's work, and installs `cargo-ndk`, Java 17 and Gradle 8.11.1. Since R2 the NDK is the version pinned in `android/gradle.properties` (installed with the SDK manager when the runner lacks it), and cargo-ndk the pinned version.
 
-## Core for Android (L133–L138)
-`cargo ndk` builds the ffi crate at API level 21 in release mode for three ABIs (R3, user decision): 64-bit ARM (`arm64-v8a`, nearly every phone in use), 32-bit ARM (`armeabi-v7a`, older phones) and `x86_64` (emulators and some tablets); the toolchain step adds the three Rust targets and the app's `abiFilters` lists the same three, so one universal APK carries all of them.
+## Core for Android (L137–L141)
+`cargo ndk` builds the ffi crate at API level 21 in release mode for three ABIs (R3, user decision): 64-bit ARM (`arm64-v8a`, nearly every phone in use), 32-bit ARM (`armeabi-v7a`, older phones) and `x86_64` (emulators and some tablets); the toolchain step adds the three Rust targets and the app's `abiFilters` lists the same three, so one universal APK carries all of them. Since R2 the Rust compiler replaces the checkout's folder and Cargo's home with fixed names in everything it writes (`--remap-path-prefix`), so the library does not depend on where it was built.
 
-## APK (L140–L155)
+## APK (L143–L158)
 Since E1 Gradle first runs the app's unit tests (the plain flavour's release variant; JUnit is in the workshop only). Gradle builds the release APK (A5; signed with the repository's debug key so it installs over earlier builds), which also builds `bridge.c` against the core. Since B1 it builds every flavour (the plain app and one per bundle, with its packs preloaded from the workshop's own pack sources) and copies them as `lipika.apk` and `lipika-<bundle>.apk`. Since K1 the step sets `LIPIKA_PREVIEW`, so the workshop also builds `lipika-preview.apk`, published with the others in the `android-latest` prerelease; the lipika repositories never build it.
 
-## Release (L157–L169)
+## Release (L160–L172)
 Skipped on pull requests. Replaces the release `android-latest` with one holding the APKs of every flavour (its notes say it is a release build), marked as a pre-release and tagged on `main` (a SHA-256 commit name cannot be passed to GitHub's release API). GitHub always adds source archives to a release; those cannot be removed.
 
-## Failure summary (L171–L181)
+## Failure summary (L174–L184)
 On failure, the shared summary script reports the failed steps of this workflow as the `failure-summary` annotation. Every APK must contain the emoji list `assets/emoji/emoji-test.txt` (gzipped or not, A8), or the step fails; the APK's file list is saved first and searched afterwards, because a search that stops early inside a pipe would make the step fail by itself.

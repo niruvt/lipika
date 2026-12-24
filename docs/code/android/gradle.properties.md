@@ -32,5 +32,6 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # android/gradle.properties
 
-## Properties (L31–L36)
-Gives Gradle enough memory, uses the current AndroidX conventions and per-module resource classes, and the official Kotlin code style. The build cache reuses task outputs from earlier builds, and the configuration cache skips re-reading the build scripts when they have not changed; both shorten CI, where `setup-gradle` keeps them between runs.
+## Properties (L31–L38)
+Gives Gradle enough memory, uses the current AndroidX conventions and per-module resource classes, and the official Kotlin code style. The build cache reuses task outputs from earlier builds, and the configuration cache skips re-reading the build scripts when they have not changed; both shorten CI, where `setup-gradle` keeps them between runs. Since R2 two more pins: `lipika.ndk`, the NDK version the app is built with, and `lipika.cargoNdk`, the version of the cargo-ndk tool; CI installs exactly these, and Gradle reads the NDK version from here, so builds can be repeated byte for byte.
+

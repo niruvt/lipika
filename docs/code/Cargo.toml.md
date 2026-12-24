@@ -43,3 +43,6 @@ One place to name each external crate and its version. Member crates refer back 
 
 ## [profile.dev] (L60–L61)
 The development profile, used by CI's builds and tests, keeps only line-number tables as debug information instead of full debug data. Panics and backtraces still name file and line, but compiling and linking are faster and the build cache is smaller.
+
+## [profile.release] (L63–L65)
+Release builds (the library inside the app) use one code-generation unit and strip their symbols, so the same sources give the same bytes on any machine (R2, reproducible builds for F-Droid).

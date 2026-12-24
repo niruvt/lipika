@@ -32,13 +32,15 @@ import hashlib
 import html
 import importlib.util
 import json
+import os
 import sys
+import time
 import tomllib
 import zipfile
 from pathlib import Path
 
 LAYOUT_FORMAT = 1
-ZIP_TIME = (1980, 1, 1, 0, 0, 0)
+ZIP_TIME = time.gmtime(max(int(os.environ.get("SOURCE_DATE_EPOCH", "315532800")), 315532800))[:6]
 STORED = (".gz", ".zip", ".lipika")
 CHECKER = Path(__file__).with_name("pack-check.py")
 

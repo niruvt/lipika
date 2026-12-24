@@ -120,7 +120,7 @@ abstract class PreloadPacks @Inject constructor(private val exec: ExecOperations
 android {
     namespace = "com.lipika.lipika"
     compileSdk = 35
-    ndkVersion = providers.environmentVariable("ANDROID_NDK_VERSION").getOrElse("27.2.12479018")
+    ndkVersion = providers.gradleProperty("lipika.ndk").get()
 
     defaultConfig {
         applicationId = "io.github.lipika_keyboard.lipika"
@@ -169,7 +169,13 @@ android {
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName(if (releaseStore != null) "release" else "debug")
+            vcsInfo.include = false
         }
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 
     buildFeatures {
@@ -219,6 +225,12 @@ androidComponents {
             scriptsDir.set(File(packsRoot, "scripts"))
         }
         variant.sources.assets?.addGeneratedSourceDirectory(preload, PreloadPacks::outputDir)
+    }
+}
+
+tasks.configureEach {
+    if (name.contains("ArtProfile")) {
+        enabled = false
     }
 }
 
