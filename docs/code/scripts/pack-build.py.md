@@ -55,11 +55,12 @@ First runs the checker on all packs and stops, listing every problem, if it foun
 ## stage_bundles and bundle_list (L144–L172)
 B1. `stage_bundles` runs after the packs are signed and zipped: for each bundle from the checker's list it makes a folder holding copies of its members' `.lipika` files and writes `bundle.toml`: id, name (the bundle's app name), the bundle version, and per member its id, its version (read from the `pack.toml` inside the zip), its file name and the file's SHA-256. A member that was not built stops the build. `bundle_list` prints the checker's bundle list as JSON, which the Android build reads to make one flavour per bundle.
 
-## zip_all (L175–L190)
-After signing, zips each staged folder into `<id>.lipika`: for a pack `pack.toml`, `pack.sig`, then the listed files; for a bundle (a folder with `bundle.toml`) `bundle.toml`, `bundle.sig`, then the member files. A folder without its signature stops the build. Files that are already compressed (`.gz`, `.zip`, and since B1 the member `.lipika` files) are stored as they are.
+## zip_all and zip_preload (L175–L193)
+After signing, zips each staged folder into `<id>.lipika`: for a pack `pack.toml`, `pack.sig`, then the listed files; for a bundle (a folder with `bundle.toml`) `bundle.toml`, `bundle.sig`, then the member files. A folder without its signature stops the build. Files that are already compressed (`.gz`, `.zip`, and since B1 the member `.lipika` files) are stored as they are. `zip_preload` (R2) zips staged packs without their signature, for packs carried inside an app.
 
-## listed, pack_rows, page, COMMUNITY_TEMPLATE, BUNDLES_TEMPLATE and TEMPLATE (L192–L325)
+## listed, pack_rows, page, COMMUNITY_TEMPLATE, BUNDLES_TEMPLATE and TEMPLATE (L196–L329)
 Writes the pack page, `index.html`, and the same data as `packs.json` for the app (P3). Each pack is a table row with its native name, version, size and a download link to the release (since A7 without licences, which stay in each `pack.toml` for the checker). The page's small script reads an optional `?installed=marathi:3,hindi:2` query (the app can open the page with it) and marks each installed pack as installed or, if the page lists a higher version, as having an update. Given the staged bundles folder (B1), the page also gets a "Bundles" table: each bundle's name with its languages below it, its version, size and download link; the same data goes to `bundles.json`, which the packs workflow compares with the last release to find changed bundles. `listed` reads the staged packs of one kind and `pack_rows` writes their table rows. With a staged community folder (G2), the page gets a "Community" section ("checked automatically, not reviewed"), and `packs.json` lists community packs after the project's, each with `community` set. Since F2 item 8 each row also carries the pack's format; when the app passes its own format in the address, rows needing a newer format say "Needs an update of the app" instead of offering an install state.
 
-## main (L328–L349)
-Picks the command (`stage`, `zip`, `page`, and since B1 `stage-bundles` and `bundles`) and checks its number of arguments. `stage-community` is the community command, and `page` takes the staged community folder as an optional fifth argument.
+## main (L332–L354)
+Picks the command (`stage`, `zip`, `page`, and since B1 `stage-bundles` and `bundles`) and checks its number of arguments. `stage-community` is the community command, and `page` takes the staged community folder as an optional fifth argument. `zip-preload` runs `zip_preload`.
+

@@ -97,14 +97,14 @@ Converts a shell configuration file to JSON for shells without a TOML reader (us
 ## lp_generate (L626–L653)
 The layout generator (G1, spec §3.6) for shells and lipika-builder. Like `lp_toml_to_json` it needs no engine: it reads the profile bytes, runs the generator, and writes either the generated files with their warnings or the errors as JSON into a buffer the caller frees; a panic is caught and reported as such.
 
-## lp_check_pack and lp_check_bundle (L655–L709)
-Checks a language pack (spec §3.1g) without an engine: the shell passes `pack.toml`, `pack.sig`, the pack's files as two parallel lists (paths and contents, `file_count` of each) and the trusted public keys as 32-byte keys one after another (`key_count` of them; the multiplication is checked so a huge count cannot overflow). Missing pointers or a path that is not UTF-8 become the usual argument errors. The core's `check_pack` decides; the answer is a buffer holding either the accepted pack as JSON (id, name, version, format, layout IDs, files with role, hash and licence) with `LP_OK`, or the errors as JSON with `LP_ERROR`. A panic becomes `LP_PANIC`. `lp_check_bundle` (B1) takes the same arguments for a bundle pack: `bundle.toml`, `bundle.sig`, and in the file lists both the member `.lipika` files and each member's unzipped files named `<member>/<file>`; it answers with the accepted bundle (id, name, version, members, and every member pack as `lp_check_pack` would describe it).
+## lp_check_pack, lp_check_preloaded_pack and lp_check_bundle (L655–L734)
+Checks a language pack (spec §3.1g) without an engine: the shell passes `pack.toml`, `pack.sig`, the pack's files as two parallel lists (paths and contents, `file_count` of each) and the trusted public keys as 32-byte keys one after another (`key_count` of them; the multiplication is checked so a huge count cannot overflow). Missing pointers or a path that is not UTF-8 become the usual argument errors. The core's `check_pack` decides; the answer is a buffer holding either the accepted pack as JSON (id, name, version, format, layout IDs, files with role, hash and licence) with `LP_OK`, or the errors as JSON with `LP_ERROR`. A panic becomes `LP_PANIC`. `lp_check_bundle` (B1) takes the same arguments for a bundle pack: `bundle.toml`, `bundle.sig`, and in the file lists both the member `.lipika` files and each member's unzipped files named `<member>/<file>`; it answers with the accepted bundle (id, name, version, members, and every member pack as `lp_check_pack` would describe it). `lp_check_preloaded_pack` (R2) takes no signature and no keys and checks a pack from the app's own assets.
 
-## CheckInput, Checker and check_signed (L711–L773)
+## CheckInput, Checker and check_signed (L736–L798)
 What both functions share: `CheckInput` gathers their C arguments, and `check_signed` reads them (manifest, signature, the two parallel lists, the trusted keys), runs the given checker (`check_pack` or `check_bundle` with its JSON writer) inside a panic guard, and hands the JSON back in a buffer.
 
-## lp_free_buffer and lp_last_error (L775–L797)
+## lp_free_buffer and lp_last_error (L800–L822)
 Freeing a buffer this library returned, and the errors of the last failed call as JSON, each with ID, arguments and the text in the user's language (English if the engine could not be created).
 
-## tests (L799–L810)
+## tests (L824–L835)
 A unit test, inside the crate because it needs the private `guard`: a call body that panics returns the panic status, records `ffi-panic` and leaves the handle without an engine.

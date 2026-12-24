@@ -29,7 +29,6 @@
 // License, version 3 or (at your option) any later version, as stated above.
 
 import groovy.json.JsonSlurper
-import java.io.ByteArrayOutputStream
 import javax.inject.Inject
 import org.gradle.process.ExecOperations
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -67,7 +66,7 @@ val bundles: List<Bundle> = run {
         )
     }.let { list ->
         val indic = list.firstOrNull { it.id == "indic" }
-        if (preview && indic != null) list + Bundle("preview", "com.lipika.preview", "lipika preview", "1.0", indic.packs) else list
+        if (preview && indic != null) list + Bundle("preview", "io.github.lipika_keyboard.preview", "lipika preview", "1.0", indic.packs) else list
     }
 }
 
@@ -107,26 +106,13 @@ abstract class PreloadPacks @Inject constructor(private val exec: ExecOperations
         val scripts = scriptsDir.get().asFile
         val staged = File(work, "staged")
         val dist = File(work, "dist")
-        val key = File(work, "key.pem")
         exec.exec { commandLine("python3", "-I", File(scripts, "pack-build.py").path, "stage", packsDir.get().asFile.path, staged.path) }
-        exec.exec { commandLine("openssl", "genpkey", "-algorithm", "ed25519", "-out", key.path) }
-        val public = ByteArrayOutputStream()
-        try {
-            exec.exec {
-                commandLine("bash", File(scripts, "pack-sign.sh").path, key.path, staged.path)
-                standardOutput = public
-            }
-        } finally {
-            key.delete()
-        }
-        exec.exec { commandLine("python3", "-I", File(scripts, "pack-build.py").path, "zip", staged.path, dist.path) }
+        exec.exec { commandLine("python3", "-I", File(scripts, "pack-build.py").path, "zip-preload", staged.path, dist.path) }
         val preload = File(out, "preload")
         preload.mkdirs()
         for (member in members.get()) {
             File(dist, "$member.lipika").copyTo(File(preload, "$member.lipika"))
         }
-        File(out, "keys").mkdirs()
-        File(out, "keys/build-public-key.hex").writeText(public.toString(Charsets.UTF_8).trim() + "\n")
         work.deleteRecursively()
     }
 }
@@ -137,7 +123,7 @@ android {
     ndkVersion = providers.environmentVariable("ANDROID_NDK_VERSION").getOrElse("27.2.12479018")
 
     defaultConfig {
-        applicationId = "com.lipika.lipika"
+        applicationId = "io.github.lipika_keyboard.lipika"
         minSdk = 21
         targetSdk = 35
         versionCode = versionCodeOf(appVersion, null)

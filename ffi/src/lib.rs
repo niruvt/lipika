@@ -36,7 +36,7 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 
 use lipika_core::layout::{WordFormat, WordRole};
 use lipika_core::message::ids;
-use lipika_core::pack::{check_bundle, check_pack, PUBLIC_KEY_BYTES};
+use lipika_core::pack::{check_bundle, check_pack, check_preloaded_pack, PUBLIC_KEY_BYTES};
 use lipika_core::shell::read_shell_config;
 use lipika_core::{text, Action, Engine, Message};
 use serde_json::Value;
@@ -674,6 +674,31 @@ pub unsafe extern "C" fn lp_check_pack(
     };
     unsafe {
         check_signed(input, out, |m, s, f, t| match check_pack(m, s, f, t) {
+            Ok(pack) => (LP_OK, json::pack(&pack)),
+            Err(errors) => (LP_ERROR, json::messages(&errors, None)),
+        })
+    }
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn lp_check_preloaded_pack(
+    manifest: LpStr,
+    paths: *const LpStr,
+    contents: *const LpStr,
+    file_count: usize,
+    out: *mut LpBuffer,
+) -> i32 {
+    let input = CheckInput {
+        manifest,
+        signature: LpStr::empty(),
+        paths,
+        contents,
+        file_count,
+        keys: std::ptr::null(),
+        key_count: 0,
+    };
+    unsafe {
+        check_signed(input, out, |m, _, f, _| match check_preloaded_pack(m, f) {
             Ok(pack) => (LP_OK, json::pack(&pack)),
             Err(errors) => (LP_ERROR, json::messages(&errors, None)),
         })

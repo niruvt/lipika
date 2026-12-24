@@ -172,21 +172,25 @@ def bundle_list(packs_dir):
     print(json.dumps(checker().bundles(packs_dir), ensure_ascii=False))
 
 
-def zip_all(staged, dist):
+def zip_all(staged, dist, signed=True):
     Path(dist).mkdir(parents=True, exist_ok=True)
     for folder in sorted(p for p in Path(staged).iterdir() if p.is_dir()):
         kind = "bundle" if (folder / "bundle.toml").exists() else "pack"
-        if not (folder / f"{kind}.sig").exists():
+        if signed and not (folder / f"{kind}.sig").exists():
             fail(f"{folder.name}: not signed")
         manifest = tomllib.loads((folder / f"{kind}.toml").read_text(encoding="utf-8"))
         listed = manifest["member"] if kind == "bundle" else manifest["file"]
-        names = [f"{kind}.toml", f"{kind}.sig"] + [f["path"] for f in listed]
+        names = [f"{kind}.toml"] + ([f"{kind}.sig"] if signed else []) + [f["path"] for f in listed]
         with zipfile.ZipFile(Path(dist) / f"{folder.name}.lipika", "w") as archive:
             for name in names:
                 info = zipfile.ZipInfo(name, ZIP_TIME)
                 info.compress_type = zipfile.ZIP_STORED if name.endswith(STORED) else zipfile.ZIP_DEFLATED
                 info.external_attr = 0o644 << 16
                 archive.writestr(info, (folder / name).read_bytes())
+
+
+def zip_preload(staged, dist):
+    zip_all(staged, dist, signed=False)
 
 
 def listed(staged, dist, base_url, community):
@@ -329,6 +333,7 @@ def main(args):
     commands = {
         "stage": (stage, (2,)),
         "zip": (zip_all, (2,)),
+        "zip-preload": (zip_preload, (2,)),
         "page": (page, (3, 4, 5)),
         "stage-bundles": (stage_bundles, (3,)),
         "stage-community": (stage_community, (2,)),
@@ -336,7 +341,7 @@ def main(args):
     }
     if not args or args[0] not in commands or len(args) - 1 not in commands[args[0]][1]:
         sys.exit(
-            "usage: pack-build.py stage <packs> <staged> | zip <staged> <dist>"
+            "usage: pack-build.py stage <packs> <staged> | zip <staged> <dist> | zip-preload <staged> <dist>"
             " | page <staged> <dist> <download-url> [<staged-bundles> [<staged-community>]]"
             " | stage-bundles <packs> <dist> <staged-bundles> | bundles <packs>"
             " | stage-community <community> <staged>"

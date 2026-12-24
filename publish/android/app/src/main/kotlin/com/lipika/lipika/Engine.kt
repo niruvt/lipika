@@ -288,6 +288,10 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
     }
 
     companion object {
+        const val CHECK_PACK = 0
+        const val CHECK_BUNDLE = 1
+        const val CHECK_PRELOADED = 2
+
         fun create(master: ByteArray, layouts: List<ByteArray>, settings: ByteArray): Engine {
             val result = Native.newEngine(master, layouts.toTypedArray(), settings)
             val engine = Engine(result[0])
@@ -305,7 +309,7 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
             signature: ByteArray,
             files: Map<String, ByteArray>,
             keys: ByteArray,
-            bundle: Boolean = false,
+            mode: Int = CHECK_PACK,
         ): Pair<Int, String> {
             val paths = files.keys.toList()
             val raw = Native.checkPack(
@@ -314,7 +318,7 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
                 Array(paths.size) { utf8(paths[it]) },
                 Array(paths.size) { files.getValue(paths[it]) },
                 keys,
-                bundle,
+                mode,
             )
             val status = ByteBuffer.wrap(raw).order(ByteOrder.nativeOrder()).int
             return status to body(raw)

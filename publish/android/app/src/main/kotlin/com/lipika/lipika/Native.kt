@@ -84,7 +84,7 @@ object Native {
         paths: Array<ByteArray>,
         contents: Array<ByteArray>,
         keys: ByteArray,
-        bundle: Boolean,
+        mode: Int,
     ): ByteArray
 
     @JvmStatic

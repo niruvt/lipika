@@ -30,7 +30,7 @@
 
 use ed25519_dalek::{Signer, SigningKey};
 use lipika_core::message::ids;
-use lipika_core::pack::{check_bundle, Bundle};
+use lipika_core::pack::{check_bundle, check_preloaded_pack, Bundle};
 use sha2::{Digest, Sha256};
 
 const HINDI: &[u8] = include_bytes!("../../packs/hindi/layout.toml");
@@ -177,4 +177,23 @@ fn test_82_bundle_check() {
         errors(check_bundle(&older, &older_signature, &all, &trusted)),
         [ids::BUNDLE_MEMBER_DIFFERS]
     );
+}
+
+#[test]
+fn preloaded_packs_are_checked_without_a_signature() {
+    let manifest = pack_manifest();
+    let files: Vec<(&str, &[u8])> = vec![("layout.toml", HINDI), ("touch.toml", PLACEMENT)];
+    let pack = match check_preloaded_pack(&manifest, &files) {
+        Ok(pack) => pack,
+        Err(errors) => panic!("preloaded pack refused: {errors:?}"),
+    };
+    assert_eq!(pack.layouts, ["hindi"]);
+    assert!(pack.signer.is_empty());
+    let altered: Vec<(&str, &[u8])> =
+        vec![("layout.toml", HINDI), ("touch.toml", b"version = 2\n")];
+    let found = match check_preloaded_pack(&manifest, &altered) {
+        Ok(_) => panic!("an altered file was accepted"),
+        Err(errors) => errors,
+    };
+    assert!(found.iter().any(|m| m.id == ids::PACK_HASH_MISMATCH));
 }

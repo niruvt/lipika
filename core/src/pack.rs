@@ -339,8 +339,20 @@ pub fn check_pack(
     trusted_keys: &[[u8; PUBLIC_KEY_BYTES]],
 ) -> Result<Pack, Vec<Message>> {
     check_signature(manifest, signature, trusted_keys).map_err(|m| vec![m])?;
-    let mut pack = read_manifest(manifest)?;
+    let mut pack = check_contents(manifest, files)?;
     pack.signer = hex(&signature[..PUBLIC_KEY_BYTES]);
+    Ok(pack)
+}
+
+pub fn check_preloaded_pack(
+    manifest: &[u8],
+    files: &[(&str, &[u8])],
+) -> Result<Pack, Vec<Message>> {
+    check_contents(manifest, files)
+}
+
+fn check_contents(manifest: &[u8], files: &[(&str, &[u8])]) -> Result<Pack, Vec<Message>> {
+    let mut pack = read_manifest(manifest)?;
     let mut errors = Vec::new();
     if pack.format > LAYOUT_FORMAT {
         let m = Message::new(ids::PACK_FORMAT_NEWER);

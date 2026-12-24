@@ -63,7 +63,6 @@ object Packs {
     const val MIME = "application/vnd.lipika.pack"
     private val KEYS = listOf(
         "keys/pack-public-key.hex",
-        "keys/build-public-key.hex",
         COMMUNITY_KEY,
     )
     private const val COMMUNITY_KEY = "keys/community-public-key.hex"
@@ -265,7 +264,7 @@ object Packs {
         if (keys.isEmpty()) {
             return PackCheck.Refused(context.getString(R.string.pack_no_key))
         }
-        val (status, body) = Engine.checkPack(manifest, signature, files, keys, bundle = true)
+        val (status, body) = Engine.checkPack(manifest, signature, files, keys, Engine.CHECK_BUNDLE)
         refused(context, status, body)?.let { return it }
         val bundle = JSONObject(body)
         val listed = bundle.getJSONArray("members")
@@ -275,6 +274,16 @@ object Packs {
             PackCheck.Accepted(packs.getJSONObject(i), members.getValue(path), entries.getValue(path).size.toLong())
         }
         return PackCheck.Bundle(bundle, accepted, size)
+    }
+
+    private fun checkPreloaded(context: Context, bytes: ByteArray): PackCheck {
+        val entries = runCatching { unzip(bytes) }.getOrNull()
+            ?: return PackCheck.Refused(context.getString(R.string.pack_not_a_pack))
+        val manifest = entries["pack.toml"] ?: return PackCheck.Refused(context.getString(R.string.pack_not_a_pack))
+        val files = entries.filterKeys { it != "pack.toml" }
+        val (status, body) = Engine.checkPack(manifest, ByteArray(0), files, ByteArray(0), Engine.CHECK_PRELOADED)
+        refused(context, status, body)?.let { return it }
+        return PackCheck.Accepted(JSONObject(body), entries, bytes.size.toLong())
     }
 
     fun preloadPending(context: Context): Boolean =
@@ -291,7 +300,7 @@ object Packs {
         val have = installed(context).associate { it.id to it.version }
         for (name in preloaded(context)) {
             val bytes = runCatching { Prefs.asset(context, "$PRELOAD/$name") }.getOrNull() ?: continue
-            val result = check(context, bytes) as? PackCheck.Accepted ?: continue
+            val result = checkPreloaded(context, bytes) as? PackCheck.Accepted ?: continue
             val id = result.pack.optString("id")
             if ((have[id] ?: 0) < result.pack.optInt("version")) {
                 runCatching { install(context, result) }

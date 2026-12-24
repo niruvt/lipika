@@ -34,7 +34,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 Checks the pack source folders under `packs/` against the rules of spec §3.1g ("Pack sources", milestone R1), so that a contributor's pull request shows at once whether a pack is acceptable. It prints one line per problem and fails if there is any. It runs on its own (`pack-check.py packs`, or with `--base <git-ref>` on a pull request) and from the builder, which refuses to build when it finds a problem.
 
-## Imports and constants (L31–L45)
+## Imports and constants (L31–L44)
 Python's own regular expressions, TOML reader and paths, plus `git` through `subprocess` for the version comparison. `NAME` is the naming rule for hand-written files: lowercase letters and hyphens, one extension. `STANDARD` lets the usual source-file names through (`README`, `COPYING`, `LICENSE`, `MANIFEST`, `AUTHORS`, `NOTICE`, `CHANGELOG`, with any ending; user decision): they need no version and are not packed. `SOURCE` is the source manifest's name, `IMPORTED` the one allowed folder, and `VERSION_LINE` the version line of a non-TOML hand-written file (`# version = N`). B1 adds the bundles folder's name, the fields a bundle file has, the form of an Android application id, and the plain app's own id, which no bundle may take.
 
 ## standard (L48–L49)
@@ -53,7 +53,7 @@ The rules for one folder, in order. Every top-level entry other than `pack.toml`
 For pull requests. `git diff --quiet` tells whether anything in the pack's folder differs from the base branch; if so, the base branch's `pack.toml` is read with `git show`, and the pack's version must be higher than that one. A pack that is new on the branch has no base version and passes.
 
 ## bundles_dir, read_bundle and check_bundles (L176–L246)
-B1. Bundle files live in `bundles/` beside `packs/` (in the workshop and in lipika-packs alike); without that folder there is nothing to check. Each file must be `<id>.toml` following the naming rule, readable TOML with exactly the five fields, and: a whole `version` of at least 1; an `id` equal to the file name and different from every pack id (both name a `.lipika` file on the release); an `app_id` that is a valid Android application id, not the plain app's and not shared with another bundle; an `app_name`; and a non-empty `packs` list of existing packs, none twice. With a base branch, a changed bundle file must have a higher version than there.
+B1. Bundle files live in `bundles/` beside `packs/` (in the workshop and in lipika-packs alike); without that folder there is nothing to check. The plain app's id is `io.github.lipika_keyboard.lipika` since R2, which no bundle may take. Each file must be `<id>.toml` following the naming rule, readable TOML with exactly the five fields, and: a whole `version` of at least 1; an `id` equal to the file name and different from every pack id (both name a `.lipika` file on the release); an `app_id` that is a valid Android application id, not the plain app's and not shared with another bundle; an `app_name`; and a non-empty `packs` list of existing packs, none twice. With a base branch, a changed bundle file must have a higher version than there.
 
 ## bundles (L249–L268)
 Lists the bundles for the builder and the Android build: for each file in name order, its id, app id and app name, its own version, the bundle version (`<version>.<sum of the member packs' versions>`, so it rises whenever the file or any member changes), and its packs in name order.

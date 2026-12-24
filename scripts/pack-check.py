@@ -42,7 +42,7 @@ VERSION_LINE = re.compile(r"^#\s*version\s*=\s*(\d+)\s*$")
 BUNDLES = "bundles"
 BUNDLE_FIELDS = {"version", "id", "app_id", "app_name", "packs"}
 APP_ID = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$")
-PLAIN_APP_ID = "com.lipika.lipika"
+PLAIN_APP_ID = "io.github.lipika_keyboard.lipika"
 
 
 def standard(name):

@@ -49,7 +49,8 @@ One method per event the shell sends: touches, cancel, timers, picking an elemen
 ## close, send, checked (L246–L288)
 `close` frees the engine once. `send` calls the bridge and reads the byte block back with a `ByteBuffer` in the device's byte order; a failed status throws `CoreException` with the engine's last error. `checked` does the same for JSON answers.
 
-## companion (L290–L351)
-`create` builds an engine; if creation failed it reads the errors, frees the error handle and throws. `tomlToJson` reads a shell configuration file through the core. `utf8` and `body` convert between strings and bytes. `checkPack` (P3) hands a pack's parts to the core's pack check, with the files in a fixed order, and returns the status code with the JSON answer (the accepted pack, or the errors with their English texts). Since B1 `bundle = true` checks a bundle pack instead (`lp_check_bundle`), with the members and their unzipped files in the same lists. `fontInfo` (F2) returns the core's reading of a font file, or nothing if it is not a font. `fontSlots` returns a label's font slots as (UTF-16 length, slot) pairs, or the whole label as Latin if the call fails.
+## companion (L290–L355)
+`create` builds an engine; if creation failed it reads the errors, frees the error handle and throws. `tomlToJson` reads a shell configuration file through the core. `utf8` and `body` convert between strings and bytes. `checkPack` (P3) hands a pack's parts to the core's pack check, with the files in a fixed order, and returns the status code with the JSON answer (the accepted pack, or the errors with their English texts). Since B1 `bundle = true` checks a bundle pack instead (`lp_check_bundle`), with the members and their unzipped files in the same lists. `fontInfo` (F2) returns the core's reading of a font file, or nothing if it is not a font. `fontSlots` returns a label's font slots as (UTF-16 length, slot) pairs, or the whole label as Latin if the call fails. `CHECK_PACK`, `CHECK_BUNDLE` and `CHECK_PRELOADED` name the modes of `checkPack` (R2).
+
 
 

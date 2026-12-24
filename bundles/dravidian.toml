@@ -28,8 +28,8 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 2
+version = 3
 id = "dravidian"
-app_id = "com.lipika.dravidian"
+app_id = "io.github.lipika_keyboard.dravidian"
 app_name = "எழுத்தாணி"
 packs = ["english", "kannada", "malayalam", "tamil", "telugu"]

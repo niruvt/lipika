@@ -219,6 +219,8 @@ int32_t lp_font_slots(LpStr text, LpStr script, LpBuffer *out);
 int32_t lp_generate(LpStr profile, LpBuffer *out);
 int32_t lp_check_pack(LpStr manifest, LpStr signature, const LpStr *paths, const LpStr *contents,
                       size_t file_count, const uint8_t *keys, size_t key_count, LpBuffer *out);
+int32_t lp_check_preloaded_pack(LpStr manifest, const LpStr *paths, const LpStr *contents,
+                                size_t file_count, LpBuffer *out);
 int32_t lp_check_bundle(LpStr manifest, LpStr signature, const LpStr *paths, const LpStr *contents,
                         size_t file_count, const uint8_t *keys, size_t key_count, LpBuffer *out);
 void lp_free_buffer(LpBuffer buffer);
