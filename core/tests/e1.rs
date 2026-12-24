@@ -125,7 +125,7 @@ fn test_84_physical_screens() {
 fn test_84_bad_screens_refused() {
     let mut e = engine(SCREENS);
     let unknown = e.add_physical(
-        "marathi",
+        LAYOUT_ID,
         b"format_version = 1\n[screen.extra]\nrows = []\n",
     );
     let found = unknown.expect_err("unknown screen accepted");
