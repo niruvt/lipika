@@ -38,7 +38,7 @@ lipika is a free keyboard that can type any script in Unicode. This is its Andro
 
 Each language gets a keyboard that suits its writing. You can tap letters one by one, slide from a key to open a wheel of related characters, or swipe through a whole word. Japanese is typed in kana and converted to kanji.
 
-<img src="docs/images/japanese.svg" width="230" alt="The Japanese keyboard with a wheel open around か. A finger has slid to き."> <img src="docs/images/wheel.svg" width="230" alt="The Marathi keyboard with a wheel open around ठ. A finger has slid to ठी."> <img src="docs/images/swipe.svg" width="230" alt="The English keyboard with a line swiped through h, e, l and o.">
+<img src="docs/images/japanese.svg" width="230" alt="The Japanese keyboard with a wheel open around は. A finger has slid to ひ."> <img src="docs/images/wheel.svg" width="230" alt="The Marathi keyboard with a wheel open around ठ. A finger has slid to ठी."> <img src="docs/images/swipe.svg" width="230" alt="The English keyboard with a line swiped through h, e, l and o.">
 
 Languages come as separate packs. There are 14 so far, in 12 scripts: Assamese, Bangla, English, Gujarati, Hindi, Japanese, Kannada, Korean, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. If yours is missing, you can [make a keyboard for it](https://lipika-keyboard.github.io/builder/) in your browser, without programming, and install it like any other.
 
@@ -46,7 +46,7 @@ The app asks Android for no permissions. Without the network permission it canno
 
 ## Install
 
-You need Android 5.0 or later on a 64-bit ARM device, which covers most phones.
+You need Android 5.0 or later.
 
 1. Download an APK from the [latest release](https://github.com/lipika-keyboard/android/releases/latest):
 
@@ -64,11 +64,11 @@ You can add or remove languages later, whichever file you start with.
 
 ## Learn to use it
 
-The [user guide](https://lipika-keyboard.github.io/android/) covers typing, conjuncts, suggestions, settings and language packs.
+The [user guide](https://lipika-keyboard.github.io/android/) covers typing, numbers and mathematics, suggestions, settings and language packs.
 
 ## Reporting a problem
 
-[Open an issue](https://github.com/lipika-keyboard/android/issues) with your phone model, Android version, the language you were typing, and what you expected to see. If a letter is wrong or missing from a language, report it in [lipika-packs](https://github.com/lipika-keyboard/packs/issues).
+[Open an issue](https://github.com/lipika-keyboard/android/issues) with your phone model, Android version, the language you were typing, and what you expected to see. If a letter is wrong or missing from a language, report it in [packs](https://github.com/lipika-keyboard/packs/issues).
 
 ## For developers
 
@@ -76,10 +76,10 @@ The [user guide](https://lipika-keyboard.github.io/android/) covers typing, conj
 
 | Repository | What it holds |
 |---|---|
-| [lipika-core](https://github.com/lipika-keyboard/core) | The core, a Rust library that reads layouts and decides what is typed |
-| **lipika-android** | This app, which draws the keyboard and connects the core to Android |
-| [lipika-packs](https://github.com/lipika-keyboard/packs) | The languages, which work on every platform |
-| [lipika-builder](https://github.com/lipika-keyboard/builder) | The web page for making a keyboard for any language |
+| [core](https://github.com/lipika-keyboard/core) | The core, a Rust library that reads layouts and decides what is typed |
+| **android** | This app, which draws the keyboard and connects the core to Android |
+| [packs](https://github.com/lipika-keyboard/packs) | The languages, which work on every platform |
+| [builder](https://github.com/lipika-keyboard/builder) | The web page for making a keyboard for any language |
 
 ## Credits and licence
 

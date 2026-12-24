@@ -30,7 +30,7 @@ copyright does hold, lipika is distributed under the GNU General Public
 License, version 3 or (at your option) any later version, as stated above.
 -->
 
-# lipika-admin
+# lipika admin
 
 Private notes for running the [lipika](https://github.com/lipika-keyboard) project.
 
@@ -44,6 +44,6 @@ id = "example-pack"
 reason = "optional note for yourself"
 ```
 
-To take a pack down, delete its folder `community/<id>/` in lipika-packs and push to `main`. The next build removes it from the release and the pack page. The same id can be submitted again later.
+To take a pack down, delete its folder `community/<id>/` in the `packs` repository and push to `main`. The next build removes it from the release and the pack page. The same id can be submitted again later.
 
 Phones that already have the pack keep it.

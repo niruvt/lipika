@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # Making a pack by hand
 
-This page takes you from an empty folder to a keyboard on your phone. The example is a small one for Konkani, with three consonants, but the steps are the same for any language and script. If you'd rather not edit files, [lipika-builder](https://lipika-keyboard.github.io/builder/) makes a full keyboard from a form, and you can continue here from what it gives you.
+This page takes you from an empty folder to a keyboard on your phone. The example is a small one for Konkani, with three consonants, but the steps are the same for any language and script. If you'd rather not edit files, the [builder](https://lipika-keyboard.github.io/builder/) makes a full keyboard from a form, and you can continue here from what it gives you.
 
 You need Python 3.11 or later, OpenSSL and Bash, and a clone of this repository.
 
@@ -95,8 +95,8 @@ version = 1
 
 [placement.konkani]
 main_grid = "indic_main"
-symbols_grid = "indic_symbols"
-symbols_screen = "symbols"
+symbols_grid = "numpad_center"
+symbols_screen = "numbers"
 main = { "1" = "क", "2" = "ख", "3" = "ग", "@string/backspace" = "bksp", "@string/space" = "space", "@string/enter" = "enter" }
 symbols = {}
 ```
@@ -123,7 +123,7 @@ bash scripts/pack-sign.sh ~/my-pack-key.pem /tmp/staged
 python3 scripts/pack-build.py zip /tmp/staged /tmp/dist
 ```
 
-`pack-sign.sh` prints your public key. With Rust installed and [lipika-core](https://github.com/lipika-keyboard/core) cloned next to this repository, you can check the result as the app will:
+`pack-sign.sh` prints your public key. With Rust installed and the [core](https://github.com/lipika-keyboard/core) cloned next to this repository, you can check the result as the app will:
 
 ```sh
 cargo run --manifest-path ../core/Cargo.toml -p lipika-core \
@@ -145,6 +145,7 @@ When you change something, raise `version` in all three files and repeat from st
 - the rest of the letters, the independent vowels and the signs;
 - keys for `next_layout`, `previous_layout` and `emoji`;
 - a screen of digits and symbols, with a key to open it;
+- a screen named `math`, if you want the app's mathematics keyboard;
 - for scripts with conjuncts, a `[preview]`.
 
 [Layout files](https://github.com/lipika-keyboard/core/blob/main/docs/layout.md) explains everything a layout can do. The engine compares your layout with the letters that Unicode lists for the language and warns about missing ones; its page on [checking a layout](https://github.com/lipika-keyboard/core/blob/main/docs/layout.md#check-a-layout) shows how to see them.

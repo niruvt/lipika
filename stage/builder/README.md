@@ -30,9 +30,9 @@ copyright does hold, lipika is distributed under the GNU General Public
 License, version 3 or (at your option) any later version, as stated above.
 -->
 
-# lipika-builder
+# lipika builder
 
-lipika-builder is a web page for making a keyboard for your language, whichever script it uses. You pick the language, arrange the keys, and get a language pack for [lipika](https://github.com/lipika-keyboard/core), ready to install in the [Android app](https://github.com/lipika-keyboard/android). You don't need to write any code.
+This is a web page for making a keyboard for your language, whichever script it uses. You pick the language, arrange the keys, and get a language pack for [lipika](https://github.com/lipika-keyboard/core), ready to install in the [Android app](https://github.com/lipika-keyboard/android). You don't need to write any code.
 
 **[Open the builder](https://lipika-keyboard.github.io/builder/)**
 
@@ -44,7 +44,7 @@ lipika-builder is a web page for making a keyboard for your language, whichever 
    - **Varga** is for Indian scripts: one key per consonant, with the vowels on a wheel around it.
    - **Alphabet** has one key per letter, in rows of similar length.
    - **Hive** is the same with rows that alternate in length.
-4. Press **Build**. Drag a key onto another to swap them.
+4. Press **Build**. Besides your letters, the keyboard gets screens for digits, symbols and mathematics. Drag a key onto another to swap them.
 5. Share it:
    - **Send to a friend** saves a signed `.lipika` file. The app asks before installing it and shows your key's fingerprint, which should match the one in the builder.
    - **Share with everyone** saves a ZIP file and opens a GitHub page. Unpack the ZIP, drag everything inside its folder onto that page, choose **Create a new branch**, then **Propose changes**, and open the pull request. When the automatic checks pass, the keyboard appears under **Community** on the [pack page](https://lipika-keyboard.github.io/packs/).
@@ -59,9 +59,9 @@ To go further than the templates, edit the files yourself as described in [Makin
 
 ## Develop
 
-The page is plain HTML, CSS and JavaScript in `site/`. Generating, checking and signing are done by [lipika-core](https://github.com/lipika-keyboard/core), compiled to WebAssembly from the small crate in `wasm/`.
+The page is plain HTML, CSS and JavaScript in `site/`. Generating, checking and signing are done by the [core](https://github.com/lipika-keyboard/core), compiled to WebAssembly from the small crate in `wasm/`.
 
-You need Rust through rustup, and Node.js for the test. Clone lipika-core next to this repository, at the version in `core-version`:
+You need Rust through rustup, and Node.js for the test. Clone the core next to this repository, at the version in `core-version`:
 
 ```sh
 git clone https://github.com/lipika-keyboard/builder
@@ -102,4 +102,4 @@ CI builds every push and publishes `main`. It also checks that each script carri
 
 ## Licence
 
-lipika-builder is free software under the [GNU General Public License](COPYING), version 3 or later. The code is written by Claude, an AI model made by Anthropic, under the direction of the maintainer.
+The builder is free software under the [GNU General Public License](COPYING), version 3 or later. The code is written by Claude, an AI model made by Anthropic, under the direction of the maintainer.

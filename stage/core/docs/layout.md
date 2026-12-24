@@ -108,7 +108,7 @@ The parser is strict. An unknown field is an error, and so is a reference to som
 | `languages` | | Language tags, such as `["mr"]`. The engine warns about letters of these languages, according to Unicode's CLDR data, that the layout cannot type. |
 | `display_names` | | The name in other languages: `{ en = "Marathi" }` |
 | `short_name` | | One to three letters for small labels. The first letter of `name` if left out. |
-| `direction` | | `ltr` (default) or `rtl` |
+| `direction` | | `ltr` or `rtl`. If left out, it follows from the first letter on the `main` screen that has a direction. |
 | `backspace` | | A [backspace mode](engine.md#backspace). Left out, it follows from the script. |
 | `virama` | | `"visible"` if the script always shows its virama instead of joining consonants, as in Tamil |
 | `swipe_allowed` | | `true` to allow swipe typing. While the user has it on, wheels are off, because both use the same gesture. |

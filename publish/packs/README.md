@@ -30,7 +30,7 @@ copyright does hold, lipika is distributed under the GNU General Public
 License, version 3 or (at your option) any later version, as stated above.
 -->
 
-# lipika-packs
+# Language packs for lipika
 
 These are the languages of [lipika](https://github.com/lipika-keyboard/core), a free keyboard system for any script in Unicode. Each language is a *pack*: a keyboard layout, usually with a word list and emoji names.
 
@@ -65,7 +65,7 @@ You don't have to be a programmer. The packs are plain text files.
 
 **Something is wrong or missing.** [Open an issue](https://github.com/lipika-keyboard/packs/issues) that says which letter, on which screen, and what it should be. This is most useful from people who write the language every day.
 
-**Your language isn't here.** Any language with characters in Unicode can have a pack. Make a keyboard with [lipika-builder](https://lipika-keyboard.github.io/builder/) in your browser and press **Share with everyone**. For more control, follow [Making a pack by hand](docs/making-a-pack.md).
+**Your language isn't here.** Any language with characters in Unicode can have a pack. Make a keyboard with the [builder](https://lipika-keyboard.github.io/builder/) in your browser and press **Share with everyone**. For more control, follow [Making a pack by hand](docs/making-a-pack.md).
 
 **You have a word list.** Kannada, Korean, Odia and Punjabi need one. Its licence must allow it to be shared together with software under the GPL, version 3.
 

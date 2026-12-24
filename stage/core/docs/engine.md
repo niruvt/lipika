@@ -77,7 +77,6 @@ learning = true
 | `backspace_quick_ms` | 300 | 100–1000 | Longest gap between quick backspace taps |
 | `chord_window_ms` | 50 | 20–150 | Time in which two arrow keys count as a diagonal |
 | `dead_zone` | 0.25 | 0–0.9 | How far to slide before an element is chosen, as a fraction of the wheel's radius |
-| `hysteresis` | 0.10 | 0–0.5 | How firmly the choice sticks at the edge of a wheel that was moved |
 | `backspace_repeat_escalation` | false | | Delete whole words after backspace has repeated ten times |
 | `incognito` | false | | Learn nothing |
 | `emoji` | master's choice | | Allow the emoji screen |
@@ -100,16 +99,18 @@ A layout lists keys but not positions. After you have placed the keys of a scree
 ```rust
 Event::SetGeometry {
     screen,           // the screen's name, such as "main"
-    keyboard_rect,    // the area a wheel may cover
-    optical_center,   // where to put a wheel that would not fit at the finger
+    keyboard_rect,    // the area in which a wheel's letters must stay visible
     keys,             // (key id, rectangle) pairs
-    chakra_radius_px, // the wheel's radius
+    chakra_scale,     // the wheel's radius, in key heights
+    letter_reach,     // how far its letters reach from the centre, as a fraction of the radius
 }
 ```
 
 Geometry belongs to the active layout, so send it again for each layout and screen as you first show it, and whenever sizes change. Touches on a screen without geometry do nothing. All coordinates share one system, in pixels, with y pointing down.
 
-`keyboard_rect` can be larger than the keyboard. The Android app extends it to the top of the display, so wheels can open over the text above.
+The radius is `chakra_scale` times the median height of the keys, so a wheel shrinks and grows with its keyboard. The Android app uses 5.0 and 0.44.
+
+A wheel opens at the finger. If one of its letters would fall outside `keyboard_rect`, the engine moves it to the opposite side: from the top edge to the bottom, from the left edge to the right. Each key's wheel therefore always opens in the same place. Draw it at the centre given in the [state](#state). The finger's direction is measured from where it came down, wherever the wheel is.
 
 `SetWheel` is optional. It turns the wheel (`start_angle`, in degrees clockwise from the top, with exceptions `per_key`), says which element Ctrl+arrow picks (`compass`), and names keys whose empty elements give their space to their neighbours (`share_empty`).
 
@@ -131,7 +132,7 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 | `PickEmoji`, `EmojiSearch`, `CloseEmoji` | The user acts on the emoji screen. |
 | `SetDay` | At the start and when the date changes. `day` counts days since 1 January 1970, so that old words fade. |
 
-`Context` matters more than it looks. The engine decides what to delete, suggest and join from `before_cursor`, the text before the cursor. Send up to 256 characters, including any text being composed. The engine keeps its copy up to date with its own actions between `Context` events. The event's `field` says what kind of field this is; the engine does not learn from or suggest in password fields, and does not learn where `no_learning` is set.
+`Context` matters more than it looks. The engine decides what to delete, suggest and join from `before_cursor`, the text before the cursor. Send up to 256 characters, including any text being composed. The engine keeps its copy up to date with its own actions between `Context` events. The event's `field` says what kind of field this is; the engine does not learn from or suggest in password fields, and does not learn where `no_learning` is set. `enter` says what the enter key does there: `Newline`, `Go`, `Search`, `Send`, `Next`, `Previous` or `Done`. Set `multi_line` if the field takes several lines; holding enter then types a line break even when the key does something else.
 
 ## Actions
 
@@ -148,6 +149,7 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 | `Feedback(kind)` | Vibrate or click, if you like: `KeyTap`, `ChakraSelect`, `SwipeFailed` or `Error`. |
 | `SaveUserData(bytes)` | Store the bytes. See [Learning](#learning). |
 | `NextInputMethod` | Switch to the system's next keyboard. |
+| `EditorAction` | Do what the field's enter key is for, such as sending or searching. You get this instead of a line break when `enter` is not `Newline`. |
 | `ShowLayouts` | Show a list of layouts, then send `SelectLayout`. |
 | `Hide` | Hide the keyboard. |
 

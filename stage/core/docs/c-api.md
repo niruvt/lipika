@@ -102,13 +102,13 @@ Set `kind` and the fields listed here, and leave the rest zero. Every event that
 
 | `LP_EVENT_…` | Fields |
 |---|---|
-| `SET_GEOMETRY` | `text` (screen), `keyboard_rect`, `optical_center`, `chakra_radius_px`, `keys`, `keys_len` |
+| `SET_GEOMETRY` | `text` (screen), `keyboard_rect`, `chakra_scale`, `letter_reach`, `keys`, `keys_len` |
 | `SET_WHEEL` | `start_angle`, `angles`, `compass`, `share_empty`, each list with its length |
 | `TOUCH_DOWN`, `TOUCH_MOVE`, `TOUCH_UP` | `id`, `x`, `y`, `t` |
 | `TOUCH_CANCEL` | `id`, `t` |
 | `KEY_DOWN`, `KEY_UP` | `phys`, `value` or `text`, `mods`, `t`, and `repeat` for key down |
 | `TIMER`, `DISMISS` | `t` |
-| `CONTEXT` | `text` (before the cursor), `purpose`, `no_learning`, `has_selection` |
+| `CONTEXT` | `text` (before the cursor), `purpose`, `enter`, `multi_line`, `no_learning`, `has_selection` |
 | `PICK_SUGGESTION` | `index`, `t` |
 | `PICK_ELEMENT` | `text` (key id), `index`, `t` |
 | `PICK_EMOJI` | `text`, `t` |
@@ -119,7 +119,7 @@ Set `kind` and the fields listed here, and leave the rest zero. Every event that
 | `CONVERSION_RESIZE` | `index`: 1 to lengthen, 0 to shorten |
 | `SET_DAY` | `value` |
 
-`purpose` is 0 for ordinary text, 1 password, 2 number, 3 phone, 4 email or 5 URL.
+`purpose` is 0 for ordinary text, 1 password, 2 number, 3 phone, 4 email or 5 URL. `enter` is 0 for a line break, 1 go, 2 search, 3 send, 4 next, 5 previous or 6 done.
 
 For keys, `phys` decides where the key itself goes:
 
@@ -174,5 +174,6 @@ The JSON uses the field names of the Rust types, in `core/src/state.rs` and `cor
 | `lp_font_slots` | Split a label into runs that need different fonts, each as a length in UTF-16 units and a kind |
 | `lp_generate` | Make a layout from a [profile](data-files.md#layout-profiles) |
 | `lp_check_pack`, `lp_check_bundle` | Check a signed language pack or bundle |
+| `lp_check_preloaded_pack` | Check a pack that came inside your own app: its hashes and layout, without a signature |
 
 To check a pack, unzip it and pass `pack.toml`, `pack.sig` and the other files separately. `keys` holds the 32-byte public keys you trust, one after another. For a bundle, include each member archive under its name, and also each file inside it as `<archive name>/<file name>`.

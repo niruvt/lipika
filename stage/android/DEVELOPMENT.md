@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # Developing the Android app
 
-The app is lipika's *shell* for Android: a thin layer over [lipika-core](https://github.com/lipika-keyboard/core). The core decides what every touch means; the app draws keys, forwards touches, and carries out the actions that come back. It treats every language alike. If you want to change how typing behaves, you probably want the core. If you want to change what a key types, you want [lipika-packs](https://github.com/lipika-keyboard/packs).
+The app is lipika's *shell* for Android: a thin layer over the [core](https://github.com/lipika-keyboard/core). The core decides what every touch means; the app draws keys, forwards touches, and carries out the actions that come back. It treats every language alike. If you want to change how typing behaves, you probably want the core. If you want to change what a key types, you want the [packs](https://github.com/lipika-keyboard/packs).
 
 ## Build
 
@@ -59,8 +59,8 @@ export ANDROID_NDK_HOME=/path/to/ndk/<version>
 export ANDROID_NDK_VERSION=<version>
 
 cd core
-rustup target add aarch64-linux-android
-cargo ndk -t arm64-v8a --platform 21 build -p lipika-ffi --release
+rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 21 build -p lipika-ffi --release
 
 cd ../android
 gradle assembleLipikaRelease
@@ -100,7 +100,9 @@ Positions come from two places. `assets/shell/hive.toml` holds the grids: named 
 |---|---|
 | `LipikaIme.kt` | The service: engine lifecycle, text field, timers, saving learned words |
 | `KeyboardView.kt` | Key placement, touch input, suggestion strip, drawing |
-| `WheelPopup.kt`, `EmojiPanel.kt` | The vowel wheel and the emoji screen |
+| `WheelPopup.kt`, `EmojiPanel.kt` | The wheel and the emoji screen |
+| `MathPanel.kt`, `MathSymbols.kt` | The mathematics screen and its symbols. The app draws it in the free area of a screen named `math`. |
+| `Enter.kt` | What the enter key does in the current field |
 | `Engine.kt`, `Native.kt`, `cpp/bridge.c` | Kotlin, JNI and C sides of the connection to the core |
 | `Hive.kt` | Grids and key placement |
 | `Packs.kt`, `InstallActivity.kt`, `Imports.kt` | Checking, installing and removing packs |
@@ -113,10 +115,10 @@ The Kotlin files are in `app/src/main/kotlin/com/lipika/lipika/`.
 
 ### Pack signatures
 
-The app installs a pack only if it is signed by a key it trusts: the project key and the community key in `keys/`, any key the user has chosen to trust, and, for packs carried inside the APK, a key made during that build. The core does the checking. To build an app that trusts your own packs, replace `keys/pack-public-key.hex` with your public key.
+The app installs a pack only if it is signed by a key it trusts: the project key and the community key in `keys/`, and any key the user has chosen to trust. The core does the checking. Packs carried inside the APK are covered by the APK's own signature, so for those only the files' hashes are checked. To build an app that trusts your own packs, replace `keys/pack-public-key.hex` with your public key.
 
 ## Release
 
-The version is `appVersion` in `app/build.gradle.kts`. CI builds every push. On `main` it also publishes a release named `v<version>+<packs commit>` if that release does not exist yet, so a release happens when you raise `appVersion` or when `packs-commit` changes. When a bundle changes, lipika-packs asks this repository to update `packs-commit` by itself.
+The version is `appVersion` in `app/build.gradle.kts`. CI builds every push. On `main` it also publishes the release `v<version>`. If that release exists, it is replaced by the new build; releases of other versions are deleted, but their tags stay. When a bundle changes, the packs repository asks this one to update `packs-commit` and release again.
 
 To move to a new core, change `core-version`.

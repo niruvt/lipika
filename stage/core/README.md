@@ -37,7 +37,7 @@ lipika is a keyboard system for any script in Unicode, on any platform.
 Most keyboards are programs written for one kind of writing on one kind of device. lipika separates the two. A keyboard for a language is a text file that describes its keys and what they do. A core library, written in Rust, reads that file and works out what each touch or key press means. A small program for each platform, called a *shell*, draws the keyboard and passes the input along.
 
 ```
-  language packs          lipika-core            shells
+  language packs          core                   shells
   keys, screens,    -->   reads the layout, -->  draw keys, send touches,
   word lists, fonts       decides what is        insert the text
                           typed
@@ -71,10 +71,10 @@ This repository is the core.
 
 | Repository | What it holds |
 |---|---|
-| **lipika-core** | The core library |
-| [lipika-android](https://github.com/lipika-keyboard/android) | The Android shell: a complete keyboard app |
-| [lipika-packs](https://github.com/lipika-keyboard/packs) | Language packs, 14 so far in 12 scripts |
-| [lipika-builder](https://github.com/lipika-keyboard/builder) | A web page for making a keyboard for any language, with the core inside |
+| **core** | The core library |
+| [android](https://github.com/lipika-keyboard/android) | The Android shell: a complete keyboard app |
+| [packs](https://github.com/lipika-keyboard/packs) | Language packs, 14 so far in 12 scripts |
+| [builder](https://github.com/lipika-keyboard/builder) | A web page for making a keyboard for any language, with the core inside |
 
 If you want to type with lipika, go to the [Android app](https://github.com/lipika-keyboard/android). The rest of this page is for developers.
 
@@ -82,13 +82,13 @@ If you want to type with lipika, go to the [Android app](https://github.com/lipi
 
 ```toml
 [dependencies]
-lipika-core = { git = "https://github.com/lipika-keyboard/core", tag = "v0.8.0" }
+lipika-core = { git = "https://github.com/lipika-keyboard/core", tag = "v0.1.0" }
 ```
 
 A layout can be as small as you like. This program defines one with two Devanagari keys, presses क, and slides to its first vowel:
 
 ```rust
-use lipika_core::engine::{PointPx, RectPx};
+use lipika_core::engine::RectPx;
 use lipika_core::{Action, Engine, Event};
 
 const LAYOUT: &str = r#"
@@ -120,9 +120,9 @@ fn main() {
     engine.handle_event(Event::SetGeometry {
         screen: "main".into(),
         keyboard_rect: RectPx { x: 0.0, y: 0.0, width: 600.0, height: 600.0 },
-        optical_center: PointPx { x: 300.0, y: 300.0 },
         keys: vec![("क".into(), key(200.0)), ("म".into(), key(300.0))],
-        chakra_radius_px: 120.0,
+        chakra_scale: 1.2, // the wheel's radius, in key heights
+        letter_reach: 0.5,
     });
 
     // Press क, slide up and to the right, lift.
@@ -145,7 +145,7 @@ fn main() {
 | [Layout files](docs/layout.md) | Describe a keyboard for any language |
 | [Data files](docs/data-files.md) | Supply word lists, conversion tables, emoji names and other data |
 
-To make a language available in the Android app, start with [lipika-packs](https://github.com/lipika-keyboard/packs) instead.
+To make a language available in the Android app, start with the [packs](https://github.com/lipika-keyboard/packs) instead.
 
 ## Build and test
 
@@ -173,7 +173,7 @@ CI also runs `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targe
 | `core/src/conversion.rs`, `lattice.rs` | Kana to kanji, and similar conversions |
 | `core/src/text.rs` | Unicode: normalisation, letter boundaries, backspace |
 | `core/src/pack.rs` | Checking signed language packs |
-| `core/src/generate.rs` | Making a layout from a list of characters, for [lipika-builder](https://github.com/lipika-keyboard/builder) |
+| `core/src/generate.rs` | Making a layout from a list of characters, for the [builder](https://github.com/lipika-keyboard/builder) |
 | `ffi/` | The C interface; the header is `ffi/include/lipika.h` |
 | `i18n/`, `speech/`, `emoji/`, `fonts/` | Messages, spoken names, emoji data and mathematics fonts for apps to bundle |
 
@@ -181,10 +181,10 @@ CI also runs `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targe
 
 ## Release
 
-Change `version` in `Cargo.toml` and push to `main`. CI tags the commit, publishes the release, and starts a build of the Android app and the packs against it. They keep using the version named in their own `core-version` file until someone changes it.
+Every push to `main` that passes the tests is released as `v<version>`, from `version` in `Cargo.toml`. While the version stays the same, the release and its tag move to the newest commit; only the latest version keeps its release. CI then starts a build of the Android app and the packs against it. They keep using the version named in their own `core-version` file until someone changes it.
 
 ## Licence
 
-lipika-core is free software under the [GNU General Public License](COPYING), version 3 or later. The fonts and data files keep their own licences, listed in `fonts/sources.toml` and `emoji/sources.toml`.
+The core is free software under the [GNU General Public License](COPYING), version 3 or later. The fonts and data files keep their own licences, listed in `fonts/sources.toml` and `emoji/sources.toml`.
 
 The code is written by Claude, an AI model made by Anthropic. The maintainer decides what it should do and tests it, but no person is known to have reviewed the code.

@@ -48,7 +48,7 @@ packs/marathi/
 - Files in `imported/` keep their names and have no version. Each must be listed in `pack.toml`.
 - `README`, `COPYING`, `LICENSE` and similar files are allowed and are left out of the built pack.
 
-`layout.toml` is described in lipika-core's [Layout files](https://github.com/lipika-keyboard/core/blob/main/docs/layout.md). In a pack, `languages` is required.
+`layout.toml` is described in the core's [Layout files](https://github.com/lipika-keyboard/core/blob/main/docs/layout.md). In a pack, `languages` is required.
 
 ## pack.toml
 
@@ -81,10 +81,10 @@ version = 5
 
 [placement.marathi]
 main_grid = "indic_main"
-symbols_grid = "indic_symbols"
-symbols_screen = "चिन्हे"
+symbols_grid = "numpad_center"
+symbols_screen = "numbers"
 main = { "1" = "क", "2" = "ख", "@string/space" = "space" }
-symbols = { "110" = "1", "@string/space" = "space" }
+symbols = { "n3" = "१", "n4" = "२", "@string/space" = "space" }
 ```
 
 The table is named after the layout's id. Each entry of `main` and `symbols` puts a key, by its id, in a slot of the grid. A key without a slot is not drawn.
@@ -107,13 +107,17 @@ The table is named after the layout's id. Each entry of `main` and `symbols` put
 
 ### Grids
 
-The app has five grids. The numbers in the pictures are slot names. The named slots are written with `@string/` in front, as in `@string/space`.
+These grids are part of the app. The labels in the pictures are slot names. The named slots are written with `@string/` in front, as in `@string/space`.
 
 **`indic_main`**. Landscape adds slots `38` and `123`, and has no `45`.
 
 <img src="images/indic_main.svg" width="420" alt="Slots of the indic_main grid">
 
-**`indic_symbols`**. Landscape adds `47` and `135`.
+**`numpad_center`**, for digits with symbols around them. Landscape adds `51`, `52`, `53` and `121`.
+
+<img src="images/numpad_center.svg" width="420" alt="Slots of the numpad_center grid">
+
+**`indic_symbols`**, for many symbols on one screen. Landscape adds `47` and `135`.
 
 <img src="images/indic_symbols.svg" width="420" alt="Slots of the indic_symbols grid">
 
@@ -125,9 +129,21 @@ The app has five grids. The numbers in the pictures are slot names. The named sl
 
 <img src="images/latin.svg" width="420" alt="Slots of the latin grid">
 
-**`latin_symbols`**
+**`numpad_latin`**
 
-<img src="images/latin_symbols.svg" width="420" alt="Slots of the latin_symbols grid">
+<img src="images/numpad_latin.svg" width="420" alt="Slots of the numpad_latin grid">
+
+### The mathematics screen
+
+The app has a keyboard of mathematical symbols, which it draws itself. To offer it, give the layout a screen named `math` that holds only the keys around it, such as the way back and backspace, and place it under `screens` on `numpad_center` or `numpad_latin`. The app fills the area of the slots `n1`, `n2` and so on, and leaves your keys on top:
+
+```toml
+[placement.marathi.screens.math]
+grid = "numpad_center"
+slots = { "n7" = "bksp", "n22" = "numbers", "@string/symbols" = "totext", "@string/space" = "space" }
+```
+
+### Your own grid
 
 A pack can bring its own grid:
 
@@ -181,6 +197,6 @@ A key's fingerprint is the first 16 hexadecimal digits of the SHA-256 hash of th
 
 Every push to `main` builds and signs all packs, replaces the files of the release named `packs`, and updates the pack page. The page is also available as data, in `packs.json` and `bundles.json`. If a bundle changed, the Android project is told to build new apps.
 
-Pull requests go through the same checks with a temporary key, and publish nothing. `core-version` names the lipika-core release that does the checking.
+Pull requests go through the same checks with a temporary key, and publish nothing. `core-version` names the release of the [core](https://github.com/lipika-keyboard/core) that does the checking.
 
 The signing keys are the repository secrets `PACK_SIGNING_KEY` and `COMMUNITY_SIGNING_KEY`. Their public halves are in `keys/`, and publishing stops if they don't match. The Android app has copies of the public keys, so a new key also needs a new app.

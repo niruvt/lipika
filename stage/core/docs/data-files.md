@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # Data files
 
-These are the formats lipika-core reads besides [layouts](layout.md). All text is UTF-8. Word lists, conversion tables and emoji files may be compressed with gzip.
+These are the formats the core reads besides [layouts](layout.md). All text is UTF-8. Word lists, conversion tables and emoji files may be compressed with gzip.
 
 ## Word lists
 
@@ -73,7 +73,7 @@ These serve languages where people type a reading and pick the written form. `[l
 | `lattice_words` | First line `# lipika-lattice 1`. Then reading, result, connection id, cost, and `c` for a content word or `f` for a function word, separated by tabs. |
 | `lattice_matrix` | First line `# lipika-matrix <rows> <columns>`. Then one line per row with the connection costs, separated by spaces. |
 
-The engine recognises each file by its content. In lipika-packs, `scripts/skk-dict.py` and `scripts/naist-dict.py` make these files from the published dictionaries.
+The engine recognises each file by its content. In the [packs](https://github.com/lipika-keyboard/packs) repository, `scripts/skk-dict.py` and `scripts/naist-dict.py` make these files from the published dictionaries.
 
 ## Physical keyboards
 
@@ -101,7 +101,7 @@ The levels are `base`, `shift`, `altgr` and `altgr-shift`. Rows start at the key
 😀	grinning face	face | grin | happy
 ```
 
-`scripts/emoji-names.py` in lipika-packs makes this from CLDR.
+`scripts/emoji-names.py` in the packs repository makes this from CLDR.
 
 ## Spoken names
 
@@ -113,7 +113,7 @@ The levels are `base`, `shift`, `altgr` and `altgr-shift`. Rows start at the key
 
 ## Layout profiles
 
-`generate::generate` makes a pack's `pack.toml`, `layout.toml` and `touch.toml` from a short description. lipika-builder is a form for filling one in.
+`generate::generate` makes a pack's `pack.toml`, `layout.toml` and `touch.toml` from a short description. The [builder](https://lipika-keyboard.github.io/builder/) is a form for filling one in.
 
 ```toml
 format_version = 1
@@ -137,4 +137,4 @@ punctuation = ["।"]
 | `rows` | For `alphabet` and `hive`, the number of letters in each row. They must add up to the number of letters, with at most 10 in a row and 7 in the last. |
 | `version`, `licence` | For `pack.toml`. The defaults are 1 and `GPL-3.0-or-later`. |
 
-The result comes with warnings where a person should look again, such as for scripts that the template handles only roughly.
+The generated layout also has screens for digits, symbols and mathematics. The result comes with warnings where a person should look again, such as for scripts that the template handles only roughly.
