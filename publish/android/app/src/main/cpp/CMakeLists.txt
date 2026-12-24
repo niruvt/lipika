@@ -43,6 +43,7 @@ endif()
 
 get_filename_component(LIPIKA_TOP "${CMAKE_SOURCE_DIR}/../../../../.." ABSOLUTE)
 add_compile_options("-ffile-prefix-map=${LIPIKA_TOP}=/lipika")
+add_link_options("-Wl,--build-id=none")
 
 add_library(lipika_ffi STATIC IMPORTED)
 set_target_properties(lipika_ffi PROPERTIES

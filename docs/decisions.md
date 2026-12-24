@@ -277,3 +277,4 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - **R2 reproducibility, 25 Dec 2026.** The two APK builds differed only in `liblipika_bridge.so`, because the C compiler wrote the checkout path into it. CMake now maps the folder above the repository to `/lipika` (`-ffile-prefix-map`), like the Rust remap.
 - **Community key, 24 Dec 2026 (user: option B).** The community public key is now `14921c68…075d`, the key of the `COMMUNITY_SIGNING_KEY` secret the user holds; the key pair recorded at the rename (`72b34c19…db4d`) is retired.
 - **Pack key, 24 Dec 2026 (same choice as the community key).** The pack public key is now `6c4b2513…b42c`, the key of the pack signing secret the user holds; `9647063e…13a6` is retired.
+- **R2 reproducibility, build id, 24 Dec 2026.** After the path mapping, two builds differed only in the 20-byte GNU build id of `liblipika_bridge.so`; the bridge is now linked with `--build-id=none`.
