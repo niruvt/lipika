@@ -544,8 +544,10 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 2. The App needs write access to the three repos' contents and workflows; its id and key become workshop secrets (user adds `PUBLISH_APP_CLIENT_ID`, `PUBLISH_APP_PRIVATE_KEY`; the existing release App may be reused).
 3. **Fresh start:** the user deletes and recreates `lipika-core`, `lipika-android`, `lipika-packs` empty (secrets are lost with a deleted repo: the user re-adds them from the checklist the session gives). The first publish pushes each tree as a single commit; the pack page and releases are rebuilt by CI.
 4. **One version until the public release (user decision):** the app stays `0.1.0` and the core `0.1.0`. Each publish rebuilds the release `v0.1.0` in place (the release job replaces the assets and moves the tag to the new commit; the "only the latest release" rule already holds). Pack versions keep rising, since the phone uses them to update packs. Raising versions starts again with the public release.
-5. `CLAUDE.md`'s "Lipika repositories" section is rewritten for this flow (with the user's approval of the wording).
-6. Test the whole flow against a throwaway repo in the org before the real switch.
+5. **Licence header:** replace "he does not understand its code … as far as he knows, no human has reviewed it" with the wording of the app's licence screen ("the maintainer does not understand its code, cannot vouch for it and knows of no human who has reviewed it") in `scripts/licence-header.txt` and in every file of the workshop and the publish trees, before the first publish (user decision).
+6. **Secrets script:** the session cannot and must not hold secret values. Add `scripts/set-secrets.sh` for the user to run on their own computer after recreating the repos: it reads the key files from a folder the user names and sets every secret of every repo with `gh secret set` (the checklist in one command).
+7. `CLAUDE.md`'s "Lipika repositories" section is rewritten for this flow (with the user's approval of the wording).
+8. Test the whole flow against a throwaway repo in the org before the real switch.
 
 ## Milestone RT1: right-to-left and Arabic script (before any Arabic-script layout; user decision, 24 Dec 2026)
 

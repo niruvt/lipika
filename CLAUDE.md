@@ -62,11 +62,9 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
    - "failed" means: fetch the **trimmed failure summary** yourself, once, from the run's error annotation titled `failure-summary` (artifacts can't be downloaded from these sessions). Get the latest run id with `gh run list --branch main --limit 1 --json databaseId -q '.[0].databaseId'`, its job ids with `gh run view <run-id> --json jobs -q '.jobs[].databaseId'`, then read only that annotation with `gh api repos/niruvt/lipika/check-runs/<job-id>/annotations`. **Never fetch full logs.** If this fails or the annotation is missing, ask the user to paste the summary from the run's Summary page (Actions tab → the failed run).
    - Fix the problem from that summary only. Ask for more lines only if the summary is genuinely insufficient.
 
-## Things the user adds, not Claude
+## Fetching third-party files (user policy, 24 Dec 2026)
 
-Anything the user can add from the internet is left to the user: licence texts, standard templates, downloadable data files (Unicode data other than CLDR emoji names, fonts), third-party files. Do not write, fetch or reproduce these. Tell the user exactly what to add and where, then continue with the rest of the work.
-
-**Exception: dictionaries, word lists and CLDR emoji names.** Claude finds and fetches these itself when a milestone needs them (standing user approval). The only condition is GPLv3+ compatibility: read the licence in the source itself (not only a package tag), reject anything incompatible (e.g. MPL-1.1, CC BY-NC, unclear terms), and record source, version and licence in the pack's `pack.toml`.
+Until the user says otherwise, Claude finds and fetches everything it can and should itself: licence texts, Unicode and CLDR data, fonts, dictionaries and word lists, standard templates and other third-party files a milestone needs. The condition is licence compatibility, checked in the source's own licence file (not only a package tag): GPLv3+-compatible for code and data; for fonts, a free font licence (SIL Open Font License, GUST, …) distributed alongside. Reject anything with unclear or non-free terms (e.g. MPL-1.1, CC BY-NC). Record source, version and licence where the files live (`pack.toml`, `sources.toml`). Ask the user only for what cannot be fetched or created: secrets and keys, account actions, decisions, and native-speaker review.
 
 ## Starting an implementation session
 
