@@ -28,13 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 5
+version = 6
 format_version = 1
 
 [layout]
 id = "hindi"
 name = "हिंदी"
-short_name = "हिं"
+short_name = "हि"
 display_names = { en = "Hindi" }
 script = "Deva"
 languages = ["hi"]
@@ -208,12 +208,6 @@ array = false
 swipeable = false
 opens = { screen = "math", return = "stay" }
 
-[key.phonesymbols]
-label = "*#("
-array = false
-swipeable = false
-opens = { screen = "numbers-symbols", return = "stay" }
-
 [key.allsymbols]
 label = "=\\<"
 array = false
@@ -224,17 +218,12 @@ opens = { screen = "चिन्हे", return = "stay" }
 keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ॅ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॉ", "@'", "ष", "स", "ह", "क्ष", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@नुक्ता", "@रकार", "@ऱ्य", "@रफार", "प्र", "@ॲ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
-keys = ["१", "२", "३", "-", "४", "५", "६", ",", "७", "८", "९", "@bksp", "@phonesymbols", "०", ".", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
-swipeable = false
-array = false
-
-[screen."numbers-symbols"]
-keys = ["(", "/", ")", "-", ":", "=", ",", ".", "*", ";", "#", "@bksp", "@numbers", "+", "%", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+keys = ["+", "-", "१", "२", "३", ",", "@bksp", "/", "(", "४", "५", "६", ".", ":", ")", "=", "७", "८", "९", ";", "@", "@math", "%", "*", "०", "#", "₹", "&", "@totext", "@allsymbols", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.math]
-keys = ["@totext", "@numbers", "@previous", "@space", "@globe", "@enter", "@bksp"]
+keys = ["@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -251,9 +240,8 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "�
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "र्", others = "keep" }
 
 [screen."चिन्हे"]
-keys = ["१", "२", "३", "+", "@bksp", "४", "५", "६", "७", "८", "९", "=", "#", "*", ",", "०", ".", "x", "%", "₹", "@$", "π", "~", "॰", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@चिन्हे", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["१", "२", "३", "+", "@bksp", "४", "५", "६", "७", "८", "९", "=", "#", "*", ",", "०", ".", "x", "%", "₹", "@$", "π", "~", "॰", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@चिन्हे", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@numbers", "@space", "@enter"]
 array = false
-
 
 [inflection]
 affixes = "hi-hunspell.aff"

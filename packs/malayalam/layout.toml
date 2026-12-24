@@ -28,13 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 4
+version = 5
 format_version = 1
 
 [layout]
 id = "malayalam"
 name = "മലയാളം"
-short_name = "മല"
+short_name = "മ"
 display_names = { en = "Malayalam" }
 script = "Mlym"
 languages = ["ml"]
@@ -191,12 +191,6 @@ array = false
 swipeable = false
 opens = { screen = "math", return = "stay" }
 
-[key.phonesymbols]
-label = "*#("
-array = false
-swipeable = false
-opens = { screen = "numbers-symbols", return = "stay" }
-
 [key.allsymbols]
 label = "=\\<"
 array = false
@@ -207,17 +201,12 @@ opens = { screen = "ചിഹ്നങ്ങൾ", return = "stay" }
 keys = ["@.", "ക", "ഖ", "ഗ", "ഘ", "ങ", "@bksp", "@,", "@ാ", "ച", "ഛ", "ജ", "ഝ", "ഞ", "@!", "ട", "ഠ", "ഡ", "ഢ", "ണ", "@ം", "@?", "@അ", "ത", "ഥ", "ദ", "ധ", "ന", "@എ", "@ൌ", "പ", "ഫ", "ബ", "ഭ", "മ", "@\"", "@ചില്ല്", "യ", "ര", "ല", "വ", "ശ", "@ഽ", "@'", "ഷ", "സ", "ഹ", "ള", "ഴ", "@ഃ", "@numbers", "റ", "ക്ഷ", "ശ്ര", "@഻", "ഩ", "ഺ", "@്ര", "@െ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
-keys = ["൧", "൨", "൩", "-", "൪", "൫", "൬", ",", "൭", "൮", "൯", "@bksp", "@phonesymbols", "൦", ".", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
-swipeable = false
-array = false
-
-[screen."numbers-symbols"]
-keys = ["(", "/", ")", "-", ":", "=", ",", ".", "*", ";", "#", "@bksp", "@numbers", "+", "%", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+keys = ["+", "-", "൧", "൨", "൩", ",", "@bksp", "/", "(", "൪", "൫", "൬", ".", ":", ")", "=", "൭", "൮", "൯", ";", "@", "@math", "%", "*", "൦", "#", "₹", "&", "@totext", "@allsymbols", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.math]
-keys = ["@totext", "@numbers", "@previous", "@space", "@globe", "@enter", "@bksp"]
+keys = ["@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -226,7 +215,7 @@ generate = { base = "main", map = { "ക" = "ൿ", "ണ" = "ൺ", "ന" = "ൻ",
 array = false
 
 [screen."ചിഹ്നങ്ങൾ"]
-keys = ["൧", "൨", "൩", "+", "@bksp", "൪", "൫", "൬", "൭", "൮", "൯", "=", "#", "*", ",", "൦", ".", "x", "%", "₹", "@$", "π", "~", "॰", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@ചിഹ്നങ്ങൾ", "@", "™", "©", "®", "&", "@൳", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["൧", "൨", "൩", "+", "@bksp", "൪", "൫", "൬", "൭", "൮", "൯", "=", "#", "*", ",", "൦", ".", "x", "%", "₹", "@$", "π", "~", "॰", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@ചിഹ്നങ്ങൾ", "@", "™", "©", "®", "&", "@൳", "¶", "¦", "'", "@previous", "@globe", "@numbers", "@space", "@enter"]
 array = false
 
 [physical]

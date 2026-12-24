@@ -30,26 +30,21 @@
 
 use lipika_core::engine::*;
 
-const PACKS: [(&str, &[u8], &str, &str); 3] = [
-    (
-        "english",
-        include_bytes!("../../packs/english/layout.toml"),
-        "123",
-        "En",
-    ),
+const PACKS: [(&str, &[u8], &str, &str); 2] = [
     (
         "marathi",
         include_bytes!("../../packs/marathi/layout.toml"),
         "\u{967}\u{968}\u{969}",
-        "\u{92e}\u{930}\u{93e}",
+        "\u{92e}",
     ),
     (
         "bangla",
         include_bytes!("../../packs/bangla/layout.toml"),
         "\u{9e7}\u{9e8}\u{9e9}",
-        "\u{9ac}\u{9be}\u{982}",
+        "\u{9ac}\u{9be}",
     ),
 ];
+const ENGLISH: &[u8] = include_bytes!("../../packs/english/layout.toml");
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const DEFAULTS: &[u8] = b"format_version = 1\n";
 const ROW: usize = 11;
@@ -113,31 +108,54 @@ fn tap(e: &mut Engine, id: &str) -> Vec<String> {
         .collect()
 }
 
+fn label(e: &Engine, screen: &str, key: &str) -> String {
+    e.layout().screens[screen]
+        .key(key)
+        .and_then(|k| k.label.clone())
+        .unwrap_or_else(|| panic!("{key} on {screen}"))
+}
+
 #[test]
-fn every_layout_follows_the_screen_policy() {
+fn latin_goes_punctuation_then_math_or_extra_symbols() {
+    let mut e = engine(ENGLISH);
+    assert_eq!(label(&e, "main", "symbols"), "123");
+    assert_eq!(label(&e, "symbols", "math"), "\u{2211}");
+    assert_eq!(label(&e, "math", "tosymbols"), "123");
+    tap(&mut e, "symbols");
+    assert_eq!(e.state().screen, "symbols");
+    tap(&mut e, "math");
+    assert_eq!(e.state().screen, "math");
+    tap(&mut e, "tosymbols");
+    assert_eq!(e.state().screen, "symbols");
+    tap(&mut e, "more");
+    assert_eq!(e.state().screen, "more-symbols");
+    tap(&mut e, "less");
+    tap(&mut e, "abc");
+    assert_eq!(e.state().screen, "main");
+}
+
+#[test]
+fn indic_layouts_open_math_and_symbols_from_the_numbers_pad() {
     for (id, layout, numbers, short) in PACKS {
         let mut e = engine(layout);
-        let screens = &e.layout().screens;
-        let label = |screen: &str, key: &str| {
-            screens[screen]
-                .key(key)
-                .and_then(|k| k.label.clone())
-                .unwrap_or_else(|| panic!("{id}: {key} on {screen}"))
-        };
-        assert_eq!(label("main", "numbers"), numbers, "{id}");
-        assert_eq!(label("numbers", "totext"), short, "{id}");
-        assert_eq!(label("numbers", "math"), "\u{2211}", "{id}");
-        assert_eq!(label("math", "numbers"), numbers, "{id}");
-        assert!(screens["math"].key("totext").is_some(), "{id}");
+        assert_eq!(label(&e, "main", "numbers"), numbers, "{id}");
+        assert_eq!(label(&e, "numbers", "totext"), short, "{id}");
+        assert_eq!(label(&e, "numbers", "math"), "\u{2211}", "{id}");
+        assert_eq!(label(&e, "math", "numbers"), numbers, "{id}");
+        for key in ["*", "#", "allsymbols", "bksp"] {
+            assert!(
+                e.layout().screens["numbers"].key(key).is_some(),
+                "{id}: {key}"
+            );
+        }
         tap(&mut e, "numbers");
-        assert_eq!(e.state().screen, "numbers", "{id}");
         tap(&mut e, "math");
         assert_eq!(e.state().screen, "math", "{id}");
         tap(&mut e, "numbers");
-        assert_eq!(e.state().screen, "numbers", "{id}");
-        tap(&mut e, "phonesymbols");
-        assert_eq!(e.state().screen, "numbers-symbols", "{id}");
+        tap(&mut e, "allsymbols");
+        assert_ne!(e.state().screen, "numbers", "{id}");
         tap(&mut e, "numbers");
+        assert_eq!(e.state().screen, "numbers", "{id}");
         tap(&mut e, "totext");
         assert_eq!(e.state().screen, "main", "{id}");
     }
@@ -156,7 +174,7 @@ fn the_numbers_pad_types_the_layouts_digits() {
 
 #[test]
 fn latin_digits_and_math_only_signs_leave_indic_symbols() {
-    for (id, layout, _, _) in PACKS.iter().skip(1) {
+    for (id, layout, _, _) in PACKS {
         let e = engine(layout);
         for (name, screen) in &e.layout().screens {
             if name == "math" {

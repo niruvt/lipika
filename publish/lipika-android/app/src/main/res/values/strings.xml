@@ -134,7 +134,7 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="axis_slnt">Slant</string>
     <string name="axis_opsz">Optical size</string>
     <string name="axis_generic">Other setting</string>
-    <string name="feature_stylistic_set">Style set %1$d</string>
+    <string name="feature_stylistic_set">Stylistic set %1$d</string>
     <string name="feature_character_variant">Character variant %1$d</string>
     <string name="feature_generic">Other feature</string>
     <string name="feature_afrc">Alternative fractions</string>

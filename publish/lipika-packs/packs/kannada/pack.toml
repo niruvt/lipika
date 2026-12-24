@@ -30,7 +30,7 @@
 
 id = "kannada"
 name = "ಕನ್ನಡ"
-version = 4
+version = 5
 licence = "GPL-3.0-or-later"
 
 [[imported]]

@@ -28,27 +28,19 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 6
+version = 7
 
 [placement.english]
 main_grid = "latin"
 symbols_grid = "latin"
 symbols_screen = "symbols"
-main = { "1" = "q", "2" = "w", "3" = "e", "4" = "r", "5" = "t", "6" = "y", "7" = "u", "8" = "i", "9" = "o", "10" = "p", "11" = "a", "12" = "s", "13" = "d", "14" = "f", "15" = "g", "16" = "h", "17" = "j", "18" = "k", "19" = "l", "@string/shift" = "shift", "20" = "z", "21" = "x", "22" = "c", "23" = "v", "24" = "b", "25" = "n", "26" = "m", "@string/backspace" = "bksp", "@string/symbols" = "numbers", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "53" = ".", "@string/enter" = "enter" }
-symbols = { "1" = "1", "2" = "2", "3" = "3", "4" = "4", "5" = "5", "6" = "6", "7" = "7", "8" = "8", "9" = "9", "10" = "0", "11" = "@", "12" = "#", "13" = "$", "14" = "%", "15" = "&", "16" = "-", "17" = "*", "18" = "(", "19" = ")", "@string/shift" = "more", "20" = ":", "21" = "'", "22" = "\"", "23" = "/", "24" = ",", "25" = "!", "26" = "?", "@string/backspace" = "bksp", "@string/symbols" = "abc", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "53" = ".", "@string/enter" = "enter" }
+main = { "1" = "q", "2" = "w", "3" = "e", "4" = "r", "5" = "t", "6" = "y", "7" = "u", "8" = "i", "9" = "o", "10" = "p", "11" = "a", "12" = "s", "13" = "d", "14" = "f", "15" = "g", "16" = "h", "17" = "j", "18" = "k", "19" = "l", "@string/shift" = "shift", "20" = "z", "21" = "x", "22" = "c", "23" = "v", "24" = "b", "25" = "n", "26" = "m", "@string/backspace" = "bksp", "@string/symbols" = "symbols", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "53" = ".", "@string/enter" = "enter" }
+symbols = { "1" = "1", "2" = "2", "3" = "3", "4" = "4", "5" = "5", "6" = "6", "7" = "7", "8" = "8", "9" = "9", "10" = "0", "11" = "@", "12" = "#", "13" = "$", "14" = "%", "15" = "&", "16" = "-", "17" = "*", "18" = "(", "19" = ")", "@string/shift" = "more", "20" = ":", "21" = "'", "22" = "\"", "23" = "/", "24" = ",", "25" = "!", "26" = "?", "@string/backspace" = "bksp", "@string/symbols" = "abc", "@string/emoji" = "math", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "53" = ".", "@string/enter" = "enter" }
 
 [placement.english.screens.more-symbols]
 grid = "latin"
 slots = { "1" = "_", "2" = "+", "3" = "=", "4" = "`", "5" = ";", "6" = "|", "7" = "£", "8" = "€", "9" = "₹", "10" = "\\", "11" = "{", "12" = "}", "13" = "[", "14" = "]", "15" = "©", "16" = "®", "17" = "™", "18" = "<", "19" = ">", "@string/shift" = "less", "20" = "^", "21" = "·", "22" = "~", "23" = ":", "24" = ",", "25" = "!", "26" = "?", "@string/backspace" = "bksp", "@string/symbols" = "abc", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "53" = ".", "@string/enter" = "enter" }
 
-[placement.english.screens.numbers]
-grid = "numpad_latin"
-slots = { "n1" = "1", "n2" = "2", "n3" = "3", "n4" = "-", "n5" = "4", "n6" = "5", "n7" = "6", "n8" = ",", "n9" = "7", "n10" = "8", "n11" = "9", "n12" = "bksp", "n13" = "phonesymbols", "n14" = "0", "n15" = ".", "n16" = "allsymbols", "@string/symbols" = "totext", "@string/emoji" = "math", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter", "53" = "/" }
-
-[placement.english.screens.numbers-symbols]
-grid = "numpad_latin"
-slots = { "n1" = "(", "n2" = "/", "n3" = ")", "n4" = "-", "n5" = ":", "n6" = "=", "n7" = ",", "n8" = ".", "n9" = "*", "n10" = ";", "n11" = "#", "n12" = "bksp", "n13" = "numbers", "n14" = "+", "n15" = "%", "n16" = "allsymbols", "@string/symbols" = "totext", "@string/emoji" = "math", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter", "53" = "@" }
-
 [placement.english.screens.math]
 grid = "numpad_latin"
-slots = { "@string/symbols" = "totext", "@string/emoji" = "numbers", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter", "53" = ".", "n4" = "bksp" }
+slots = { "@string/symbols" = "abc", "@string/emoji" = "tosymbols", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter", "53" = ".", "n4" = "bksp" }

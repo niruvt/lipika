@@ -28,13 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 4
+version = 5
 format_version = 1
 
 [layout]
 id = "tamil"
 name = "தமிழ்"
-short_name = "தமி"
+short_name = "த"
 display_names = { en = "Tamil" }
 script = "Taml"
 languages = ["ta"]
@@ -163,12 +163,6 @@ array = false
 swipeable = false
 opens = { screen = "math", return = "stay" }
 
-[key.phonesymbols]
-label = "*#("
-array = false
-swipeable = false
-opens = { screen = "numbers-symbols", return = "stay" }
-
 [key.allsymbols]
 label = "=\\<"
 array = false
@@ -179,22 +173,17 @@ opens = { screen = "symbols", return = "stay" }
 keys = ["@.", "க", "ங", "ச", "ஞ", "ட", "@bksp", "@,", "@ா", "ண", "த", "ந", "ப", "ம", "@!", "ய", "ர", "ல", "வ", "ழ", "@'", "@?", "@அ", "ள", "ற", "ன", "@ஃ", "@\"", "@numbers", "ஜ", "ஶ", "ஷ", "ஸ", "ஹ", "க்ஷ", "@ஸ்ரீ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
-keys = ["௧", "௨", "௩", "-", "௪", "௫", "௬", ",", "௭", "௮", "௯", "@bksp", "@phonesymbols", "௦", ".", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
-swipeable = false
-array = false
-
-[screen."numbers-symbols"]
-keys = ["(", "/", ")", "-", ":", "=", ",", ".", "*", ";", "#", "@bksp", "@numbers", "+", "%", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+keys = ["+", "-", "௧", "௨", "௩", ",", "@bksp", "/", "(", "௪", "௫", "௬", ".", ":", ")", "=", "௭", "௮", "௯", ";", "@", "@math", "%", "*", "௦", "#", "₹", "&", "@totext", "@allsymbols", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.math]
-keys = ["@totext", "@numbers", "@previous", "@space", "@globe", "@enter", "@bksp"]
+keys = ["@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.symbols]
-keys = ["௧", "௨", "௩", "+", "@bksp", "௪", "௫", "௬", "௭", "௮", "௯", "=", "#", "*", ",", "௦", ".", "x", "%", "₹", "@$", "π", "~", "ௐ", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "௺", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "@௰", "@fractions", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["௧", "௨", "௩", "+", "@bksp", "௪", "௫", "௬", "௭", "௮", "௯", "=", "#", "*", ",", "௦", ".", "x", "%", "₹", "@$", "π", "~", "ௐ", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "௺", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "@௰", "@fractions", "¦", "'", "@previous", "@globe", "@numbers", "@space", "@enter"]
 array = false
 
 [screen.fractions]

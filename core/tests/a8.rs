@@ -221,8 +221,7 @@ fn tap(e: &mut Engine, id: &str) -> Vec<String> {
 #[test]
 fn english_symbols_and_more_symbols() {
     let mut e = engine(PACKS[2].1);
-    tap(&mut e, "numbers");
-    tap(&mut e, "allsymbols");
+    tap(&mut e, "symbols");
     assert_eq!(e.state().screen, "symbols");
     assert_eq!(tap(&mut e, "%"), ["%"]);
     assert_eq!(e.state().screen, "symbols");

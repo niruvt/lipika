@@ -28,13 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 4
+version = 5
 format_version = 1
 
 [layout]
 id = "punjabi"
 name = "ਪੰਜਾਬੀ"
-short_name = "ਪੰਜ"
+short_name = "ਪੰ"
 display_names = { en = "Punjabi" }
 script = "Guru"
 languages = ["pa"]
@@ -180,12 +180,6 @@ array = false
 swipeable = false
 opens = { screen = "math", return = "stay" }
 
-[key.phonesymbols]
-label = "*#("
-array = false
-swipeable = false
-opens = { screen = "numbers-symbols", return = "stay" }
-
 [key.allsymbols]
 label = "=\\<"
 array = false
@@ -196,22 +190,17 @@ opens = { screen = "symbols", return = "stay" }
 keys = ["@.", "ਕ", "ਖ", "ਗ", "ਘ", "ਙ", "@bksp", "@,", "@ਾ", "ਚ", "ਛ", "ਜ", "ਝ", "ਞ", "@!", "ਟ", "ਠ", "ਡ", "ਢ", "ਣ", "@ਂ", "@?", "@ਅ", "ਤ", "ਥ", "ਦ", "ਧ", "ਨ", "@ਁ", "@।", "ਪ", "ਫ", "ਬ", "ਭ", "ਮ", "@ੰ", "@\"", "@੍", "ਯ", "ਰ", "ਲ", "ਵ", "ਸ਼", "@'", "ੜ", "ਸ", "ਹ", "ਲ਼", "@੍ਯ", "@ਃ", "@numbers", "@੍ਰ", "@੍ਵ", "@਼", "@੍ਹ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
-keys = ["੧", "੨", "੩", "-", "੪", "੫", "੬", ",", "੭", "੮", "੯", "@bksp", "@phonesymbols", "੦", ".", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
-swipeable = false
-array = false
-
-[screen."numbers-symbols"]
-keys = ["(", "/", ")", "-", ":", "=", ",", ".", "*", ";", "#", "@bksp", "@numbers", "+", "%", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+keys = ["+", "-", "੧", "੨", "੩", ",", "@bksp", "/", "(", "੪", "੫", "੬", ".", ":", ")", "=", "੭", "੮", "੯", ";", "@", "@math", "%", "*", "੦", "#", "₹", "&", "@totext", "@allsymbols", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.math]
-keys = ["@totext", "@numbers", "@previous", "@space", "@globe", "@enter", "@bksp"]
+keys = ["@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.symbols]
-keys = ["੧", "੨", "੩", "+", "@bksp", "੪", "੫", "੬", "੭", "੮", "੯", "=", "#", "*", ",", "੦", ".", "x", "%", "₹", "@$", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["੧", "੨", "੩", "+", "@bksp", "੪", "੫", "੬", "੭", "੮", "੯", "=", "#", "*", ",", "੦", ".", "x", "%", "₹", "@$", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "¶", "¦", "'", "@previous", "@globe", "@numbers", "@space", "@enter"]
 array = false
 
 [physical]

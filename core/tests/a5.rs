@@ -77,7 +77,7 @@ fn test_75_short_name_and_layout_info() {
     let info = e.layout_info();
     let ids: Vec<&str> = info.iter().map(|l| l.id.as_str()).collect();
     assert_eq!(ids, ["marathi", "english"]);
-    assert_eq!(info[0].short_name, "मरा");
+    assert_eq!(info[0].short_name, "म");
     assert!(info[0]
         .word_sources
         .iter()

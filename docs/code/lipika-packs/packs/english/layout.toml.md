@@ -43,6 +43,5 @@ Letters have no arrays. `shift` opens the shifted screen for one letter (`after_
 ## Screens (L137–L164)
 `main` holds the QWERTY letters, shift, backspace, symbols, emoji, the previous-layout arrow, space, the next-layout arrow (`globe`), full stop and enter, in the order the shell's QWERTY grid places them. `shifted` is generated from `main` with `transform = "uppercase"`: every letter becomes its capital and records its lower-case key as its source, while keys without case stay as they are. `symbols` (A8) has Swarachakra's first symbols page: digits, `@ # $ % & - * ( )`, `<~+`, `: ' " / , ! ?`; `more-symbols` its second: `` _ + = ` ; | £ € ₹ \ ``, `{ } [ ] © ® ™ < >`, `@#$`, `^ · ~ : , ! ?`. Both keep the full stop and the space row, with `ABC` in place of `123`; their keys are not swipeable.
 
-## Numbers, phone-symbols and math screens (L140–L153)
-Since K1 (stage 1 preview): the keys `numbers` (the language's digits one to three, opening the numbers screen), `totext` (the layout's short name, back to the letters), `math` (`∑`, opening the math screen), `phonesymbols` (`*#(`) and `allsymbols` (`=\<`, the full symbols screen) are defined with the other keys, and the home screen's symbols key gives way to `numbers`. The numbers screen holds the language's own digits and `- , .`; the phone-symbols screen `( / ) - : = , . * ; # + %`; the math screen only the space row and backspace. None of their keys has a chakra or takes part in swiping.
-
+## math screen (L122–L125)
+Since K1: the `math` key (`∑`, on the symbols screen) opens the math screen, which holds only `ABC`, `tosymbols` (`123`, back to the symbols screen), the space row and backspace.

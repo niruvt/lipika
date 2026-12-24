@@ -28,13 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 4
+version = 5
 format_version = 1
 
 [layout]
 id = "telugu"
 name = "తెలుగు"
-short_name = "తెలు"
+short_name = "తె"
 display_names = { en = "Telugu" }
 script = "Telu"
 languages = ["te"]
@@ -185,12 +185,6 @@ array = false
 swipeable = false
 opens = { screen = "math", return = "stay" }
 
-[key.phonesymbols]
-label = "*#("
-array = false
-swipeable = false
-opens = { screen = "numbers-symbols", return = "stay" }
-
 [key.allsymbols]
 label = "=\\<"
 array = false
@@ -201,17 +195,12 @@ opens = { screen = "symbols", return = "stay" }
 keys = ["@.", "క", "ఖ", "గ", "ఘ", "ఙ", "@bksp", "@,", "@ా", "చ", "ఛ", "జ", "ఝ", "ఞ", "@!", "ట", "ఠ", "డ", "ఢ", "ణ", "@ం", "@?", "@అ", "త", "థ", "ద", "ధ", "న", "@ఎ", "@।", "ప", "ఫ", "బ", "భ", "మ", "@ె", "@\"", "య", "ర", "ల", "వ", "శ", "@'", "ష", "స", "హ", "ళ", "క్ష", "@ః", "@numbers", "జ్ఞ", "ఱ", "@trakar", "@rafar", "@ృ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
-keys = ["౧", "౨", "౩", "-", "౪", "౫", "౬", ",", "౭", "౮", "౯", "@bksp", "@phonesymbols", "౦", ".", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
-swipeable = false
-array = false
-
-[screen."numbers-symbols"]
-keys = ["(", "/", ")", "-", ":", "=", ",", ".", "*", ";", "#", "@bksp", "@numbers", "+", "%", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+keys = ["+", "-", "౧", "౨", "౩", ",", "@bksp", "/", "(", "౪", "౫", "౬", ".", ":", ")", "=", "౭", "౮", "౯", ";", "@", "@math", "%", "*", "౦", "#", "₹", "&", "@totext", "@allsymbols", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.math]
-keys = ["@totext", "@numbers", "@previous", "@space", "@globe", "@enter", "@bksp"]
+keys = ["@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -222,7 +211,7 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "�
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "ర్", others = "keep" }
 
 [screen.symbols]
-keys = ["౧", "౨", "౩", "+", "@bksp", "౪", "౫", "౬", "౭", "౮", "౯", "=", "#", "*", ",", "౦", ".", "x", "%", "₹", "@$", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["౧", "౨", "౩", "+", "@bksp", "౪", "౫", "౬", "౭", "౮", "౯", "=", "#", "*", ",", "౦", ".", "x", "%", "₹", "@$", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@numbers", "@space", "@enter"]
 array = false
 
 [physical]

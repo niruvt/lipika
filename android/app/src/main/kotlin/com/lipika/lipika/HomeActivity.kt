@@ -57,6 +57,7 @@ class HomeActivity : LipikaActivity() {
     private val density: Float get() = resources.displayMetrics.density
     private lateinit var scroll: ScrollView
     private var ink = Color.BLACK
+    private var scrollAtDown = 0
     private var accent = Color.BLACK
     private var onAccent = Color.WHITE
     private var card = Color.LTGRAY
@@ -210,33 +211,54 @@ class HomeActivity : LipikaActivity() {
                 LinearLayout.LayoutParams(dp(ROW_DP), dp(ROW_DP)))
         }
         var startY = 0f
+        var from = 0
+        var target = 0
         handle.setOnTouchListener { _, event ->
+            val step = row.height.coerceAtLeast(1)
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     startY = event.rawY
+                    from = order.indexOf(layout)
+                    target = from
                     row.alpha = DRAG_ALPHA
+                    row.elevation = DRAG_ELEVATION
                     scroll.requestDisallowInterceptTouchEvent(true)
                 }
                 MotionEvent.ACTION_MOVE -> {
-                    row.translationY = event.rawY - startY
-                    val from = order.indexOf(layout)
-                    val step = row.height.coerceAtLeast(1)
-                    val to = (from + (row.translationY / step).toInt()).coerceIn(0, order.size - 1)
-                    if (to != from) {
-                        order.removeAt(from)
-                        order.add(to, layout)
-                        list.removeView(row)
-                        list.addView(row, to)
-                        startY += (to - from) * step
-                        row.translationY = event.rawY - startY
+                    val origin = IntArray(2)
+                    scroll.getLocationOnScreen(origin)
+                    val edge = step / 2
+                    when {
+                        event.rawY < origin[1] + edge -> scroll.scrollBy(0, -step / SCROLL_STEPS)
+                        event.rawY > origin[1] + scroll.height - edge -> scroll.scrollBy(0, step / SCROLL_STEPS)
+                    }
+                    val dy = event.rawY - startY + (scroll.scrollY - scrollAtDown)
+                    row.translationY = dy
+                    target = (from + Math.round(dy / step)).coerceIn(0, order.size - 1)
+                    for (i in 0 until list.childCount) {
+                        val other = list.getChildAt(i)
+                        if (other === row) continue
+                        other.translationY = when {
+                            i in (from + 1)..target -> -step.toFloat()
+                            i in target until from -> step.toFloat()
+                            else -> 0f
+                        }
                     }
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    row.translationY = 0f
+                    for (i in 0 until list.childCount) list.getChildAt(i).translationY = 0f
                     row.alpha = 1f
+                    row.elevation = 0f
+                    if (target != from) {
+                        order.removeAt(from)
+                        order.add(target, layout)
+                        list.removeView(row)
+                        list.addView(row, target)
+                    }
                     Prefs.setOrder(this, order.map { it.id })
                 }
             }
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) scrollAtDown = scroll.scrollY
             true
         }
         return row
@@ -346,5 +368,7 @@ class HomeActivity : LipikaActivity() {
         private const val ICON_SP = 22f
         private const val FAB_TEXT = 0.45f
         private const val DRAG_ALPHA = 0.6f
+        private const val DRAG_ELEVATION = 8f
+        private const val SCROLL_STEPS = 4
     }
 }

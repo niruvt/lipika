@@ -38,6 +38,7 @@ LEVELS = [5, 4, 3, 2, 1]
 VARIANTS = ["port_phone", "port_tablet", "land_phone"]
 PAD_ROWS = 4
 PAD_COLUMNS = 4
+CENTER_COLUMNS = 7
 ARROW_W = 0.06
 COMPACT_ROWS = [0, 1, 2, 7, 8]
 LATIN_BASE = 0.084218
@@ -96,7 +97,8 @@ def split_space(slots):
     return [s for s in slots if s not in row] + placed
 
 
-def numpad(g):
+def numpad(g, columns=None):
+    columns = columns or PAD_COLUMNS
     slots = g["slots"]
     bottom_y = space_y(slots)
     row = [s for s in slots if s["y"] == bottom_y]
@@ -107,13 +109,13 @@ def numpad(g):
     right = max(s["x"] + s["w"] for s in slots)
     top = min(s["y"] for s in slots)
     floor = min(s["y"] for s in kept)
-    width = (right - left - (PAD_COLUMNS - 1) * gap) / PAD_COLUMNS
+    width = (right - left - (columns - 1) * gap) / columns
     height = (floor - gap - top - (PAD_ROWS - 1) * gap) / PAD_ROWS
     pad = []
     for r in range(PAD_ROWS):
-        for c in range(PAD_COLUMNS):
+        for c in range(columns):
             pad.append({
-                "slot": f"n{r * PAD_COLUMNS + c + 1}",
+                "slot": f"n{r * columns + c + 1}",
                 "x": left + c * (width + gap),
                 "y": top + r * (height + gap),
                 "w": width,
@@ -173,6 +175,7 @@ def main(old_repo, out_path):
         grids[f"numpad_latin_{variant}"] = [numpad(g) for g in grids[f"latin_{variant}"]]
     for variant in VARIANTS:
         grids[f"numpad_indic_{variant}"] = [numpad(g) for g in grids[f"indic_main_{variant}"]]
+        grids[f"numpad_center_{variant}"] = [numpad(g, CENTER_COLUMNS) for g in grids[f"indic_main_{variant}"]]
     write(out_path, grids)
 
 

@@ -45,13 +45,12 @@ License, version 3 or (at your option) any later version, as stated above.
 
 `×` had already become `x` in A8. Native digits stay on the symbols screens and also fill the numbers pad.
 
-## Screens per layout
+## Screens per layout (after the user's corrections, 24 Dec 2026)
 
-- **Home:** unchanged except the numbers key (`123`, `१२३`, `১২৩` …) in the symbols key's place.
-- **Numbers** (4×4 pad above the home grid's own space row): `1 2 3 -` / `4 5 6 ,` / `7 8 9 ⌫` / `*#( 0 . =\<`, then the space row with the back-to-text key in the numbers key's place and `∑` in the emoji key's place. 16 of 16 pad places used.
-- **Phone symbols:** `( / ) -` / `: = , .` / `* ; # ⌫` / `123 + % =\<` (AOSP's dialer keys N, Pause and Wait replaced). 16 of 16 used.
-- **Math:** the space row (numbers key in the math key's place, back-to-text key) and backspace; the math keyboard fills the rest: ten tabs and recents, a style row for Greek (7 styles) and letters (14 styles, script capitals also in chancery and roundhand), long-press variants.
+- **Latin:** home → symbols screen (second level, `123`) → from there `<~+` opens extra symbols and `∑` (in the emoji key's place) opens math (third level). Extra symbols has `@#$` back in the place of `<~+`; math has `123` back in the place of `∑`, `ABC` home, and backspace at the pad's top right. The numbers and phone-symbols screens of the first preview are gone.
+- **Indic:** home → numbers screen (second level, `१२३` …) on a seven-column grid: digits as a phone pad in the middle (`1 2 3`, `4 5 6`, `7 8 9`, `* 0 #`), backspace top right, 15 side places: `∑` (math) bottom left, and for now `+ - / ( ) = %` and `, . : ; @ ₹ &`, each of which can become a key for a further screen. The space row has the back-to-text key (one syllable: `म हि বা অ ગુ ਪੰ ଓ த తె ಕ മ`) in the numbers key's place and `=\<` (the language's symbols screen) in the emoji place; the symbols screen has the numbers key back in that place; math has it back where `∑` was.
 - **Freed space on the Indic symbols screens:** 12 or 13 places each (the ASCII digits and `− ÷ √`), left empty for the user to decide.
+- **Delivery:** the corrected packs are sent as `.lipika` files signed with a throwaway key ("Install once" in the app); the preview app already draws the math keyboard and reads the packs' own grids, so no new preview APK was needed.
 
 ## Not in stage 1
 
