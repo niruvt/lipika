@@ -260,14 +260,22 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
+          report() { s="$1"; s="${s//'%'/'%25'}"; s="${s//$'\n'/'%0A'}"; echo "::error title=failure-summary::$s"; exit 1; }
+          missing=""
+          for name in ANDROID_KEYSTORE ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          [ -z "$missing" ] || report "Secrets missing in this repository:$missing"
           tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
-          printf '%s' "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks"
+          printf '%s' "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks" 2> "$RUNNER_TEMP/sign.log" \
+            || report "ANDROID_KEYSTORE is not valid base64: $(head -c 500 "$RUNNER_TEMP/sign.log")"
           mkdir -p "$RUNNER_TEMP/signed"
           for apk in "$RUNNER_TEMP"/apks/*.apk; do
             out="$RUNNER_TEMP/signed/$(basename "$apk" .apk)-$TAG.apk"
             "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$ANDROID_KEY_ALIAS" \
               --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
-              --out "$out" "$apk"
+              --out "$out" "$apk" > "$RUNNER_TEMP/sign.log" 2>&1 \
+              || { rm -f "$RUNNER_TEMP/release.jks"; report "apksigner failed: $(grep -v '^\s*at ' "$RUNNER_TEMP/sign.log" | head -c 1500)"; }
             "$tools/apksigner" verify "$out"
           done
           rm -f "$RUNNER_TEMP/release.jks"
