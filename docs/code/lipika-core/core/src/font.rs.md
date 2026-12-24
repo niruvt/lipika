@@ -49,17 +49,17 @@ What comes out: the family and face names, weight (100–900), whether it slants
 ## directory (L146–L163)
 The table directory follows a 12-byte header: 16 bytes per table, holding its tag, a checksum (ignored), its offset and length. Any table reaching past the end of the file makes the whole font unreadable.
 
-## name and utf16 (L165–L200)
+## name and utf16 (L165–L199)
 The `name` table holds the same name in several platforms and languages. `name` collects every record with the wanted ID and keeps the best: Windows Unicode in US English first, then Windows Unicode in any language, then the Unicode platform, then old Macintosh Roman; empty names are skipped. Windows and Unicode names are UTF-16, big-endian.
 
-## face_name (L202–L220)
+## face_name (L201–L219)
 Tidies a face name for people: leading numbers are dropped (New Computer Modern's "10 Book", where 10 is its design size, becomes "Book"), and a word ending in Italic or Oblique is split ("BookItalic" → "Book Italic").
 
-## layout_table (L222–L239)
+## layout_table (L221–L238)
 `GSUB` and `GPOS` share a header that points to a script list and a feature list. The feature list is a run of six-byte records, each starting with a four-letter tag. Each script in the script list has its language systems; their tags (trailing spaces removed) are the languages the font knows.
 
-## axes and fixed (L241–L261)
+## axes and fixed (L240–L260)
 `fvar` gives where its axis records start, how many there are and how long each is; each record holds a tag and three 16.16 fixed-point numbers: minimum, default and maximum.
 
-## tag_text, tag_at, u16_at, u32_at (L263–L281)
+## tag_text, tag_at, u16_at, u32_at (L262–L280)
 Small readers: a four-byte tag as text, and big-endian numbers at an offset, each returning nothing when the bytes run out.

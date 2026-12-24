@@ -62,6 +62,7 @@ pub enum PackRole {
     Physical,
     Font,
     Notice,
+    Other,
 }
 
 impl PackRole {
@@ -90,6 +91,7 @@ impl PackRole {
             Self::EmojiNames => "emoji_names",
             Self::Physical => "physical",
             Self::Font => "font",
+            Self::Other => "other",
             Self::Notice => "notice",
         }
     }
@@ -462,7 +464,8 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
         if !safe_path(&path) || files.iter().any(|f| f.path == path) {
             d.error(invalid_value(join(&base, "path"), &path));
         }
-        let role = require_enum(t, "role", &base, &mut d, PackRole::named);
+        let role = require(t, "role", &base, &mut d, opt_str)
+            .map(|name| PackRole::named(&name).unwrap_or(PackRole::Other));
         let sha256 = require(t, "sha256", &base, &mut d, opt_str).unwrap_or_default();
         if sha256.len() != 64 || !sha256.chars().all(|c| c.is_ascii_hexdigit()) {
             d.error(invalid_value(join(&base, "sha256"), &sha256));

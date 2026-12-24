@@ -200,6 +200,7 @@ def listed(staged, dist, base_url, community):
             "id": manifest["id"],
             "name": manifest["name"],
             "version": manifest["version"],
+            "format": manifest.get("format", 1),
             "size": archive.stat().st_size,
             "url": f"{base_url.rstrip('/')}/{folder.name}.lipika",
             "community": community,
@@ -209,7 +210,7 @@ def listed(staged, dist, base_url, community):
 
 def pack_rows(packs):
     return "\n".join(
-        f'<tr data-id="{html.escape(p["id"])}" data-version="{p["version"]}">'
+        f'<tr data-id="{html.escape(p["id"])}" data-version="{p["version"]}" data-format="{p["format"]}">'
         f'<td>{html.escape(p["name"])}</td><td>{p["version"]}</td>'
         f'<td>{p["size"] / 1048576:.1f} MB</td>'
         f'<td><a href="{html.escape(p["url"])}" type="application/vnd.lipika.pack">Download</a>'
@@ -301,11 +302,18 @@ td:first-child { font-size: 1.2rem; }
 </table>
 {bundles}<script>
 const installed = new Map();
-for (const item of (new URLSearchParams(location.search).get("installed") || "").split(",")) {
+const query = new URLSearchParams(location.search);
+const format = Number(query.get("format") || 0);
+for (const item of (query.get("installed") || "").split(",")) {
   const [id, version] = item.split(":");
   if (id && version) installed.set(id, Number(version));
 }
 for (const row of document.querySelectorAll("tr[data-id]")) {
+  if (format && Number(row.dataset.format) > format) {
+    row.classList.add("needs");
+    row.querySelector(".state").textContent = "Needs an update of the app";
+    continue;
+  }
   if (!installed.has(row.dataset.id)) continue;
   const newer = Number(row.dataset.version) > installed.get(row.dataset.id);
   row.classList.add(newer ? "update" : "current");

@@ -31,6 +31,7 @@
 package com.lipika.lipika
 
 import android.content.Context
+import android.util.Log
 import android.net.Uri
 import org.json.JSONArray
 import org.json.JSONObject
@@ -67,6 +68,9 @@ object Packs {
     )
     private const val COMMUNITY_KEY = "keys/community-public-key.hex"
     private const val UNTRUSTED = "pack-untrusted-key"
+    private const val FORMAT_NEWER = "pack-format-newer"
+    private const val FORMAT = 1
+    private const val TAG = "lipika-packs"
     private const val PRELOAD = "preload"
     private const val BUNDLE_MANIFEST = "bundle.toml"
     private const val BUNDLE_SIGNATURE = "bundle.sig"
@@ -206,8 +210,20 @@ object Packs {
             val args = first.optJSONObject("args") ?: JSONObject()
             return PackCheck.Untrusted(args.optString("key"), args.optString("fingerprint"))
         }
+        val ids = (0 until errors.length()).map { errors.getJSONObject(it).optString("id") }
         val text = (0 until errors.length()).joinToString("\n") { errors.getJSONObject(it).optString("text") }
-        return PackCheck.Refused(text.ifBlank { context.getString(R.string.pack_not_a_pack) })
+        if (text.isNotBlank()) {
+            Log.w(TAG, "pack refused: $text")
+        }
+        return PackCheck.Refused(
+            context.getString(
+                when {
+                    FORMAT_NEWER in ids -> R.string.pack_needs_update
+                    ids.isEmpty() -> R.string.pack_not_a_pack
+                    else -> R.string.pack_broken
+                },
+            ),
+        )
     }
 
     fun check(context: Context, bytes: ByteArray, once: String? = null): PackCheck {
@@ -319,6 +335,6 @@ object Packs {
     fun pageUrl(context: Context): String {
         val installed = installed(context).joinToString(",") { "${it.id}:${it.version}" }
         val base = context.getString(R.string.pack_page_url)
-        return if (installed.isEmpty()) base else "$base?installed=$installed"
+        return if (installed.isEmpty()) "$base?format=$FORMAT" else "$base?installed=$installed&format=$FORMAT"
     }
 }
