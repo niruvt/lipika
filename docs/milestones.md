@@ -475,15 +475,18 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 ## Milestone A8: Swarachakra fidelity, emoji fixes, English swipe (before G2; user priority, 24 Dec 2026)
 
 1. **Fidelity audit first, changes after the user's answers.** The user's muscle memory comes from Swarachakra: every layout's key positions and spacing must be identical to it, except the changes the user asked for explicitly (Hindi without ळ, A7 item 1; the English symbols grid, A7 item 3; the bottom row's emoji key and layout arrows, A6; anything else recorded in `docs/decisions.md`).
-   - Extract the geometry of every Swarachakra keyboard file in `niruvt/swarachakra` `app/src/main/res/layout/` (English `default`, `shift`, `symbols`; the Indic `rect_*_main_default` and `rect_*_main_symbols`; portrait and landscape; phone and tablet): rows, key order, widths, gaps, heights, as percentages.
+   - **The reference is the modern Swarachakra app**, the `swarachakra` source set: `app/src/swarachakra/` (Java under `iit/android/swarachakra/modern/`, layouts `hex_*_main_{default,symbols}_themea_{1..5}.xml` for the five sizes, `kview_*`), which overrides `app/src/main/`. The older `main` source set (`rect_*`, `port_english_symbols_themea.xml`) is **not** what the user used. Where `swarachakra/` has no file of its own, the `main` one applies (e.g. `port_english_default`/`shift` and `English.java`).
+   - Extract the geometry of every keyboard of the modern app (English normal, shift, symbols, more symbols; the Indic main and symbols screens; portrait and landscape; phone and tablet; all five sizes): rows, key order, widths, gaps, heights, as percentages.
    - Compare with lipika's grids and every pack's `touch.toml` and screens, screen by screen, including screens that exist in Swarachakra and not in lipika (and the reverse).
    - **Stop and report** to the user: a table of every mismatch (position, width, gap, missing or extra key or screen), each marked "deliberate (decision …)" or "to fix". Change nothing until the user has answered; ask about every ambiguity.
+   - **Known already, English** (`modern/EnglishKeyboardActionListener.java` with `English.java`): the symbols screens reuse the **letter grid** (9 keys in the middle row) and swap labels. Symbols: `1 2 3 4 5 6 7 8 9 0` / `@ # $ % & - * ( )` / shift slot `<~+`, then `: ' " / , ! ?`, backspace. More symbols (from `<~+`): `_ + = ` ; | £ € ₹ \` / `{ } [ ] © ® ™ < >` / shift slot `@#$` (back to symbols), then `^ · ~ : , ! ?`, backspace. `.` stays. This replaces A7 item 3 (which followed the older `main` file): English gets a `more-symbols` screen.
    - Then fix exactly what the user approved, with each pack's version raised.
 2. **Emoji screen:**
    - the bottom bar draws no space key (space is known; the slot stays empty or the neighbours keep their Swarachakra widths, as the audit decides);
    - the screen is blank on the user's phone: find the cause. Loading errors are swallowed today (`runCatching`, ignored `Status` of `addEmojiList`/`addEmojiNames`); log them, and when the data cannot be loaded the tray says so ("Emoji data could not be loaded: …", translatable) instead of staying blank. Add a test or check that the APK contains `emoji/emoji-test.txt.gz` and that the core loads it.
 3. **English swipe:** `LipikaIme.loadWords` returns early when suggestions are off, so with suggestions off no word list is loaded and swipe has nothing to decode. Load word lists when suggestions **or** swipe (or learning) is on. Check swipe end to end for English: `swipe_allowed`, swipeable keys, geometry sent, lexicon loaded.
-4. Report device behaviour as **not checked on a device**.
+4. **Defaults:** suggestions, swipe and learning are **on** by default for new installs (learning data is encrypted); existing users keep their choices.
+5. Report device behaviour as **not checked on a device**.
 
 ## Milestone G2: lipika-builder (web) and community packs (after G1)
 
