@@ -65,7 +65,7 @@ class EmojiPanel(private val owner: KeyboardView) {
         popup.clear()
     }
 
-    class Bar(val back: RectF?, val backspace: RectF?, val space: RectF?, val label: String, val labelPx: Float)
+    class Bar(val back: RectF?, val backspace: RectF?, val label: String, val labelPx: Float, val message: String?)
 
     private class Section(val icon: String, val title: String, val items: List<JSONObject>)
 
@@ -130,10 +130,8 @@ class EmojiPanel(private val owner: KeyboardView) {
         tabPaint.color = colors[0]
         canvas.drawRect(0f, barTop, width, max(back.bottom, height), tabPaint)
         val erase = bar.backspace?.takeIf { overlaps(it, back) } ?: RectF(width - back.width(), back.top, width, back.bottom)
-        val space = bar.space?.takeIf { overlaps(it, back) } ?: RectF(back.right, back.top, erase.left, back.bottom)
         val bottom = listOf(
             Cell(back, bar.label.ifEmpty { "ABC" }, act { e, _ -> e.closeEmoji() }),
-            Cell(space, SPACE, act { _, _ -> listOf(Action(ActionKind.COMMIT, 0, 0L, " ".toByteArray(Charsets.UTF_8))) }),
             Cell(erase, "⌫", act { e, t -> e.backspace(t) }),
         )
         for (button in bottom) {
@@ -147,6 +145,12 @@ class EmojiPanel(private val owner: KeyboardView) {
             } else {
                 label(canvas, button.text, button.rect, colors[2], BAR_SIZE)
             }
+        }
+        if (sections.isEmpty() && bar.message != null) {
+            headingPaint.color = colors[2]
+            headingPaint.textSize = headingHeight * HEADING_TEXT
+            canvas.drawText(bar.message, cell * HEADING_INDENT, tabHeight + headingHeight * HEADING_BASELINE, headingPaint)
+            return
         }
         canvas.save()
         canvas.clipRect(0f, tabHeight, width, barTop)
@@ -301,7 +305,6 @@ class EmojiPanel(private val owner: KeyboardView) {
         private const val HEADING_INDENT = 0.2f
         private const val SEARCH = "\u2315"
         private const val RECENTS = "\uD83D\uDD58"
-        private const val SPACE = "\u2423"
         private val ICONS = mapOf(
             "Smileys & Emotion" to "😀",
             "People & Body" to "👋",

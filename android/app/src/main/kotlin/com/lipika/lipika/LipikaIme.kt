@@ -74,6 +74,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         private set
     private var generation = 0
     private var emojiData: EmojiData? = null
+    override var emojiProblem: String? = null
     private var emojiLoading = false
     private var heldSpace = false
 
@@ -107,6 +108,8 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         builtVersion = Prefs.version(this)
         hive.setPacks(Prefs.placements(this))
         emojiData = null
+        emojiLoading = false
+        emojiProblem = null
         level = Prefs.level(this, hive.defaultLevel).coerceIn(1, hive.levels)
         suggestionsOn = Prefs.suggestions(this)
         noLanguage = false
@@ -179,11 +182,13 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         emojiLoading = true
         val enabledPacks = layouts.mapNotNull { it.pack }.toSet()
         Thread({
-            val list = runCatching { Prefs.asset(this, "$EMOJI_DIR/emoji-test.txt.gz") }.getOrNull()
-            val data = EmojiData(list, emojiNames(enabledPacks))
+            val read = runCatching { Prefs.asset(this, "$EMOJI_DIR/emoji-test.txt.gz") }
+            read.exceptionOrNull()?.let { Log.w(TAG, "emoji list: ${it.message}") }
+            val data = EmojiData(read.getOrNull(), runCatching { emojiNames(enabledPacks) }.getOrDefault(emptyList()))
             handler.post {
                 emojiData = data
                 emojiLoading = false
+                emojiProblem = if (data.list == null) "$EMOJI_DIR/emoji-test.txt.gz: ${read.exceptionOrNull()?.message}" else null
                 engine?.let { addEmoji(it, data) }
                 keyboard?.refresh()
             }
@@ -207,9 +212,16 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
     }
 
     private fun addEmoji(engine: Engine, data: EmojiData) {
-        data.list?.let { engine.addEmojiList(it) }
+        data.list?.let {
+            if (engine.addEmojiList(it) != Status.OK) {
+                emojiProblem = engine.lastError()
+                Log.w(TAG, "emoji list: $emojiProblem")
+            }
+        }
         for ((locale, bytes) in data.names) {
-            engine.addEmojiNames(locale, bytes)
+            if (engine.addEmojiNames(locale, bytes) != Status.OK) {
+                Log.w(TAG, "emoji names $locale: ${engine.lastError()}")
+            }
         }
     }
 
@@ -222,7 +234,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
                 }
             }
         }
-        if (!suggestionsOn) {
+        if (!suggestionsOn && !Prefs.swipe(this) && !Prefs.learning(this)) {
             return
         }
         val kept = HashSet<String>()

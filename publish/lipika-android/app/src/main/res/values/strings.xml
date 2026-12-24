@@ -83,6 +83,8 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="pack_install_once">Install once</string>
     <string name="pack_trust_key">Trust this key</string>
     <string name="trusted_keys">Keys you trust</string>
+    <string name="emoji_loading">Loading emoji…</string>
+    <string name="emoji_failed">Emoji data could not be loaded: %1$s</string>
     <string name="trusted_keys_none">You trust no personal keys.</string>
     <string name="trusted_key_remove">Stop trusting %1$s</string>
     <string name="pack_not_a_pack">This file is not a lipika language pack.</string>

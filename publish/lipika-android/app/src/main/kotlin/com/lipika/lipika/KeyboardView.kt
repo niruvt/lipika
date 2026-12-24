@@ -39,6 +39,7 @@ import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.SystemClock
+import android.util.Log
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -71,6 +72,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val suggestionsOn: Boolean
         val layouts: List<LayoutInfo>
         fun apply(actions: List<Action>)
+        val emojiProblem: String?
         fun emojiNeeded()
         fun report(error: Throwable)
         fun pickInputMethod()
@@ -600,17 +602,25 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val open = emoji
         if (open != null && open.isNull("query")) {
             val colors = intArrayOf(theme.special, Theme.pressed(theme.special), theme.textOn(theme.special))
-            val bar = EmojiPanel.Bar(
-                keys.firstOrNull { it.action == "emoji" }?.rect,
-                keys.firstOrNull { it.action == "backspace" }?.rect,
-                keys.firstOrNull { it.action == "space" }?.rect,
-                host.layouts.firstOrNull { it.id == state?.str("layout") }?.shortName ?: "",
-                TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SP, resources.displayMetrics),
-            )
-            val all = emojiAll ?: runCatching { host.engine?.emojiAll() }.getOrNull()
+            val all = emojiAll ?: runCatching { host.engine?.emojiAll() }
+                .onFailure { Log.w(TAG, "emoji list: ${it.message}") }
+                .getOrNull()
                 ?.takeIf { it.length() > 0 }
                 ?.also { emojiAll = it }
                 ?: JSONArray()
+            val problem = host.emojiProblem
+            val message = when {
+                all.length() > 0 -> null
+                problem != null -> context.getString(R.string.emoji_failed, problem)
+                else -> context.getString(R.string.emoji_loading)
+            }
+            val bar = EmojiPanel.Bar(
+                keys.firstOrNull { it.action == "emoji" }?.rect,
+                keys.firstOrNull { it.action == "backspace" }?.rect,
+                host.layouts.firstOrNull { it.id == state?.str("layout") }?.shortName ?: "",
+                TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SP, resources.displayMetrics),
+                message,
+            )
             emojiPanel.draw(canvas, open, all, width.toFloat(), (height - bottomInset).toFloat(), dp(STRIP_DP), bar, colors)
             return
         }
@@ -729,6 +739,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val BACKSPACE = "⌫"
         private const val KEY_SP = 24f
         private const val LABEL_SP = 21f
+        private const val TAG = "lipika"
         private const val TABLET_KEY_SP = 21f
         private const val TABLET_LABEL_SP = 18f
         private const val LABEL_FILL = 0.9f

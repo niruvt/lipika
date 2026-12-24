@@ -67,6 +67,7 @@ object Prefs {
     const val DEFAULT_BACKSPACE_QUICK = 300
     private const val LEARNING = "learning"
     private const val SWIPE = "swipe"
+    private const val DEFAULTS_ON = "defaults_on"
     private const val EMOJI = "emoji"
     private const val DELETE_CHOICE = "delete_choice"
     private const val PERSONAL_KEYS = "personal_keys"
@@ -84,7 +85,32 @@ object Prefs {
     private const val LAYOUT_FILES_STAMP = "layout_files_key"
     private const val PACKS_GENERATION = "packs_generation"
 
-    fun of(context: Context): SharedPreferences = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+    @Volatile
+    private var defaultsChecked = false
+
+    fun of(context: Context): SharedPreferences {
+        val prefs = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+        if (!defaultsChecked) {
+            defaultsChecked = true
+            keepOldChoices(prefs)
+        }
+        return prefs
+    }
+
+    private fun keepOldChoices(prefs: SharedPreferences) {
+        if (prefs.contains(DEFAULTS_ON)) {
+            return
+        }
+        val edit = prefs.edit()
+        if (prefs.all.isNotEmpty()) {
+            for (flag in listOf(SUGGESTIONS, SWIPE, LEARNING)) {
+                if (!prefs.contains(flag)) {
+                    edit.putBoolean(flag, false)
+                }
+            }
+        }
+        edit.putBoolean(DEFAULTS_ON, true).apply()
+    }
 
     fun asset(context: Context, path: String): ByteArray = context.assets.open(path).use { it.readBytes() }
 
@@ -287,7 +313,7 @@ object Prefs {
         of(context).edit().putInt(LEVEL, level).putInt(VERSION, version(context) + 1).apply()
     }
 
-    fun suggestions(context: Context): Boolean = of(context).getBoolean(SUGGESTIONS, false)
+    fun suggestions(context: Context): Boolean = of(context).getBoolean(SUGGESTIONS, true)
 
     fun backspaceQuick(context: Context): Int = of(context).getInt(BACKSPACE_QUICK, DEFAULT_BACKSPACE_QUICK)
 
@@ -318,9 +344,9 @@ object Prefs {
         of(context).edit().putStringSet(PERSONAL_KEYS, keys.toSet()).apply()
     }
 
-    fun swipe(context: Context): Boolean = of(context).getBoolean(SWIPE, false)
+    fun swipe(context: Context): Boolean = of(context).getBoolean(SWIPE, true)
 
-    fun learning(context: Context): Boolean = of(context).getBoolean(LEARNING, false)
+    fun learning(context: Context): Boolean = of(context).getBoolean(LEARNING, true)
 
     fun touch(context: Context) {
         of(context).edit().putInt(VERSION, version(context) + 1).apply()
