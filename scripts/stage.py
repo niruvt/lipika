@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HEADER = (ROOT / "scripts/licence-header.txt").read_text(encoding="utf-8").rstrip("\n").split("\n")
 
 TREES = {
-    "lipika-core": [
+    "core": [
         ("Cargo.toml", "Cargo.toml"),
         ("Cargo.lock", "Cargo.lock"),
         ("rust-toolchain.toml", "rust-toolchain.toml"),
@@ -54,7 +54,7 @@ TREES = {
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
     ],
-    "lipika-android": [
+    "android": [
         ("android/settings.gradle.kts", "settings.gradle.kts"),
         ("android/build.gradle.kts", "build.gradle.kts"),
         ("android/gradle.properties", "gradle.properties"),
@@ -67,7 +67,7 @@ TREES = {
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
     ],
-    "lipika-packs": [
+    "packs": [
         ("packs", "packs"),
         ("bundles", "bundles"),
         ("keys", "keys"),
@@ -82,7 +82,7 @@ TREES = {
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
     ],
-    "lipika-builder": [
+    "builder": [
         ("web/wasm/Cargo.toml", "wasm/Cargo.toml"),
         ("web/wasm/src", "wasm/src"),
         ("web/builder", "site"),
@@ -96,23 +96,23 @@ TREES = {
 }
 LEFT_OUT = re.compile(r"(^|/)README\.md$|^app/src/test/|^app/test\.gradle\.kts$")
 REWRITES = {
-    ("lipika-builder", "wasm/Cargo.toml"): [
+    ("builder", "wasm/Cargo.toml"): [
         ('lipika-core = { path = "../../core" }', 'lipika-core = { path = "../../core/core" }'),
     ],
-    ("lipika-builder", "wasm/src/lib.rs"): [
+    ("builder", "wasm/src/lib.rs"): [
         ('#[path = "../../../ffi/src/json.rs"]', '#[path = "../../../core/ffi/src/json.rs"]'),
     ],
-    ("lipika-android", "app/build.gradle.kts"): [
+    ("android", "app/build.gradle.kts"): [
         ("val repoRoot = rootProject.projectDir.parentFile", "val repoRoot = rootProject.projectDir"),
         (".getOrElse(repoRoot)", '.getOrElse(File(repoRoot, "../core"))'),
         (".getOrElse(repoRoot.absoluteFile)", '.getOrElse(File(repoRoot, "../packs"))'),
     ],
 }
 STAGED_WORKFLOWS = {
-    "lipika-core": "ci.yml",
-    "lipika-android": "ci.yml",
-    "lipika-packs": "packs.yml",
-    "lipika-builder": "pages.yml",
+    "core": "ci.yml",
+    "android": "ci.yml",
+    "packs": "packs.yml",
+    "builder": "pages.yml",
 }
 
 
@@ -133,14 +133,12 @@ def copy_tree(repo, files, out):
     tree = out / repo
     if tree.exists():
         shutil.rmtree(tree)
-    docs = []
     for source, target in mapped(files, TREES[repo]):
         if LEFT_OUT.search(target):
             continue
         dest = tree / target
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / source, dest)
-        docs.append((source, target))
     overlay = ROOT / "stage" / repo
     for path in sorted(p for p in overlay.rglob("*") if p.is_file()):
         target = path.relative_to(overlay).as_posix()
@@ -157,20 +155,6 @@ def copy_tree(repo, files, out):
                 sys.exit(f"stage: {repo}/{target}: cannot rewrite {old!r}")
             text = text.replace(old, new)
         dest.write_text(text, encoding="utf-8")
-    return docs
-
-
-def copy_docs(repo, docs):
-    base = ROOT / "docs/code" / repo
-    for source, target in docs:
-        doc = ROOT / "docs/code" / f"{source}.md"
-        if not doc.exists():
-            continue
-        dest = base / f"{target}.md"
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        if not dest.exists():
-            text = doc.read_text(encoding="utf-8").replace(f"# {source}\n", f"# {repo}/{target}\n", 1)
-            dest.write_text(text, encoding="utf-8")
 
 
 def staged_workflow(repo):
@@ -213,8 +197,7 @@ def main(args):
     out = ROOT / args[0]
     files = tracked()
     for repo in TREES:
-        docs = copy_tree(repo, files, out)
-        copy_docs(repo, docs)
+        copy_tree(repo, files, out)
         workflow = ROOT / ".github/workflows" / f"stage-{repo}.yml"
         workflow.write_text(staged_workflow(repo), encoding="utf-8")
         print(f"stage: {repo}: {sum(1 for p in (out / repo).rglob('*') if p.is_file())} files")

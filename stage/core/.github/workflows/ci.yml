@@ -234,7 +234,7 @@ jobs:
             fi
           done
           owner="${GITHUB_REPOSITORY%%/*}"
-          for repo in lipika-android lipika-packs; do
+          for repo in android packs; do
             GH_TOKEN="$DISPATCH_TOKEN" gh api -X POST "repos/$owner/$repo/dispatches" \
               -f event_type=core-release -f "client_payload[tag]=$tag"
             echo "sent core-release $tag to $owner/$repo"

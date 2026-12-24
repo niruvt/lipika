@@ -132,7 +132,7 @@ jobs:
           client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           owner: lipika-keyboard
-          repositories: lipika-packs
+          repositories: packs
 
       - name: Merge
         id: merge
