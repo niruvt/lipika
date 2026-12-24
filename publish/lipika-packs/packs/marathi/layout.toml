@@ -197,7 +197,7 @@ swipeable = false
 opens = { screen = "numbers", return = "stay" }
 
 [key.totext]
-label = "मरा"
+label = "म"
 array = false
 swipeable = false
 opens = { screen = "main", return = "stay" }
