@@ -50,7 +50,7 @@ B1, user-approved automatic commit. On `packs-release`, the step takes the commi
 Inside the core checkout: its pinned Rust toolchain with the 64-bit ARM Android target, and the runner's newest NDK. The Cargo cache is kept for the core's `target` folder. Then `cargo-ndk`, Java 17 and Gradle 8.11.1.
 
 ## Core for Android and APK (L143–L160)
-`cargo ndk` builds the core's C library for `arm64-v8a` at API level 21 inside the core checkout; Gradle builds the release APK of every flavour from this repository (finding the core through `LIPIKA_CORE` and the packs through `LIPIKA_PACKS`), signed with the debug key. The APKs are collected as `lipika.apk` (the plain app) and `lipika-<bundle>.apk` (the flavour name written back with hyphens), with the bundle list from the pinned packs (`bundles.json`) for the release notes.
+`cargo ndk` builds the core's C library for `arm64-v8a`, `armeabi-v7a` and `x86_64` (R3) at API level 21 inside the core checkout; Gradle builds the release APK of every flavour from this repository (finding the core through `LIPIKA_CORE` and the packs through `LIPIKA_PACKS`), signed with the debug key. The APKs are collected as `lipika.apk` (the plain app) and `lipika-<bundle>.apk` (the flavour name written back with hyphens), with the bundle list from the pinned packs (`bundles.json`) for the release notes.
 
 ## Keep the APKs (L162–L167)
 Keeps the APKs and the bundle list as one run artifact for two weeks, for testing.

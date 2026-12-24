@@ -107,7 +107,7 @@ jobs:
         id: toolchain
         run: |
           { rustup show active-toolchain || rustup toolchain install; } 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
-          rustup target add aarch64-linux-android 2>&1 | tee -a "$RUNNER_TEMP/toolchain.log"
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android 2>&1 | tee -a "$RUNNER_TEMP/toolchain.log"
           echo "ANDROID_NDK_HOME=$ANDROID_NDK_LATEST_HOME" >> "$GITHUB_ENV"
           echo "ANDROID_NDK_VERSION=$(basename "$ANDROID_NDK_LATEST_HOME")" >> "$GITHUB_ENV"
 
@@ -133,7 +133,7 @@ jobs:
       - name: Core for Android
         id: ndk
         run: >-
-          cargo ndk -t arm64-v8a --platform 21
+          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 21
           build -p lipika-ffi --release
           2>&1 | tee "$RUNNER_TEMP/ndk.log"
 
