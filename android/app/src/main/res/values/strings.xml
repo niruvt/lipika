@@ -165,4 +165,16 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="feature_tnum">Tabular figures</string>
     <string name="feature_unic">Unicase</string>
     <string name="feature_zero">Slashed zero</string>
+    <string name="math_recent">Recent</string>
+    <string name="math_variants">Variants</string>
+    <string name="math_basic">Basic</string>
+    <string name="math_scripts">Superscripts and subscripts</string>
+    <string name="math_greek">Greek</string>
+    <string name="math_letters">Letter styles</string>
+    <string name="math_relations">Relations</string>
+    <string name="math_sets">Sets and logic</string>
+    <string name="math_calculus">Calculus</string>
+    <string name="math_arrows">Arrows</string>
+    <string name="math_brackets">Brackets</string>
+    <string name="math_geometry">Geometry and other</string>
 </resources>

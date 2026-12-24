@@ -148,7 +148,20 @@ fn indic_layouts_open_math_and_symbols_from_the_numbers_pad() {
                 "{id}: {key}"
             );
         }
+        let groups: Vec<String> = e.layout().screens["numbers"]
+            .keys
+            .iter()
+            .filter(|k| k.id.starts_with("group-"))
+            .map(|k| k.id.clone())
+            .collect();
+        assert!(groups.len() >= 8, "{id}: {groups:?}");
         tap(&mut e, "numbers");
+        for group in &groups {
+            tap(&mut e, group);
+            assert_ne!(e.state().screen, "numbers", "{id}: {group}");
+            tap(&mut e, "numbers");
+            assert_eq!(e.state().screen, "numbers", "{id}: {group}");
+        }
         tap(&mut e, "math");
         assert_eq!(e.state().screen, "math", "{id}");
         tap(&mut e, "numbers");

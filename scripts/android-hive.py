@@ -39,6 +39,8 @@ VARIANTS = ["port_phone", "port_tablet", "land_phone"]
 PAD_ROWS = 4
 PAD_COLUMNS = 4
 CENTER_COLUMNS = 7
+GAP_SHARE = 0.15
+ASPECT = {"port_phone": 2.1, "port_tablet": 1.5, "land_phone": 0.47}
 ARROW_W = 0.06
 COMPACT_ROWS = [0, 1, 2, 7, 8]
 LATIN_BASE = 0.084218
@@ -97,27 +99,35 @@ def split_space(slots):
     return [s for s in slots if s not in row] + placed
 
 
-def numpad(g, columns=None):
+def numpad(g, columns=None, aspect=None):
     columns = columns or PAD_COLUMNS
     slots = g["slots"]
     bottom_y = space_y(slots)
     row = [s for s in slots if s["y"] == bottom_y]
-    gap = common_gap(slots, row)
     bottom = max(s["y"] + s["h"] for s in row)
     kept = [s for s in slots if s["y"] + s["h"] >= bottom - 1e-6]
     left = min(s["x"] for s in slots)
     right = max(s["x"] + s["w"] for s in slots)
     top = min(s["y"] for s in slots)
     floor = min(s["y"] for s in kept)
-    width = (right - left - (columns - 1) * gap) / columns
-    height = (floor - gap - top - (PAD_ROWS - 1) * gap) / PAD_ROWS
+    if aspect is None:
+        gap_x = gap_y = common_gap(slots, row)
+    else:
+        gap = 0.0
+        for _ in range(8):
+            w = (right - left - (columns - 1) * gap) / columns
+            h = ((floor - top) * aspect - PAD_ROWS * gap) / PAD_ROWS
+            gap = GAP_SHARE * min(w, h)
+        gap_x, gap_y = gap, gap / aspect
+    width = (right - left - (columns - 1) * gap_x) / columns
+    height = (floor - gap_y - top - (PAD_ROWS - 1) * gap_y) / PAD_ROWS
     pad = []
     for r in range(PAD_ROWS):
         for c in range(columns):
             pad.append({
                 "slot": f"n{r * columns + c + 1}",
-                "x": left + c * (width + gap),
-                "y": top + r * (height + gap),
+                "x": left + c * (width + gap_x),
+                "y": top + r * (height + gap_y),
                 "w": width,
                 "h": height,
             })
@@ -175,7 +185,7 @@ def main(old_repo, out_path):
         grids[f"numpad_latin_{variant}"] = [numpad(g) for g in grids[f"latin_{variant}"]]
     for variant in VARIANTS:
         grids[f"numpad_indic_{variant}"] = [numpad(g) for g in grids[f"indic_main_{variant}"]]
-        grids[f"numpad_center_{variant}"] = [numpad(g, CENTER_COLUMNS) for g in grids[f"indic_main_{variant}"]]
+        grids[f"numpad_center_{variant}"] = [numpad(g, CENTER_COLUMNS, ASPECT[variant]) for g in grids[f"indic_main_{variant}"]]
     write(out_path, grids)
 
 

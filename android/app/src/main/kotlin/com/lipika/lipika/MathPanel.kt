@@ -39,11 +39,11 @@ import kotlin.math.max
 
 class MathPanel(private val owner: KeyboardView) {
 
-    private class Cell(val rect: RectF, val text: String, val tap: () -> String?)
+    private class Cell(val rect: RectF, val text: String, val kind: Int, val tap: () -> String?)
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
+    private val heading = Paint(Paint.ANTI_ALIAS_FLAG)
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
-    private var tab = 0
     private var letterStyle = 0
     private var greekStyle = 0
     private var scroll = 0f
@@ -54,9 +54,10 @@ class MathPanel(private val owner: KeyboardView) {
     private var moved = false
     private var variants: List<String> = emptyList()
     private var cells: List<Cell> = emptyList()
-    private var gridTop = 0f
+    private var contentTop = 0f
     private var contentHeight = 0f
-    private var gridBottom = 0f
+    private var searching = false
+    private var query = ""
     var tracking = false
         private set
 
@@ -64,9 +65,18 @@ class MathPanel(private val owner: KeyboardView) {
         Prefs.of(owner.context).getString(RECENT, "")!!.split('\u001f').filter { it.isNotEmpty() }.toMutableList()
     }
 
-    private fun items(): List<String> {
-        if (tab < 0) return recents
-        val t = MathSymbols.tabs[tab]
+    private val everything: List<String> by lazy {
+        MathSymbols.tabs.flatMap { tab ->
+            when (tab.styled) {
+                MathSymbols.Styled.GREEK -> MathSymbols.greekStyles.flatMap { MathSymbols.greek(it.second) }
+                MathSymbols.Styled.LETTERS -> MathSymbols.styles.flatMap { MathSymbols.letters(it, false) }
+                MathSymbols.Styled.NONE -> tab.items
+            }
+        }.distinct()
+    }
+
+    private fun items(index: Int): List<String> {
+        val t = MathSymbols.tabs[index]
         return when (t.styled) {
             MathSymbols.Styled.GREEK -> MathSymbols.greek(MathSymbols.greekStyles[greekStyle].second)
             MathSymbols.Styled.LETTERS -> {
@@ -77,55 +87,102 @@ class MathPanel(private val owner: KeyboardView) {
         }
     }
 
+    private fun found(): List<String> {
+        val words = query.lowercase().split(' ').filter { it.isNotEmpty() }
+        if (words.isEmpty()) return emptyList()
+        return everything.filter { text ->
+            val name = names(text)
+            words.all { it in name }
+        }.take(SEARCH_MAX)
+    }
+
+    private fun names(text: String): String {
+        val out = StringBuilder()
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            out.append(Character.getName(cp) ?: "").append(' ')
+            i += Character.charCount(cp)
+        }
+        return out.toString().lowercase()
+    }
+
     private fun layout(area: RectF, keys: List<RectF>) {
         val out = ArrayList<Cell>()
         val rowH = area.height() / ROWS
         val right = keys.filter { it.top < area.top + rowH && it.bottom > area.top }.minOfOrNull { it.left } ?: area.right
-        val tabs = listOf(-1) + MathSymbols.tabs.indices.toList()
-        val tabW = (right - area.left) / tabs.size
-        tabs.forEachIndexed { i, index ->
-            val r = RectF(area.left + i * tabW, area.top, area.left + (i + 1) * tabW, area.top + rowH)
-            val title = if (index < 0) RECENT_TITLE else MathSymbols.tabs[index].title
-            out.add(Cell(r, title) { tab = index; scroll = 0f; variants = emptyList(); null })
+        val bar = RectF(area.left, area.top, right, area.top + rowH)
+        val w = area.width() / COLUMNS
+        if (searching) {
+            out.add(Cell(RectF(bar.left, bar.top, bar.left + bar.height(), bar.bottom), BACK, HEAD) { searching = false; query = ""; null })
+            out.add(Cell(RectF(bar.left + bar.height(), bar.top, bar.right, bar.bottom), query.ifEmpty { "…" }, QUERY) { null })
+            val results = found()
+            val resultW = area.width() / COLUMNS
+            results.take(COLUMNS).forEachIndexed { i, text ->
+                val r = RectF(area.left + i * resultW, bar.bottom, area.left + (i + 1) * resultW, bar.bottom + rowH)
+                out.add(Cell(r, text, SYMBOL) { remember(text) })
+            }
+            val rows = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+            rows.forEachIndexed { ri, letters ->
+                val top = bar.bottom + rowH * (ri + 1)
+                val kw = area.width() / 10
+                val offset = (10 - letters.length - (if (ri == 2) 2 else 0)) * kw / 2
+                letters.forEachIndexed { i, c ->
+                    val r = RectF(area.left + offset + i * kw, top, area.left + offset + (i + 1) * kw, top + rowH)
+                    out.add(Cell(r, c.toString(), LETTER) { query += c; null })
+                }
+                if (ri == 2) {
+                    val x = area.left + offset + letters.length * kw
+                    out.add(Cell(RectF(x, top, x + kw, top + rowH), "␣", LETTER) { query += " "; null })
+                    out.add(Cell(RectF(x + kw, top, x + 2 * kw, top + rowH), "⌫", LETTER) { query = query.dropLast(1); null })
+                }
+            }
+            cells = out
+            return
         }
-        var top = area.top + rowH
-        val styled = if (tab >= 0) MathSymbols.tabs[tab].styled else MathSymbols.Styled.NONE
-        val row: List<Pair<String, () -> Unit>> = when {
-            variants.isNotEmpty() -> emptyList()
-            styled == MathSymbols.Styled.GREEK -> MathSymbols.greekStyles.mapIndexed { i, s -> s.first to { greekStyle = i } }
-            styled == MathSymbols.Styled.LETTERS -> MathSymbols.styles.mapIndexed { i, s -> s.label to { letterStyle = i } }
-            else -> emptyList()
+        out.add(Cell(RectF(bar.left, bar.top, bar.left + bar.height() * 1.5f, bar.bottom), SEARCH, HEAD) { searching = true; null })
+        contentTop = bar.bottom
+        var y = contentTop - scroll
+        fun section(title: String, list: List<String>, styleRow: List<Pair<String, () -> Unit>>, chosen: Int) {
+            out.add(Cell(RectF(area.left, y, area.right, y + rowH * HEADING_SHARE), title, HEAD) { null })
+            y += rowH * HEADING_SHARE
+            if (styleRow.isNotEmpty()) {
+                val sw = area.width() / COLUMNS
+                styleRow.forEachIndexed { i, (label, pick) ->
+                    val r = RectF(area.left + (i % COLUMNS) * sw, y + (i / COLUMNS) * rowH, area.left + (i % COLUMNS + 1) * sw, y + (i / COLUMNS + 1) * rowH)
+                    out.add(Cell(r, label, if (i == chosen) STYLE_ON else STYLE) { pick(); null })
+                }
+                y += ((styleRow.size + COLUMNS - 1) / COLUMNS) * rowH
+            }
+            list.forEachIndexed { i, text ->
+                val r = RectF(area.left + (i % COLUMNS) * w, y + (i / COLUMNS) * rowH, area.left + (i % COLUMNS + 1) * w, y + (i / COLUMNS + 1) * rowH)
+                out.add(Cell(r, text, SYMBOL) { remember(text) })
+            }
+            y += ((list.size + COLUMNS - 1) / COLUMNS) * rowH
         }
         if (variants.isNotEmpty()) {
-            val w = area.width() / max(variants.size, COLUMNS)
-            variants.forEachIndexed { i, v ->
-                out.add(Cell(RectF(area.left + i * w, top, area.left + (i + 1) * w, top + rowH), v) { variants = emptyList(); remember(v) })
-            }
-            top += rowH
-        } else if (row.isNotEmpty()) {
-            val w = area.width() / row.size
-            row.forEachIndexed { i, (label, pick) ->
-                out.add(Cell(RectF(area.left + i * w, top, area.left + (i + 1) * w, top + rowH), label) { pick(); scroll = 0f; null })
-            }
-            top += rowH
+            section(owner.context.getString(R.string.math_variants), variants, emptyList(), -1)
         }
-        gridTop = top
-        gridBottom = area.bottom
-        val list = items()
-        val w = area.width() / COLUMNS
-        contentHeight = ((list.size + COLUMNS - 1) / COLUMNS) * rowH
-        scroll = scroll.coerceIn(0f, max(0f, contentHeight - (gridBottom - gridTop)))
-        list.forEachIndexed { i, text ->
-            val y = top + (i / COLUMNS) * rowH - scroll
-            val r = RectF(area.left + (i % COLUMNS) * w, y, area.left + (i % COLUMNS + 1) * w, y + rowH)
-            if (r.bottom > gridTop && r.top < gridBottom && keys.none { RectF.intersects(it, r) }) {
-                out.add(Cell(r, text) { remember(text) })
+        if (recents.isNotEmpty()) {
+            section(owner.context.getString(R.string.math_recent), recents, emptyList(), -1)
+        }
+        MathSymbols.tabs.forEachIndexed { index, tab ->
+            val title = owner.context.getString(MathSymbols.headings[index])
+            when (tab.styled) {
+                MathSymbols.Styled.GREEK -> section(title, items(index), MathSymbols.greekStyles.mapIndexed { i, s -> s.first to { greekStyle = i } }, greekStyle)
+                MathSymbols.Styled.LETTERS -> section(title, items(index), MathSymbols.styles.mapIndexed { i, s -> s.label to { letterStyle = i } }, letterStyle)
+                MathSymbols.Styled.NONE -> section(title, items(index), emptyList(), -1)
             }
         }
-        cells = out
+        contentHeight = y + scroll - contentTop
+        val bottom = area.bottom
+        val limit = max(0f, contentHeight - (bottom - contentTop))
+        if (scroll > limit) scroll = limit
+        cells = out.filter { it.kind == HEAD && it.text == SEARCH || (it.rect.bottom > contentTop && it.rect.top < bottom && keys.none { k -> RectF.intersects(k, it.rect) }) }
     }
 
     private fun remember(text: String): String {
+        variants = emptyList()
         recents.remove(text)
         recents.add(0, text)
         while (recents.size > RECENT_MAX) recents.removeAt(recents.lastIndex)
@@ -137,39 +194,41 @@ class MathPanel(private val owner: KeyboardView) {
         layout(area, keys)
         fill.color = theme.background
         canvas.drawRect(area, fill)
-        paint.color = theme.textOn(theme.background)
+        val ink = theme.textOn(theme.background)
+        paint.color = ink
+        heading.color = ink
+        heading.alpha = HEADING_ALPHA
         canvas.save()
         canvas.clipRect(area)
         for (cell in cells) {
-            val chosen = (cell.rect.top == area.top && cell.text == titleOf(tab)) ||
-                (cell.rect.bottom <= gridTop && cell.rect.top > area.top && isChosenStyle(cell.text))
-            if (chosen) {
-                fill.color = theme.special
-                canvas.drawRect(cell.rect, fill)
-            }
-            if (cell.rect.top >= gridTop) {
+            val clip = !searching && cell.text != SEARCH
+            if (clip) {
                 canvas.save()
-                canvas.clipRect(area.left, gridTop, area.right, gridBottom)
+                canvas.clipRect(area.left, contentTop, area.right, area.bottom)
             }
-            paint.textSize = cell.rect.height() * TEXT_SHARE
-            val measured = labels.measure(cell.text, paint)
-            if (measured > cell.rect.width() * FILL) paint.textSize *= cell.rect.width() * FILL / measured
-            val baseline = cell.rect.centerY() - (paint.descent() + paint.ascent()) / 2f
-            labels.draw(canvas, cell.text, cell.rect.centerX(), baseline, paint)
-            if (cell.rect.top >= gridTop) canvas.restore()
+            if (cell.kind == STYLE_ON || cell.kind == QUERY) {
+                fill.color = theme.special
+                canvas.drawRoundRect(inset(cell.rect), cell.rect.height() / 4, cell.rect.height() / 4, fill)
+            }
+            if (cell.kind == HEAD && cell.text != SEARCH && cell.text != BACK) {
+                heading.textSize = cell.rect.height() * HEADING_TEXT
+                canvas.drawText(cell.text, cell.rect.left + cell.rect.height() / 2, cell.rect.centerY() - (heading.descent() + heading.ascent()) / 2f, heading)
+            } else {
+                val share = if (cell.kind == STYLE || cell.kind == STYLE_ON) STYLE_TEXT else TEXT_SHARE
+                paint.textSize = cell.rect.height() * share
+                val measured = labels.measure(cell.text, paint)
+                if (measured > cell.rect.width() * FILL) paint.textSize *= cell.rect.width() * FILL / measured
+                val baseline = cell.rect.centerY() - (paint.descent() + paint.ascent()) / 2f
+                labels.draw(canvas, cell.text, cell.rect.centerX(), baseline, paint)
+            }
+            if (clip) canvas.restore()
         }
         canvas.restore()
     }
 
-    private fun titleOf(index: Int) = if (index < 0) RECENT_TITLE else MathSymbols.tabs[index].title
-
-    private fun isChosenStyle(text: String): Boolean {
-        if (tab < 0) return false
-        return when (MathSymbols.tabs[tab].styled) {
-            MathSymbols.Styled.GREEK -> MathSymbols.greekStyles[greekStyle].first == text
-            MathSymbols.Styled.LETTERS -> MathSymbols.styles[letterStyle].label == text
-            MathSymbols.Styled.NONE -> false
-        }
+    private fun inset(r: RectF): RectF {
+        val d = r.height() * INSET
+        return RectF(r.left + d, r.top + d, r.right - d, r.bottom - d)
     }
 
     fun touch(event: MotionEvent, area: RectF, keys: List<RectF>): String? {
@@ -184,8 +243,8 @@ class MathPanel(private val owner: KeyboardView) {
             }
             MotionEvent.ACTION_MOVE -> {
                 if (abs(event.y - downY) > SLOP || abs(event.x - downX) > SLOP) moved = true
-                if (moved && downY >= gridTop) {
-                    scroll -= event.y - lastY
+                if (moved && !searching && downY >= contentTop) {
+                    scroll = max(0f, scroll - (event.y - lastY))
                 }
                 lastY = event.y
             }
@@ -196,8 +255,9 @@ class MathPanel(private val owner: KeyboardView) {
                 val cell = cells.firstOrNull { it.rect.contains(event.x, event.y) } ?: return null
                 val held = event.eventTime - downAt > LONG_PRESS_MS
                 val more = MathSymbols.variants[cell.text]
-                if (held && more != null && cell.rect.top >= gridTop) {
+                if (held && more != null && cell.kind == SYMBOL) {
                     variants = listOf(cell.text) + more.split(' ')
+                    scroll = 0f
                     return null
                 }
                 return cell.tap()
@@ -210,12 +270,25 @@ class MathPanel(private val owner: KeyboardView) {
     companion object {
         private const val ROWS = 5
         private const val COLUMNS = 8
+        private const val HEAD = 0
+        private const val SYMBOL = 1
+        private const val STYLE = 2
+        private const val STYLE_ON = 3
+        private const val LETTER = 4
+        private const val QUERY = 5
+        private const val HEADING_SHARE = 0.6f
+        private const val HEADING_TEXT = 0.55f
+        private const val HEADING_ALPHA = 160
         private const val TEXT_SHARE = 0.5f
-        private const val FILL = 0.85f
+        private const val STYLE_TEXT = 0.42f
+        private const val FILL = 0.8f
+        private const val INSET = 0.08f
         private const val SLOP = 12f
         private const val LONG_PRESS_MS = 400L
         private const val RECENT = "math_recent"
         private const val RECENT_MAX = 24
-        private const val RECENT_TITLE = "🕘\uFE0E"
+        private const val SEARCH_MAX = 64
+        private const val SEARCH = "⌕"
+        private const val BACK = "←"
     }
 }

@@ -43,5 +43,6 @@ The letter styles of Unicode's Mathematical Alphanumeric Symbols: plain, bold, i
 ## greekStyles and greek (L88–L102)
 Math Greek is its own characters too. The default is upright capitals with italic small letters; the others are upright, italic, bold, bold italic, sans bold and sans bold italic. The variants ϑ ϕ ϖ ϰ ϱ ϵ and ∂ ∇ follow.
 
-## split, tabs and variants (L104–L131)
-The ten tabs in order: basic operators, super- and subscripts, Greek, letter styles, relations, sets and logic, calculus, arrows, brackets, geometry and other. `variants` lists what a long press offers (every integral under ∫, `≝ ≟ ≜ ≡` under `=`, …).
+## split, tabs and variants (L104–L144)
+The ten tabs in order: basic operators, super- and subscripts, Greek, letter styles, relations, sets and logic, calculus, arrows, brackets, geometry and other. `variants` lists what a long press offers (every integral under ∫, `≝ ≟ ≜ ≡` under `=`, …). `headings` gives each category its translatable heading in the panel's single list.
+

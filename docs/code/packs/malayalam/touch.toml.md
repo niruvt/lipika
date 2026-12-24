@@ -45,8 +45,8 @@ Since A8: symbols slots 66 and 71 hold `;` and `x`, as in Swarachakra (the user'
 ## [wheel.malayalam] (L41–L42)
 Wheel data for this layout's chakras, sent to the core with `SetWheel`: `per_key` start-angle overrides.
 
-## numbers and math placements (L44–L50)
-Since K1 (stage 1 preview) the home screen's symbols slot holds the numbers key (the language's digits). The numbers screen uses the pack's own `numpad_center` grid: seven columns of four rows above the hive's space row, with the language's digits in the middle three columns as on a phone pad (`1 2 3`, `4 5 6`, `7 8 9`, `* 0 #`), backspace at the top right where the letters have it, the `∑` math key at the bottom left of the left side, and common signs on the other side places (`+ - / ( ) = %` on the left, `, . : ; @ ₹ &` on the right) until they become keys for further screens. Its space row has the back-to-text key in the numbers key's place and `=\<` (the language's symbols screen) in the emoji key's place; the symbols screen has the numbers key back in that same place. The math screen has the numbers key where `∑` was and backspace; the app draws the math keyboard over the rest.
+## numbers, math and group placements (L48–L82)
+Since K1 (stage 1 preview) the home screen's symbols slot holds the numbers key. The numbers screen uses the pack's own `numpad_center` grid: the language's digits as a phone pad in the middle three columns (`1 2 3`, `4 5 6`, `7 8 9`, `* 0 #`), backspace top right, `∑` (math) bottom left, `+ - , . / %` typed directly, and eight keys opening semantic groups: operators `+=`, brackets `()`, punctuation `,.?`, currency `₹$`, signs `@#`, quotes `‘’`, lines and dashes `_|`, and the script's own marks `।॥`. Each group and the math screen sit on the same grid with the numbers key back in the opener's place and backspace top right. The space row has the back-to-text key in the numbers key's place and `=\<` (the language's symbols screen) in the emoji place.
 
-## numpad_center grids (L52–L655)
-The seven-column numbers grid for every hive variant and size, written by `scripts/android-hive.py` and carried by the pack so that installed apps use it without an update.
+## numpad_center grids (L84–L687)
+The seven-column numbers grid for every hive variant and size, written by `scripts/android-hive.py` and carried by the pack so that installed apps use it without an update. Its gaps are 15 % of a key's smaller side.

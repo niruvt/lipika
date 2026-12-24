@@ -32,19 +32,22 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # MathPanel.kt
 
-The math keyboard's panel (K1, stage 1 preview), drawn by the app like the emoji tray. It fills the numbers pad's area of the layout's `math` screen; the screen's own keys (the numbers key in the math key's place, the back-to-text key, space, enter, backspace) stay on top of it.
+The math keyboard (K1 preview), drawn by the app over the pad area of the layout's `math` screen; the screen's own keys (the way back to the numbers or symbols screen, back-to-text, space, enter, backspace) stay on top of it.
 
-## MathPanel, state and recents (L40–L66)
-Remembers the open tab, the chosen letter style and Greek style, scrolling, a pending long press, and the cells laid out last. Recently typed symbols are kept in the settings (at most 24, newest first).
+## MathPanel, state, recents and everything (L40–L76)
+Remembers the chosen letter and Greek styles, scrolling, a pending long press, search mode and query, and the cells laid out last. Recent symbols are kept in the settings (at most 24). `everything` is every symbol of every category in every style, for search.
 
-## items and layout (L67–L127)
-The panel is five rows high. The top row holds the tabs (recent first, then the ten tabs of `MathSymbols`), stopping before any key of the screen in that row (backspace). Greek and letter tabs get a second row with their style switch; a long press shows the symbol's variants in that row instead. The rest is a grid of eight columns that scrolls; cells under one of the screen's keys are left out.
+## items, found and names (L78–L108)
+A category's symbols in its current style. Search looks up each symbol's Unicode name (Android's own copy of the names, read character by character) and keeps symbols whose name contains every word typed.
 
-## remember, draw, titleOf, isChosenStyle (L128–L173)
-Typing a symbol puts it first among the recents. Drawing fills the panel, marks the open tab and chosen style, and draws every symbol through the layout's `Labels`, so the math font of F2 applies when one is chosen.
+## layout (L110–L182)
+One row at the top holds the search button, stopping before any key of the screen (backspace). Below it everything scrolls as one list, no category bar: variants of a held symbol (while open), recent symbols, then the ten categories one after another, each with a small heading; Greek and letter styles start with their style switches. Cells under a key of the screen are left out. In search mode the panel shows a back arrow, the query, a row of results and three rows of small letter keys with space and delete.
 
-## touch (L175–L206)
-A drag scrolls the grid. A tap opens a tab, picks a style or a variant, or types a symbol (returned to the keyboard view, which commits it). Holding a symbol that has variants for 0.4 s opens them instead.
+## remember, draw and inset (L184–L232)
+Typing a symbol makes it the first recent. Headings are drawn small and faint at the left; the chosen style and the query get a rounded highlight; symbols are drawn through the layout's `Labels`, so a chosen math font applies.
 
-## companion (L208–L221)
-Sizes, timings and the recents' setting name.
+## touch (L234–L268)
+A drag scrolls the list; a tap types a symbol, picks a style or a letter of the query, or opens and closes search; holding a symbol with variants for 0.4 s shows them at the top of the list.
+
+## companion (L270–L294)
+Sizes, kinds of cells, timings, the recents' setting name and the search and back marks (plain characters, no emoji).

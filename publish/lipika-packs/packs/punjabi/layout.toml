@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 6
+version = 7
 format_version = 1
 
 [layout]
@@ -186,16 +186,104 @@ array = false
 swipeable = false
 opens = { screen = "symbols", return = "stay" }
 
+[key.group-ops]
+label = "+="
+array = false
+swipeable = false
+opens = { screen = "ops", return = "stay" }
+
+[key.group-brackets]
+label = "()"
+array = false
+swipeable = false
+opens = { screen = "brackets", return = "stay" }
+
+[key.group-punct]
+label = ",.?"
+array = false
+swipeable = false
+opens = { screen = "punct", return = "stay" }
+
+[key.group-currency]
+label = "₹$"
+array = false
+swipeable = false
+opens = { screen = "currency", return = "stay" }
+
+[key.group-signs]
+label = "@#"
+array = false
+swipeable = false
+opens = { screen = "signs", return = "stay" }
+
+[key.group-quotes]
+label = "‘’"
+array = false
+swipeable = false
+opens = { screen = "quotes", return = "stay" }
+
+[key.group-lines]
+label = "_|"
+array = false
+swipeable = false
+opens = { screen = "lines", return = "stay" }
+
+[key.group-indic]
+label = "।॥"
+array = false
+swipeable = false
+opens = { screen = "indic", return = "stay" }
+
 [screen.main]
 keys = ["@.", "ਕ", "ਖ", "ਗ", "ਘ", "ਙ", "@bksp", "@,", "@ਾ", "ਚ", "ਛ", "ਜ", "ਝ", "ਞ", "@!", "ਟ", "ਠ", "ਡ", "ਢ", "ਣ", "@ਂ", "@?", "@ਅ", "ਤ", "ਥ", "ਦ", "ਧ", "ਨ", "@ਁ", "@।", "ਪ", "ਫ", "ਬ", "ਭ", "ਮ", "@ੰ", "@\"", "@੍", "ਯ", "ਰ", "ਲ", "ਵ", "ਸ਼", "@'", "ੜ", "ਸ", "ਹ", "ਲ਼", "@੍ਯ", "@ਃ", "@numbers", "@੍ਰ", "@੍ਵ", "@਼", "@੍ਹ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
-keys = ["+", "-", "੧", "੨", "੩", ",", "@bksp", "/", "(", "੪", "੫", "੬", ".", ":", ")", "=", "੭", "੮", "੯", ";", "@", "@math", "%", "*", "੦", "#", "₹", "&", "@totext", "@allsymbols", "@previous", "@space", "@globe", "@enter"]
+keys = ["@group-ops", "@group-brackets", "੧", "੨", "੩", "@group-punct", "@bksp", "+", "-", "੪", "੫", "੬", ",", ".", "@group-currency", "@group-signs", "੭", "੮", "੯", "@group-quotes", "@group-lines", "@math", "@group-indic", "*", "੦", "#", "/", "%", "@totext", "@allsymbols", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.math]
 keys = ["@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.indic]
+keys = ["।", "॥", "ॐ", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.lines]
+keys = ["_", "-", "–", "—", "|", "\\", "/", "`", "~", "^", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.quotes]
+keys = ["'", "\"", "‘", "’", "“", "”", "«", "»", "‹", "›", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.signs]
+keys = ["@", "#", "&", "©", "®", "™", "§", "°", "•", "¦", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.currency]
+keys = ["₹", "$", "€", "£", "¥", "¢", "₩", "₽", "₺", "₿", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.punct]
+keys = [",", ".", ":", ";", "!", "?", "…", "·", "¶", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.brackets]
+keys = ["(", ")", "[", "]", "{", "}", "<", ">", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.ops]
+keys = ["+", "=", "*", "/", "%", "^", "~", "x", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 

@@ -116,6 +116,19 @@ object MathSymbols {
         Tab("∠△", split("∠ ∡ ∢ ⊾ ⟂ △ ▽ □ ◇ ○ ● ∎ ⊙ ⊚ ℓ ℏ ℘ ℑ ℜ ∡ ⌀ ° ∟ ⫽ ∥ ≅ ∼")),
     )
 
+    val headings = listOf(
+        R.string.math_basic,
+        R.string.math_scripts,
+        R.string.math_greek,
+        R.string.math_letters,
+        R.string.math_relations,
+        R.string.math_sets,
+        R.string.math_calculus,
+        R.string.math_arrows,
+        R.string.math_brackets,
+        R.string.math_geometry,
+    )
+
     val variants: Map<String, String> = mapOf(
         "=" to "≝ ≟ ≜ ≡",
         "<" to "≤ ≦ ⪕ ≮ ≪",
