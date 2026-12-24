@@ -227,13 +227,15 @@ jobs:
             echo "No appVersion in app/build.gradle.kts."
             exit 1
           fi
-          tag="v$version+$(cut -c1-7 packs-commit)"
+          tag="v$version"
           new=true
+          head="$(git rev-parse HEAD)"
           if [ "$DRY_RUN" = true ]; then
-            echo "Dry run: would release $tag at $(git rev-parse HEAD) unless it exists."
+            echo "Dry run: would release $tag at $head unless it is there already."
             new=false
-          elif gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            echo "$tag is already released."
+          elif [ "$(git ls-remote origin "refs/tags/$tag" | cut -f1)" = "$head" ] \
+            && gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "$tag is already released at this commit."
             new=false
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -278,6 +280,12 @@ jobs:
           notes="$notes$(python3 -I -c 'import json, sys
           for b in json.load(open(sys.argv[1])):
               print(" lipika-%s %s (%s: %s);" % (b["id"], b["version"], b["app_name"], ", ".join(b["packs"])), end="")' "$RUNNER_TEMP/apks/bundles.json")"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+            echo "rebuilding $TAG at the new commit"
+          elif git ls-remote --exit-code origin "refs/tags/$TAG" > /dev/null; then
+            git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ":refs/tags/$TAG"
+          fi
           gh release create "$TAG" "$RUNNER_TEMP"/signed/*.apk --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" \
             --title "lipika $TAG" --notes "$notes"
           for old in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName -q '.[].tagName'); do
