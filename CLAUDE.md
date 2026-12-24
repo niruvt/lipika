@@ -77,7 +77,7 @@ Until the user says otherwise, Claude finds and fetches everything it can and sh
 
 ## Code documentation (strict)
 
-**No comment blocks in code.** No `/* */` blocks, no multi-line `//` comments, no `///` or `//!` doc comments. Informative text goes into `docs/code/`, never into the code. A one- or two-word comment is tolerated but discouraged. Do not enable lints that require doc comments.
+**No comment blocks in code.** No `/* */` blocks, no multi-line `//` comments, no `///` or `//!` doc comments. Code carries no explanatory text. A one- or two-word comment is tolerated but discouraged. Do not enable lints that require doc comments.
 
 **Licence header (the one exception).** Every file that can hold comments starts with the text of `scripts/licence-header.txt` as comments in its own syntax (`//`, `#`, `###` in Fluent, `<!-- -->` in XML and Markdown), after a shebang or XML declaration if there is one, followed by one blank line. New files get it too. Files that cannot hold comments (TSV, CSV, gzip, keys, word-list fixtures), imported or third-party files, `COPYING` and `Cargo.lock` do not.
 
