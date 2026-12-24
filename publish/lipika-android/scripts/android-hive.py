@@ -36,6 +36,8 @@ from pathlib import Path
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 LEVELS = [5, 4, 3, 2, 1]
 VARIANTS = ["port_phone", "port_tablet", "land_phone"]
+PAD_ROWS = 4
+PAD_COLUMNS = 4
 ARROW_W = 0.06
 COMPACT_ROWS = [0, 1, 2, 7, 8]
 LATIN_BASE = 0.084218
@@ -94,6 +96,32 @@ def split_space(slots):
     return [s for s in slots if s not in row] + placed
 
 
+def numpad(g):
+    slots = g["slots"]
+    bottom_y = space_y(slots)
+    row = [s for s in slots if s["y"] == bottom_y]
+    gap = common_gap(slots, row)
+    bottom = max(s["y"] + s["h"] for s in row)
+    kept = [s for s in slots if s["y"] + s["h"] >= bottom - 1e-6]
+    left = min(s["x"] for s in slots)
+    right = max(s["x"] + s["w"] for s in slots)
+    top = min(s["y"] for s in slots)
+    floor = min(s["y"] for s in kept)
+    width = (right - left - (PAD_COLUMNS - 1) * gap) / PAD_COLUMNS
+    height = (floor - gap - top - (PAD_ROWS - 1) * gap) / PAD_ROWS
+    pad = []
+    for r in range(PAD_ROWS):
+        for c in range(PAD_COLUMNS):
+            pad.append({
+                "slot": f"n{r * PAD_COLUMNS + c + 1}",
+                "x": left + c * (width + gap),
+                "y": top + r * (height + gap),
+                "w": width,
+                "h": height,
+            })
+    return {"height": g["height"], "slots": pad + kept}
+
+
 def space_y(slots):
     return next(s["y"] for s in slots if s["slot"] == "@string/space")
 
@@ -141,6 +169,10 @@ def main(old_repo, out_path):
     grids["latin_port_phone"] = [latin]
     grids["latin_land_phone"] = [grid(old / "main/res/layout/land_english_default_themea.xml")]
     grids["latin_symbols_port_phone"] = [latin_symbols(latin, grid(old / "main/res/layout/port_english_symbols_themea.xml"))]
+    for variant in ("port_phone", "land_phone"):
+        grids[f"numpad_latin_{variant}"] = [numpad(g) for g in grids[f"latin_{variant}"]]
+    for variant in VARIANTS:
+        grids[f"numpad_indic_{variant}"] = [numpad(g) for g in grids[f"indic_main_{variant}"]]
     write(out_path, grids)
 
 

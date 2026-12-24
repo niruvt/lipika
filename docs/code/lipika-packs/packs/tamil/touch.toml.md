@@ -44,3 +44,7 @@ Since A8: symbols slots 66 and 71 hold `;` and `x`, as in Swarachakra (the user'
 
 ## [placement.tamil.screens.fractions] (L42–L44)
 A screen that is neither the main nor the symbols screen gets its own grid and slots (`screens`, T1); the fractions screen uses the symbols grid, row by row in the order of the layout file, with backspace, the fractions key (in the symbols key's place, to go back) and the bottom row where they always are. Fonts on older Android may lack the Tamil Supplement signs; not checked on a device.
+
+## numbers, numbers-symbols and math placements (L46–L56)
+Since K1 (stage 1 preview) the home screen's symbols slot holds the numbers key, labelled with the language's own digits, and three screens sit on the `numpad` grid, whose pad keys `n1`–`n16` lie above the home grid's own space row. The numbers screen follows AOSP's number pad: `1 2 3 -`, `4 5 6 ,`, `7 8 9 ⌫`, then `*#(` (phone symbols), `0`, `.` and `=\<` (the language's full symbols screen); its space row has the back-to-text key in the numbers key's place and the `∑` math key in the emoji key's place. The phone-symbols screen follows AOSP's phone symbols: `( / ) -`, `: = , .`, `* ; # ⌫`, then the numbers key, `+`, `%` and `=\<`. The math screen keeps only the space row, with the numbers key in the math key's place, and backspace at `n4`; the app draws the math panel over the rest.
+

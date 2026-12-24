@@ -50,6 +50,8 @@ class Bundle(val id: String, val appId: String, val appName: String, val version
     val flavour: String = id.split('-').mapIndexed { i, part -> if (i == 0) part else part.replaceFirstChar { it.uppercase() } }.joinToString("")
 }
 
+val preview = providers.environmentVariable("LIPIKA_PREVIEW").isPresent
+
 val bundles: List<Bundle> = run {
     val text = providers.exec {
         commandLine("python3", "-I", File(packsRoot, "scripts/pack-build.py").path, "bundles", File(packsRoot, "packs").path)
@@ -63,6 +65,9 @@ val bundles: List<Bundle> = run {
             it["version"] as String,
             (it["packs"] as List<*>).map { p -> p as String },
         )
+    }.let { list ->
+        val indic = list.firstOrNull { it.id == "indic" }
+        if (preview && indic != null) list + Bundle("preview", "com.lipika.preview", "lipika preview", "1.0", indic.packs) else list
     }
 }
 

@@ -28,12 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 3
+version = 4
 format_version = 1
 
 [layout]
 id = "gujarati"
 name = "ગુજરાતી"
+short_name = "ગુજ"
 display_names = { en = "Gujarati" }
 script = "Gujr"
 languages = ["gu"]
@@ -184,8 +185,53 @@ array = false
 label = "ઍ"
 array = false
 
+[key.numbers]
+label = "૧૨૩"
+array = false
+swipeable = false
+opens = { screen = "numbers", return = "stay" }
+
+[key.totext]
+label = "ગુજ"
+array = false
+swipeable = false
+opens = { screen = "main", return = "stay" }
+
+[key.math]
+label = "∑"
+array = false
+swipeable = false
+opens = { screen = "math", return = "stay" }
+
+[key.phonesymbols]
+label = "*#("
+array = false
+swipeable = false
+opens = { screen = "numbers-symbols", return = "stay" }
+
+[key.allsymbols]
+label = "=\\<"
+array = false
+swipeable = false
+opens = { screen = "ચિહ્નો", return = "stay" }
+
 [screen.main]
-keys = ["@.", "ક", "ખ", "ગ", "ઘ", "ઙ", "@bksp", "@,", "@ા", "ચ", "છ", "જ", "ઝ", "ઞ", "@!", "ટ", "ઠ", "ડ", "ઢ", "ણ", "@ં", "@?", "@અ", "ત", "થ", "દ", "ધ", "ન", "@ઁ", "@।", "પ", "ફ", "બ", "ભ", "મ", "@ૅ", "@\"", "@ૃ", "ય", "ર", "લ", "વ", "શ", "@ૉ", "@'", "ષ", "સ", "હ", "ળ", "ક્ષ", "@ઃ", "@ચિહ્નો", "જ્ઞ", "શ્ર", "ત્ર", "@નુક્તો", "@રકાર", "@રેફ", "પ્ર", "@ઍ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@.", "ક", "ખ", "ગ", "ઘ", "ઙ", "@bksp", "@,", "@ા", "ચ", "છ", "જ", "ઝ", "ઞ", "@!", "ટ", "ઠ", "ડ", "ઢ", "ણ", "@ં", "@?", "@અ", "ત", "થ", "દ", "ધ", "ન", "@ઁ", "@।", "પ", "ફ", "બ", "ભ", "મ", "@ૅ", "@\"", "@ૃ", "ય", "ર", "લ", "વ", "શ", "@ૉ", "@'", "ષ", "સ", "હ", "ળ", "ક્ષ", "@ઃ", "@numbers", "જ્ઞ", "શ્ર", "ત્ર", "@નુક્તો", "@રકાર", "@રેફ", "પ્ર", "@ઍ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+
+[screen.numbers]
+keys = ["૧", "૨", "૩", "-", "૪", "૫", "૬", ",", "૭", "૮", "૯", "@bksp", "@phonesymbols", "૦", ".", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."numbers-symbols"]
+keys = ["(", "/", ")", "-", ":", "=", ",", ".", "*", ";", "#", "@bksp", "@numbers", "+", "%", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.math]
+keys = ["@totext", "@numbers", "@previous", "@space", "@globe", "@enter", "@bksp"]
+swipeable = false
+array = false
 
 [screen."નુક્તો"]
 generate = { base = "main", map = { "જ" = "ૹ" }, add = ["@઼"], others = "drop" }
@@ -197,7 +243,7 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "�
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "ર્", others = "keep" }
 
 [screen."ચિહ્નો"]
-keys = ["1", "2", "3", "૧", "૨", "૩", "+", "@bksp", "4", "5", "6", "૪", "૫", "૬", "−", "7", "8", "9", "૭", "૮", "૯", "÷", "=", "#", "0", "*", ",", "૦", ".", "x", "%", "₹", "@$", "૱", "π", "~", "૰", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@ચિહ્નો", "@", "™", "©", "®", "&", "ૐ", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["૧", "૨", "૩", "+", "@bksp", "૪", "૫", "૬", "૭", "૮", "૯", "=", "#", "*", ",", "૦", ".", "x", "%", "₹", "@$", "૱", "π", "~", "૰", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@ચિહ્નો", "@", "™", "©", "®", "&", "ૐ", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
 array = false
 
 [physical]

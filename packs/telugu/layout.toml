@@ -28,12 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 3
+version = 4
 format_version = 1
 
 [layout]
 id = "telugu"
 name = "తెలుగు"
+short_name = "తెలు"
 display_names = { en = "Telugu" }
 script = "Telu"
 languages = ["te"]
@@ -166,8 +167,53 @@ array = false
 label = "ృ"
 array = ["ౢ", "ఋ", "ృ", "ౠ", "", "", "ఽ", "", "", "ఌ"]
 
+[key.numbers]
+label = "౧౨౩"
+array = false
+swipeable = false
+opens = { screen = "numbers", return = "stay" }
+
+[key.totext]
+label = "తెలు"
+array = false
+swipeable = false
+opens = { screen = "main", return = "stay" }
+
+[key.math]
+label = "∑"
+array = false
+swipeable = false
+opens = { screen = "math", return = "stay" }
+
+[key.phonesymbols]
+label = "*#("
+array = false
+swipeable = false
+opens = { screen = "numbers-symbols", return = "stay" }
+
+[key.allsymbols]
+label = "=\\<"
+array = false
+swipeable = false
+opens = { screen = "symbols", return = "stay" }
+
 [screen.main]
-keys = ["@.", "క", "ఖ", "గ", "ఘ", "ఙ", "@bksp", "@,", "@ా", "చ", "ఛ", "జ", "ఝ", "ఞ", "@!", "ట", "ఠ", "డ", "ఢ", "ణ", "@ం", "@?", "@అ", "త", "థ", "ద", "ధ", "న", "@ఎ", "@।", "ప", "ఫ", "బ", "భ", "మ", "@ె", "@\"", "య", "ర", "ల", "వ", "శ", "@'", "ష", "స", "హ", "ళ", "క్ష", "@ః", "@symbols", "జ్ఞ", "ఱ", "@trakar", "@rafar", "@ృ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@.", "క", "ఖ", "గ", "ఘ", "ఙ", "@bksp", "@,", "@ా", "చ", "ఛ", "జ", "ఝ", "ఞ", "@!", "ట", "ఠ", "డ", "ఢ", "ణ", "@ం", "@?", "@అ", "త", "థ", "ద", "ధ", "న", "@ఎ", "@।", "ప", "ఫ", "బ", "భ", "మ", "@ె", "@\"", "య", "ర", "ల", "వ", "శ", "@'", "ష", "స", "హ", "ళ", "క్ష", "@ః", "@numbers", "జ్ఞ", "ఱ", "@trakar", "@rafar", "@ృ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+
+[screen.numbers]
+keys = ["౧", "౨", "౩", "-", "౪", "౫", "౬", ",", "౭", "౮", "౯", "@bksp", "@phonesymbols", "౦", ".", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."numbers-symbols"]
+keys = ["(", "/", ")", "-", ":", "=", ",", ".", "*", ";", "#", "@bksp", "@numbers", "+", "%", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.math]
+keys = ["@totext", "@numbers", "@previous", "@space", "@globe", "@enter", "@bksp"]
+swipeable = false
+array = false
 
 [screen.trakar]
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "్ర", others = "keep" }
@@ -176,7 +222,7 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "�
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "ర్", others = "keep" }
 
 [screen.symbols]
-keys = ["1", "2", "3", "౧", "౨", "౩", "+", "@bksp", "4", "5", "6", "౪", "౫", "౬", "−", "7", "8", "9", "౭", "౮", "౯", "÷", "=", "#", "0", "*", ",", "౦", ".", "x", "%", "₹", "@$", "√", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["౧", "౨", "౩", "+", "@bksp", "౪", "౫", "౬", "౭", "౮", "౯", "=", "#", "*", ",", "౦", ".", "x", "%", "₹", "@$", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
 array = false
 
 [physical]

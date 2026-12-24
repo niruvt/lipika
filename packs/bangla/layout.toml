@@ -28,12 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 5
+version = 6
 format_version = 1
 
 [layout]
 id = "bangla"
 name = "বাংলা"
+short_name = "বাং"
 display_names = { en = "Bangla" }
 script = "Beng"
 languages = ["bn"]
@@ -185,8 +186,53 @@ label = "ব্র"
 [key.vareph]
 label = "র্ব"
 
+[key.numbers]
+label = "১২৩"
+array = false
+swipeable = false
+opens = { screen = "numbers", return = "stay" }
+
+[key.totext]
+label = "বাং"
+array = false
+swipeable = false
+opens = { screen = "main", return = "stay" }
+
+[key.math]
+label = "∑"
+array = false
+swipeable = false
+opens = { screen = "math", return = "stay" }
+
+[key.phonesymbols]
+label = "*#("
+array = false
+swipeable = false
+opens = { screen = "numbers-symbols", return = "stay" }
+
+[key.allsymbols]
+label = "=\\<"
+array = false
+swipeable = false
+opens = { screen = "চিহ্ন", return = "stay" }
+
 [screen.main]
-keys = ["@.", "ক", "খ", "গ", "ঘ", "ঙ", "@bksp", "@,", "@া", "চ", "ছ", "জ", "ঝ", "ঞ", "@!", "ট", "ঠ", "ড", "ঢ", "ণ", "@ং", "@?", "@অ", "ত", "থ", "দ", "ধ", "ন", "@ঁ", "@।", "প", "ফ", "ব", "ভ", "ম", "@্য", "@\"", "@ৃ", "@va", "য", "র", "ল", "শ", "@'", "ষ", "স", "হ", "ৎ", "ক্ষ", "জ্ঞ", "@ঃ", "@চিহ্ন", "শ্র", "ত্র", "@নুক্তা", "@র-ফলা", "@রেফ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@.", "ক", "খ", "গ", "ঘ", "ঙ", "@bksp", "@,", "@া", "চ", "ছ", "জ", "ঝ", "ঞ", "@!", "ট", "ঠ", "ড", "ঢ", "ণ", "@ং", "@?", "@অ", "ত", "থ", "দ", "ধ", "ন", "@ঁ", "@।", "প", "ফ", "ব", "ভ", "ম", "@্য", "@\"", "@ৃ", "@va", "য", "র", "ল", "শ", "@'", "ষ", "স", "হ", "ৎ", "ক্ষ", "জ্ঞ", "@ঃ", "@numbers", "শ্র", "ত্র", "@নুক্তা", "@র-ফলা", "@রেফ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+
+[screen.numbers]
+keys = ["১", "২", "৩", "-", "৪", "৫", "৬", ",", "৭", "৮", "৯", "@bksp", "@phonesymbols", "০", ".", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."numbers-symbols"]
+keys = ["(", "/", ")", "-", ":", "=", ",", ".", "*", ";", "#", "@bksp", "@numbers", "+", "%", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.math]
+keys = ["@totext", "@numbers", "@previous", "@space", "@globe", "@enter", "@bksp"]
+swipeable = false
+array = false
 
 [screen."নুক্তা"]
 generate = { base = "main", map = { "ড" = "ড়", "ঢ" = "ঢ়", "য" = "য়" }, add = ["@়"], others = "drop" }
@@ -198,7 +244,7 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "�
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "র্", map = { "va" = "@vareph" }, others = "keep" }
 
 [screen."চিহ্ন"]
-keys = ["1", "2", "3", "১", "২", "৩", "+", "@bksp", "4", "5", "6", "৪", "৫", "৬", "−", "7", "8", "9", "৭", "৮", "৯", "÷", "=", "#", "0", "*", ",", "০", ".", "x", "%", "₹", "@$", "√", "π", "~", "৽", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@চিহ্ন", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["১", "২", "৩", "+", "@bksp", "৪", "৫", "৬", "৭", "৮", "৯", "=", "#", "*", ",", "০", ".", "x", "%", "₹", "@$", "π", "~", "৽", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@চিহ্ন", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
 array = false
 
 [physical]

@@ -28,13 +28,25 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 3
+version = 4
 
 [placement.odia]
 main_grid = "indic_main"
 symbols_grid = "indic_symbols"
 symbols_screen = "symbols"
-main = { "41" = ".", "1" = "କ", "2" = "ଖ", "3" = "ଗ", "4" = "ଘ", "5" = "ଙ", "@string/backspace" = "bksp", "42" = ",", "107" = "ା", "6" = "ଚ", "7" = "ଛ", "8" = "ଜ", "9" = "ଝ", "10" = "ଞ", "43" = "!", "11" = "ଟ", "12" = "ଠ", "13" = "ଡ", "14" = "ଢ", "15" = "ଣ", "48" = "ଂ", "44" = "?", "109" = "ଅ", "16" = "ତ", "17" = "ଥ", "18" = "ଦ", "19" = "ଧ", "20" = "ନ", "120" = "ଁ", "45" = "।", "21" = "ପ", "22" = "ଫ", "23" = "ବ", "24" = "ଭ", "25" = "ମ", "49" = "ୟ", "46" = "\"", "108" = "ୃ", "26" = "ଯ", "27" = "ର", "28" = "ଲ", "29" = "ୱ", "30" = "ଶ", "47" = "'", "31" = "ଷ", "32" = "ସ", "33" = "ହ", "34" = "ଳ", "35" = "କ୍ଷ", "50" = "ଃ", "@string/symbols" = "symbols", "36" = "ଜ୍ଞ", "37" = "ଶ୍ରୀ", "121" = "nukta", "52" = "trakar", "53" = "rafar", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
-symbols = { "110" = "1", "111" = "2", "112" = "3", "56" = "୧", "57" = "୨", "58" = "୩", "59" = "+", "@string/backspace" = "bksp", "113" = "4", "114" = "5", "115" = "6", "62" = "୪", "63" = "୫", "64" = "୬", "65" = "−", "116" = "7", "117" = "8", "118" = "9", "68" = "୭", "69" = "୮", "70" = "୯", "78" = "÷", "72" = "=", "77" = "#", "119" = "0", "75" = "*", "42" = ",", "76" = "୦", "41" = ".", "71" = "x", "82" = "%", "80" = "₹", "81" = "$", "133" = "√", "134" = "π", "91" = "~", "92" = "<", "93" = ">", "85" = "/", "86" = "\\", "105" = "{", "106" = "}", "99" = "(", "100" = ")", "125" = "[", "126" = "]", "73" = ":", "66" = ";", "61" = "॥", "67" = "_", "74" = "-", "94" = "^", "127" = "`", "79" = "|", "@string/symbols" = "symbols", "87" = "@", "83" = "™", "84" = "©", "90" = "®", "88" = "&", "95" = "ॐ", "132" = "¶", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+main = { "41" = ".", "1" = "କ", "2" = "ଖ", "3" = "ଗ", "4" = "ଘ", "5" = "ଙ", "@string/backspace" = "bksp", "42" = ",", "107" = "ା", "6" = "ଚ", "7" = "ଛ", "8" = "ଜ", "9" = "ଝ", "10" = "ଞ", "43" = "!", "11" = "ଟ", "12" = "ଠ", "13" = "ଡ", "14" = "ଢ", "15" = "ଣ", "48" = "ଂ", "44" = "?", "109" = "ଅ", "16" = "ତ", "17" = "ଥ", "18" = "ଦ", "19" = "ଧ", "20" = "ନ", "120" = "ଁ", "45" = "।", "21" = "ପ", "22" = "ଫ", "23" = "ବ", "24" = "ଭ", "25" = "ମ", "49" = "ୟ", "46" = "\"", "108" = "ୃ", "26" = "ଯ", "27" = "ର", "28" = "ଲ", "29" = "ୱ", "30" = "ଶ", "47" = "'", "31" = "ଷ", "32" = "ସ", "33" = "ହ", "34" = "ଳ", "35" = "କ୍ଷ", "50" = "ଃ", "@string/symbols" = "numbers", "36" = "ଜ୍ଞ", "37" = "ଶ୍ରୀ", "121" = "nukta", "52" = "trakar", "53" = "rafar", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+symbols = { "56" = "୧", "57" = "୨", "58" = "୩", "59" = "+", "@string/backspace" = "bksp", "62" = "୪", "63" = "୫", "64" = "୬", "68" = "୭", "69" = "୮", "70" = "୯", "72" = "=", "77" = "#", "75" = "*", "42" = ",", "76" = "୦", "41" = ".", "71" = "x", "82" = "%", "80" = "₹", "81" = "$", "134" = "π", "91" = "~", "92" = "<", "93" = ">", "85" = "/", "86" = "\\", "105" = "{", "106" = "}", "99" = "(", "100" = ")", "125" = "[", "126" = "]", "73" = ":", "66" = ";", "61" = "॥", "67" = "_", "74" = "-", "94" = "^", "127" = "`", "79" = "|", "@string/symbols" = "symbols", "87" = "@", "83" = "™", "84" = "©", "90" = "®", "88" = "&", "95" = "ॐ", "132" = "¶", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 main_land = { "38" = "ୟ", "49" = "" }
 symbols_land = { "135" = "¦", "47" = "'" }
+
+[placement.odia.screens.numbers]
+grid = "numpad_indic"
+slots = { "n1" = "୧", "n2" = "୨", "n3" = "୩", "n4" = "-", "n5" = "୪", "n6" = "୫", "n7" = "୬", "n8" = ",", "n9" = "୭", "n10" = "୮", "n11" = "୯", "n12" = "bksp", "n13" = "phonesymbols", "n14" = "୦", "n15" = ".", "n16" = "allsymbols", "@string/symbols" = "totext", "@string/emoji" = "math", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.odia.screens.numbers-symbols]
+grid = "numpad_indic"
+slots = { "n1" = "(", "n2" = "/", "n3" = ")", "n4" = "-", "n5" = ":", "n6" = "=", "n7" = ",", "n8" = ".", "n9" = "*", "n10" = ";", "n11" = "#", "n12" = "bksp", "n13" = "numbers", "n14" = "+", "n15" = "%", "n16" = "allsymbols", "@string/symbols" = "totext", "@string/emoji" = "math", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.odia.screens.math]
+grid = "numpad_indic"
+slots = { "@string/symbols" = "totext", "@string/emoji" = "numbers", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter", "n4" = "bksp" }

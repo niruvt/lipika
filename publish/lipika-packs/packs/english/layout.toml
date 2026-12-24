@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 5
+version = 6
 format_version = 1
 
 [layout]
@@ -104,8 +104,53 @@ action = "emoji"
 array = false
 swipeable = false
 
+[key.numbers]
+label = "123"
+array = false
+swipeable = false
+opens = { screen = "numbers", return = "stay" }
+
+[key.totext]
+label = "En"
+array = false
+swipeable = false
+opens = { screen = "main", return = "stay" }
+
+[key.math]
+label = "∑"
+array = false
+swipeable = false
+opens = { screen = "math", return = "stay" }
+
+[key.phonesymbols]
+label = "*#("
+array = false
+swipeable = false
+opens = { screen = "numbers-symbols", return = "stay" }
+
+[key.allsymbols]
+label = "=\\<"
+array = false
+swipeable = false
+opens = { screen = "symbols", return = "stay" }
+
 [screen.main]
-keys = ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "a", "s", "d", "f", "g", "h", "j", "k", "l", "@shift", "z", "x", "c", "v", "b", "n", "m", "@bksp", "@symbols", "@emoji", "@previous", "@space", "@globe", ".", "@enter"]
+keys = ["q", "w", "e", "r", "t", "y", "u", "i", "o", "p", "a", "s", "d", "f", "g", "h", "j", "k", "l", "@shift", "z", "x", "c", "v", "b", "n", "m", "@bksp", "@numbers", "@emoji", "@previous", "@space", "@globe", ".", "@enter"]
+
+[screen.numbers]
+keys = ["1", "2", "3", "-", "4", "5", "6", ",", "7", "8", "9", "@bksp", "@phonesymbols", "0", ".", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter", "/"]
+swipeable = false
+array = false
+
+[screen."numbers-symbols"]
+keys = ["(", "/", ")", "-", ":", "=", ",", ".", "*", ";", "#", "@bksp", "@numbers", "+", "%", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter", "@"]
+swipeable = false
+array = false
+
+[screen.math]
+keys = ["@totext", "@numbers", "@previous", "@space", "@globe", "@enter", ".", "@bksp"]
+swipeable = false
+array = false
 
 [screen.shifted]
 generate = { base = "main", transform = "uppercase" }

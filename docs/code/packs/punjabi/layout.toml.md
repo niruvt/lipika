@@ -34,20 +34,24 @@ License, version 3 or (at your option) any later version, as stated above.
 
 The Punjabi (Gurmukhi) layout (milestones 5d and its follow-up): designed fresh in our model after the old Swarachakra. It lists which keys each screen has and what they type; placement is the shell's. After the licence header, `version = N` is the pack's version, shared by every hand-written file of the pack (spec §3.1g); the core ignores it.
 
-## [layout] (L34–L41)
+## [layout] (L34–L42)
 ID `punjabi`, the native name with an English display name, the ISO 15924 script code, left to right, no swipe. No `backspace` is declared, so the default comes from Unicode (spec §6.1). Wheel angles are not part of the layout: the shell sends them with `SetWheel` (the original orientation is 0°, element 0 straight up). `languages = ["pa"]` names the languages whose CLDR exemplar characters the coverage check looks for (spec §3.1d).
 
-## [defaults] and [array.matras] (L43–L48)
+## [defaults] and [array.matras] (L44–L49)
 Every key gets the `matras` array unless it says otherwise: the old wheel's ten signs in `append` mode, so a swipe types the consonant followed by the sign, and a tap the bare consonant.
 
-## Key tables (L50–L162)
+## Key tables (L51–L193)
 Keys whose text is clear are named by that text (`[key."."]`, `[key."।"]`); the screens and the keys that open them have native names where a native speaker confirmed them, English ones otherwise (`docs/gaps.md`, "Names for native-speaker review"). Punctuation and signs have `array = false`, so they type their label and open no wheel. The matra key types the aa sign alone and offers every sign of the consonant array; the vowel key types the first independent vowel and offers the others. The `੍` key types the bare virama ੍; its array adds ੑ and ੵ. The danda and quote keys keep the old 10-element arrays with their few entries first. The symbols key toggles the symbols screen. Dash and currency carry their arrays on the symbols screen. Backspace, space (long-press: the list of layouts, `ShowLayouts`), enter, the globe key (next layout, drawn ▸ right of space) and `previous` (previous layout, ◂ left of space, A6) are action keys. The । key offers ੴ at element 1, and the ੍ key offers ੳ, ੲ and ੍ਹ at elements 3–5; both await a Punjabi speaker's review (`docs/gaps.md`, item 27). The `emoji` key (action `emoji`) opens the emoji screen; the shell places it at the left end of the space bar, as wide as the globe key (user decision, M8c). Since A8 the main screen also lists the pairin ha ੍ਹ (without a chakra), a key that only the landscape grid places, as in Swarachakra.
 
-## Main screen (L164–L165)
+## Main screen (L195–L196)
 The set of keys on the starting screen: punctuation and quotes, the vowel and matra keys, the five vargas, the remaining consonants, the signs, the conjunct keys, the screen keys and the action keys. There are no rows or gaps: where each key sits, in the old hive grid, is the shell's geometry file's business (spec §3.1). Element 0 of every consonant array is addak ੱ instead of a halant, so there is no halant preview. The signs are bindi ਂ, adhak-bindi ਁ, tippi ੰ and visarga ਃ; ਸ਼, ੜ and ਲ਼ are letters, and the pairin keys ੍ਯ ੍ਰ ੍ਵ have no array. The bare nukta mark ਼ is a key of its own. There are no trakar, rafar or nukta screens.
 
-## Symbols screen `symbols` (L167–L169)
+## Symbols screen `symbols` (L213–L215)
 The old symbols page as a set of keys, without arrays except on dash, currency: the ASCII digits beside the script's own digits, arithmetic signs, brackets and other symbols, then the symbols key (back to the letters), the two layout arrows, space and enter. Symbols this script lacks are simply absent. Since A8 `;` and `x` replace `"` and `×`, as in Swarachakra, and the screen also lists `¦` and `'`, which only the landscape grid places.
 
-## [physical] (L171–L173)
+## [physical] (L217–L219)
 On a physical keyboard the layout types the Enhanced InScript layout of IS 16350:2016 (milestone E1): its four levels (plain, Shift, AltGr, AltGr with Shift) are the screens in `imported/physical.toml`. A consonant key there opens its chakra, so the vowel signs can also be chosen with the arrows, the numpad or chords; vowel-sign and other keys type their own text.
+
+## Numbers, phone-symbols and math screens (L198–L211)
+Since K1 (stage 1 preview): the keys `numbers` (the language's digits one to three, opening the numbers screen), `totext` (the layout's short name, back to the letters), `math` (`∑`, opening the math screen), `phonesymbols` (`*#(`) and `allsymbols` (`=\<`, the full symbols screen) are defined with the other keys, and the home screen's symbols key gives way to `numbers`. The numbers screen holds the language's own digits and `- , .`; the phone-symbols screen `( / ) - : = , . * ; # + %`; the math screen only the space row and backspace. None of their keys has a chakra or takes part in swiping. The symbols screen no longer has the ASCII digits or the signs that are only math (`− ÷ √`): those live on the math keyboard, and the native digits stay.
+

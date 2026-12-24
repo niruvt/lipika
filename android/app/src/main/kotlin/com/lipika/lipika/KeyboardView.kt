@@ -93,6 +93,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val cells = ArrayList<RectF>()
     private var cellItems: List<StripItem> = emptyList()
     private val emojiPanel = EmojiPanel(this)
+    private val mathPanel = MathPanel(this)
+    private var mathRect: RectF? = null
     private var emojiAll: JSONArray? = null
 
     private class StripItem(val label: String, val pick: ((Engine, Long) -> List<Action>)?)
@@ -286,6 +288,19 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             out.add(if (previewed) drawnKey.copy(label = previewPrefix + drawnKey.text, lead = previewPrefix) else drawnKey)
         }
         keys = out
+        mathRect = if (screen != MATH_SCREEN) null else {
+            val pad = slots.values.filter { PAD_SLOT.matches(it.id) }
+            if (pad.isEmpty()) {
+                null
+            } else {
+                RectF(
+                    pad.minOf { it.x } * viewWidth,
+                    top + pad.minOf { it.y } * height,
+                    pad.maxOf { it.x + it.w } * viewWidth,
+                    top + pad.maxOf { it.y + it.h } * height,
+                )
+            }
+        }
     }
 
     private fun spaceLeft(slots: Map<String, Slot>, slotOfKey: Map<String, String>, viewWidth: Float): Float {
@@ -458,6 +473,17 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         }
         if (strip(event, engine, t)) {
             return true
+        }
+        val math = mathRect
+        if (math != null && (mathPanel.tracking || (event.actionMasked == MotionEvent.ACTION_DOWN && math.contains(event.x, event.y)))) {
+            val blocked = keys.firstOrNull { it.rect.contains(event.x, event.y) } != null && !mathPanel.tracking
+            if (!blocked) {
+                mathPanel.touch(event, math, keys.map { it.rect })?.let { text ->
+                    host.apply(listOf(Action(ActionKind.COMMIT, 0, 0, text.toByteArray(Charsets.UTF_8))))
+                }
+                invalidate()
+                return true
+            }
         }
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             val origin = IntArray(2)
@@ -647,6 +673,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             drawChoices(canvas)
             return
         }
+        mathRect?.let { mathPanel.draw(canvas, it, keys.map { k -> k.rect }, theme, labels) }
         val pressed = state?.str("pressed") ?: ""
         val half = strokePaint.strokeWidth / 2f
         for (key in keys) {
@@ -775,6 +802,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val MENU_CORNER_DP = 16f
         private const val MENU_ELEVATION_DP = 8f
         private val ARROW_SLOTS = listOf("@string/previous_layout", "@string/next_layout")
+        private const val MATH_SCREEN = "math"
+        private val PAD_SLOT = Regex("n[0-9]+")
         private const val SHIFT_GLYPH = "⇧"
         private const val TRAIL_WIDTH = 8f
         private val ACTION_GLYPHS = mapOf(

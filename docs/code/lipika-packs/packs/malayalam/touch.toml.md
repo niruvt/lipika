@@ -44,3 +44,7 @@ Since A8: symbols slots 66 and 71 hold `;` and `x`, as in Swarachakra (the user'
 
 ## [wheel.malayalam] (L41–L42)
 Wheel data for this layout's chakras, sent to the core with `SetWheel`: `per_key` start-angle overrides.
+
+## numbers, numbers-symbols and math placements (L44–L54)
+Since K1 (stage 1 preview) the home screen's symbols slot holds the numbers key, labelled with the language's own digits, and three screens sit on the `numpad` grid, whose pad keys `n1`–`n16` lie above the home grid's own space row. The numbers screen follows AOSP's number pad: `1 2 3 -`, `4 5 6 ,`, `7 8 9 ⌫`, then `*#(` (phone symbols), `0`, `.` and `=\<` (the language's full symbols screen); its space row has the back-to-text key in the numbers key's place and the `∑` math key in the emoji key's place. The phone-symbols screen follows AOSP's phone symbols: `( / ) -`, `: = , .`, `* ; # ⌫`, then the numbers key, `+`, `%` and `=\<`. The math screen keeps only the space row, with the numbers key in the math key's place, and backspace at `n4`; the app draws the math panel over the rest.
+

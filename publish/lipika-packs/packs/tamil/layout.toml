@@ -28,12 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 3
+version = 4
 format_version = 1
 
 [layout]
 id = "tamil"
 name = "தமிழ்"
+short_name = "தமி"
 display_names = { en = "Tamil" }
 script = "Taml"
 languages = ["ta"]
@@ -144,11 +145,56 @@ array = false
 action = "emoji"
 array = false
 
+[key.numbers]
+label = "௧௨௩"
+array = false
+swipeable = false
+opens = { screen = "numbers", return = "stay" }
+
+[key.totext]
+label = "தமி"
+array = false
+swipeable = false
+opens = { screen = "main", return = "stay" }
+
+[key.math]
+label = "∑"
+array = false
+swipeable = false
+opens = { screen = "math", return = "stay" }
+
+[key.phonesymbols]
+label = "*#("
+array = false
+swipeable = false
+opens = { screen = "numbers-symbols", return = "stay" }
+
+[key.allsymbols]
+label = "=\\<"
+array = false
+swipeable = false
+opens = { screen = "symbols", return = "stay" }
+
 [screen.main]
-keys = ["@.", "க", "ங", "ச", "ஞ", "ட", "@bksp", "@,", "@ா", "ண", "த", "ந", "ப", "ம", "@!", "ய", "ர", "ல", "வ", "ழ", "@'", "@?", "@அ", "ள", "ற", "ன", "@ஃ", "@\"", "@symbols", "ஜ", "ஶ", "ஷ", "ஸ", "ஹ", "க்ஷ", "@ஸ்ரீ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@.", "க", "ங", "ச", "ஞ", "ட", "@bksp", "@,", "@ா", "ண", "த", "ந", "ப", "ம", "@!", "ய", "ர", "ல", "வ", "ழ", "@'", "@?", "@அ", "ள", "ற", "ன", "@ஃ", "@\"", "@numbers", "ஜ", "ஶ", "ஷ", "ஸ", "ஹ", "க்ஷ", "@ஸ்ரீ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+
+[screen.numbers]
+keys = ["௧", "௨", "௩", "-", "௪", "௫", "௬", ",", "௭", "௮", "௯", "@bksp", "@phonesymbols", "௦", ".", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen."numbers-symbols"]
+keys = ["(", "/", ")", "-", ":", "=", ",", ".", "*", ";", "#", "@bksp", "@numbers", "+", "%", "@allsymbols", "@totext", "@math", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.math]
+keys = ["@totext", "@numbers", "@previous", "@space", "@globe", "@enter", "@bksp"]
+swipeable = false
+array = false
 
 [screen.symbols]
-keys = ["1", "2", "3", "௧", "௨", "௩", "+", "@bksp", "4", "5", "6", "௪", "௫", "௬", "−", "7", "8", "9", "௭", "௮", "௯", "÷", "=", "#", "0", "*", ",", "௦", ".", "x", "%", "₹", "@$", "√", "π", "~", "ௐ", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "௺", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "@௰", "@fractions", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["௧", "௨", "௩", "+", "@bksp", "௪", "௫", "௬", "௭", "௮", "௯", "=", "#", "*", ",", "௦", ".", "x", "%", "₹", "@$", "π", "~", "ௐ", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "௺", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "@௰", "@fractions", "¦", "'", "@previous", "@globe", "@emoji", "@space", "@enter"]
 array = false
 
 [screen.fractions]

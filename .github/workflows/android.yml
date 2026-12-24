@@ -139,6 +139,8 @@ jobs:
 
       - name: APK
         id: gradle
+        env:
+          LIPIKA_PREVIEW: "1"
         run: |
           cd android
           gradle --no-daemon --console=plain assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"

@@ -45,3 +45,6 @@ Since A8 (version 3) the symbols screen follows the modern Swarachakra and uses 
 ## [placement.english.screens.more-symbols] (L40–L42)
 The more-symbols screen on the same letter grid: `` _ + = ` ; | £ € ₹ \ `` on the top row, `{ } [ ] © ® ™ < >` on the second, and on the third `@#$` in the shift slot (back to the symbols screen), then `^ · ~ : , ! ?`. The full stop, space row and `ABC` stay where they are on the symbols screen.
 
+## numbers, numbers-symbols and math placements (L44–L54)
+Since K1 (stage 1 preview) the home screen's symbols slot holds the numbers key, labelled with the language's own digits, and three screens sit on the `numpad` grid, whose pad keys `n1`–`n16` lie above the home grid's own space row. The numbers screen follows AOSP's number pad: `1 2 3 -`, `4 5 6 ,`, `7 8 9 ⌫`, then `*#(` (phone symbols), `0`, `.` and `=\<` (the language's full symbols screen); its space row has the back-to-text key in the numbers key's place and the `∑` math key in the emoji key's place. The phone-symbols screen follows AOSP's phone symbols: `( / ) -`, `: = , .`, `* ; # ⌫`, then the numbers key, `+`, `%` and `=\<`. The math screen keeps only the space row, with the numbers key in the math key's place, and backspace at `n4`; the app draws the math panel over the rest.
+
