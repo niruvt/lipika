@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 9
+version = 10
 format_version = 1
 
 [layout]
@@ -138,11 +138,6 @@ opens = { screen = "ৰ-ফলা" }
 label = "ৰ্◌"
 array = false
 opens = { screen = "ৰেফ" }
-
-[key."চিহ্ন"]
-label = "১২৩"
-array = false
-opens = { screen = "চিহ্ন", return = "toggle" }
 
 [key."-"]
 label = "-"
