@@ -157,3 +157,30 @@ fn zwnj_stays_inside_a_word() {
         ["می\u{200C}خواهم", "رفت"]
     );
 }
+
+#[test]
+fn generated_arabic_script_layouts_get_their_own_digits_and_direction() {
+    let letters: Vec<String> = ('\u{0627}'..='\u{064A}')
+        .filter(|c| c.is_alphabetic())
+        .map(|c| format!("\"{c}\""))
+        .collect();
+    for (language, one) in [("ur", "۱"), ("ar", "١")] {
+        let profile = format!(
+            "format_version = 1\nid = \"test\"\nname = \"ٹیسٹ\"\nscript = \"Arab\"\nlanguages = [\"{language}\"]\ntemplate = \"alphabet\"\ncharacters = [{}]\n",
+            letters.join(", ")
+        );
+        let generated =
+            lipika_core::generate::generate(profile.as_bytes()).expect("profile accepted");
+        let layout = &generated
+            .files
+            .iter()
+            .find(|(n, _)| n == "layout.toml")
+            .expect("layout")
+            .1;
+        let parsed = parse_layout(layout.as_bytes()).expect("generated layout parses");
+        assert_eq!(parsed.value.direction, TextDirection::Rtl);
+        let symbols = &parsed.value.screens["symbols"];
+        assert!(symbols.key(one).is_some(), "{language}: {one}");
+        assert!(symbols.key("1").is_none(), "{language}: no ASCII one");
+    }
+}

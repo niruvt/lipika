@@ -172,12 +172,33 @@ class Labels(private val fonts: LabelFonts, private val script: String) {
             return
         }
         val parts = segments(text, paint)
-        var x = cx - measure(text, paint) / 2f
+        val half = measure(text, paint) / 2f
+        val rtl = rightToLeft(text)
+        var x = if (rtl) cx + half else cx - half
         for ((part, pick) in parts) {
             configure(work, paint, pick)
-            canvas.drawText(part, x, baseline, work)
-            x += work.measureText(part)
+            val width = work.measureText(part)
+            if (rtl) {
+                x -= width
+                canvas.drawText(part, x, baseline, work)
+            } else {
+                canvas.drawText(part, x, baseline, work)
+                x += width
+            }
         }
+    }
+
+    private fun rightToLeft(text: String): Boolean {
+        var i = 0
+        while (i < text.length) {
+            val c = text.codePointAt(i)
+            when (Character.getDirectionality(c)) {
+                Character.DIRECTIONALITY_RIGHT_TO_LEFT, Character.DIRECTIONALITY_RIGHT_TO_LEFT_ARABIC -> return true
+                Character.DIRECTIONALITY_LEFT_TO_RIGHT -> return false
+            }
+            i += Character.charCount(c)
+        }
+        return false
     }
 
     companion object {

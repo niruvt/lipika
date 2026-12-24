@@ -48,3 +48,6 @@ Shadda after fatha is already in canonical order and is simply typed; fatha afte
 
 ## zwnj_stays_inside_a_word (L153–L159)
 A Persian word with a zero-width non-joiner (half space) counts as one word.
+
+## generated_arabic_script_layouts_get_their_own_digits_and_direction (L161–L186)
+The generator makes an alphabet layout from the Arabic letters twice: for Urdu its symbols screen has the extended Arabic-Indic one ۱, for Arabic the Arabic-Indic one ١, never the ASCII 1, and both layouts are right to left without saying so.

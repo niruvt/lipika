@@ -789,20 +789,52 @@ fn indic_numbers(profile: &Profile, digits: &[String], marks: &[String]) -> Scre
     out
 }
 
+fn native_digits(profile: &Profile) -> Option<u32> {
+    let extended = ["ur", "fa", "ks", "ps", "sd", "pa", "bal"];
+    match profile.script.as_str() {
+        "Arab"
+            if profile
+                .languages
+                .iter()
+                .any(|l| extended.contains(&l.split('-').next().unwrap_or(""))) =>
+        {
+            Some(0x06F0)
+        }
+        "Arab" => Some(0x0660),
+        _ => None,
+    }
+}
+
 fn latin_numbers(profile: &Profile, letters: &[char]) -> Screens {
     let abc: String = letters
         .iter()
         .take(3)
         .flat_map(|c| c.to_uppercase())
         .collect();
+    let zero = native_digits(profile);
+    let digit = |e: &str| -> String {
+        match (zero, e.parse::<u32>()) {
+            (Some(z), Ok(d)) if e.len() == 1 => {
+                char::from_u32(z + d).map_or(e.to_string(), String::from)
+            }
+            _ => e.to_string(),
+        }
+    };
+    let label: String = ["1", "2", "3"].iter().map(|d| digit(d)).collect();
+    let native = |items: &[(&str, &str)]| -> Vec<(String, String)> {
+        items
+            .iter()
+            .map(|(slot, e)| ((*slot).to_string(), digit(e)))
+            .collect()
+    };
     let mut out = Screens::default();
-    out.opener("symbols", "123", "symbols", "toggle");
+    out.opener("symbols", &label, "symbols", "toggle");
     out.opener("abc", &abc, "main", "stay");
     out.opener("more", "<~+", "more-symbols", "stay");
     out.opener("less", "@#$", "symbols", "stay");
     out.opener("math", "∑", "math", "stay");
-    out.opener("tosymbols", "123", "symbols", "stay");
-    out.screen(&profile.id, "symbols", "latin", &pairs(&LATIN_SYMBOLS));
+    out.opener("tosymbols", &label, "symbols", "stay");
+    out.screen(&profile.id, "symbols", "latin", &native(&LATIN_SYMBOLS));
     out.screen(&profile.id, "more-symbols", "latin", &pairs(&LATIN_MORE));
     out.screen(&profile.id, "math", "numpad_latin", &pairs(&LATIN_MATH));
     out
