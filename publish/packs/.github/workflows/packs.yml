@@ -142,7 +142,7 @@ jobs:
             rm -f "$community_key"
             if [ "$community_signed" = true ] && [ -f keys/community-public-key.hex ] \
               && [ "$(tr -d ' \n' < keys/community-public-key.hex)" != "$community_public" ]; then
-              echo "The community secret's public key differs from keys/community-public-key.hex."
+              echo "The community secret's public key differs from keys/community-public-key.hex: the secret's public key is $community_public."
               exit 1
             fi
             if [ "${PUBLISH}" = true ] && [ "$community_signed" != true ]; then
@@ -168,7 +168,7 @@ jobs:
             python3 -I scripts/pack-build.py zip "$RUNNER_TEMP/bundles" "$RUNNER_TEMP/dist"
             rm -f "$key"
             if [ "$signed" = true ] && [ "$(tr -d ' \n' < keys/pack-public-key.hex)" != "$public" ]; then
-              echo "The secret's public key differs from keys/pack-public-key.hex."
+              echo "The secret's public key differs from keys/pack-public-key.hex: the secret's public key is $public."
               exit 1
             fi
             echo "PUBLIC_KEY=$public" >> "$GITHUB_ENV"
