@@ -30,16 +30,16 @@ copyright does hold, lipika is distributed under the GNU General Public
 License, version 3 or (at your option) any later version, as stated above.
 -->
 
-# Proposal: Urdu and Kashmiri layouts, and the shared Arabic-script screens
+# Proposal: Urdu and Kashur layouts, and the shared Arabic-script screens
 
 Status: draft for the user's review (24 Dec 2026). Nothing is built from it until approved; it needs RT1 first.
-Sources: r12a's Urdu and Kashmiri orthography notes; the Unicode proposals for U+0620 and U+065F; the NLA and CRULP Urdu layouts, consulted for long-press sets only.
+Sources: r12a's Urdu and Kashur orthography notes; the Unicode proposals for U+0620 and U+065F; the NLA and CRULP Urdu layouts, consulted for long-press sets only.
 
 ## Shared by every Arabic-script layout
 
 Only the home screen differs per language. The other screens follow the K1 policy (home → numbers → math):
 
-1. **Numbers screen** (AOSP-style pad): the language's digits (Urdu and Kashmiri: ۰–۹, U+06F0–06F9, Urdu forms through F1); the numbers key reads `۱۲۳`.
+1. **Numbers screen** (AOSP-style pad): the language's digits (Urdu and Kashur: ۰–۹, U+06F0–06F9, Urdu forms through F1); the numbers key reads `۱۲۳`.
 2. **Punctuation and symbols** (from the numbers screen): ، ؛ ؟ ۔ (Urdu full stop U+06D4) ٫ ٬ ٪ « » ‹ › ٭, then all printable ASCII as on every layout.
 3. **Marks**: zabar ◌َ, zer ◌ِ, pesh ◌ُ, tanwin ◌ً ◌ٍ ◌ٌ, shadda ◌ّ, jazm ◌ْ, khari zabar ◌ٰ, maddah ◌ٓ, hamza above ◌ٔ and below ◌ٕ, wavy hamza below ◌ٟ, inverted damma ◌ٗ, small v above ◌ٚ, subscript alef ◌ٖ; each drawn on a dotted circle.
 4. **All letters**, by base-shape family, for any Arabic-script language (Sindhi, Pashto, Persian, Arabic letters included), so a rare letter is always reachable.
@@ -63,9 +63,9 @@ Letters in the order Urdu children learn them (حروفِ تہجی), each family
 - Swipe and suggestions need an Urdu word list: fetched under the policy, licence checked.
 - Font: Awami Nastaliq.
 
-## Kashmiri: chakra
+## Kashur: chakra
 
-Kashmiri writes every vowel, so it gets a chakra like the Indic layouts. Consonants in alphabet order (ا ب پ ت ٹ ث ج چ ح خ د ڈ ذ ر ڑ ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن و ہ ھ ء ی ؠ ے), laid out on the hive grid; ھ, ں, ؠ and the marks key also as plain keys.
+Kashur writes every vowel, so it gets a chakra like the Indic layouts. Consonants in alphabet order (ا ب پ ت ٹ ث ج چ ح خ د ڈ ذ ر ڑ ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن و ہ ھ ء ی ؠ ے), laid out on the hive grid; ھ, ں, ؠ and the marks key also as plain keys.
 
 **Each consonant's wheel** (medial forms per r12a; C = the consonant):
 
@@ -80,16 +80,16 @@ Kashmiri writes every vowel, so it gets a chakra like the Indic layouts. Consona
 | ə | C + ◌ٔ | | əː | C + ٲ |
 | ɔ | C + ۄ | | ɔː | C + ۄا |
 
-- **Directions:** each vowel sits where its nearest Devanagari vowel sign sits on the Swarachakra wheel (a ↔ ा …), so Indic and Kashmiri wheels agree; to confirm the order against a Kashmiri primer and a native reader.
+- **Directions (user decision):** Kashur's own order, as its primers teach it: read the Central Institute of Indian Languages' Kashmiri (Perso-Arabic) primer (ciil.gov.in, `primers/Kashmiri_(Perso-Arabic)_Primer.pdf`) and lay the wheel out in that order, clockwise from the start angle; a native reader confirms it.
 - **Initial vowels** come from the alef key's wheel: اَ آ اِ ایٖ إ اٟ اُ اوٗ ایٚ ای اوٚ او أ ٲ اۄ اۄا.
-- **Final forms** differ at the end of a word: iː is ی without the subscript alef, e is ے◌ٚ, eː is ے. Proposal: the layout lists these rewrites, and the core applies them when a word ends (space, punctuation, enter). This is a small new core feature that needs approval; without it, the user types ے by hand.
+- **Final forms** differ at the end of a word: iː is ی without the subscript alef, e is ے◌ٚ, eː is ے. The layout lists these rewrites, and the core applies them when a word ends (space, punctuation, enter) (approved by the user).
 - **Nasalisation:** ن + ◌ْ inside a word, ں at the end (key).
 - **Encoding:** decomposed و◌ٚ and ی◌ٚ, as r12a recommends, not the precomposed ۆ ێ; never the deprecated ٳ (U+0673).
 - **No swipe:** good word lists are scarce. Suggestions stay on if a list is found.
-- **Font:** Awami Nastaliq if it draws ؠ, ◌ٟ, ٲ and ۄ correctly. Few Nastaliq fonts support Kashmiri (W3C gap analysis); Noto Nastaliq Urdu added it in 2022, so it is the fallback. Test before choosing.
+- **Font:** Awami Nastaliq (supports Kashur fully, Graphite only, see GR1); Noto Nastaliq Urdu (OpenType, Kashur since 2022) where Graphite is not available.
 
-## Open points for the user
+## Decided (user, 24 Dec 2026)
 
-1. Is 11 keys a row acceptable for Urdu, or should ث ذ ص ض ظ (Arabic loan letters) move to long-press on their family's base letter, giving 10 a row?
-2. Kashmiri wheel directions: follow Swarachakra's matra positions (proposed), or a Kashmiri primer's own order?
-3. Approve the word-final rewrite in the core for Kashmiri?
+- The language is called **Kashur** everywhere (pack id `kashur`, native name کٲشُر).
+- Kashur's wheel follows its primers' order; word-final rewrites in the core are approved.
+- Open: 11 keys a row for Urdu, or the Arabic loan letters on long-press (to see in the preview).

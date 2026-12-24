@@ -86,6 +86,8 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | W1 | Chakra wheel: size follows the keys, and only a wheel whose letters would be cut off is moved, towards the opposite corner, while the swipe still starts at the key (see "Milestone W1") | "Milestone W1" below; §5 geometry | tests; on device | done |
 | E1 | Smart enter: the field's action (Go, Search, Send, Next, Done) instead of a line break where the field asks for it (see "Milestone E1") | "Milestone E1" below; §5 | tests; on device | done |
 | RT1 | Right-to-left and Arabic script support in core and Android, before any Arabic-script layout (see "Milestone RT1") | "Milestone RT1" below; §3, §5, §6 | tests; on device | in progress |
+| GR1 | Graphite fonts in the Android shell: Awami Nastaliq drawn properly in lipika's own keys, previews and suggestions (see "Milestone GR1") | "Milestone GR1" below | tests; on device | todo |
+| U1 | Urdu and Kashur packs and the shared Arabic-script screens, after RT1 and GR1 (see `docs/layouts-urdu-kashur.md`) | that proposal; §3, §6 | tests; preview on device | todo |
 | K1 | Math keyboard (built in, like emoji), numbers pad, math-only symbols and Latin digits off the language layouts; preview build first (see "Milestone K1") | "Milestone K1" below; §3.1g | user's approval of the preview on a phone; tests | done |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
 | R2 | F-Droid ready: plain and bundle apps buildable by F-Droid from source (see "Milestone R2") | "Milestone R2" below | F-Droid recipe builds in CI; user submits | todo |
@@ -556,8 +558,8 @@ Study first and report what is needed, then implement: UAX #9 (bidi), UTR #53 (A
 2. **Cursor:** arrow keys move visually on right-to-left layouts; the core's text before the cursor stays in logical order.
 3. **Marks:** combining marks (harakat, hamza above and below, wavy hamza, honorific marks) are labelled on a dotted circle (U+25CC); typed marks are put into canonical order, and the core emits the composed letters (NFC: آ, أ, ۂ, ۓ …).
 4. **Joining controls:** ZWNJ (Persian half space) and tatweel as keys where a language needs them; ZWNJ counts as part of a word for suggestions and swipe.
-5. **Digits:** each language's own digits on its numbers screen and its numbers key label: Urdu and Kashmiri (and Persian) U+06F0–06F9 with the Urdu forms ۴ ۶ ۷ through the forced language forms of F1 (Persian gets its own forms the same way); Arabic U+0660–0669.
-6. **Fonts:** Awami Nastaliq for Urdu, Kashmiri and Persian, Amiri for Arabic, in the respective packs; the user adds the font files (SIL Open Font License). Nastaliq is tall: the suggestion bar, previews and key labels take their height from the font's own metrics, so nothing is cut off.
+5. **Digits:** each language's own digits on its numbers screen and its numbers key label: Urdu and Kashur (and Persian) U+06F0–06F9 with the Urdu forms ۴ ۶ ۷ through the forced language forms of F1 (Persian gets its own forms the same way); Arabic U+0660–0669.
+6. **Fonts:** Awami Nastaliq for Urdu, Kashur and Persian, Amiri for Arabic, in the respective packs; the user adds the font files (SIL Open Font License). Nastaliq is tall: the suggestion bar, previews and key labels take their height from the font's own metrics, so nothing is cut off.
 7. **Swipe and suggestions** on right-to-left grids: path matching does not depend on direction; tests with Arabic-script words.
 8. Tests for each item; the look as not checked on a device.
 
@@ -580,6 +582,15 @@ The enter key always commits a line break. A browser's address bar turns it into
 3. The enter key shows the action as a translatable label or icon (Go, Search, Send, Next, Done); `newline` keeps today's icon.
 4. Long-press on enter types a line break in a multi-line field even when it has an action.
 5. Tests in the core for each behaviour; the shell's mapping of `imeOptions` as a unit test; the look and real apps (browser address bar, messenger send, search fields, forms with Next) as not checked on a device.
+
+## Milestone GR1: Graphite fonts (after RT1; user decision, 24 Dec 2026)
+
+Awami Nastaliq is a Graphite-only font; Android's own text stack shapes with HarfBuzz without Graphite, so it draws Awami unjoined. lipika draws its keyboard itself, so it can shape its own text:
+1. Bundle HarfBuzz built with graphite2 in the Android shell (NDK, every ABI). Check both licences in their sources first (HarfBuzz: MIT-style; graphite2: read its licence file, keep only a GPL-3.0-compatible option).
+2. A font with a Graphite table (`Silf`) is shaped by this HarfBuzz with Graphite; others keep the platform path. Glyph runs are drawn with `Canvas.drawGlyphs` (Android 12+); on older Android the OpenType fallback (Noto Nastaliq Urdu) is used.
+3. Applies to what lipika draws: key labels, wheels, previews, suggestions. Text in other apps is drawn by those apps; say so in the font settings ("in lipika's keyboard only").
+4. The core is untouched. Size and speed: report the APK growth and the time to shape a key label; shape results are cached per label.
+5. Tests: a Graphite font is detected; a known Urdu word gives Awami's joined glyph sequence (compare with a reference shaped in CI by HarfBuzz with Graphite); fallback below Android 12.
 
 ## Milestone K1: math keyboard and numbers pad (after F2; user decision, 24 Dec 2026)
 

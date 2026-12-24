@@ -42,7 +42,7 @@ Rule (user): every layout follows the script's own system as natives learn it (l
 
 Shared by all Arabic-script languages: every screen except the home screen.
 - **Letters:** all Arabic-block letters arranged by *rasm* (base shape) families, the order every Arabic-script alphabet is taught in (ب پ ت ٹ ث …), with long-press variants; covers letters of every language below.
-- **Marks:** harakat, tanwin, shadda, sukun/jazm, superscript alef, hamza above and below, wavy hamza, inverted damma, small v, Quranic marks as far as useful. The small honorific marks (ؐ ؑ ؒ ؓ) and the takhallus sign ؔ are a South Asian habit (Urdu, Sindhi, Punjabi, Kashmiri, Pashto in Pakistan); they sit on those languages' screens only.
+- **Marks:** harakat, tanwin, shadda, sukun/jazm, superscript alef, hamza above and below, wavy hamza, inverted damma, small v, Quranic marks as far as useful. The small honorific marks (ؐ ؑ ؒ ؓ) and the takhallus sign ؔ are a South Asian habit (Urdu, Sindhi, Punjabi, Kashur, Pashto in Pakistan); they sit on those languages' screens only.
 - **Religious and textual signs:** ﷽ (basmala), ﷲ, ﷺ, ﷻ, ﷾, ﷿, the honorific ligatures of U+FD40–FD4F (Unicode 14), ۞ (rub el hizb), ۩ (place of prostration), ؎ (verse sign), ؏ (misra sign), plus ﷼ (rial). Shown only where the language's font draws them.
 - **Punctuation and controls:** ، ؛ ؟ ۔ ٫ ٬ « » ‹ ›, ZWNJ, tatweel, RLM/LRM.
 - **Numbers screen** per the K1 policy, in each language's digits.
@@ -52,7 +52,7 @@ Home screens (one per language; the base letters differ). Standards found: Urdu 
 | Language | Letters beyond Urdu's | Method |
 |---|---|---|
 | **Urdu** | — (39 letters, rasm order: ا ب پ ت ٹ ث ج چ ح خ د ڈ ذ ر ڑ ز ژ س ش ص ض ط ظ ع غ ف ق ک گ ل م ن ں و ہ ھ ء ی ے) | grid + swipe; four rows of 11, 11, 11, 6 + backspace; آ ۂ ؤ ئ ۓ and marks on long-press |
-| **Kashmiri** | ٲ ٳ ۄ ۆ ێ ؠ and obligatory vowel marks (hamza above, wavy hamza below, inverted damma …) | chakra: each consonant's wheel holds its vowel signs, in the order Kashmiri primers teach (to confirm with a native source); grid for the rest |
+| **Kashur** | ٲ ٳ ۄ ۆ ێ ؠ and obligatory vowel marks (hamza above, wavy hamza below, inverted damma …) | chakra: each consonant's wheel holds its vowel signs, in the order Kashur primers teach (to confirm with a native source); grid for the rest |
 | **Punjabi (Shahmukhi)** | ݨ ڵ (and aspirates written with ھ) | grid + swipe, Urdu's home with these added |
 | **Saraiki** | ٻ ڄ ݙ ڳ (implosives), ݨ | grid + swipe, Shahmukhi's home plus these |
 | **Hindko** | close to Shahmukhi | grid + swipe |
@@ -63,7 +63,7 @@ Home screens (one per language; the base letters differ). Standards found: Urdu 
 | **Persian (Dari)** | پ چ ژ گ; ZWNJ essential; standard ISIRI 9147 | grid + swipe, ZWNJ key on the home screen |
 | **Arabic** | — | grid + swipe; standard Arabic layout as reference |
 
-Fonts: Awami Nastaliq for Urdu, Kashmiri and Persian; Amiri for Arabic (RT1).
+Fonts: Awami Nastaliq for Urdu, Kashur and Persian; Amiri for Arabic (RT1).
 
 ## South and Southeast Asia
 
