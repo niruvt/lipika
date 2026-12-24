@@ -594,7 +594,7 @@ Goal: F-Droid builds each app from source, finds it identical to ours and publis
 3. **Reproducible builds:**
    - Rust: build with `--remap-path-prefix` for the source folders and the Cargo home (absolute paths otherwise end up in the library), `Cargo.lock` and the toolchain pinned, `codegen-units = 1`, symbols stripped; NDK and cargo-ndk versions pinned.
    - Android: AGP, build tools and Gradle pinned; no baseline profile (`baseline.prof` is a known source of differences) unless shown stable.
-   - Our own files: every zip and gzip written by our scripts (packs, assets) with fixed timestamps, sorted entries and no build paths.
+   - Our own files: every zip and gzip written by our scripts (packs, assets) takes its time from `SOURCE_DATE_EPOCH` (the standard variable; default the commit's time), with sorted entries, fixed permissions, gzip `mtime = 0` and no stored file name or build path. A test builds a pack twice and compares bytes.
    - A workshop CI job builds each APK twice, in different folders and on different days' runners, and compares the unsigned APKs (`diffoscope` on a difference); it must match before R2 is done.
    - Releases attach the signed APKs F-Droid compares against; the recipe names our signing certificate.
 4. **versionCode:** written plainly where F-Droid's update checker can read it (for example in `gradle.properties` per app, or one line per bundle), not only computed by a Gradle function; CI checks the written value equals the formula.
