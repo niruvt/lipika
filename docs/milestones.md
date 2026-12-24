@@ -89,7 +89,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | GR1 | Graphite fonts in the Android shell: Awami Nastaliq drawn properly in lipika's own keys, previews and suggestions (see "Milestone GR1") | "Milestone GR1" below | tests; on device | done |
 | U1 | Urdu and Kashur packs and the shared Arabic-script screens, after RT1 and GR1 (see `docs/layouts-urdu-kashur.md`) | that proposal; §3, §6 | tests; preview on device | todo |
 | K1 | Math keyboard (built in, like emoji), numbers pad, math-only symbols and Latin digits off the language layouts; preview build first (see "Milestone K1") | "Milestone K1" below; §3.1g | user's approval of the preview on a phone; tests | done |
-| FX1 | Fixes: haptic feedback switch; visible shift key (see "Milestone FX1") | "Milestone FX1" below | tests; on device | todo |
+| FX1 | Fixes: haptic feedback switch; visible shift key; provisional space kept across screen switches (see "Milestone FX1") | "Milestone FX1" below | tests; on device | todo |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
 | R2 | F-Droid ready: plain and bundle apps buildable by F-Droid from source (see "Milestone R2") | "Milestone R2" below | F-Droid recipe builds in CI; user submits | todo |
 | R3 | More ABIs: armeabi-v7a and x86_64 besides arm64-v8a (see "Milestone R3") | "Milestone R3" below | CI | done |
@@ -621,6 +621,7 @@ Awami Nastaliq is a Graphite-only font; Android's own text stack shapes with Har
 
 1. **Haptic feedback switch:** a boolean in Settings ("Vibrate on key press", translatable), on by default; off means no haptic feedback anywhere on the keyboard (keys, wheel, long-press, swipe).
 2. **Shift key invisible:** the shift key draws no visible label or icon. It must always be visible, in every state (off, on, locked) and theme, like the other function keys; add a test that the shift key has a non-empty label or icon.
+3. **Provisional space lost on a screen switch** (user report): after a pick, the space shows as a block; pressing `123` to reach the comma makes the block vanish and the comma then follows the space (`word ,`). Cause found in the Android shell: `apply()` ends the held space (`finishComposingText`) for every action list, also one that only changes the screen (`STATE_CHANGED`); the core then no longer sees its provisional state hold (the context sent after the change no longer matches). Fix: the shell keeps the held space unless the actions change text (commit, composing, delete, editor action); the core keeps its provisional state across screen switches, layout changes and context updates that leave the text before the cursor unchanged. Tests: pick → numbers screen → comma gives `word,`; pick → numbers screen → back → letter keeps the space; pick → screen switch → enter gives no space.
 
 ## Rule for right-to-left layouts (user decision, 25 Dec 2026; applies to RT1 and U1)
 
