@@ -319,7 +319,7 @@ long_press_ms = 400                 # range 200–1500
 incognito = false
 chord_window_ms = 50                # 20–150
 dead_zone = 0.25                    # fraction of chakra radius, range 0–0.9
-hysteresis = 0.10                   # fraction of chakra radius (moved chakras), range 0–0.5
+hysteresis = 0.10                   # unused since W1 (moved chakras no longer select by segment); still accepted, range 0–0.5
 backspace_repeat_escalation = false # global switch; works with any backspace mode
 backspace_quick_ms = 300            # §6.3: taps closer than this count as a quick series; range 100–1000
 
@@ -339,10 +339,10 @@ All timestamps `t` are monotonic milliseconds supplied by the shell.
 enum Event {
   SetGeometry {
     screen: ScreenId,
-    keyboard_rect: RectPx,              // the keyboard area
-    optical_center: PointPx,            // where moved chakras are drawn (shell decides)
-    keys: Vec<(KeyId, RectPx)>,         // by key ID; used for hit-testing and swipe decoding only
-    chakra_radius_px: f32,
+    keyboard_rect: RectPx,              // the keyboard area: the edges a chakra's letters must stay inside
+    keys: Vec<(KeyId, RectPx)>,         // by key ID; hit-testing, swipe decoding and the chakra's size
+    chakra_scale: f32,                  // chakra radius = this × the median height of `keys` (W1)
+    letter_reach: f32,                  // outer edge of the chakra's letter labels, as a fraction of the radius
   },
   SetWheel {                            // wheel shells only; absent → start_angle 0, no overrides
     start_angle: f32,                   // layout default, degrees
@@ -465,14 +465,15 @@ Applies only in `grapheme` mode and only when no text is selected (§6: `DeleteS
 ### 7.2 Chakra mode (swipe off)
 
 **Placement** (decided by the core from shell geometry):
-- Normally the chakra is centred on the **touch-down point** (`placement = AtTouch`). *(Revisit at UI stage.)*
-- If a chakra of `chakra_radius_px` centred there would extend beyond `keyboard_rect`, it is placed at `optical_center` (`placement = Moved`). All moved chakras therefore appear in one place.
+- **Size (W1):** the radius is `chakra_scale` × the median height of the screen's keys as sent with the geometry, the same factor for every size, layout and orientation, so a smaller keyboard or grid gets a proportionally smaller chakra.
+- Normally the chakra is centred on the **touch-down point** (`placement = AtTouch`).
+- **Moved only when a letter would be cut off (W1):** the fit test uses the circle through the outer edges of the letter labels (`letter_reach` × radius), not the whole chakra; rays or background leaving `keyboard_rect` do not count. On each axis where that circle would leave `keyboard_rect`, the chakra goes to the **opposite extreme**: its letter circle against the opposite edge, with a margin of 5 % of the radius (crossing the top puts it at the bottom, crossing the left at the right); on an axis it does not cross, it stays at the key; if it would cross both edges of an axis, or the keyboard is too small on that axis, it is centred on that axis (`placement = Moved`). Each corner therefore has one fixed place.
 
 **Selection, one rule for all keys:**
-1. Direction is measured from the **touch-down point**. Within `dead_zone × radius` of it, nothing is highlighted; beyond, the element at that angle (from `SetWheel`) is highlighted.
-2. **Exception:** while the finger is *inside the drawn chakra* (relevant only for moved chakras), the segment under the finger wins. Entering/leaving uses hysteresis: enter when distance to the chakra centre < r × (1 − h), leave when > r × (1 + h). Inside the moved chakra's own dead zone, nothing is highlighted. **Movement gate:** nothing is highlighted, by either rule, until the finger has moved more than `dead_zone × radius` from its touch-down point. This matters when the moved chakra is drawn under the finger: the touch-down point alone never selects a segment.
+1. Direction is measured from the **touch-down point**, always, also for a moved chakra (W1: the moved chakra only shows the choices). Within `dead_zone × radius` of it, nothing is highlighted; beyond, the element at that angle (from `SetWheel`) is highlighted.
+2. **Movement gate:** nothing is highlighted until the finger has moved more than `dead_zone × radius` from its touch-down point.
    **Shared empty slices** (keys listed in `SetWheel.share_empty`): every non-empty element keeps its own slice, and the angle of empty elements is given to the neighbouring non-empty elements so that they end with **equal widths** where that is possible (や ゆ よ on a 5-slice wheel: each 120°, each containing the slice of か く こ); otherwise each empty slice is split equally between its two neighbours. Nothing is dead on such a wheel.
-3. For `AtTouch` chakras, rules 1 and 2 coincide, so ordinary keys behave exactly as the default mechanism.
+3. The same finger path therefore selects the same element whether the chakra was moved or not.
 4. Release commits the highlighted element's output by its array `mode` (`append`: key text + element text, e.g. क + ि = कि; `replace`: the element text alone, e.g. आ), or the key's own text if nothing is highlighted. An **empty element** commits nothing. `TouchCancel` commits nothing.
 
 ### 7.3 Swipe mode (swipe on)
@@ -594,8 +595,8 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 **Touch chakra**
 6. Touch-down on क, move towards an element beyond the dead zone, release → क + that element's text (append array); release within the dead zone → `क`.
 7. Touch-cancel during a chakra commits nothing.
-8. Edge key whose chakra would leave `keyboard_rect`: `state()` reports `Moved` at `optical_center`; a northward move from the touch-down point selects north; moving onto the moved chakra's SE segment selects SE; jitter across the boundary within the hysteresis band does not flip modes. If the moved chakra covers the touch-down point, nothing is highlighted until the finger moves beyond the dead zone from that point; releasing before that types the key's own text.
-9. For an `AtTouch` chakra, the same touch sequence yields the same selection whether evaluated by rule 1 or rule 2 of §7.2.
+8. Edge key whose letters would leave `keyboard_rect`: `state()` reports `Moved` at that corner's one fixed place (W1); every key of a corner gets the same place; letters inside with only rays outside keep `AtTouch`; the radius follows the key height; the same finger path selects the same element as an unmoved chakra; nothing is highlighted until the finger moves beyond the dead zone from the touch-down point, and releasing before that types the key's own text.
+9. For an `AtTouch` chakra, the selection is the element at the angle from the touch-down point, the same as measured from the chakra's centre.
 
 **Physical keyboard**
 10. KeyK (→ क), →, Numpad 5 → `क` + element 0.

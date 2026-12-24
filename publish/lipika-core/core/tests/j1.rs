@@ -113,9 +113,9 @@ fn engine(learning: bool) -> Engine {
             width: 800.0,
             height: 100.0,
         },
-        optical_center: PointPx { x: 400.0, y: 50.0 },
         keys,
-        chakra_radius_px: 40.0,
+        chakra_scale: 40.0 / KEY_SIZE,
+        letter_reach: 1.0,
     });
     e
 }

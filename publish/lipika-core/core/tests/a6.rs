@@ -74,9 +74,9 @@ fn geometry(e: &mut Engine) {
             width: 1100.0,
             height: 1100.0,
         },
-        optical_center: PointPx { x: 550.0, y: 550.0 },
         keys,
-        chakra_radius_px: 80.0,
+        chakra_scale: 80.0 / KEY_SIZE,
+        letter_reach: 1.0,
     });
 }
 

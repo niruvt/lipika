@@ -53,11 +53,11 @@ Reading caller memory safely. An empty `LpStr` is fine even with a null pointer;
 ## rect, slot, small (L237–L254)
 Small conversions: a rectangle, a compass entry (−1 is none, other values must fit a byte), and a number that must fit a byte.
 
-## event and phys (L257–L396)
+## event and phys (L257–L393)
 Builds the core's `Event` from the C struct. Lists are copied into owned Rust values, so nothing points into caller memory after the call. An unknown kind, physical key, arrow direction, numpad digit (only 1–9), code point or field purpose is an invalid argument rather than a guess. A context event carries `has_selection` through. `LP_EVENT_DISMISS` becomes `Dismiss` with the event time. `LP_EVENT_SELECT_LAYOUT` becomes `SelectLayout`, with the layout ID as the event text. `SetWheel` also copies the `share_empty` key IDs.
 
-## mods and purpose (L398–L419)
+## mods and purpose (L395–L416)
 Modifier bits to the five flags (AltGr is bit 16, E1), and the field purpose number to its kind.
 
-## action (L423–L457)
+## action (L420–L454)
 The C form of one action. Its text points into the action kept in the engine handle, so it stays valid until the next call. `DeleteSelection` becomes `LP_ACTION_DELETE_SELECTION`. `ShowLayouts` becomes `LP_ACTION_SHOW_LAYOUTS`.

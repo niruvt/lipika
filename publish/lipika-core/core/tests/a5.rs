@@ -126,9 +126,9 @@ fn test_76_emoji_data_added_after_the_screen_opened() {
             width: 200.0,
             height: 100.0,
         },
-        optical_center: PointPx { x: 100.0, y: 50.0 },
         keys,
-        chakra_radius_px: 200.0,
+        chakra_scale: 200.0 / 100.0,
+        letter_reach: 1.0,
     });
     e.handle_event(Event::TouchDown {
         id: 1,

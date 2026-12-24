@@ -91,9 +91,9 @@ fn engine(settings: &str, words: bool) -> Engine {
             width: 1000.0,
             height: 300.0,
         },
-        optical_center: PointPx { x: 500.0, y: 150.0 },
         keys,
-        chakra_radius_px: 150.0,
+        chakra_scale: 150.0 / 100.0,
+        letter_reach: 1.0,
     });
     e
 }

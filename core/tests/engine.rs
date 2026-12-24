@@ -47,13 +47,18 @@ const KEYBOARD: RectPx = RectPx {
     width: 1200.0,
     height: 600.0,
 };
+const WIDE: RectPx = RectPx {
+    x: -1000.0,
+    y: -1000.0,
+    width: 3000.0,
+    height: 3000.0,
+};
 const TIGHT: RectPx = RectPx {
     x: 0.0,
     y: 0.0,
     width: 1000.0,
     height: 300.0,
 };
-const OPTICAL: PointPx = PointPx { x: 500.0, y: 150.0 };
 const SCHOOL: &str = "स्कूल";
 const DEFAULTS: &str = "format_version = 1\n";
 const SENTENCE: &str = "alpha beta gamma delta epsilon";
@@ -129,9 +134,9 @@ fn add_geometry_with(engine: &mut Engine, screen: &str, offset: f32, keyboard: R
     let event = Event::SetGeometry {
         screen: screen.to_string(),
         keyboard_rect: keyboard,
-        optical_center: OPTICAL,
         keys,
-        chakra_radius_px: RADIUS,
+        chakra_scale: RADIUS / KEY_SIZE,
+        letter_reach: 1.0,
     };
     engine.handle_event(event);
 }
@@ -356,9 +361,9 @@ fn swipe_setting_selects_the_swipe_arrangement() {
     swipe.handle_event(Event::SetGeometry {
         screen: "main".to_string(),
         keyboard_rect: KEYBOARD,
-        optical_center: OPTICAL,
         keys: keys.collect(),
-        chakra_radius_px: RADIUS,
+        chakra_scale: RADIUS / KEY_SIZE,
+        letter_reach: 1.0,
     });
     assert_eq!(commits(&tap(&mut swipe, 0, 0, 0)), ["ط"]);
 }
@@ -463,31 +468,72 @@ fn touch_cancel_during_a_chakra_commits_nothing() {
 }
 
 #[test]
-fn edge_chakra_moves_to_the_optical_center_with_hysteresis() {
+fn edge_chakra_moves_to_its_corner_and_selects_from_the_touch() {
     let mut e = engine(MR, DEFAULTS);
-    add_geometry_with(&mut e, "main", 0.0, TIGHT);
+    tight_geometry(&mut e, 1.0, KEY_SIZE);
+    let mut free = engine(MR, DEFAULTS);
+    add_geometry_with(&mut free, "main", 0.0, WIDE);
+    let corner = PointPx { x: 916.0, y: 216.0 };
+    for start in [PointPx { x: 50.0, y: 50.0 }, PointPx { x: 70.0, y: 30.0 }] {
+        e.handle_event(down(start.x, start.y, 0));
+        free.handle_event(down(start.x, start.y, 0));
+        let chakra = e.state().array.expect("chakra opens");
+        assert_eq!(chakra.placement, Placement::Moved);
+        assert_eq!(chakra.center_px, corner, "one fixed place per corner");
+        assert_eq!(
+            free.state().array.expect("chakra opens").placement,
+            Placement::AtTouch
+        );
+        for (dx, dy) in [(40.0, 0.0), (25.0, 25.0), (0.0, 60.0), (-30.0, 30.0)] {
+            let (x, y) = (start.x + dx, start.y + dy);
+            e.handle_event(touch_move(x, y));
+            free.handle_event(touch_move(x, y));
+            assert!(highlighted(&e).is_some());
+            assert_eq!(
+                highlighted(&e),
+                highlighted(&free),
+                "same path, same element"
+            );
+        }
+        e.handle_event(Event::TouchCancel { id: 1, t: 1 });
+        free.handle_event(Event::TouchCancel { id: 1, t: 1 });
+    }
+    e.handle_event(down(450.0, 50.0, 0));
+    let chakra = e.state().array.expect("chakra opens");
+    assert_eq!(
+        chakra.center_px,
+        PointPx { x: 450.0, y: 216.0 },
+        "top edge only"
+    );
+}
+
+#[test]
+fn letters_inside_keep_the_chakra_at_the_touch() {
+    let mut e = engine(MR, DEFAULTS);
+    tight_geometry(&mut e, 0.5, KEY_SIZE);
     e.handle_event(down(50.0, 50.0, 0));
     let chakra = e.state().array.expect("chakra opens");
-    assert_eq!(chakra.placement, Placement::Moved);
-    assert_eq!(chakra.center_px, OPTICAL);
-    e.handle_event(touch_move(90.0, 50.0));
-    assert_eq!(highlighted(&e), Some(3));
-    let (x, y) = polar(OPTICAL, 200.0, 40.0);
-    e.handle_event(touch_move(x, y));
-    assert_eq!(highlighted(&e), Some(6));
-    let (x, y) = polar(OPTICAL, 200.0, 80.0);
-    e.handle_event(touch_move(x, y));
-    assert_eq!(highlighted(&e), Some(6));
-    let (x, y) = polar(OPTICAL, 200.0, 100.0);
-    e.handle_event(touch_move(x, y));
-    assert_eq!(highlighted(&e), Some(4));
-    let (x, y) = polar(OPTICAL, 200.0, 80.0);
-    e.handle_event(touch_move(x, y));
-    assert_eq!(highlighted(&e), Some(4));
-    let (x, y) = polar(OPTICAL, 200.0, 30.0);
-    e.handle_event(touch_move(x, y));
-    e.handle_event(touch_move(OPTICAL.x + 5.0, OPTICAL.y));
-    assert_eq!(highlighted(&e), None);
+    assert_eq!(
+        chakra.placement,
+        Placement::AtTouch,
+        "only rays leave the keyboard"
+    );
+}
+
+#[test]
+fn chakra_radius_follows_the_key_height() {
+    for (size, moved) in [(KEY_SIZE, false), (KEY_SIZE / 2.0, true)] {
+        let mut e = engine(MR, DEFAULTS);
+        tight_geometry(&mut e, 0.5, size);
+        let (x, y) = (size * 4.5, size * 0.5);
+        e.handle_event(down(x, y, 0));
+        e.handle_event(touch_move(x + 15.0, y));
+        assert_eq!(
+            highlighted(&e).is_some(),
+            moved,
+            "dead zone at key size {size}"
+        );
+    }
 }
 
 #[test]
@@ -537,30 +583,30 @@ fn last_input_undoes_the_chakra_output_and_falls_back_after_context() {
     assert_eq!(deletions(&tap(&mut e, 1, 5, 80)), ["c"]);
 }
 
-fn moved_under_finger(e: &mut Engine) {
+fn tight_geometry(e: &mut Engine, reach: f32, size: f32) {
     let mut keys = Vec::new();
     for (i, key) in e.layout().screens["main"].keys.iter().enumerate() {
         let rect = RectPx {
-            x: (i % ROW) as f32 * KEY_SIZE,
-            y: (i / ROW) as f32 * KEY_SIZE,
-            width: KEY_SIZE,
-            height: KEY_SIZE,
+            x: (i % ROW) as f32 * size,
+            y: (i / ROW) as f32 * size,
+            width: size,
+            height: size,
         };
         keys.push((key.id.clone(), rect));
     }
     e.handle_event(Event::SetGeometry {
         screen: "main".to_string(),
         keyboard_rect: TIGHT,
-        optical_center: PointPx { x: 100.0, y: 100.0 },
         keys,
-        chakra_radius_px: RADIUS,
+        chakra_scale: RADIUS / KEY_SIZE,
+        letter_reach: reach,
     });
 }
 
 #[test]
 fn a_moved_chakra_under_the_finger_waits_for_movement() {
     let mut e = engine(MR, DEFAULTS);
-    moved_under_finger(&mut e);
+    tight_geometry(&mut e, 1.0, KEY_SIZE);
     e.handle_event(down(50.0, 50.0, 0));
     assert_eq!(
         e.state().array.expect("chakra opens").placement,

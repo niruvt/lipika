@@ -30,7 +30,7 @@
 
 use std::cell::RefCell;
 
-use lipika_core::engine::{Action, Event, FieldInfo, FieldPurpose, PointPx, RectPx};
+use lipika_core::engine::{Action, Event, FieldInfo, FieldPurpose, RectPx};
 use lipika_core::layout::{WordFormat, WordRole};
 use lipika_core::message::Message;
 use lipika_core::pack;
@@ -273,16 +273,12 @@ fn read_event(v: &Value) -> Option<Event> {
                     Some((pair.first()?.as_str()?.to_string(), rect(pair.get(1)?)?))
                 })
                 .collect();
-            let center = v.get("center")?.as_array()?;
             Event::SetGeometry {
                 screen: v.get("screen")?.as_str()?.to_string(),
                 keyboard_rect: rect(v.get("keyboard")?)?,
-                optical_center: PointPx {
-                    x: center.first()?.as_f64()? as f32,
-                    y: center.get(1)?.as_f64()? as f32,
-                },
                 keys,
-                chakra_radius_px: number(v, "radius")?,
+                chakra_scale: number(v, "scale")?,
+                letter_reach: number(v, "reach")?,
             }
         }
         "down" => Event::TouchDown { id, x, y, t },

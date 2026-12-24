@@ -197,12 +197,11 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
     fun setGeometry(
         screen: String,
         area: RectF,
-        width: Float,
-        height: Float,
-        radius: Float,
+        chakraScale: Float,
+        letterReach: Float,
         keys: List<KeyPlace>,
     ): List<Action> {
-        val floats = floatArrayOf(0f, 0f, area.left, area.top, area.width(), area.height(), width / 2f, height / 2f, radius, 0f)
+        val floats = floatArrayOf(0f, 0f, area.left, area.top, area.width(), area.height(), chakraScale, letterReach, 0f, 0f)
         val ids = Array(keys.size) { utf8(keys[it].id) }
         val rects = FloatArray(keys.size * 4)
         keys.forEachIndexed { i, k ->

@@ -91,8 +91,8 @@ int main(void) {
     geometry.kind = LP_EVENT_SET_GEOMETRY;
     geometry.text = str("main");
     geometry.keyboard_rect = (LpRect){0.0f, 0.0f, 200.0f, 100.0f};
-    geometry.optical_center = (LpPoint){100.0f, 50.0f};
-    geometry.chakra_radius_px = 80.0f;
+    geometry.chakra_scale = 0.8f;
+    geometry.letter_reach = 1.0f;
     geometry.keys = keys;
     geometry.keys_len = 2;
     const LpAction *actions = NULL;

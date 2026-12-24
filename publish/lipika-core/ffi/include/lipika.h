@@ -160,8 +160,8 @@ typedef struct {
     uint8_t has_selection;
     LpStr text;
     LpRect keyboard_rect;
-    LpPoint optical_center;
-    float chakra_radius_px;
+    float chakra_scale;
+    float letter_reach;
     float start_angle;
     const LpKeyRect *keys;
     size_t keys_len;

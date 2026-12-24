@@ -44,7 +44,7 @@ impl Engine {
             }
         }
         let down = PointPx { x, y };
-        let radius = self.geometry().map_or(0.0, |g| g.chakra_radius_px);
+        let radius = self.geometry().map_or(0.0, |g| g.radius);
         let mut touch = Touch {
             key: hit,
             chakra: None,

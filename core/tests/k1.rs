@@ -81,9 +81,9 @@ fn add_geometry(e: &mut Engine, screen: &str) {
             width: 1200.0,
             height: 1200.0,
         },
-        optical_center: PointPx { x: 600.0, y: 600.0 },
         keys,
-        chakra_radius_px: 80.0,
+        chakra_scale: 80.0 / KEY_SIZE,
+        letter_reach: 1.0,
     });
 }
 

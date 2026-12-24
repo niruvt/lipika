@@ -77,9 +77,9 @@ fn engine() -> Engine {
             width: 1100.0,
             height: 100.0,
         },
-        optical_center: PointPx { x: 550.0, y: 50.0 },
         keys,
-        chakra_radius_px: 200.0,
+        chakra_scale: 200.0 / 100.0,
+        letter_reach: 1.0,
     });
     e
 }

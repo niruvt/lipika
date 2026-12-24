@@ -181,7 +181,6 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             latinScript = layout.str("script") == "Latn"
             place(layoutId, screen, layout)
             val viewWidth = currentWidth()
-            val radius = hive.radius(tablet) * min(screenWidth, screenHeight)
             if (wheelSent.add(layoutId)) {
                 host.apply(engine.setWheel(hive.startAngle, hive.perKeyAngles(layoutId), hive.shareEmpty(layoutId)))
             }
@@ -192,9 +191,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             val tag = "${viewWidth.toInt()}/${gridHeight.toInt()}/${host.level}/${above.toInt()}"
             if (geometrySent.put("$layoutId/$screen", tag) != tag) {
                 val places = keys.map { KeyPlace(it.id, it.rect.left, it.rect.top, it.rect.width(), it.rect.height()) }
-                val spill = radius * hive.overflow
-                val area = RectF(-spill, -above, viewWidth + spill, gridHeight + spill)
-                host.apply(engine.setGeometry(screen, area, viewWidth, gridHeight, radius, places))
+                val area = RectF(0f, 0f, viewWidth, gridHeight)
+                host.apply(engine.setGeometry(screen, area, hive.chakraScale, WheelPopup.LETTER_REACH, places))
             }
         } catch (e: Exception) {
             host.report(e)
@@ -384,7 +382,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         }
         val center = array.getJSONObject("center_px")
         val key = keys.firstOrNull { it.id == array.getString("key") }
-        val radius = hive.radius(tablet) * min(screenWidth, screenHeight)
+        val radius = chakraRadius()
         val prefix = if (key != null && key.appendArray) key.lead + key.text else ""
         val shown = Wheel(
             array,
@@ -395,6 +393,16 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             prefix,
         )
         wheel.show(shown)
+    }
+
+    private fun chakraRadius(): Float {
+        val heights = keys.map { it.rect.height() }.sorted()
+        val n = heights.size
+        if (n == 0) {
+            return 0f
+        }
+        val median = if (n % 2 == 1) heights[n / 2] else (heights[n / 2 - 1] + heights[n / 2]) / 2f
+        return hive.chakraScale * median
     }
 
     fun showLayoutMenu() {

@@ -66,9 +66,9 @@ fn engine() -> Engine {
     e.handle_event(Event::SetGeometry {
         screen: "main".to_string(),
         keyboard_rect: KEYBOARD,
-        optical_center: PointPx { x: 600.0, y: 600.0 },
         keys,
-        chakra_radius_px: 80.0,
+        chakra_scale: 80.0 / KEY_SIZE,
+        letter_reach: 1.0,
     });
     e
 }

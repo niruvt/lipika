@@ -50,7 +50,6 @@ const KEYBOARD: RectPx = RectPx {
     width: 1200.0,
     height: 600.0,
 };
-const OPTICAL: PointPx = PointPx { x: 500.0, y: 150.0 };
 
 const TEST_LAYOUT: &str = r#"format_version = 1
 [layout]
@@ -175,9 +174,9 @@ fn add_geometry(engine: &mut Engine, screen: &str) {
     engine.handle_event(Event::SetGeometry {
         screen: screen.to_string(),
         keyboard_rect: KEYBOARD,
-        optical_center: OPTICAL,
         keys,
-        chakra_radius_px: 80.0,
+        chakra_scale: 80.0 / KEY_SIZE,
+        letter_reach: 1.0,
     });
 }
 

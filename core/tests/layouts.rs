@@ -215,9 +215,9 @@ fn add_geometry(engine: &mut Engine, screen: &str) {
     engine.handle_event(Event::SetGeometry {
         screen: screen.to_string(),
         keyboard_rect: KEYBOARD,
-        optical_center: PointPx { x: 600.0, y: 600.0 },
         keys,
-        chakra_radius_px: 80.0,
+        chakra_scale: 80.0 / KEY_SIZE,
+        letter_reach: 1.0,
     });
 }
 

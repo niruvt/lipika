@@ -89,13 +89,9 @@ class Hive(json: JSONObject) {
     val levels: Int = size.getInt("levels")
     val defaultLevel: Int = size.getInt("default_level")
     val startAngle: Float = chakra.getDouble("start_angle").toFloat()
-    private val radiusPhone = chakra.getDouble("radius_phone").toFloat()
-    private val radiusTablet = chakra.getDouble("radius_tablet").toFloat()
-    val overflow: Float = chakra.optDouble("overflow", 0.0).toFloat()
+    val chakraScale: Float = chakra.getDouble("scale").toFloat()
     private val latinBase = size.getDouble("latin_base_key_height").toFloat()
     private val latinHeights = size.getJSONArray("latin_key_heights")
-
-    fun radius(tablet: Boolean): Float = if (tablet) radiusTablet else radiusPhone
 
     fun setPacks(packs: List<JSONObject>) {
         placements = merged(basePlacements, packs.mapNotNull { it.optJSONObject("placement") })

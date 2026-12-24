@@ -158,9 +158,9 @@ pub enum Event {
     SetGeometry {
         screen: String,
         keyboard_rect: RectPx,
-        optical_center: PointPx,
         keys: Vec<(KeyId, RectPx)>,
-        chakra_radius_px: f32,
+        chakra_scale: f32,
+        letter_reach: f32,
     },
     SetWheel {
         start_angle: f32,
@@ -272,9 +272,9 @@ pub enum Action {
 #[derive(Debug, Clone, PartialEq)]
 struct Geometry {
     keyboard_rect: RectPx,
-    optical_center: PointPx,
     keys: Vec<(KeyId, RectPx)>,
-    chakra_radius_px: f32,
+    radius: f32,
+    letter_reach: f32,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -985,15 +985,16 @@ impl Engine {
             Event::SetGeometry {
                 screen,
                 keyboard_rect,
-                optical_center,
                 keys,
-                chakra_radius_px,
+                chakra_scale,
+                letter_reach,
             } => {
+                let radius = chakra_scale * chakra::median_height(&keys);
                 let geometry = Geometry {
                     keyboard_rect,
-                    optical_center,
                     keys,
-                    chakra_radius_px,
+                    radius,
+                    letter_reach,
                 };
                 let layout = self.layout().id.clone();
                 self.geometry.insert((layout, screen), geometry);

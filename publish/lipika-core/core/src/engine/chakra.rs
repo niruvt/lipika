@@ -33,6 +33,8 @@ use super::*;
 use crate::layout::{Array, ArrayMode};
 use crate::state::{ElementRange, Placement};
 
+const EDGE_MARGIN: f32 = 0.05;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) struct ChakraTouch {
     pub(super) key: KeyRef,
@@ -42,7 +44,6 @@ pub(super) struct ChakraTouch {
     pub(super) radius: f32,
     pub(super) count: u8,
     pub(super) start_angle: f32,
-    pub(super) inside: bool,
     pub(super) moved: bool,
     pub(super) shared: bool,
     pub(super) highlighted: Option<u8>,
@@ -187,11 +188,38 @@ pub fn element_ranges(array: &Array, start_angle: f32) -> Vec<ElementRange> {
     out
 }
 
-pub fn fits(rect: RectPx, center: PointPx, radius: f32) -> bool {
-    center.x - radius >= rect.x
-        && center.y - radius >= rect.y
-        && center.x + radius <= rect.x + rect.width
-        && center.y + radius <= rect.y + rect.height
+pub fn median_height(keys: &[(KeyId, RectPx)]) -> f32 {
+    let mut heights: Vec<f32> = keys.iter().map(|(_, r)| r.height).collect();
+    heights.sort_by(f32::total_cmp);
+    match heights.len() {
+        0 => 0.0,
+        n if n % 2 == 1 => heights[n / 2],
+        n => (heights[n / 2 - 1] + heights[n / 2]) / 2.0,
+    }
+}
+
+fn axis(low: f32, size: f32, at: f32, reach: f32, margin: f32) -> f32 {
+    let high = low + size;
+    let cut_low = at - reach < low;
+    let cut_high = at + reach > high;
+    if !cut_low && !cut_high {
+        return at;
+    }
+    if cut_low == cut_high || size < 2.0 * (reach + margin) {
+        return low + size / 2.0;
+    }
+    if cut_low {
+        high - reach - margin
+    } else {
+        low + reach + margin
+    }
+}
+
+pub fn place(rect: RectPx, down: PointPx, reach: f32, margin: f32) -> PointPx {
+    PointPx {
+        x: axis(rect.x, rect.width, down.x, reach, margin),
+        y: axis(rect.y, rect.height, down.y, reach, margin),
+    }
 }
 
 pub fn distance(a: PointPx, b: PointPx) -> f32 {
@@ -209,7 +237,7 @@ impl Engine {
         }
         let array = key.array.as_ref()?;
         let geometry = self.geometry()?;
-        let radius = geometry.chakra_radius_px;
+        let radius = geometry.radius;
         let mut chakra = ChakraTouch {
             key: key_ref,
             down,
@@ -218,34 +246,21 @@ impl Engine {
             radius,
             count: u8::try_from(array.elements.len()).ok()?,
             start_angle: self.start_angle(&key.id),
-            inside: false,
             moved: false,
             shared: self.shares_empty(&key.id),
             highlighted: None,
         };
-        if !fits(geometry.keyboard_rect, down, radius) {
-            chakra.center = geometry.optical_center;
+        let reach = radius * geometry.letter_reach;
+        let center = place(geometry.keyboard_rect, down, reach, radius * EDGE_MARGIN);
+        if center != down {
+            chakra.center = center;
             chakra.placement = Placement::Moved;
-            chakra.inside = distance(down, chakra.center) < radius * (1.0 - self.hysteresis());
         }
         Some(chakra)
     }
 
     pub(super) fn move_chakra(&self, chakra: &mut ChakraTouch, at: PointPx) {
-        let h = self.hysteresis();
-        if chakra.placement == Placement::Moved {
-            let d = distance(at, chakra.center);
-            if chakra.inside && d > chakra.radius * (1.0 + h) {
-                chakra.inside = false;
-            } else if !chakra.inside && d < chakra.radius * (1.0 - h) {
-                chakra.inside = true;
-            }
-        }
-        let from = if chakra.inside {
-            chakra.center
-        } else {
-            chakra.down
-        };
+        let from = chakra.down;
         let dead = self.settings.global.dead_zone as f32 * chakra.radius;
         if distance(chakra.down, at) > dead {
             chakra.moved = true;
@@ -275,10 +290,6 @@ impl Engine {
             }
             Some(index) => element_output(key, index),
         }
-    }
-
-    fn hysteresis(&self) -> f32 {
-        self.settings.global.hysteresis as f32
     }
 }
 

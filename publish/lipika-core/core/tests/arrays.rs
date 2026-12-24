@@ -81,9 +81,9 @@ fn engine(text: &str) -> Engine {
     e.handle_event(Event::SetGeometry {
         screen: "main".to_string(),
         keyboard_rect: KEYBOARD,
-        optical_center: PointPx { x: 700.0, y: 350.0 },
         keys,
-        chakra_radius_px: 80.0,
+        chakra_scale: 80.0 / KEY_SIZE,
+        letter_reach: 1.0,
     });
     e
 }

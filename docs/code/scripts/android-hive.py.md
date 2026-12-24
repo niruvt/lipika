@@ -49,5 +49,5 @@ Since A7 the Latin symbols screen had its own grid, as in Swarachakra (whose `po
 ## main (L177–L195)
 Reads the hive's main and symbols grids at every size level for each variant (`indic_main_port_phone`, `…_port_tablet`, `…_land_phone`, the same for symbols), derives the compact grid from the portrait phone main one, reads the QWERTY grid in portrait and landscape (`latin_port_phone`, `latin_land_phone`; the modern app has no tablet English), builds the old Latin symbols grid, and writes them. The modern app shows landscape tablets the old rectangular grid, which the user never used; lipika gives them the landscape phone hive instead (the shell falls back to it). Since K1 it also writes `numpad_latin` (portrait and landscape phone) and `numpad_indic` (each hive variant and size) from those grids.
 
-## number, quote, write and the entry point (L198–L238)
+## number, quote, write and the entry point (L198–L236)
 Writes the TOML: the licence header as `#` comments, compact numbers, JSON-style quoted strings (valid TOML), the chakra and size sections, and every grid level.

@@ -144,9 +144,9 @@ fn geometry(e: &Engine) -> Vec<Event> {
                     width: KEY_SIZE * COLUMNS as f32,
                     height: KEY_SIZE * 6.0,
                 },
-                optical_center: PointPx { x: 500.0, y: 300.0 },
                 keys,
-                chakra_radius_px: 150.0,
+                chakra_scale: 150.0 / KEY_SIZE,
+                letter_reach: 1.0,
             }
         })
         .collect()

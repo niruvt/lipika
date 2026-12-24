@@ -29,7 +29,7 @@
 // License, version 3 or (at your option) any later version, as stated above.
 
 use lipika_core::engine::{
-    Action, Compass, Dir4, Event, Feedback, FieldInfo, FieldPurpose, Mods, PhysKey, PointPx, RectPx,
+    Action, Compass, Dir4, Event, Feedback, FieldInfo, FieldPurpose, Mods, PhysKey, RectPx,
 };
 
 pub const LP_EVENT_SET_GEOMETRY: u32 = 0;
@@ -175,8 +175,8 @@ pub struct LpEvent {
     pub has_selection: u8,
     pub text: LpStr,
     pub keyboard_rect: LpRect,
-    pub optical_center: LpPoint,
-    pub chakra_radius_px: f32,
+    pub chakra_scale: f32,
+    pub letter_reach: f32,
     pub start_angle: f32,
     pub keys: *const LpKeyRect,
     pub keys_len: usize,
@@ -263,12 +263,9 @@ pub(crate) unsafe fn event(e: &LpEvent) -> Result<Event, Bad> {
             Event::SetGeometry {
                 screen: unsafe { arg_text(e.text, "screen") }?.to_string(),
                 keyboard_rect: rect(e.keyboard_rect),
-                optical_center: PointPx {
-                    x: e.optical_center.x,
-                    y: e.optical_center.y,
-                },
                 keys,
-                chakra_radius_px: e.chakra_radius_px,
+                chakra_scale: e.chakra_scale,
+                letter_reach: e.letter_reach,
             }
         }
         LP_EVENT_SET_WHEEL => {

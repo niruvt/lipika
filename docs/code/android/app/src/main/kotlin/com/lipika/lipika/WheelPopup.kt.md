@@ -43,5 +43,5 @@ The popup never takes touches (the keyboard keeps receiving them) and may extend
 ## onDraw (L106–L150)
 A light grey disc of the full radius lies under the slices, so a 1° gap between slices shows as a thin divider. Each element range is a slice in the theme's main colour, the highlighted one in its light colour. Angles follow the core: 0° is up and angles grow clockwise; Android's arcs start at the right, so 90° is subtracted. Labels sit at 0.35 of the radius from the centre at 0.15 of the radius in size, shrunk to fit their slice's width there, in a colour readable on the slice. A white centre of 0.18 of the radius carries the key's label in black at 0.20 of the radius. These proportions are Swarachakra's. The drawing position is taken from where the popup and the keyboard actually are on the screen, measured at every draw, not from the requested popup position: Android may place the popup below the status bar or shift it, and the chakra still lands on the key.
 
-## draw and companion (L152–L175)
-`draw` centres a label at a point, shrinking it to the room it has. The companion holds the colours and proportions.
+## draw and companion (L152–L177)
+`draw` centres a label at a point, shrinking it to the room it has. The companion holds the colours and proportions; `LETTER_REACH` (W1) is how far out the letters reach, as a fraction of the radius: their distance from the centre plus half a label box (about 0.6 of the label size), which the keyboard sends with the geometry.

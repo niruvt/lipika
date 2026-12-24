@@ -188,8 +188,8 @@ JNIEXPORT jbyteArray JNICALL NATIVE(event)(JNIEnv *env, jclass cls, jlong handle
     e.x = f[0];
     e.y = f[1];
     e.keyboard_rect = (LpRect){f[2], f[3], f[4], f[5]};
-    e.optical_center = (LpPoint){f[6], f[7]};
-    e.chakra_radius_px = f[8];
+    e.chakra_scale = f[6];
+    e.letter_reach = f[7];
     e.start_angle = f[9];
     Bytes body = take(env, text);
     e.text = view(body);

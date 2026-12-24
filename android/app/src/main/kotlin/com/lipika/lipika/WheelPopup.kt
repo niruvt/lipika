@@ -171,5 +171,7 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
         private const val INNER_TEXT_SIZE = 0.20f
         private const val TEXT_RADIUS = 0.35f
         private const val LABEL_MARGIN = 0.85f
+        private const val LABEL_HALF_BOX = 0.6f
+        const val LETTER_REACH = TEXT_RADIUS + ARC_TEXT * LABEL_HALF_BOX
     }
 }
