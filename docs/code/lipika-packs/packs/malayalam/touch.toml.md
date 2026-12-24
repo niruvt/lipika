@@ -45,8 +45,8 @@ Since A8: symbols slots 66 and 71 hold `;` and `x`, as in Swarachakra (the user'
 ## [wheel.malayalam] (L41–L42)
 Wheel data for this layout's chakras, sent to the core with `SetWheel`: `per_key` start-angle overrides.
 
-## numbers, math and group placements (L48–L82)
+## numbers, math and group placements (L47–L81)
 Since K1 (stage 1 preview) the home screen's symbols slot holds the numbers key. The numbers screen uses the pack's own `numpad_center` grid: the language's digits as a phone pad in the middle three columns (`1 2 3`, `4 5 6`, `7 8 9`, `* 0 #`), backspace top right, `∑` (math) bottom left, `+ - , . / %` typed directly, and eight keys opening semantic groups: operators `+=`, brackets `()`, punctuation `,.?`, currency `₹$`, signs `@#`, quotes `‘’`, lines and dashes `_|`, and the script's own marks `।॥`. Each group screen puts its characters in the middle area where the digits are (sides blank), with the numbers key back in the opener's place and backspace top right; the math screen likewise. The middle columns are wider than the sides and drawn in a featured shade. The space row has the back-to-text key in the numbers key's place and `=\<` (the language's symbols screen) in the emoji place.
 
-## numpad_center grids (L84–L687)
-The seven-column numbers grid for every hive variant and size, written by `scripts/android-hive.py` and carried by the pack so that installed apps use it without an update. Its gaps are 15 % of a key's smaller side.
+## numpad_center grids (L83–L686)
+The seven-column numbers grid for every hive variant and size, written by `scripts/android-hive.py` and carried by the pack so that installed apps use it without an update. Its gaps are 15 % of a key's smaller side. Since round 5 the old symbols screen is gone: `symbols_screen` names the numbers screen (on `numpad_center`), the landscape symbols table went with it, and the currency group holds all fifteen signs (three in the right side column). The emoji place opens the script's own marks (`।॥`), and the side place that held them types `=`.

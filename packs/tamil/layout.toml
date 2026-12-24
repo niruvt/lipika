@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 8
+version = 9
 format_version = 1
 
 [layout]
@@ -118,7 +118,7 @@ array = ["௰", "௱", "௲"]
 [key.fractions]
 label = "𑿐"
 array = false
-opens = { screen = "fractions", return = "toggle" }
+opens = { screen = "fractions", return = "stay" }
 
 [key.bksp]
 action = "backspace"
@@ -162,12 +162,6 @@ label = "∑"
 array = false
 swipeable = false
 opens = { screen = "math", return = "stay" }
-
-[key.allsymbols]
-label = "=\\<"
-array = false
-swipeable = false
-opens = { screen = "symbols", return = "stay" }
 
 [key.group-ops]
 label = "+="
@@ -221,7 +215,7 @@ opens = { screen = "indic", return = "stay" }
 keys = ["@.", "க", "ங", "ச", "ஞ", "ட", "@bksp", "@,", "@ா", "ண", "த", "ந", "ப", "ம", "@!", "ய", "ர", "ல", "வ", "ழ", "@'", "@?", "@அ", "ள", "ற", "ன", "@ஃ", "@\"", "@numbers", "ஜ", "ஶ", "ஷ", "ஸ", "ஹ", "க்ஷ", "@ஸ்ரீ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
-keys = ["@group-ops", "@group-brackets", "௧", "௨", "௩", "@group-punct", "@bksp", "+", "-", "௪", "௫", "௬", ",", ".", "@group-currency", "@group-signs", "௭", "௮", "௯", "@group-quotes", "@group-lines", "@math", "@group-indic", "*", "௦", "#", "/", "%", "@totext", "@allsymbols", "@previous", "@space", "@globe", "@enter"]
+keys = ["@group-ops", "@group-brackets", "௧", "௨", "௩", "@group-punct", "@bksp", "+", "-", "௪", "௫", "௬", ",", ".", "@group-currency", "@group-signs", "௭", "௮", "௯", "@group-quotes", "@group-lines", "@math", "@group-indic", "*", "௦", "#", "/", "%", "@totext", "@fractions", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -251,7 +245,7 @@ swipeable = false
 array = false
 
 [screen.currency]
-keys = ["₹", "$", "€", "£", "¥", "¢", "₩", "₽", "₺", "₿", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["₹", "$", "€", "£", "¥", "¢", "₩", "₽", "₺", "₿", "৳", "௹", "₤", "₰", "﷼", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -270,12 +264,8 @@ keys = ["+", "=", "*", "/", "%", "^", "~", "x", "@numbers", "@bksp", "@totext", 
 swipeable = false
 array = false
 
-[screen.symbols]
-keys = ["௧", "௨", "௩", "+", "@bksp", "௪", "௫", "௬", "௭", "௮", "௯", "=", "#", "*", ",", "௦", ".", "x", "%", "₹", "@$", "π", "~", "ௐ", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "௺", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "@௰", "@fractions", "¦", "'", "@previous", "@globe", "@numbers", "@space", "@enter"]
-array = false
-
 [screen.fractions]
-keys = ["𑿓", "𑿑", "𑿒", "𑿐", "𑿏", "𑿎", "𑿍", "@bksp", "𑿌", "𑿋", "𑿉", "𑿊", "𑿈", "𑿇", "𑿆", "𑿅", "𑿄", "𑿃", "𑿂", "𑿁", "𑿀", "𑿔", "𑿕", "𑿖", "𑿗", "𑿘", "𑿙", "𑿚", "𑿛", "𑿜", "𑿝", "𑿞", "𑿟", "𑿠", "𑿡", "𑿢", "𑿣", "𑿤", "𑿥", "𑿦", "𑿧", "௳", "௴", "௵", "௶", "௷", "௸", "𑿨", "𑿩", "𑿪", "𑿫", "𑿬", "𑿭", "𑿮", "𑿯", "𑿰", "𑿱", "𑿿", "@fractions", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["𑿓", "𑿑", "𑿒", "𑿐", "𑿏", "𑿎", "𑿍", "@bksp", "𑿌", "𑿋", "𑿉", "𑿊", "𑿈", "𑿇", "𑿆", "𑿅", "𑿄", "𑿃", "𑿂", "𑿁", "𑿀", "𑿔", "𑿕", "𑿖", "𑿗", "𑿘", "𑿙", "𑿚", "𑿛", "𑿜", "𑿝", "𑿞", "𑿟", "𑿠", "𑿡", "𑿢", "𑿣", "𑿤", "𑿥", "𑿦", "𑿧", "௳", "௴", "௵", "௶", "௷", "௸", "𑿨", "𑿩", "𑿪", "𑿫", "𑿬", "𑿭", "𑿮", "𑿯", "𑿰", "𑿱", "𑿿", "@totext", "@previous", "@globe", "@numbers", "@space", "@enter"]
 array = false
 
 [physical]

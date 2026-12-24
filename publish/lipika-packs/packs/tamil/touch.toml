@@ -28,20 +28,19 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 8
+version = 9
 
 [placement.tamil]
 main_grid = "indic_main"
 main_rows = [0, 1, 2, 3, 7, 8]
-symbols_grid = "indic_symbols"
-symbols_screen = "symbols"
+symbols_grid = "numpad_center"
+symbols_screen = "numbers"
 main = { "41" = ".", "1" = "க", "2" = "ங", "3" = "ச", "4" = "ஞ", "5" = "ட", "@string/backspace" = "bksp", "42" = ",", "107" = "ா", "6" = "ண", "7" = "த", "8" = "ந", "9" = "ப", "10" = "ம", "43" = "!", "11" = "ய", "12" = "ர", "13" = "ல", "14" = "வ", "15" = "ழ", "48" = "'", "44" = "?", "109" = "அ", "16" = "ள", "17" = "ற", "18" = "ன", "19" = "ஃ", "20" = "\"", "@string/symbols" = "numbers", "36" = "ஜ", "37" = "ஶ", "39" = "ஷ", "121" = "ஸ", "52" = "ஹ", "51" = "க்ஷ", "53" = "ஸ்ரீ", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
-symbols = { "56" = "௧", "57" = "௨", "58" = "௩", "59" = "+", "@string/backspace" = "bksp", "62" = "௪", "63" = "௫", "64" = "௬", "68" = "௭", "69" = "௮", "70" = "௯", "72" = "=", "77" = "#", "75" = "*", "42" = ",", "76" = "௦", "41" = ".", "71" = "x", "82" = "%", "80" = "₹", "81" = "$", "134" = "π", "91" = "~", "55" = "ௐ", "92" = "<", "93" = ">", "85" = "/", "86" = "\\", "105" = "{", "106" = "}", "99" = "(", "100" = ")", "125" = "[", "126" = "]", "73" = ":", "66" = ";", "61" = "௺", "67" = "_", "74" = "-", "94" = "^", "127" = "`", "79" = "|", "@string/symbols" = "symbols", "87" = "@", "83" = "™", "84" = "©", "90" = "®", "88" = "&", "95" = "௰", "132" = "fractions", "@string/emoji" = "numbers", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
-symbols_land = { "135" = "¦", "47" = "'" }
+symbols = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "௧", "n4" = "௨", "n5" = "௩", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "௪", "n11" = "௫", "n12" = "௬", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "௭", "n18" = "௮", "n19" = "௯", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "group-indic", "n24" = "*", "n25" = "௦", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "fractions", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.tamil.screens.fractions]
 grid = "indic_symbols"
-slots = { "110" = "𑿓", "111" = "𑿑", "112" = "𑿒", "56" = "𑿐", "57" = "𑿏", "58" = "𑿎", "59" = "𑿍", "113" = "𑿌", "114" = "𑿋", "115" = "𑿉", "62" = "𑿊", "63" = "𑿈", "64" = "𑿇", "65" = "𑿆", "116" = "𑿅", "117" = "𑿄", "118" = "𑿃", "68" = "𑿂", "69" = "𑿁", "70" = "𑿀", "78" = "𑿔", "77" = "𑿕", "119" = "𑿖", "75" = "𑿗", "42" = "𑿘", "76" = "𑿙", "41" = "𑿚", "71" = "𑿛", "82" = "𑿜", "80" = "𑿝", "81" = "𑿞", "133" = "𑿟", "134" = "𑿠", "91" = "𑿡", "55" = "𑿢", "92" = "𑿣", "85" = "𑿤", "86" = "𑿥", "105" = "𑿦", "106" = "𑿧", "99" = "௳", "100" = "௴", "125" = "௵", "73" = "௶", "66" = "௷", "61" = "௸", "67" = "𑿨", "74" = "𑿩", "94" = "𑿪", "127" = "𑿫", "79" = "𑿬", "87" = "𑿭", "83" = "𑿮", "84" = "𑿯", "90" = "𑿰", "88" = "𑿱", "95" = "𑿿", "@string/backspace" = "bksp", "@string/symbols" = "fractions", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "110" = "𑿓", "111" = "𑿑", "112" = "𑿒", "56" = "𑿐", "57" = "𑿏", "58" = "𑿎", "59" = "𑿍", "113" = "𑿌", "114" = "𑿋", "115" = "𑿉", "62" = "𑿊", "63" = "𑿈", "64" = "𑿇", "65" = "𑿆", "116" = "𑿅", "117" = "𑿄", "118" = "𑿃", "68" = "𑿂", "69" = "𑿁", "70" = "𑿀", "78" = "𑿔", "77" = "𑿕", "119" = "𑿖", "75" = "𑿗", "42" = "𑿘", "76" = "𑿙", "41" = "𑿚", "71" = "𑿛", "82" = "𑿜", "80" = "𑿝", "81" = "𑿞", "133" = "𑿟", "134" = "𑿠", "91" = "𑿡", "55" = "𑿢", "92" = "𑿣", "85" = "𑿤", "86" = "𑿥", "105" = "𑿦", "106" = "𑿧", "99" = "௳", "100" = "௴", "125" = "௵", "73" = "௶", "66" = "௷", "61" = "௸", "67" = "𑿨", "74" = "𑿩", "94" = "𑿪", "127" = "𑿫", "79" = "𑿬", "87" = "𑿭", "83" = "𑿮", "84" = "𑿯", "90" = "𑿰", "88" = "𑿱", "95" = "𑿿", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "numbers", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.tamil.screens.math]
 grid = "numpad_center"
@@ -49,7 +48,7 @@ slots = { "n22" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@stri
 
 [placement.tamil.screens.numbers]
 grid = "numpad_center"
-slots = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "௧", "n4" = "௨", "n5" = "௩", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "௪", "n11" = "௫", "n12" = "௬", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "௭", "n18" = "௮", "n19" = "௯", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "group-indic", "n24" = "*", "n25" = "௦", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "allsymbols", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "௧", "n4" = "௨", "n5" = "௩", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "௪", "n11" = "௫", "n12" = "௬", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "௭", "n18" = "௮", "n19" = "௯", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "group-indic", "n24" = "*", "n25" = "௦", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "fractions", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.tamil.screens.ops]
 grid = "numpad_center"
@@ -65,7 +64,7 @@ slots = { "n3" = ",", "n4" = ".", "n5" = ":", "n10" = ";", "n11" = "!", "n12" = 
 
 [placement.tamil.screens.currency]
 grid = "numpad_center"
-slots = { "n3" = "₹", "n4" = "$", "n5" = "€", "n10" = "£", "n11" = "¥", "n12" = "¢", "n17" = "₩", "n18" = "₽", "n19" = "₺", "n24" = "₿", "n15" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n3" = "₹", "n4" = "$", "n5" = "€", "n10" = "£", "n11" = "¥", "n12" = "¢", "n17" = "₩", "n18" = "₽", "n19" = "₺", "n24" = "₿", "n25" = "৳", "n26" = "௹", "n6" = "₤", "n13" = "₰", "n20" = "﷼", "n15" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.tamil.screens.signs]
 grid = "numpad_center"

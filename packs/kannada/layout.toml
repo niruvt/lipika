@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 8
+version = 9
 format_version = 1
 
 [layout]
@@ -184,12 +184,6 @@ array = false
 swipeable = false
 opens = { screen = "math", return = "stay" }
 
-[key.allsymbols]
-label = "=\\<"
-array = false
-swipeable = false
-opens = { screen = "symbols", return = "stay" }
-
 [key.group-ops]
 label = "+="
 array = false
@@ -242,7 +236,7 @@ opens = { screen = "indic", return = "stay" }
 keys = ["@.", "ಕ", "ಖ", "ಗ", "ಘ", "ಙ", "@bksp", "@,", "@ಾ", "ಚ", "ಛ", "ಜ", "ಝ", "ಞ", "@!", "ಟ", "ಠ", "ಡ", "ಢ", "ಣ", "@ಂ", "@?", "@ಅ", "ತ", "ಥ", "ದ", "ಧ", "ನ", "@ಎ", "@।", "ಪ", "ಫ", "ಬ", "ಭ", "ಮ", "@ೆ", "@\"", "ಯ", "ರ", "ಲ", "ವ", "ಶ", "@'", "ಷ", "ಸ", "ಹ", "ಳ", "ಕ್ಷ", "@ಃ", "@numbers", "ಜ್ಞ", "ಱ", "@trakar", "@rafar", "@ೃ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
-keys = ["@group-ops", "@group-brackets", "೧", "೨", "೩", "@group-punct", "@bksp", "+", "-", "೪", "೫", "೬", ",", ".", "@group-currency", "@group-signs", "೭", "೮", "೯", "@group-quotes", "@group-lines", "@math", "@group-indic", "*", "೦", "#", "/", "%", "@totext", "@allsymbols", "@previous", "@space", "@globe", "@enter"]
+keys = ["@group-ops", "@group-brackets", "೧", "೨", "೩", "@group-punct", "@bksp", "+", "-", "೪", "೫", "೬", ",", ".", "@group-currency", "@group-signs", "೭", "೮", "೯", "@group-quotes", "@group-lines", "@math", "=", "*", "೦", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -272,7 +266,7 @@ swipeable = false
 array = false
 
 [screen.currency]
-keys = ["₹", "$", "€", "£", "¥", "¢", "₩", "₽", "₺", "₿", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["₹", "$", "€", "£", "¥", "¢", "₩", "₽", "₺", "₿", "৳", "௹", "₤", "₰", "﷼", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -296,10 +290,6 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "�
 
 [screen.rafar]
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "ರ್", others = "keep" }
-
-[screen.symbols]
-keys = ["೧", "೨", "೩", "+", "@bksp", "೪", "೫", "೬", "೭", "೮", "೯", "=", "#", "*", ",", "೦", ".", "x", "%", "₹", "@$", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@numbers", "@space", "@enter"]
-array = false
 
 [physical]
 source = "screens"

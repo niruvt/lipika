@@ -92,7 +92,7 @@ const SCRIPTS: [Script; 10] = [
         vowel: "अ",
         vowel_aa: "आ",
         trakar: Some(("रकार", "क्र")),
-        symbols: "चिन्हे",
+        symbols: "numbers",
         digit_one: "१",
     },
     Script {
@@ -102,7 +102,7 @@ const SCRIPTS: [Script; 10] = [
         vowel: "अ",
         vowel_aa: "आ",
         trakar: Some(("रकार", "क्र")),
-        symbols: "चिन्हे",
+        symbols: "numbers",
         digit_one: "१",
     },
     Script {
@@ -112,7 +112,7 @@ const SCRIPTS: [Script; 10] = [
         vowel: "অ",
         vowel_aa: "আ",
         trakar: Some(("ৰ-ফলা", "ক্ৰ")),
-        symbols: "চিহ্ন",
+        symbols: "numbers",
         digit_one: "১",
     },
     Script {
@@ -122,7 +122,7 @@ const SCRIPTS: [Script; 10] = [
         vowel: "অ",
         vowel_aa: "আ",
         trakar: Some(("র-ফলা", "ক্র")),
-        symbols: "চিহ্ন",
+        symbols: "numbers",
         digit_one: "১",
     },
     Script {
@@ -132,7 +132,7 @@ const SCRIPTS: [Script; 10] = [
         vowel: "ଅ",
         vowel_aa: "ଆ",
         trakar: Some(("trakar", "କ୍ର")),
-        symbols: "symbols",
+        symbols: "numbers",
         digit_one: "୧",
     },
     Script {
@@ -142,7 +142,7 @@ const SCRIPTS: [Script; 10] = [
         vowel: "ಅ",
         vowel_aa: "ಆ",
         trakar: Some(("trakar", "ಕ್ರ")),
-        symbols: "symbols",
+        symbols: "numbers",
         digit_one: "೧",
     },
     Script {
@@ -152,7 +152,7 @@ const SCRIPTS: [Script; 10] = [
         vowel: "అ",
         vowel_aa: "ఆ",
         trakar: Some(("trakar", "క్ర")),
-        symbols: "symbols",
+        symbols: "numbers",
         digit_one: "౧",
     },
     Script {
@@ -162,7 +162,7 @@ const SCRIPTS: [Script; 10] = [
         vowel: "અ",
         vowel_aa: "આ",
         trakar: Some(("રકાર", "ક્ર")),
-        symbols: "ચિહ્નો",
+        symbols: "numbers",
         digit_one: "૧",
     },
     Script {
@@ -172,7 +172,7 @@ const SCRIPTS: [Script; 10] = [
         vowel: "ਅ",
         vowel_aa: "ਆ",
         trakar: None,
-        symbols: "symbols",
+        symbols: "numbers",
         digit_one: "੧",
     },
     Script {
@@ -182,7 +182,7 @@ const SCRIPTS: [Script; 10] = [
         vowel: "അ",
         vowel_aa: "ആ",
         trakar: None,
-        symbols: "ചിഹ്നങ്ങൾ",
+        symbols: "numbers",
         digit_one: "൧",
     },
 ];

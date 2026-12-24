@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 10
+version = 11
 format_version = 1
 
 [layout]
@@ -208,12 +208,6 @@ array = false
 swipeable = false
 opens = { screen = "math", return = "stay" }
 
-[key.allsymbols]
-label = "=\\<"
-array = false
-swipeable = false
-opens = { screen = "चिन्हे", return = "stay" }
-
 [key.group-ops]
 label = "+="
 array = false
@@ -266,7 +260,7 @@ opens = { screen = "indic", return = "stay" }
 keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ॅ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॉ", "@'", "ष", "स", "ह", "ळ", "क्ष", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@नुक्ता", "@रकार", "@ऱ्य", "@रफार", "प्र", "@ॲ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
-keys = ["@group-ops", "@group-brackets", "१", "२", "३", "@group-punct", "@bksp", "+", "-", "४", "५", "६", ",", ".", "@group-currency", "@group-signs", "७", "८", "९", "@group-quotes", "@group-lines", "@math", "@group-indic", "*", "०", "#", "/", "%", "@totext", "@allsymbols", "@previous", "@space", "@globe", "@enter"]
+keys = ["@group-ops", "@group-brackets", "१", "२", "३", "@group-punct", "@bksp", "+", "-", "४", "५", "६", ",", ".", "@group-currency", "@group-signs", "७", "८", "९", "@group-quotes", "@group-lines", "@math", "=", "*", "०", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -296,7 +290,7 @@ swipeable = false
 array = false
 
 [screen.currency]
-keys = ["₹", "$", "€", "£", "¥", "¢", "₩", "₽", "₺", "₿", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["₹", "$", "€", "£", "¥", "¢", "₩", "₽", "₺", "₿", "৳", "௹", "₤", "₰", "﷼", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -326,10 +320,6 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "�
 
 [screen."रफार"]
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "र्", others = "keep" }
-
-[screen."चिन्हे"]
-keys = ["१", "२", "३", "+", "@bksp", "४", "५", "६", "७", "८", "९", "=", "#", "*", ",", "०", ".", "x", "%", "₹", "@$", "π", "~", "॰", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@चिन्हे", "@", "™", "©", "®", "&", "ॐ", "¶", "¦", "'", "@previous", "@globe", "@numbers", "@space", "@enter"]
-array = false
 
 [inflection]
 affixes = "mr-hunspell.aff"

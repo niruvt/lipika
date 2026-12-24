@@ -156,7 +156,7 @@ fn slot_maps(touch: &str) -> Vec<(String, String, toml::Table)> {
 #[test]
 fn swarachakra_symbols_slots() {
     for (id, _, touch) in PACKS {
-        if id == "english" {
+        if id == "english" || touch.contains("symbols_screen = \"numbers\"") {
             continue;
         }
         for (field, _, map) in slot_maps(touch) {

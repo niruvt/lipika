@@ -142,7 +142,7 @@ fn indic_layouts_open_math_and_symbols_from_the_numbers_pad() {
         assert_eq!(label(&e, "numbers", "totext"), short, "{id}");
         assert_eq!(label(&e, "numbers", "math"), "\u{2211}", "{id}");
         assert_eq!(label(&e, "math", "numbers"), numbers, "{id}");
-        for key in ["*", "#", "allsymbols", "bksp"] {
+        for key in ["*", "#", "group-indic", "bksp"] {
             assert!(
                 e.layout().screens["numbers"].key(key).is_some(),
                 "{id}: {key}"
@@ -165,10 +165,8 @@ fn indic_layouts_open_math_and_symbols_from_the_numbers_pad() {
         tap(&mut e, "math");
         assert_eq!(e.state().screen, "math", "{id}");
         tap(&mut e, "numbers");
-        tap(&mut e, "allsymbols");
-        assert_ne!(e.state().screen, "numbers", "{id}");
-        tap(&mut e, "numbers");
         assert_eq!(e.state().screen, "numbers", "{id}");
+        assert!(!e.layout().screens.contains_key("symbols"), "{id}");
         tap(&mut e, "totext");
         assert_eq!(e.state().screen, "main", "{id}");
     }
@@ -204,6 +202,29 @@ fn latin_digits_and_math_only_signs_leave_indic_symbols() {
                     "{id}: {text}"
                 );
             }
+        }
+    }
+}
+
+#[test]
+fn tamil_fractions_open_from_the_numbers_pad() {
+    let mut e = engine(include_bytes!("../../packs/tamil/layout.toml"));
+    tap(&mut e, "numbers");
+    tap(&mut e, "fractions");
+    assert_eq!(e.state().screen, "fractions");
+    tap(&mut e, "numbers");
+    assert_eq!(e.state().screen, "numbers");
+}
+
+#[test]
+fn every_currency_sign_is_in_its_group() {
+    for (id, layout, _, _) in PACKS {
+        let e = engine(layout);
+        let group = &e.layout().screens["currency"];
+        for sign in [
+            "\u{20b9}", "$", "\u{9f3}", "\u{bf9}", "\u{20a4}", "\u{20b0}", "\u{fdfc}",
+        ] {
+            assert!(group.key(sign).is_some(), "{id}: {sign}");
         }
     }
 }

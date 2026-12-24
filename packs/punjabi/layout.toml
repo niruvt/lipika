@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 8
+version = 9
 format_version = 1
 
 [layout]
@@ -180,12 +180,6 @@ array = false
 swipeable = false
 opens = { screen = "math", return = "stay" }
 
-[key.allsymbols]
-label = "=\\<"
-array = false
-swipeable = false
-opens = { screen = "symbols", return = "stay" }
-
 [key.group-ops]
 label = "+="
 array = false
@@ -238,7 +232,7 @@ opens = { screen = "indic", return = "stay" }
 keys = ["@.", "ਕ", "ਖ", "ਗ", "ਘ", "ਙ", "@bksp", "@,", "@ਾ", "ਚ", "ਛ", "ਜ", "ਝ", "ਞ", "@!", "ਟ", "ਠ", "ਡ", "ਢ", "ਣ", "@ਂ", "@?", "@ਅ", "ਤ", "ਥ", "ਦ", "ਧ", "ਨ", "@ਁ", "@।", "ਪ", "ਫ", "ਬ", "ਭ", "ਮ", "@ੰ", "@\"", "@੍", "ਯ", "ਰ", "ਲ", "ਵ", "ਸ਼", "@'", "ੜ", "ਸ", "ਹ", "ਲ਼", "@੍ਯ", "@ਃ", "@numbers", "@੍ਰ", "@੍ਵ", "@਼", "@੍ਹ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
-keys = ["@group-ops", "@group-brackets", "੧", "੨", "੩", "@group-punct", "@bksp", "+", "-", "੪", "੫", "੬", ",", ".", "@group-currency", "@group-signs", "੭", "੮", "੯", "@group-quotes", "@group-lines", "@math", "@group-indic", "*", "੦", "#", "/", "%", "@totext", "@allsymbols", "@previous", "@space", "@globe", "@enter"]
+keys = ["@group-ops", "@group-brackets", "੧", "੨", "੩", "@group-punct", "@bksp", "+", "-", "੪", "੫", "੬", ",", ".", "@group-currency", "@group-signs", "੭", "੮", "੯", "@group-quotes", "@group-lines", "@math", "=", "*", "੦", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -268,7 +262,7 @@ swipeable = false
 array = false
 
 [screen.currency]
-keys = ["₹", "$", "€", "£", "¥", "¢", "₩", "₽", "₺", "₿", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["₹", "$", "€", "£", "¥", "¢", "₩", "₽", "₺", "₿", "৳", "௹", "₤", "₰", "﷼", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -285,10 +279,6 @@ array = false
 [screen.ops]
 keys = ["+", "=", "*", "/", "%", "^", "~", "x", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
-array = false
-
-[screen.symbols]
-keys = ["੧", "੨", "੩", "+", "@bksp", "੪", "੫", "੬", "੭", "੮", "੯", "=", "#", "*", ",", "੦", ".", "x", "%", "₹", "@$", "π", "~", "<", ">", "/", "\\", "{", "}", "(", ")", "[", "]", ":", ";", "॥", "_", "@-", "^", "`", "|", "@symbols", "@", "™", "©", "®", "&", "¶", "¦", "'", "@previous", "@globe", "@numbers", "@space", "@enter"]
 array = false
 
 [physical]

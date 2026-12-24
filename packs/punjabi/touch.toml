@@ -28,16 +28,15 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 8
+version = 9
 
 [placement.punjabi]
 main_grid = "indic_main"
-symbols_grid = "indic_symbols"
-symbols_screen = "symbols"
+symbols_grid = "numpad_center"
+symbols_screen = "numbers"
 main = { "41" = ".", "1" = "ਕ", "2" = "ਖ", "3" = "ਗ", "4" = "ਘ", "5" = "ਙ", "@string/backspace" = "bksp", "42" = ",", "107" = "ਾ", "6" = "ਚ", "7" = "ਛ", "8" = "ਜ", "9" = "ਝ", "10" = "ਞ", "43" = "!", "11" = "ਟ", "12" = "ਠ", "13" = "ਡ", "14" = "ਢ", "15" = "ਣ", "48" = "ਂ", "44" = "?", "109" = "ਅ", "16" = "ਤ", "17" = "ਥ", "18" = "ਦ", "19" = "ਧ", "20" = "ਨ", "120" = "ਁ", "45" = "।", "21" = "ਪ", "22" = "ਫ", "23" = "ਬ", "24" = "ਭ", "25" = "ਮ", "49" = "ੰ", "46" = "\"", "108" = "੍", "26" = "ਯ", "27" = "ਰ", "28" = "ਲ", "29" = "ਵ", "30" = "ਸ਼", "47" = "'", "31" = "ੜ", "32" = "ਸ", "33" = "ਹ", "34" = "ਲ਼", "35" = "੍ਯ", "50" = "ਃ", "@string/symbols" = "numbers", "36" = "੍ਰ", "37" = "੍ਵ", "121" = "਼", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
-symbols = { "56" = "੧", "57" = "੨", "58" = "੩", "59" = "+", "@string/backspace" = "bksp", "62" = "੪", "63" = "੫", "64" = "੬", "68" = "੭", "69" = "੮", "70" = "੯", "72" = "=", "77" = "#", "75" = "*", "42" = ",", "76" = "੦", "41" = ".", "71" = "x", "82" = "%", "80" = "₹", "81" = "$", "134" = "π", "91" = "~", "92" = "<", "93" = ">", "85" = "/", "86" = "\\", "105" = "{", "106" = "}", "99" = "(", "100" = ")", "125" = "[", "126" = "]", "73" = ":", "66" = ";", "61" = "॥", "67" = "_", "74" = "-", "94" = "^", "127" = "`", "79" = "|", "@string/symbols" = "symbols", "87" = "@", "83" = "™", "84" = "©", "90" = "®", "88" = "&", "132" = "¶", "@string/emoji" = "numbers", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+symbols = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "੧", "n4" = "੨", "n5" = "੩", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "੪", "n11" = "੫", "n12" = "੬", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "੭", "n18" = "੮", "n19" = "੯", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "=", "n24" = "*", "n25" = "੦", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "group-indic", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 main_land = { "38" = "੍ਹ" }
-symbols_land = { "135" = "¦", "47" = "'" }
 
 [placement.punjabi.screens.math]
 grid = "numpad_center"
@@ -45,7 +44,7 @@ slots = { "n22" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@stri
 
 [placement.punjabi.screens.numbers]
 grid = "numpad_center"
-slots = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "੧", "n4" = "੨", "n5" = "੩", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "੪", "n11" = "੫", "n12" = "੬", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "੭", "n18" = "੮", "n19" = "੯", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "group-indic", "n24" = "*", "n25" = "੦", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "allsymbols", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "੧", "n4" = "੨", "n5" = "੩", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "੪", "n11" = "੫", "n12" = "੬", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "੭", "n18" = "੮", "n19" = "੯", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "=", "n24" = "*", "n25" = "੦", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "group-indic", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.punjabi.screens.ops]
 grid = "numpad_center"
@@ -61,7 +60,7 @@ slots = { "n3" = ",", "n4" = ".", "n5" = ":", "n10" = ";", "n11" = "!", "n12" = 
 
 [placement.punjabi.screens.currency]
 grid = "numpad_center"
-slots = { "n3" = "₹", "n4" = "$", "n5" = "€", "n10" = "£", "n11" = "¥", "n12" = "¢", "n17" = "₩", "n18" = "₽", "n19" = "₺", "n24" = "₿", "n15" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n3" = "₹", "n4" = "$", "n5" = "€", "n10" = "£", "n11" = "¥", "n12" = "¢", "n17" = "₩", "n18" = "₽", "n19" = "₺", "n24" = "₿", "n25" = "৳", "n26" = "௹", "n6" = "₤", "n13" = "₰", "n20" = "﷼", "n15" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.punjabi.screens.signs]
 grid = "numpad_center"

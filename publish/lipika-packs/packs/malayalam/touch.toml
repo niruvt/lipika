@@ -28,15 +28,14 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 8
+version = 9
 
 [placement.malayalam]
 main_grid = "indic_main"
-symbols_grid = "indic_symbols"
-symbols_screen = "ചിഹ്നങ്ങൾ"
+symbols_grid = "numpad_center"
+symbols_screen = "numbers"
 main = { "41" = ".", "1" = "ക", "2" = "ഖ", "3" = "ഗ", "4" = "ഘ", "5" = "ങ", "@string/backspace" = "bksp", "42" = ",", "107" = "ാ", "6" = "ച", "7" = "ഛ", "8" = "ജ", "9" = "ഝ", "10" = "ഞ", "43" = "!", "11" = "ട", "12" = "ഠ", "13" = "ഡ", "14" = "ഢ", "15" = "ണ", "48" = "ം", "44" = "?", "109" = "അ", "16" = "ത", "17" = "ഥ", "18" = "ദ", "19" = "ധ", "20" = "ന", "120" = "എ", "45" = "ൌ", "21" = "പ", "22" = "ഫ", "23" = "ബ", "24" = "ഭ", "25" = "മ", "49" = "െ", "46" = "\"", "108" = "ചില്ല്", "26" = "യ", "27" = "ര", "28" = "ല", "29" = "വ", "30" = "ശ", "122" = "ഽ", "47" = "'", "31" = "ഷ", "32" = "സ", "33" = "ഹ", "34" = "ള", "35" = "ഴ", "50" = "ഃ", "@string/symbols" = "numbers", "36" = "റ", "37" = "ക്ഷ", "39" = "ശ്ര", "52" = "ഩ", "51" = "ഺ", "53" = "്ര", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter", "121" = "഻" }
-symbols = { "56" = "൧", "57" = "൨", "58" = "൩", "59" = "+", "@string/backspace" = "bksp", "62" = "൪", "63" = "൫", "64" = "൬", "68" = "൭", "69" = "൮", "70" = "൯", "72" = "=", "77" = "#", "75" = "*", "42" = ",", "76" = "൦", "41" = ".", "71" = "x", "82" = "%", "80" = "₹", "81" = "$", "134" = "π", "91" = "~", "55" = "॰", "92" = "<", "93" = ">", "85" = "/", "86" = "\\", "105" = "{", "106" = "}", "99" = "(", "100" = ")", "125" = "[", "126" = "]", "73" = ":", "66" = ";", "61" = "॥", "67" = "_", "74" = "-", "94" = "^", "127" = "`", "79" = "|", "@string/symbols" = "ചിഹ്നങ്ങൾ", "87" = "@", "83" = "™", "84" = "©", "90" = "®", "88" = "&", "95" = "൳", "132" = "¶", "@string/emoji" = "numbers", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
-symbols_land = { "135" = "¦", "47" = "'" }
+symbols = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "൧", "n4" = "൨", "n5" = "൩", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "൪", "n11" = "൫", "n12" = "൬", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "൭", "n18" = "൮", "n19" = "൯", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "=", "n24" = "*", "n25" = "൦", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "group-indic", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [wheel.malayalam]
 per_key = { "എ" = 15.0 }
@@ -47,7 +46,7 @@ slots = { "n22" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@stri
 
 [placement.malayalam.screens.numbers]
 grid = "numpad_center"
-slots = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "൧", "n4" = "൨", "n5" = "൩", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "൪", "n11" = "൫", "n12" = "൬", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "൭", "n18" = "൮", "n19" = "൯", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "group-indic", "n24" = "*", "n25" = "൦", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "allsymbols", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "൧", "n4" = "൨", "n5" = "൩", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "൪", "n11" = "൫", "n12" = "൬", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "൭", "n18" = "൮", "n19" = "൯", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "=", "n24" = "*", "n25" = "൦", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "group-indic", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.malayalam.screens.ops]
 grid = "numpad_center"
@@ -63,7 +62,7 @@ slots = { "n3" = ",", "n4" = ".", "n5" = ":", "n10" = ";", "n11" = "!", "n12" = 
 
 [placement.malayalam.screens.currency]
 grid = "numpad_center"
-slots = { "n3" = "₹", "n4" = "$", "n5" = "€", "n10" = "£", "n11" = "¥", "n12" = "¢", "n17" = "₩", "n18" = "₽", "n19" = "₺", "n24" = "₿", "n15" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n3" = "₹", "n4" = "$", "n5" = "€", "n10" = "£", "n11" = "¥", "n12" = "¢", "n17" = "₩", "n18" = "₽", "n19" = "₺", "n24" = "₿", "n25" = "৳", "n26" = "௹", "n6" = "₤", "n13" = "₰", "n20" = "﷼", "n15" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.malayalam.screens.signs]
 grid = "numpad_center"
