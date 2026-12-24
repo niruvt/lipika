@@ -88,6 +88,8 @@ def roles_of(folder, files):
     for name in files:
         if name.startswith("names-") and name.endswith(".tsv.gz"):
             roles[name] = "emoji_names"
+        if name.lower().endswith((".ttf", ".otf")):
+            roles[name] = "font"
     for name, role in roles.items():
         if name not in files:
             fail(f"{folder.name}: {name} ({role}) is named but missing")

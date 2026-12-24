@@ -235,3 +235,18 @@ fn english_symbols_and_more_symbols() {
     assert_eq!(e.state().screen, "main");
     assert_eq!(tap(&mut e, "q"), ["q"]);
 }
+
+#[test]
+fn bangla_shows_ba_twice_as_swarachakra_does() {
+    let e = engine(PACKS[1].1);
+    let main = &e.layout().screens["main"];
+    let second = main.key("va").expect("second ব key");
+    assert_eq!(second.text(), Some("ব"));
+    assert!(main.key("ব").is_some());
+    for (field, _, map) in slot_maps(PACKS[1].2) {
+        if field == "main" {
+            assert_eq!(map["29"].as_str(), Some("va"));
+            assert_eq!(map["122"].as_str(), Some("ৎ"));
+        }
+    }
+}

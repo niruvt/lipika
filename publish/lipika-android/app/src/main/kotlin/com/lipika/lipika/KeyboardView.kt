@@ -99,6 +99,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
 
     private var theme = Look.keyboard(context)
     private val wheel = WheelPopup(context, this)
+    private val styles = HashMap<String, LabelStyle>()
     private var wheelSince = 0L
     private val showWheel = Runnable { updateWheel() }
     private val keyPaint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -155,6 +156,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         applyTheme()
         emojiAll = null
         layouts.clear()
+        styles.clear()
         wheelSent.clear()
         geometrySent.clear()
         refresh()
@@ -198,6 +200,13 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     }
 
     private fun place(layoutId: String, screen: String, layout: JSONObject) {
+        val style = styles.getOrPut(layoutId) {
+            val list = layout.optJSONArray("languages")
+            val languages = (0 until (list?.length() ?: 0)).map { list!!.getString(it) }
+            runCatching { Fonts.style(context, layoutId, languages) }.getOrDefault(LabelStyle.PLAIN)
+        }
+        style.apply(textPaint)
+        wheel.setStyle(style)
         val placement = hive.placement(layoutId)
         val screenKeys = layout.getJSONObject("screens").optJSONArray(screen) ?: JSONArray()
         if (placement == null) {

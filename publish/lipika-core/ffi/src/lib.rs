@@ -537,6 +537,35 @@ pub unsafe extern "C" fn lp_unicode_version(
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn lp_font_info(font: LpStr, out: *mut LpBuffer) -> i32 {
+    if out.is_null() {
+        return LP_NULL_ARGUMENT;
+    }
+    let result = catch_unwind(AssertUnwindSafe(|| {
+        let raw = match unsafe { arg_bytes(font, "font") } {
+            Ok(raw) => raw,
+            Err(bad) => {
+                let mut errors = Vec::new();
+                let code = status(Fail::Bad(bad), &mut errors);
+                return (code, json::messages(&errors, None));
+            }
+        };
+        match lipika_core::font::font_info(raw, "font") {
+            Ok(info) => (LP_OK, json::font_info(&info)),
+            Err(error) => (LP_ERROR, json::messages(&[error], None)),
+        }
+    }));
+    let (code, value) = match result {
+        Ok(pair) => pair,
+        Err(_) => return LP_PANIC,
+    };
+    match buffer(value.to_string().into_bytes(), out) {
+        Ok(()) => code,
+        Err(_) => LP_NULL_ARGUMENT,
+    }
+}
+
+#[no_mangle]
 pub unsafe extern "C" fn lp_toml_to_json(toml: LpStr, out: *mut LpBuffer) -> i32 {
     if out.is_null() {
         return LP_NULL_ARGUMENT;

@@ -46,6 +46,8 @@ pub const SHELL_CONFIG_MAX_BYTES: usize = 1024 * 1024;
 
 pub const PHYSICAL_FILE_MAX_BYTES: usize = 64 * 1024;
 
+pub const FONT_FILE_MAX_BYTES: usize = 32 * 1024 * 1024;
+
 pub const USER_DATA_MAX_BYTES: usize = 32 * 1024 * 1024;
 
 pub const LEARNED_WORDS_MAX: usize = 50_000;

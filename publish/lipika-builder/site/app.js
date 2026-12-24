@@ -310,6 +310,7 @@ function draw() {
   const slots = slotsOf(touch, screen === "symbols" ? "symbols" : "main");
   const keys = new Map((screens[screen] || screens.main || []).map((k) => [k.id, k]));
   const board = $("keyboard");
+  board.lang = $("language").value.trim();
   const width = board.clientWidth || 360;
   board.style.height = `${grid.height * width}px`;
   board.replaceChildren();

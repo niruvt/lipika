@@ -40,6 +40,30 @@ use lipika_core::state::{EmojiCategory, OpenArray, Placement, State, SuggestionK
 use lipika_core::{Engine, Message, Translations};
 use serde_json::{json, Map, Value};
 
+pub fn font_info(f: &lipika_core::font::FontInfo) -> Value {
+    let axes: Vec<Value> = f
+        .axes
+        .iter()
+        .map(|a| json!({ "tag": a.tag, "min": a.min, "default": a.default, "max": a.max }))
+        .collect();
+    let on: Vec<&String> = f
+        .choosable
+        .iter()
+        .filter(|t| lipika_core::font::on_by_default(t))
+        .collect();
+    json!({
+        "family": f.family,
+        "face": f.face,
+        "weight": f.weight,
+        "italic": f.italic,
+        "features": f.features,
+        "choosable": f.choosable,
+        "on_by_default": on,
+        "languages": f.languages,
+        "axes": axes,
+    })
+}
+
 pub fn generated(g: &Generated) -> Value {
     let files: Vec<Value> = g
         .files

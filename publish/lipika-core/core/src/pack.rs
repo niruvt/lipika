@@ -60,6 +60,7 @@ pub enum PackRole {
     Conversion,
     EmojiNames,
     Physical,
+    Font,
     Notice,
 }
 
@@ -73,6 +74,7 @@ impl PackRole {
             "conversion" => Some(Self::Conversion),
             "emoji_names" => Some(Self::EmojiNames),
             "physical" => Some(Self::Physical),
+            "font" => Some(Self::Font),
             "notice" => Some(Self::Notice),
             _ => None,
         }
@@ -87,6 +89,7 @@ impl PackRole {
             Self::Conversion => "conversion",
             Self::EmojiNames => "emoji_names",
             Self::Physical => "physical",
+            Self::Font => "font",
             Self::Notice => "notice",
         }
     }
@@ -364,6 +367,11 @@ pub fn check_pack(
         }
         if listed.role == PackRole::Placement && !placement_fits(bytes, pack.version) {
             errors.push(Message::new(ids::PACK_PLACEMENT_INVALID).arg("path", *path));
+        }
+        if listed.role == PackRole::Font {
+            if let Err(found) = crate::font::font_info(bytes, path) {
+                errors.push(found);
+            }
         }
         if listed.role == PackRole::Physical {
             if let Err(found) = crate::layout::physical::parse_screens(bytes) {

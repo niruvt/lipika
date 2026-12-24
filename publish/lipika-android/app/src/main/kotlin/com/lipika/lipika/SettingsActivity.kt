@@ -74,6 +74,7 @@ class SettingsActivity : LipikaActivity() {
         )))
         column.addView(card(R.string.look, listOf(
             outlined(R.string.color_theme) { startActivity(Intent(this, ThemeActivity::class.java)) },
+            outlined(R.string.fonts) { startActivity(Intent(this, FontsActivity::class.java)) },
             label(R.string.keyboard_height),
             heightChoice(),
             delayChoice(),

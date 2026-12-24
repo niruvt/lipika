@@ -385,6 +385,17 @@ JNIEXPORT jbyteArray JNICALL NATIVE(tomlToJson)(JNIEnv *env, jclass cls, jbyteAr
     return result;
 }
 
+JNIEXPORT jbyteArray JNICALL NATIVE(fontInfo)(JNIEnv *env, jclass cls, jbyteArray font) {
+    (void)cls;
+    Bytes f = take(env, font);
+    LpBuffer buffer = {NULL, 0, 0};
+    int32_t status = lp_font_info(view(f), &buffer);
+    free(f.data);
+    jbyteArray result = with_status(env, status, buffer.ptr, buffer.len);
+    lp_free_buffer(buffer);
+    return result;
+}
+
 JNIEXPORT jbyteArray JNICALL NATIVE(checkPack)(JNIEnv *env, jclass cls, jbyteArray manifest,
                                                jbyteArray signature, jobjectArray paths,
                                                jobjectArray contents, jbyteArray keys,

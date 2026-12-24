@@ -80,7 +80,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | T1 | Tamil pack (see "Milestone T1") | "Milestone T1" below; §3, §6 | layout and tests pass; on device | done |
 | G1 | Layout generator in the core; trust list in lipika (see "Milestone G1") | "Milestone G1" below; §3.1g, §3.6 | 83, 85 | done |
 | A8 | Swarachakra fidelity audit, emoji fixes, English swipe (see "Milestone A8") | "Milestone A8" below | report approved by the user; tests pass; on device | todo |
-| F1 | Language forms with the phone's own font: every layout asks for its language's OpenType forms (see "Milestone F1") | "Milestone F1" below; §3.1 `languages` | test; on device | todo |
+| F1 | Language forms with the phone's own font: every layout asks for its language's OpenType forms (see "Milestone F1"; done together with F2) | "Milestone F1" below; §3.1 `languages`, §3.1g | test; on device | todo |
 | F2 | Fonts for labels: shipped in packs or added by the user, off until enabled, with OpenType features (see "Milestone F2") | "Milestone F2" below; §3.1g | tests; on device | todo |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
 | D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | done |
@@ -503,8 +503,9 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 2. **Fonts the user adds:** "Add font…" in a language's display settings picks a TTF or OTF file on the phone; it is copied into the app's storage and offered alongside the pack's fonts. A font can be removed again.
 3. **OpenType settings per language:** the language system always comes from the layout (F1); in addition the user may set feature tags (stylistic sets `ss01`–`ss20`, `onum`, `lnum`, `tnum`, `smcp` and any other four-letter tag, on or off) and, for variable fonts, axes (`wght` etc.). A tag the font lacks is silently ignored.
 4. The enabled font and its settings apply to key labels, chakra, previews and the suggestion bar of that language only; characters the font lacks fall back to the system font.
-5. Web keyboard and builder: the same through CSS (`@font-face`, `font-feature-settings`, `lang`). The Linux front ends draw with the desktop's font and are not affected.
+5. Web: the builder's preview carries the language (`lang`); fonts on the web wait until there is a web keyboard page. The Linux front ends draw with the desktop's font and are not affected.
 6. Spec: the pack format gets the font entries and the core checks them (file type, size limit, listed licence). Tests for the checks; the look is reported as not checked on a device.
+7. **Styles (user, 24 Dec 2026):** every face a family provides is offered (thin, light, book, regular, medium, bold, black, italic, bold italic …), and only those: a family without italics lists none. Test fonts: Mukta (Marathi pack), New Computer Modern serif and sans (English pack).
 
 ## Milestone G2: lipika-builder (web) and community packs (after G1)
 

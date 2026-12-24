@@ -48,6 +48,7 @@ class InstalledPack(
     val size: Long,
     val layoutFiles: List<String>,
     val emojiNames: List<String>,
+    val fonts: List<String> = emptyList(),
 )
 
 sealed class PackCheck {
@@ -97,6 +98,7 @@ object Packs {
                     folder.listFiles()?.sumOf { it.length() } ?: 0L,
                     withRole("layout"),
                     withRole("emoji_names"),
+                    withRole("font"),
                 )
             }.getOrNull()
         }

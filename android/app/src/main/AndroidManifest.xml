@@ -85,6 +85,11 @@ License, version 3 or (at your option) any later version, as stated above.
         </activity>
 
         <activity
+            android:name=".FontsActivity"
+            android:exported="false"
+            android:label="@string/fonts" />
+
+        <activity
             android:name=".ThemeActivity"
             android:exported="false"
             android:label="@string/color_theme" />

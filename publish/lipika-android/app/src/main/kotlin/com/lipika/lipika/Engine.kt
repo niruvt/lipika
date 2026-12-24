@@ -312,6 +312,12 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
             return JSONObject(body(raw))
         }
 
+        fun fontInfo(font: ByteArray): JSONObject? {
+            val raw = Native.fontInfo(font)
+            val status = ByteBuffer.wrap(raw).order(ByteOrder.nativeOrder()).int
+            return if (status == Status.OK) JSONObject(body(raw)) else null
+        }
+
         fun utf8(text: String): ByteArray = text.toByteArray(Charsets.UTF_8)
 
         private fun body(raw: ByteArray): String =

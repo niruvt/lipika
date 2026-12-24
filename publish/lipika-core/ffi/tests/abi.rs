@@ -528,3 +528,39 @@ fn the_android_hive_places_existing_keys() {
         }
     }
 }
+
+#[test]
+fn font_info_reads_a_pack_font_and_refuses_other_bytes() {
+    let font: &[u8] = include_bytes!("../../packs/marathi/imported/Mukta-Bold.ttf");
+    let mut out = LpBuffer {
+        ptr: ptr::null_mut(),
+        len: 0,
+        cap: 0,
+    };
+    assert_eq!(unsafe { lp_font_info(s(font), &mut out) }, LP_OK);
+    let text = read(LpStr {
+        ptr: out.ptr,
+        len: out.len,
+    });
+    unsafe { lp_free_buffer(out) };
+    let value: Value = serde_json::from_str(&text).expect("json");
+    assert_eq!(value["family"], "Mukta");
+    assert_eq!(value["face"], "Bold");
+    assert_eq!(value["weight"], 700);
+    assert_eq!(value["italic"], false);
+    let mut out = LpBuffer {
+        ptr: ptr::null_mut(),
+        len: 0,
+        cap: 0,
+    };
+    assert_eq!(
+        unsafe { lp_font_info(s(b"OTTO but not a font"), &mut out) },
+        LP_ERROR
+    );
+    let text = read(LpStr {
+        ptr: out.ptr,
+        len: out.len,
+    });
+    unsafe { lp_free_buffer(out) };
+    assert!(text.contains(ids::FONT_INVALID), "{text}");
+}

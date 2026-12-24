@@ -109,6 +109,15 @@ def check_folder(folder):
             continue
         if not NAME.match(entry.name):
             problems.append(f"{folder.name}/{entry.name}: hand-written names use lowercase letters and hyphens only (no capitals, digits, underscores or spaces)")
+        if entry.name.endswith(".toml"):
+            try:
+                layout = tomllib.loads(entry.read_text(encoding="utf-8")).get("layout")
+            except (UnicodeDecodeError, tomllib.TOMLDecodeError):
+                layout = None
+            if isinstance(layout, dict):
+                languages = layout.get("languages")
+                if not isinstance(languages, list) or not languages or not all(isinstance(x, str) and x for x in languages):
+                    problems.append(f"{folder.name}/{entry.name}: [layout] needs languages, e.g. [\"mr\"], so labels use that language's letter forms (F1)")
         found, why = file_version(entry)
         if why:
             problems.append(f"{folder.name}/{entry.name}: {why}")

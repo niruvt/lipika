@@ -30,10 +30,58 @@
 
 id = "english"
 name = "English"
-version = 3
+version = 4
 licence = "GPL-3.0-or-later"
 
 [[imported]]
 path = "en-freq.txt.gz"
 licence = "CC-BY-SA-4.0"
 source = "FrequencyWords (https://github.com/hermitdave/FrequencyWords, Hermit Dave, from OpenSubtitles), content/2018/en/en_50k.txt"
+
+[[imported]]
+path = "NewCM10-Bold.otf"
+licence = "LicenseRef-GUST-Font-License"
+source = "New Computer Modern 8.1.1 by Antonis Tsolomitis (https://ctan.org/pkg/newcomputermodern), supplied by the user"
+notes = "a label font offered in settings, never enabled by default (F2); GUST Font License, https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt"
+
+[[imported]]
+path = "NewCM10-BoldItalic.otf"
+licence = "LicenseRef-GUST-Font-License"
+source = "New Computer Modern 8.1.1 by Antonis Tsolomitis (https://ctan.org/pkg/newcomputermodern), supplied by the user"
+notes = "a label font offered in settings, never enabled by default (F2); GUST Font License, https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt"
+
+[[imported]]
+path = "NewCM10-Book.otf"
+licence = "LicenseRef-GUST-Font-License"
+source = "New Computer Modern 8.1.1 by Antonis Tsolomitis (https://ctan.org/pkg/newcomputermodern), supplied by the user"
+notes = "a label font offered in settings, never enabled by default (F2); GUST Font License, https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt"
+
+[[imported]]
+path = "NewCM10-BookItalic.otf"
+licence = "LicenseRef-GUST-Font-License"
+source = "New Computer Modern 8.1.1 by Antonis Tsolomitis (https://ctan.org/pkg/newcomputermodern), supplied by the user"
+notes = "a label font offered in settings, never enabled by default (F2); GUST Font License, https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt"
+
+[[imported]]
+path = "NewCMSans10-Bold.otf"
+licence = "LicenseRef-GUST-Font-License"
+source = "New Computer Modern 8.1.1 by Antonis Tsolomitis (https://ctan.org/pkg/newcomputermodern), supplied by the user"
+notes = "a label font offered in settings, never enabled by default (F2); GUST Font License, https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt"
+
+[[imported]]
+path = "NewCMSans10-BoldOblique.otf"
+licence = "LicenseRef-GUST-Font-License"
+source = "New Computer Modern 8.1.1 by Antonis Tsolomitis (https://ctan.org/pkg/newcomputermodern), supplied by the user"
+notes = "a label font offered in settings, never enabled by default (F2); GUST Font License, https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt"
+
+[[imported]]
+path = "NewCMSans10-Book.otf"
+licence = "LicenseRef-GUST-Font-License"
+source = "New Computer Modern 8.1.1 by Antonis Tsolomitis (https://ctan.org/pkg/newcomputermodern), supplied by the user"
+notes = "a label font offered in settings, never enabled by default (F2); GUST Font License, https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt"
+
+[[imported]]
+path = "NewCMSans10-BookOblique.otf"
+licence = "LicenseRef-GUST-Font-License"
+source = "New Computer Modern 8.1.1 by Antonis Tsolomitis (https://ctan.org/pkg/newcomputermodern), supplied by the user"
+notes = "a label font offered in settings, never enabled by default (F2); GUST Font License, https://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt"

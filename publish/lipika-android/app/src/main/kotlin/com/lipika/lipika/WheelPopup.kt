@@ -67,6 +67,10 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
 
+    fun setStyle(style: LabelStyle) {
+        style.apply(text)
+    }
+
     fun setTheme(selected: Theme) {
         theme = selected
         invalidate()

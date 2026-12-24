@@ -85,6 +85,7 @@ pack-file-extra = The language pack holds the file “{ $path }”, which its li
 pack-hash-mismatch = The file “{ $path }” of the language pack has been changed.
 pack-format-newer = The language pack needs layout format { $format }; this app reads format { $supported } at most.
 pack-placement-invalid = The shell file “{ $path }” of the language pack cannot be read, or its version differs from the pack’s.
+font-invalid = “{ $file }” is not a TrueType or OpenType font that lipika can read.
 bundle-member-differs = The bundle lists “{ $member }” as { $id } version { $version }, but the pack inside is something else.
 settings-unknown-layout = { $path } names the layout “{ $id }”, which does not exist; it is ignored.
 settings-no-layout-enabled = No layout is enabled.

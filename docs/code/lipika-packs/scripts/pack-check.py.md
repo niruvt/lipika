@@ -46,20 +46,20 @@ Finds the version a hand-written file carries. A TOML file must have a top-level
 ## read_source (L74–L94)
 Reads `pack.toml`: it must exist and parse, its `id` must equal the folder name, and it needs a `name`, a whole-number `version` of at least 1 and a `licence` for the hand-written files. Without a usable version the folder's other checks are skipped, since they all compare against it.
 
-## check_folder (L97–L144)
-The rules for one folder, in order. Every top-level entry other than `pack.toml` and the standard names is looked at: a folder other than `imported/` is refused; a file must follow the naming rule and carry the same version as `pack.toml`, and a mismatch names the file and both numbers. Then the `[[imported]]` list: each entry needs a path (listed once), a licence and a source. Then the files under `imported/` (no subfolders) are compared with the list in both directions, and a name that is both hand-written and imported is refused, since the built pack has no folders and both would land on the same path.
+## check_folder (L97–L153)
+The rules for one folder, in order. Every top-level entry other than `pack.toml` and the standard names is looked at: a folder other than `imported/` is refused; a file must follow the naming rule and carry the same version as `pack.toml`, and a mismatch names the file and both numbers. Then the `[[imported]]` list: each entry needs a path (listed once), a licence and a source. Then the files under `imported/` (no subfolders) are compared with the list in both directions, and a name that is both hand-written and imported is refused, since the built pack has no folders and both would land on the same path. Since F1 every hand-written file with a `[layout]` table must name its `languages`, since labels are shaped in that language.
 
-## base_version and check_raised (L147–L164)
+## base_version and check_raised (L156–L173)
 For pull requests. `git diff --quiet` tells whether anything in the pack's folder differs from the base branch; if so, the base branch's `pack.toml` is read with `git show`, and the pack's version must be higher than that one. A pack that is new on the branch has no base version and passes.
 
-## bundles_dir, read_bundle and check_bundles (L167–L237)
+## bundles_dir, read_bundle and check_bundles (L176–L246)
 B1. Bundle files live in `bundles/` beside `packs/` (in the workshop and in lipika-packs alike); without that folder there is nothing to check. Each file must be `<id>.toml` following the naming rule, readable TOML with exactly the five fields, and: a whole `version` of at least 1; an `id` equal to the file name and different from every pack id (both name a `.lipika` file on the release); an `app_id` that is a valid Android application id, not the plain app's and not shared with another bundle; an `app_name`; and a non-empty `packs` list of existing packs, none twice. With a base branch, a changed bundle file must have a higher version than there.
 
-## bundles (L240–L259)
+## bundles (L249–L268)
 Lists the bundles for the builder and the Android build: for each file in name order, its id, app id and app name, its own version, the bundle version (`<version>.<sum of the member packs' versions>`, so it rises whenever the file or any member changes), and its packs in name order.
 
-## folders and check (L262–L284)
+## folders and check (L271–L293)
 `folders` lists the pack folders in name order. `check` runs the folder rules on each, and the version comparison only on folders that passed them, then the bundle checks, and returns all problems together. In community mode (G2, `--community`) a missing folder passes, bundles are not checked, and a community pack may not reuse the id of a project pack in the sibling `packs/` folder.
 
-## main (L287–L301)
+## main (L296–L310)
 Checks the arguments, prints each problem with the prefix `pack-check:`, and exits with a failure if there was any; otherwise it says that all packs and bundles pass. `--community` switches on community mode.

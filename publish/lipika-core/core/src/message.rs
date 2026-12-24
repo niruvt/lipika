@@ -122,6 +122,7 @@ pub mod ids {
     pub const PACK_HASH_MISMATCH: &str = "pack-hash-mismatch";
     pub const PACK_FORMAT_NEWER: &str = "pack-format-newer";
     pub const PACK_PLACEMENT_INVALID: &str = "pack-placement-invalid";
+    pub const FONT_INVALID: &str = "font-invalid";
     pub const BUNDLE_MEMBER_DIFFERS: &str = "bundle-member-differs";
     pub const SETTINGS_UNKNOWN_LAYOUT: &str = "settings-unknown-layout";
     pub const SETTINGS_NO_LAYOUT_ENABLED: &str = "settings-no-layout-enabled";
@@ -201,6 +202,7 @@ pub mod ids {
         PACK_HASH_MISMATCH,
         PACK_FORMAT_NEWER,
         PACK_PLACEMENT_INVALID,
+        FONT_INVALID,
         BUNDLE_MEMBER_DIFFERS,
         SETTINGS_UNKNOWN_LAYOUT,
         SETTINGS_NO_LAYOUT_ENABLED,
