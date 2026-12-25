@@ -1032,9 +1032,16 @@ fn varga(
         .collect();
     let danda = script_marks.first().cloned();
     let overflow = rest.iter().skip(WHEEL).chain(vowels2.iter().skip(WHEEL));
+    let isc = CodePointMapData::<Isc>::new();
+    let on_subjoined_screen = |c: &&char| {
+        isc.get(**c) == Isc::ConsonantSubjoined
+            && char::from_u32(u32::from(**c).wrapping_sub(0x50))
+                .is_some_and(|base| roles.consonants.contains(&base))
+    };
     let leftover: Vec<String> = roles
         .unplaced
         .iter()
+        .filter(|c| !on_subjoined_screen(c))
         .map(char::to_string)
         .chain(overflow.cloned())
         .filter(|c| !script_marks.contains(c))
