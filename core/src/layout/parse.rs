@@ -149,7 +149,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     p.check_opens(&keys, &sets);
     p.check_locks(&keys, &sets);
     p.check_ipa(&ipa, &sets, physical.as_ref());
-    p.check_coverage(&header.languages, &sets, physical.as_ref());
+    p.check_coverage(&header.languages, &header.script, &sets, physical.as_ref());
     let texts = all_texts(&sets, physical.as_ref());
     let grapheme_ok =
         header.visible_virama || text::conjuncts_cluster(texts.iter().map(String::as_str));
@@ -1504,12 +1504,24 @@ impl Parser {
     fn check_coverage(
         &mut self,
         languages: &[String],
+        script: &str,
         sets: &[&ScreenSet],
         physical: Option<&Physical>,
     ) {
         if languages.is_empty() {
             return;
         }
+        let Some(own) = icu_properties::PropertyParser::<icu_properties::props::Script>::new()
+            .get_strict(script)
+        else {
+            return;
+        };
+        let scripts = icu_properties::script::ScriptWithExtensions::new();
+        let written = |text: &str| {
+            text.chars()
+                .filter(|c| c.is_alphabetic())
+                .all(|c| scripts.has_script(c, own))
+        };
         let outputs: Vec<String> = outputs(sets, physical)
             .iter()
             .map(|o| text::nfd(o))
@@ -1525,7 +1537,7 @@ impl Parser {
             let chars = exemplars.code_points().iter_chars().map(String::from);
             let strings = exemplars.strings().iter().map(str::to_string);
             for exemplar in chars.chain(strings) {
-                if typable(&text::nfd(&exemplar), &outputs) {
+                if !written(&exemplar) || typable(&text::nfd(&exemplar), &outputs) {
                     continue;
                 }
                 let exemplar = nfc(&exemplar);

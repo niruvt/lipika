@@ -360,3 +360,15 @@ fn urdu_and_kashur_place_the_at_sign() {
         assert!(signs.values().any(|v| v.as_str() == Some("@")), "{id}");
     }
 }
+
+#[test]
+fn coverage_looks_only_at_letters_of_the_layouts_script() {
+    let text = "format_version = 1\n[layout]\nid = \"s\"\nname = \"S\"\nscript = \"Sidd\"\nlanguages = [\"sa\"]\n[screen.main]\nkeys = [\"\u{1158E}\"]\n";
+    let parsed = layout::parse_layout(text.as_bytes()).expect("layout");
+    let noise: Vec<_> = parsed
+        .warnings
+        .iter()
+        .filter(|m| m.id == lipika_core::message::ids::LAYOUT_COVERAGE_MISSING)
+        .collect();
+    assert!(noise.is_empty(), "{noise:?}");
+}
