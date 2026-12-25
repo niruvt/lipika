@@ -95,7 +95,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | GR1 | Graphite fonts in the Android shell: Awami Nastaliq drawn properly in lipika's own keys, previews and suggestions (see "Milestone GR1") | "Milestone GR1" below | tests; on device | done |
 | K1 | Math keyboard (built in, like emoji), numbers pad, math-only symbols and Latin digits off the language layouts; preview build first (see "Milestone K1") | "Milestone K1" below; §3.1g | user's approval of the preview on a phone; tests | done |
 | FX1 | Fixes: haptic feedback switch; visible shift key; provisional space kept across screen switches; select all / deselect all layouts (see "Milestone FX1") | "Milestone FX1" below | tests; on device | done |
-| G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | todo |
+| G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | done |
 | SE1 | Sinhala, Thai, Lao, Khmer, Myanmar, Tibetan: study, then build, before the F-Droid release (see "Milestone SE1") | "Milestone SE1" below; `docs/scripts.md` | study report; tests; on device | todo |
 | R2 | F-Droid ready: plain and bundle apps buildable by F-Droid from source (see "Milestone R2") | "Milestone R2" below | F-Droid recipe builds in CI; user submits | todo |
 | R3 | More ABIs: armeabi-v7a and x86_64 besides arm64-v8a (see "Milestone R3") | "Milestone R3" below | CI | done |

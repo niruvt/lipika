@@ -300,3 +300,4 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - 25 Dec 2026 (user): W2, the wheel matches Swarachakra's (radius 0.35 × the screen's shorter side) at the smallest keyboard size and scales with key height from there; NQ1, Nastaliq languages shown in Nastaliq in the app's own screens, Naskh only for Arabic-like languages; RL1, faster releases.
 - **Tulu-Tigalari, 25 Dec 2026 (user).** No authentic Tulu-Tigalari font exists yet (confirmed with the script's proposer); Palantulu is not accepted. No pack until a proper font is released; AN1 is complete without it.
 - 25 Dec 2026 (user): two more bundle apps: リピカ (`ripika`: English, Japanese) and लिपिका मराठी (`marathi`: English, Marathi); Sindhi, Pashto and Persian use Naskh.
+- **G2 LibreJS check, 25 Dec 2026 (user).** The builder passes the LibreJS check in the browser.
