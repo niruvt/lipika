@@ -30,12 +30,8 @@
 
 package com.lipika.lipika
 
-import kotlin.math.min
-
 object ChakraSize {
-    const val SWARACHAKRA = 0.35f
-    const val REFERENCE_GRID = "indic_main"
-    const val REFERENCE_LEVEL = 1
+    const val RATIO = 0.364f
 
     fun median(values: List<Float>): Float {
         val sorted = values.sorted()
@@ -44,11 +40,8 @@ object ChakraSize {
         return if (n % 2 == 1) sorted[n / 2] else (sorted[n / 2 - 1] + sorted[n / 2]) / 2f
     }
 
-    const val FLICK_SCALE = 0.6f
+    fun radius(keyboardHeight: Float): Float = RATIO * keyboardHeight
 
-    fun scale(screenWidth: Float, screenHeight: Float, referenceKey: Float): Float =
-        if (referenceKey <= 0f) 0f else SWARACHAKRA * min(screenWidth, screenHeight) / referenceKey
-
-    fun radius(screenWidth: Float, screenHeight: Float, referenceKey: Float, medianKey: Float): Float =
-        scale(screenWidth, screenHeight, referenceKey) * medianKey
+    fun scale(keyboardHeight: Float, medianKey: Float): Float =
+        if (medianKey <= 0f) 0f else radius(keyboardHeight) / medianKey
 }

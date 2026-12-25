@@ -36,37 +36,26 @@ import org.junit.Test
 
 class ChakraSizeTest {
     @Test
-    fun atTheSmallestSizeTheWheelMatchesSwarachakra() {
-        val screens = listOf(1080f to 2400f, 720f to 1600f, 1440f to 3200f, 2400f to 1080f)
-        for ((w, h) in screens) {
-            val reference = 0.0467f * h
-            val radius = ChakraSize.radius(w, h, reference, reference)
-            assertEquals(0.35f * minOf(w, h), radius, 0.01f)
+    fun onTheIndicKeyboardTheWheelMatchesSwarachakra() {
+        val keyboard = 0.4325f * 2400f
+        assertEquals(0.35f * 1080f, ChakraSize.radius(keyboard), 2f)
+    }
+
+    @Test
+    fun theWheelIsTheSameShareOfEveryKeyboard() {
+        for (keyboard in listOf(500f, 977f, 1400f)) {
+            assertEquals(ChakraSize.RATIO, ChakraSize.radius(keyboard) / keyboard, 0.0001f)
         }
-    }
-
-    @Test
-    fun otherSizesScaleWithKeyHeight() {
-        val reference = 112f
-        val small = ChakraSize.radius(1080f, 2400f, reference, reference)
-        val larger = ChakraSize.radius(1080f, 2400f, reference, reference * 1.3f)
-        assertEquals(small * 1.3f, larger, 0.01f)
-    }
-
-    @Test
-    fun aSmallerGridGivesASmallerWheel() {
-        val reference = 112f
-        val indic = ChakraSize.radius(1080f, 2400f, reference, reference)
-        val japanese = ChakraSize.radius(1080f, 2400f, reference, 80f)
+        val japanese = ChakraSize.radius(0.407f * 2400f)
+        val indic = ChakraSize.radius(0.4325f * 2400f)
         assertTrue(japanese < indic)
     }
 
     @Test
-    fun theFlickWheelIsAboutHalfAKeyAcross() {
-        val flickKey = 0.0843f * 2400f
-        val flick = ChakraSize.FLICK_SCALE * flickKey
-        assertTrue(flick < flickKey)
-        assertTrue(flick < ChakraSize.SWARACHAKRA * 1080f / 3f)
+    fun theScaleTurnsKeyHeightsIntoTheRadius() {
+        val scale = ChakraSize.scale(1000f, 80f)
+        assertEquals(ChakraSize.radius(1000f), scale * 80f, 0.01f)
+        assertEquals(0f, ChakraSize.scale(1000f, 0f), 0f)
     }
 
     @Test

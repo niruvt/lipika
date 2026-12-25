@@ -90,7 +90,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private var sentTop = Int.MIN_VALUE
     var enterLabel = ""
     private var shownPreview = ""
-    private var currentGrid = ""
+    private var keyboardSpan = 0f
     private var bottomInset = 0
     private var keys: List<DrawnKey> = emptyList()
     private var state: JSONObject? = null
@@ -240,7 +240,6 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             else -> hive.grid(placement.mainGrid, host.level, land, tablet)?.rows(placement.mainRows)
         }
         val gridName = own?.grid ?: if (symbols) placement.symbolsGrid else placement.mainGrid
-        currentGrid = gridName
         val bySlot = (own?.slots ?: if (symbols) placement.symbols else placement.main).toMutableMap()
         if (land && own == null) {
             bySlot.putAll(if (symbols) placement.symbolsLand else placement.mainLand)
@@ -256,6 +255,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val height = screenHeight
         val top = stripHeight
         gridHeight = (grid?.height ?: 0f) * height + top
+        keyboardSpan = grid?.slots?.takeIf { it.isNotEmpty() }?.let { s -> (s.maxOf { it.y + it.h } - s.minOf { it.y }) * height } ?: 0f
         val preview = state?.optJSONObject("preview")
         shownPreview = preview?.toString() ?: ""
         val previewPrefix = preview?.str("prefix") ?: ""
@@ -428,12 +428,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         wheel.show(shown)
     }
 
-    private fun chakraScale(): Float {
-        if (currentGrid.startsWith(FLICK_GRID)) return ChakraSize.FLICK_SCALE
-        val reference = hive.grid(ChakraSize.REFERENCE_GRID, ChakraSize.REFERENCE_LEVEL, landscape, tablet)
-            ?.slots?.map { it.h * screenHeight }.orEmpty()
-        return ChakraSize.scale(screenWidth, screenHeight, ChakraSize.median(reference))
-    }
+    private fun chakraScale(): Float = ChakraSize.scale(keyboardSpan, ChakraSize.median(keys.map { it.rect.height() }))
 
     private fun chakraRadius(): Float = chakraScale() * ChakraSize.median(keys.map { it.rect.height() })
 
