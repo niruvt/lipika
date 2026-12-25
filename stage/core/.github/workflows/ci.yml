@@ -84,15 +84,13 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Format
-        if: github.repository != 'lipika-keyboard/core'
+        if: ${{ github.repository != 'lipika-keyboard/core' && !cancelled() && steps.toolchain.outcome == 'success' }}
         id: fmt
-        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: cargo fmt --all -- --check 2>&1 | tee "$RUNNER_TEMP/fmt.log"
 
       - name: Clippy
-        if: github.repository != 'lipika-keyboard/core'
+        if: ${{ github.repository != 'lipika-keyboard/core' && !cancelled() && steps.toolchain.outcome == 'success' }}
         id: clippy
-        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: >-
           cargo clippy --workspace --all-targets --message-format=short -- -D warnings
           2>&1 | tee "$RUNNER_TEMP/clippy.log"
@@ -105,9 +103,8 @@ jobs:
           2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Test
-        if: github.repository != 'lipika-keyboard/core'
+        if: ${{ github.repository != 'lipika-keyboard/core' && !cancelled() && steps.toolchain.outcome == 'success' }}
         id: test
-        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: >-
           cargo test --workspace --no-fail-fast --message-format=short
           2>&1 | tee "$RUNNER_TEMP/test.log"
@@ -121,16 +118,14 @@ jobs:
           2>&1 | tee "$RUNNER_TEMP/c_abi.log" && "$RUNNER_TEMP/smoke" 2>&1 | tee -a "$RUNNER_TEMP/c_abi.log"
 
       - name: Install cargo-deny
-        if: github.repository != 'lipika-keyboard/core'
-        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
+        if: ${{ github.repository != 'lipika-keyboard/core' && !cancelled() && steps.checkout.outcome == 'success' }}
         uses: taiki-e/install-action@v2
         with:
           tool: cargo-deny
 
       - name: cargo-deny
-        if: github.repository != 'lipika-keyboard/core'
+        if: ${{ github.repository != 'lipika-keyboard/core' && !cancelled() && steps.checkout.outcome == 'success' }}
         id: deny
-        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: cargo deny --color never check 2>&1 | tee "$RUNNER_TEMP/deny.log"
 
       - name: Failure summary
