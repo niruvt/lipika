@@ -85,8 +85,8 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | X1 | Anonymous publishing: the lipika repos are written only by the org's GitHub App from the workshop; fresh start at 0.1.0 (see "Milestone X1") | "Milestone X1" below | a publish run by `lipika-bot[bot]` | done |
 | W1 | Chakra wheel: size follows the keys, and only a wheel whose letters would be cut off is moved, towards the opposite corner, while the swipe still starts at the key (see "Milestone W1") | "Milestone W1" below; §5 geometry | tests; on device | done |
 | E1 | Smart enter: the field's action (Go, Search, Send, Next, Done) instead of a line break where the field asks for it (see "Milestone E1") | "Milestone E1" below; §5 | tests; on device | done |
-| W2 | Wheel size from Swarachakra: much smaller, set by Swarachakra's own wheel at the smallest keyboard size (see "Milestone W2") | "Milestone W2" below | tests; on device | todo |
-| NQ1 | Nastaliq in the app's own screens for Urdu, Kashur and the other Nastaliq languages; Naskh only for Arabic-like ones (see "Milestone NQ1") | "Milestone NQ1" below | tests; on device | todo |
+| W2 | Wheel size from Swarachakra: much smaller, set by Swarachakra's own wheel at the smallest keyboard size (see "Milestone W2") | "Milestone W2" below | tests; on device | done |
+| NQ1 | Nastaliq in the app's own screens for Urdu, Kashur and the other Nastaliq languages; Naskh only for Arabic-like ones (see "Milestone NQ1") | "Milestone NQ1" below | tests; on device | done |
 | RL1 | Faster releases: measure push-to-APK and remove the serial waits (see "Milestone RL1") | "Milestone RL1" below | timings before and after | todo |
 | KS1 | Kashur pack (the Kashur part of U1): **next priority**, before the rest of AN1 and SE1 (see `docs/layouts-urdu-kashur.md`) | that proposal | tests; on device | done |
 | U1 | Urdu and Kashur packs and the shared Arabic-script screens, after RT1 and GR1 (see `docs/layouts-urdu-kashur.md`) | that proposal; §3, §6 | tests; preview on device | todo |
