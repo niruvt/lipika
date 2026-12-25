@@ -50,6 +50,7 @@ class InstalledPack(
     val layoutFiles: List<String>,
     val emojiNames: List<String>,
     val fonts: List<String> = emptyList(),
+    val defaultFonts: List<String> = emptyList(),
 )
 
 sealed class PackCheck {
@@ -102,6 +103,7 @@ object Packs {
                     withRole("layout"),
                     withRole("emoji_names"),
                     withRole("font"),
+                    root.optJSONArray("default_font")?.let { list -> (0 until list.length()).map { list.getString(it) } }.orEmpty(),
                 )
             }.getOrNull()
         }
@@ -331,7 +333,9 @@ object Packs {
         }
         old.deleteRecursively()
         Prefs.packsChanged(context)
-        Prefs.addInstalled(context, Prefs.layoutFiles(context).filterValues { it.pack == id }.keys.toList())
+        val layouts = Prefs.layoutFiles(context).filterValues { it.pack == id }.keys.toList()
+        Prefs.addInstalled(context, layouts)
+        installed(context).firstOrNull { it.id == id }?.let { Fonts.applyDefault(context, it, layouts) }
     }
 
     fun remove(context: Context, pack: InstalledPack) {

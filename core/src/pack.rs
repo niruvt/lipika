@@ -42,7 +42,7 @@ use crate::message::{ids, Message};
 pub const PUBLIC_KEY_BYTES: usize = 32;
 pub const SIGNATURE_FILE_BYTES: usize = 96;
 
-const TOP_FIELDS: &[&str] = &["id", "name", "version", "format", "file"];
+const TOP_FIELDS: &[&str] = &["id", "name", "version", "format", "file", "default_font"];
 const FILE_FIELDS: &[&str] = &["path", "role", "sha256", "licence"];
 const BUNDLE_FIELDS: &[&str] = &["id", "name", "version", "member"];
 const MEMBER_FIELDS: &[&str] = &["id", "version", "path", "sha256"];
@@ -114,6 +114,7 @@ pub struct Pack {
     pub files: Vec<PackFile>,
     pub layouts: Vec<String>,
     pub signer: String,
+    pub default_font: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -498,6 +499,20 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
     if !files.iter().any(|f| f.role == PackRole::Layout) {
         d.error(with_path(ids::MISSING_FIELD, "file"));
     }
+    let mut default_font = Vec::new();
+    if let Some(list) = opt_array(&root, "default_font", "", &mut d) {
+        for (i, entry) in list.iter().enumerate() {
+            let name = entry.as_str().unwrap_or_default();
+            if !files
+                .iter()
+                .any(|f| f.path == name && f.role == PackRole::Font)
+            {
+                d.error(invalid_value(index("default_font", i), name));
+            } else {
+                default_font.push(name.to_string());
+            }
+        }
+    }
     if !d.errors.is_empty() {
         return Err(d.errors);
     }
@@ -509,6 +524,7 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
         files,
         layouts: Vec::new(),
         signer: String::new(),
+        default_font,
     })
 }
 

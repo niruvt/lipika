@@ -131,6 +131,8 @@ def stage(packs_dir, out_dir, community=False):
             f"version = {source['version']}",
             f"format = {LAYOUT_FORMAT}",
         ]
+        if source.get("default-font"):
+            lines.append("default_font = [" + ", ".join(quote(n) for n in source["default-font"]) + "]")
         for name in sorted(files):
             path, licence = files[name]
             data = path.read_bytes()

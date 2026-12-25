@@ -401,6 +401,26 @@ object Fonts {
         Prefs.touch(context)
     }
 
+    fun applyDefault(context: Context, pack: InstalledPack, layouts: List<String>) {
+        val prefs = Prefs.of(context)
+        val flag = "${PREFIX}default.${pack.id}"
+        if (pack.defaultFonts.isEmpty() || prefs.getBoolean(flag, false)) return
+        val picked = pack.defaultFonts
+            .map { File(Packs.dir(context, pack.id), it) }
+            .filter { it.isFile }
+            .firstNotNullOfOrNull { file ->
+                fileFaces(listOf(file)).firstOrNull()?.takeIf { !it.second.graphite || Graphite.usable(Build.VERSION.SDK_INT) }
+            } ?: return
+        val (family, face) = picked
+        for (layout in layouts) {
+            val target = languageTarget(layout)
+            if (family(context, target).isEmpty()) {
+                choose(context, target, "${pack.id}:$family", face.name)
+            }
+        }
+        prefs.edit().putBoolean(flag, true).apply()
+    }
+
     fun choose(context: Context, target: String, family: String, face: String) {
         Prefs.of(context).edit().putString(key(target, "family"), family).putString(key(target, "face"), face).apply()
         Prefs.touch(context)

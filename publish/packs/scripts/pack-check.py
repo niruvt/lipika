@@ -93,6 +93,10 @@ def read_source(folder, problems):
         return None
     if not isinstance(source.get("licence"), str) or not source.get("licence"):
         problems.append(f"{folder.name}/{SOURCE}: no licence for the hand-written files")
+    fonts = source.get("default-font", [])
+    listed_paths = {i.get("path") for i in source.get("imported", []) if isinstance(i, dict)}
+    if not isinstance(fonts, list) or not all(isinstance(f, str) and f.lower().endswith((".ttf", ".otf")) and f in listed_paths for f in fonts):
+        problems.append(f"{folder.name}/{SOURCE}: default-font must list font files of imported/, best first")
     if "group" in source and source["group"] not in GROUPS:
         problems.append(f"{folder.name}/{SOURCE}: group must be one of {', '.join(GROUPS)}")
     return source

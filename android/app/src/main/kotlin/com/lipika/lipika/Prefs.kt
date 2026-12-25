@@ -62,6 +62,7 @@ class Startup(
 object Prefs {
     private const val NAME = "lipika"
     private const val ENABLED = "enabled"
+    private const val KEPT = "kept_layout"
     private const val LEVEL = "level"
     private const val VERSION = "version"
     private const val SUGGESTIONS = "suggestions"
@@ -316,11 +317,20 @@ object Prefs {
     fun enabledIds(context: Context, ids: List<String>): List<String> {
         val chosen = of(context).getStringSet(ENABLED, null) ?: return ids
         val kept = ids.filter { it in chosen }
-        return kept.ifEmpty { ids }
+        if (kept.isNotEmpty()) return kept
+        val last = of(context).getString(KEPT, null)?.takeIf { it in ids }
+        return listOfNotNull(last).ifEmpty { ids }
     }
 
-    fun setEnabled(context: Context, ids: Set<String>) {
-        of(context).edit().putStringSet(ENABLED, ids).putInt(VERSION, version(context) + 1).apply()
+    fun chosen(context: Context, all: List<LayoutInfo>): Set<String> {
+        val chosen = of(context).getStringSet(ENABLED, null) ?: return all.map { it.id }.toSet()
+        return all.map { it.id }.filter { it in chosen }.toSet()
+    }
+
+    fun setEnabled(context: Context, ids: Set<String>, keep: String? = null) {
+        val edit = of(context).edit().putStringSet(ENABLED, ids).putInt(VERSION, version(context) + 1)
+        if (ids.isEmpty() && keep != null) edit.putString(KEPT, keep)
+        edit.apply()
     }
 
     fun level(context: Context, default: Int): Int = of(context).getInt(LEVEL, default)

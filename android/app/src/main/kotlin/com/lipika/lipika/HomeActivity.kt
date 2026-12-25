@@ -47,6 +47,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -154,7 +155,7 @@ class HomeActivity : LipikaActivity() {
 
     private fun layoutList(all: List<LayoutInfo>, packs: List<InstalledPack>): View {
         val order = Prefs.ordered(this, all).toMutableList()
-        val enabled = Prefs.enabled(this, all).toMutableSet()
+        val enabled = Prefs.chosen(this, all).toMutableSet()
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(GAP_DP), 0, dp(GAP_DP))
@@ -164,10 +165,26 @@ class HomeActivity : LipikaActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
             ).apply { topMargin = dp(PADDING_DP) }
         }
+        val outer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        outer.addView(MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+            text = getString(if (enabled.isEmpty()) R.string.select_all else R.string.deselect_all)
+            setOnClickListener {
+                if (enabled.isEmpty()) {
+                    Prefs.setEnabled(this@HomeActivity, all.map { it.id }.toSet())
+                } else {
+                    val keep = order.firstOrNull { it.id in enabled }?.id
+                    Prefs.setEnabled(this@HomeActivity, emptySet(), keep)
+                }
+                build()
+            }
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            gravity = Gravity.END
+        })
         for (layout in order) {
             list.addView(layoutRow(layout, packs.firstOrNull { it.id == layout.pack }, list, order, enabled))
         }
-        return list
+        outer.addView(list)
+        return outer
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -195,13 +212,11 @@ class HomeActivity : LipikaActivity() {
             this.text = layout.name
             textSize = NAME_SP
             isChecked = layout.id in enabled
-            setOnCheckedChangeListener { button, checked ->
-                if (!checked && enabled.size <= 1) {
-                    button.isChecked = true
-                    return@setOnCheckedChangeListener
-                }
+            setOnCheckedChangeListener { _, checked ->
+                val before = enabled.isEmpty()
                 if (checked) enabled.add(layout.id) else enabled.remove(layout.id)
-                Prefs.setEnabled(this@HomeActivity, enabled)
+                Prefs.setEnabled(this@HomeActivity, enabled, layout.id)
+                if (before != enabled.isEmpty()) build()
             }
         }
         row.addView(handle, LinearLayout.LayoutParams(dp(ROW_DP), dp(ROW_DP)))
