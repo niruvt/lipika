@@ -89,6 +89,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | NQ1 | Nastaliq in the app's own screens for Urdu, Kashur and the other Nastaliq languages; Naskh only for Arabic-like ones (see "Milestone NQ1") | "Milestone NQ1" below | tests; on device | done |
 | RL1 | Faster releases: measure push-to-APK and remove the serial waits (see "Milestone RL1") | "Milestone RL1" below | timings before and after | done |
 | ST1 | Swipe trail: none on chakra layouts; a smoothed, thicker stroke in a quiet themed colour the user can change (see "Milestone ST1") | "Milestone ST1" below | tests; on device | done |
+| JP1 | Japanese font: BIZ UDGothic, with a small subset of BabelStone Han for the 16 rare kana and ideographs (see "Milestone JP1") | "Milestone JP1" below | coverage test; on device | todo |
 | KS1 | Kashur pack (the Kashur part of U1): **next priority**, before the rest of AN1 and SE1 (see `docs/layouts-urdu-kashur.md`) | that proposal | tests; on device | done |
 | U1 | Urdu and Kashur packs and the shared Arabic-script screens, after RT1 and GR1 (see `docs/layouts-urdu-kashur.md`) | that proposal; §3, §6 | tests; preview on device | done |
 | AN1 | Ancient Indian scripts (Brahmi, Grantha, Sharada and others): study, then build chakra packs; **next priority** (see "Milestone AN1") | "Milestone AN1" below; `docs/scripts.md` | study report; tests; on device | done |
@@ -558,6 +559,13 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 6. **Secrets script:** the session cannot and must not hold secret values. Add `scripts/set-secrets.sh` for the user to run on their own computer after recreating the repos: it reads the key files from a folder the user names and sets every secret of every repo with `gh secret set` (the checklist in one command).
 7. `CLAUDE.md`'s "Lipika repositories" section is rewritten for this flow (with the user's approval of the wording).
 8. Test the whole flow against a throwaway repo in the org before the real switch.
+
+## Milestone JP1: Japanese font (user decision, 25 Dec 2026)
+
+1. **Main font: BIZ UDGothic** (Morisawa, SIL OFL 1.1; `googlefonts/morisawa-biz-ud-gothic`, `fonts/ttf/BIZUDGothic-Regular.ttf` and `-Bold.ttf`), in the Japanese pack, enabled by default for Japanese like Awami for Urdu (the same exception: the script's text looks wrong without it). It covers all 6,815 characters of the two dictionaries and every layout character except 16.
+2. **Backup for the 16:** 𛀁 𛄟 𛄠 𛄡 𛄢 (archaic kana), 𛅐 𛅑 𛅒 𛅤 𛅥 𛅦 𛅧 (historic small kana), 𪜈 𬻿 𬼀 𬼂. Source: **BabelStone Han** (Andrew West, babelstone.co.uk), under the Arphic Public License (1999), which allows modified versions as long as they keep that licence. Make a subset holding only these 16 (fontTools, in CI, since the site is outside the session's network), name it without "BabelStone" to be safe, ship it with the APL text and a note of the source version, and put it after BIZ UDGothic in the Japanese fallback chain. First check in CI that BabelStone Han really has all 16; report any it lacks.
+3. **Rejected:** Nishiki-teki (no formal licence found, only "feel free to use"; unclear terms are refused by the fetching policy).
+4. Test: every character of the Japanese layout and dictionaries is drawn by BIZ UDGothic or the backup subset.
 
 ## Milestone ST1: swipe trail (user report, 25 Dec 2026)
 
