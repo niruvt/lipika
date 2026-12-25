@@ -50,6 +50,7 @@ pub mod settings;
 pub mod shell;
 pub mod speech;
 pub mod state;
+pub mod stray;
 pub mod text;
 
 pub use engine::{Action, Engine, Event};

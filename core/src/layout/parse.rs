@@ -163,6 +163,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     }
     let mut main = main;
     let mut swipe = swipe;
+    let digit_zero = native_digit_zero(main.as_ref().map(|s| &s.screens));
     let quotes =
         crate::quotes::Quotes::for_language(header.languages.first().map_or("", String::as_str));
     for set in main.iter_mut().chain(swipe.iter_mut()) {
@@ -219,6 +220,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         prebase,
         modify,
         quotes,
+        digit_zero,
         ipa,
         standard_conjuncts,
         inflection,
@@ -1571,6 +1573,34 @@ fn has_element(key: &Key, text: &str) -> bool {
     key.array
         .as_ref()
         .is_some_and(|a| a.mode == ArrayMode::Replace && a.elements.iter().any(|e| e == text))
+}
+
+fn native_digit_zero(screens: Option<&BTreeMap<String, Screen>>) -> char {
+    let nd = CodePointMapData::<icu_properties::props::GeneralCategory>::new();
+    let decimal = |c: char| nd.get(c) == icu_properties::props::GeneralCategory::DecimalNumber;
+    let texts = screens
+        .into_iter()
+        .flat_map(|s| s.values())
+        .flat_map(|s| s.keys.iter())
+        .filter_map(|k| k.text());
+    for text in texts {
+        let mut chars = text.chars();
+        let (Some(c), None) = (chars.next(), chars.next()) else {
+            continue;
+        };
+        if c.is_ascii() || !decimal(c) {
+            continue;
+        }
+        let mut start = c as u32;
+        while start > 0 && char::from_u32(start - 1).is_some_and(decimal) {
+            start -= 1;
+        }
+        let zero = c as u32 - (c as u32 - start) % 10;
+        if let Some(z) = char::from_u32(zero) {
+            return z;
+        }
+    }
+    '0'
 }
 
 fn add_quote_pages(screens: &mut BTreeMap<String, Screen>, quotes: &crate::quotes::Quotes) {

@@ -121,6 +121,16 @@ pub fn nfd(text: &str) -> String {
         .into_owned()
 }
 
+pub fn digits(n: usize, zero: char) -> String {
+    n.to_string()
+        .chars()
+        .map(|d| {
+            let value = d.to_digit(10).unwrap_or(0);
+            char::from_u32(zero as u32 + value).unwrap_or(d)
+        })
+        .collect()
+}
+
 pub fn word_form(word: &str) -> String {
     nfc(word).replace('\'', "\u{2019}")
 }

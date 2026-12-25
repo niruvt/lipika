@@ -124,6 +124,8 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 | `KeyDown`, `KeyUp` | A physical key does this. See [Physical keyboards](#physical-keyboards). |
 | `Timer` | A time you were asked to wait for has come. |
 | `Context` | The user enters a text field, moves the cursor or changes the text some other way. |
+| `ContextAfter` | Right after `Context`: the text after the cursor, so stray spaces there can be found. |
+| `RemoveStraySpace` | The user tapped the stray-space marker. |
 | `PickSuggestion` | The user taps a suggestion. `index` is its place in the list. |
 | `PickElement` | The user picks from a wheel's elements by some other means, such as a list for screen-reader users. |
 | `Dismiss` | The user declines the backspace choices. |
@@ -152,6 +154,7 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 | `EditorAction` | Do what the field's enter key is for, such as sending or searching. You get this instead of a line break when `enter` is not `Newline`. |
 | `ShowLayouts` | Show a list of layouts, then send `SelectLayout`. |
 | `Hide` | Hide the keyboard. |
+| `DeleteSpace { between, after }` | Remove one space near the cursor without moving the cursor: the space is just before `between` (which ends at the cursor) when `after` is false, or just after `between` (which starts at the cursor) when it is true. |
 | `CursorLeft`, `CursorRight` | Move the cursor one character left or right. Any composing text has been committed just before. |
 
 `DeleteBefore` gives you the text, so you can count it in whatever unit your platform uses.

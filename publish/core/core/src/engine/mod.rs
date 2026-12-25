@@ -51,7 +51,7 @@ use crate::settings::{BackspaceMode, LayoutSettings, Settings};
 use crate::speech;
 use crate::state::{
     ConversionSegment, ConversionState, EmojiCategory, EmojiItem, EmojiState, OpenArray, Preview,
-    State, Suggestion, SuggestionKind,
+    State, StrayState, Suggestion, SuggestionKind,
 };
 use crate::text;
 
@@ -228,6 +228,10 @@ pub enum Event {
         before_cursor: String,
         has_selection: bool,
     },
+    ContextAfter {
+        after_cursor: String,
+    },
+    RemoveStraySpace,
     PickSuggestion {
         index: u8,
         t: u64,
@@ -284,6 +288,7 @@ pub enum Action {
     EditorAction,
     CursorLeft,
     CursorRight,
+    DeleteSpace { between: String, after: bool },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -331,6 +336,7 @@ pub struct Engine {
     speech_sources: BTreeMap<String, BTreeMap<String, String>>,
     lexicons: BTreeMap<String, Lexicon>,
     converters: BTreeMap<String, Box<dyn Converter>>,
+    after_cursor: String,
     quote_key: bool,
     reading: String,
     converting: Option<convert::Converting>,
@@ -443,6 +449,7 @@ impl Engine {
             speech_sources: BTreeMap::new(),
             lexicons,
             converters,
+            after_cursor: String::new(),
             quote_key: false,
             reading: String::new(),
             converting: None,
@@ -513,6 +520,7 @@ impl Engine {
             layout_count: self.order.len(),
             emoji: self.emoji_state(),
             conversion: self.conversion_state(),
+            stray: self.stray_state(),
             quote_labels: ["'", "\""]
                 .iter()
                 .map(|k| (k.to_string(), self.next_quote(k)))
@@ -708,6 +716,8 @@ impl Engine {
         let typed = !matches!(
             event,
             Event::Context { .. }
+                | Event::ContextAfter { .. }
+                | Event::RemoveStraySpace
                 | Event::PickSuggestion { .. }
                 | Event::SetGeometry { .. }
                 | Event::SetWheel { .. }
@@ -725,6 +735,8 @@ impl Engine {
             && !matches!(
                 event,
                 Event::Context { .. }
+                    | Event::ContextAfter { .. }
+                    | Event::RemoveStraySpace
                     | Event::PickSuggestion { .. }
                     | Event::SetGeometry { .. }
                     | Event::SetWheel { .. }
@@ -788,6 +800,65 @@ impl Engine {
         }
         self.save_if_due(&mut actions);
         actions
+    }
+
+    fn strays(&self) -> (String, Vec<crate::stray::Stray>) {
+        if self.field.purpose != FieldPurpose::Normal {
+            return (String::new(), Vec::new());
+        }
+        let q = &self.layout().quotes;
+        let rules = crate::stray::Rules {
+            closers: vec![q.close.trim(), q.alt_close.trim()],
+            openers: vec![q.open.trim(), q.alt_open.trim()],
+            french: q.french,
+        };
+        let text = format!("{}{}", self.before_cursor, self.after_cursor);
+        let found = crate::stray::find(&text, self.before_cursor.len(), &rules);
+        (text, found)
+    }
+
+    fn stray_state(&self) -> Option<StrayState> {
+        let (_, found) = self.strays();
+        let near = crate::stray::nearest(&found, self.before_cursor.len())?;
+        let count = found.len();
+        let count_label = if count > 1 {
+            text::digits(count, self.layout().digit_zero)
+        } else {
+            String::new()
+        };
+        Some(StrayState {
+            kind: near.kind.clone(),
+            count,
+            count_label,
+        })
+    }
+
+    fn remove_stray_space(&mut self) -> Vec<Action> {
+        let (text, found) = self.strays();
+        let cursor = self.before_cursor.len();
+        let Some(near) = crate::stray::nearest(&found, cursor) else {
+            return Vec::new();
+        };
+        let at = near.at;
+        let action = if at < cursor {
+            let between = text[at + 1..cursor].to_string();
+            let mut before = self.before_cursor.clone();
+            before.remove(at);
+            self.before_cursor = before;
+            Action::DeleteSpace {
+                between,
+                after: false,
+            }
+        } else {
+            let start = at - cursor;
+            let between = self.after_cursor[..start].to_string();
+            self.after_cursor.remove(start);
+            Action::DeleteSpace {
+                between,
+                after: true,
+            }
+        };
+        vec![action, Action::StateChanged]
     }
 
     fn quotes_allowed(&self) -> bool {
@@ -1212,6 +1283,7 @@ impl Engine {
                 has_selection,
             } => {
                 self.has_selection = has_selection;
+                self.after_cursor.clear();
                 let shown = self.suggestions();
                 let mut reported = before_cursor;
                 let mut out = Vec::new();
@@ -1240,6 +1312,16 @@ impl Engine {
                 }
                 out
             }
+            Event::ContextAfter { after_cursor } => {
+                let before = self.stray_state();
+                self.after_cursor = after_cursor;
+                if self.stray_state() == before {
+                    Vec::new()
+                } else {
+                    vec![Action::StateChanged]
+                }
+            }
+            Event::RemoveStraySpace => self.remove_stray_space(),
             Event::PickSuggestion { index, .. } => self.pick_suggestion(index),
             Event::PickEmoji { text, .. } => self.pick_emoji(text),
             Event::EmojiSearch { active } => match self.emoji_view.as_mut() {

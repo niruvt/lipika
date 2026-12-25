@@ -335,6 +335,9 @@ fn action(a: &Action) -> Value {
         Action::EditorAction => json!({ "kind": "editor_action" }),
         Action::CursorLeft => json!({ "kind": "cursor_left" }),
         Action::CursorRight => json!({ "kind": "cursor_right" }),
+        Action::DeleteSpace { between, after } => {
+            json!({ "kind": "delete_space", "text": between, "after": after })
+        }
     }
 }
 

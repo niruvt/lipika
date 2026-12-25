@@ -44,6 +44,7 @@ pub struct Quotes {
     pub alt_open: String,
     pub alt_close: String,
     pub english: bool,
+    pub french: bool,
 }
 
 impl Quotes {
@@ -71,8 +72,9 @@ impl Quotes {
             english: candidates
                 .first()
                 .is_some_and(|c| c == "en" || c.starts_with("en_")),
+            french: candidates.iter().any(|c| c == "fr"),
         };
-        if candidates.iter().any(|c| c == "fr") {
+        if q.french {
             for open in [&mut q.open, &mut q.alt_open] {
                 if open == "\u{00AB}" {
                     open.push(NARROW_SPACE);

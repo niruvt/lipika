@@ -63,6 +63,8 @@ object EventKind {
     const val SELECT_LAYOUT = 18
     const val CONVERSION_FOCUS = 19
     const val CONVERSION_RESIZE = 20
+    const val CONTEXT_AFTER = 21
+    const val REMOVE_STRAY_SPACE = 22
 }
 
 object ActionKind {
@@ -83,6 +85,7 @@ object ActionKind {
     const val EDITOR_ACTION = 14
     const val CURSOR_LEFT = 15
     const val CURSOR_RIGHT = 16
+    const val DELETE_SPACE = 17
 }
 
 object EnterKind {
@@ -197,6 +200,12 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
 
     fun conversionResize(grow: Boolean): List<Action> =
         send(intArrayOf(EventKind.CONVERSION_RESIZE, 0, if (grow) 1 else 0, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L)
+
+    fun contextAfter(afterCursor: String): List<Action> =
+        send(intArrayOf(EventKind.CONTEXT_AFTER, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L, utf8(afterCursor))
+
+    fun removeStraySpace(): List<Action> =
+        send(intArrayOf(EventKind.REMOVE_STRAY_SPACE, 0, 0, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L)
 
     fun pickSuggestion(index: Int, t: Long): List<Action> =
         send(intArrayOf(EventKind.PICK_SUGGESTION, 0, index, 0, 0, 0, 0, 0, 0), FloatArray(10), t)

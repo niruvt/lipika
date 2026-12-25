@@ -103,7 +103,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private var mathRect: RectF? = null
     private var emojiAll: JSONArray? = null
 
-    private class StripItem(val label: String, val pick: ((Engine, Long) -> List<Action>)?)
+    private class StripItem(val label: String, val pick: ((Engine, Long) -> List<Action>)?, val alert: Boolean = false)
 
     private var theme = Look.keyboard(context)
     private val wheel = WheelPopup(context, this)
@@ -659,6 +659,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             if (x > 0f) {
                 canvas.drawLine(x, height * 0.2f, x, height * 0.8f, dividerPaint)
             }
+            textPaint.color = if (item.alert) STRAY_COLOR else theme.textOn(theme.background)
             drawLabel(canvas, text, cell.centerX(), height / 2f, cell.width() - pad, height.toFloat(), stripText)
             x += width
         }
@@ -683,7 +684,11 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             return emptyList()
         }
         val list = state?.optJSONArray("suggestions") ?: JSONArray()
-        val picks = (0 until list.length()).map { i ->
+        val stray = state?.optJSONObject("stray")?.takeIf { Prefs.strayMarker(context) }?.let { s ->
+            val label = listOf(s.str("kind"), s.str("count_label")).filter { it.isNotEmpty() }.joinToString(" ")
+            StripItem(label, { e, _ -> e.removeStraySpace() }, alert = true)
+        }
+        val picks = listOfNotNull(stray) + (0 until list.length()).map { i ->
             StripItem(list.getJSONObject(i).str("text")) { e, t -> e.pickSuggestion(i, t) }
         }
         if (state?.optJSONObject("conversion") == null) {
@@ -897,6 +902,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val CENTER_GRID = "numpad_center"
         private const val FLICK_GRID = "flick"
         private const val PAGE_PREFIX = "long_press."
+        private const val STRAY_COLOR = 0xFFA11D1D.toInt()
         private const val PAGE_KEY_SHARE = 0.16f
         private val CENTER_SLOTS = setOf("n3", "n4", "n5", "n10", "n11", "n12", "n17", "n18", "n19", "n24", "n25", "n26")
         private val PAD_SLOT = Regex("n[0-9]+")

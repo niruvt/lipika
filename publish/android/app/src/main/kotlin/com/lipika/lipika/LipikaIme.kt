@@ -46,6 +46,7 @@ import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.ExtractedTextRequest
 import android.view.inputmethod.InputMethodManager
 import android.view.Gravity
 import android.widget.Button
@@ -382,6 +383,18 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         currentInputEditorInfo?.let { sendContext(it) }
     }
 
+    private fun deleteSpace(between: Int, after: Boolean) {
+        val ic = currentInputConnection ?: return
+        val text = ic.getExtractedText(ExtractedTextRequest(), 0) ?: return
+        val cursor = text.startOffset + text.selectionStart
+        val start = if (after) cursor + between else cursor - between - 1
+        if (start < 0) return
+        ic.setSelection(start, start + 1)
+        ic.commitText("", 1)
+        val back = if (after) cursor else cursor - 1
+        ic.setSelection(back, back)
+    }
+
     private fun sendContext(info: EditorInfo) {
         val engine = engine ?: return
         val before = currentInputConnection?.getTextBeforeCursor(CONTEXT_CHARS, 0)?.toString() ?: ""
@@ -393,6 +406,8 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         keyboard?.enterLabel = ENTER_LABELS[enter]?.let { getString(it) } ?: ""
         try {
             apply(engine.context(before, purpose(info.inputType), noLearning, selected, enter, multiLine))
+            val after = currentInputConnection?.getTextAfterCursor(CONTEXT_CHARS, 0)?.toString() ?: ""
+            apply(engine.contextAfter(after))
         } catch (e: CoreException) {
             report(e)
         }
@@ -451,6 +466,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
                 )
                 ActionKind.CURSOR_LEFT -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT)
                 ActionKind.CURSOR_RIGHT -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_RIGHT)
+                ActionKind.DELETE_SPACE -> deleteSpace(action.text.length, action.at != 0L)
                 ActionKind.PASS_THROUGH -> Unit
             }
         }
@@ -557,6 +573,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
             ActionKind.PASS_THROUGH,
             ActionKind.CURSOR_LEFT,
             ActionKind.CURSOR_RIGHT,
+            ActionKind.DELETE_SPACE,
         )
         private val PLAIN_SETTINGS = "format_version = 1\n".toByteArray(Charsets.UTF_8)
     }

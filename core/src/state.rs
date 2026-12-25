@@ -43,6 +43,14 @@ pub struct State {
     pub emoji: Option<EmojiState>,
     pub conversion: Option<ConversionState>,
     pub quote_labels: Vec<(String, String)>,
+    pub stray: Option<StrayState>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StrayState {
+    pub kind: String,
+    pub count: usize,
+    pub count_label: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
