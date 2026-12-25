@@ -33,7 +33,7 @@ import json
 import sys
 import tomllib
 
-GRIDS = ["indic_main", "indic_symbols", "latin", "latin_symbols", "numpad_center", "numpad_latin"]
+GRIDS = ["indic_main", "indic_main_plus1", "indic_main_plus2", "indic_symbols", "latin", "latin_symbols", "numpad_center", "numpad_latin"]
 
 
 def main():

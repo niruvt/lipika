@@ -47,6 +47,13 @@ fn run(folder: &Path, header: &str) -> Result<(), String> {
     for warning in &generated.warnings {
         eprintln!("{}: {} {:?}", folder.display(), warning.id, warning.args);
     }
+    if let Some(left) = generated
+        .warnings
+        .iter()
+        .find(|w| w.id == lipika_core::message::ids::GENERATE_LEFT_OUT)
+    {
+        return Err(format!("letters on no key: {:?}", left.args));
+    }
     for (name, text) in &generated.files {
         if name == "pack.toml" {
             continue;

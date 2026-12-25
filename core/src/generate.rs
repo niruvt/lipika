@@ -68,6 +68,8 @@ const RA_OFFSET: u32 = 0x30;
 const DIGIT_OFFSET: u32 = 0x66;
 const BLOCK: u32 = 0x7f;
 const CONSONANT_SLOTS: usize = 37;
+const EXTRA_ROW: usize = 5;
+const EXTRA_ROWS_MAX: usize = 2;
 const ROW_KEYS: usize = 10;
 const LAST_ROW_KEYS: usize = 7;
 const KEY_WIDTH: f64 = 0.0925;
@@ -299,6 +301,7 @@ struct Roles {
     nukta: Option<char>,
     modifiers: Vec<char>,
     letters: Vec<char>,
+    unplaced: Vec<char>,
 }
 
 struct Slot {
@@ -324,6 +327,14 @@ impl Board {
             slot: slot.to_string(),
             key: key.to_string(),
         });
+    }
+
+    fn run_into(&mut self, consonants: &[String], from: usize, slots: &[String]) {
+        let end = (from + slots.len()).min(consonants.len());
+        for (k, i) in (from..end).enumerate() {
+            let at = if self.rtl { end - from - 1 - k } else { k };
+            self.put(&slots[at], &consonants[i], true);
+        }
     }
 
     fn run(&mut self, consonants: &[String], from: usize, to: usize) {
@@ -369,7 +380,7 @@ pub fn generate(profile: &[u8]) -> Result<Generated, Vec<Message>> {
         &symbols,
         &screens,
     );
-    if let Some((_, text)) = &grid {
+    if let Some((_, text)) = grid.as_ref().filter(|(_, t)| !t.is_empty()) {
         touch.push('\n');
         touch.push_str(text);
     }
@@ -566,6 +577,7 @@ fn roles(characters: &[String]) -> Roles {
                 out.signs.push(c)
             }
             Isc::Nukta if out.nukta.is_none() => out.nukta = Some(c),
+            Isc::Nukta => out.unplaced.push(c),
             Isc::Bindu
             | Isc::Visarga
             | Isc::Avagraha
@@ -584,7 +596,8 @@ fn roles(characters: &[String]) -> Roles {
                         out.letters.push(c);
                     }
                 }
-                _ => {}
+                GeneralCategory::DecimalNumber | GeneralCategory::SpaceSeparator => {}
+                _ => out.unplaced.push(c),
             },
         }
     }
@@ -958,8 +971,14 @@ fn varga(
         return Err(vec![Message::new(ids::GENERATE_NO_LETTERS)]);
     }
     let consonants = chars(&roles.consonants);
-    if consonants.len() > CONSONANT_SLOTS {
-        let left: Vec<String> = consonants[CONSONANT_SLOTS..].to_vec();
+    let extra_rows = consonants
+        .len()
+        .saturating_sub(CONSONANT_SLOTS)
+        .div_ceil(EXTRA_ROW)
+        .min(EXTRA_ROWS_MAX);
+    let capacity = CONSONANT_SLOTS + extra_rows * EXTRA_ROW;
+    if consonants.len() > capacity {
+        let left: Vec<String> = consonants[capacity..].to_vec();
         warnings.push(Message::new(ids::GENERATE_LEFT_OUT).arg("keys", left.join(" ")));
     }
     let signs = chars(&sign_order(roles));
@@ -1005,13 +1024,22 @@ fn varga(
     let virama = roles.virama.map(|c| c.to_string());
     let digits = script_digits(profile, base);
     let fixed = [".", ",", "!", "?", "\"", "'", "-", "$"];
-    let script_marks: Vec<String> = profile
+    let mut script_marks: Vec<String> = profile
         .punctuation
         .iter()
         .filter(|p| !fixed.contains(&p.as_str()))
         .cloned()
         .collect();
     let danda = script_marks.first().cloned();
+    let overflow = rest.iter().skip(WHEEL).chain(vowels2.iter().skip(WHEEL));
+    let leftover: Vec<String> = roles
+        .unplaced
+        .iter()
+        .map(char::to_string)
+        .chain(overflow.cloned())
+        .filter(|c| !script_marks.contains(c))
+        .collect();
+    script_marks.extend(leftover);
 
     let mut keys = String::new();
     let mut board = Board {
@@ -1140,7 +1168,14 @@ fn varga(
         board.put("50", m, false);
     }
     board.put("@string/symbols", "numbers", false);
-    board.run(&consonants, 35, CONSONANT_SLOTS);
+    for row in 0..extra_rows {
+        let slots: Vec<String> = (1..=EXTRA_ROW)
+            .map(|j| format!("c{}", row * EXTRA_ROW + j))
+            .collect();
+        board.run_into(&consonants, 35 + row * EXTRA_ROW, &slots);
+    }
+    let tail = 35 + extra_rows * EXTRA_ROW;
+    board.run_into(&consonants, tail, &["36".to_string(), "37".to_string()]);
     if joined {
         board.put("52", "trakar", false);
         board.put("53", "rafar", false);
@@ -1164,7 +1199,7 @@ fn varga(
     }
     let mut groups = format!(
         "\n[groups]\nconsonants = {}\n",
-        list(&consonants[..consonants.len().min(CONSONANT_SLOTS)])
+        list(&consonants[..consonants.len().min(capacity)])
     );
     if let Some(r) = &ra {
         groups.push_str(&format!("ra = [{}]\n", q(r)));
@@ -1205,7 +1240,7 @@ fn varga(
         layout,
         slots: board.slots,
         symbols: slot_map(&numbers.first),
-        grid: None,
+        grid: (extra_rows > 0).then(|| (format!("indic_main_plus{extra_rows}"), String::new())),
         symbols_grid: "numpad_center",
         symbols_screen: "numbers",
         screens: numbers.touch,
