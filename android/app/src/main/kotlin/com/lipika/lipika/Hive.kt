@@ -89,7 +89,6 @@ class Hive(json: JSONObject) {
     val levels: Int = size.getInt("levels")
     val defaultLevel: Int = size.getInt("default_level")
     val startAngle: Float = chakra.getDouble("start_angle").toFloat()
-    val chakraScale: Float = chakra.getDouble("scale").toFloat()
     private val latinBase = size.getDouble("latin_base_key_height").toFloat()
     private val latinHeights = size.getJSONArray("latin_key_heights")
 

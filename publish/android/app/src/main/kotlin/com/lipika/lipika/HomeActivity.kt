@@ -156,6 +156,7 @@ class HomeActivity : LipikaActivity() {
     private fun layoutList(all: List<LayoutInfo>, packs: List<InstalledPack>): View {
         val order = Prefs.ordered(this, all).toMutableList()
         val enabled = Prefs.chosen(this, all).toMutableSet()
+        val nastaliq = Nastaliq.packs(this)
         val list = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, dp(GAP_DP), 0, dp(GAP_DP))
@@ -181,7 +182,7 @@ class HomeActivity : LipikaActivity() {
             gravity = Gravity.END
         })
         for (layout in order) {
-            list.addView(layoutRow(layout, packs.firstOrNull { it.id == layout.pack }, list, order, enabled))
+            list.addView(layoutRow(layout, packs.firstOrNull { it.id == layout.pack }, list, order, enabled, layout.pack in nastaliq))
         }
         outer.addView(list)
         return outer
@@ -194,6 +195,7 @@ class HomeActivity : LipikaActivity() {
         list: LinearLayout,
         order: MutableList<LayoutInfo>,
         enabled: MutableSet<String>,
+        nastaliq: Boolean = false,
     ): View {
         val text = ink
         val row = LinearLayout(this).apply {
@@ -212,6 +214,7 @@ class HomeActivity : LipikaActivity() {
             this.text = layout.name
             textSize = NAME_SP
             isChecked = layout.id in enabled
+            if (nastaliq) Nastaliq.typeface(this@HomeActivity)?.let { typeface = it }
             setOnCheckedChangeListener { _, checked ->
                 val before = enabled.isEmpty()
                 if (checked) enabled.add(layout.id) else enabled.remove(layout.id)

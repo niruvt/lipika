@@ -45,6 +45,9 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.graphics.Typeface
+import android.view.ViewGroup
+import android.widget.TextView
 import android.view.WindowInsets
 import android.widget.ArrayAdapter
 import android.widget.ListView
@@ -193,7 +196,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             if (geometrySent.put("$layoutId/$screen", tag) != tag) {
                 val places = keys.map { KeyPlace(it.id, it.rect.left, it.rect.top, it.rect.width(), it.rect.height()) }
                 val area = RectF(0f, 0f, viewWidth, gridHeight)
-                host.apply(engine.setGeometry(screen, area, hive.chakraScale, WheelPopup.LETTER_REACH, places))
+                host.apply(engine.setGeometry(screen, area, chakraScale(), WheelPopup.LETTER_REACH, places))
             }
         } catch (e: Exception) {
             host.report(e)
@@ -397,15 +400,13 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         wheel.show(shown)
     }
 
-    private fun chakraRadius(): Float {
-        val heights = keys.map { it.rect.height() }.sorted()
-        val n = heights.size
-        if (n == 0) {
-            return 0f
-        }
-        val median = if (n % 2 == 1) heights[n / 2] else (heights[n / 2 - 1] + heights[n / 2]) / 2f
-        return hive.chakraScale * median
+    private fun chakraScale(): Float {
+        val reference = hive.grid(ChakraSize.REFERENCE_GRID, ChakraSize.REFERENCE_LEVEL, landscape, tablet)
+            ?.slots?.map { it.h * screenHeight }.orEmpty()
+        return ChakraSize.scale(screenWidth, screenHeight, ChakraSize.median(reference))
     }
+
+    private fun chakraRadius(): Float = chakraScale() * ChakraSize.median(keys.map { it.rect.height() })
 
     fun showLayoutMenu() {
         val shown = host.layouts
@@ -414,17 +415,30 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val names = shown.map { it.name } + context.getString(R.string.other_keyboards)
         val list = ListView(themed)
         list.choiceMode = ListView.CHOICE_MODE_SINGLE
-        list.adapter = ArrayAdapter(themed, android.R.layout.simple_list_item_single_choice, names)
+        val nastaliq = Nastaliq.packs(context)
+        val nastaliqFace = Nastaliq.typeface(context)
+        list.adapter = object : ArrayAdapter<String>(themed, android.R.layout.simple_list_item_single_choice, names) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val view = super.getView(position, convertView, parent)
+                val tall = shown.getOrNull(position)?.pack in nastaliq && nastaliqFace != null
+                (view as? TextView)?.let { text ->
+                    text.typeface = if (tall) nastaliqFace else Typeface.DEFAULT
+                }
+                return view
+            }
+        }
         val checked = shown.indexOfFirst { it.id == active }
         if (checked >= 0) {
             list.setItemChecked(checked, true)
         }
         val menuWidth = min(width * MENU_WIDTH, dp(MENU_MAX_DP)).toInt()
-        list.measure(
-            MeasureSpec.makeMeasureSpec(menuWidth, MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
-        )
-        val rows = list.measuredHeight * names.size + list.dividerHeight * (names.size - 1)
+        val rowWidth = MeasureSpec.makeMeasureSpec(menuWidth, MeasureSpec.EXACTLY)
+        val rowHeight = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        val rows = (0 until names.size).sumOf { position ->
+            val row = list.adapter.getView(position, null, list)
+            row.measure(rowWidth, rowHeight)
+            row.measuredHeight
+        } + list.dividerHeight * (names.size - 1)
         val menuHeight = min(rows, (screenHeight * MENU_MAX_HEIGHT).toInt())
         val popup = PopupWindow(list, menuWidth, menuHeight, false)
         popup.setBackgroundDrawable(GradientDrawable().apply {

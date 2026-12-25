@@ -217,3 +217,16 @@ fn kashur_follows_the_ciil_primer() {
     assert!(main.key("ں").is_some_and(|k| k.array.is_none()));
     assert_eq!(layout.word_final.get("یٖ").map(String::as_str), Some("ی"));
 }
+
+#[test]
+fn urdu_and_kashur_packs_declare_the_nastaliq_style() {
+    for (id, source) in [
+        ("urdu", include_str!("../../packs/urdu/pack.toml")),
+        ("kashur", include_str!("../../packs/kashur/pack.toml")),
+    ] {
+        let root: toml::Table = source.parse().expect("pack.toml is TOML");
+        assert_eq!(root["style"].as_str(), Some("nastaliq"), "{id}");
+        let fonts = root["default-font"].as_array().expect("default-font");
+        assert_eq!(fonts[0].as_str(), Some("AwamiNastaliq-Regular.ttf"), "{id}");
+    }
+}

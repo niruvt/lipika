@@ -51,6 +51,7 @@ class InstalledPack(
     val emojiNames: List<String>,
     val fonts: List<String> = emptyList(),
     val defaultFonts: List<String> = emptyList(),
+    val style: String = "",
 )
 
 sealed class PackCheck {
@@ -104,6 +105,7 @@ object Packs {
                     withRole("emoji_names"),
                     withRole("font"),
                     root.optJSONArray("default_font")?.let { list -> (0 until list.length()).map { list.getString(it) } }.orEmpty(),
+                    root.optString("style"),
                 )
             }.getOrNull()
         }

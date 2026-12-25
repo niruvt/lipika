@@ -42,7 +42,15 @@ use crate::message::{ids, Message};
 pub const PUBLIC_KEY_BYTES: usize = 32;
 pub const SIGNATURE_FILE_BYTES: usize = 96;
 
-const TOP_FIELDS: &[&str] = &["id", "name", "version", "format", "file", "default_font"];
+const TOP_FIELDS: &[&str] = &[
+    "id",
+    "name",
+    "version",
+    "format",
+    "file",
+    "default_font",
+    "style",
+];
 const FILE_FIELDS: &[&str] = &["path", "role", "sha256", "licence"];
 const BUNDLE_FIELDS: &[&str] = &["id", "name", "version", "member"];
 const MEMBER_FIELDS: &[&str] = &["id", "version", "path", "sha256"];
@@ -115,6 +123,7 @@ pub struct Pack {
     pub layouts: Vec<String>,
     pub signer: String,
     pub default_font: Vec<String>,
+    pub style: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -513,6 +522,13 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
             }
         }
     }
+    let style = opt_str(&root, "style", "", &mut d);
+    if let Some(s) = style
+        .as_deref()
+        .filter(|s| !matches!(*s, "nastaliq" | "naskh"))
+    {
+        d.error(invalid_value("style".to_string(), s));
+    }
     if !d.errors.is_empty() {
         return Err(d.errors);
     }
@@ -525,6 +541,7 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
         layouts: Vec::new(),
         signer: String::new(),
         default_font,
+        style,
     })
 }
 
