@@ -52,6 +52,10 @@ pub trait Converter: Debug {
         false
     }
 
+    fn predictions(&self, _reading: &str, _store: &Store, _limit: usize) -> Vec<String> {
+        Vec::new()
+    }
+
     fn segments(&self, reading: &str, _fixed: &[usize], _store: &Store) -> Vec<Segment> {
         vec![Segment {
             reading: reading.to_string(),

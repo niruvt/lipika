@@ -35,6 +35,8 @@ use crate::text;
 
 pub const SUGGESTIONS: usize = 16;
 pub const CONVERSIONS: usize = 64;
+pub const CONVERSIONS_FIRST: usize = 2;
+pub const PREDICTIONS: usize = 4;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Candidate {

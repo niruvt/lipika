@@ -1430,8 +1430,23 @@ impl Engine {
                 .collect();
         }
         if !self.reading.is_empty() {
-            return self
-                .conversion_candidates()
+            let mut list = self.conversion_candidates();
+            let predicted = self
+                .converters
+                .get(&self.layout().id)
+                .map(|c| c.predictions(&self.reading, &self.store, suggest::PREDICTIONS))
+                .unwrap_or_default();
+            let at = list.len().min(suggest::CONVERSIONS_FIRST);
+            for (i, p) in predicted
+                .into_iter()
+                .filter(|p| !list.contains(p))
+                .collect::<Vec<_>>()
+                .into_iter()
+                .enumerate()
+            {
+                list.insert(at + i, p);
+            }
+            return list
                 .into_iter()
                 .map(suggest::Candidate::conversion)
                 .collect();

@@ -36,6 +36,8 @@ use crate::learn::Store;
 use crate::lexicon::read::unpack;
 use crate::message::{ids, Message};
 
+const PREDICT_MIN_CHARS: usize = 2;
+const PREDICT_SCAN: usize = 20_000;
 const WORDS_HEADER: &str = "# lipika-lattice 1";
 const MATRIX_HEADER: &str = "# lipika-matrix ";
 const LONGEST_WORD: usize = 32;
@@ -320,6 +322,32 @@ impl Lattice {
 }
 
 impl Converter for Lattice {
+    fn predictions(&self, reading: &str, store: &Store, limit: usize) -> Vec<String> {
+        if reading.chars().count() < PREDICT_MIN_CHARS {
+            return Vec::new();
+        }
+        let key = reading.as_bytes();
+        let start = self
+            .words
+            .partition_point(|w| slice(&self.readings, w.reading).as_bytes() < key);
+        let mut found: Vec<(i32, &str, &str)> = self.words[start..]
+            .iter()
+            .take(PREDICT_SCAN)
+            .map(|w| (w, slice(&self.readings, w.reading)))
+            .take_while(|(_, r)| r.starts_with(reading))
+            .filter(|(w, r)| !w.functional && r.len() > reading.len())
+            .map(|(w, r)| {
+                let surface = slice(&self.surfaces, w.surface);
+                (i32::from(w.cost) - bonus(store, r, surface), r, surface)
+            })
+            .collect();
+        found.sort();
+        dedup(
+            found.into_iter().map(|(_, _, s)| s.to_string()).collect(),
+            limit,
+        )
+    }
+
     fn add_source(&mut self, bytes: &[u8]) -> Result<(), Vec<Message>> {
         let source = unpack(bytes)?;
         if source.starts_with(WORDS_HEADER) {

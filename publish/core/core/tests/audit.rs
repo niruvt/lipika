@@ -372,3 +372,61 @@ fn coverage_looks_only_at_letters_of_the_layouts_script() {
         .collect();
     assert!(noise.is_empty(), "{noise:?}");
 }
+
+const PREDICT_WORDS: &str = "# lipika-lattice 1\n\
+ありが\tありが\t1\t10\tc\n\
+ありがとう\tありがとう\t1\t100\tc\n\
+ありがとうございます\tありがとうございます\t1\t200\tc\n\
+ありがたい\t有り難い\t1\t300\tc\n\
+ありがち\tありがち\t1\t50\tf\n\
+あい\t愛\t1\t100\tc\n";
+
+#[test]
+fn readings_are_completed_by_cost() {
+    let mut c = converter(ConversionEngine::Lattice, &layout::Inflection::default());
+    c.add_source(PREDICT_WORDS.as_bytes()).expect("words");
+    let got = c.predictions("ありが", &Store::default(), 4);
+    assert_eq!(got, ["ありがとう", "ありがとうございます", "有り難い"]);
+    assert!(c.predictions("あ", &Store::default(), 4).is_empty());
+    assert_eq!(
+        c.predictions("ありが", &Store::default(), 1),
+        ["ありがとう"]
+    );
+}
+
+const IKI_WORDS: &str = "# lipika-lattice 1\n\
+いき\t息\t1\t10\tc\n\
+いきもの\t生き物\t1\t100\tc\n\
+いきおい\t勢い\t1\t200\tc\n";
+
+#[test]
+fn predictions_sit_beside_the_conversions() {
+    let mut e = japanese_and_latin();
+    e.handle_event(Event::SelectLayout {
+        id: "japanese".to_string(),
+    });
+    e.add_conversion_source("japanese", IKI_WORDS.as_bytes())
+        .expect("words");
+    pick(&mut e, "\u{3042}", 3);
+    pick(&mut e, "\u{304B}", 3);
+    let shown: Vec<String> = e
+        .state()
+        .suggestions
+        .iter()
+        .map(|s| s.text.clone())
+        .collect();
+    let at = shown
+        .iter()
+        .position(|s| s == "\u{751F}\u{304D}\u{7269}")
+        .unwrap_or_else(|| panic!("{shown:?}"));
+    assert!(at <= 2, "{shown:?}");
+    assert!(shown.iter().any(|s| s == "\u{52E2}\u{3044}"), "{shown:?}");
+    let picked = e.handle_event(Event::PickSuggestion {
+        index: u8::try_from(at).expect("index"),
+        t: 0,
+    });
+    assert!(
+        picked.contains(&Action::Commit("\u{751F}\u{304D}\u{7269}".to_string())),
+        "{picked:?}"
+    );
+}
