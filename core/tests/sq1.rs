@@ -32,7 +32,7 @@ use lipika_core::engine::*;
 use lipika_core::layout::{WordFormat, WordRole, LONG_PRESS_SCREEN_PREFIX};
 
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
-const DEFAULTS: &[u8] = b"format_version = 1\n";
+const DEFAULTS: &[u8] = b"format_version = 1\n[layout.x]\nsuggestions = true\n";
 const ROW: usize = 12;
 const KEY_SIZE: f32 = 100.0;
 const OFFSET: f32 = 100.0;
