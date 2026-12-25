@@ -61,4 +61,12 @@ Removed: `android.yml` and `packs.yml` (their only checks moved into Stage andro
 
 ## Timings
 
-Before (RL1): an android-only change reached its release in 7 min 37 s; every push also ran Android, Packs, Reproducible, Linux and Web in the workshop. After: to be measured on the next release.
+Before (RL1): an android-only change reached its release in 7 min 37 s; every push also ran Android, Packs, Reproducible, Linux and Web in the workshop. After (measured 25 Dec 2026, workshop runs only, Publish left out):
+
+| Push | Runs | Wall time | Runner minutes |
+|---|---|---|---|
+| 192afb4, before CI1 (pack, android and core change) | 10: CI, Stage ×4, Android, Packs, Reproducible, Linux, WebAssembly | Android and Reproducible were cancelled at 3 min 56 s while still running; the rest took 0:34 to 2:47 each | over 17 |
+| a440776, after CI1 (all four trees changed) | 5: CI, Stage ×4 | 2 min 24 s | 6.2 |
+| e044fe1, after CI1 (core workflow only) | 2: CI, Stage core | 1 min 35 s | 2.8 |
+
+Reproducible on its own (84d3666, run by hand) took 11 min 54 s. The time to a product release is to be measured on the next version raise.
