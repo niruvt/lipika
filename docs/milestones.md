@@ -88,6 +88,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | W2 | Wheel size from Swarachakra: much smaller, set by Swarachakra's own wheel at the smallest keyboard size (see "Milestone W2") | "Milestone W2" below | tests; on device | done |
 | NQ1 | Nastaliq in the app's own screens for Urdu, Kashur and the other Nastaliq languages; Naskh only for Arabic-like ones (see "Milestone NQ1") | "Milestone NQ1" below | tests; on device | done |
 | RL1 | Faster releases: measure push-to-APK and remove the serial waits (see "Milestone RL1") | "Milestone RL1" below | timings before and after | todo |
+| ST1 | Swipe trail: none on chakra layouts; a smoothed, thicker stroke in a quiet themed colour the user can change (see "Milestone ST1") | "Milestone ST1" below | tests; on device | todo |
 | KS1 | Kashur pack (the Kashur part of U1): **next priority**, before the rest of AN1 and SE1 (see `docs/layouts-urdu-kashur.md`) | that proposal | tests; on device | done |
 | U1 | Urdu and Kashur packs and the shared Arabic-script screens, after RT1 and GR1 (see `docs/layouts-urdu-kashur.md`) | that proposal; §3, §6 | tests; preview on device | todo |
 | AN1 | Ancient Indian scripts (Brahmi, Grantha, Sharada and others): study, then build chakra packs; **next priority** (see "Milestone AN1") | "Milestone AN1" below; `docs/scripts.md` | study report; tests; on device | done |
@@ -557,6 +558,14 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 6. **Secrets script:** the session cannot and must not hold secret values. Add `scripts/set-secrets.sh` for the user to run on their own computer after recreating the repos: it reads the key files from a folder the user names and sets every secret of every repo with `gh secret set` (the checklist in one command).
 7. `CLAUDE.md`'s "Lipika repositories" section is rewritten for this flow (with the user's approval of the wording).
 8. Test the whole flow against a throwaway repo in the org before the real switch.
+
+## Milestone ST1: swipe trail (user report, 25 Dec 2026)
+
+1. **Chakra layouts draw no trail.** A trail belongs to swipe typing only; on a chakra gesture nothing is drawn but the wheel.
+2. **Abstracted stroke, for every swipe layout:** the trail is not the raw finger path. The points are smoothed (drop jitter below a small distance, then a smoothing spline such as Catmull-Rom or a moving average over the last points) so it reads as one meaningful stroke through the keys, without the finger's wobble; it fades out along its length towards the start and disappears shortly after the finger lifts.
+3. **Thicker:** a little thicker than now (about the width of a key label's stroke times two; tune on a device), round caps and joins.
+4. **Colour:** by default not red but a quiet shade derived from the theme: slightly lighter than the theme's lightest surface on dark themes, slightly darker than its darkest on light themes. Settings → Theme gets a "Swipe trail colour" choice (theme default, or any colour picked by the user); translatable labels.
+5. Tests: no trail on a chakra layout; the smoothed path has no direction reversal shorter than the jitter threshold; the default colour differs from the theme's extreme shade by a small fixed step in the right direction. The look as not checked on a device.
 
 ## Milestone W2: wheel size from Swarachakra (user report, 25 Dec 2026)
 
