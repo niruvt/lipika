@@ -301,3 +301,4 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - **Tulu-Tigalari, 25 Dec 2026 (user).** No authentic Tulu-Tigalari font exists yet (confirmed with the script's proposer); Palantulu is not accepted. No pack until a proper font is released; AN1 is complete without it.
 - 25 Dec 2026 (user): two more bundle apps: リピカ (`ripika`: English, Japanese) and लिपिका मराठी (`marathi`: English, Marathi); Sindhi, Pashto and Persian use Naskh.
 - **G2 LibreJS check, 25 Dec 2026 (user).** The builder passes the LibreJS check in the browser.
+- **F-Droid release scheme, 25 Dec 2026 (user).** The in-place `v0.1.0` release is temporary; when the apps move to F-Droid, every published change gets an incrementing version and a tag that never moves. Bundle apps on F-Droid update only with app releases (option b); packs reach users sooner through the in-app pack page.
