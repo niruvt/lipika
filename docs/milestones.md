@@ -566,7 +566,7 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 
 The copyleft screen of every app shows only lipika's own notice (copyright, GPL terms, how lipika was written, the copyright caveat); no third-party licence text is shown in any app. Third-party licence files stay with the sources in the repositories (and inside the APK where a licence requires it), and the projects are credited in the README's acknowledgements, written by the documentation session.
 1. Write `docs/third-party.md` in the workshop: every outside item lipika uses, in every repo and app: fonts (Awami Nastaliq, Amiri, Noto, New Computer Modern, NewCM Math, Mukta, BIZ UDGothic, the BabelStone Han subset, …), dictionaries and word lists, Unicode and CLDR data, emoji data, the icon (Phosphor), libraries (Rust crates, HarfBuzz, graphite2, Material components, …), keyboard references used for layouts (Swarachakra, AOSP, Mozc). For each: name, authors, source URL and version, licence, where it lives, and the exact attribution text its licence asks for.
-2. A CI check compares the list with the `[[imported]]` entries of every `pack.toml`, every `sources.toml`, the font files and `Cargo.lock`, and fails when something is missing from the list.
+2. No CI check for it (user): keep the list current by hand when something is added.
 3. The documentation session writes the acknowledgements from this file.
 
 ## Milestone JA1: Japanese 12-key flick (user decision, 25 Dec 2026)
