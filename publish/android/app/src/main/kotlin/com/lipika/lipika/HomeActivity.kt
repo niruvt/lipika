@@ -154,7 +154,7 @@ class HomeActivity : LipikaActivity() {
     }
 
     private fun layoutList(all: List<LayoutInfo>, packs: List<InstalledPack>): View {
-        val order = Prefs.ordered(this, all).toMutableList()
+        val order = Prefs.ordered(this, all.distinctBy { it.id }).distinctBy { it.id }.toMutableList()
         val enabled = Prefs.chosen(this, all).toMutableSet()
         val nastaliq = Nastaliq.packs(this)
         val list = LinearLayout(this).apply {
@@ -229,14 +229,16 @@ class HomeActivity : LipikaActivity() {
                 LinearLayout.LayoutParams(dp(ROW_DP), dp(ROW_DP)))
         }
         var startY = 0f
-        var from = 0
-        var target = 0
+        var from = -1
+        var target = -1
         handle.setOnTouchListener { _, event ->
             val step = row.height.coerceAtLeast(1)
+            if (event.actionMasked != MotionEvent.ACTION_DOWN && from < 0) return@setOnTouchListener true
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     startY = event.rawY
-                    from = order.indexOf(layout)
+                    from = order.indexOf(layout).takeIf { it == list.indexOfChild(row) } ?: -1
+                    if (from < 0) return@setOnTouchListener true
                     target = from
                     row.alpha = DRAG_ALPHA
                     row.elevation = DRAG_ELEVATION
@@ -267,13 +269,20 @@ class HomeActivity : LipikaActivity() {
                     for (i in 0 until list.childCount) list.getChildAt(i).translationY = 0f
                     row.alpha = 1f
                     row.elevation = 0f
-                    if (target != from) {
-                        order.removeAt(from)
-                        order.add(target, layout)
-                        list.removeView(row)
-                        list.addView(row, target)
+                    val moveFrom = from
+                    val moveTo = target.coerceIn(0, order.size - 1)
+                    from = -1
+                    if (event.actionMasked == MotionEvent.ACTION_UP && moveTo != moveFrom && moveFrom in order.indices) {
+                        order.removeAt(moveFrom)
+                        order.add(moveTo, layout)
+                        Prefs.setOrder(this, order.map { it.id })
+                        list.post {
+                            if (row.parent === list) {
+                                list.removeView(row)
+                                list.addView(row, moveTo.coerceIn(0, list.childCount))
+                            }
+                        }
                     }
-                    Prefs.setOrder(this, order.map { it.id })
                 }
             }
             if (event.actionMasked == MotionEvent.ACTION_DOWN) scrollAtDown = scroll.scrollY
