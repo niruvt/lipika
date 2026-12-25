@@ -325,3 +325,4 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - 25 Dec 2026 (user): combining dakuten and handakuten go on the Japanese 古 screen; the ゛゜小 key acts only on the last character (no combining fallback, no special case after small ゃゅょ).
 - **JA1 follow-up, 25 Dec 2026.** The 古 screen has the combining dakuten and handakuten (U+3099, U+309A) in わ's and 、's places, drawn on a dotted circle; Japanese pack version 5.
 - 25 Dec 2026 (user): SQ1, smart quotes by deterministic rules with CLDR's per-language quotes; long-press gives the straight quote first plus a wheel of the language's quotes; backspace unchanged; apostrophes count as part of words.
+- 25 Dec 2026 (user): SP1, a dark-red stray-space marker in the suggestion bar with a count in native digits (hidden for one); a tap removes the space without moving the cursor; replaces the timed double-space lock.

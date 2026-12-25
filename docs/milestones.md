@@ -89,6 +89,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | NQ1 | Nastaliq in the app's own screens for Urdu, Kashur and the other Nastaliq languages; Naskh only for Arabic-like ones (see "Milestone NQ1") | "Milestone NQ1" below | tests; on device | done |
 | RL1 | Faster releases: measure push-to-APK and remove the serial waits (see "Milestone RL1") | "Milestone RL1" below | timings before and after | done |
 | ST1 | Swipe trail: none on chakra layouts; a smoothed, thicker stroke in a quiet themed colour the user can change (see "Milestone ST1") | "Milestone ST1" below | tests; on device | done |
+| SP1 | Spurious-space marker in the suggestion bar: tap removes the space without moving the cursor (see "Milestone SP1") | "Milestone SP1" below | tests; on device | todo |
 | SQ1 | Smart quotes by rules, each language's own quotes, apostrophes inside words for suggestions; before the release (see "Milestone SQ1") | "Milestone SQ1" below | tests; on device | todo |
 | CI1 | Fewer CI runs: build each thing once, run only what changed (see "Milestone CI1") | "Milestone CI1" below | the workflow list after; timings | done |
 | AC1 | Inventory of all third-party material and its licences, for the acknowledgements (see "Milestone AC1") | "Milestone AC1" below | inventory file; CI check | done |
@@ -563,6 +564,15 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 6. **Secrets script:** the session cannot and must not hold secret values. Add `scripts/set-secrets.sh` for the user to run on their own computer after recreating the repos: it reads the key files from a folder the user names and sets every secret of every repo with `gh secret set` (the checklist in one command).
 7. `CLAUDE.md`'s "Lipika repositories" section is rewritten for this flow (with the user's approval of the wording).
 8. Test the whole flow against a throwaway repo in the org before the real switch.
+
+## Milestone SP1: spurious-space marker (user decision, 25 Dec 2026)
+
+A keyboard cannot draw over the app's text, so the marker lives in lipika's own suggestion bar. It replaces the idea of a timed double-space lock: nothing is removed without the user's tap.
+1. **Detection** (the core, from the text around the cursor that the app shares, usually the paragraph; deterministic rules per language): a space before `, . ; : ! ? ) ] }` and the language's closing quote; two or more spaces between words; a space before a line break or at the very end of the text; a space right after an opening bracket or quote. Language conventions are data: French's narrow no-break space before `; : ! ?` and inside « » is correct and not flagged. Never in password, URL, email or code fields.
+2. **Marker:** a small dark-red mark at the left end of the suggestion bar, showing the kind of fault for the instance nearest the cursor (e.g. `␣,`), with the number of instances in the layout's own digits (३, ৩, ۳ …); no number when there is only one.
+3. **Tap:** removes that one space without moving the cursor (select it, delete it, restore the cursor, shifted by one if the space was before it). The marker stays while any flagged space remains in the shared text, and disappears when none is left, however they were fixed.
+4. Setting "Point out stray spaces", on by default (it never changes text on its own).
+5. Tests: each rule; the French exceptions; the count in native digits and hidden for one; the cursor position after a tap before and after the cursor; nothing in a password field.
 
 ## Milestone SQ1: smart quotes (before the release; user decision, 25 Dec 2026)
 
