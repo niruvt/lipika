@@ -69,7 +69,7 @@ Builds:
         cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 21 build -p lipika-ffi --release
     ndk: 27.2.12479018
 
-AllowedAPKSigningKeys: TO-BE-FILLED-BY-THE-MAINTAINER
+AllowedAPKSigningKeys: 050f796006167b333a5b8ab0e3e337fbeb51e274f56958ca40f8245c86df30ca
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
