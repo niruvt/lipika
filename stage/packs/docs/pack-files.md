@@ -124,7 +124,7 @@ These grids are part of the app. The labels in the pictures are slot names. The 
 
 <img src="images/indic_symbols.svg" width="420" alt="Slots of the indic_symbols grid">
 
-**`compact`**, for scripts that need few keys, such as かな (kana).
+**`compact`**, for scripts that need few keys, such as 한국어 (Korean).
 
 <img src="images/compact.svg" width="420" alt="Slots of the compact grid">
 

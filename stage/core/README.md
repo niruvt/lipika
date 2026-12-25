@@ -60,6 +60,7 @@ This repository is the core.
 | Swiping through the letters of a word | English, اردو (Urdu) |
 | Typing a reading and converting it | 日本語 (Japanese) かな (kana) to 漢字 (kanji) |
 | Keys that change with what you have typed | Conjuncts in Indic scripts, word endings in کٲشُر (Kashur) |
+| Keys that change the letter just typed | か to が with the ゛゜小 key in 日本語 (Japanese) |
 | Hardware keyboards, with levels for Shift and AltGr | InScript for Indian languages |
 | Sequences that compose into other text | Dead keys, romanised input |
 

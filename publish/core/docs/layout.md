@@ -159,7 +159,7 @@ With `after_one` and `toggle`, put the key on the screen it opens too, so that i
 
 **`action`** is one of `backspace`, `enter`, `space`, `next_layout`, `previous_layout`, `next_input_method`, `layouts` (show the list of layouts), `emoji`, `hide`, `cursor_left`, `cursor_right` or `modify`.
 
-**`modify`** changes the last letter before the cursor instead of typing one, like the ゛゜小 key on Japanese phones. The layout's `[modify]` table says how:
+**`modify`** changes the last letter before the cursor instead of typing one, like the ゛゜小 key of 日本語 (Japanese) phone keyboards. The layout's `[modify]` table says how:
 
 ```toml
 [modify]
