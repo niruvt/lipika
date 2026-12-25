@@ -144,6 +144,10 @@ const SE1: &[(&str, &[u8])] = &[
         "myanmar",
         include_bytes!("../../packs/myanmar/profile.toml"),
     ),
+    (
+        "tibetan",
+        include_bytes!("../../packs/tibetan/profile.toml"),
+    ),
 ];
 
 fn generated_layout(id: &str, profile: &[u8]) -> lipika_core::layout::Layout {
