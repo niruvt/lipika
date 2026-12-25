@@ -78,12 +78,20 @@ jobs:
       - name: Subset
         run: |
           set -o pipefail
-          pip install --quiet fonttools
-          python3 -I scripts/han-subset.py "$RUNNER_TEMP/han/BabelStoneHan.ttf" packs/japanese/imported/LipikaHanRare-Regular.ttf | tee "$RUNNER_TEMP/subset.log"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet fonttools
+          "$RUNNER_TEMP/venv/bin/python" -I scripts/han-subset.py "$RUNNER_TEMP/han/BabelStoneHan.ttf" packs/japanese/imported/LipikaHanRare-Regular.ttf 2>&1 | tee "$RUNNER_TEMP/subset.log"
           { echo "The Arphic Public License, as given with BabelStone Han ($source):"; echo; cat "$RUNNER_TEMP/han/copyright.txt"; } > packs/japanese/imported/APL-lipika-han-rare.txt
           { echo "Lipika Han Rare: a subset of BabelStone Han by Andrew West (https://www.babelstone.co.uk/Fonts/Han.html), taken from $source, holding only the 16 rare kana and ideographs of the Japanese layout that BIZ UDGothic lacks. Renamed so as not to use the name BabelStone. Licence: the Arphic Public License, which allows modified versions under the same licence."; cat "$RUNNER_TEMP/subset.log"; } > packs/japanese/imported/lipika-han-rare-README.txt
           s="$(cat "$RUNNER_TEMP/subset.log")"; s="${s//'%'/'%25'}"; s="${s//$'\n'/'%0A'}"
           echo "::notice title=han-subset::$s"
+
+      - name: Failure summary
+        if: failure()
+        run: |
+          s="$( (cat "$RUNNER_TEMP/subset.log"; tail -n 20 "$RUNNER_TEMP/han/fetch.log"; ls -l "$RUNNER_TEMP/han") 2>&1 | tail -c 2500)"
+          s="${s//'%'/'%25'}"; s="${s//$'\n'/'%0A'}"
+          echo "::error title=failure-summary::$s"
 
       - name: Commit
         env:
