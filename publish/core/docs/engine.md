@@ -108,7 +108,7 @@ Event::SetGeometry {
 
 Geometry belongs to the active layout, so send it again for each layout and screen as you first show it, and whenever sizes change. Touches on a screen without geometry do nothing. All coordinates share one system, in pixels, with y pointing down.
 
-The radius is `chakra_scale` times the median height of the keys, so a wheel shrinks and grows with its keyboard. The Android app uses 5.0 and 0.44.
+The radius is `chakra_scale` times the median height of the keys, so a wheel shrinks and grows with its keyboard. The Android app chooses the scale so that, at its smallest keyboard size, the wheel of an Indic keyboard has a radius of 0.35 times the shorter side of the display. Its `letter_reach` is 0.44.
 
 A wheel opens at the finger. If one of its letters would fall outside `keyboard_rect`, the engine moves it to the opposite side: from the top edge to the bottom, from the left edge to the right. Each key's wheel therefore always opens in the same place. Draw it at the centre given in the [state](#state). The finger's direction is measured from where it came down, wherever the wheel is.
 

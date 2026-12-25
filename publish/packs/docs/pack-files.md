@@ -70,6 +70,9 @@ source = "Who made it, and where it can be found"
 | `name` | The language's name, in the language |
 | `version` | A whole number. Raise it with every change to the folder; the app offers an update when it is higher. |
 | `licence` | Licence of the files you wrote |
+| `style` | `nastaliq` or `naskh`, for languages in the Arabic script. The app then shows the language's name in that style. |
+| `default-font` | Font files from `imported/`, best first. The app switches on the first one it can draw when the pack is installed. For scripts that phones draw badly or not at all. |
+| `group` | `historic` puts the pack under Historic scripts on the pack page |
 | `[[imported]]` | `path`, `licence` and `source` for each file in `imported/`. `notes` is optional. |
 
 Two kinds of imported file are recognised by name: emoji names as `names-<language>.tsv.gz`, and fonts as `.ttf` or `.otf`. Word lists, conversion tables, `.aff` files and physical keyboards are recognised because the layout names them.

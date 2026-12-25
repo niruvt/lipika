@@ -40,24 +40,11 @@ To use one on Android, install the [lipika app](https://github.com/lipika-keyboa
 
 ## Languages so far
 
-| Language | Pack | Word list | Typing |
-|---|---|---|---|
-| Assamese, অসমীয়া | `asomiya` | yes | wheel |
-| Bangla, বাংলা | `bangla` | yes | wheel |
-| English | `english` | yes | tap or swipe |
-| Gujarati, ગુજરાતી | `gujarati` | yes | wheel |
-| Hindi, हिंदी | `hindi` | yes, with endings | wheel |
-| Japanese, 日本語 | `japanese` | kanji conversion | wheel |
-| Kannada, ಕನ್ನಡ | `kannada` | no | wheel |
-| Korean, 한국어 | `korean` | no | wheel |
-| Malayalam, മലയാളം | `malayalam` | yes | wheel |
-| Marathi, मराठी | `marathi` | yes, with endings | wheel |
-| Odia, ଓଡ଼ିଆ | `odia` | no | wheel |
-| Punjabi, ਪੰਜਾਬੀ | `punjabi` | no | wheel |
-| Tamil, தமிழ் | `tamil` | yes | wheel |
-| Telugu, తెలుగు | `telugu` | yes | wheel |
+[![Number of language packs](https://lipika-keyboard.github.io/packs/packs.svg)](https://lipika-keyboard.github.io/packs/)
 
-*Bundles* are single downloads with several languages: `indic` (the eleven Indian languages and English), `indo-aryan` and `dravidian`.
+The [pack page](https://lipika-keyboard.github.io/packs/) lists every pack with its version and size. Historic scripts, for scholars and students, have a list of their own there. In this repository, each folder in `packs/` is one language.
+
+*Bundles* are single downloads with several languages. The files in `bundles/` say what goes into each.
 
 ## Help with a language
 
@@ -67,7 +54,7 @@ You don't have to be a programmer. The packs are plain text files.
 
 **Your language isn't here.** Any language with characters in Unicode can have a pack. Make a keyboard with the [builder](https://lipika-keyboard.github.io/builder/) in your browser and press **Share with everyone**. For more control, follow [Making a pack by hand](docs/making-a-pack.md).
 
-**You have a word list.** Kannada, Korean, Odia and Punjabi need one. Its licence must allow it to be shared together with software under the GPL, version 3.
+**You have a word list.** Many languages still need one, among them Kannada, Kashur, Korean, Odia and Punjabi. Its licence must allow it to be shared together with software under the GPL, version 3.
 
 ## In this repository
 

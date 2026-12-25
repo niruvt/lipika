@@ -56,10 +56,10 @@ This repository is the core.
 | | For example |
 |---|---|
 | One key per letter, with shift and other screens | English |
-| A wheel of related characters around a key, reached by sliding | Vowel signs in Marathi, kana in Japanese, syllables in Korean |
-| Swiping through the letters of a word | English |
+| A wheel of related characters around a key, reached by sliding | Vowel signs in Marathi and Kashur, kana in Japanese, syllables in Korean |
+| Swiping through the letters of a word | English, Urdu |
 | Typing a reading and converting it | Japanese kana to kanji |
-| Keys that change with what you have typed | Conjuncts in Indic scripts |
+| Keys that change with what you have typed | Conjuncts in Indic scripts, word endings in Kashur |
 | Hardware keyboards, with levels for Shift and AltGr | InScript for Indian languages |
 | Sequences that compose into other text | Dead keys, romanised input |
 
@@ -73,7 +73,7 @@ This repository is the core.
 |---|---|
 | **core** | The core library |
 | [android](https://github.com/lipika-keyboard/android) | The Android shell: a complete keyboard app |
-| [packs](https://github.com/lipika-keyboard/packs) | Language packs, 14 so far in 12 scripts |
+| [packs](https://github.com/lipika-keyboard/packs) | The language packs. [![Number of language packs](https://lipika-keyboard.github.io/packs/packs.svg)](https://lipika-keyboard.github.io/packs/) |
 | [builder](https://github.com/lipika-keyboard/builder) | A web page for making a keyboard for any language, with the core inside |
 
 If you want to type with lipika, go to the [Android app](https://github.com/lipika-keyboard/android). The rest of this page is for developers.

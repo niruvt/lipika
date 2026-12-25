@@ -133,6 +133,9 @@ punctuation = ["।"]
 | `template` | `varga` (default) for Indian scripts with a vowel wheel, `alphabet` for rows of similar length, or `hive` for rows that alternate in length |
 | `characters` | The letters and signs. Their Unicode properties decide which are consonants, vowels or signs. They are placed in Unicode order. |
 | `punctuation` | Marks of the script. The `varga` template puts them on one key. |
+| `digits` | The script's ten digits, if the core does not find them by itself |
+| `ra` | The letter ra, for scripts that join it to other consonants, if the core does not find it by itself |
+| `words` | The name of a word list to use for suggestions |
 | `moves` | Keys to place elsewhere: `{ "क" = "2" }` puts क in slot 2 and moves what was there to the old place |
 | `rows` | For `alphabet` and `hive`, the number of letters in each row. They must add up to the number of letters, with at most 10 in a row and 7 in the last. |
 | `version`, `licence` | For `pack.toml`. The defaults are 1 and `GPL-3.0-or-later`. |

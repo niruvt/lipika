@@ -270,6 +270,15 @@ def page(staged, dist, base_url, staged_bundles=None, staged_community=None):
     everything = packs + community
     (Path(dist) / "packs.json").write_text(json.dumps(everything, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (Path(dist) / "bundles.json").write_text(json.dumps(groups, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (Path(dist) / "packs.svg").write_text(BADGE.replace("{count}", str(len(everything))), encoding="utf-8")
+
+
+BADGE = """<svg xmlns="http://www.w3.org/2000/svg" width="150" height="24" role="img">
+<title>{count} language packs</title>
+<rect width="150" height="24" rx="12" fill="#59438f"/>
+<text x="75" y="16.5" fill="#ffffff" font-family="system-ui, sans-serif" font-size="13" text-anchor="middle">{count} language packs</text>
+</svg>
+"""
 
 
 HISTORIC_TEMPLATE = """<h2>Historic scripts</h2>

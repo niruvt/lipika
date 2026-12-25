@@ -235,7 +235,7 @@ jobs:
         if: env.SIGNED == 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/site"
-          cp "$RUNNER_TEMP/dist/index.html" "$RUNNER_TEMP/dist/packs.json" "$RUNNER_TEMP/dist/bundles.json" "$RUNNER_TEMP/site/"
+          cp "$RUNNER_TEMP/dist/index.html" "$RUNNER_TEMP/dist/packs.json" "$RUNNER_TEMP/dist/bundles.json" "$RUNNER_TEMP/dist/packs.svg" "$RUNNER_TEMP/site/"
 
       - name: Upload page
         if: env.SIGNED == 'true'

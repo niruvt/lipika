@@ -38,9 +38,11 @@ lipika is a free keyboard that can type any script in Unicode. This is its Andro
 
 Each language gets a keyboard that suits its writing. You can tap letters one by one, slide from a key to open a wheel of related characters, or swipe through a whole word. Japanese is typed in kana and converted to kanji.
 
-<img src="docs/images/japanese.svg" width="230" alt="The Japanese keyboard with a wheel open around は. A finger has slid to ひ."> <img src="docs/images/wheel.svg" width="230" alt="The Marathi keyboard with a wheel open around ठ. A finger has slid to ठी."> <img src="docs/images/swipe.svg" width="230" alt="The English keyboard with a line swiped through h, e, l and o.">
+<img src="docs/images/japanese.svg" width="230" alt="The Japanese keyboard with a wheel open around は. A finger has slid to ひ."> <img src="docs/images/kashur.svg" width="230" alt="The Kashur keyboard with a wheel open around ک. A finger has slid to کٲ."> <img src="docs/images/wheel.svg" width="230" alt="The Marathi keyboard with a wheel open around ठ. A finger has slid to ठी."> <img src="docs/images/swipe.svg" width="230" alt="The English keyboard with a line swiped through h, e, l and o.">
 
-Languages come as separate packs. There are 14 so far, in 12 scripts: Assamese, Bangla, English, Gujarati, Hindi, Japanese, Kannada, Korean, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. If yours is missing, you can [make a keyboard for it](https://lipika-keyboard.github.io/builder/) in your browser, without programming, and install it like any other.
+[![Number of language packs](https://lipika-keyboard.github.io/packs/packs.svg)](https://lipika-keyboard.github.io/packs/)
+
+Languages come as separate packs, listed on the [pack page](https://lipika-keyboard.github.io/packs/). If yours is missing, you can [make a keyboard for it](https://lipika-keyboard.github.io/builder/) in your browser, without programming, and install it like any other.
 
 The app asks Android for no permissions. Without the network permission it cannot send what you type anywhere.
 
@@ -53,9 +55,11 @@ You need Android 5.0 or later.
    | File | Languages inside |
    |---|---|
    | `lipika-v…` | None; you add the ones you want from the [pack page](https://lipika-keyboard.github.io/packs/) |
-   | `lipika-indic-…` | The eleven Indian languages and English |
-   | `lipika-indo-aryan-…` | Assamese, Bangla, Gujarati, Hindi, Marathi, Odia, Punjabi and English |
-   | `lipika-dravidian-…` | Kannada, Malayalam, Tamil, Telugu and English |
+   | `lipika-indic-…` | The languages of the two groups below together |
+   | `lipika-indo-aryan-…` | Languages of northern and western India, such as Bangla, Hindi, Kashur, Marathi and Urdu, with English |
+   | `lipika-dravidian-…` | Kannada, Malayalam, Tamil and Telugu, with English |
+   | `lipika-marathi-app-…` | Marathi |
+   | `lipika-ripika-…` | Japanese |
 
 2. Open the file on your phone. Android asks you to allow installing from your browser or file manager the first time.
 3. Open the app and tap **Enable the keyboard**, then **Choose the keyboard**.
@@ -64,7 +68,7 @@ You can add or remove languages later, whichever file you start with.
 
 ## Learn to use it
 
-The [user guide](https://lipika-keyboard.github.io/android/) covers typing, numbers and mathematics, suggestions, settings and language packs.
+The [user guide](https://lipika-keyboard.github.io/android/) covers typing, numbers and mathematics, suggestions, settings and language packs. If you write Kashur, start with [Typing in Kashur](https://lipika-keyboard.github.io/android/kashur.html).
 
 ## Reporting a problem
 

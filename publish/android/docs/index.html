@@ -49,6 +49,7 @@ License, version 3 or (at your option) any later version, as stated above.
   </div>
   <div class="trio">
     <img src="images/japanese.svg" alt="The Japanese keyboard. A wheel is open around は with its row of kana, and a finger has slid to ひ.">
+    <img src="images/kashur.svg" alt="The Kashur keyboard. A wheel is open around ک with its twelve vowel forms, and a finger has slid to کٲ.">
     <img src="images/wheel.svg" alt="The Marathi keyboard. A wheel is open around ठ with its ten vowel forms, and a finger has slid to ठी.">
     <img src="images/swipe.svg" alt="The English keyboard with a line swiped through h, e, l and o.">
   </div>
@@ -62,6 +63,7 @@ License, version 3 or (at your option) any later version, as stated above.
     <li><a href="#typing">Tap and slide</a></li>
     <li><a href="#english">English</a></li>
     <li><a href="#indic">Indian scripts</a></li>
+    <li><a href="#kashur">Kashur</a></li>
     <li><a href="#japanese">Japanese</a></li>
     <li><a href="#korean">Korean</a></li>
     <li><a href="#backspace">Fix mistakes</a></li>
@@ -83,7 +85,7 @@ License, version 3 or (at your option) any later version, as stated above.
 <h2>What it can do</h2>
 <ul>
   <li><b>Type the way a script works.</b> Tap letters one by one, slide from a key to a wheel of related characters, or swipe through a whole word. Japanese is typed in kana and converted to kanji.</li>
-  <li><b>Keep many languages side by side.</b> There are 14 language packs so far, in 12 scripts: Assamese, Bangla, English, Gujarati, Hindi, Japanese, Kannada, Korean, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu.</li>
+  <li><b>Keep many languages side by side.</b> There are <span data-packs>many</span> <a href="https://lipika-keyboard.github.io/packs/">language packs</a> so far, from Tamil, Urdu and Thai to historic scripts such as Brahmi and Sharada.</li>
   <li><b>Take on new ones.</b> A language is a small file that anyone can <a href="#make">make in a browser</a> and share. If its characters are in Unicode, lipika can type it.</li>
   <li><b>Help with words.</b> It suggests words and endings, and learns the ones you use.</li>
   <li><b>Write mathematics.</b> Symbols, Greek and letter styles have a keyboard of their own, with search.</li>
@@ -98,14 +100,16 @@ License, version 3 or (at your option) any later version, as stated above.
   <li><p>Open the <a href="https://github.com/lipika-keyboard/android/releases/latest">latest release</a> and download one of these files:</p>
   <div class="scroll"><table>
     <tr><th>File</th><th>Languages inside</th></tr>
-    <tr><td><code>lipika-v…</code></td><td>None. You <a href="#packs">add the ones you want</a>, which can be any of the 14.</td></tr>
-    <tr><td><code>lipika-indic-…</code></td><td>Assamese, Bangla, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu, English</td></tr>
-    <tr><td><code>lipika-indo-aryan-…</code></td><td>Assamese, Bangla, Gujarati, Hindi, Marathi, Odia, Punjabi, English</td></tr>
-    <tr><td><code>lipika-dravidian-…</code></td><td>Kannada, Malayalam, Tamil, Telugu, English</td></tr>
+    <tr><td><code>lipika-v…</code></td><td>None. You <a href="#packs">add the ones you want</a>.</td></tr>
+    <tr><td><code>lipika-indic-…</code></td><td>The languages of the two groups below together</td></tr>
+    <tr><td><code>lipika-indo-aryan-…</code></td><td>Languages of northern and western India, such as Bangla, Hindi, Kashur, Marathi and Urdu, with English</td></tr>
+    <tr><td><code>lipika-dravidian-…</code></td><td>Kannada, Malayalam, Tamil and Telugu, with English</td></tr>
+    <tr><td><code>lipika-marathi-app-…</code></td><td>Marathi</td></tr>
+    <tr><td><code>lipika-ripika-…</code></td><td>Japanese</td></tr>
   </table></div></li>
   <li><p>Open the downloaded file. The first time, Android asks you to allow installing apps from your browser or file manager.</p></li>
   <li><p>Open the app and tap <b>Enable the keyboard</b>. Android shows its list of keyboards; switch lipika on. Android warns about every keyboard you add this way; see <a href="#privacy">Privacy</a> for what lipika does with your typing.</p></li>
-  <li><p>Go back to the app and tap <b>Choose the keyboard</b>, then pick lipika.</p></li>
+  <li><p>Go back to the app and tap <b>Choose the keyboard</b>, then pick lipika. An app that comes with languages has a name of its own, such as लिपिका or リピカ.</p></li>
 </ol>
 <p>Whichever file you start with, you can add and remove languages later.</p>
 </section>
@@ -138,7 +142,7 @@ License, version 3 or (at your option) any later version, as stated above.
 <p>In Marathi, the halant is at the top and the signs follow clockwise. Every consonant has them in the same places:</p>
 <p class="run" lang="mr"><span>ठ्</span><span>ठा</span><span>ठि</span><span>ठी</span><span>ठु</span><span>ठू</span><span>ठे</span><span>ठै</span><span>ठो</span><span>ठौ</span></p>
 <p>For a vowel that stands alone, press <span lang="mr">अ</span> and slide the same way. Marks such as <span lang="mr">ं</span> and <span lang="mr">ः</span> have their own keys at the side.</p>
-<p>The examples here are in Marathi. The other Indian languages work alike, with their own letters and a few different keys.</p>
+<p>The examples here are in Marathi. The other languages whose scripts descend from Brahmi work alike, with their own letters and a few different keys.</p>
 <h3>Join consonants</h3>
 <div class="split">
 <div>
@@ -159,6 +163,18 @@ License, version 3 or (at your option) any later version, as stated above.
 </table></div>
 <p>These keys vary with the script. Malayalam has a key for chillu letters instead, for example, and Tamil and Punjabi need none of them.</p>
 
+</section>
+
+<section id="kashur">
+<h2>Kashur</h2>
+<div class="split">
+<div>
+<p>Kashur writes its vowels as marks around the letters, and each letter's wheel holds twelve of them, in the order of the primer. Press <span lang="ks" dir="rtl">ک</span> and slide up and to the right for <span lang="ks" dir="rtl">کٲ</span>.</p>
+<p>At the end of a word, letters that change their shape are corrected when you type a space.</p>
+<p><a href="kashur.html">Typing in Kashur</a> goes through it step by step.</p>
+</div>
+<img src="images/kashur.svg" alt="The Kashur keyboard with a wheel open around ک. A finger has slid to کٲ.">
+</div>
 </section>
 
 <section id="japanese">
@@ -198,7 +214,7 @@ License, version 3 or (at your option) any later version, as stated above.
 </div>
 <img src="images/endings.svg" alt="The suggestion strip after typing घर, offering words and the endings +ला, +ने and +चा.">
 </div>
-<p>Kannada, Korean, Odia and Punjabi have no word list yet, so there you see only words the keyboard has learned from you.</p>
+<p>Some languages have no word list yet. There you see only words the keyboard has learned from you.</p>
 </section>
 
 <section id="numbers">
@@ -207,7 +223,7 @@ License, version 3 or (at your option) any later version, as stated above.
 <div>
 <p>The key at the bottom left, labelled 123 or with the language's own digits, opens the numbers. The key in the same place brings the letters back.</p>
 <p>In English, this screen has digits and common symbols, and <b>&lt;~+</b> opens more of them.</p>
-<p>In Indian languages the digits sit in the middle, and the darker keys around them each open a group: brackets, currency signs, quotation marks and so on. The digits are those of the script; for 0 to 9, switch to English.</p>
+<p>In Indian languages and many others, the digits sit in the middle, and the darker keys around them each open a group: brackets, currency signs, quotation marks and so on. The digits are those of the script; for 0 to 9, switch to English.</p>
 </div>
 <img src="images/numbers.svg" alt="The numbers screen of the Marathi keyboard, with the digits १ to ० in the middle and keys for groups of symbols around them.">
 </div>
@@ -227,13 +243,13 @@ License, version 3 or (at your option) any later version, as stated above.
 
 <section id="emoji">
 <h2>Emoji</h2>
-<p>The <b>☺</b> key opens the emoji screen. Scroll, or tap a category at the top. Hold an emoji to choose a skin tone. Tap <b>⌕</b> and type to search by name, in English or in the languages you have installed. The key at the bottom left goes back to the letters.</p>
+<p>The <b>☺</b> key opens the emoji screen. Scroll, or tap a category at the top. Hold an emoji to choose a skin tone. Tap <b>⌕</b> and type to search by name, in English and, for many languages, in your own. The key at the bottom left goes back to the letters.</p>
 </section>
 
 <section id="switch">
 <h2>Switch languages</h2>
 <p>The small arrows <b>◂</b> and <b>▸</b> beside the space bar go to the previous and next language. Hold the space bar to pick from a list, which also has a way out to your other keyboards.</p>
-<p>In the app, tick the languages you want in the cycle and drag <b>≡</b> to change their order.</p>
+<p>In the app, tick the languages you want in the cycle and drag <b>≡</b> to change their order. <b>Select all</b> ticks every one.</p>
 </section>
 
 <section id="packs">
@@ -259,12 +275,13 @@ License, version 3 or (at your option) any later version, as stated above.
 <div class="scroll"><table>
   <tr><th>Setting</th><th>What it changes</th></tr>
   <tr><td>Word suggestions</td><td>Shows or hides the strip above the keys.</td></tr>
-  <tr><td>Swipe typing</td><td>Turns sliding through words on or off, in English.</td></tr>
+  <tr><td>Swipe typing</td><td>Turns sliding through words on or off, in the languages that have it, such as English and Urdu.</td></tr>
   <tr><td>Learn from my typing</td><td>Lets the keyboard remember your words. Needs Android 6.0 or later.</td></tr>
   <tr><td>Emoji key</td><td>Shows or hides the ☺ key.</td></tr>
+  <tr><td>Vibrate on key press</td><td>A short vibration with each key.</td></tr>
   <tr><td>Quick backspace taps</td><td>How close together taps must be to count as quick. Raise it if you are asked what to keep too often.</td></tr>
-  <tr><td>Colour theme</td><td>Twelve colour sets. On Android 12 and later, one of them follows your wallpaper.</td></tr>
-  <tr><td>Fonts</td><td>The font on the keys, for each script or language. Marathi and English bring fonts to choose from, and you can add your own font file.</td></tr>
+  <tr><td>Colour theme</td><td>Twelve colour sets. On Android 12 and later, one of them follows your wallpaper. The colour of the line that follows a swipe is chosen here too.</td></tr>
+  <tr><td>Fonts</td><td>The font on the keys, for each script or language. Some packs, such as English, Marathi and Kashur, bring fonts to choose from, and you can add your own font file.</td></tr>
   <tr><td>Keyboard height</td><td>Five sizes.</td></tr>
   <tr><td>Delay before the chakra appears</td><td>The chakra is the wheel. A longer delay hides it when you type fast.</td></tr>
   <tr><td>Keys you trust</td><td>The makers whose packs you chose to trust. Tap one to stop.</td></tr>
@@ -300,5 +317,6 @@ License, version 3 or (at your option) any later version, as stated above.
 </section>
 </main>
 </div>
+<script src="packs.js"></script>
 </body>
 </html>

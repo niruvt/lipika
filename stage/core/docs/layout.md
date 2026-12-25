@@ -115,6 +115,11 @@ The parser is strict. An unknown field is an error, and so is a reference to som
 | `word_sources` | | Word lists, as `{ file, format, role }`. See [Data files](data-files.md#word-lists). |
 | `conversion` | | `{ engine, sources }`, for languages typed by their reading. See [Data files](data-files.md#conversion-tables). |
 
+Two more settings stand outside `[layout]`, for scripts that need them:
+
+- **`[word_final]`** gives letters that change at the end of a word. In Kashur, `"ی" = "ے"` turns a final ی into ے. The change is made when a space, a line break or punctuation follows. If several entries match, the longest wins.
+- **`prebase = ["เ", "แ"]`**, at the top of the file, lists vowels that are written before their consonant but typed after it, as in Thai and Lao. The engine puts them in front.
+
 A top-level `version = N` is allowed and ignored, so that packs can number their files.
 
 ## Screens
