@@ -92,4 +92,5 @@ Kashur writes every vowel, so it gets a chakra like the Indic layouts. Consonant
 
 - The language is called **Kashur** everywhere (pack id `kashur`, native name کٲشُر).
 - Kashur's wheel follows its primers' order; word-final rewrites in the core are approved.
+- **Kashur built (25 Dec 2026) from the CIIL–NCERT Kashmiri Primer (Perso-Arabic, May 2025, page 1):** letters in the primer's order (ا ب پ پھ ت تھ ٹ ٹھ ث ج چ چھ ح خ د ڈ ذ ر ڑ ز ژ ژھ س ش ص ض ط ظ ع غ ف ق ک کھ گ ل م ن و ۄ ہ ی ے ۍ); the aspirates are typed with ھ, which is a key. Each letter's wheel has the primer's vowels in its order, without the long vowels written as plain letters (ا ی و): َ ٔ ٲ ٕ ٟ ِ یٖ یٚ وٚ ُ وٗ ۄ (twelve, the most a wheel holds); the alef key gives the initial forms اَ آ أ ٲ إ اٟ اِ ایٖ ایٚ اوٚ اُ اوٗ. Native review pending.
 - Open: 11 keys a row for Urdu, or the Arabic loan letters on long-press (to see in the preview).

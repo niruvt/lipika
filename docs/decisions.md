@@ -292,4 +292,8 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 - **Tibetan, 25 Dec 2026.** Generated `subjoined` screen (each consonant mapped to its subjoined form, one key then back) opened from the trakar place; tsheg and shad are the marks group. Tibetan pack from CLDR 49 exemplars; CLDR has no Tibetan emoji names. To review: the fixed-form ra ཪ maps to the fixed-form subjoined wa (0x50 rule).
 - **Release certificate, 25 Dec 2026.** The maintainer's release signing certificate has SHA-256 050f7960…30ca (given by the user); it is `AllowedAPKSigningKeys` in the F-Droid recipe.
 - **Indic bundle has every developed modern Indic script (user, 25 Dec 2026).** Urdu joins the Indic bundle (version 4) and the Indo-Aryan bundle (version 3); Kashur joins both once its pack exists.
+<<<<<<< Updated upstream
 - 25 Dec 2026 (user): Nastaliq languages (Urdu, Kashur, later others) enable Awami Nastaliq by default, the one exception to "no font enabled by default"; FX1 adds select all / deselect all for layouts.
+=======
+- **Kashur pack, 25 Dec 2026.** Built from the CIIL–NCERT Kashmiri Primer the user attached (see `docs/layouts-urdu-kashur.md`); Urdu grid, Nastaliq fonts as Urdu, no emoji names (CLDR has none for ks), no word list. Kashur joins the Indic (version 5) and Indo-Aryan (version 4) bundles. Indic bundle stays Indian languages only: Sinhala stays out (user).
+>>>>>>> Stashed changes

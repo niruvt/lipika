@@ -190,3 +190,30 @@ fn urdu_function_keys_sit_where_the_common_template_puts_them() {
         }
     }
 }
+
+const KASHUR: &[u8] = include_bytes!("../../packs/kashur/layout.toml");
+
+#[test]
+fn kashur_follows_the_ciil_primer() {
+    let layout = parse_layout(KASHUR).expect("Kashur layout parses").value;
+    let main = &layout.screens["main"];
+    for letter in ["ا", "ب", "پ", "ژ", "ۄ", "ہ", "ی", "ے", "ۍ", "ھ", "ں"] {
+        assert!(main.key(letter).is_some(), "{letter} on the main screen");
+    }
+    let wheel = &main
+        .key("ب")
+        .and_then(|k| k.array.clone())
+        .expect("ب has a wheel")
+        .elements;
+    assert_eq!(
+        wheel,
+        &["َ", "ٔ", "ٲ", "ٕ", "ٟ", "ِ", "یٖ", "یٚ", "وٚ", "ُ", "وٗ", "ۄ"].map(String::from)
+    );
+    let alef = main
+        .key("ا")
+        .and_then(|k| k.array.clone())
+        .expect("alef has initial vowels");
+    assert_eq!(alef.elements[1], "آ");
+    assert!(main.key("ں").is_some_and(|k| k.array.is_none()));
+    assert_eq!(layout.word_final.get("یٖ").map(String::as_str), Some("ی"));
+}

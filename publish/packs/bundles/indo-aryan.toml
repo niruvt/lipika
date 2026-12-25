@@ -28,8 +28,8 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 3
+version = 4
 id = "indo-aryan"
 app_id = "io.github.lipika_keyboard.indo_aryan"
 app_name = "लिपिका"
-packs = ["asomiya", "bangla", "english", "gujarati", "hindi", "marathi", "odia", "punjabi", "urdu"]
+packs = ["asomiya", "bangla", "english", "gujarati", "hindi", "kashur", "marathi", "odia", "punjabi", "urdu"]
