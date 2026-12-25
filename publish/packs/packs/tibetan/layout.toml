@@ -91,7 +91,7 @@ array = false
 
 [key."་"]
 label = "་"
-array = ["།", "༄", "༅", "", "", "", "", "", "", ""]
+array = ["།", "༄", "༅", "ྐ", "ྑ", "ྒ", "ྔ", "ྕ", "ྖ", "ྗ"]
 
 [key.subjoined]
 label = "ཀྐ"
@@ -241,6 +241,6 @@ swipeable = false
 array = false
 
 [screen."marks"]
-keys = ["་", "།", "༄", "༅", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["་", "།", "༄", "༅", "ྐ", "ྑ", "ྒ", "ྔ", "ྕ", "ྖ", "ྗ", "ྙ", "ྚ", "ྛ", "ྜ", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false

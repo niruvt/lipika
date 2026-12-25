@@ -92,7 +92,7 @@ array = false
 
 [key."ຯ"]
 label = "ຯ"
-array = ["ໆ", "", "", "", "", "", "", "", "", ""]
+array = ["ໆ", "໌", "", "", "", "", "", "", "", ""]
 
 [key."numbers"]
 label = "໑໒໓"
@@ -234,6 +234,6 @@ swipeable = false
 array = false
 
 [screen."marks"]
-keys = ["ຯ", "ໆ", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["ຯ", "ໆ", "໌", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false

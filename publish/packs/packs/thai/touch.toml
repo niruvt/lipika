@@ -32,10 +32,10 @@
 version = 4
 
 [placement."thai"]
-main_grid = "indic_main"
+main_grid = "indic_main_plus2"
 symbols_grid = "numpad_center"
 symbols_screen = "numbers"
-main = { "41" = ".", "1" = "ก", "2" = "ข", "3" = "ฃ", "4" = "ค", "5" = "ฅ", "@string/backspace" = "bksp", "42" = ",", "107" = "ะ", "6" = "ฆ", "7" = "ง", "8" = "จ", "9" = "ฉ", "10" = "ช", "43" = "!", "11" = "ซ", "12" = "ฌ", "13" = "ญ", "14" = "ฎ", "15" = "ฏ", "48" = "ํ", "44" = "?", "16" = "ฐ", "17" = "ฑ", "18" = "ฒ", "19" = "ณ", "20" = "ด", "45" = "ฯ", "21" = "ต", "22" = "ถ", "23" = "ท", "24" = "ธ", "25" = "น", "49" = "ู", "46" = "\"", "26" = "บ", "27" = "ป", "28" = "ผ", "29" = "ฝ", "30" = "พ", "47" = "'", "31" = "ฟ", "32" = "ภ", "33" = "ม", "34" = "ย", "35" = "ร", "50" = "่", "@string/symbols" = "numbers", "36" = "ฤ", "37" = "ล", "@string/previous_layout" = "previous", "@string/next_layout" = "globe", "@string/emoji" = "emoji", "@string/space" = "space", "@string/enter" = "enter" }
+main = { "41" = ".", "1" = "ก", "2" = "ข", "3" = "ฃ", "4" = "ค", "5" = "ฅ", "@string/backspace" = "bksp", "42" = ",", "107" = "ะ", "6" = "ฆ", "7" = "ง", "8" = "จ", "9" = "ฉ", "10" = "ช", "43" = "!", "11" = "ซ", "12" = "ฌ", "13" = "ญ", "14" = "ฎ", "15" = "ฏ", "48" = "ํ", "44" = "?", "16" = "ฐ", "17" = "ฑ", "18" = "ฒ", "19" = "ณ", "20" = "ด", "45" = "ฯ", "21" = "ต", "22" = "ถ", "23" = "ท", "24" = "ธ", "25" = "น", "49" = "ู", "46" = "\"", "26" = "บ", "27" = "ป", "28" = "ผ", "29" = "ฝ", "30" = "พ", "47" = "'", "31" = "ฟ", "32" = "ภ", "33" = "ม", "34" = "ย", "35" = "ร", "50" = "่", "@string/symbols" = "numbers", "c1" = "ฤ", "c2" = "ล", "c3" = "ฦ", "c4" = "ว", "c5" = "ศ", "c6" = "ษ", "c7" = "ส", "c8" = "ห", "c9" = "ฬ", "c10" = "อ", "36" = "ฮ", "@string/previous_layout" = "previous", "@string/next_layout" = "globe", "@string/emoji" = "emoji", "@string/space" = "space", "@string/enter" = "enter" }
 symbols = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "๑", "n4" = "๒", "n5" = "๓", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "๔", "n11" = "๕", "n12" = "๖", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "๗", "n18" = "๘", "n19" = "๙", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "=", "n24" = "*", "n25" = "๐", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "group-marks", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement."thai".screens."math"]

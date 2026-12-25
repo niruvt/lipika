@@ -72,4 +72,4 @@ slots = { "n3" = "_", "n4" = "-", "n5" = "–", "n10" = "—", "n11" = "|", "n12
 
 [placement."kharoshthi".screens."marks"]
 grid = "numpad_center"
-slots = { "n3" = "𐩖", "n4" = "𐩗", "@string/emoji" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n3" = "𐩖", "n4" = "𐩗", "n5" = "𐨹", "n10" = "𐨺", "@string/emoji" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }

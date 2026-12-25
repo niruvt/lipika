@@ -32,10 +32,10 @@
 version = 4
 
 [placement."newa"]
-main_grid = "indic_main"
+main_grid = "indic_main_plus1"
 symbols_grid = "numpad_center"
 symbols_screen = "numbers"
-main = { "41" = ".", "1" = "𑐎", "2" = "𑐏", "3" = "𑐐", "4" = "𑐑", "5" = "𑐒", "@string/backspace" = "bksp", "42" = ",", "107" = "𑐸", "6" = "𑐓", "7" = "𑐔", "8" = "𑐕", "9" = "𑐖", "10" = "𑐗", "43" = "!", "11" = "𑐘", "12" = "𑐙", "13" = "𑐚", "14" = "𑐛", "15" = "𑐜", "48" = "𑑃", "44" = "?", "109" = "𑐀", "16" = "𑐝", "17" = "𑐞", "18" = "𑐟", "19" = "𑐠", "20" = "𑐡", "120" = "𑐊", "45" = "𑑋", "21" = "𑐢", "22" = "𑐣", "23" = "𑐤", "24" = "𑐥", "25" = "𑐦", "49" = "𑑁", "46" = "\"", "26" = "𑐧", "27" = "𑐨", "28" = "𑐩", "29" = "𑐪", "30" = "𑐫", "47" = "'", "31" = "𑐬", "32" = "𑐭", "33" = "𑐮", "34" = "𑐯", "35" = "𑐰", "50" = "𑑅", "@string/symbols" = "numbers", "36" = "𑐱", "37" = "𑐲", "52" = "trakar", "53" = "rafar", "@string/previous_layout" = "previous", "@string/next_layout" = "globe", "@string/emoji" = "emoji", "@string/space" = "space", "@string/enter" = "enter" }
+main = { "41" = ".", "1" = "𑐎", "2" = "𑐏", "3" = "𑐐", "4" = "𑐑", "5" = "𑐒", "@string/backspace" = "bksp", "42" = ",", "107" = "𑐸", "6" = "𑐓", "7" = "𑐔", "8" = "𑐕", "9" = "𑐖", "10" = "𑐗", "43" = "!", "11" = "𑐘", "12" = "𑐙", "13" = "𑐚", "14" = "𑐛", "15" = "𑐜", "48" = "𑑃", "44" = "?", "109" = "𑐀", "16" = "𑐝", "17" = "𑐞", "18" = "𑐟", "19" = "𑐠", "20" = "𑐡", "120" = "𑐊", "45" = "𑑋", "21" = "𑐢", "22" = "𑐣", "23" = "𑐤", "24" = "𑐥", "25" = "𑐦", "49" = "𑑁", "46" = "\"", "26" = "𑐧", "27" = "𑐨", "28" = "𑐩", "29" = "𑐪", "30" = "𑐫", "47" = "'", "31" = "𑐬", "32" = "𑐭", "33" = "𑐮", "34" = "𑐯", "35" = "𑐰", "50" = "𑑅", "@string/symbols" = "numbers", "c1" = "𑐱", "c2" = "𑐲", "c3" = "𑐳", "c4" = "𑐴", "52" = "trakar", "53" = "rafar", "@string/previous_layout" = "previous", "@string/next_layout" = "globe", "@string/emoji" = "emoji", "@string/space" = "space", "@string/enter" = "enter" }
 symbols = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "𑑑", "n4" = "𑑒", "n5" = "𑑓", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "𑑔", "n11" = "𑑕", "n12" = "𑑖", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "𑑗", "n18" = "𑑘", "n19" = "𑑙", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "=", "n24" = "*", "n25" = "𑑐", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "group-marks", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement."newa".screens."math"]
