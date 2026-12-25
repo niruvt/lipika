@@ -89,6 +89,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | NQ1 | Nastaliq in the app's own screens for Urdu, Kashur and the other Nastaliq languages; Naskh only for Arabic-like ones (see "Milestone NQ1") | "Milestone NQ1" below | tests; on device | done |
 | RL1 | Faster releases: measure push-to-APK and remove the serial waits (see "Milestone RL1") | "Milestone RL1" below | timings before and after | done |
 | ST1 | Swipe trail: none on chakra layouts; a smoothed, thicker stroke in a quiet themed colour the user can change (see "Milestone ST1") | "Milestone ST1" below | tests; on device | done |
+| AC1 | Inventory of all third-party material and its licences, for the acknowledgements (see "Milestone AC1") | "Milestone AC1" below | inventory file; CI check | todo |
 | JA1 | Japanese as a 12-key flick keyboard: the standard Japanese phone layout and directions, keeping all of lipika's extras (see "Milestone JA1") | "Milestone JA1" below | tests; on device | todo |
 | JP1 | Japanese font: BIZ UDGothic, with a small subset of BabelStone Han for the 16 rare kana and ideographs (see "Milestone JP1") | "Milestone JP1" below | coverage test; on device | todo |
 | KS1 | Kashur pack (the Kashur part of U1): **next priority**, before the rest of AN1 and SE1 (see `docs/layouts-urdu-kashur.md`) | that proposal | tests; on device | done |
@@ -560,6 +561,13 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 6. **Secrets script:** the session cannot and must not hold secret values. Add `scripts/set-secrets.sh` for the user to run on their own computer after recreating the repos: it reads the key files from a folder the user names and sets every secret of every repo with `gh secret set` (the checklist in one command).
 7. `CLAUDE.md`'s "Lipika repositories" section is rewritten for this flow (with the user's approval of the wording).
 8. Test the whole flow against a throwaway repo in the org before the real switch.
+
+## Milestone AC1: third-party inventory for the acknowledgements (user decision, 25 Dec 2026)
+
+The copyleft screen of every app shows only lipika's own notice (copyright, GPL terms, how lipika was written, the copyright caveat); no third-party licence text is shown in any app. Third-party licence files stay with the sources in the repositories (and inside the APK where a licence requires it), and the projects are credited in the README's acknowledgements, written by the documentation session.
+1. Write `docs/third-party.md` in the workshop: every outside item lipika uses, in every repo and app: fonts (Awami Nastaliq, Amiri, Noto, New Computer Modern, NewCM Math, Mukta, BIZ UDGothic, the BabelStone Han subset, …), dictionaries and word lists, Unicode and CLDR data, emoji data, the icon (Phosphor), libraries (Rust crates, HarfBuzz, graphite2, Material components, …), keyboard references used for layouts (Swarachakra, AOSP, Mozc). For each: name, authors, source URL and version, licence, where it lives, and the exact attribution text its licence asks for.
+2. A CI check compares the list with the `[[imported]]` entries of every `pack.toml`, every `sources.toml`, the font files and `Cargo.lock`, and fails when something is missing from the list.
+3. The documentation session writes the acknowledgements from this file.
 
 ## Milestone JA1: Japanese 12-key flick (user decision, 25 Dec 2026)
 

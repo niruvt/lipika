@@ -341,12 +341,8 @@ class HomeActivity : LipikaActivity() {
     }
 
     private fun showLicences() {
-        val names = runCatching { assets.list(LICENCES)?.sorted() }.getOrNull().orEmpty()
-        val notices = names.map { name ->
-            runCatching { Prefs.asset(this, "$LICENCES/$name").toString(Charsets.UTF_8) }.getOrDefault("")
-        }
         val body = TextView(this).apply {
-            text = (listOf(getString(R.string.app_licence)) + notices).joinToString("\n\n")
+            text = getString(R.string.app_licence)
             setTextIsSelectable(true)
             setPadding(dp(PADDING_DP), dp(GAP_DP), dp(PADDING_DP), dp(GAP_DP))
         }
@@ -365,7 +361,6 @@ class HomeActivity : LipikaActivity() {
 
     companion object {
         const val EXTRA_MESSAGE = "com.lipika.lipika.MESSAGE"
-        private const val LICENCES = "licences"
         private const val SETTINGS = "\u2699\uFE0E"
         private const val COPYLEFT = "\uD83C\uDD2F"
         private const val KEYBOARD = "\u2328\uFE0E"
