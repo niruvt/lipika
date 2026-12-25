@@ -643,7 +643,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             if (x > 0f) {
                 canvas.drawLine(x, height * 0.2f, x, height * 0.8f, dividerPaint)
             }
-            drawLabel(canvas, text, cell.centerX(), height / 2f, cell.width() - pad, stripText)
+            drawLabel(canvas, text, cell.centerX(), height / 2f, cell.width() - pad, height.toFloat(), stripText)
             x += width
         }
         cellItems = shown
@@ -760,7 +760,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         if (trailPointer < 0) postInvalidateOnAnimation()
     }
 
-    private fun drawLabel(canvas: Canvas, label: String, cx: Float, cy: Float, w: Float, size: Float) {
+    private fun drawLabel(canvas: Canvas, label: String, cx: Float, cy: Float, w: Float, h: Float, size: Float) {
         if (label.isEmpty()) {
             return
         }
@@ -769,8 +769,19 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         if (measured > w * LABEL_FILL) {
             textPaint.textSize *= w * LABEL_FILL / measured
         }
-        val baseline = cy - (textPaint.descent() + textPaint.ascent()) / 2f
-        labels.draw(canvas, label, cx, baseline, textPaint)
+        labels.draw(canvas, label, cx, fitHeight(label, cy, h), textPaint)
+    }
+
+    private fun fitHeight(label: String, cy: Float, h: Float): Float {
+        var (ascent, descent) = labels.extent(label, textPaint)
+        val tall = descent - ascent
+        if (tall > h * LABEL_FILL_HEIGHT) {
+            val shrink = h * LABEL_FILL_HEIGHT / tall
+            textPaint.textSize *= shrink
+            ascent *= shrink
+            descent *= shrink
+        }
+        return cy - (descent + ascent) / 2f
     }
 
     private fun choices(): List<Pair<Int, String>> {
@@ -838,8 +849,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         if (measured > room) {
             textPaint.textSize *= room / measured
         }
-        val baseline = rect.centerY() - (textPaint.descent() + textPaint.ascent()) / 2f
-        labels.draw(canvas, label, rect.centerX(), baseline, textPaint)
+        labels.draw(canvas, label, rect.centerX(), fitHeight(label, rect.centerY(), rect.height()), textPaint)
     }
 
     companion object {
@@ -852,6 +862,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val TABLET_KEY_SP = 21f
         private const val TABLET_LABEL_SP = 18f
         private const val LABEL_FILL = 0.9f
+        private const val LABEL_FILL_HEIGHT = 1.1f
         private const val FALLBACK_HEIGHT = 0.4f
         private const val STRIP_DP = 40f
         private const val STRIP_SP = 16f

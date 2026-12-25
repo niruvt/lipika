@@ -180,6 +180,18 @@ class Labels(private val fonts: LabelFonts, private val script: String) {
         fonts.locale?.let { target.textLocale = it }
     }
 
+    fun extent(text: String, paint: Paint): Pair<Float, Float> {
+        if (fonts.plain) return paint.ascent() to paint.descent()
+        var ascent = 0f
+        var descent = 0f
+        for ((_, pick) in segments(text, paint)) {
+            configure(work, paint, pick)
+            ascent = minOf(ascent, work.ascent())
+            descent = maxOf(descent, work.descent())
+        }
+        return ascent to descent
+    }
+
     fun measure(text: String, paint: Paint): Float {
         if (fonts.plain) return paint.measureText(text)
         return segments(text, paint).sumOf { (part, pick) -> width(part, pick, paint).toDouble() }.toFloat()
