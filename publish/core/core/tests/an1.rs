@@ -80,6 +80,11 @@ const PROFILES: &[(&str, &[u8], usize)] = &[
         10,
     ),
     ("newa", include_bytes!("../../packs/newa/profile.toml"), 10),
+    (
+        "kharoshthi",
+        include_bytes!("../../packs/kharoshthi/profile.toml"),
+        0,
+    ),
 ];
 
 fn generated(id: &str, profile: &[u8]) -> (String, String) {
@@ -143,4 +148,17 @@ fn scripts_with_digits_get_them_on_the_numbers_screen() {
         let ascii = numbers.keys.iter().any(|k| k.text() == Some("1"));
         assert_eq!(!ascii, *digits == 10, "{id}: own digits on the pad");
     }
+}
+
+#[test]
+fn kharoshthi_rows_run_right_to_left() {
+    let (_, touch) = generated("kharoshthi", PROFILES[11].1);
+    assert!(
+        touch.contains("\"1\" = \"\u{10A13}\""),
+        "first slot holds gha"
+    );
+    assert!(
+        touch.contains("\"5\" = \"\u{10A00}\""),
+        "fifth slot holds a"
+    );
 }

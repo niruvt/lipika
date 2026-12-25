@@ -31,7 +31,7 @@
 use std::collections::BTreeMap;
 
 use icu_properties::props::{
-    GeneralCategory, IndicSyllabicCategory as Isc, LogicalOrderException, Script,
+    BidiClass, GeneralCategory, IndicSyllabicCategory as Isc, LogicalOrderException, Script,
 };
 use icu_properties::script::ScriptWithExtensions;
 use icu_properties::{CodePointMapData, CodePointSetData, PropertyParser};
@@ -308,6 +308,7 @@ struct Slot {
 struct Board {
     screen: Vec<String>,
     slots: Vec<Slot>,
+    rtl: bool,
 }
 
 impl Board {
@@ -324,8 +325,10 @@ impl Board {
     }
 
     fn run(&mut self, consonants: &[String], from: usize, to: usize) {
+        let end = to.min(consonants.len());
         for (i, c) in consonants.iter().enumerate().take(to).skip(from) {
-            self.put(&(i + 1).to_string(), c, true);
+            let at = if self.rtl { from + end - 1 - i } else { i };
+            self.put(&(at + 1).to_string(), c, true);
         }
     }
 }
@@ -992,7 +995,15 @@ fn varga(
     let danda = script_marks.first().cloned();
 
     let mut keys = String::new();
-    let mut board = Board::default();
+    let mut board = Board {
+        rtl: roles.consonants.first().is_some_and(|c| {
+            matches!(
+                CodePointMapData::<BidiClass>::new().get(*c),
+                BidiClass::RightToLeft | BidiClass::ArabicLetter
+            )
+        }),
+        ..Board::default()
+    };
     let punctuation_keys: [(&str, &str, &[&str]); 6] = [
         ("41", ".", &[]),
         ("42", ",", &[]),
