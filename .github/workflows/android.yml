@@ -145,6 +145,7 @@ jobs:
         run: |
           cd android
           ./gradlew --no-daemon --console=plain testLipikaReleaseUnitTest assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          python3 -I ../scripts/ime-names.py app .. 2>&1 | tee -a "$RUNNER_TEMP/gradle.log"
           mkdir -p "$RUNNER_TEMP/apks"
           for apk in app/build/outputs/apk/*/release/*.apk; do
             flavour="$(basename "$(dirname "$(dirname "$apk")")" | sed 's/\([A-Z]\)/-\L\1/g')"

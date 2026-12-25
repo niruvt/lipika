@@ -97,7 +97,7 @@ License, version 3 or (at your option) any later version, as stated above.
         <service
             android:name=".LipikaIme"
             android:exported="true"
-            android:label="@string/ime_name"
+            android:label="@string/app_name"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter>
                 <action android:name="android.view.InputMethod" />

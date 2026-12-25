@@ -28,8 +28,8 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 1
+version = 2
 id = "marathi-app"
 app_id = "io.github.lipika_keyboard.marathi"
 app_name = "लिपिका मराठी"
-packs = ["english", "marathi"]
+packs = ["marathi"]

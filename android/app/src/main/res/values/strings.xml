@@ -32,7 +32,6 @@ License, version 3 or (at your option) any later version, as stated above.
 -->
 
 <resources>
-    <string name="ime_name">lipika</string>
     <string name="settings">Settings</string>
     <string name="emoji">Emoji key</string>
     <string name="language_packs">Language packs</string>
