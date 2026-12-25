@@ -29,7 +29,7 @@
 # License, version 3 or (at your option) any later version, as stated above.
 
 version = 1
-id = "marathi"
+id = "marathi-app"
 app_id = "io.github.lipika_keyboard.marathi"
 app_name = "लिपिका मराठी"
 packs = ["english", "marathi"]
