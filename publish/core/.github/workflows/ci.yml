@@ -219,19 +219,15 @@ jobs:
             echo "$tag is already released at this commit."
             exit 0
           fi
-          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
-            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
-            echo "rebuilding $tag at the new commit"
-          elif [ -n "$at" ]; then
-            git push -q "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ":refs/tags/$tag"
+          if [ -n "$at" ] && [ "$at" != "$GITHUB_SHA" ]; then
+            echo "$tag already exists at another commit; tags never move. Raise the version in Cargo.toml to release."
+            exit 0
           fi
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "lipika-core $tag" --notes "lipika core $tag. Source only; the app and the packs are built from it."
-          for old in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName -q '.[].tagName'); do
-            if [ "$old" != "$tag" ]; then
-              gh release delete "$old" --repo "$GITHUB_REPOSITORY" --yes
-              echo "deleted the older release $old (its tag stays)"
-            fi
+          for old in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt -q 'sort_by(.createdAt) | reverse | .[3:] | .[].tagName'); do
+            gh release delete "$old" --repo "$GITHUB_REPOSITORY" --yes
+            echo "deleted the older release $old (its tag stays); the last three are kept"
           done
           owner="${GITHUB_REPOSITORY%%/*}"
           for repo in android packs; do

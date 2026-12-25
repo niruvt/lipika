@@ -1,0 +1,9 @@
+lipika is a free keyboard that can type any script in Unicode.
+
+Each language gets a keyboard that suits its writing. You can tap letters one by one, slide from a key to open a wheel of related characters (the chakra, as in Swarachakra), or swipe through a whole word. Japanese is typed in kana and converted to kanji. As you type, a strip above the keys offers whole words, endings and corrections.
+
+Languages come as separate packs from the pack page: the languages of India in their own scripts (Assamese, Bangla, Gujarati, Hindi, Kannada, Kashur, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu, Urdu), English, Japanese, Korean, Sinhala, Thai, Lao, Khmer, Myanmar, Tibetan and twelve historic Indian scripts such as Brahmi, Grantha and Modi. If yours is missing, you can make a keyboard for it in your browser with the lipika builder, without programming.
+
+The app asks Android for no permissions. Without the network permission it cannot send what you type anywhere.
+
+lipika is free software under the GNU General Public License, version 3 or later.
