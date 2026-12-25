@@ -53,4 +53,8 @@ Where the time goes on an android-only change: Stage android ≈ 5 min (it built
 
 ## After
 
-To be measured on the next releases.
+| Change | Workshop push | Stage android | Published | APK run (android repo) | Push → APK |
+|---|---|---|---|---|---|
+| 80a878a (android) | 06:23:42 | 06:23:42–06:26:21 (2 min 39 s, was ≈ 5 min) | ≈ 06:26:35 | 06:26:36–06:31:19 | **7 min 37 s** (target under 10) |
+
+Left as they are: one Publish run per staged tree (each takes 15–30 s and runs as soon as its own staging passes, so merging them would only make the fastest tree wait for the slowest); a core or packs change still ends with dispatches to android, which is the order the release needs.
