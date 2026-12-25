@@ -181,10 +181,16 @@ CI also runs `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targe
 
 ## Release
 
-Every push to `main` that passes the tests is released as `v<version>`, from `version` in `Cargo.toml`. While the version stays the same, the release and its tag move to the newest commit; only the latest version keeps its release. CI then starts a build of the Android app and the packs against it. They keep using the version named in their own `core-version` file until someone changes it.
+To release, raise `version` in `Cargo.toml` and push to `main`. When the tests pass, CI tags the commit and publishes it as `v<version>`. A tag never moves, and the last three releases are kept. CI then starts a build of the Android app and the packs against it. They keep using the version named in their own `core-version` file until someone changes it.
+
+## With thanks
+
+The core stands on the work of the Rust community. [ICU4X](https://github.com/unicode-org/icu4x) brings all of Unicode, [RustCrypto](https://github.com/RustCrypto) and [dalek](https://github.com/dalek-cryptography/curve25519-dalek) the cryptography, [Project Fluent](https://github.com/projectfluent/fluent-rs) the messages, and [toml](https://github.com/toml-rs/toml), [serde](https://github.com/serde-rs/serde) and [flate2](https://github.com/rust-lang/flate2-rs) the reading of files. `Cargo.lock` names every library, and all of them have our thanks. The mathematics fonts are [New Computer Modern](https://ctan.org/pkg/newcomputermodern) by Antonis Tsolomitis, and the emoji data is a gift of the Unicode community.
+
+[With thanks](https://lipika-keyboard.github.io/android/thanks.html) names the people behind lipika's fonts, dictionaries and ideas.
 
 ## Licence
 
-The core is free software under the [GNU General Public License](COPYING), version 3 or later. The fonts and data files keep their own licences, listed in `fonts/sources.toml` and `emoji/sources.toml`.
+The core is free software under the [GNU General Public License](COPYING), version 3 or later. The fonts and data files keep the licences their authors chose, listed in `fonts/sources.toml` and `emoji/sources.toml`.
 
 The code is written by Claude, an AI model made by Anthropic. The maintainer decides what it should do and tests it, but no person is known to have reviewed the code.

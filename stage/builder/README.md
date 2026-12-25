@@ -100,6 +100,10 @@ python3 -m http.server --directory /tmp/site
 
 CI builds every push and publishes `main`. It also checks that each script carries a licence notice that [LibreJS](https://www.gnu.org/software/librejs/) understands, so a new script needs one, and an entry in `site/jslicense.html`.
 
+## With thanks
+
+The builder knows the letters of so many languages thanks to the people who contribute to Unicode's [CLDR](https://github.com/unicode-org/cldr). The libraries of the Rust community make it possible to run the core in a browser. [With thanks](https://lipika-keyboard.github.io/android/thanks.html) names everyone whose work lipika builds on.
+
 ## Licence
 
 The builder is free software under the [GNU General Public License](COPYING), version 3 or later. The code is written by Claude, an AI model made by Anthropic, under the direction of the maintainer.

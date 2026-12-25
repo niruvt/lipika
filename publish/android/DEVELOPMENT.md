@@ -117,6 +117,6 @@ The app installs a pack only if it is signed by a key it trusts: the project key
 
 ## Release
 
-The version is `lipika.versionName` in `gradle.properties`, with its version code `lipika.versionCode` beside it (major × 1 000 000 000 + minor × 10 000 000 + patch × 100 000; the build refuses a code that does not match), written out so F-Droid can read it. CI builds every push. On `main` it also publishes the release `v<version>`. If that release exists, it is replaced by the new build; releases of other versions are deleted, but their tags stay. When a bundle changes, the packs repository asks this one to update `packs-commit` and release again.
+The version is `lipika.versionName` in `gradle.properties`, with its version code `lipika.versionCode` beside it (major × 1 000 000 000 + minor × 10 000 000 + patch × 100 000; the build refuses a code that does not match), written out so F-Droid can read it. CI builds every push. To release, raise the version and push to `main`: CI tags the commit and publishes the signed APKs as `v<version>`. A tag never moves, and the last three releases are kept. When a bundle changes, the packs repository asks this one to update `packs-commit`; the change goes out with the next version.
 
 To move to a new core, change `core-version`.

@@ -68,8 +68,18 @@ You don't have to be a programmer. The packs are plain text files.
 
 [Pack files](docs/pack-files.md) describes the format, and how packs are published.
 
+## With thanks
+
+These languages can be typed well because others shared years of work:
+
+- **Dictionaries and word lists:** Bitopan Das and Mridul Kumar Sharmah for অসমীয়া (Assamese); the Utkarsh project and Kartik Mistry for ગુજરાતી (Gujarati); the जनभारती (Janabhaaratii) team for हिंदी (Hindi); Shantanu Oak and Omkar Joshi for मराठी (Marathi); IndLinux, Khadir and Arjuna Rao Chavala for తెలుగు (Telugu); the SKK Development Team and the Nara Institute of Science and Technology for 日本語 (Japanese); and [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), counted from OpenSubtitles, for seven more.
+- **Fonts:** SIL International, the Noto Project Authors, Girish Dalvi and Ek Type, Morisawa, Andrew West, and Antonis Tsolomitis.
+- **Keyboards and names:** Parag Nemade and Red Hat for the Enhanced InScript keymaps, and the Unicode community for emoji names in every language that has them.
+
+[With thanks](https://lipika-keyboard.github.io/android/thanks.html) says more about each of them. If you share a word list or a font, you will be named here too.
+
 ## Licence
 
-The layouts and scripts are free software under the [GNU General Public License](COPYING), version 3 or later. Word lists, fonts and other data come from other projects and keep their own licences; each `pack.toml` names the source and licence of every such file.
+The layouts and scripts are free software under the [GNU General Public License](COPYING), version 3 or later. Word lists, fonts and other data keep the licences their authors chose; each `pack.toml` names the source and licence of every such file.
 
 The layouts and scripts are written by Claude, an AI model made by Anthropic, under the direction of the maintainer.

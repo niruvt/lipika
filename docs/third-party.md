@@ -30,9 +30,9 @@ copyright does hold, lipika is distributed under the GNU General Public
 License, version 3 or (at your option) any later version, as stated above.
 -->
 
-# Third-party material
+# With thanks: the shared work lipika is built on
 
-Every outside item lipika uses, in every repository and app (AC1, 25 Dec 2026). Kept by hand: add an entry whenever something new comes in. The copyleft screen of the apps shows only lipika's own notice; licence files stay beside the material (in `imported/`, `licences/`, `sources.toml`) and inside the APK where a licence asks for it. The documentation session writes the README acknowledgements from this file.
+The free software, fonts, data and ideas that others gave to everyone, and that lipika uses in its repositories and apps (AC1, 25 Dec 2026). Kept by hand: add an entry whenever something new comes in. The copyleft screen of the apps shows only lipika's own notice; licence files stay beside the material (in `imported/`, `licences/`, `sources.toml`) and inside the APK where a licence asks for it. The documentation session writes the public thanks from this file: `stage/android/docs/thanks.html` and "With thanks" in each README. Name people and what they gave, in the spirit of the free software community; do not call their work "third-party" in public text.
 
 Columns: what it is · authors · source and version · licence · where it lives · the attribution its licence asks for.
 
@@ -55,10 +55,10 @@ Columns: what it is · authors · source and version · licence · where it live
 | Data | Authors | Source, version | Licence | Where | Attribution |
 |---|---|---|---|---|---|
 | FrequencyWords word lists (bn, en, ml, si, ta, th, ur) | Hermit Dave, from OpenSubtitles | github.com/hermitdave/FrequencyWords, commit 525f9b5, content/2018 | CC-BY-SA-4.0 (content) | packs `bangla`, `english`, `malayalam`, `sinhala`, `tamil`, `thai`, `urdu` | "FrequencyWords by Hermit Dave, CC BY-SA 4.0"; derived lists stay CC BY-SA 4.0 |
-| Hunspell dictionaries: as_IN (Lachit), gu_IN (Utkarsh), hi_IN, te_IN | their authors, via LibreOffice | github.com/LibreOffice/dictionaries | as: GPL-3.0-only; gu: GPL-1.0-or-later; hi, te: GPL-2.0-or-later | packs `asomiya`, `gujarati`, `hindi`, `telugu` | keep the README/copyright files shipped beside them |
-| Marathi Hunspell dictionary | Shantanu Oak, Omkar Joshi | github.com/shantanuo/marathi_spell_check, commit 743c56f | GPL-3.0-only | pack `marathi`; android user docs (`stage/android/docs/fonts`, WOFF2) | `mr_IN-oak-README.txt` |
+| Hunspell dictionaries: as_IN (Lachit), gu_IN (Utkarsh), hi_IN, te_IN | as: Bitopan Das, Mridul Kumar Sharmah; gu: Utkarsh project, Kartik Mistry; hi: the Janabhaaratii team, Swapnil Hajare, Swapnil Sant, László Németh; te: IndLinux, Khadir, Arjuna Rao Chavala; via LibreOffice | github.com/LibreOffice/dictionaries | as: GPL-3.0-only; gu: GPL-1.0-or-later; hi, te: GPL-2.0-or-later | packs `asomiya`, `gujarati`, `hindi`, `telugu` | keep the README/copyright files shipped beside them |
+| Marathi Hunspell dictionary | Shantanu Oak, Omkar Joshi | github.com/shantanuo/marathi_spell_check, commit 743c56f | GPL-3.0-only | pack `marathi` | `mr_IN-oak-README.txt` |
 | NAIST-jdic | Nara Institute of Science and Technology | 0.6.3b for MeCab, mirror github.com/phoepsilonix/mecab-naist-jdic | BSD-3-Clause | pack `japanese` | keep `ja-naist-COPYING.txt` (copyright notice and disclaimer) |
-| SKK-JISYO.L | the SKK project | github.com/skk-dev/dict | GPL-2.0-or-later | pack `japanese` | `ja-skk-README.txt` |
+| SKK-JISYO.L | Masahiko Sato, Hironobu Takahashi and others; SKK Development Team | github.com/skk-dev/dict | GPL-2.0-or-later | pack `japanese` | `ja-skk-README.txt` |
 | Enhanced InScript keymaps (IS 16350:2016) | Parag Nemade, Red Hat | inscript2 .mim files from m17n-db 1.8.5 (Debian m17n-db_1.8.5-1) | LGPL-2.1-or-later | `physical.toml` in the eleven Indic packs | name the source; converted data stays LGPL |
 
 ## Unicode and CLDR data

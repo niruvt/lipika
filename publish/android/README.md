@@ -85,10 +85,14 @@ The [user guide](https://lipika-keyboard.github.io/android/) covers typing, numb
 | [packs](https://github.com/lipika-keyboard/packs) | The languages, which work on every platform |
 | [builder](https://github.com/lipika-keyboard/builder) | The web page for making a keyboard for any language |
 
-## Credits and licence
+## With thanks
 
-The wheel comes from स्वरचक्र (Swarachakra), a keyboard created at the Industrial Design Centre, IIT Bombay.
+The wheel is the idea of स्वरचक्र (Swarachakra), a keyboard created at the Industrial Design Centre, IIT Bombay.
+
+This app is built on free software and fonts that their authors chose to share with everyone: [Graphite](https://github.com/silnrsi/graphite) by SIL International, [Noto](https://github.com/notofonts/nastaliq) by the Noto Project Authors, [Mukta](https://github.com/EkType/Mukta) by Girish Dalvi and Ek Type, [Phosphor Icons](https://phosphoricons.com/) by Helena Zhang and Tobias Fried, the Android Open Source Project, Material Components, Gradle, and the data of the Unicode community. [With thanks](https://lipika-keyboard.github.io/android/thanks.html) tells the whole story, with everyone who made lipika's languages possible.
+
+## Licence
+
+lipika is free software under the [GNU General Public License](COPYING), version 3 or later. The work of others keeps the licence its authors chose; the texts are in `licences/` and beside the files.
 
 lipika's code is written by Claude, an AI model made by Anthropic. The maintainer decides what the keyboard does and tests it in daily use, but no person is known to have reviewed the code.
-
-lipika is free software under the [GNU General Public License](COPYING), version 3 or later. The icon is from [Phosphor](licences/phosphor.txt), under the MIT licence.
