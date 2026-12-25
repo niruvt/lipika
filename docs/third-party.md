@@ -41,13 +41,14 @@ Columns: what it is · authors · source and version · licence · where it live
 | Font | Authors | Source, version | Licence | Where | Attribution |
 |---|---|---|---|---|---|
 | Awami Nastaliq (Regular, Bold) | SIL International | github.com/silnrsi/font-awami, 3.500 | OFL-1.1 | packs `urdu`, `kashur`; android test fixture | keep the copyright notice and OFL text with the font (`OFL-awami.txt`) |
-| Noto Nastaliq Urdu (Regular, Bold) | the Noto project authors | github.com/notofonts/nastaliq, 4.000 | OFL-1.1 | packs `urdu`, `kashur`; android `assets/fonts` | `OFL-noto.txt` with the font |
+| Noto Nastaliq Urdu (Regular, Bold) | the Noto project authors | github.com/notofonts/nastaliq, 4.000 | OFL-1.1 | packs `urdu`, `kashur`; android `assets/fonts`; android user docs (WOFF2) | `OFL-noto.txt` with the font |
 | Noto Sans/Serif for historic scripts: Bhaiksuki 2.002, Brahmi 2.004, Grantha (Serif) 2.005, Kaithi 2.006, Kharoshthi 2.004, Modi 2.004, Nandinagari 1.003, Newa 2.007, Sharada 2.006, Siddham 2.005, Takri 2.005, Tirhuta 2.003 | the Noto project authors | github.com/notofonts/<script>, release zips, unhinted TTF | OFL-1.1 | one pack each | `OFL.txt` in each pack |
 | BIZ UDGothic (Regular, Bold) | Morisawa Inc. | github.com/googlefonts/morisawa-biz-ud-gothic, 1.051, commit a58cc68 | OFL-1.1 | pack `japanese` | `OFL-biz-ud-gothic.txt` |
 | Lipika Han Rare (subset of BabelStone Han) | Andrew West; glyphs from Arphic Technology fonts | BabelStone Han 16.0.3, Ubuntu package fonts-babelstone-han_16.0.3-1; 16 characters, renamed | Arphic Public License (1999) | pack `japanese` | ship the APL text (`APL-lipika-han-rare.txt`) and the note of origin (`lipika-han-rare-README.txt`); modified versions stay under the APL |
-| Mukta (seven weights) | Girish Dalvi, Ek Type | github.com/EkType/Mukta, 2.538 | OFL-1.1 | pack `marathi` | `OFL.txt` |
+| Mukta (seven weights) | Girish Dalvi, Ek Type | github.com/EkType/Mukta, 2.538 | OFL-1.1 | pack `marathi`; android user docs (`stage/android/docs/fonts`, WOFF2) | `OFL.txt` |
 | New Computer Modern (text, 8.1.1) | Antonis Tsolomitis | ctan.org/pkg/newcomputermodern | GUST Font License (refers to LPPL 1.3c) | pack `english` | `GUST-FONT-LICENSE.txt` and `lppl.txt` with the fonts |
 | New Computer Modern Math, Math Bold, Sans Math (4.0) | Antonis Tsolomitis | ctan.org/pkg/newcomputermodern | GUST Font License | core `fonts/` (math slot) | the same two licence files |
+| Amiri (planned) | Khaled Hosny | github.com/aliftype/amiri | OFL-1.1 | not yet used: for an Arabic pack (RT1 report) | `OFL.txt` with the font |
 
 ## Dictionaries and word lists
 
@@ -55,7 +56,7 @@ Columns: what it is · authors · source and version · licence · where it live
 |---|---|---|---|---|---|
 | FrequencyWords word lists (bn, en, ml, si, ta, th, ur) | Hermit Dave, from OpenSubtitles | github.com/hermitdave/FrequencyWords, commit 525f9b5, content/2018 | CC-BY-SA-4.0 (content) | packs `bangla`, `english`, `malayalam`, `sinhala`, `tamil`, `thai`, `urdu` | "FrequencyWords by Hermit Dave, CC BY-SA 4.0"; derived lists stay CC BY-SA 4.0 |
 | Hunspell dictionaries: as_IN (Lachit), gu_IN (Utkarsh), hi_IN, te_IN | their authors, via LibreOffice | github.com/LibreOffice/dictionaries | as: GPL-3.0-only; gu: GPL-1.0-or-later; hi, te: GPL-2.0-or-later | packs `asomiya`, `gujarati`, `hindi`, `telugu` | keep the README/copyright files shipped beside them |
-| Marathi Hunspell dictionary | Shantanu Oak, Omkar Joshi | github.com/shantanuo/marathi_spell_check, commit 743c56f | GPL-3.0-only | pack `marathi` | `mr_IN-oak-README.txt` |
+| Marathi Hunspell dictionary | Shantanu Oak, Omkar Joshi | github.com/shantanuo/marathi_spell_check, commit 743c56f | GPL-3.0-only | pack `marathi`; android user docs (`stage/android/docs/fonts`, WOFF2) | `mr_IN-oak-README.txt` |
 | NAIST-jdic | Nara Institute of Science and Technology | 0.6.3b for MeCab, mirror github.com/phoepsilonix/mecab-naist-jdic | BSD-3-Clause | pack `japanese` | keep `ja-naist-COPYING.txt` (copyright notice and disclaimer) |
 | SKK-JISYO.L | the SKK project | github.com/skk-dev/dict | GPL-2.0-or-later | pack `japanese` | `ja-skk-README.txt` |
 | Enhanced InScript keymaps (IS 16350:2016) | Parag Nemade, Red Hat | inscript2 .mim files from m17n-db 1.8.5 (Debian m17n-db_1.8.5-1) | LGPL-2.1-or-later | `physical.toml` in the eleven Indic packs | name the source; converted data stays LGPL |

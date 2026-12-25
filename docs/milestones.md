@@ -90,7 +90,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | RL1 | Faster releases: measure push-to-APK and remove the serial waits (see "Milestone RL1") | "Milestone RL1" below | timings before and after | done |
 | ST1 | Swipe trail: none on chakra layouts; a smoothed, thicker stroke in a quiet themed colour the user can change (see "Milestone ST1") | "Milestone ST1" below | tests; on device | done |
 | CI1 | Fewer CI runs: build each thing once, run only what changed (see "Milestone CI1") | "Milestone CI1" below | the workflow list after; timings | todo |
-| AC1 | Inventory of all third-party material and its licences, for the acknowledgements (see "Milestone AC1") | "Milestone AC1" below | inventory file; CI check | todo |
+| AC1 | Inventory of all third-party material and its licences, for the acknowledgements (see "Milestone AC1") | "Milestone AC1" below | inventory file; CI check | done |
 | JA1 | Japanese as a 12-key flick keyboard: the standard Japanese phone layout and directions, keeping all of lipika's extras (see "Milestone JA1") | "Milestone JA1" below | tests; on device | todo |
 | JP1 | Japanese font: BIZ UDGothic, with a small subset of BabelStone Han for the 16 rare kana and ideographs (see "Milestone JP1") | "Milestone JP1" below | coverage test; on device | todo |
 | KS1 | Kashur pack (the Kashur part of U1): **next priority**, before the rest of AN1 and SE1 (see `docs/layouts-urdu-kashur.md`) | that proposal | tests; on device | done |
