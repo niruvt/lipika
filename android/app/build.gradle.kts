@@ -133,7 +133,7 @@ android {
         }
         versionName = appVersion
         ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
+            abiFilters += (findProperty("lipika.abis") as String? ?: "arm64-v8a,armeabi-v7a,x86_64").split(',')
         }
         externalNativeBuild {
             cmake {
