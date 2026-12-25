@@ -103,7 +103,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private var mathRect: RectF? = null
     private var emojiAll: JSONArray? = null
 
-    private class StripItem(val label: String, val pick: ((Engine, Long) -> List<Action>)?, val alert: Boolean = false)
+    private class StripItem(val label: String, val pick: ((Engine, Long) -> List<Action>)?) {
+        var alert = false
+    }
 
     private var theme = Look.keyboard(context)
     private val wheel = WheelPopup(context, this)
@@ -686,7 +688,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val list = state?.optJSONArray("suggestions") ?: JSONArray()
         val stray = state?.optJSONObject("stray")?.takeIf { Prefs.strayMarker(context) }?.let { s ->
             val label = listOf(s.str("kind"), s.str("count_label")).filter { it.isNotEmpty() }.joinToString(" ")
-            StripItem(label, { e, _ -> e.removeStraySpace() }, alert = true)
+            StripItem(label) { e, _ -> e.removeStraySpace() }.apply { alert = true }
         }
         val picks = listOfNotNull(stray) + (0 until list.length()).map { i ->
             StripItem(list.getJSONObject(i).str("text")) { e, t -> e.pickSuggestion(i, t) }
