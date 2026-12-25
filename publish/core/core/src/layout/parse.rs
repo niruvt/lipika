@@ -163,6 +163,11 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     }
     let mut main = main;
     let mut swipe = swipe;
+    let quotes =
+        crate::quotes::Quotes::for_language(header.languages.first().map_or("", String::as_str));
+    for set in main.iter_mut().chain(swipe.iter_mut()) {
+        add_quote_pages(&mut set.screens, &quotes);
+    }
     for set in main.iter_mut().chain(swipe.iter_mut()) {
         for key in set.screens.values_mut().flat_map(|s| s.keys.iter_mut()) {
             let shown = key.label.as_deref().or_else(|| key.text()).unwrap_or("");
@@ -213,6 +218,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         word_final,
         prebase,
         modify,
+        quotes,
         ipa,
         standard_conjuncts,
         inflection,
@@ -1565,6 +1571,48 @@ fn has_element(key: &Key, text: &str) -> bool {
     key.array
         .as_ref()
         .is_some_and(|a| a.mode == ArrayMode::Replace && a.elements.iter().any(|e| e == text))
+}
+
+fn add_quote_pages(screens: &mut BTreeMap<String, Screen>, quotes: &crate::quotes::Quotes) {
+    let mut pages = BTreeMap::new();
+    for (name, screen) in screens.iter_mut() {
+        if name.starts_with(LONG_PRESS_SCREEN_PREFIX) {
+            continue;
+        }
+        for key in &mut screen.keys {
+            let Some(text) = key
+                .text()
+                .filter(|t| *t == "'" || *t == "\"")
+                .map(str::to_string)
+            else {
+                continue;
+            };
+            if key.long_press.is_some() || key.array.is_some() {
+                continue;
+            }
+            let page = format!("{LONG_PRESS_SCREEN_PREFIX}{text}");
+            key.long_press = Some(LongPress::Keys(page.clone()));
+            pages.entry(page).or_insert_with(|| quotes.choices(&text));
+        }
+    }
+    for (page, choices) in pages {
+        let keys = choices
+            .into_iter()
+            .map(|text| Key {
+                id: text.clone(),
+                source: None,
+                content: KeyContent::Text(text),
+                label: None,
+                combining: false,
+                array: None,
+                swipeable: false,
+                opens: None,
+                action: None,
+                long_press: None,
+            })
+            .collect();
+        screens.entry(page).or_insert(Screen { keys });
+    }
 }
 
 fn is_plain(key: &Key) -> bool {

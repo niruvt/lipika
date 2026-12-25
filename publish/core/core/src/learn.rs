@@ -100,7 +100,7 @@ impl Store {
     pub fn learn_word(&mut self, word: &str, day: u32) {
         bump(
             self.words
-                .entry(word.to_string())
+                .entry(crate::text::word_form(word))
                 .or_insert(Usage { count: 0, day }),
             day,
         );
@@ -117,7 +117,10 @@ impl Store {
     }
 
     pub fn learn_bigram(&mut self, first: &str, second: &str, day: u32) {
-        let key = (first.to_string(), second.to_string());
+        let key = (
+            crate::text::word_form(first),
+            crate::text::word_form(second),
+        );
         bump(
             self.bigrams.entry(key).or_insert(Usage { count: 0, day }),
             day,

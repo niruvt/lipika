@@ -42,6 +42,7 @@ pub struct State {
     pub layout_count: usize,
     pub emoji: Option<EmojiState>,
     pub conversion: Option<ConversionState>,
+    pub quote_labels: Vec<(String, String)>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

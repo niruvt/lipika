@@ -331,6 +331,7 @@ pub struct Engine {
     speech_sources: BTreeMap<String, BTreeMap<String, String>>,
     lexicons: BTreeMap<String, Lexicon>,
     converters: BTreeMap<String, Box<dyn Converter>>,
+    quote_key: bool,
     reading: String,
     converting: Option<convert::Converting>,
     master_emoji: bool,
@@ -442,6 +443,7 @@ impl Engine {
             speech_sources: BTreeMap::new(),
             lexicons,
             converters,
+            quote_key: false,
             reading: String::new(),
             converting: None,
             master_emoji,
@@ -511,6 +513,10 @@ impl Engine {
             layout_count: self.order.len(),
             emoji: self.emoji_state(),
             conversion: self.conversion_state(),
+            quote_labels: ["'", "\""]
+                .iter()
+                .map(|k| (k.to_string(), self.next_quote(k)))
+                .collect(),
         }
     }
 
@@ -728,7 +734,14 @@ impl Engine {
                     | Event::ConversionResize { .. }
             );
         let picked = matches!(event, Event::PickSuggestion { .. });
+        let on_page = self
+            .screen
+            .starts_with(crate::layout::LONG_PRESS_SCREEN_PREFIX);
+        self.quote_key = false;
         let mut actions = self.dispatch(event);
+        if typed && !picked && !searching && !converting && self.quotes_allowed() {
+            actions = self.smart_quotes(actions, on_page);
+        }
         if !picked && !searching && !converting {
             actions = self.compose_sequences(actions);
         }
@@ -775,6 +788,52 @@ impl Engine {
         }
         self.save_if_due(&mut actions);
         actions
+    }
+
+    fn quotes_allowed(&self) -> bool {
+        let plain = matches!(self.field.purpose, FieldPurpose::Normal);
+        plain && !self.layout().quotes.open.is_empty()
+    }
+
+    pub(crate) fn next_quote(&self, key: &str) -> String {
+        if !self.quotes_allowed() {
+            return key.to_string();
+        }
+        self.layout().quotes.choose(&self.before_cursor, key)
+    }
+
+    fn smart_quotes(&self, actions: Vec<Action>, on_page: bool) -> Vec<Action> {
+        let quotes = &self.layout().quotes;
+        let mut before = self.before_cursor.clone();
+        let mut out = Vec::with_capacity(actions.len());
+        for action in actions {
+            match action {
+                Action::DeleteBefore(text) => {
+                    if let Some(rest) = before.strip_suffix(text.as_str()) {
+                        before = rest.to_string();
+                    }
+                    out.push(Action::DeleteBefore(text));
+                }
+                Action::Commit(text) if !on_page => {
+                    let text = if self.quote_key && (text == "'" || text == "\"") {
+                        quotes.choose(&before, &text)
+                    } else {
+                        text
+                    };
+                    if let Some((gone, new)) = quotes.fix(&before, &text) {
+                        if let Some(rest) = before.strip_suffix(gone.as_str()) {
+                            before = format!("{rest}{new}");
+                            out.push(Action::DeleteBefore(gone));
+                            out.push(Action::Commit(new));
+                        }
+                    }
+                    before.push_str(&text);
+                    out.push(Action::Commit(text));
+                }
+                other => out.push(other),
+            }
+        }
+        out
     }
 
     fn word_final(&self, mut actions: Vec<Action>) -> Vec<Action> {

@@ -75,6 +75,7 @@ pub struct Layout {
     pub word_final: BTreeMap<String, String>,
     pub prebase: Vec<char>,
     pub modify: Modify,
+    pub quotes: crate::quotes::Quotes,
     pub ipa: BTreeMap<String, Vec<String>>,
     pub standard_conjuncts: Vec<String>,
     pub inflection: Inflection,

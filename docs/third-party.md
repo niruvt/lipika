@@ -67,6 +67,7 @@ Columns: what it is · authors · source and version · licence · where it live
 |---|---|---|---|---|
 | emoji-test.txt | Unicode 17.0, unicode-org/unicodetools | Unicode-3.0 | `emoji/` (into the apps) | Unicode licence notice (`android/licences/unicode.txt`) |
 | Emoji names and keywords (en, as, bn, gu, hi, ja, kn, km, ko, lo, ml, mr, my, or, pa, si, ta, te, th, ur) | CLDR 49 annotations and annotationsDerived | Unicode-3.0 | `emoji/names-en.tsv.gz`; `names-<lang>.tsv.gz` in the packs | the Unicode licence notice |
+| Quotation delimiters (quotation start and end, alternate pair) for every CLDR locale | CLDR 49 common/main | Unicode-3.0 | `core/data/quotes.tsv` (licence beside it) | the Unicode licence notice |
 | MathClassEx | UTR #25 revision 15 | Unicode-3.0 | android `assets/math` | the Unicode licence notice |
 | Unicode Character Database, CLDR exemplars (used to write profiles and checks, not shipped) | UCD 17.0; CLDR 49 | Unicode-3.0 | workshop only | none needed for facts; the notice where files are shipped |
 | ICU4X data (properties, normalisation, segmentation, LSTM models) | via the icu_* crates below | Unicode-3.0 | compiled into the core | the Unicode licence notice |

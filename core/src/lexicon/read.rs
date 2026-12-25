@@ -91,7 +91,7 @@ pub(crate) fn read_entries(format: WordFormat, bytes: &[u8]) -> Result<Entries, 
     };
     Ok(entries
         .into_iter()
-        .map(|(entry, frequency, classes)| (text::nfc(&entry), frequency, classes))
+        .map(|(entry, frequency, classes)| (text::word_form(&entry), frequency, classes))
         .filter(|(entry, _, _)| !entry.is_empty())
         .collect())
 }
@@ -253,7 +253,7 @@ fn is_offset(token: &str) -> bool {
 fn corpus(source: &str) -> Pairs {
     let mut counts: BTreeMap<String, u64> = BTreeMap::new();
     for word in text::words(source) {
-        *counts.entry(text::nfc(word)).or_insert(0) += 1;
+        *counts.entry(text::word_form(word)).or_insert(0) += 1;
     }
     counts.into_iter().collect()
 }

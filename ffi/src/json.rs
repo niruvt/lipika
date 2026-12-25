@@ -116,6 +116,11 @@ pub fn state(s: &State) -> Value {
         "suggestions": suggestions,
         "emoji_enabled": s.emoji_enabled,
         "layout_count": s.layout_count,
+        "quote_labels": s
+            .quote_labels
+            .iter()
+            .map(|(k, v)| (k.clone(), Value::String(v.clone())))
+            .collect::<serde_json::Map<String, Value>>(),
         "emoji": s.emoji.as_ref().map(|e| {
             let emojis: Vec<Value> = e
                 .emojis

@@ -121,6 +121,10 @@ pub fn nfd(text: &str) -> String {
         .into_owned()
 }
 
+pub fn word_form(word: &str) -> String {
+    nfc(word).replace('\'', "\u{2019}")
+}
+
 pub fn current_word(text: &str) -> Option<&str> {
     let segmenter = WordSegmenter::new_lstm(WordBreakInvariantOptions::default());
     let mut previous = 0;

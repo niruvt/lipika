@@ -180,11 +180,11 @@ impl Lexicon {
     }
 
     pub fn frequency(&self, word: &str) -> Option<u64> {
-        self.words.get(&text::nfc(word)).copied()
+        self.words.get(&text::word_form(word)).copied()
     }
 
     pub fn suffix_frequency(&self, suffix: &str) -> Option<u64> {
-        let suffix = text::nfc(suffix);
+        let suffix = text::word_form(suffix);
         let class = self.classes.get(SUFFIX_CLASS)?;
         class
             .rules
@@ -221,7 +221,7 @@ impl Lexicon {
     }
 
     fn forms_of(&self, stem: &str, open: bool) -> Vec<Form> {
-        let stem = text::nfc(stem);
+        let stem = text::word_form(stem);
         let base = self.frequency(&stem).unwrap_or(1);
         let mut out: Vec<Form> = Vec::new();
         for name in self.classes_of(&stem) {
@@ -249,12 +249,12 @@ impl Lexicon {
     }
 
     pub fn analyse(&self, word: &str) -> Vec<Analysis> {
-        let word = text::nfc(word);
+        let word = text::word_form(word);
         let mut out: Vec<Analysis> = Vec::new();
         for (name, class) in &self.classes {
             for rule in &class.rules {
                 for (stem, ending) in rule.stems(&word) {
-                    let stem = text::nfc(&stem);
+                    let stem = text::word_form(&stem);
                     let known = self.words.contains_key(&stem);
                     let entry = class.open || self.classes_of(&stem).contains(&name.as_str());
                     let fresh = !out.iter().any(|a| a.stem == stem && a.class == *name);
@@ -277,7 +277,7 @@ impl Lexicon {
     }
 
     pub fn complete_forms(&self, typed: &str, limit: usize) -> Vec<Form> {
-        let typed = text::nfc(typed);
+        let typed = text::word_form(typed);
         let cuts: Vec<usize> = typed.char_indices().map(|(i, _)| i).skip(1).collect();
         let mut prefixes = vec![typed.as_str()];
         prefixes.extend(cuts.iter().rev().take(MAX_CUT).map(|&i| &typed[..i]));
@@ -309,12 +309,12 @@ impl Lexicon {
     }
 
     pub fn ngram_frequency(&self, words: &[&str]) -> Option<u64> {
-        let key: Vec<String> = words.iter().map(|w| text::nfc(w)).collect();
+        let key: Vec<String> = words.iter().map(|w| text::word_form(w)).collect();
         self.ngrams.get(&key).copied()
     }
 
     pub fn complete(&self, prefix: &str, limit: usize) -> Vec<(&str, u64)> {
-        let prefix = text::nfc(prefix);
+        let prefix = text::word_form(prefix);
         let start = Bound::Included(prefix.as_str());
         let mut found: Vec<(&str, u64)> = self
             .words
@@ -338,7 +338,7 @@ impl Lexicon {
     }
 
     pub fn next_words(&self, context: &[&str], limit: usize) -> Vec<(&str, u64)> {
-        let context: Vec<String> = context.iter().map(|w| text::nfc(w)).collect();
+        let context: Vec<String> = context.iter().map(|w| text::word_form(w)).collect();
         let mut found: Vec<(&str, u64)> = Vec::new();
         for k in (1..=context.len().min(MAX_CONTEXT)).rev() {
             let prefix = &context[context.len() - k..];
@@ -406,8 +406,12 @@ fn typable(layout: &Layout) -> BTreeSet<char> {
     if let Some(physical) = &layout.physical {
         outputs.extend(physical.map.values().map(String::as_str));
     }
-    outputs
+    let mut chars: BTreeSet<char> = outputs
         .iter()
         .flat_map(|output| text::nfd(output).chars().collect::<Vec<_>>())
-        .collect()
+        .collect();
+    if chars.contains(&'\'') {
+        chars.insert('\u{2019}');
+    }
+    chars
 }

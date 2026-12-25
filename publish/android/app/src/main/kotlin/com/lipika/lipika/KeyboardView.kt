@@ -258,6 +258,21 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val previewKeys = HashSet<String>()
         preview?.optJSONArray("keys")?.let { list -> for (k in 0 until list.length()) previewKeys.add(list.getString(k)) }
         val out = ArrayList<DrawnKey>()
+        if (screen.startsWith(PAGE_PREFIX)) {
+            val n = screenKeys.length()
+            val keyHeight = slots.values.map { it.h * height }.sorted().let { if (it.isEmpty()) 0f else it[it.size / 2] }
+            val keyWidth = minOf(viewWidth / maxOf(n, 1), viewWidth * PAGE_KEY_SHARE)
+            val left = (viewWidth - keyWidth * n) / 2f
+            val middle = top + (grid?.height ?: 0f) * height / 2f
+            for (i in 0 until n) {
+                val key = screenKeys.getJSONObject(i)
+                val rect = RectF(left + i * keyWidth, middle - keyHeight / 2f, left + (i + 1) * keyWidth, middle + keyHeight / 2f)
+                out.add(drawn(key.getString("id"), rect, key))
+            }
+            keys = out
+            mathRect = null
+            return
+        }
         val oneLayout = (state?.optInt("layout_count", 2) ?: 2) < 2
         val noEmoji = state?.optBoolean("emoji_enabled", true) == false
         val emojiSlot = if (!noEmoji) null else (0 until screenKeys.length()).map { screenKeys.getJSONObject(it) }
@@ -328,6 +343,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             action == "enter" && enterLabel.isNotEmpty() -> enterLabel
             action.isNotEmpty() -> ACTION_GLYPHS[action] ?: label
             label.isNotEmpty() -> label
+            (text == "'" || text == "\"") && key.optJSONObject("array") == null -> state?.optJSONObject("quote_labels")?.optString(text)?.ifEmpty { text } ?: text
             text.isNotEmpty() -> text
             !key.isNull("opens") -> SHIFT_GLYPH
             else -> id
@@ -880,6 +896,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val MATH_SCREEN = "math"
         private const val CENTER_GRID = "numpad_center"
         private const val FLICK_GRID = "flick"
+        private const val PAGE_PREFIX = "long_press."
+        private const val PAGE_KEY_SHARE = 0.16f
         private val CENTER_SLOTS = setOf("n3", "n4", "n5", "n10", "n11", "n12", "n17", "n18", "n19", "n24", "n25", "n26")
         private val PAD_SLOT = Regex("n[0-9]+")
         private const val SHIFT_GLYPH = "⇧"

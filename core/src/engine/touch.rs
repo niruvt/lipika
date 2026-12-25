@@ -303,6 +303,7 @@ impl Engine {
             actions.push(Action::StateChanged);
             return actions;
         }
+        self.quote_key = key.array.is_none() && matches!(key.text(), Some("'" | "\""));
         let performed = self.perform(&key);
         let typed = performed.iter().any(|a| matches!(a, Action::Commit(_)));
         actions.extend(performed);

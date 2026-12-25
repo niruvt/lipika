@@ -172,6 +172,8 @@ cycles = [["か", "が"], ["は", "ば", "ぱ"], ["つ", "っ", "づ"]]
 
 A tap moves the last letter to the next one in its cycle. A `modify` key may have a wheel whose elements are names of `marks` tables (`array = ["小", "゜", "", "゛"]`); flicking to one applies that table. A letter that is not listed stays as it is.
 
+**Quotes.** A plain key that types `'` or `"` becomes smart: it types the opening or closing quote of the layout's first language (from CLDR), the apostrophe ’ inside words, and the straight quote after a digit or in password, email and web-address fields. Holding it shows the straight quote first and then the language's quotes. Give the key a wheel if you want it to type exactly what it shows.
+
 **`long_press`** has exactly one of these. It works only on keys without a wheel.
 
 - `{ action = "layouts" }` performs an action.
