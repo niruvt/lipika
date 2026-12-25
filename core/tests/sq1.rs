@@ -302,3 +302,49 @@ fn indic_packs_have_plain_smart_quote_keys() {
         assert_eq!(layout.quotes.open, "\u{201C}", "{}", layout.id);
     }
 }
+
+fn picked(opening: &str, quote: &str) -> (String, Vec<(String, String)>) {
+    let mut e = engine("en");
+    e.add_word_source(
+        "x",
+        WordFormat::Freq,
+        WordRole::Words,
+        b"word\tcount\nhello\t90\n",
+    )
+    .expect("words");
+    let mut out = type_keys(&mut e, &format!("{opening}h"));
+    let at = e
+        .state()
+        .suggestions
+        .iter()
+        .position(|s| s.text == "hello")
+        .expect("hello suggested");
+    apply(
+        &mut out,
+        &e.handle_event(Event::PickSuggestion {
+            index: u8::try_from(at).expect("index"),
+            t: 100,
+        }),
+    );
+    let labels = e.state().quote_labels;
+    apply(&mut out, &press(&mut e, quote, false));
+    (out, labels)
+}
+
+#[test]
+fn a_picked_word_can_close_its_quote() {
+    let (out, labels) = picked("\"", "\"");
+    assert_eq!(out, "\u{201C}hello\u{201D}");
+    assert!(
+        labels.contains(&("\"".to_string(), "\u{201D}".to_string())),
+        "{labels:?}"
+    );
+    let (out, _) = picked("'", "'");
+    assert_eq!(out, "\u{2018}hello\u{2019}");
+    let (out, labels) = picked("", "\"");
+    assert_eq!(out, "hello \u{201C}");
+    assert!(
+        labels.contains(&("\"".to_string(), "\u{201C}".to_string())),
+        "{labels:?}"
+    );
+}

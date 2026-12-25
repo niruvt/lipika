@@ -751,13 +751,19 @@ impl Engine {
             .starts_with(crate::layout::LONG_PRESS_SCREEN_PREFIX);
         self.quote_key = false;
         let mut actions = self.dispatch(event);
+        let mut closed_quote = false;
         if typed && !picked && !searching && !converting && self.quotes_allowed() {
-            actions = self.smart_quotes(actions, on_page);
+            (actions, closed_quote) = self.smart_quotes(actions, on_page);
         }
         if !picked && !searching && !converting {
             actions = self.compose_sequences(actions);
         }
-        if !picked && !searching && !converting && self.provisional_word().is_some() {
+        if !picked
+            && !searching
+            && !converting
+            && !closed_quote
+            && self.provisional_word().is_some()
+        {
             if let Some(at) = actions.iter().position(|a| matches!(a, Action::Commit(_))) {
                 if let Action::Commit(text) = &actions[at] {
                     if text::attaches_to_previous(text) || text.starts_with('\n') {
@@ -870,11 +876,32 @@ impl Engine {
         if !self.quotes_allowed() {
             return key.to_string();
         }
-        self.layout().quotes.choose(&self.before_cursor, key)
+        self.quote_for(&self.before_cursor, key).0
     }
 
-    fn smart_quotes(&self, actions: Vec<Action>, on_page: bool) -> Vec<Action> {
+    fn after_auto_space(&self) -> bool {
+        let swiped = self
+            .swipe_result
+            .as_ref()
+            .is_some_and(|(committed, _)| self.before_cursor.ends_with(committed.as_str()));
+        (self.provisional_word().is_some() || swiped) && self.before_cursor.ends_with(' ')
+    }
+
+    fn quote_for(&self, before: &str, key: &str) -> (String, bool) {
         let quotes = &self.layout().quotes;
+        if before == self.before_cursor && self.after_auto_space() {
+            let trimmed = &before[..before.len() - 1];
+            let chosen = quotes.choose(trimmed, key);
+            if quotes.closes_open(trimmed, &chosen) {
+                return (chosen, true);
+            }
+        }
+        (quotes.choose(before, key), false)
+    }
+
+    fn smart_quotes(&self, actions: Vec<Action>, on_page: bool) -> (Vec<Action>, bool) {
+        let quotes = &self.layout().quotes;
+        let mut closed = false;
         let mut before = self.before_cursor.clone();
         let mut out = Vec::with_capacity(actions.len());
         for action in actions {
@@ -887,7 +914,13 @@ impl Engine {
                 }
                 Action::Commit(text) if !on_page => {
                     let text = if self.quote_key && (text == "'" || text == "\"") {
-                        quotes.choose(&before, &text)
+                        let (chosen, closes) = self.quote_for(&before, &text);
+                        if closes {
+                            before.pop();
+                            out.push(Action::DeleteBefore(" ".to_string()));
+                            closed = true;
+                        }
+                        chosen
                     } else {
                         text
                     };
@@ -904,7 +937,7 @@ impl Engine {
                 other => out.push(other),
             }
         }
-        out
+        (out, closed)
     }
 
     fn word_final(&self, mut actions: Vec<Action>) -> Vec<Action> {

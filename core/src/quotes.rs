@@ -133,6 +133,14 @@ impl Quotes {
         }
     }
 
+    pub fn closes_open(&self, before: &str, chosen: &str) -> bool {
+        let para = before.rsplit('\n').next().unwrap_or("");
+        (!self.close.is_empty() && chosen == self.close && depth(para, &self.open, &self.close))
+            || (!self.alt_close.is_empty()
+                && chosen == self.alt_close
+                && depth(para, &self.alt_open, &self.alt_close))
+    }
+
     fn opening_position(&self, para: &str) -> bool {
         match para.chars().last() {
             None => true,
