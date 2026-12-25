@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 15
+version = 16
 format_version = 1
 
 [layout]
@@ -305,7 +305,7 @@ swipeable = false
 array = false
 
 [screen."नुक्ता"]
-generate = { base = "main", map = { "क" = "क़", "ख" = "ख़", "ग" = "ग़", "ज" = "ज़", "ड" = "ड़", "ढ" = "ढ़", "न" = "ऩ", "फ" = "फ़", "य" = "य़", "र" = "ऱ", "ळ" = "ऴ" }, add = ["@़"], others = "drop" }
+generate = { base = "main", map = { "क" = "क़", "ख" = "ख़", "ग" = "ग़", "ज" = "ज़", "ड" = "ड़", "ढ" = "ढ़", "न" = "ऩ", "फ" = "फ़", "य" = "य़", "र" = "ऱ", "ळ" = "ऴ", "त्र" = "@़" }, others = "drop" }
 
 [screen."ऱ्य"]
 generate = { base = "main", map = { "य" = "र्‍य", "ह" = "र्‍ह" }, others = "drop" }

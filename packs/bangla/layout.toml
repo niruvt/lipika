@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 14
+version = 15
 format_version = 1
 
 [layout]
@@ -301,7 +301,7 @@ swipeable = false
 array = false
 
 [screen."নুক্তা"]
-generate = { base = "main", map = { "ড" = "ড়", "ঢ" = "ঢ়", "য" = "য়" }, add = ["@়"], others = "drop" }
+generate = { base = "main", map = { "ড" = "ড়", "ঢ" = "ঢ়", "য" = "য়", "ত্র" = "@়" }, others = "drop" }
 
 [screen."র-ফলা"]
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "্র", map = { "va" = "@vaphala" }, others = "keep" }

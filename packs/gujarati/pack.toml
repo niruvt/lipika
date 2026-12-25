@@ -30,7 +30,7 @@
 
 id = "gujarati"
 name = "ગુજરાતી"
-version = 12
+version = 13
 licence = "GPL-3.0-or-later"
 
 [[imported]]

@@ -288,3 +288,75 @@ fn a_full_learning_store_keeps_the_new_word() {
     }
     assert_eq!(store.word_count("zebra"), 5);
 }
+
+#[test]
+fn every_nukta_screen_key_has_a_slot() {
+    let packs: [(&str, &[u8], &str, &str); 5] = [
+        (
+            "hindi",
+            include_bytes!("../../packs/hindi/layout.toml"),
+            include_str!("../../packs/hindi/touch.toml"),
+            "\u{928}\u{941}\u{915}\u{94D}\u{924}\u{93E}",
+        ),
+        (
+            "marathi",
+            include_bytes!("../../packs/marathi/layout.toml"),
+            include_str!("../../packs/marathi/touch.toml"),
+            "\u{928}\u{941}\u{915}\u{94D}\u{924}\u{93E}",
+        ),
+        (
+            "gujarati",
+            include_bytes!("../../packs/gujarati/layout.toml"),
+            include_str!("../../packs/gujarati/touch.toml"),
+            "\u{AA8}\u{AC1}\u{A95}\u{ACD}\u{AA4}\u{ACB}",
+        ),
+        (
+            "bangla",
+            include_bytes!("../../packs/bangla/layout.toml"),
+            include_str!("../../packs/bangla/touch.toml"),
+            "\u{9A8}\u{9C1}\u{995}\u{9CD}\u{9A4}\u{9BE}",
+        ),
+        (
+            "asomiya",
+            include_bytes!("../../packs/asomiya/layout.toml"),
+            include_str!("../../packs/asomiya/touch.toml"),
+            "\u{9A8}\u{9C1}\u{995}\u{9CD}\u{9A4}\u{9BE}",
+        ),
+    ];
+    for (id, layout_bytes, touch, screen) in packs {
+        let parsed = layout::parse_layout(layout_bytes).expect("layout").value;
+        let touch: toml::Table = toml::from_str(touch).expect("touch");
+        let main = touch["placement"][id]["main"].as_table().expect("main");
+        let placed: Vec<&str> = main.values().filter_map(|v| v.as_str()).collect();
+        let keys = &parsed.screens[screen].keys;
+        assert!(
+            keys.iter().any(|k| k
+                .text()
+                .is_some_and(|t| t.chars().count() == 1 && text_is_nukta(t))),
+            "{id}: no bare nukta"
+        );
+        for key in keys {
+            let found = placed.contains(&key.id.as_str())
+                || key.source.as_deref().is_some_and(|s| placed.contains(&s));
+            assert!(found, "{id} {screen}: {} has no slot", key.id);
+        }
+    }
+}
+
+fn text_is_nukta(t: &str) -> bool {
+    matches!(t, "\u{93C}" | "\u{9BC}" | "\u{ABC}")
+}
+
+#[test]
+fn urdu_and_kashur_place_the_at_sign() {
+    for (id, touch) in [
+        ("urdu", include_str!("../../packs/urdu/touch.toml")),
+        ("kashur", include_str!("../../packs/kashur/touch.toml")),
+    ] {
+        let touch: toml::Table = toml::from_str(touch).expect("touch");
+        let signs = touch["placement"][id]["screens"]["signs"]["slots"]
+            .as_table()
+            .expect("signs");
+        assert!(signs.values().any(|v| v.as_str() == Some("@")), "{id}");
+    }
+}

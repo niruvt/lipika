@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 5
+version = 6
 
 [placement.kashur]
 main_grid = "kashur_main"
@@ -63,7 +63,7 @@ slots = { "n3" = "₹", "n4" = "$", "n5" = "€", "n10" = "£", "n11" = "¥", "n
 
 [placement.kashur.screens."signs"]
 grid = "numpad_center"
-slots = { "n3" = "#", "n4" = "&", "n5" = "©", "n10" = "®", "n11" = "™", "n12" = "§", "n17" = "°", "n18" = "•", "n19" = "¦", "n24" = "﷽", "n25" = "ﷲ", "n26" = "ﷺ", "n6" = "ﷻ", "n13" = "﷼", "n16" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n20" = "@", "n3" = "#", "n4" = "&", "n5" = "©", "n10" = "®", "n11" = "™", "n12" = "§", "n17" = "°", "n18" = "•", "n19" = "¦", "n24" = "﷽", "n25" = "ﷲ", "n26" = "ﷺ", "n6" = "ﷻ", "n13" = "﷼", "n16" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.kashur.screens."quotes"]
 grid = "numpad_center"
