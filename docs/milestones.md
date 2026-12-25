@@ -89,6 +89,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | NQ1 | Nastaliq in the app's own screens for Urdu, Kashur and the other Nastaliq languages; Naskh only for Arabic-like ones (see "Milestone NQ1") | "Milestone NQ1" below | tests; on device | done |
 | RL1 | Faster releases: measure push-to-APK and remove the serial waits (see "Milestone RL1") | "Milestone RL1" below | timings before and after | done |
 | ST1 | Swipe trail: none on chakra layouts; a smoothed, thicker stroke in a quiet themed colour the user can change (see "Milestone ST1") | "Milestone ST1" below | tests; on device | done |
+| JA1 | Japanese as a 12-key flick keyboard: the standard Japanese phone layout and directions, keeping all of lipika's extras (see "Milestone JA1") | "Milestone JA1" below | tests; on device | todo |
 | JP1 | Japanese font: BIZ UDGothic, with a small subset of BabelStone Han for the 16 rare kana and ideographs (see "Milestone JP1") | "Milestone JP1" below | coverage test; on device | todo |
 | KS1 | Kashur pack (the Kashur part of U1): **next priority**, before the rest of AN1 and SE1 (see `docs/layouts-urdu-kashur.md`) | that proposal | tests; on device | done |
 | U1 | Urdu and Kashur packs and the shared Arabic-script screens, after RT1 and GR1 (see `docs/layouts-urdu-kashur.md`) | that proposal; §3, §6 | tests; preview on device | done |
@@ -559,6 +560,16 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 6. **Secrets script:** the session cannot and must not hold secret values. Add `scripts/set-secrets.sh` for the user to run on their own computer after recreating the repos: it reads the key files from a folder the user names and sets every secret of every repo with `gh secret set` (the checklist in one command).
 7. `CLAUDE.md`'s "Lipika repositories" section is rewritten for this flow (with the user's approval of the wording).
 8. Test the whole flow against a throwaway repo in the org before the real switch.
+
+## Milestone JA1: Japanese 12-key flick (user decision, 25 Dec 2026)
+
+Japanese phone users type on the 12-key flick keyboard (iPhone's Japanese kana keyboard and Gboard's 12-key layout, the most common ones). It is lipika's own idea (one key per gojūon row, the vowel by direction), so Japanese follows it to respect muscle memory; nothing of the current work is dropped.
+1. **Reference:** the open-source Android client of Google's Mozc (BSD-3, in the git history of `google/mozc`) has the 12-key flick layouts as data: read its twelve-key keyboard definitions for key positions, sizes, row heights and flick assignments, and recreate them in our own TOML (never copy files). Check against the common conventions of iPhone and Gboard; where they differ, follow the majority and report.
+2. **Kana keys:** あ か さ / た な は / ま や ら / modifier, わ, punctuation. Tap gives the -a kana; flick left, up, right, down give -i, -u, -e, -o. や: 「 ゆ 」 よ; わ: を ん ー; punctuation: 、 。 ？ ！ (as in the reference). The wheel shows the four directions, the tap in the centre.
+3. **Modifier key (゛゜小):** turns the kana just typed into its dakuten, handakuten or small form, cycling, as on every Japanese phone; it replaces the separate 濁点, 半濁点 and 小 screens.
+4. **Side columns:** the function keys sit where the reference puts them (left and right columns of the 4×5 grid: cursor, symbols, mode, backspace, space, enter). This is an exception to the common function-key template, for muscle memory; the emoji key, the numbers key and the layout arrows go where the reference has its equivalents.
+5. **Kept extras:** kanji conversion, underline, space-bar conversion, katakana, 拗音, the rare and archaic kana (𛀁 𛄟 … and the historic small kana) on long-press of their row key or on a "historic kana" screen, 々 ゟ, all symbols and digits on the symbols screen, the numbers screen (K1).
+6. Tests: each kana key's flick directions give the reference's kana; the modifier cycles correctly; every character reachable before is still reachable. The feel as not checked on a device.
 
 ## Milestone JP1: Japanese font (user decision, 25 Dec 2026)
 
