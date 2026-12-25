@@ -177,7 +177,7 @@ A tap moves the last letter to the next one in its cycle. A `modify` key may hav
 **`long_press`** has exactly one of these. It works only on keys without a wheel.
 
 - `{ action = "layouts" }` performs an action.
-- `{ lock = true }` opens the key's screen and keeps it until the key is tapped again, like caps lock. The key needs `opens`, and must be on that screen.
+- `{ lock = true }` opens the key's screen and keeps it until the key is tapped again, like caps lock. Tapping the key twice within 400 ms does the same. The key needs `opens`, and must be on that screen.
 - `{ keys = ["é", "è"] }` shows these keys for one letter. The engine calls this screen `long_press.<id>`.
 
 ## Wheels

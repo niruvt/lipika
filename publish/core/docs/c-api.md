@@ -111,6 +111,7 @@ Set `kind` and the fields listed here, and leave the rest zero. Every event that
 | `CONTEXT` | `text` (before the cursor), `purpose`, `enter`, `multi_line`, `no_learning`, `has_selection` |
 | `CONTEXT_AFTER` | `text` (after the cursor) |
 | `REMOVE_STRAY_SPACE` | none |
+| `RESET_SCREEN` | none |
 | `PICK_SUGGESTION` | `index`, `t` |
 | `PICK_ELEMENT` | `text` (key id), `index`, `t` |
 | `PICK_EMOJI` | `text`, `t` |
