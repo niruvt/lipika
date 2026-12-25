@@ -30,9 +30,10 @@
 
 id = "japanese"
 name = "日本語"
-version = 2
+version = 3
 licence = "GPL-3.0-or-later"
 default-font = ["BIZUDGothic-Regular.ttf"]
+fallback-font = ["LipikaHanRare-Regular.ttf"]
 
 [[imported]]
 path = "ja-naist-COPYING.txt"
@@ -83,3 +84,18 @@ source = "BIZ UDGothic 1.051 by Morisawa (https://github.com/googlefonts/morisaw
 path = "OFL-biz-ud-gothic.txt"
 licence = "OFL-1.1"
 source = "BIZ UDGothic 1.051 by Morisawa (https://github.com/googlefonts/morisawa-biz-ud-gothic, commit a58cc6885c32c3a5eee197a28e67a35c05f2648d, fonts/ttf): OFL.txt"
+
+[[imported]]
+path = "LipikaHanRare-Regular.ttf"
+licence = "Arphic-1999"
+source = "subset of BabelStone Han 16.0.3 by Andrew West (https://www.babelstone.co.uk/Fonts/Han.html), from the Ubuntu package fonts-babelstone-han_16.0.3-1, made by .github/workflows/han-subset.yml with scripts/han-subset.py: only the 16 rare kana and ideographs BIZ UDGothic lacks, renamed Lipika Han Rare"
+
+[[imported]]
+path = "APL-lipika-han-rare.txt"
+licence = "Arphic-1999"
+source = "BabelStone Han 16.0.3 by Andrew West (https://www.babelstone.co.uk/Fonts/Han.html), from the Ubuntu package fonts-babelstone-han_16.0.3-1: debian/copyright, which holds the Arphic Public License"
+
+[[imported]]
+path = "lipika-han-rare-README.txt"
+licence = "Arphic-1999"
+source = "written by the subset job: what the subset is, where it comes from, which characters it has"
