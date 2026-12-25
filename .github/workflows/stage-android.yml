@@ -148,15 +148,23 @@ jobs:
 
       - name: Core for Android
         id: ndk
+        env:
+          STAGING: ${{ github.repository != 'lipika-keyboard/android' }}
         run: |
           cd "$LIPIKA_CORE"
           export RUSTFLAGS="--remap-path-prefix=$PWD=/lipika --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
-          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 21 build -p lipika-ffi --release 2>&1 | tee "$RUNNER_TEMP/ndk.log"
+          abis="-t arm64-v8a -t armeabi-v7a -t x86_64"
+          [ "$STAGING" = true ] && abis="-t arm64-v8a"
+          cargo ndk $abis --platform 21 build -p lipika-ffi --release 2>&1 | tee "$RUNNER_TEMP/ndk.log"
 
       - name: APK
         id: gradle
+        env:
+          STAGING: ${{ github.repository != 'lipika-keyboard/android' }}
         run: |
-          ./gradlew --no-daemon --console=plain assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          task=assembleRelease
+          [ "$STAGING" = true ] && task=assembleLipikaRelease
+          ./gradlew --no-daemon --console=plain "$task" 2>&1 | tee "$RUNNER_TEMP/gradle.log"
           mkdir -p "$RUNNER_TEMP/apks"
           for apk in app/build/outputs/apk/*/release/*.apk; do
             flavour="$(basename "$(dirname "$(dirname "$apk")")" | sed 's/\([A-Z]\)/-\L\1/g')"
