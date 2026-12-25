@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 11
+version = 12
 format_version = 1
 
 [layout]
@@ -117,11 +117,11 @@ array = ["॥", "৽", "ꣻ", "", "", "", "", "", "", ""]
 
 [key."\""]
 label = "\""
-array = ["“", "”", "", "", "", "", "", "", "", ""]
+array = false
 
 [key."'"]
 label = "'"
-array = ["‘", "’", "", "", "", "", "", "", "", ""]
+array = false
 
 [key."নুক্তা"]
 label = "়"

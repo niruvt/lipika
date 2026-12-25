@@ -1028,8 +1028,8 @@ fn varga(
         ("42", ",", &[]),
         ("43", "!", &[]),
         ("44", "?", &[]),
-        ("46", "\"", &["“", "”"]),
-        ("47", "'", &["‘", "’"]),
+        ("46", "\"", &[]),
+        ("47", "'", &[]),
     ];
     for (_, text, array) in punctuation_keys {
         let array: Vec<String> = array.iter().map(|s| (*s).to_string()).collect();

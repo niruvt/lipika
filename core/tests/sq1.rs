@@ -272,3 +272,33 @@ fn words_keep_their_apostrophes() {
     );
     assert!(lexicon.frequency("don't").is_some());
 }
+
+#[test]
+fn indic_packs_have_plain_smart_quote_keys() {
+    let packs: [&[u8]; 4] = [
+        include_bytes!("../../packs/hindi/layout.toml"),
+        include_bytes!("../../packs/marathi/layout.toml"),
+        include_bytes!("../../packs/tamil/layout.toml"),
+        include_bytes!("../../packs/brahmi/layout.toml"),
+    ];
+    for bytes in packs {
+        let layout = lipika_core::layout::parse_layout(bytes)
+            .expect("layout")
+            .value;
+        for quote in ["'", "\""] {
+            let keys: Vec<_> = layout
+                .screens
+                .iter()
+                .filter(|(name, _)| !name.starts_with(LONG_PRESS_SCREEN_PREFIX))
+                .flat_map(|(_, s)| s.keys.iter())
+                .filter(|k| k.text() == Some(quote))
+                .collect();
+            assert!(!keys.is_empty(), "{} {quote}", layout.id);
+            for key in keys {
+                assert!(key.array.is_none(), "{} {quote}", layout.id);
+                assert!(key.long_press.is_some(), "{} {quote}", layout.id);
+            }
+        }
+        assert_eq!(layout.quotes.open, "\u{201C}", "{}", layout.id);
+    }
+}
