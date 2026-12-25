@@ -105,8 +105,8 @@ code { font: .92em ui-monospace, monospace; }
 table { border-collapse: collapse; width: 100%; font-size: 1.05rem; line-height: 1.45; }
 th, td { text-align: left; vertical-align: top; padding: .5rem 1rem .5rem 0; border-bottom: 1px solid var(--line); }
 td:first-child { min-width: 7rem; }
-[lang="ks"] { font-family: Nastaliq, Mukta, serif; line-height: 2; }
-tr:has([lang="ks"]) > * { vertical-align: baseline; }
+[lang="ks"], [lang="ur"] { font-family: Nastaliq, Mukta, serif; line-height: 2; }
+tr:has([lang="ks"], [lang="ur"]) > * { vertical-align: baseline; }
 .lone { width: 17rem; }
 .clock td:first-child { min-width: 3.5rem; }
 .clock [lang="ks"] { font-size: 1.3em; }
