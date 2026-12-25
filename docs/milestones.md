@@ -574,7 +574,8 @@ One `'` key and one `"` key; the core decides the character by deterministic rul
 5. **Escape by long-press (user):** long-press on the quote key gives the straight quote as the first choice and opens a small wheel with the opening and closing quotes of the language, so any quote can be chosen. Backspace behaves as usual (no undo of the conversion). What users pick this way is learned like any word, so special cases improve over time.
 6. **Off** in password, URL, email and code fields (the field's input type): straight quotes only.
 7. **Apostrophes inside words:** word boundaries follow UAX #29 (`'` and ’ belong to the word), so the English list's don't, I'm … are suggested and learned; words are stored and matched in both forms and shown with ’.
-8. Tests: each rule and exception; nesting with the alternate pair; the long-press wheel's choices; no conversion in a password field; "don't" suggested after "don".
+8. **Live label (user):** each quote key always shows the exact character it will type next, updating with the context (‘ before a word, ’ inside one, “ or ”, the language's own marks, the straight quote in password, URL, email and code fields), so users see what they type, which also helps with passwords.
+9. Tests: each rule and exception; nesting with the alternate pair; the long-press wheel's choices; no conversion in a password field; the key label equals the character the next tap types; "don't" suggested after "don".
 
 ## Milestone CI1: fewer CI runs (user decision, 25 Dec 2026)
 
