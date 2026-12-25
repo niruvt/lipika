@@ -299,7 +299,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
-          notes="lipika for Android $TAG, built with lipika-core v$(tr -d ' \n' < core-version) ($(git -C "${LIPIKA_CORE:-/nonexistent}" rev-parse --short HEAD 2>/dev/null || echo "core-ref $(cat core-ref 2>/dev/null)")) and lipika-packs $(cut -c1-7 packs-commit)."
+          notes="lipika for Android $TAG, built with lipika-core v$(tr -d ' \n' < core-version) ($(git ls-remote https://github.com/lipika-keyboard/core "refs/heads/$(tr -d ' \n' < core-ref 2>/dev/null || echo main)" | cut -c1-7)) and lipika-packs $(cut -c1-7 packs-commit)."
           notes="$notes One APK per flavour: lipika without languages, and one per bundle with its languages preloaded:"
           notes="$notes$(python3 -I -c 'import json, sys
           for b in json.load(open(sys.argv[1])):
