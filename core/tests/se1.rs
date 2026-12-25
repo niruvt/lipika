@@ -131,3 +131,70 @@ fn myanmar_marks_take_the_unicode_storage_order() {
     assert_eq!(myanmar_order("ကျ"), "ကျ");
     assert_eq!(myanmar_order("abc"), "abc");
 }
+
+const SE1: &[(&str, &[u8])] = &[
+    (
+        "sinhala",
+        include_bytes!("../../packs/sinhala/profile.toml"),
+    ),
+    ("thai", include_bytes!("../../packs/thai/profile.toml")),
+    ("lao", include_bytes!("../../packs/lao/profile.toml")),
+    ("khmer", include_bytes!("../../packs/khmer/profile.toml")),
+    (
+        "myanmar",
+        include_bytes!("../../packs/myanmar/profile.toml"),
+    ),
+];
+
+fn generated_layout(id: &str, profile: &[u8]) -> lipika_core::layout::Layout {
+    let out = lipika_core::generate::generate(profile).unwrap_or_else(|e| panic!("{id}: {e:?}"));
+    let text = out
+        .files
+        .iter()
+        .find(|(n, _)| n == "layout.toml")
+        .map(|(_, t)| t.clone())
+        .unwrap_or_else(|| panic!("{id}: no layout"));
+    lipika_core::parse_layout(text.as_bytes())
+        .unwrap_or_else(|e| panic!("{id}: {e:?}"))
+        .value
+}
+
+#[test]
+fn every_se1_profile_generates_a_layout_that_loads() {
+    for (id, profile) in SE1 {
+        let layout = generated_layout(id, profile);
+        assert!(!layout.screens["main"].keys.is_empty(), "{id}");
+    }
+}
+
+#[test]
+fn thai_and_lao_layouts_list_their_prebase_vowels() {
+    let thai = generated_layout("thai", SE1[1].1);
+    for v in ['เ', 'แ', 'โ', 'ใ', 'ไ'] {
+        assert!(thai.prebase.contains(&v), "thai {v}");
+    }
+    let lao = generated_layout("lao", SE1[2].1);
+    assert!(lao.prebase.contains(&'ເ'), "lao");
+    let khmer = generated_layout("khmer", SE1[3].1);
+    assert!(
+        khmer.prebase.is_empty(),
+        "khmer stores its vowels after the consonant"
+    );
+}
+
+#[test]
+fn myanmar_medials_and_asat_can_be_typed() {
+    let myanmar = generated_layout("myanmar", SE1[4].1);
+    let mut texts: Vec<String> = Vec::new();
+    for screen in myanmar.screens.values() {
+        for key in &screen.keys {
+            texts.extend(key.text().map(str::to_string));
+            if let Some(array) = &key.array {
+                texts.extend(array.elements.iter().cloned());
+            }
+        }
+    }
+    for mark in ["ျ", "ြ", "ွ", "ှ", "်"] {
+        assert!(texts.iter().any(|t| t.contains(mark)), "{mark} missing");
+    }
+}
