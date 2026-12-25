@@ -85,6 +85,9 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | X1 | Anonymous publishing: the lipika repos are written only by the org's GitHub App from the workshop; fresh start at 0.1.0 (see "Milestone X1") | "Milestone X1" below | a publish run by `lipika-bot[bot]` | done |
 | W1 | Chakra wheel: size follows the keys, and only a wheel whose letters would be cut off is moved, towards the opposite corner, while the swipe still starts at the key (see "Milestone W1") | "Milestone W1" below; §5 geometry | tests; on device | done |
 | E1 | Smart enter: the field's action (Go, Search, Send, Next, Done) instead of a line break where the field asks for it (see "Milestone E1") | "Milestone E1" below; §5 | tests; on device | done |
+| W2 | Wheel size from Swarachakra: much smaller, set by Swarachakra's own wheel at the smallest keyboard size (see "Milestone W2") | "Milestone W2" below | tests; on device | todo |
+| NQ1 | Nastaliq in the app's own screens for Urdu, Kashur and the other Nastaliq languages; Naskh only for Arabic-like ones (see "Milestone NQ1") | "Milestone NQ1" below | tests; on device | todo |
+| RL1 | Faster releases: measure push-to-APK and remove the serial waits (see "Milestone RL1") | "Milestone RL1" below | timings before and after | todo |
 | KS1 | Kashur pack (the Kashur part of U1): **next priority**, before the rest of AN1 and SE1 (see `docs/layouts-urdu-kashur.md`) | that proposal | tests; on device | done |
 | U1 | Urdu and Kashur packs and the shared Arabic-script screens, after RT1 and GR1 (see `docs/layouts-urdu-kashur.md`) | that proposal; §3, §6 | tests; preview on device | todo |
 | AN1 | Ancient Indian scripts (Brahmi, Grantha, Sharada and others): study, then build chakra packs; **next priority** (see "Milestone AN1") | "Milestone AN1" below; `docs/scripts.md` | study report; tests; on device | todo |
@@ -554,6 +557,28 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 6. **Secrets script:** the session cannot and must not hold secret values. Add `scripts/set-secrets.sh` for the user to run on their own computer after recreating the repos: it reads the key files from a folder the user names and sets every secret of every repo with `gh secret set` (the checklist in one command).
 7. `CLAUDE.md`'s "Lipika repositories" section is rewritten for this flow (with the user's approval of the wording).
 8. Test the whole flow against a throwaway repo in the org before the real switch.
+
+## Milestone W2: wheel size from Swarachakra (user report, 25 Dec 2026)
+
+**Found:** W1 made the radius `chakra.scale × median key height` with `scale = 5.0` (`shell/hive.toml`). At the smallest size on a 1080×2400 phone the median key is 0.0467 × 2400 ≈ 112 px, so the radius is ≈ 560 px, wider than half the screen. Swarachakra's phone wheel has radius 0.35 × the screen's shorter side (`SwaraChakra.setMetrics`, mode 0: 378 px on the same phone), fixed for every keyboard size. lipika's wheel is about 1.5 times Swarachakra's at the smallest size and grows from there.
+1. **Reference:** at the smallest keyboard size (level 1) on the Indic hive grid, lipika's radius equals Swarachakra's: 0.35 × min(screen width, height). The shell works out the ratio `k = that radius ÷ the level-1 median key height` on the device.
+2. **Every other size and grid:** radius = k × the current screen's median key height. So the wheel grows and shrinks with the keyboard size exactly in proportion, and smaller grids (Japanese, Kashur) get smaller wheels.
+3. Remove `chakra.scale`; W1's rules on when and where the wheel moves stay.
+4. Tests: at level 1 the radius equals 0.35 × min(width, height) for several screen sizes; at other levels it scales with key height; a smaller grid gives a smaller wheel. The look as not checked on a device; the user compares with Swarachakra.
+
+## Milestone NQ1: Nastaliq in the app's screens (user decision, 25 Dec 2026)
+
+1. Wherever the app itself shows text in a Nastaliq language (layout names on the home screen and in the layout menu, the pack page, settings titles, previews), it uses Nastaliq: Awami Nastaliq through lipika's own shaping (GR1) where lipika draws the text; where a standard Android text view draws it, Noto Nastaliq Urdu (OpenType, SIL OFL; fetch it under the policy into the app). Not the phone's Naskh.
+2. **Nastaliq languages:** Urdu, Kashur, Punjabi (Shahmukhi), Saraiki, Hindko, Khowar, Burushaski, Shina, Balti. **Naskh:** Arabic and languages written like it. Sindhi, Pashto and Persian are printed mostly in Naskh; they follow the user's decision when added.
+3. The pack declares its style (`style = "nastaliq"` or `"naskh"` in `pack.toml`); the app picks the font from it. Nastaliq is tall: list rows and menu entries take their height from the font's metrics.
+4. Tests: Urdu and Kashur names are drawn with a Nastaliq font in the home list and the layout menu.
+
+## Milestone RL1: faster releases (user report, 25 Dec 2026)
+
+Each build is short (workshop staging 1–7 min, the android APK run 3–6 min), but a release waits through a chain: staging → publish → the core's CI and release → dispatch to packs → packs release → dispatch to android → APK, and dispatches restart or cancel APK runs (one run took 118 min in a queue).
+1. Measure: from the workshop push to the APK on the release page, per step, for three releases; report.
+2. Shorten the chain: publish all trees in one Publish run once every staging run has passed; when the core or packs did not change, android releases straight from its own push instead of waiting for dispatches; one dispatch per release instead of one per upstream repo; cache Rust per target (and Gradle) across runs; run the reproducibility check in parallel, never in the release path.
+3. Target: a change that touches only android releases in under 10 minutes from the workshop push. Report timings after.
 
 ## Milestone AN1: ancient Indian scripts (immediate next priority; user decision, 25 Dec 2026)
 
