@@ -89,6 +89,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | NQ1 | Nastaliq in the app's own screens for Urdu, Kashur and the other Nastaliq languages; Naskh only for Arabic-like ones (see "Milestone NQ1") | "Milestone NQ1" below | tests; on device | done |
 | RL1 | Faster releases: measure push-to-APK and remove the serial waits (see "Milestone RL1") | "Milestone RL1" below | timings before and after | done |
 | ST1 | Swipe trail: none on chakra layouts; a smoothed, thicker stroke in a quiet themed colour the user can change (see "Milestone ST1") | "Milestone ST1" below | tests; on device | done |
+| CI1 | Fewer CI runs: build each thing once, run only what changed (see "Milestone CI1") | "Milestone CI1" below | the workflow list after; timings | todo |
 | AC1 | Inventory of all third-party material and its licences, for the acknowledgements (see "Milestone AC1") | "Milestone AC1" below | inventory file; CI check | todo |
 | JA1 | Japanese as a 12-key flick keyboard: the standard Japanese phone layout and directions, keeping all of lipika's extras (see "Milestone JA1") | "Milestone JA1" below | tests; on device | todo |
 | JP1 | Japanese font: BIZ UDGothic, with a small subset of BabelStone Han for the 16 rare kana and ideographs (see "Milestone JP1") | "Milestone JP1" below | coverage test; on device | todo |
@@ -561,6 +562,17 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 6. **Secrets script:** the session cannot and must not hold secret values. Add `scripts/set-secrets.sh` for the user to run on their own computer after recreating the repos: it reads the key files from a folder the user names and sets every secret of every repo with `gh secret set` (the checklist in one command).
 7. `CLAUDE.md`'s "Lipika repositories" section is rewritten for this flow (with the user's approval of the wording).
 8. Test the whole flow against a throwaway repo in the org before the real switch.
+
+## Milestone CI1: fewer CI runs (user decision, 25 Dec 2026)
+
+Policy: avoid unnecessary CI; add no new check unless the user asks.
+1. **Remove** the workshop's `android.yml` and `packs.yml`: Stage android and Stage packs build and test the same code from `publish/`. Move anything only they check (the Graphite test, pack validation) into the matching Stage workflow if it is not there already.
+2. **Stage runs per tree:** each Stage workflow runs only when its own `publish/<repo>/` (or its own workflow file) changes, not on any change under `publish/`.
+3. **Release-time or manual only:** `reproducible.yml`, `fdroid.yml`, `linux.yml` and `web.yml` run on `workflow_dispatch` and when their own folders change (`linux/`, `web/`, `fdroid/`), not on core or pack changes. Reproducible also runs on a version-raising commit (release), outside the release path.
+4. **Delete** `han-subset.yml` once the subset is committed (JP1).
+5. **Public repos build and release only:** core's CI drops the full test suite already run by Stage core (keep a build check and the release job); android and packs keep build, sign, release and the pack page.
+6. Keep as they are: workshop CI (Rust checks and tests), Generate, Lock file, Publish, builder Pages, Community pack.
+7. Report the new list and the time from a workshop push to a release before and after (with RL1).
 
 ## Milestone AC1: third-party inventory for the acknowledgements (user decision, 25 Dec 2026)
 
