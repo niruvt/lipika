@@ -39,6 +39,9 @@ import org.json.JSONObject
 
 object Status {
     const val OK = 0
+    const val ERROR = 1
+    const val NO_ENGINE = 4
+    const val PANIC = 5
 }
 
 object EventKind {

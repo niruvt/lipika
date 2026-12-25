@@ -612,7 +612,10 @@ impl Engine {
         let on = self.layout_settings().is_some_and(|s| s.learning);
         on && !self.settings.global.incognito
             && !self.field.no_learning
-            && self.field.purpose != FieldPurpose::Password
+            && matches!(
+                self.field.purpose,
+                FieldPurpose::Normal | FieldPurpose::Email | FieldPurpose::Url
+            )
     }
 
     fn learn_from(&mut self, before: &str, committed: &str) {
@@ -731,6 +734,7 @@ impl Engine {
         );
         let searching = typed && self.searching();
         let converting = !searching
+            && self.field.purpose != FieldPurpose::Password
             && self.converters.contains_key(&self.layout().id)
             && !matches!(
                 event,
@@ -1298,7 +1302,11 @@ impl Engine {
                 Vec::new()
             }
             Event::PickElement { key, index, .. } => self.pick_element(&key, index),
-            Event::TouchDown { id, x, y, t } => self.touch_down(id, x, y, t),
+            Event::TouchDown { id, x, y, t } => {
+                let mut out = self.confirm();
+                out.extend(self.touch_down(id, x, y, t));
+                out
+            }
             Event::TouchMove { id, x, y, .. } => self.touch_move(id, x, y),
             Event::TouchUp { id, .. } => self.touch_up(id),
             Event::TouchCancel { id, .. } => self.touch_cancel(id),
@@ -1385,6 +1393,9 @@ impl Engine {
     fn candidates(&self) -> Vec<suggest::Candidate> {
         if let Some(list) = self.choice_candidates() {
             return list;
+        }
+        if self.field.purpose == FieldPurpose::Password {
+            return Vec::new();
         }
         if let Some((committed, alternatives)) = &self.swipe_result {
             if self.before_cursor.ends_with(committed.as_str()) && !alternatives.is_empty() {
@@ -1496,6 +1507,7 @@ impl Engine {
         };
         let committed = format!("{top} ");
         self.swipe_result = Some((committed.clone(), words.collect()));
+        self.picking = true;
         vec![Action::Commit(committed), Action::StateChanged]
     }
 
@@ -1686,21 +1698,29 @@ impl Engine {
             return Vec::new();
         }
         self.active = at;
-        self.reset_layout_state();
-        vec![Action::StateChanged]
+        let mut out = self.reset_layout_state();
+        out.push(Action::StateChanged);
+        out
     }
 
-    fn next_layout(&mut self) {
+    fn next_layout(&mut self) -> Vec<Action> {
         self.active = (self.active + 1) % self.order.len();
-        self.reset_layout_state();
+        self.reset_layout_state()
     }
 
-    fn previous_layout(&mut self) {
+    fn previous_layout(&mut self) -> Vec<Action> {
         self.active = (self.active + self.order.len() - 1) % self.order.len();
-        self.reset_layout_state();
+        self.reset_layout_state()
     }
 
-    fn reset_layout_state(&mut self) {
+    fn reset_layout_state(&mut self) -> Vec<Action> {
+        let composing = !self.composing().is_empty();
+        self.reading.clear();
+        self.converting = None;
+        self.phys = None;
+        self.compose.clear();
+        self.swipes.clear();
+        self.swipe_result = None;
         self.screen = MAIN_SCREEN.to_string();
         self.previous = None;
         self.one_shot = false;
@@ -1711,6 +1731,11 @@ impl Engine {
         self.touch_hold = None;
         self.choice = None;
         self.deferred = None;
+        if composing {
+            vec![Action::FinishComposing]
+        } else {
+            Vec::new()
+        }
     }
 
     fn set_before_cursor(&mut self, text: &str) {

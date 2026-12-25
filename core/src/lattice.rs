@@ -146,7 +146,10 @@ impl Lattice {
         let [rows, cols] = sizes.as_slice() else {
             return Err(syntax(0));
         };
-        let mut matrix = Vec::with_capacity(rows.saturating_mul(*cols));
+        let Some(cells) = rows.checked_mul(*cols).filter(|n| *n <= source.len()) else {
+            return Err(syntax(0));
+        };
+        let mut matrix = Vec::with_capacity(cells);
         for (i, line) in lines {
             if line.is_empty() {
                 continue;
@@ -159,7 +162,7 @@ impl Lattice {
                 return Err(syntax(i));
             }
         }
-        if matrix.len() != rows * cols {
+        if matrix.len() != cells {
             return Err(syntax(rows + 1));
         }
         self.rows = *rows;

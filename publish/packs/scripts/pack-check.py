@@ -126,6 +126,10 @@ def check_folder(folder):
             except (UnicodeDecodeError, tomllib.TOMLDecodeError):
                 layout = None
             if isinstance(layout, dict):
+                layout_id = layout.get("id")
+                pack_id = source.get("id")
+                if not isinstance(layout_id, str) or (layout_id != pack_id and not layout_id.startswith(f"{pack_id}-")):
+                    problems.append(f"{folder.name}/{entry.name}: layout id {layout_id!r} must be the pack's id {pack_id!r} or start with {pack_id}-")
                 languages = layout.get("languages")
                 if not isinstance(languages, list) or not languages or not all(isinstance(x, str) and x for x in languages):
                     problems.append(f"{folder.name}/{entry.name}: [layout] needs languages, e.g. [\"mr\"], so labels use that language's letter forms (F1)")
@@ -295,8 +299,12 @@ def check(packs_dir, base=None, community=False):
     if community:
         sibling = Path(packs_dir).resolve().parent / "packs"
         official = {p.name for p in folders(sibling)} if sibling.is_dir() else set()
+    bundle_dir = bundles_dir(packs_dir)
+    bundle_ids = {p.stem for p in bundle_dir.glob("*.toml")} if bundle_dir.is_dir() else set()
     for folder in folders(packs_dir):
         found = check_folder(folder)
+        if folder.name in bundle_ids:
+            found.append(f"{folder.name}: a bundle already has this id; choose another")
         if folder.name in official:
             found.append(f"{folder.name}: a project pack already has this id; choose another")
         problems += found

@@ -36,6 +36,7 @@ import android.inputmethodservice.InputMethodService
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.text.InputType
 import android.text.SpannableString
 import android.text.Spanned
@@ -75,6 +76,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
     override var layouts: List<LayoutInfo> = emptyList()
         private set
     private var generation = 0
+    private var lastRebuild = -REBUILD_GAP_MS
     private var emojiData: EmojiData? = null
     override var emojiProblem: String? = null
     private var emojiLoading = false
@@ -142,9 +144,10 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
             runCatching { Prefs.asset(this, "speech/und.tsv") }.onSuccess { created.addSpeechSource("und", it) }
             loadWords(created, Prefs.fromInfo(created.layoutInfo(), start.files))
             loadUserData(created)
+            created.state()
             created
         } catch (e: Exception) {
-            report(e)
+            Log.e(TAG, "loading: ${e.message ?: e}")
             return
         }
         handler.post { handOver(full, current) }
@@ -301,10 +304,14 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         val key = UserKey.get(this) ?: return
         val file = File(filesDir, UserKey.DATA_FILE)
         val blob = if (file.exists()) file.readBytes() else ByteArray(0)
-        if (engine.loadUserData(blob, key) != Status.OK) {
+        val status = engine.loadUserData(blob, key)
+        if (status == Status.ERROR) {
             Log.w(TAG, "learning data: ${engine.lastError()}")
             file.renameTo(File(filesDir, "${UserKey.DATA_FILE}.unreadable"))
             engine.loadUserData(ByteArray(0), key)
+        } else if (status != Status.OK) {
+            key.fill(0)
+            throw CoreException(status, engine.lastError())
         }
         key.fill(0)
     }
@@ -416,7 +423,8 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
     private fun purpose(type: Int): Int {
         val variation = type and InputType.TYPE_MASK_VARIATION
         return when (type and InputType.TYPE_MASK_CLASS) {
-            InputType.TYPE_CLASS_NUMBER -> FieldPurpose.NUMBER
+            InputType.TYPE_CLASS_NUMBER ->
+                if (variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD) FieldPurpose.PASSWORD else FieldPurpose.NUMBER
             InputType.TYPE_CLASS_PHONE -> FieldPurpose.PHONE
             InputType.TYPE_CLASS_TEXT -> when (variation) {
                 InputType.TYPE_TEXT_VARIATION_PASSWORD,
@@ -545,10 +553,17 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
 
     override fun report(error: Throwable) {
         Log.e(TAG, error.message ?: error.toString())
+        val dead = error is CoreException && (error.status == Status.PANIC || error.status == Status.NO_ENGINE)
+        val now = SystemClock.uptimeMillis()
+        if (dead && now - lastRebuild > REBUILD_GAP_MS) {
+            lastRebuild = now
+            handler.post { build() }
+        }
     }
 
     companion object {
         private const val TAG = "lipika"
+        private const val REBUILD_GAP_MS = 10_000L
         private const val DAY_MS = 86_400_000L
         private const val CONTEXT_CHARS = 256
         private val ENTER_LABELS = mapOf(

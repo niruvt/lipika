@@ -387,7 +387,18 @@ fn check_contents(manifest: &[u8], files: &[(&str, &[u8])]) -> Result<Pack, Vec<
         }
         if listed.role == PackRole::Layout {
             match crate::layout::parse_layout(bytes) {
-                Ok(parsed) => pack.layouts.push(parsed.value.id),
+                Ok(parsed) => {
+                    let id = parsed.value.id;
+                    if id != pack.id && !id.starts_with(&format!("{}-", pack.id)) {
+                        let m = Message::new(ids::PACK_LAYOUT_ID);
+                        errors.push(
+                            m.arg("path", *path)
+                                .arg("layout", &id)
+                                .arg("pack", &pack.id),
+                        );
+                    }
+                    pack.layouts.push(id);
+                }
                 Err(found) => errors.extend(found.into_iter().map(|m| m.arg("file", *path))),
             }
         }

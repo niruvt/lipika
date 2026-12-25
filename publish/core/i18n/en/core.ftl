@@ -83,6 +83,7 @@ pack-bad-signature = The language pack’s signature is not valid.
 pack-file-missing = The language pack lacks the file “{ $path }” its list names.
 pack-file-extra = The language pack holds the file “{ $path }”, which its list does not name.
 pack-hash-mismatch = The file “{ $path }” of the language pack has been changed.
+pack-layout-id = The layout “{ $layout }” in “{ $path }” must have the pack’s id “{ $pack }”, or start with “{ $pack }-”.
 pack-format-newer = The language pack needs layout format { $format }; this app reads format { $supported } at most.
 pack-placement-invalid = The shell file “{ $path }” of the language pack cannot be read, or its version differs from the pack’s.
 font-invalid = “{ $file }” is not a TrueType or OpenType font that lipika can read.

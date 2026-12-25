@@ -81,11 +81,11 @@ impl Store {
         let key = (reading.to_string(), text.to_string());
         bump(
             self.conversions
-                .entry(key)
+                .entry(key.clone())
                 .or_insert(Usage { count: 0, day }),
             day,
         );
-        prune(&mut self.conversions, LEARNED_CONVERSIONS_MAX, day);
+        prune(&mut self.conversions, LEARNED_CONVERSIONS_MAX, day, &key);
     }
 
     pub fn conversion_count(&self, reading: &str, text: &str) -> u32 {
@@ -98,22 +98,25 @@ impl Store {
     }
 
     pub fn learn_word(&mut self, word: &str, day: u32) {
+        let key = crate::text::word_form(word);
         bump(
             self.words
-                .entry(crate::text::word_form(word))
+                .entry(key.clone())
                 .or_insert(Usage { count: 0, day }),
             day,
         );
-        prune(&mut self.words, LEARNED_WORDS_MAX, day);
+        prune(&mut self.words, LEARNED_WORDS_MAX, day, &key);
     }
 
     pub fn learn_suffix(&mut self, stem: &str, suffix: &str, day: u32) {
         let key = (stem.to_string(), suffix.to_string());
         bump(
-            self.suffixes.entry(key).or_insert(Usage { count: 0, day }),
+            self.suffixes
+                .entry(key.clone())
+                .or_insert(Usage { count: 0, day }),
             day,
         );
-        prune(&mut self.suffixes, LEARNED_SUFFIXES_MAX, day);
+        prune(&mut self.suffixes, LEARNED_SUFFIXES_MAX, day, &key);
     }
 
     pub fn learn_bigram(&mut self, first: &str, second: &str, day: u32) {
@@ -122,10 +125,12 @@ impl Store {
             crate::text::word_form(second),
         );
         bump(
-            self.bigrams.entry(key).or_insert(Usage { count: 0, day }),
+            self.bigrams
+                .entry(key.clone())
+                .or_insert(Usage { count: 0, day }),
             day,
         );
-        prune(&mut self.bigrams, LEARNED_BIGRAMS_MAX, day);
+        prune(&mut self.bigrams, LEARNED_BIGRAMS_MAX, day, &key);
     }
 
     pub fn use_recent(&mut self, emoji: &str) {
@@ -319,14 +324,16 @@ fn score(u: &Usage, today: u32) -> u64 {
     u64::from(u.count) * AGE_DAYS * 1000 / (AGE_DAYS + age)
 }
 
-fn prune<K: Ord + Clone>(map: &mut BTreeMap<K, Usage>, limit: usize, today: u32) {
+fn prune<K: Ord + Clone>(map: &mut BTreeMap<K, Usage>, limit: usize, today: u32, keep: &K) {
     if map.len() <= limit {
         return;
     }
     let mut ranked: Vec<(K, Usage)> = std::mem::take(map).into_iter().collect();
     ranked.sort_by(|a, b| {
-        score(&b.1, today)
-            .cmp(&score(&a.1, today))
+        (b.0 == *keep)
+            .cmp(&(a.0 == *keep))
+            .then(score(&b.1, today).cmp(&score(&a.1, today)))
+            .then(b.1.day.cmp(&a.1.day))
             .then(a.0.cmp(&b.0))
     });
     ranked.truncate(limit);

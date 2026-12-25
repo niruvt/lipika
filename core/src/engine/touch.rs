@@ -275,6 +275,18 @@ impl Engine {
             return Vec::new();
         };
         let mut actions = vec![Action::Feedback(Feedback::KeyTap)];
+        if key.action == Some(KeyAction::Modify) {
+            let mark = key
+                .array
+                .as_ref()
+                .and_then(|a| a.elements.get(usize::from(index)))
+                .filter(|m| !m.is_empty())
+                .cloned();
+            if let Some(mark) = mark {
+                actions.extend(self.modify(Some(&mark)));
+            }
+            return actions;
+        }
         if let Some(output) = chakra::element_output(key, index) {
             actions.push(Action::Commit(output));
             self.end_one_shot(&mut actions);
@@ -333,12 +345,14 @@ impl Engine {
             }
             KeyAction::Space => vec![Action::Commit(" ".to_string())],
             KeyAction::NextLayout => {
-                self.next_layout();
-                vec![Action::StateChanged]
+                let mut out = self.next_layout();
+                out.push(Action::StateChanged);
+                out
             }
             KeyAction::PreviousLayout => {
-                self.previous_layout();
-                vec![Action::StateChanged]
+                let mut out = self.previous_layout();
+                out.push(Action::StateChanged);
+                out
             }
             KeyAction::NextInputMethod => vec![Action::NextInputMethod],
             KeyAction::Layouts => vec![Action::ShowLayouts],

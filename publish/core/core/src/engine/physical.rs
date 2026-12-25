@@ -393,7 +393,7 @@ impl Engine {
         }
     }
 
-    fn confirm(&mut self) -> Vec<Action> {
+    pub(super) fn confirm(&mut self) -> Vec<Action> {
         let Some(p) = self.phys.take() else {
             return Vec::new();
         };
