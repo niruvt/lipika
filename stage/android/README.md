@@ -36,9 +36,9 @@ License, version 3 or (at your option) any later version, as stated above.
 
 lipika is a free keyboard that can type any script in Unicode. This is its Android app.
 
-Each language gets a keyboard that suits its writing. You can tap letters one by one, slide from a key to open a wheel of related characters, or swipe through a whole word. Japanese is typed in kana and converted to kanji. As you type, a strip above the keys offers whole words, endings and corrections.
+Each language gets a keyboard that suits its writing. You can tap letters one by one, slide from a key to open a wheel of related characters, or swipe through a whole word. 日本語 (Japanese) is typed in かな (kana) and converted to 漢字 (kanji). As you type, a strip above the keys offers whole words, endings and corrections.
 
-<img src="docs/images/japanese.svg" width="230" alt="The Japanese keyboard with a wheel open around は. A finger has slid to ひ. After lifting, the text reads ゆうひ and the strip offers 夕日 and other ways to write it."> <img src="docs/images/kashur.svg" width="230" alt="The Kashur keyboard with a wheel open around ک. A finger has slid to کٲ. After lifting, the text reads کٲ and the strip offers کٲشُر."> <img src="docs/images/wheel.svg" width="230" alt="The Marathi keyboard with a wheel open around ठ. A finger has slid to ठी. After lifting, the text reads मराठी and the strip offers longer words and endings."> <img src="docs/images/swipe.svg" width="230" alt="The English keyboard with a line swiped through h, e, l and o. The text reads hello, and the strip offers help and other words.">
+<img src="docs/images/japanese.svg" width="230" alt="The 日本語 (Japanese) keyboard with a wheel open around は. A finger has slid to ひ. After lifting, the text reads ゆうひ and the strip offers 夕日 and other ways to write it."> <img src="docs/images/kashur.svg" width="230" alt="The کٲشُر (Kashur) keyboard with a wheel open around ک. A finger has slid to کٲ. After lifting, the text reads کٲ and the strip offers کٲشُر."> <img src="docs/images/wheel.svg" width="230" alt="The मराठी (Marathi) keyboard with a wheel open around ठ. A finger has slid to ठी. After lifting, the text reads मराठी and the strip offers longer words and endings."> <img src="docs/images/swipe.svg" width="230" alt="The English keyboard with a line swiped through h, e, l and o. The text reads hello, and the strip offers help and other words.">
 
 [![Number of language packs](https://lipika-keyboard.github.io/packs/packs.svg)](https://lipika-keyboard.github.io/packs/)
 
@@ -56,10 +56,10 @@ You need Android 5.0 or later.
    |---|---|
    | `lipika-v…` | None; you add the ones you want from the [pack page](https://lipika-keyboard.github.io/packs/) |
    | `lipika-indic-…` | The languages of the two groups below together |
-   | `lipika-indo-aryan-…` | Languages of northern and western India, such as Bangla, Hindi, Kashur, Marathi and Urdu, with English |
-   | `lipika-dravidian-…` | Kannada, Malayalam, Tamil and Telugu, with English |
-   | `lipika-marathi-app-…` | Marathi |
-   | `lipika-ripika-…` | Japanese |
+   | `lipika-indo-aryan-…` | Languages of northern and western India, such as বাংলা (Bangla), हिंदी (Hindi), کٲشُر (Kashur), मराठी (Marathi) and اردو (Urdu), with English |
+   | `lipika-dravidian-…` | ಕನ್ನಡ (Kannada), മലയാളം (Malayalam), தமிழ் (Tamil) and తెలుగు (Telugu), with English |
+   | `lipika-marathi-app-…` | मराठी (Marathi) |
+   | `lipika-ripika-…` | 日本語 (Japanese) |
 
 2. Open the file on your phone. Android asks you to allow installing from your browser or file manager the first time.
 3. Open the app and tap **Enable the keyboard**, then **Choose the keyboard**.
@@ -68,7 +68,7 @@ You can add or remove languages later, whichever file you start with.
 
 ## Learn to use it
 
-The [user guide](https://lipika-keyboard.github.io/android/) covers typing, numbers and mathematics, suggestions, settings and language packs. There are short guides for [Kashur](https://lipika-keyboard.github.io/android/kashur.html) and [Japanese](https://lipika-keyboard.github.io/android/japanese.html) ([日本語](https://lipika-keyboard.github.io/android/ja.html)).
+The [user guide](https://lipika-keyboard.github.io/android/) covers typing, numbers and mathematics, suggestions, settings and language packs. There are short guides for [کٲشُر](https://lipika-keyboard.github.io/android/kashur.html) (Kashur) and [日本語](https://lipika-keyboard.github.io/android/ja.html) (Japanese), which you can also read [in English](https://lipika-keyboard.github.io/android/japanese.html).
 
 ## Reporting a problem
 
@@ -87,7 +87,7 @@ The [user guide](https://lipika-keyboard.github.io/android/) covers typing, numb
 
 ## Credits and licence
 
-The wheel comes from Swarachakra, a keyboard created at the Industrial Design Centre, IIT Bombay.
+The wheel comes from स्वरचक्र (Swarachakra), a keyboard created at the Industrial Design Centre, IIT Bombay.
 
 lipika's code is written by Claude, an AI model made by Anthropic. The maintainer decides what the keyboard does and tests it in daily use, but no person is known to have reviewed the code.
 

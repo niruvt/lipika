@@ -38,7 +38,7 @@ This is a web page for making a keyboard for your language, whichever script it 
 
 ## Make a keyboard
 
-1. Enter your language's code, such as `kok` for Konkani, and press **Fetch characters**. The builder looks up the language's letters in Unicode's CLDR data and guesses its script.
+1. Enter your language's code, such as `kok` for कोंकणी (Konkani), and press **Fetch characters**. The builder looks up the language's letters in Unicode's CLDR data and guesses its script.
 2. Look through the characters and add or remove what you need. Fill in a pack id, in lowercase letters and hyphens, and the language's name.
 3. Choose a template:
    - **Varga** is for Indian scripts: one key per consonant, with the vowels on a wheel around it.

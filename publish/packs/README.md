@@ -54,7 +54,7 @@ You don't have to be a programmer. The packs are plain text files.
 
 **Your language isn't here.** Any language with characters in Unicode can have a pack. Make a keyboard with the [builder](https://lipika-keyboard.github.io/builder/) in your browser and press **Share with everyone**. For more control, follow [Making a pack by hand](docs/making-a-pack.md).
 
-**You have a word list.** Many languages still need one, among them Kannada, Kashur, Korean, Odia and Punjabi. Its licence must allow it to be shared together with software under the GPL, version 3.
+**You have a word list.** Many languages still need one, among them ಕನ್ನಡ (Kannada), کٲشُر (Kashur), 한국어 (Korean), ଓଡ଼ିଆ (Odia) and ਪੰਜਾਬੀ (Punjabi). Its licence must allow it to be shared together with software under the GPL, version 3.
 
 ## In this repository
 

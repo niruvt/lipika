@@ -110,15 +110,15 @@ The parser is strict. An unknown field is an error, and so is a reference to som
 | `short_name` | | One to three letters for small labels. The first letter of `name` if left out. |
 | `direction` | | `ltr` or `rtl`. If left out, it follows from the first letter on the `main` screen that has a direction. |
 | `backspace` | | A [backspace mode](engine.md#backspace). Left out, it follows from the script. |
-| `virama` | | `"visible"` if the script always shows its virama instead of joining consonants, as in Tamil |
+| `virama` | | `"visible"` if the script always shows its virama instead of joining consonants, as in தமிழ் (Tamil) |
 | `swipe_allowed` | | `true` to allow swipe typing. While the user has it on, wheels are off, because both use the same gesture. |
 | `word_sources` | | Word lists, as `{ file, format, role }`. See [Data files](data-files.md#word-lists). |
 | `conversion` | | `{ engine, sources }`, for languages typed by their reading. See [Data files](data-files.md#conversion-tables). |
 
 Two more settings stand outside `[layout]`, for scripts that need them:
 
-- **`[word_final]`** gives letters that change at the end of a word. In Kashur, `"ی" = "ے"` turns a final ی into ے. The change is made when a space, a line break or punctuation follows. If several entries match, the longest wins.
-- **`prebase = ["เ", "แ"]`**, at the top of the file, lists vowels that are written before their consonant but typed after it, as in Thai and Lao. The engine puts them in front.
+- **`[word_final]`** gives letters that change at the end of a word. In کٲشُر (Kashur), `"ی" = "ے"` turns a final ی into ے. The change is made when a space, a line break or punctuation follows. If several entries match, the longest wins.
+- **`prebase = ["เ", "แ"]`**, at the top of the file, lists vowels that are written before their consonant but typed after it, as in ไทย (Thai) and ລາວ (Lao). The engine puts them in front.
 
 A top-level `version = N` is allowed and ignored, so that packs can number their files.
 
@@ -252,7 +252,7 @@ This class takes a word that ends in `ा`, removes that, and adds `्या` a
 | `condition` | The word must end in one of these. Left out, any word fits. |
 | `strip`, `add` | What to remove from the end of the word, and what to put there before the ending |
 | `endings` | The endings, most common first |
-| `starts` | Instead of `endings`: accept anything that begins with one of these. Used to recognise words, and for kana after kanji. |
+| `starts` | Instead of `endings`: accept anything that begins with one of these. Used to recognise words, and for かな (kana) after 漢字 (kanji). |
 | `applies_to_all` | `true` to use the class for every word. Otherwise only for words whose list entry names it. |
 | `attached` | `false` to recognise the endings without offering them |
 

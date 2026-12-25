@@ -48,9 +48,9 @@ License, version 3 or (at your option) any later version, as stated above.
     <p class="actions"><a class="button" href="https://github.com/lipika-keyboard/android/releases/latest">Download for Android</a> <a href="#install">How to install</a></p>
   </div>
   <div class="trio">
-    <img src="images/japanese.svg" alt="The Japanese keyboard. A wheel is open around は with its row of kana, and a finger has slid to ひ. After lifting, the text reads ゆうひ and the strip offers 夕日 and other ways to write it.">
-    <img src="images/kashur.svg" alt="The Kashur keyboard. A wheel is open around ک with its twelve vowel forms, and a finger has slid to کٲ. After lifting, the text reads کٲ and the strip offers کٲشُر.">
-    <img src="images/wheel.svg" alt="The Marathi keyboard. A wheel is open around ठ with its ten vowel forms, and a finger has slid to ठी. After lifting, the text reads मराठी and the strip offers longer words and endings.">
+    <img src="images/japanese.svg" alt="The 日本語 (Japanese) keyboard. A wheel is open around は with its row of かな (kana), and a finger has slid to ひ. After lifting, the text reads ゆうひ and the strip offers 夕日 and other ways to write it.">
+    <img src="images/kashur.svg" alt="The کٲشُر (Kashur) keyboard. A wheel is open around ک with its twelve vowel forms, and a finger has slid to کٲ. After lifting, the text reads کٲ and the strip offers کٲشُر.">
+    <img src="images/wheel.svg" alt="The मराठी (Marathi) keyboard. A wheel is open around ठ with its ten vowel forms, and a finger has slid to ठी. After lifting, the text reads मराठी and the strip offers longer words and endings.">
     <img src="images/swipe.svg" alt="The English keyboard with a line swiped through h, e, l and o. The text reads hello, and the strip offers help and other words.">
   </div>
 </header>
@@ -63,9 +63,9 @@ License, version 3 or (at your option) any later version, as stated above.
     <li><a href="#typing">Tap and slide</a></li>
     <li><a href="#english">English</a></li>
     <li><a href="#indic">Indian scripts</a></li>
-    <li><a href="#kashur">Kashur</a></li>
-    <li><a href="#japanese">Japanese</a></li>
-    <li><a href="#korean">Korean</a></li>
+    <li><a href="#kashur"><span lang="ks" dir="rtl">کٲشُر</span> (Kashur)</a></li>
+    <li><a href="#japanese"><span lang="ja">日本語</span> (Japanese)</a></li>
+    <li><a href="#korean"><span lang="ko">한국어</span> (Korean)</a></li>
     <li><a href="#backspace">Fix mistakes</a></li>
     <li><a href="#suggestions">Suggestions</a></li>
     <li><a href="#numbers">Numbers and symbols</a></li>
@@ -84,8 +84,8 @@ License, version 3 or (at your option) any later version, as stated above.
 <section id="what">
 <h2>What it can do</h2>
 <ul>
-  <li><b>Type the way a script works.</b> Tap letters one by one, slide from a key to a wheel of related characters, or swipe through a whole word. Japanese is typed in kana and converted to kanji.</li>
-  <li><b>Keep many languages side by side.</b> There are <span data-packs>many</span> <a href="https://lipika-keyboard.github.io/packs/">language packs</a> so far, from Tamil, Urdu and Thai to historic scripts such as Brahmi and Sharada.</li>
+  <li><b>Type the way a script works.</b> Tap letters one by one, slide from a key to a wheel of related characters, or swipe through a whole word. <span lang="ja">日本語</span> (Japanese) is typed in <span lang="ja">かな</span> (kana) and converted to <span lang="ja">漢字</span> (kanji).</li>
+  <li><b>Keep many languages side by side.</b> There are <span data-packs>many</span> <a href="https://lipika-keyboard.github.io/packs/">language packs</a> so far, from <span lang="ta">தமிழ்</span> (Tamil), <span lang="ur" dir="rtl">اردو</span> (Urdu) and <span lang="th">ไทย</span> (Thai) to historic scripts such as 𑀩𑁆𑀭𑀸𑀳𑁆𑀫𑀻 (Brahmi) and 𑆯𑆳𑆫𑆢𑆳 (Sharada).</li>
   <li><b>Take on new ones.</b> A language is a small file that anyone can <a href="#make">make in a browser</a> and share. If its characters are in Unicode, lipika can type it.</li>
   <li><b>Help with words.</b> It suggests words and endings, and learns the ones you use.</li>
   <li><b>Write mathematics.</b> Symbols, Greek and letter styles have a keyboard of their own, with search.</li>
@@ -102,14 +102,14 @@ License, version 3 or (at your option) any later version, as stated above.
     <tr><th>File</th><th>Languages inside</th></tr>
     <tr><td><code>lipika-v…</code></td><td>None. You <a href="#packs">add the ones you want</a>.</td></tr>
     <tr><td><code>lipika-indic-…</code></td><td>The languages of the two groups below together</td></tr>
-    <tr><td><code>lipika-indo-aryan-…</code></td><td>Languages of northern and western India, such as Bangla, Hindi, Kashur, Marathi and Urdu, with English</td></tr>
-    <tr><td><code>lipika-dravidian-…</code></td><td>Kannada, Malayalam, Tamil and Telugu, with English</td></tr>
-    <tr><td><code>lipika-marathi-app-…</code></td><td>Marathi</td></tr>
-    <tr><td><code>lipika-ripika-…</code></td><td>Japanese</td></tr>
+    <tr><td><code>lipika-indo-aryan-…</code></td><td>Languages of northern and western India, such as <span lang="bn">বাংলা</span> (Bangla), <span lang="hi">हिंदी</span> (Hindi), <span lang="ks" dir="rtl">کٲشُر</span> (Kashur), <span lang="mr">मराठी</span> (Marathi) and <span lang="ur" dir="rtl">اردو</span> (Urdu), with English</td></tr>
+    <tr><td><code>lipika-dravidian-…</code></td><td><span lang="kn">ಕನ್ನಡ</span> (Kannada), <span lang="ml">മലയാളം</span> (Malayalam), <span lang="ta">தமிழ்</span> (Tamil) and <span lang="te">తెలుగు</span> (Telugu), with English</td></tr>
+    <tr><td><code>lipika-marathi-app-…</code></td><td><span lang="mr">मराठी</span> (Marathi)</td></tr>
+    <tr><td><code>lipika-ripika-…</code></td><td><span lang="ja">日本語</span> (Japanese)</td></tr>
   </table></div></li>
   <li><p>Open the downloaded file. The first time, Android asks you to allow installing apps from your browser or file manager.</p></li>
   <li><p>Open the app and tap <b>Enable the keyboard</b>. Android shows its list of keyboards; switch lipika on. Android warns about every keyboard you add this way; see <a href="#privacy">Privacy</a> for what lipika does with your typing.</p></li>
-  <li><p>Go back to the app and tap <b>Choose the keyboard</b>, then pick lipika. An app that comes with languages has a name of its own, such as लिपिका or リピカ.</p></li>
+  <li><p>Go back to the app and tap <b>Choose the keyboard</b>, then pick lipika. An app that comes with languages has a name of its own, such as <span lang="mr">लिपिका</span> (Lipika) or <span lang="ja">リピカ</span> (Ripika).</p></li>
 </ol>
 <p>Whichever file you start with, you can add and remove languages later.</p>
 </section>
@@ -119,7 +119,7 @@ License, version 3 or (at your option) any later version, as stated above.
 <p><b>Tap</b> a key to type what it shows.</p>
 <p><b>Press and slide</b> on a key that holds more than one character. A wheel opens around your finger. Slide towards the one you want and lift. You don't have to wait for the wheel to appear.</p>
 <p>Near the edge of the keyboard, the wheel opens further in so that you can read all of it. Slide from the key as usual; only the direction from where your finger started counts.</p>
-<p>What the wheel holds depends on the script: vowel signs in Indian languages, a row of kana in Japanese, syllables in Korean, or related punctuation. The directions stay the same, so after a while you can type without looking.</p>
+<p>What the wheel holds depends on the script: vowel signs in Indian languages, a row of <span lang="ja">かな</span> (kana) in <span lang="ja">日本語</span> (Japanese), syllables in <span lang="ko">한국어</span> (Korean), or related punctuation. The directions stay the same, so after a while you can type without looking.</p>
 <p>If you change your mind, slide back to the middle and lift. You get what a tap gives.</p>
 <p>A darker key opens another screen or does something other than type, such as backspace.</p>
 </section>
@@ -139,60 +139,60 @@ License, version 3 or (at your option) any later version, as stated above.
 <section id="indic">
 <h2>Indian scripts</h2>
 <p>Each consonant has a key, and its wheel holds the vowel signs. Press <span lang="mr">ठ</span>, slide to the right, and one stroke has typed <span lang="mr">ठी</span>. As soon as you lift, the strip above the keys offers words that go on from there.</p>
-<p>In Marathi, the halant is at the top and the signs follow clockwise. Every consonant has them in the same places:</p>
+<p>In <span lang="mr">मराठी</span> (Marathi), the <span lang="mr">हलन्त</span> (halant) is at the top and the signs follow clockwise. Every consonant has them in the same places:</p>
 <p class="run" lang="mr"><span>ठ्</span><span>ठा</span><span>ठि</span><span>ठी</span><span>ठु</span><span>ठू</span><span>ठे</span><span>ठै</span><span>ठो</span><span>ठौ</span></p>
 <p>For a vowel that stands alone, press <span lang="mr">अ</span> and slide the same way. Marks such as <span lang="mr">ं</span> and <span lang="mr">ः</span> have their own keys at the side.</p>
-<p>The examples here are in Marathi. The other languages whose scripts descend from Brahmi work alike, with their own letters and a few different keys.</p>
+<p>The examples here are in <span lang="mr">मराठी</span> (Marathi). The other languages whose scripts descend from 𑀩𑁆𑀭𑀸𑀳𑁆𑀫𑀻 (Brahmi) work alike, with their own letters and a few different keys.</p>
 <h3>Join consonants</h3>
 <div class="split">
 <div>
-<p>To type <span lang="mr">स्त</span>, press <span lang="mr">स</span> and slide <b>up</b> to the halant. The keys now show how each consonant looks when joined to <span lang="mr">स्</span>. Tap <span lang="mr">स्त</span>, or press it and slide to add a vowel.</p>
+<p>To type <span lang="mr">स्त</span>, press <span lang="mr">स</span> and slide <b>up</b> to the <span lang="mr">हलन्त</span>. The keys now show how each consonant looks when joined to <span lang="mr">स्</span>. Tap <span lang="mr">स्त</span>, or press it and slide to add a vowel.</p>
 <p>You can keep joining: slide up again for a third consonant.</p>
 <p>Some common conjuncts, such as <span lang="mr">क्ष</span>, <span lang="mr">ज्ञ</span> and <span lang="mr">श्र</span>, have keys of their own.</p>
 </div>
-<img src="images/conjunct.svg" alt="The Marathi keyboard after typing नमस्. Every consonant key shows its conjunct with स्, and स्त is circled.">
+<img src="images/conjunct.svg" alt="The मराठी (Marathi) keyboard after typing नमस्. Every consonant key shows its conjunct with स्, and स्त is circled.">
 </div>
-<h3>Forms of र, and the nukta</h3>
+<h3>Forms of र, and the <span lang="mr">नुक्ता</span> (nukta)</h3>
 <p>The darker keys near the bottom change the next letter you type. Tap one, and the keyboard shows the changed letters. Pick one and the keyboard returns to normal.</p>
 <div class="scroll"><table>
   <tr><th>Key</th><th>What it does</th><th>Example</th></tr>
   <tr><td lang="mr">◌्र</td><td>Adds र after the consonant</td><td lang="mr">क → क्र</td></tr>
   <tr><td lang="mr">र्◌</td><td>Puts र before the consonant</td><td lang="mr">म → र्म</td></tr>
-  <tr><td lang="mr">र्‍◌</td><td>Eyelash र, in Marathi and Hindi</td><td lang="mr">य → र्‍य</td></tr>
+  <tr><td lang="mr">र्‍◌</td><td>Eyelash र, in <span lang="mr">मराठी</span> (Marathi) and <span lang="hi">हिंदी</span> (Hindi)</td><td lang="mr">य → र्‍य</td></tr>
   <tr><td lang="mr">◌़</td><td>Adds a dot. Hold the key to keep the dotted letters on screen, and tap it to go back.</td><td lang="mr">ज → ज़</td></tr>
 </table></div>
-<p>These keys vary with the script. Malayalam has a key for chillu letters instead, for example, and Tamil and Punjabi need none of them.</p>
+<p>These keys vary with the script. <span lang="ml">മലയാളം</span> (Malayalam) has a key for <span lang="ml">ചില്ല്</span> (chillu) letters instead, for example, and <span lang="ta">தமிழ்</span> (Tamil) and <span lang="pa">ਪੰਜਾਬੀ</span> (Punjabi) need none of them.</p>
 
 </section>
 
 <section id="kashur">
-<h2>Kashur</h2>
+<h2><span lang="ks" dir="rtl">کٲشُر</span> (Kashur)</h2>
 <div class="split">
 <div>
-<p>Kashur writes its vowels as marks around the letters, and each letter's wheel holds twelve of them, in the order of the primer. Press <span lang="ks" dir="rtl">ک</span> and slide up and to the right for <span lang="ks" dir="rtl">کٲ</span>.</p>
+<p><span lang="ks" dir="rtl">کٲشُر</span> (Kashur) writes its vowels as marks around the letters, and each letter's wheel holds twelve of them, in the order of the primer. Press <span lang="ks" dir="rtl">ک</span> and slide up and to the right for <span lang="ks" dir="rtl">کٲ</span>.</p>
 <p>At the end of a word, letters that change their shape are corrected when you type a space.</p>
-<p><a href="kashur.html">Typing in Kashur</a> goes through it step by step.</p>
+<p><a href="kashur.html">Typing in <span lang="ks" dir="rtl">کٲشُر</span> (Kashur)</a> goes through it step by step.</p>
 </div>
-<img src="images/kashur.svg" alt="The Kashur keyboard with a wheel open around ک. A finger has slid to کٲ. After lifting, the text reads کٲ and the strip offers کٲشُر.">
+<img src="images/kashur.svg" alt="The کٲشُر (Kashur) keyboard with a wheel open around ک. A finger has slid to کٲ. After lifting, the text reads کٲ and the strip offers کٲشُر.">
 </div>
 </section>
 
 <section id="japanese">
-<h2>Japanese</h2>
+<h2><span lang="ja">日本語</span> (Japanese)</h2>
 <div class="split">
 <div>
-<p>Each key holds one row of kana. A tap on <span lang="ja">か</span> types that kana; slide for <span lang="ja">き</span>, <span lang="ja">く</span>, <span lang="ja">け</span> and <span lang="ja">こ</span>. The keys <span lang="ja">゛</span>, <span lang="ja">゜</span> and <span lang="ja">小</span> change the next kana to its voiced, half-voiced or small form.</p>
-<p>While you type, the strip already shows kanji for the reading: after <span lang="ja">さくら</span> it offers <span lang="ja">桜</span>, and a tap takes it.</p>
-<p>For a whole sentence, press space. <span lang="ja">さくらがさきました</span> becomes <span lang="ja">桜が咲きました</span>. Press space again, or tap the strip, for another choice. Enter accepts.</p>
+<p>Each key holds one row of <span lang="ja">かな</span> (kana). A tap on <span lang="ja">か</span> types that <span lang="ja">かな</span>; slide for <span lang="ja">き</span>, <span lang="ja">く</span>, <span lang="ja">け</span> and <span lang="ja">こ</span>. The keys <span lang="ja">゛</span>, <span lang="ja">゜</span> and <span lang="ja">小</span> change the next <span lang="ja">かな</span> to its voiced, half-voiced or small form.</p>
+<p>While you type, the strip already shows <span lang="ja">漢字</span> (kanji) for the reading: after <span lang="ja">さくら</span> (sakura) it offers <span lang="ja">桜</span>, and a tap takes it.</p>
+<p>For a whole sentence, press space. <span lang="ja">さくらがさきました</span> (sakura ga sakimashita, the cherry trees have bloomed) becomes <span lang="ja">桜が咲きました</span>. Press space again, or tap the strip, for another choice. Enter accepts.</p>
 <p>A longer phrase is converted in parts. In the strip, <b>◂</b> and <b>▸</b> move between the parts, and <b>⇤</b> and <b>⇥</b> make the current part shorter or longer.</p>
-<p><a href="japanese.html">Typing in Japanese</a> goes through it step by step, also <a href="ja.html" hreflang="ja">in Japanese</a>.</p>
+<p><a href="japanese.html">Typing in <span lang="ja">日本語</span> (Japanese)</a> goes through it step by step. You can also read it in <a href="ja.html" lang="ja" hreflang="ja">日本語</a> (Japanese).</p>
 </div>
-<img src="images/japanese-kanji.svg" alt="The Japanese keyboard with さくらがさきました typed and a finger on the space bar. Below, the text has become 桜が咲きました.">
+<img src="images/japanese-kanji.svg" alt="The 日本語 (Japanese) keyboard with さくらがさきました typed and a finger on the space bar. Below, the text has become 桜が咲きました.">
 </div>
 </section>
 
 <section id="korean">
-<h2>Korean</h2>
+<h2><span lang="ko">한국어</span> (Korean)</h2>
 <p>Press a consonant and slide to its vowel: <span lang="ko">ㅎ</span> gives <span lang="ko">하</span>, <span lang="ko">허</span>, <span lang="ko">호</span> and the rest. For a final consonant, tap <span lang="ko">받침</span> and then the consonant, and it joins the syllable: <span lang="ko">하</span> becomes <span lang="ko">한</span>. Tap <span lang="ko">ㅘ</span> first for compound vowels, or <span lang="ko">ㄲ</span> for doubled consonants.</p>
 </section>
 
@@ -201,10 +201,10 @@ License, version 3 or (at your option) any later version, as stated above.
 <div class="split">
 <div>
 <p><b>Tap ⌫ once</b> to remove the last letter together with its signs.</p>
-<p>If the last letter is an Indian conjunct you built, the keyboard asks how much to keep. After <span lang="mr">नमस्ते</span> you can go back to <span lang="mr">नमस्त</span>, <span lang="mr">नमस्</span>, <span lang="mr">नमस</span> or <span lang="mr">नम</span>. <b>⌫</b> removes the whole conjunct, and <b>Keep</b> leaves the word as it was.</p>
+<p>If the last letter is an Indian conjunct you built, the keyboard asks how much to keep. After <span lang="mr">नमस्ते</span> (namaste) you can go back to <span lang="mr">नमस्त</span>, <span lang="mr">नमस्</span>, <span lang="mr">नमस</span> or <span lang="mr">नम</span>. <b>⌫</b> removes the whole conjunct, and <b>Keep</b> leaves the word as it was.</p>
 <p><b>Tap ⌫ quickly</b> several times to remove one character at a time, without being asked.</p>
 <p><b>Hold ⌫</b> to keep deleting.</p>
-<p>In Kannada and Punjabi, a tap always removes the whole conjunct.</p>
+<p>In <span lang="kn">ಕನ್ನಡ</span> (Kannada) and <span lang="pa">ਪੰਜਾਬੀ</span> (Punjabi), a tap always removes the whole conjunct.</p>
 </div>
 <img src="images/backspace.svg" alt="After one tap on backspace, the keyboard offers नम, नमस, नमस् and नमस्त, with a backspace key and a Keep key below.">
 </div>
@@ -215,7 +215,7 @@ License, version 3 or (at your option) any later version, as stated above.
 <div class="split">
 <div>
 <p>The strip above the keys offers words as you type. Tap one to use it.</p>
-<p>Suggestions that start with <b>+</b> are endings. After <span lang="mr">घर</span>, tap <span lang="mr">+ला</span> and the word becomes <span lang="mr">घराला</span>, with the stem changed as the grammar needs. Marathi and Hindi have endings.</p>
+<p>Suggestions that start with <b>+</b> are endings. After <span lang="mr">घर</span> (ghar, house), tap <span lang="mr">+ला</span> and the word becomes <span lang="mr">घराला</span> (gharālā), with the stem changed as the grammar needs. <span lang="mr">मराठी</span> (Marathi) and <span lang="hi">हिंदी</span> (Hindi) have endings.</p>
 <p>lipika adds a space after a word you pick and marks it with a colour. If you type a full stop or comma next, the space goes away. Backspace removes just the space.</p>
 <p>The keyboard also learns the words you use, and suggests them first.</p>
 </div>
@@ -232,7 +232,7 @@ License, version 3 or (at your option) any later version, as stated above.
 <p>In English, this screen has digits and common symbols, and <b>&lt;~+</b> opens more of them.</p>
 <p>In Indian languages and many others, the digits sit in the middle, and the darker keys around them each open a group: brackets, currency signs, quotation marks and so on. The digits are those of the script; for 0 to 9, switch to English.</p>
 </div>
-<img src="images/numbers.svg" alt="The numbers screen of the Marathi keyboard, with the digits १ to ० in the middle and keys for groups of symbols around them.">
+<img src="images/numbers.svg" alt="The numbers screen of the मराठी (Marathi) keyboard, with the digits १ to ० in the middle and keys for groups of symbols around them.">
 </div>
 <p>The enter key shows what it will do in the app you are using: <b>Go</b>, <b>Search</b>, <b>Send</b>, <b>Next</b> or <b>Done</b>. Where you can write several lines, hold it to start a new line instead.</p>
 </section>
@@ -245,7 +245,7 @@ License, version 3 or (at your option) any later version, as stated above.
   <li>Hold a symbol to see its variants, if it has any.</li>
   <li>Tap <b>⌕</b> to search by the symbol's English name, such as <i>integral</i>.</li>
 </ul>
-<p>Every language has this keyboard except Japanese and Korean.</p>
+<p>Every language has this keyboard except <span lang="ja">日本語</span> (Japanese) and <span lang="ko">한국어</span> (Korean).</p>
 </section>
 
 <section id="emoji">
@@ -282,15 +282,15 @@ License, version 3 or (at your option) any later version, as stated above.
 <div class="scroll"><table>
   <tr><th>Setting</th><th>What it changes</th></tr>
   <tr><td>Word suggestions</td><td>Shows or hides the strip above the keys.</td></tr>
-  <tr><td>Swipe typing</td><td>Turns sliding through words on or off, in the languages that have it, such as English and Urdu.</td></tr>
+  <tr><td>Swipe typing</td><td>Turns sliding through words on or off, in the languages that have it, such as English and <span lang="ur" dir="rtl">اردو</span> (Urdu).</td></tr>
   <tr><td>Learn from my typing</td><td>Lets the keyboard remember your words. Needs Android 6.0 or later.</td></tr>
   <tr><td>Emoji key</td><td>Shows or hides the ☺ key.</td></tr>
   <tr><td>Vibrate on key press</td><td>A short vibration with each key.</td></tr>
   <tr><td>Quick backspace taps</td><td>How close together taps must be to count as quick. Raise it if you are asked what to keep too often.</td></tr>
   <tr><td>Colour theme</td><td>Twelve colour sets. On Android 12 and later, one of them follows your wallpaper. The colour of the line that follows a swipe is chosen here too.</td></tr>
-  <tr><td>Fonts</td><td>The font on the keys, for each script or language. Some packs, such as English, Marathi and Kashur, bring fonts to choose from, and you can add your own font file.</td></tr>
+  <tr><td>Fonts</td><td>The font on the keys, for each script or language. Some packs, such as English, <span lang="mr">मराठी</span> (Marathi) and <span lang="ks" dir="rtl">کٲشُر</span> (Kashur), bring fonts to choose from, and you can add your own font file.</td></tr>
   <tr><td>Keyboard height</td><td>Five sizes.</td></tr>
-  <tr><td>Delay before the chakra appears</td><td>The chakra is the wheel. A longer delay hides it when you type fast.</td></tr>
+  <tr><td>Delay before the chakra appears</td><td><span lang="mr">चक्र</span> (chakra) is the wheel. A longer delay hides it when you type fast.</td></tr>
   <tr><td>Keys you trust</td><td>The makers whose packs you chose to trust. Tap one to stop.</td></tr>
 </table></div>
 </section>
@@ -299,7 +299,7 @@ License, version 3 or (at your option) any later version, as stated above.
 <h2>Make a keyboard for your language</h2>
 <p>lipika isn't limited to the languages it comes with. The <a href="https://lipika-keyboard.github.io/builder/">builder</a> makes a pack in your browser, for any language with characters in Unicode. You don't need to write any code.</p>
 <ol>
-  <li><p>Type your language's code, such as <code>kok</code> for Konkani, and press <b>Fetch characters</b>. The builder looks up which characters the language uses. Correct the list if something is missing.</p></li>
+  <li><p>Type your language's code, such as <code>kok</code> for <span lang="kok">कोंकणी</span> (Konkani), and press <b>Fetch characters</b>. The builder looks up which characters the language uses. Correct the list if something is missing.</p></li>
   <li><p>Fill in the name and choose a template: <b>Varga</b> for Indian scripts with the vowel wheel, or <b>Alphabet</b> or <b>Hive</b> for scripts with one key per letter.</p></li>
   <li><p>Press <b>Build</b>. Drag keys onto each other to swap them.</p></li>
   <li><p>Press <b>Send to a friend</b> to save a pack you can install and pass on, or <b>Share with everyone</b> to publish it on the pack page through GitHub.</p></li>
@@ -318,7 +318,7 @@ License, version 3 or (at your option) any later version, as stated above.
 <section id="about">
 <h2>About</h2>
 <p>lipika is a keyboard system with one core for every script and platform. The core reads the language packs and decides what is typed, and this app connects it to Android. <a href="https://github.com/lipika-keyboard/core">Its page</a> says more about how it is built.</p>
-<p>The wheel comes from Swarachakra, a keyboard created at the Industrial Design Centre, IIT Bombay.</p>
+<p>The wheel comes from <span lang="mr">स्वरचक्र</span> (Swarachakra), a keyboard created at the Industrial Design Centre, IIT Bombay.</p>
 <p>lipika's code is written by Claude, an AI model made by Anthropic. The maintainer decides what the keyboard does and tests it in daily use, but no person is known to have reviewed the code.</p>
 <p>lipika is free software under the GNU General Public License, version 3 or later. You can read, change and share it: the code is on <a href="https://github.com/lipika-keyboard">GitHub</a>. If something looks wrong, please <a href="https://github.com/lipika-keyboard/android/issues">report it</a>.</p>
 </section>

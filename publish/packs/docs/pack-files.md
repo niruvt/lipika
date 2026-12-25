@@ -124,7 +124,7 @@ These grids are part of the app. The labels in the pictures are slot names. The 
 
 <img src="images/indic_symbols.svg" width="420" alt="Slots of the indic_symbols grid">
 
-**`compact`**, for scripts that need few keys, such as kana.
+**`compact`**, for scripts that need few keys, such as かな (kana).
 
 <img src="images/compact.svg" width="420" alt="Slots of the compact grid">
 
@@ -194,7 +194,7 @@ A key's fingerprint is the first 16 hexadecimal digits of the SHA-256 hash of th
 | `pack-build.py` | Build packs, bundles and the pack page. Run it without arguments for its commands. |
 | `pack-sign.sh <key.pem> <folder>` | Sign everything built in a folder, and print the public key |
 | `pack-key.sh` | Make a new project key. Used once, when setting up. |
-| `emoji-names.py`, `skk-dict.py`, `naist-dict.py` | Convert emoji names from CLDR, and two Japanese dictionaries |
+| `emoji-names.py`, `skk-dict.py`, `naist-dict.py` | Convert emoji names from CLDR, and two 日本語 (Japanese) dictionaries |
 
 ## Publishing
 

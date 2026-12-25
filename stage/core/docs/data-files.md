@@ -64,7 +64,7 @@ Words with characters that the layout cannot type are left out.
 These serve languages where people type a reading and pick the written form. `[layout].conversion` names an engine and its files:
 
 - **`table`** looks up the whole reading.
-- **`lattice`** also splits a phrase into parts, using word and connection costs, as Japanese needs.
+- **`lattice`** also splits a phrase into parts, using word and connection costs, as 日本語 (Japanese) needs.
 
 | Format | Content |
 |---|---|

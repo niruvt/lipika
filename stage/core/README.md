@@ -56,10 +56,10 @@ This repository is the core.
 | | For example |
 |---|---|
 | One key per letter, with shift and other screens | English |
-| A wheel of related characters around a key, reached by sliding | Vowel signs in Marathi and Kashur, kana in Japanese, syllables in Korean |
-| Swiping through the letters of a word | English, Urdu |
-| Typing a reading and converting it | Japanese kana to kanji |
-| Keys that change with what you have typed | Conjuncts in Indic scripts, word endings in Kashur |
+| A wheel of related characters around a key, reached by sliding | Vowel signs in मराठी (Marathi) and کٲشُر (Kashur), かな (kana) in 日本語 (Japanese), syllables in 한국어 (Korean) |
+| Swiping through the letters of a word | English, اردو (Urdu) |
+| Typing a reading and converting it | 日本語 (Japanese) かな (kana) to 漢字 (kanji) |
+| Keys that change with what you have typed | Conjuncts in Indic scripts, word endings in کٲشُر (Kashur) |
 | Hardware keyboards, with levels for Shift and AltGr | InScript for Indian languages |
 | Sequences that compose into other text | Dead keys, romanised input |
 
@@ -170,7 +170,7 @@ CI also runs `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targe
 | `core/src/layout/` | Reading and checking layout files |
 | `core/src/lexicon/` | Word lists, word endings, and the compiled form |
 | `core/src/learn.rs` | Learned words and their encryption |
-| `core/src/conversion.rs`, `lattice.rs` | Kana to kanji, and similar conversions |
+| `core/src/conversion.rs`, `lattice.rs` | かな (kana) to 漢字 (kanji), and similar conversions |
 | `core/src/text.rs` | Unicode: normalisation, letter boundaries, backspace |
 | `core/src/pack.rs` | Checking signed language packs |
 | `core/src/generate.rs` | Making a layout from a list of characters, for the [builder](https://github.com/lipika-keyboard/builder) |

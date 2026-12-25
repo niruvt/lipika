@@ -189,7 +189,7 @@ In many scripts one visible letter is several characters, so the layout and the 
 | `word` | The last word |
 | `last_input` | Whatever the last key typed |
 
-Unicode does not keep conjuncts together in every script. Where it doesn't, as in Kannada and Punjabi, `grapheme` is unavailable and `akshara` is the default. `engine.backspace_modes(layout_id)` lists what a layout supports, with the default for its script first.
+Unicode does not keep conjuncts together in every script. Where it doesn't, as in ಕನ್ನಡ (Kannada) and ਪੰਜਾਬੀ (Punjabi), `grapheme` is unavailable and `akshara` is the default. `engine.backspace_modes(layout_id)` lists what a layout supports, with the default for its script first.
 
 ## Physical keyboards
 

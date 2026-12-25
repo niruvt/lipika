@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # Making a pack by hand
 
-This page takes you from an empty folder to a keyboard on your phone. The example is a small one for Konkani, with three consonants, but the steps are the same for any language and script. If you'd rather not edit files, the [builder](https://lipika-keyboard.github.io/builder/) makes a full keyboard from a form, and you can continue here from what it gives you.
+This page takes you from an empty folder to a keyboard on your phone. The example is a small one for कोंकणी (Konkani), with three consonants, but the steps are the same for any language and script. If you'd rather not edit files, the [builder](https://lipika-keyboard.github.io/builder/) makes a full keyboard from a form, and you can continue here from what it gives you.
 
 You need Python 3.11 or later, OpenSSL and Bash, and a clone of this repository.
 
