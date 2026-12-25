@@ -205,7 +205,7 @@ jobs:
     needs: apk
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'repository_dispatch' && github.event.action == 'packs-release')
+      (github.event_name == 'repository_dispatch' && (github.event.action == 'packs-release' || github.event.action == 'core-release'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -236,6 +236,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DRY_RUN: ${{ github.repository != 'lipika-keyboard/android' }}
+          PLACEHOLDER: "0.1.0"
         run: |
           version="$(sed -n 's/^lipika.versionName=//p' gradle.properties)"
           if [ -z "$version" ]; then
@@ -250,7 +251,9 @@ jobs:
             new=false
           else
             at="$(git ls-remote origin "refs/tags/$tag" | cut -f1)"
-            if [ -n "$at" ] && [ "$at" != "$head" ]; then
+            if [ "$version" = "$PLACEHOLDER" ]; then
+              echo "$tag is the placeholder version: republished with the latest code."
+            elif [ -n "$at" ] && [ "$at" != "$head" ]; then
               echo "$tag already exists at another commit; tags never move. Raise lipika.versionName to release."
               new=false
             elif [ -n "$at" ] && gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
@@ -308,6 +311,10 @@ jobs:
           notes="$notes$(python3 -I -c 'import json, sys
           for b in json.load(open(sys.argv[1])):
               print(" lipika-%s %s (%s: %s);" % (b["id"], b["version"], b["app_name"], ", ".join(b["packs"])), end="")' "$RUNNER_TEMP/apks/bundles.json")"
+          if [ "$TAG" = "v0.1.0" ]; then
+            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2> /dev/null || true
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" 2> /dev/null || true
+          fi
           gh release create "$TAG" "$RUNNER_TEMP"/signed/*.apk --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" \
             --title "lipika $TAG" --notes "$notes"
           for old in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt -q 'sort_by(.createdAt) | reverse | .[3:] | .[].tagName'); do
