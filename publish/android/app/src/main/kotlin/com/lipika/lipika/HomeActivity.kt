@@ -167,10 +167,11 @@ class HomeActivity : LipikaActivity() {
             ).apply { topMargin = dp(PADDING_DP) }
         }
         val outer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        outer.addView(MaterialButton(this, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
-            text = getString(if (enabled.isEmpty()) R.string.select_all else R.string.deselect_all)
+        val allOn = order.all { it.id in enabled }
+        outer.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = getString(if (allOn) R.string.deselect_all else R.string.select_all)
             setOnClickListener {
-                if (enabled.isEmpty()) {
+                if (!allOn) {
                     Prefs.setEnabled(this@HomeActivity, all.map { it.id }.toSet())
                 } else {
                     val keep = order.firstOrNull { it.id in enabled }?.id
@@ -219,7 +220,7 @@ class HomeActivity : LipikaActivity() {
                 val before = enabled.isEmpty()
                 if (checked) enabled.add(layout.id) else enabled.remove(layout.id)
                 Prefs.setEnabled(this@HomeActivity, enabled, layout.id)
-                if (before != enabled.isEmpty()) build()
+                if (before != enabled.isEmpty() || enabled.size == order.size || enabled.size == order.size - 1) build()
             }
         }
         row.addView(handle, LinearLayout.LayoutParams(dp(ROW_DP), dp(ROW_DP)))
