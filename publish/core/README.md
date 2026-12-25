@@ -184,7 +184,7 @@ CI also runs `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targe
 
 ## Release
 
-To release, raise `version` in `Cargo.toml` and push to `main`. When the tests pass, CI tags the commit and publishes it as `v<version>`. A tag never moves, and the last three releases are kept. CI then starts a build of the Android app and the packs against it. Each of them uses the branch or tag in its `core-ref` file or, without that file, the release in `core-version`.
+The version is 0.1.0 until the Android app is on F-Droid. Until then, every push to `main` that passes the tests replaces the release `v0.1.0` and moves its tag to the new commit. CI then starts a build of the Android app and the packs against it. Each of them uses the branch or tag in its `core-ref` file or, without that file, the release in `core-version`.
 
 ## With thanks
 
