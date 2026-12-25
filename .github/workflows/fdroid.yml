@@ -84,6 +84,6 @@ jobs:
       - name: Failure summary
         if: failure()
         run: |
-          s="$(tail -c 3000 "$RUNNER_TEMP/build.log" 2>/dev/null || echo 'no build log')"
+          s="$( (grep -i 'srclib' "$RUNNER_TEMP/build.log" | head -n 25; echo ----; tail -c 2200 "$RUNNER_TEMP/build.log") 2>/dev/null || echo 'no build log')"
           s="${s//'%'/'%25'}"; s="${s//$'\n'/'%0A'}"
           echo "::error title=failure-summary::$s"

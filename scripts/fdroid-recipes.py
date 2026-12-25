@@ -80,7 +80,7 @@ Builds:
     commit: v{version}
     sudo:
       - apt-get update
-      - apt-get install -y cmake python3
+      - apt-get install -y build-essential cmake python3
     gradle:
       - {gradle_flavour}
     srclibs:
