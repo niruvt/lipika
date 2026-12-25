@@ -716,6 +716,9 @@ Goal: F-Droid builds each app from source, finds it identical to ours and publis
 6. **Recipes:** one F-Droid metadata file per app, kept in the workshop: sources lipika-android at the tag, lipika-core at `core-version` and lipika-packs at `packs-commit` as extra sources, Rust and cargo-ndk installed in the recipe, the Gradle flavour, update by tags. Store texts and screenshots go into these files (F-Droid's repository), never into the lipika repos. A workshop CI job builds them with F-Droid's build tools.
 7. **User does:** submit the recipes to F-Droid's data repository (needs a GitLab account; anonymity as the user chooses).
 8. If a build ever does not match, F-Droid does not publish that version; the job in item 3 catches it first.
+9. **Store folder (user decision, 25 Dec 2026):** `android` carries `fastlane/metadata/android/<locale>/` (short and full description, icon, phone screenshots, a changelog per versionCode), sourced in the workshop under `stage/android/fastlane/` and published like every product file. Screenshots are taken from the user documentation's screenshots (the documentation session's), not made separately.
+10. **Releases kept:** the last three releases stay on the release page (F-Droid downloads our APK to compare, possibly days after a release); tags never move. Version numbering is the other session's decision.
+
 
 ## Milestone R3: more ABIs (user decision, 24 Dec 2026)
 
