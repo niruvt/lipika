@@ -50,6 +50,7 @@ const TOP_FIELDS: &[&str] = &[
     "file",
     "default_font",
     "style",
+    "fallback_font",
 ];
 const FILE_FIELDS: &[&str] = &["path", "role", "sha256", "licence"];
 const BUNDLE_FIELDS: &[&str] = &["id", "name", "version", "member"];
