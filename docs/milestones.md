@@ -89,8 +89,8 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | NQ1 | Nastaliq in the app's own screens for Urdu, Kashur and the other Nastaliq languages; Naskh only for Arabic-like ones (see "Milestone NQ1") | "Milestone NQ1" below | tests; on device | done |
 | RL1 | Faster releases: measure push-to-APK and remove the serial waits (see "Milestone RL1") | "Milestone RL1" below | timings before and after | done |
 | ST1 | Swipe trail: none on chakra layouts; a smoothed, thicker stroke in a quiet themed colour the user can change (see "Milestone ST1") | "Milestone ST1" below | tests; on device | done |
-| SP1 | Spurious-space marker in the suggestion bar: tap removes the space without moving the cursor (see "Milestone SP1") | "Milestone SP1" below | tests; on device | todo |
-| SQ1 | Smart quotes by rules, each language's own quotes, apostrophes inside words for suggestions; before the release (see "Milestone SQ1") | "Milestone SQ1" below | tests; on device | todo |
+| SP1 | Spurious-space marker in the suggestion bar: tap removes the space without moving the cursor (see "Milestone SP1") | "Milestone SP1" below | tests; on device | done |
+| SQ1 | Smart quotes by rules, each language's own quotes, apostrophes inside words for suggestions; before the release (see "Milestone SQ1") | "Milestone SQ1" below | tests; on device | done |
 | CI1 | Fewer CI runs: build each thing once, run only what changed (see "Milestone CI1") | "Milestone CI1" below | the workflow list after; timings | done |
 | AC1 | Inventory of all third-party material and its licences, for the acknowledgements (see "Milestone AC1") | "Milestone AC1" below | inventory file; CI check | done |
 | JA1 | Japanese as a 12-key flick keyboard: the standard Japanese phone layout and directions, keeping all of lipika's extras (see "Milestone JA1") | "Milestone JA1" below | tests; on device | done |
