@@ -124,6 +124,7 @@ pub struct Pack {
     pub signer: String,
     pub default_font: Vec<String>,
     pub style: Option<String>,
+    pub fallback_font: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -522,6 +523,24 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
             }
         }
     }
+    let fonts_named = |key: &str, d: &mut Diag| -> Vec<String> {
+        let mut out = Vec::new();
+        if let Some(list) = opt_array(&root, key, "", d) {
+            for (i, entry) in list.iter().enumerate() {
+                let name = entry.as_str().unwrap_or_default();
+                if files
+                    .iter()
+                    .any(|f| f.path == name && f.role == PackRole::Font)
+                {
+                    out.push(name.to_string());
+                } else {
+                    d.error(invalid_value(index(key, i), name));
+                }
+            }
+        }
+        out
+    };
+    let fallback_font = fonts_named("fallback_font", &mut d);
     let style = opt_str(&root, "style", "", &mut d);
     if let Some(s) = style
         .as_deref()
@@ -542,6 +561,7 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
         signer: String::new(),
         default_font,
         style,
+        fallback_font,
     })
 }
 

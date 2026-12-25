@@ -30,8 +30,9 @@
 
 id = "japanese"
 name = "日本語"
-version = 1
+version = 2
 licence = "GPL-3.0-or-later"
+default-font = ["BIZUDGothic-Regular.ttf"]
 
 [[imported]]
 path = "ja-naist-COPYING.txt"
@@ -67,3 +68,18 @@ source = "SKK-JISYO.L from https://github.com/skk-dev/dict, converted by scripts
 path = "names-ja.tsv.gz"
 licence = "Unicode-3.0"
 source = "CLDR 49 common/annotations/ja.xml and common/annotationsDerived/ja.xml (https://github.com/unicode-org/cldr), converted by scripts/emoji-names.py"
+
+[[imported]]
+path = "BIZUDGothic-Regular.ttf"
+licence = "OFL-1.1"
+source = "BIZ UDGothic 1.051 by Morisawa (https://github.com/googlefonts/morisawa-biz-ud-gothic, commit a58cc6885c32c3a5eee197a28e67a35c05f2648d, fonts/ttf)"
+
+[[imported]]
+path = "BIZUDGothic-Bold.ttf"
+licence = "OFL-1.1"
+source = "BIZ UDGothic 1.051 by Morisawa (https://github.com/googlefonts/morisawa-biz-ud-gothic, commit a58cc6885c32c3a5eee197a28e67a35c05f2648d, fonts/ttf)"
+
+[[imported]]
+path = "OFL-biz-ud-gothic.txt"
+licence = "OFL-1.1"
+source = "BIZ UDGothic 1.051 by Morisawa (https://github.com/googlefonts/morisawa-biz-ud-gothic, commit a58cc6885c32c3a5eee197a28e67a35c05f2648d, fonts/ttf): OFL.txt"

@@ -133,6 +133,8 @@ def stage(packs_dir, out_dir, community=False):
         ]
         if source.get("style"):
             lines.append(f"style = {quote(source['style'])}")
+        if source.get("fallback-font"):
+            lines.append("fallback_font = [" + ", ".join(quote(n) for n in source["fallback-font"]) + "]")
         if source.get("default-font"):
             lines.append("default_font = [" + ", ".join(quote(n) for n in source["default-font"]) + "]")
         for name in sorted(files):

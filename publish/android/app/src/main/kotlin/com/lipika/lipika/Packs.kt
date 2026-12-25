@@ -52,6 +52,7 @@ class InstalledPack(
     val fonts: List<String> = emptyList(),
     val defaultFonts: List<String> = emptyList(),
     val style: String = "",
+    val fallbackFonts: List<String> = emptyList(),
 )
 
 sealed class PackCheck {
@@ -106,6 +107,7 @@ object Packs {
                     withRole("font"),
                     root.optJSONArray("default_font")?.let { list -> (0 until list.length()).map { list.getString(it) } }.orEmpty(),
                     root.optString("style"),
+                    root.optJSONArray("fallback_font")?.let { list -> (0 until list.length()).map { list.getString(it) } }.orEmpty(),
                 )
             }.getOrNull()
         }

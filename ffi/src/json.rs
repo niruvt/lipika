@@ -279,6 +279,7 @@ pub fn pack(p: &Pack) -> Value {
         "signer": p.signer,
         "default_font": p.default_font,
         "style": p.style,
+        "fallback_font": p.fallback_font,
     })
 }
 

@@ -88,8 +88,9 @@ class LabelFonts(
     private val digits: Boolean,
     private val punctuation: Boolean,
     private val marks: Boolean,
+    private val fallback: List<FontPick> = emptyList(),
 ) {
-    val plain: Boolean = math == null && override == null && global.isEmpty()
+    val plain: Boolean = math == null && override == null && global.isEmpty() && fallback.isEmpty()
 
     fun chain(slot: String): List<FontPick?> {
         val target = when {
@@ -104,6 +105,7 @@ class LabelFonts(
         if (slot == "math") list.add(math)
         if (target == script) list.add(override)
         list.add(global[target])
+        if (target == script) list.addAll(fallback)
         list.add(null)
         return list.filterIndexed { i, p -> p != null || i == list.lastIndex }
     }
@@ -457,10 +459,16 @@ object Fonts {
         val own = script.ifEmpty { LabelFonts.LATIN }
         val chosen = Prefs.of(context).all.any { (k, v) -> k.startsWith(PREFIX) && k.endsWith(".family") && v != "" }
         val tuned = Prefs.of(context).all.keys.any { it.startsWith(PREFIX + languageTarget(layout)) }
-        if (!chosen && !tuned) {
-            return Labels(LabelFonts(locale, own, null, null, emptyMap(), false, true, true), own)
-        }
         val layouts = runCatching { Prefs.layouts(context) }.getOrDefault(emptyList())
+        val fallback = layouts.firstOrNull { it.id == layout }?.pack?.let { id ->
+            Packs.installed(context).firstOrNull { it.id == id }?.let { pack ->
+                fileFaces(pack.fallbackFonts.map { File(Packs.dir(context, id), it) }.filter { it.isFile })
+                    .map { (_, face) -> pick(face, emptyMap(), emptyMap()) }
+            }
+        }.orEmpty()
+        if (!chosen && !tuned) {
+            return Labels(LabelFonts(locale, own, null, null, emptyMap(), false, true, true, fallback), own)
+        }
         val scripts = (layouts.map { it.script } + LabelFonts.LATIN + own).filter { it.isNotEmpty() }.toSet()
         val global = HashMap<String, FontPick>()
         for (sc in scripts) {
@@ -489,6 +497,7 @@ object Fonts {
             switch(context, lang, "digits", false),
             switch(context, lang, "punctuation", true),
             switch(context, lang, "marks", true),
+            fallback,
         )
         return Labels(fonts, own)
     }
