@@ -173,10 +173,18 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 | `preview` | While a conjunct is being built, a `prefix` to draw in front of the labels of `keys` |
 | `suggestions` | What to offer, each with a `kind` |
 | `conversion` | The parts of a conversion in progress, and which has focus |
+| `stray` | Present when the text around the cursor has a space that should not be there. `kind` shows the nearest one, such as `␣,`, and `count` says how many there are. `count_label` is the number in the layout's own digits, empty for one. |
+| `quote_labels` | For the keys `'` and `"`, the character each will type next. Draw it as the key's label. |
 | `emoji` | Present while the emoji screen is open. `query` is set while searching, with the matches in `emojis`. If `loaded` is false, call `add_emoji_list`. |
 | `emoji_enabled`, `layout_count` | Whether to draw the emoji key and the layout arrows |
 
 The kinds of suggestion are `Completion`, `Suffix` (an ending, shown with a `+`), `NextWord`, `Conversion`, and `DeleteChoice`. When the list holds `DeleteChoice` items, the user has tapped backspace once on a conjunct and is being asked how much to keep. Show those choices prominently, with a way to send `Dismiss`.
+
+### Spaces
+
+After `PickSuggestion` or a swiped word, the engine commits the word with a space. If the next text attaches to the word, such as punctuation or a vowel sign, or is a line break, the engine sends `DeleteBefore(" ")` first. Backspace right after the word removes only the space.
+
+Separately, the engine looks for stray spaces in the text from `Context` and `ContextAfter`: before `, . ; : ! ? ) ] }` or a closing quote, after `( [ {` or an opening quote, repeated between words, before a line break, and at the end of the text unless the cursor is right behind it. For French, the spaces before `; : ! ?` and inside « » are correct. It never removes one by itself. Show `stray` where the user can tap it, and send `RemoveStraySpace`; the answer is `DeleteSpace` for the space nearest the cursor. Both `stray` and smart quotes work only in fields with the purpose `Normal`.
 
 `emoji_all()` returns every emoji by category. It is large, so read it once.
 
@@ -192,6 +200,14 @@ In many scripts one visible letter is several characters, so the layout and the 
 | `code_point` | The last character |
 | `word` | The last word |
 | `last_input` | Whatever the last key typed |
+
+With `grapheme`, the time between taps matters too:
+
+1. A single tap on a conjunct waits for `backspace_quick_ms`. If nothing follows, the engine offers `DeleteChoice` suggestions.
+2. A second tap within that time starts a series. Each tap in it removes one character, without asking.
+3. Another backspace while the choices are open removes the whole conjunct. `Dismiss` keeps it.
+
+A conjunct that is a key of its own is removed at once. A selection is always deleted first, whatever the mode.
 
 Unicode does not keep conjuncts together in every script. Where it doesn't, as in ಕನ್ನಡ (Kannada) and ਪੰਜਾਬੀ (Punjabi), `grapheme` is unavailable and `akshara` is the default. `engine.backspace_modes(layout_id)` lists what a layout supports, with the default for its script first.
 

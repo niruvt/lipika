@@ -66,7 +66,9 @@ License, version 3 or (at your option) any later version, as stated above.
     <li><a href="#kashur"><span lang="ks" dir="rtl">کٲشُر</span> (Kashur)</a></li>
     <li><a href="#japanese"><span lang="ja">日本語</span> (Japanese)</a></li>
     <li><a href="#korean"><span lang="ko">한국어</span> (Korean)</a></li>
-    <li><a href="#backspace">Fix mistakes</a></li>
+    <li><a href="#backspace">Smart backspace</a></li>
+    <li><a href="#spaces">Smart spaces</a></li>
+    <li><a href="#quotes">Smart quotes</a></li>
     <li><a href="#suggestions">Suggestions</a></li>
     <li><a href="#numbers">Numbers and symbols</a></li>
     <li><a href="#math">Mathematics</a></li>
@@ -89,6 +91,7 @@ License, version 3 or (at your option) any later version, as stated above.
   <li><b>Take on new ones.</b> A language is a small file that anyone can <a href="#make">make in a browser</a> and share. If its characters are in Unicode, lipika can type it.</li>
   <li><b>Help with words.</b> It suggests words and endings, and learns the ones you use.</li>
   <li><b>Write mathematics.</b> Symbols, Greek and letter styles have a keyboard of their own, with search.</li>
+  <li><b>Leave the details to the keyboard.</b> Quotation marks, spaces and backspace <a href="#backspace">do the right thing</a> for your script.</li>
   <li><b>Stay private.</b> The app has no access to the network.</li>
 </ul>
 </section>
@@ -197,16 +200,55 @@ License, version 3 or (at your option) any later version, as stated above.
 </section>
 
 <section id="backspace">
-<h2>Fix mistakes</h2>
+<h2>Smart backspace</h2>
 <div class="split">
 <div>
-<p><b>Tap ⌫ once</b> to remove the last letter together with its signs.</p>
-<p>If the last letter is an Indian conjunct you built, the keyboard asks how much to keep. After <span lang="mr">नमस्ते</span> you can go back to <span lang="mr">नमस्त</span>, <span lang="mr">नमस्</span>, <span lang="mr">नमस</span> or <span lang="mr">नम</span>. <b>⌫</b> removes the whole conjunct, and <b>Keep</b> leaves the word as it was.</p>
-<p><b>Tap ⌫ quickly</b> several times to remove one character at a time, without being asked.</p>
-<p><b>Hold ⌫</b> to keep deleting.</p>
+<p>One letter can be made of several parts. Backspace lets you take off as much as you need:</p>
+<ul>
+  <li><b>Tap ⌫ once</b> to remove the last letter together with its signs.</li>
+  <li><b>After a conjunct you built</b>, one tap asks how much to keep. From <span lang="mr">नमस्ते</span> you can go back to <span lang="mr">नमस्त</span>, <span lang="mr">नमस्</span>, <span lang="mr">नमस</span> or <span lang="mr">नम</span>. <b>⌫</b> removes the whole conjunct, and <b>Keep</b> leaves the word as it was.</li>
+  <li><b>Tap ⌫ quickly</b> several times to remove one character at a time, without being asked.</li>
+  <li><b>Hold ⌫</b> to keep deleting.</li>
+</ul>
+<p>Right after a word you picked or swiped, the first tap removes only the space that lipika added. If text is selected, a tap deletes the selection.</p>
 <p>In <span lang="kn">ಕನ್ನಡ</span> (Kannada) and <span lang="pa">ਪੰਜਾਬੀ</span> (Punjabi), a tap always removes the whole conjunct.</p>
 </div>
 <img src="images/backspace.svg" alt="After one tap on backspace, the keyboard offers नम, नमस, नमस् and नमस्त, with a backspace key and a Keep key below.">
+</div>
+</section>
+
+<section id="spaces">
+<h2>Smart spaces</h2>
+<div class="split">
+<div>
+<p>When you pick a word from the strip or swipe it, lipika adds a space after it and marks the space with a colour. Type a full stop, a comma, a closing bracket or a vowel sign next, or press enter, and the space goes away.</p>
+<p>lipika also notices spaces that shouldn't be there: before a comma or full stop, two in a row between words, just inside a bracket or quotation mark, or at the end of a line. A small red mark appears at the left of the strip and shows what is wrong. In <i>Hello , world</i> it reads <b>␣,</b> for a space before a comma.</p>
+<p>Tap the mark to remove that space. Your cursor stays where it is. If there are several, a number next to the mark counts them, and each tap removes the nearest one. Nothing is removed unless you tap.</p>
+<p>The mark doesn't appear in fields for passwords, numbers, email or web addresses. To switch it off, turn off <b>Point out stray spaces</b> in Settings.</p>
+</div>
+<img src="images/spaces.svg" alt="The text reads Hello , world with a space before the comma. A red mark at the left of the strip shows ␣, and a finger taps it. Below, the text reads Hello, world.">
+</div>
+</section>
+
+<section id="quotes">
+<h2>Smart quotes</h2>
+<div class="split">
+<div>
+<p>There is one key for double quotes and one for single quotes. Each key shows the exact mark it will type next, and changes as you write:</p>
+<div class="scroll"><table>
+  <tr><th>Where you are</th><th>What the keys type</th></tr>
+  <tr><td>Before a word</td><td>“ and ‘</td></tr>
+  <tr><td>After a word</td><td>” and ’</td></tr>
+  <tr><td>Inside a word, as in <i>don’t</i></td><td>’</td></tr>
+  <tr><td>After a digit, as in <i>5'</i></td><td>the straight " and '</td></tr>
+</table></div>
+<p>A double quote inside a quotation becomes a single one: “She said ‘yes’”. In English, short forms such as <i>’90s</i> and <i>’tis</i> get the right mark too.</p>
+<p>The marks are those of your language. A pack for German, for example, types „ and “, and one for French types « and » with their narrow spaces.</p>
+<p>To choose yourself, <b>hold the key</b>. The straight quote comes first, followed by the others.</p>
+<p>After a word you picked from the strip or swiped, tap ⌫ before a closing quote. The key takes the added space for the start of a new word.</p>
+<p>In fields for passwords, numbers, email and web addresses, the keys always type straight quotes.</p>
+</div>
+<img src="images/quotes.svg" alt="The मराठी (Marathi) keyboard after ती म्हणाली, and a space. The quote keys show “ and ‘, and a finger taps “. Below, the text ends with “.">
 </div>
 </section>
 
@@ -216,7 +258,6 @@ License, version 3 or (at your option) any later version, as stated above.
 <div>
 <p>The strip above the keys offers words as you type. Tap one to use it.</p>
 <p>Suggestions that start with <b>+</b> are endings. After <span lang="mr">घर</span>, tap <span lang="mr">+ला</span> and the word becomes <span lang="mr">घराला</span>, with the stem changed as the grammar needs. <span lang="mr">मराठी</span> (Marathi) and <span lang="hi">हिंदी</span> (Hindi) have endings.</p>
-<p>lipika adds a space after a word you pick and marks it with a colour. If you type a full stop or comma next, the space goes away. Backspace removes just the space.</p>
 <p>The keyboard also learns the words you use, and suggests them first.</p>
 </div>
 <img src="images/endings.svg" alt="The suggestion strip after typing घर, offering words and the endings +ला, +ने and +चा.">
@@ -286,6 +327,7 @@ License, version 3 or (at your option) any later version, as stated above.
   <tr><td>Learn from my typing</td><td>Lets the keyboard remember your words. Needs Android 6.0 or later.</td></tr>
   <tr><td>Emoji key</td><td>Shows or hides the ☺ key.</td></tr>
   <tr><td>Vibrate on key press</td><td>A short vibration with each key.</td></tr>
+  <tr><td>Point out stray spaces</td><td>Shows the red mark for <a href="#spaces">spaces that shouldn't be there</a>.</td></tr>
   <tr><td>Quick backspace taps</td><td>How close together taps must be to count as quick. Raise it if you are asked what to keep too often.</td></tr>
   <tr><td>Colour theme</td><td>Twelve colour sets. On Android 12 and later, one of them follows your wallpaper. The colour of the line that follows a swipe is chosen here too.</td></tr>
   <tr><td>Fonts</td><td>The font on the keys, for each script or language. Some packs, such as English, <span lang="mr">मराठी</span> (Marathi) and <span lang="ks" dir="rtl">کٲشُر</span> (Kashur), bring fonts to choose from, and you can add your own font file.</td></tr>

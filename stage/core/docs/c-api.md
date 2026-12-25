@@ -109,6 +109,8 @@ Set `kind` and the fields listed here, and leave the rest zero. Every event that
 | `KEY_DOWN`, `KEY_UP` | `phys`, `value` or `text`, `mods`, `t`, and `repeat` for key down |
 | `TIMER`, `DISMISS` | `t` |
 | `CONTEXT` | `text` (before the cursor), `purpose`, `enter`, `multi_line`, `no_learning`, `has_selection` |
+| `CONTEXT_AFTER` | `text` (after the cursor) |
+| `REMOVE_STRAY_SPACE` | none |
 | `PICK_SUGGESTION` | `index`, `t` |
 | `PICK_ELEMENT` | `text` (key id), `index`, `t` |
 | `PICK_EMOJI` | `text`, `t` |
@@ -138,6 +140,7 @@ For keys, `phys` decides where the key itself goes:
 | `LP_ACTION_…` | Field |
 |---|---|
 | `COMMIT`, `SET_COMPOSING`, `DELETE_BEFORE` | `text` |
+| `DELETE_SPACE` | `text`: what lies between the space and the cursor. `at` is 0 if the space is before the cursor, 1 if after. |
 | `REQUEST_TIMER` | `at` |
 | `FEEDBACK` | `feedback`: 0 key tap, 1 wheel selection, 2 swipe not recognised, 3 error |
 | `SAVE_USER_DATA` | `text` holds the bytes, which are not UTF-8 |

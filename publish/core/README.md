@@ -66,6 +66,8 @@ This repository is the core.
 
 **Help with words.** It completes words, suggests the next one, attaches grammatical endings, and learns from the user, keeping what it learns encrypted.
 
+**Care with the small things.** Backspace can take off part of a conjunct. Quote keys type the opening or closing mark of the language, or an apostrophe. A space added after a picked word gives way to punctuation, and stray spaces are pointed out for the user to remove.
+
 **Any platform.** It uses no files, network, clock or screen of its own. A shell hands it bytes, events and times, and carries out the actions that come back. It has a C interface, so a shell can be written in any language that can call C, and it also runs in the browser as WebAssembly.
 
 ## The project
