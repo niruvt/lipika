@@ -590,6 +590,8 @@ Japanese phone users type on the 12-key flick keyboard (iPhone's Japanese kana k
 4. **Side columns:** the function keys sit where the reference puts them on the home screen (left and right columns of the 4×5 grid: cursor, symbols, mode, backspace, space, enter); the emoji key, the numbers key and the layout arrows go where the reference has its equivalents. On every other Japanese screen (katakana, symbols, numbers, math, emoji, historic kana) each function key stays exactly where it is on the home screen.
 5. **Kept extras:** kanji conversion, underline, space-bar conversion, katakana, 拗音, the rare and archaic kana (𛀁 𛄟 … and the historic small kana) on long-press of their row key or on a "historic kana" screen, 々 ゟ, all symbols and digits on the symbols screen, the numbers screen (K1).
 6. Tests: each kana key's flick directions give the reference's kana; the modifier cycles correctly; every character reachable before is still reachable. The feel as not checked on a device.
+7. **Follow-up (user decision, 25 Dec 2026):** the combining dakuten and handakuten (U+3099, U+309A) as keys on the 古 screen, so any kana can carry them (か゚, ア゙); labelled on a dotted circle. The ゛゜小 key keeps acting only on the last character, with no fallback to combining marks and no special case after small ゃゅょ (rejected: it would break the universal habit). Test: 古 screen gives か + U+309A.
+
 
 ## Milestone JP1: Japanese font (user decision, 25 Dec 2026)
 
