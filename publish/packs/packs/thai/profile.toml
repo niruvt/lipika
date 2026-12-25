@@ -29,12 +29,13 @@
 # License, version 3 or (at your option) any later version, as stated above.
 
 format_version = 1
-version = 1
+version = 2
 id = "thai"
 name = "ไทย"
 script = "Thai"
 languages = ["th"]
 template = "varga"
+words = "th-freq.txt.gz"
 punctuation = ["ฯ", "ๆ", "๏", "๚", "๛"]
 characters = [
     "๎", "์", "็", "่", "้", "๊", "๋", "ก", "ข", "ฃ",

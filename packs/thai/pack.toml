@@ -30,10 +30,15 @@
 
 id = "thai"
 name = "ไทย"
-version = 1
+version = 2
 licence = "GPL-3.0-or-later"
 
 [[imported]]
 path = "names-th.tsv.gz"
 licence = "Unicode-3.0"
 source = "CLDR 49 common/annotations/th.xml and common/annotationsDerived/th.xml (https://github.com/unicode-org/cldr, tag release-49), converted by scripts/emoji-names.py"
+
+[[imported]]
+path = "th-freq.txt.gz"
+licence = "CC-BY-SA-4.0"
+source = "FrequencyWords (https://github.com/hermitdave/FrequencyWords, Hermit Dave, from OpenSubtitles), commit 525f9b560de45753a5ea01069454e72e9aa541c6, content/2018/th/th_50k.txt, words of Thai letters only, gzip-compressed"
