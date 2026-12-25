@@ -160,7 +160,7 @@ class SettingsActivity : LipikaActivity() {
     private fun heightChoice(): View {
         val hive = runCatching { Hive(Engine.tomlToJson(Prefs.asset(this, "shell/hive.toml"))) }.getOrNull()
         val levels = hive?.levels ?: 5
-        val current = Prefs.level(this, hive?.defaultLevel ?: 2)
+        val current = Prefs.level(this, hive?.defaultLevel ?: 1)
         val group = MaterialButtonToggleGroup(this).apply {
             isSingleSelection = true
             isSelectionRequired = true
@@ -169,6 +169,7 @@ class SettingsActivity : LipikaActivity() {
             group.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
                 id = level
                 text = level.toString()
+                shapeAppearanceModel = shapeAppearanceModel.toBuilder().setAllCornerSizes(0f).build()
             })
         }
         group.check(current)

@@ -68,6 +68,7 @@ object EventKind {
     const val CONVERSION_RESIZE = 20
     const val CONTEXT_AFTER = 21
     const val REMOVE_STRAY_SPACE = 22
+    const val RESET_SCREEN = 23
 }
 
 object ActionKind {
@@ -206,6 +207,9 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
 
     fun contextAfter(afterCursor: String): List<Action> =
         send(intArrayOf(EventKind.CONTEXT_AFTER, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L, utf8(afterCursor))
+
+    fun resetScreen(): List<Action> =
+        send(intArrayOf(EventKind.RESET_SCREEN, 0, 0, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L)
 
     fun removeStraySpace(): List<Action> =
         send(intArrayOf(EventKind.REMOVE_STRAY_SPACE, 0, 0, 0, 0, 0, 0, 0, 0), FloatArray(10), 0L)

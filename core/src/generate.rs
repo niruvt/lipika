@@ -112,7 +112,7 @@ const LATIN_SYMBOLS: [(&str, &str); 35] = [
     ("10", "0"),
     ("11", "@"),
     ("12", "#"),
-    ("13", "$"),
+    ("13", "@$"),
     ("14", "%"),
     ("15", "&"),
     ("16", "-"),
@@ -135,6 +135,9 @@ const LATIN_SYMBOLS: [(&str, &str); 35] = [
     ("@string/next_layout", "@globe"),
     ("53", "."),
     ("@string/enter", "@enter"),
+];
+const LATIN_CURRENCY: [&str; 15] = [
+    "$", "€", "£", "¥", "₹", "¢", "₩", "₽", "₺", "₿", "৳", "௹", "₤", "₰", "﷼",
 ];
 const LATIN_MORE: [(&str, &str); 35] = [
     ("1", "_"),
@@ -952,6 +955,11 @@ fn latin_numbers(profile: &Profile, letters: &[char]) -> Screens {
     out.opener("less", "@#$", "symbols", "stay");
     out.opener("math", "∑", "math", "stay");
     out.opener("tosymbols", &label, "symbols", "stay");
+    let currencies: Vec<String> = LATIN_CURRENCY.iter().map(|c| (*c).to_string()).collect();
+    out.keys.push_str(&format!(
+        "[key.\"$\"]\nlabel = \"$\"\narray = false\nswipeable = false\nlong_press = {{ keys = {} }}\n\n",
+        list(&currencies)
+    ));
     out.screen(&profile.id, "symbols", "latin", &native(&LATIN_SYMBOLS));
     out.screen(&profile.id, "more-symbols", "latin", &pairs(&LATIN_MORE));
     out.screen(&profile.id, "math", "numpad_latin", &pairs(&LATIN_MATH));

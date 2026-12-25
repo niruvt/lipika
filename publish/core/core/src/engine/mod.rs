@@ -232,6 +232,7 @@ pub enum Event {
         after_cursor: String,
     },
     RemoveStraySpace,
+    ResetScreen,
     PickSuggestion {
         index: u8,
         t: u64,
@@ -307,6 +308,7 @@ struct Touch {
     dead_radius: f32,
     long_press_at: Option<u64>,
     long_pressed: bool,
+    at: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -337,6 +339,7 @@ pub struct Engine {
     lexicons: BTreeMap<String, Lexicon>,
     converters: BTreeMap<String, Box<dyn Converter>>,
     after_cursor: String,
+    opened_at: Option<(String, u64)>,
     quote_key: bool,
     reading: String,
     converting: Option<convert::Converting>,
@@ -450,6 +453,7 @@ impl Engine {
             lexicons,
             converters,
             after_cursor: String::new(),
+            opened_at: None,
             quote_key: false,
             reading: String::new(),
             converting: None,
@@ -721,6 +725,7 @@ impl Engine {
             Event::Context { .. }
                 | Event::ContextAfter { .. }
                 | Event::RemoveStraySpace
+                | Event::ResetScreen
                 | Event::PickSuggestion { .. }
                 | Event::SetGeometry { .. }
                 | Event::SetWheel { .. }
@@ -741,6 +746,7 @@ impl Engine {
                 Event::Context { .. }
                     | Event::ContextAfter { .. }
                     | Event::RemoveStraySpace
+                    | Event::ResetScreen
                     | Event::PickSuggestion { .. }
                     | Event::SetGeometry { .. }
                     | Event::SetWheel { .. }
@@ -1363,6 +1369,13 @@ impl Engine {
                 }
             }
             Event::RemoveStraySpace => self.remove_stray_space(),
+            Event::ResetScreen => {
+                let mut out = self.reset_layout_state();
+                self.emoji_view = None;
+                self.opened_at = None;
+                out.push(Action::StateChanged);
+                out
+            }
             Event::PickSuggestion { index, .. } => self.pick_suggestion(index),
             Event::PickEmoji { text, .. } => self.pick_emoji(text),
             Event::EmojiSearch { active } => match self.emoji_view.as_mut() {

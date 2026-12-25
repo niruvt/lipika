@@ -32,6 +32,8 @@ use super::*;
 
 use crate::layout::{KeyAction, LongPress, Opens, ScreenReturn};
 
+const DOUBLE_TAP_MS: u64 = 400;
+
 impl Engine {
     pub(super) fn touch_down(&mut self, id: u32, x: f32, y: f32, t: u64) -> Vec<Action> {
         let hit = self.hit(x, y);
@@ -52,6 +54,7 @@ impl Engine {
             dead_radius: radius * self.settings.global.dead_zone as f32,
             long_press_at: None,
             long_pressed: false,
+            at: t,
         };
         let Some(key_ref) = hit else {
             self.touches.insert(id, touch);
@@ -146,7 +149,7 @@ impl Engine {
         let mut actions = vec![Action::StateChanged];
         match touch.chakra {
             Some(ring) => actions.extend(self.release_chakra(&ring)),
-            None => actions.extend(self.tap(key_ref)),
+            None => actions.extend(self.tap(key_ref, touch.at)),
         }
         actions
     }
@@ -305,13 +308,26 @@ impl Engine {
         action == Some(KeyAction::Backspace)
     }
 
-    fn tap(&mut self, key_ref: KeyRef) -> Vec<Action> {
+    fn tap(&mut self, key_ref: KeyRef, at: u64) -> Vec<Action> {
         let Some(key) = self.key(key_ref).cloned() else {
             return Vec::new();
         };
         let mut actions = vec![Action::Feedback(Feedback::KeyTap)];
         if let Some(opens) = &key.opens {
+            let lockable = key.long_press == Some(LongPress::Lock);
+            let again = self.opened_at.take().filter(|(screen, t0)| {
+                *screen == opens.screen && at.saturating_sub(*t0) <= DOUBLE_TAP_MS
+            });
+            if lockable && again.is_some() && self.screen == opens.screen && !self.locked {
+                self.lock_screen(opens);
+                actions.push(Action::StateChanged);
+                return actions;
+            }
+            let was = self.screen.clone();
             self.open_screen(opens);
+            if lockable && was != self.screen && self.screen == opens.screen {
+                self.opened_at = Some((opens.screen.clone(), at));
+            }
             actions.push(Action::StateChanged);
             return actions;
         }

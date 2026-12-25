@@ -215,7 +215,7 @@ def write(out_path, grids):
         "",
         "[size]",
         "levels = 5",
-        "default_level = 2",
+        "default_level = 1",
         f"latin_base_key_height = {number(LATIN_BASE)}",
         "latin_key_heights = [0.075, 0.0819, 0.0904, 0.101, 0.1142]",
         "",

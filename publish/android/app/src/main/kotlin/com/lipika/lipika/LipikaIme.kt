@@ -374,6 +374,9 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
             setInputView(onCreateInputView())
         }
         engine?.let { e -> runCatching { apply(e.setDay(today())) } }
+        if (!restarting) {
+            engine?.let { e -> runCatching { apply(e.resetScreen()) } }
+        }
         sendContext(info)
         keyboard?.refresh()
     }
