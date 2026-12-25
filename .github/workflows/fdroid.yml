@@ -79,8 +79,7 @@ jobs:
           chmod 600 config.yml
           app=io.github.lipika_keyboard.lipika
           code="$(sed -n 's/^CurrentVersionCode: //p' "metadata/$app.yml")"
-          fdroid fetchsrclibs --verbose "$app:$code" 2>&1 | tee "$RUNNER_TEMP/build.log"
-          fdroid build --verbose --on-server --no-tarball "$app:$code" 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+          fdroid build --verbose --no-tarball "$app:$code" 2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Failure summary
         if: failure()
