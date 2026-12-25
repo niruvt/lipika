@@ -76,7 +76,7 @@ jobs:
           CORE_REF: ${{ github.event.client_payload.tag }}
         run: |
           {
-            ref="${CORE_REF:-v$(tr -d ' \n' < core-version)}"
+            ref="${CORE_REF:-$(if [ -s core-ref ]; then tr -d ' \n' < core-ref; else echo "v$(tr -d ' \n' < core-version)"; fi)}"
             if [ -z "${LIPIKA_STAGE:-}" ]; then
               rm -rf ../core
               git clone -q --depth 1 --branch "$ref" https://github.com/lipika-keyboard/core ../core

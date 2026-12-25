@@ -30,7 +30,7 @@
 # License, version 3 or (at your option) any later version, as stated above.
 
 set -euo pipefail
-ref="${CORE_REF:-v$(tr -d ' \n' < core-version)}"
+ref="${CORE_REF:-$(if [ -s core-ref ]; then tr -d ' \n' < core-ref; else echo "v$(tr -d ' \n' < core-version)"; fi)}"
 if [ -n "${LIPIKA_STAGE:-}" ]; then
   core="$LIPIKA_STAGE/core"
 else

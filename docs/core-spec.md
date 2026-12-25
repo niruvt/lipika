@@ -310,7 +310,7 @@ All messages are message IDs with arguments (§10).
 
 ## 4. User settings file (TOML, separate from layouts)
 
-Layouts are shared; settings belong to the user. Every privacy feature is **opt-in and off by default**.
+Layouts are shared; settings belong to the user. Privacy features are **opt-in and off by default**, with one exception: learning is on for new installs on Android (user decision A8, 24 Dec 2026), and the user can turn it off or forget what was learned at any time.
 
 ```toml
 format_version = 1
@@ -705,7 +705,7 @@ Targets (reference device: old 32-bit ARM phone, Replicant class): `handle_event
 83. Trust levels (G1): packs signed by the project key and by the community key are accepted and report their signer; a personal key is refused with its key and fingerprint until it is passed as trusted, then accepted.
 84. Physical screens (E1): with a screens file loaded, `KeyK` types the text of its base place and opens that key's chakra; Shift+`KeyK` and AltGr+`Digit4` type the texts of their shift and altgr places; AltGr+Shift falls back to the altgr screen when there is no altgr-shift screen; an empty place and Ctrl+`KeyK` pass through; a file with an unknown screen name or a row too long is refused.
 85. Layout generator (G1): a Brahmic profile and an alphabet profile each give a pack whose layout an engine accepts and whose placed keys all exist on their screens; the same profile gives identical files; a Tamil profile gives a draft with a review warning; an unknown template and a profile without letters are refused.
-80. Lattice conversion (J1): with a small dictionary, a typed phrase converts into segments (きょうは / いい / てんきです → 今日はいい天気です); space cycles the focused segment's candidates; focus and resize events re-cut the segments; backspace returns to the reading; a picked non-first candidate is learned and wins next time (not with learning off); with the bundled NAIST-jdic data, きょうはいいてんきです converts to 今日はいい天気です or 今日は良い天気です (NAIST-jdic has no common hiragana いい).
+86. Lattice conversion (J1): with a small dictionary, a typed phrase converts into segments (きょうは / いい / てんきです → 今日はいい天気です); space cycles the focused segment's candidates; focus and resize events re-cut the segments; backspace returns to the reading; a picked non-first candidate is learned and wins next time (not with learning off); with the bundled NAIST-jdic data, きょうはいいてんきです converts to 今日はいい天気です or 今日は良い天気です (NAIST-jdic has no common hiragana いい).
 
 **Robustness**
 33. Inputs over every size limit are rejected without a panic; FFI functions return errors instead of unwinding.
