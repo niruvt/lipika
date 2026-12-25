@@ -40,7 +40,7 @@ AutoName: lipika
 
 RepoType: git
 Repo: https://github.com/lipika-keyboard/android.git
-Binaries: https://github.com/lipika-keyboard/android/releases/download/v%v/lipika.apk
+Binaries: https://github.com/lipika-keyboard/android/releases/download/v%v/lipika-v%v.apk
 
 Builds:
   - versionName: 0.1.0
@@ -53,7 +53,7 @@ Builds:
       - lipika
     srclibs:
       - lipika-core@v0.1.0
-      - lipika-packs@main
+      - lipika-packs@02bc1e5016e59909334f1dfef712684af4a42f3c
     rm:
       - gradle/wrapper/gradle-wrapper.jar
     prebuild:
@@ -62,7 +62,7 @@ Builds:
     build:
       - curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
       - source $HOME/.cargo/env
-      - cd $$lipika-core$$ && rustup show active-toolchain || rustup toolchain install
+      - cd $$lipika-core$$ && (rustup show active-toolchain || rustup toolchain install)
       - rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
       - cargo install cargo-ndk --version 4.1.2 --locked
       - cd $$lipika-core$$ && RUSTFLAGS="--remap-path-prefix=$PWD=/lipika --remap-path-prefix=$HOME/.cargo=/cargo"
@@ -73,6 +73,5 @@ AllowedAPKSigningKeys: 050f796006167b333a5b8ab0e3e337fbeb51e274f56958ca40f8245c8
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v[0-9.]+$
-UpdateCheckData: gradle.properties|lipika.versionCode=(\d+)|.|lipika.versionName=([\d.]+)
 CurrentVersion: 0.1.0
 CurrentVersionCode: 10000000
