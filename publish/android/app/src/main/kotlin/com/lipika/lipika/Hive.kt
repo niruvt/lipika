@@ -74,6 +74,7 @@ class Placement(
     val screens: Map<String, ScreenPlacement> = emptyMap(),
     val mainLand: Map<String, String> = emptyMap(),
     val symbolsLand: Map<String, String> = emptyMap(),
+    val wheelScale: Float = 1f,
 )
 
 class Hive(json: JSONObject) {
@@ -121,6 +122,7 @@ class Hive(json: JSONObject) {
             screens(p.optJSONObject("screens")),
             p.optJSONObject("main_land")?.let { strings(it) } ?: emptyMap(),
             p.optJSONObject("symbols_land")?.let { strings(it) } ?: emptyMap(),
+            p.optDouble("wheel_scale", 1.0).toFloat().takeIf { it > 0f } ?: 1f,
         )
     }
 

@@ -28,9 +28,10 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 6
+version = 7
 
 [placement.kashur]
+wheel_scale = 1.1
 main_grid = "kashur_main"
 symbols_grid = "numpad_center"
 symbols_screen = "numbers"

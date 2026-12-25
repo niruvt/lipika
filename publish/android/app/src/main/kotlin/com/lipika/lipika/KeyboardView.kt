@@ -91,6 +91,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     var enterLabel = ""
     private var shownPreview = ""
     private var keyboardSpan = 0f
+    private var wheelScale = 1f
     private var bottomInset = 0
     private var keys: List<DrawnKey> = emptyList()
     private var state: JSONObject? = null
@@ -230,6 +231,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             gridHeight = 0f
             return
         }
+        wheelScale = placement.wheelScale
         val own = placement.screens[screen]
         val symbols = screen == placement.symbolsScreen
         val rowsPicked = own == null && !symbols && placement.mainRows.isNotEmpty()
@@ -428,7 +430,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         wheel.show(shown)
     }
 
-    private fun chakraScale(): Float = ChakraSize.scale(keyboardSpan, ChakraSize.median(keys.map { it.rect.height() }))
+    private fun chakraScale(): Float = wheelScale * ChakraSize.scale(keyboardSpan, ChakraSize.median(keys.map { it.rect.height() }))
 
     private fun chakraRadius(): Float = chakraScale() * ChakraSize.median(keys.map { it.rect.height() })
 
