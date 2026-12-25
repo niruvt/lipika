@@ -80,6 +80,7 @@ object Prefs {
     const val KEEP = "keep"
     private const val ORDER = "order"
     private const val THEME = "theme"
+    private const val TRAIL_COLOR = "trail_color"
     private const val CHAKRA_DELAY = "chakra_delay"
     const val DEFAULT_CHAKRA_DELAY = 70
     private val MASTER = "format_version = 1\n".toByteArray(Charsets.UTF_8)
@@ -301,6 +302,12 @@ object Prefs {
     }
 
     fun theme(context: Context): String = of(context).getString(THEME, "")!!
+
+    fun trailColor(context: Context): Int = of(context).getInt(TRAIL_COLOR, 0)
+
+    fun setTrailColor(context: Context, color: Int) {
+        of(context).edit().putInt(TRAIL_COLOR, color).putInt(VERSION, version(context) + 1).apply()
+    }
 
     fun setTheme(context: Context, id: String) {
         of(context).edit().putString(THEME, id).putInt(VERSION, version(context) + 1).apply()

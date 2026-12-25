@@ -67,6 +67,8 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="keyboard_height">Keyboard height</string>
     <string name="unicode_version">Unicode %1$s</string>
     <string name="pack_page_url" translatable="false">https://lipika-keyboard.github.io/packs/</string>
+    <string name="swipe_trail_colour">Swipe trail colour</string>
+    <string name="trail_theme_default">Theme</string>
     <string name="select_all">Select all</string>
     <string name="deselect_all">Deselect all</string>
     <string name="add_layout">Add a layout (opens the pack page in your browser)</string>

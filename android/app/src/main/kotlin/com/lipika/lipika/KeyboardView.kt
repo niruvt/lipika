@@ -66,6 +66,7 @@ data class DrawnKey(
     val action: String,
     val lead: String = "",
     val featured: Boolean = false,
+    val wheel: Boolean = false,
 )
 
 @SuppressLint("ViewConstructor")
@@ -124,10 +125,13 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     }
 
     private val trail = android.graphics.Path()
+    private val trailPoints = SwipeTrail(TRAIL_JITTER_DP * resources.displayMetrics.density)
     private var trailPointer = -1
+    private var trailLifted = 0L
+    private var layoutSwipes = false
     private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = TRAIL_WIDTH
+        strokeWidth = TRAIL_WIDTH_DP * resources.displayMetrics.density
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
@@ -140,7 +144,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         theme = Look.keyboard(context)
         setBackgroundColor(theme.background)
         dividerPaint.color = theme.special
-        trailPaint.color = theme.primaryLight
+        val chosen = Prefs.trailColor(context)
+        val dark = SwipeTrail.luminance(theme.background) < HALF_LUMINANCE
+        trailPaint.color = if (chosen != 0) chosen else SwipeTrail.defaultColor(listOf(theme.background, theme.neutral, theme.special), dark)
         wheel.setTheme(theme)
     }
 
@@ -181,6 +187,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             val layoutId = current.getString("layout")
             val screen = current.getString("screen")
             val layout = layouts.getOrPut(layoutId) { engine.layout() }
+            layoutSwipes = layout.optBoolean("swipe_allowed", false)
             converting = !layout.isNull("conversion")
             latinScript = layout.str("script") == "Latn"
             place(layoutId, screen, layout)
@@ -329,7 +336,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val array = key.optJSONObject("array")
         val append = array?.optString("mode") == "append"
         val special = action.isNotEmpty() || !key.isNull("opens")
-        return DrawnKey(id, rect, if (combining) "◌$shown" else shown, special, append, text, action)
+        val wheel = array?.optJSONArray("elements")?.let { e -> (0 until e.length()).any { e.optString(it).isNotEmpty() } } == true
+        return DrawnKey(id, rect, if (combining) "◌$shown" else shown, special, append, text, action, wheel = wheel)
     }
 
     private fun currentWidth(): Float = if (width > 0) width.toFloat() else screenWidth
@@ -523,17 +531,23 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                     val i = event.actionIndex
-                    if (event.actionMasked == MotionEvent.ACTION_DOWN && Prefs.swipe(context)) {
-                        trail.reset()
-                        trail.moveTo(event.getX(i), event.getY(i))
-                        trailPointer = event.getPointerId(i)
+                    if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                        val x = event.getX(i)
+                        val y = event.getY(i)
+                        val onWheel = keys.firstOrNull { it.rect.contains(x, y) }?.wheel == true
+                        trailPoints.reset()
+                        trailLifted = 0L
+                        if (SwipeTrail.wanted(Prefs.swipe(context), layoutSwipes, onWheel)) {
+                            trailPoints.add(x, y)
+                            trailPointer = event.getPointerId(i)
+                        }
                     }
                     host.apply(engine.touch(EventKind.TOUCH_DOWN, event.getPointerId(i), event.getX(i), event.getY(i), t))
                 }
                 MotionEvent.ACTION_MOVE -> {
                     for (i in 0 until event.pointerCount) {
                         if (event.getPointerId(i) == trailPointer) {
-                            trail.lineTo(event.getX(i), event.getY(i))
+                            trailPoints.add(event.getX(i), event.getY(i))
                         }
                         host.apply(engine.touch(EventKind.TOUCH_MOVE, event.getPointerId(i), event.getX(i), event.getY(i), t))
                     }
@@ -542,13 +556,13 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
                     val i = event.actionIndex
                     if (event.getPointerId(i) == trailPointer) {
                         trailPointer = -1
-                        trail.reset()
+                        trailLifted = SystemClock.uptimeMillis()
                     }
                     host.apply(engine.touch(EventKind.TOUCH_UP, event.getPointerId(i), event.getX(i), event.getY(i), t))
                 }
                 MotionEvent.ACTION_CANCEL -> {
                     trailPointer = -1
-                    trail.reset()
+                    trailPoints.reset()
                     for (i in 0 until event.pointerCount) {
                         host.apply(engine.cancel(event.getPointerId(i), t))
                     }
@@ -722,9 +736,28 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             drawKeyLabel(canvas, key.label, edge, if (bigIcon) BIG_ICON else 1f)
             textPaint.isFakeBoldText = false
         }
-        if (trailPointer >= 0) {
+        drawTrail(canvas)
+    }
+
+    private fun drawTrail(canvas: Canvas) {
+        if (trailPoints.size < 2) return
+        val fade = if (trailLifted == 0L) 1f else 1f - (SystemClock.uptimeMillis() - trailLifted) / TRAIL_FADE_MS.toFloat()
+        if (trailPointer < 0 && fade <= 0f) {
+            trailPoints.reset()
+            return
+        }
+        val points = trailPoints.smoothed()
+        val base = trailPaint.alpha
+        val n = points.size
+        for (i in 1 until n) {
+            trail.reset()
+            trail.moveTo(points[i - 1].first, points[i - 1].second)
+            trail.lineTo(points[i].first, points[i].second)
+            trailPaint.alpha = (base * fade * i / (n - 1)).toInt().coerceIn(0, 255)
             canvas.drawPath(trail, trailPaint)
         }
+        trailPaint.alpha = base
+        if (trailPointer < 0) postInvalidateOnAnimation()
     }
 
     private fun drawLabel(canvas: Canvas, label: String, cx: Float, cy: Float, w: Float, size: Float) {
@@ -838,7 +871,10 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private val CENTER_SLOTS = setOf("n3", "n4", "n5", "n10", "n11", "n12", "n17", "n18", "n19", "n24", "n25", "n26")
         private val PAD_SLOT = Regex("n[0-9]+")
         private const val SHIFT_GLYPH = "⇧"
-        private const val TRAIL_WIDTH = 8f
+        private const val TRAIL_WIDTH_DP = 4.5f
+        private const val TRAIL_JITTER_DP = 3f
+        private const val TRAIL_FADE_MS = 220L
+        private const val HALF_LUMINANCE = 0.5f
         private val ACTION_GLYPHS = mapOf(
             "backspace" to "⌫",
             "enter" to "↵",

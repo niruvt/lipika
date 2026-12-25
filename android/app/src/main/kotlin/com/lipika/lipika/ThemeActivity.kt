@@ -85,6 +85,11 @@ class ThemeActivity : LipikaActivity() {
             setPadding(pad, pad, pad, pad)
             addView(TextView(context).apply { setText(R.string.color_theme_hint) })
             addView(grid)
+            addView(TextView(context).apply {
+                setText(R.string.swipe_trail_colour)
+                setPadding(0, dp(MARGIN_DP * 3), 0, dp(MARGIN_DP))
+            })
+            addView(trailColours())
         }
         setContentView(fitBars(withToolbar(R.string.color_theme, ScrollView(this).apply { addView(column) })))
     }
@@ -104,6 +109,35 @@ class ThemeActivity : LipikaActivity() {
             }
             tile.isSelected = selected
         }
+    }
+
+    private fun trailColours(): View {
+        val row = GridLayout(this).apply { columnCount = COLUMNS * 2 }
+        val chosen = Prefs.trailColor(this)
+        for (color in listOf(0) + TRAIL_COLOURS) {
+            val swatch = TextView(this).apply {
+                gravity = Gravity.CENTER
+                text = if (color == 0) getString(R.string.trail_theme_default) else ""
+                contentDescription = if (color == 0) getString(R.string.trail_theme_default) else String.format("#%06X", color and 0xffffff)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setColor(if (color == 0) Color.TRANSPARENT else color)
+                    setStroke(dp(if (color == chosen) RING_DP else 1f), Look.colors(this@ThemeActivity, Theme.selected(this@ThemeActivity)).primary)
+                }
+                setOnClickListener {
+                    Prefs.setTrailColor(this@ThemeActivity, color)
+                    recreate()
+                }
+            }
+            val size = dp(TRAIL_SWATCH_DP)
+            row.addView(swatch, GridLayout.LayoutParams().apply {
+                width = if (color == 0) size * 2 else size
+                height = size
+                val margin = dp(MARGIN_DP)
+                setMargins(margin, margin, margin, margin)
+            })
+        }
+        return row
     }
 
     private fun dp(value: Float): Int = (density * value).toInt()
@@ -137,6 +171,11 @@ class ThemeActivity : LipikaActivity() {
     }
 
     companion object {
+        private const val TRAIL_SWATCH_DP = 36f
+        private val TRAIL_COLOURS = listOf(
+            0xff9e9e9e.toInt(), 0xff78909c.toInt(), 0xff8d6e63.toInt(), 0xff7986cb.toInt(),
+            0xff4db6ac.toInt(), 0xffaed581.toInt(), 0xffffb74d.toInt(), 0xfff06292.toInt(),
+        )
         private const val COLUMNS = 3
         private const val TILE_DP = 72f
         private const val MARGIN_DP = 12f
