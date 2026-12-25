@@ -1517,10 +1517,15 @@ impl Parser {
             return;
         };
         let scripts = icu_properties::script::ScriptWithExtensions::new();
+        let shared = [
+            icu_properties::props::Script::Common,
+            icu_properties::props::Script::Inherited,
+        ];
         let written = |text: &str| {
-            text.chars()
-                .filter(|c| c.is_alphabetic())
-                .all(|c| scripts.has_script(c, own))
+            text.chars().any(|c| scripts.has_script(c, own))
+                && text.chars().all(|c| {
+                    scripts.has_script(c, own) || shared.contains(&scripts.get_script_val(c))
+                })
         };
         let outputs: Vec<String> = outputs(sets, physical)
             .iter()
