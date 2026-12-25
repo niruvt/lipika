@@ -88,6 +88,8 @@ Builds:
       - lipika-packs@{packs}
     rm:
       - gradle/wrapper/gradle-wrapper.jar
+    scanignore:
+      - app/src/main/assets/math/MathClassEx.txt.gz
     prebuild:
       - ln -s $$lipika-core$$ ../core
       - ln -s $$lipika-packs$$ ../packs

@@ -56,6 +56,8 @@ Builds:
       - lipika-packs@02bc1e5016e59909334f1dfef712684af4a42f3c
     rm:
       - gradle/wrapper/gradle-wrapper.jar
+    scanignore:
+      - app/src/main/assets/math/MathClassEx.txt.gz
     prebuild:
       - ln -s $$lipika-core$$ ../core
       - ln -s $$lipika-packs$$ ../packs
