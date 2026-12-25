@@ -229,6 +229,21 @@ fn the_modifier_cycles_and_flicks() {
 }
 
 #[test]
+fn the_historic_screen_has_combining_marks() {
+    let mut e = engine();
+    let mut out = Typed::default();
+    out.apply(&tap(&mut e, "か"));
+    out.apply(&tap(&mut e, "古"));
+    out.apply(&tap(&mut e, "古\u{309A}"));
+    assert_eq!(out.all(), "か\u{309A}");
+    assert_eq!(e.state().screen, "main");
+    let old = &e.layout().screens["古"];
+    for mark in ["古\u{3099}", "古\u{309A}"] {
+        assert!(old.key(mark).is_some_and(|k| k.combining), "{mark}");
+    }
+}
+
+#[test]
 fn the_modifier_changes_committed_text_too() {
     let mut e = engine();
     e.handle_event(Event::Context {

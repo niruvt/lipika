@@ -30,7 +30,7 @@
 
 id = "japanese"
 name = "日本語"
-version = 4
+version = 5
 licence = "GPL-3.0-or-later"
 default-font = ["BIZUDGothic-Regular.ttf"]
 fallback-font = ["LipikaHanRare-Regular.ttf"]
