@@ -468,7 +468,7 @@ function shareWithEveryone() {
   download(zip, `${folder}.zip`);
   show(
     "status",
-    `Unpack ${folder}.zip, then on the GitHub page that opens drag the three files into the upload box, ` +
+    `Unpack ${folder}.zip, then on the GitHub page that opens drag everything inside the folder into the upload box, ` +
       `choose "Create a new branch" and "Propose changes". The checks run by themselves; when they pass, ` +
       `the pack appears under "Community" on the pack page within minutes.`,
   );

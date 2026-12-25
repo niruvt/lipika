@@ -47,7 +47,7 @@ This is a web page for making a keyboard for your language, whichever script it 
 4. Press **Build**. Besides your letters, the keyboard gets screens for digits, symbols and mathematics. Drag a key onto another to swap them.
 5. Share it:
    - **Send to a friend** saves a signed `.lipika` file. The app asks before installing it and shows your key's fingerprint, which should match the one in the builder.
-   - **Share with everyone** saves a ZIP file and opens a GitHub page. Unpack the ZIP, drag everything inside its folder onto that page, choose **Create a new branch**, then **Propose changes**, and open the pull request. When the automatic checks pass, the keyboard appears under **Community** on the [pack page](https://lipika-keyboard.github.io/packs/).
+   - **Share with everyone** saves a ZIP file and opens a GitHub page. Unpack the ZIP, drag everything inside its folder onto that page, including the `imported` folder if there is one, choose **Create a new branch**, then **Propose changes**, and open the pull request. When the automatic checks pass, the keyboard appears under **Community** on the [pack page](https://lipika-keyboard.github.io/packs/).
 
 To publish a change, raise **Version** first.
 
@@ -61,11 +61,11 @@ To go further than the templates, edit the files yourself as described in [Makin
 
 The page is plain HTML, CSS and JavaScript in `site/`. Generating, checking and signing are done by the [core](https://github.com/lipika-keyboard/core), compiled to WebAssembly from the small crate in `wasm/`.
 
-You need Rust through rustup, and Node.js for the test. Clone the core next to this repository, at the version in `core-version`:
+You need Rust through rustup, and Node.js for the test. Clone the core next to this repository, at the branch or tag in `core-ref`:
 
 ```sh
 git clone https://github.com/lipika-keyboard/builder
-git clone --branch "v$(cat builder/core-version)" https://github.com/lipika-keyboard/core
+git clone --branch "$(cat builder/core-ref)" https://github.com/lipika-keyboard/core
 
 cd builder
 cp ../core/rust-toolchain.toml wasm/

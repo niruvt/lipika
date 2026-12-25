@@ -85,7 +85,7 @@ If you want to type with lipika, go to the [Android app](https://github.com/lipi
 
 ```toml
 [dependencies]
-lipika-core = { git = "https://github.com/lipika-keyboard/core", tag = "v0.1.0" }
+lipika-core = { git = "https://github.com/lipika-keyboard/core", branch = "main" }
 ```
 
 A layout can be as small as you like. This program defines one with two Devanagari keys, presses क, and slides to its first vowel:
@@ -184,7 +184,7 @@ CI also runs `cargo fmt --all -- --check`, `cargo clippy --workspace --all-targe
 
 ## Release
 
-To release, raise `version` in `Cargo.toml` and push to `main`. When the tests pass, CI tags the commit and publishes it as `v<version>`. A tag never moves, and the last three releases are kept. CI then starts a build of the Android app and the packs against it. They keep using the version named in their own `core-version` file until someone changes it.
+To release, raise `version` in `Cargo.toml` and push to `main`. When the tests pass, CI tags the commit and publishes it as `v<version>`. A tag never moves, and the last three releases are kept. CI then starts a build of the Android app and the packs against it. Each of them uses the branch or tag in its `core-ref` file or, without that file, the release in `core-version`.
 
 ## With thanks
 

@@ -81,6 +81,8 @@ License, version 3 or (at your option) any later version, as stated above.
 
 ## Documentation
 
+Items 23–27 were corrected on 25 Dec 2026, in `stage/` and in the builder's message.
+
 23. `android/DEVELOPMENT.md` says "the repository has no Gradle wrapper", then builds with `./gradlew` and describes the wrapper.
 24. `packs/docs/pack-files.md` leaves out `fallback-font`, which the Japanese pack uses, and `profile.toml`. It also leaves out `style`, `default_font` and `fallback_font` from the description of the built manifest.
 25. `core/docs/engine.md` leaves out the setting `hysteresis`, which is still accepted. It does not tell shells to hold back modifier keys: Ctrl sent as `Other` closes the wheel before Ctrl+arrow arrives. The Linux shell already filters them.

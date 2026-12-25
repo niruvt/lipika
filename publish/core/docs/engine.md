@@ -77,6 +77,7 @@ learning = true
 | `backspace_quick_ms` | 300 | 100–1000 | Longest gap between quick backspace taps |
 | `chord_window_ms` | 50 | 20–150 | Time in which two arrow keys count as a diagonal |
 | `dead_zone` | 0.25 | 0–0.9 | How far to slide before an element is chosen, as a fraction of the wheel's radius |
+| `hysteresis` | 0.10 | 0–0.5 | Accepted, but has no effect |
 | `backspace_repeat_escalation` | false | | Delete whole words after backspace has repeated ten times |
 | `incognito` | false | | Learn nothing |
 | `emoji` | master's choice | | Allow the emoji screen |
@@ -134,7 +135,7 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 | `PickEmoji`, `EmojiSearch`, `CloseEmoji` | The user acts on the emoji screen. |
 | `SetDay` | At the start and when the date changes. `day` counts days since 1 January 1970, so that old words fade. |
 
-`Context` matters more than it looks. The engine decides what to delete, suggest and join from `before_cursor`, the text before the cursor. Send up to 256 characters, including any text being composed. The engine keeps its copy up to date with its own actions between `Context` events. The event's `field` says what kind of field this is; the engine does not learn from or suggest in password fields, and does not learn where `no_learning` is set. `enter` says what the enter key does there: `Newline`, `Go`, `Search`, `Send`, `Next`, `Previous` or `Done`. Set `multi_line` if the field takes several lines; holding enter then types a line break even when the key does something else.
+`Context` matters more than it looks. The engine decides what to delete, suggest and join from `before_cursor`, the text before the cursor. Send up to 256 characters, including any text being composed. The engine keeps its copy up to date with its own actions between `Context` events. The event's `field` says what kind of field this is; in password fields, the engine offers no suggestions, other readings of a swipe, or conversion. It learns only in fields with the purpose `Normal`, `Email` or `Url`, and never where `no_learning` is set. If your platform marks a number field as a PIN, report it as a password. `enter` says what the enter key does there: `Newline`, `Go`, `Search`, `Send`, `Next`, `Previous` or `Done`. Set `multi_line` if the field takes several lines; holding enter then types a line break even when the key does something else.
 
 ## Actions
 
@@ -142,7 +143,7 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 |---|---|
 | `Commit(text)` | Insert the text at the cursor, replacing any composing text. |
 | `SetComposing(text)` | Show this as provisional text, replacing the previous composing text. |
-| `FinishComposing` | Keep the composing text as it is and stop composing. |
+| `FinishComposing` | Keep the composing text as it is and stop composing. Switching layouts also sends this. |
 | `DeleteBefore(text)` | Delete exactly this text before the cursor. |
 | `DeleteSelection` | Delete the selected text. |
 | `PassThrough` | Let the application handle the physical key. |
@@ -209,7 +210,7 @@ With `grapheme`, the time between taps matters too:
 
 A conjunct that is a key of its own is removed at once. A selection is always deleted first, whatever the mode.
 
-Unicode does not keep conjuncts together in every script. Where it doesn't, as in ಕನ್ನಡ (Kannada) and ਪੰਜਾਬੀ (Punjabi), `grapheme` is unavailable and `akshara` is the default. `engine.backspace_modes(layout_id)` lists what a layout supports, with the default for its script first.
+Unicode does not keep conjuncts together in every script. Where it doesn't, as in ಕನ್ನಡ (Kannada), ਪੰਜਾਬੀ (Punjabi), සිංහල (Sinhala) and most historic scripts of India, `grapheme` is unavailable and `akshara` is the default. `engine.backspace_modes(layout_id)` lists what a layout supports, with the default for its script first.
 
 ## Physical keyboards
 
@@ -218,6 +219,8 @@ Send `KeyDown` and `KeyUp` with a `PhysKey`:
 - `Code("KeyA")` for a letter, digit or punctuation key when the layout defines its own physical keyboard. The names are those of [`KeyboardEvent.code`](https://www.w3.org/TR/uievents-code/).
 - `Char('a')` when the operating system's keyboard layout has already chosen the character.
 - `Arrow`, `Numpad`, `Enter`, `Space`, `Escape`, `Backspace` and `Other` for the rest.
+
+Don't send a key event for a modifier key such as Shift, Ctrl or Alt by itself. Report modifiers in the `mods` of the key pressed with them. Any other key, `Other` included, closes an open wheel, so a Ctrl sent as `Other` would close it before Ctrl+arrow arrives.
 
 `engine.layout().physical` says which of the first two a layout expects.
 

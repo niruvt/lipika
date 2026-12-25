@@ -71,7 +71,7 @@ These serve languages where people type a reading and pick the written form. `[l
 | `table` | Reading, result and count, separated by tabs |
 | `skk` | An SKK dictionary in UTF-8: `かんじ /漢字/感じ/` |
 | `lattice_words` | First line `# lipika-lattice 1`. Then reading, result, connection id, cost, and `c` for a content word or `f` for a function word, separated by tabs. |
-| `lattice_matrix` | First line `# lipika-matrix <rows> <columns>`. Then one line per row with the connection costs, separated by spaces. |
+| `lattice_matrix` | First line `# lipika-matrix <rows> <columns>`. Then one line per row with the connection costs, separated by spaces. The file must hold as many numbers as the first line says. |
 
 The engine recognises each file by its content. In the [packs](https://github.com/lipika-keyboard/packs) repository, `scripts/skk-dict.py` and `scripts/naist-dict.py` make these files from the published dictionaries.
 

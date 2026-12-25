@@ -41,6 +41,7 @@ packs/marathi/
   pack.toml        what the pack is, and where its data came from
   layout.toml      keys and screens
   touch.toml       where keys go on a touchscreen
+  profile.toml     optional: the description the layout was generated from
   imported/        files from other projects, unchanged or converted
 ```
 
@@ -48,7 +49,15 @@ packs/marathi/
 - Files in `imported/` keep their names and have no version. Each must be listed in `pack.toml`.
 - `README`, `COPYING`, `LICENSE` and similar files are allowed and are left out of the built pack.
 
-`layout.toml` is described in the core's [Layout files](https://github.com/lipika-keyboard/core/blob/main/docs/layout.md). In a pack, `languages` is required.
+If a pack has a `profile.toml`, its `layout.toml` and `touch.toml` were generated from it. Change the profile, then generate them again from a clone of the core. The first argument is a text file whose lines are put at the top of both files as comments:
+
+```sh
+cargo run -p lipika-core --example generate -- header.txt ../packs/packs/thai
+```
+
+[Layout profiles](https://github.com/lipika-keyboard/core/blob/main/docs/data-files.md#layout-profiles) describes the format. The profile is left out of the built pack, and a folder with a profile but no layout is skipped.
+
+`layout.toml` is described in the core's [Layout files](https://github.com/lipika-keyboard/core/blob/main/docs/layout.md). In a pack, `languages` is required, and the layout's `id` is the pack's id, or starts with it and a hyphen, as in `marathi-compact`.
 
 ## pack.toml
 
@@ -66,12 +75,13 @@ source = "Who made it, and where it can be found"
 
 | Field | Meaning |
 |---|---|
-| `id` | The folder's name |
+| `id` | The folder's name. It must differ from the id of every bundle. |
 | `name` | The language's name, in the language |
 | `version` | A whole number. Raise it with every change to the folder; the app offers an update when it is higher. |
 | `licence` | Licence of the files you wrote |
 | `style` | `nastaliq` or `naskh`, for languages in the Arabic script. The app then shows the language's name in that style. |
 | `default-font` | Font files from `imported/`, best first. The app switches on the first one it can draw when the pack is installed. For scripts that phones draw badly or not at all. |
+| `fallback-font` | Font files from `imported/`, best first. The app uses them for characters that the chosen font lacks. The pack for 日本語 (Japanese) has a small one for rare characters. |
 | `group` | `historic` puts the pack under Historic scripts on the pack page |
 | `[[imported]]` | `path`, `licence` and `source` for each file in `imported/`. `notes` is optional. |
 
@@ -115,6 +125,8 @@ These grids are part of the app. The labels in the pictures are slot names. The 
 **`indic_main`**. Landscape adds slots `38` and `123`, and has no `45`.
 
 <img src="images/indic_main.svg" width="420" alt="Slots of the indic_main grid">
+
+**`indic_main_plus1`** and **`indic_main_plus2`** are `indic_main` with one or two more rows of five letters, for scripts with many consonants, such as සිංහල (Sinhala) and ไทย (Thai). The new slots are `c1` to `c5` and `c6` to `c10`, below the row that ends with `35`.
 
 **`numpad_center`**, for digits with symbols around them. Landscape adds `51`, `52`, `53` and `121`.
 
@@ -177,7 +189,7 @@ A bundle's published version is `<version>.<sum of its packs' versions>`, so it 
 
 A `.lipika` file is a ZIP archive without folders. It holds the pack's files, and two more:
 
-- **`pack.toml`**, a manifest made from the one you wrote. It has `id`, `name`, `version`, `format` (currently 1), and a `[[file]]` table for every file with its `path`, `role`, `sha256` and `licence`.
+- **`pack.toml`**, a manifest made from the one you wrote. It has `id`, `name`, `version`, `format` (currently 1), `style`, `default_font` and `fallback_font` if you gave them (with an underscore here), and a `[[file]]` table for every file with its `path`, `role`, `sha256` and `licence`.
 - **`pack.sig`**, 96 bytes: the signer's Ed25519 public key (32) and the signature of the manifest (64).
 
 The app refuses a pack if the signature is wrong, a file is missing, changed or not listed, or the layout has an error. If the signer is unknown, it asks the user.
@@ -200,6 +212,6 @@ A key's fingerprint is the first 16 hexadecimal digits of the SHA-256 hash of th
 
 Every push to `main` builds and signs all packs, replaces the files of the release named `packs`, and updates the pack page. The page is also available as data, in `packs.json` and `bundles.json`. If a bundle changed, the Android project is told to build new apps.
 
-Pull requests go through the same checks with a temporary key, and publish nothing. `core-version` names the release of the [core](https://github.com/lipika-keyboard/core) that does the checking.
+Pull requests go through the same checks with a temporary key, and publish nothing. `core-ref` names the branch or tag of the [core](https://github.com/lipika-keyboard/core) that does the checking. Without that file, it is the release in `core-version`.
 
 The signing keys are the repository secrets `PACK_SIGNING_KEY` and `COMMUNITY_SIGNING_KEY`. Their public halves are in `keys/`, and publishing stops if they don't match. The Android app has copies of the public keys, so a new key also needs a new app.

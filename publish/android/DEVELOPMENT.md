@@ -38,17 +38,17 @@ The app is lipika's *shell* for Android: a thin layer over the [core](https://gi
 
 You need:
 
-- JDK 17 and Gradle 8.11.1 (the repository has no Gradle wrapper)
+- JDK 17. The Gradle wrapper (`gradlew`) downloads Gradle itself.
 - the Android SDK with platform 35, CMake, and an NDK
 - Rust through [rustup](https://rustup.rs), and [cargo-ndk](https://github.com/bbqsrc/cargo-ndk)
 - Python 3.11 or later, OpenSSL and Bash, which build the language packs
 
-Clone the three repositories side by side. `core-version` and `packs-commit` name the versions this app is built with:
+Clone the three repositories side by side. `core-ref` names the branch or tag of the core, and `packs-commit` the commit of the packs, that this app is built with:
 
 ```sh
 git clone https://github.com/lipika-keyboard/android
 git clone https://github.com/lipika-keyboard/packs
-git clone --branch "v$(cat android/core-version)" https://github.com/lipika-keyboard/core
+git clone --branch "$(cat android/core-ref)" https://github.com/lipika-keyboard/core
 git -C packs checkout "$(cat android/packs-commit)"
 ```
 
@@ -119,4 +119,4 @@ The app installs a pack only if it is signed by a key it trusts: the project key
 
 The version is `lipika.versionName` in `gradle.properties`, with its version code `lipika.versionCode` beside it (major × 1 000 000 000 + minor × 10 000 000 + patch × 100 000; the build refuses a code that does not match), written out so F-Droid can read it. CI builds every push. To release, raise the version and push to `main`: CI tags the commit and publishes the signed APKs as `v<version>`. A tag never moves, and the last three releases are kept. When a bundle changes, the packs repository asks this one to update `packs-commit`; the change goes out with the next version.
 
-To move to a new core, change `core-version`.
+To build with another core, change `core-ref`. Without that file, the app is built with the release named in `core-version`.
