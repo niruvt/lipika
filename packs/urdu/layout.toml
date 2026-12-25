@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 5
+version = 6
 format_version = 1
 
 [layout]
@@ -194,27 +194,35 @@ swipeable = false
 opens = { screen = "letters-13", return = "stay" }
 
 [key."ا"]
+label = "ا"
 long_press = { keys = ["آ"] }
 
 [key."ہ"]
+label = "ہ"
 long_press = { keys = ["ۂ", "ۃ"] }
 
 [key."و"]
+label = "و"
 long_press = { keys = ["ؤ"] }
 
 [key."ی"]
+label = "ی"
 long_press = { keys = ["ئ"] }
 
 [key."ے"]
+label = "ے"
 long_press = { keys = ["ۓ"] }
 
 [key."ء"]
+label = "ء"
 long_press = { keys = ["ئ"] }
 
 [key."ک"]
+label = "ک"
 long_press = { keys = ["ك"] }
 
 [key."َ"]
+label = "َ"
 long_press = { keys = ["َ", "ِ", "ُ", "ً", "ٍ", "ٌ", "ّ", "ْ", "ٰ", "ٓ", "ٔ", "ٕ", "ٟ", "ٗ", "ٚ", "ٖ", "ؐ", "ؑ", "ؒ", "ؓ", "ؔ", "‌", "ـ", "‏", "‎"] }
 
 [key.bksp]
@@ -248,7 +256,7 @@ array = false
 swipeable = false
 
 [screen.main]
-keys = ["ا", "ب", "پ", "ت", "ٹ", "ث", "ج", "چ", "ح", "خ", "د", "ڈ", "ذ", "ر", "ڑ", "ز", "ژ", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ک", "گ", "ل", "م", "ن", "ں", "َ", "و", "ہ", "ھ", "ء", "ی", "ے", "،", "@bksp", "@numbers", "@emoji", "@previous", "@space", "@globe", "۔", "@enter"]
+keys = ["@ا", "ب", "پ", "ت", "ٹ", "ث", "ج", "چ", "ح", "خ", "د", "ڈ", "ذ", "ر", "ڑ", "ز", "ژ", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "@ک", "گ", "ل", "م", "ن", "ں", "@َ", "@و", "@ہ", "ھ", "@ء", "@ی", "@ے", "،", "@bksp", "@numbers", "@emoji", "@previous", "@space", "@globe", "۔", "@enter"]
 
 [screen."numbers"]
 keys = ["@group-ops", "@group-brackets", "۱", "۲", "۳", "@group-punct", "@bksp", "+", "-", "۴", "۵", "۶", ",", ".", "@group-currency", "@group-signs", "۷", "۸", "۹", "@group-quotes", "@group-lines", "@math", "=", "*", "۰", "#", "/", "%", "@totext", "@group-arabic", "@previous", "@space", "@globe", "@enter"]
