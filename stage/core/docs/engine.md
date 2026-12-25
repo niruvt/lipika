@@ -182,7 +182,7 @@ The kinds of suggestion are `Completion`, `Suffix` (an ending, shown with a `+`)
 
 ### Spaces
 
-After `PickSuggestion` or a swiped word, the engine commits the word with a space. If the next text attaches to the word, such as punctuation or a vowel sign, or is a line break, the engine sends `DeleteBefore(" ")` first. Backspace right after the word removes only the space.
+After `PickSuggestion` or a swiped word, the engine commits the word with a space. If the next text attaches to the word, such as punctuation or a vowel sign, or is a line break, the engine sends `DeleteBefore(" ")` first. It does the same when a quote key closes a quotation that is open. Backspace right after the word removes only the space.
 
 Separately, the engine looks for stray spaces in the text from `Context` and `ContextAfter`: before `, . ; : ! ? ) ] }` or a closing quote, after `( [ {` or an opening quote, repeated between words, before a line break, and at the end of the text unless the cursor is right behind it. For French, the spaces before `; : ! ?` and inside « » are correct. It never removes one by itself. Show `stray` where the user can tap it, and send `RemoveStraySpace`; the answer is `DeleteSpace` for the space nearest the cursor. Both `stray` and smart quotes work only in fields with the purpose `Normal`.
 
