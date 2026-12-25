@@ -282,6 +282,8 @@ pub enum Action {
     DeleteSelection,
     ShowLayouts,
     EditorAction,
+    CursorLeft,
+    CursorRight,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -920,11 +922,21 @@ impl Engine {
         let segmented = self.segmented();
         let mut out = Vec::new();
         for action in actions {
+            let cursor = matches!(action, Action::CursorLeft | Action::CursorRight);
             if self.converting.is_some() {
+                if cursor {
+                    out.push(self.commit_conversion());
+                    out.push(action);
+                    continue;
+                }
                 out.extend(self.converting_input(action));
                 continue;
             }
             match action {
+                cursor_move if cursor && !self.reading.is_empty() => {
+                    out.push(Action::Commit(std::mem::take(&mut self.reading)));
+                    out.push(cursor_move);
+                }
                 Action::Commit(t) if t == " " && !self.reading.is_empty() && segmented => {
                     out.extend(self.start_conversion());
                 }

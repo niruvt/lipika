@@ -81,6 +81,8 @@ object ActionKind {
     const val DELETE_SELECTION = 12
     const val SHOW_LAYOUTS = 13
     const val EDITOR_ACTION = 14
+    const val CURSOR_LEFT = 15
+    const val CURSOR_RIGHT = 16
 }
 
 object EnterKind {

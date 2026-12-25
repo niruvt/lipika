@@ -104,3 +104,6 @@ label-next-input-method = Next input method
 label-layouts = Layouts
 label-hide = Hide keyboard
 label-emoji = Emoji
+label-cursor-left = Move cursor left
+label-cursor-right = Move cursor right
+label-modify = Change the last letter

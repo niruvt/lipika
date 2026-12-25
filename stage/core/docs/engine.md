@@ -152,6 +152,7 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 | `EditorAction` | Do what the field's enter key is for, such as sending or searching. You get this instead of a line break when `enter` is not `Newline`. |
 | `ShowLayouts` | Show a list of layouts, then send `SelectLayout`. |
 | `Hide` | Hide the keyboard. |
+| `CursorLeft`, `CursorRight` | Move the cursor one character left or right. Any composing text has been committed just before. |
 
 `DeleteBefore` gives you the text, so you can count it in whatever unit your platform uses.
 

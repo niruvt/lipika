@@ -333,6 +333,8 @@ fn action(a: &Action) -> Value {
         Action::DeleteSelection => json!({ "kind": "delete_selection" }),
         Action::ShowLayouts => json!({ "kind": "show_layouts" }),
         Action::EditorAction => json!({ "kind": "editor_action" }),
+        Action::CursorLeft => json!({ "kind": "cursor_left" }),
+        Action::CursorRight => json!({ "kind": "cursor_right" }),
     }
 }
 

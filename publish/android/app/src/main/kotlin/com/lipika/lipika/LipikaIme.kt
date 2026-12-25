@@ -43,6 +43,7 @@ import android.text.style.BackgroundColorSpan
 import android.text.style.UnderlineSpan
 import android.util.Log
 import android.view.HapticFeedbackConstants
+import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -448,6 +449,8 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
                 ActionKind.EDITOR_ACTION -> ic?.performEditorAction(
                     (currentInputEditorInfo?.imeOptions ?: 0) and EditorInfo.IME_MASK_ACTION,
                 )
+                ActionKind.CURSOR_LEFT -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT)
+                ActionKind.CURSOR_RIGHT -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_RIGHT)
                 ActionKind.PASS_THROUGH -> Unit
             }
         }
@@ -552,6 +555,8 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
             ActionKind.DELETE_SELECTION,
             ActionKind.EDITOR_ACTION,
             ActionKind.PASS_THROUGH,
+            ActionKind.CURSOR_LEFT,
+            ActionKind.CURSOR_RIGHT,
         )
         private val PLAIN_SETTINGS = "format_version = 1\n".toByteArray(Charsets.UTF_8)
     }

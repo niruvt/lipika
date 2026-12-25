@@ -74,9 +74,29 @@ pub struct Layout {
     pub compose: BTreeMap<String, String>,
     pub word_final: BTreeMap<String, String>,
     pub prebase: Vec<char>,
+    pub modify: Modify,
     pub ipa: BTreeMap<String, Vec<String>>,
     pub standard_conjuncts: Vec<String>,
     pub inflection: Inflection,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Modify {
+    pub cycles: Vec<Vec<String>>,
+    pub marks: BTreeMap<String, BTreeMap<String, String>>,
+}
+
+impl Modify {
+    pub fn next(&self, last: &str, mark: Option<&str>) -> Option<&str> {
+        let found = match mark {
+            Some(name) => self.marks.get(name)?.get(last).map(String::as_str),
+            None => self.cycles.iter().find_map(|cycle| {
+                let at = cycle.iter().position(|c| c == last)?;
+                cycle.get((at + 1) % cycle.len()).map(String::as_str)
+            }),
+        };
+        found.filter(|next| *next != last)
+    }
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -365,6 +385,9 @@ pub enum KeyAction {
     Layouts,
     Hide,
     Emoji,
+    CursorLeft,
+    CursorRight,
+    Modify,
 }
 
 impl KeyAction {
@@ -379,6 +402,9 @@ impl KeyAction {
             "layouts" => Some(Self::Layouts),
             "hide" => Some(Self::Hide),
             "emoji" => Some(Self::Emoji),
+            "cursor_left" => Some(Self::CursorLeft),
+            "cursor_right" => Some(Self::CursorRight),
+            "modify" => Some(Self::Modify),
             _ => None,
         }
     }
@@ -394,6 +420,9 @@ impl KeyAction {
             Self::Layouts => ids::LABEL_LAYOUTS,
             Self::Hide => ids::LABEL_HIDE,
             Self::Emoji => ids::LABEL_EMOJI,
+            Self::CursorLeft => ids::LABEL_CURSOR_LEFT,
+            Self::CursorRight => ids::LABEL_CURSOR_RIGHT,
+            Self::Modify => ids::LABEL_MODIFY,
         }
     }
 }

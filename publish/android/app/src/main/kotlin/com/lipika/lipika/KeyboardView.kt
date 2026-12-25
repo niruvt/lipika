@@ -264,7 +264,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             .firstOrNull { it.str("action") == "emoji" }
             ?.let { slotOfKey[it.getString("id")] ?: slotOfKey[it.str("source")] }
             ?.let { slots[it] }
-        val emojiShift = emojiSlot?.let { e ->
+        val emojiShift = if (gridName.startsWith(FLICK_GRID)) 0f else emojiSlot?.let { e ->
             slots.values.filter { it.y == e.y && it.x > e.x }.minOfOrNull { it.x }?.minus(e.x)
         } ?: 0f
         for (i in 0 until screenKeys.length()) {
@@ -326,7 +326,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val label = key.str("label")
         val shown = when {
             action == "enter" && enterLabel.isNotEmpty() -> enterLabel
-            action.isNotEmpty() -> ACTION_GLYPHS[action] ?: ""
+            action.isNotEmpty() -> ACTION_GLYPHS[action] ?: label
             label.isNotEmpty() -> label
             text.isNotEmpty() -> text
             !key.isNull("opens") -> SHIFT_GLYPH
@@ -868,6 +868,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private val ARROW_SLOTS = listOf("@string/previous_layout", "@string/next_layout")
         private const val MATH_SCREEN = "math"
         private const val CENTER_GRID = "numpad_center"
+        private const val FLICK_GRID = "flick"
         private val CENTER_SLOTS = setOf("n3", "n4", "n5", "n10", "n11", "n12", "n17", "n18", "n19", "n24", "n25", "n26")
         private val PAD_SLOT = Regex("n[0-9]+")
         private const val SHIFT_GLYPH = "⇧"
@@ -884,6 +885,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             "next_input_method" to "⌨",
             "hide" to "▼",
             "emoji" to "☺\uFE0E",
+            "cursor_left" to "←",
+            "cursor_right" to "→",
         )
     }
 }

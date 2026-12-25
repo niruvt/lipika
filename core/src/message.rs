@@ -143,6 +143,9 @@ pub mod ids {
     pub const LABEL_LAYOUTS: &str = "label-layouts";
     pub const LABEL_HIDE: &str = "label-hide";
     pub const LABEL_EMOJI: &str = "label-emoji";
+    pub const LABEL_CURSOR_LEFT: &str = "label-cursor-left";
+    pub const LABEL_CURSOR_RIGHT: &str = "label-cursor-right";
+    pub const LABEL_MODIFY: &str = "label-modify";
 
     pub const ALL: &[&str] = &[
         FILE_TOO_LARGE,
@@ -221,5 +224,8 @@ pub mod ids {
         LABEL_LAYOUTS,
         LABEL_HIDE,
         LABEL_EMOJI,
+        LABEL_CURSOR_LEFT,
+        LABEL_CURSOR_RIGHT,
+        LABEL_MODIFY,
     ];
 }

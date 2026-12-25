@@ -84,6 +84,8 @@ pub const LP_ACTION_HIDE: u32 = 11;
 pub const LP_ACTION_DELETE_SELECTION: u32 = 12;
 pub const LP_ACTION_SHOW_LAYOUTS: u32 = 13;
 pub const LP_ACTION_EDITOR_ACTION: u32 = 14;
+pub const LP_ACTION_CURSOR_LEFT: u32 = 15;
+pub const LP_ACTION_CURSOR_RIGHT: u32 = 16;
 
 pub const LP_COMPASS_NONE: i32 = -1;
 
@@ -469,6 +471,8 @@ pub(crate) fn action(a: &Action) -> LpAction {
         Action::DeleteSelection => out.kind = LP_ACTION_DELETE_SELECTION,
         Action::ShowLayouts => out.kind = LP_ACTION_SHOW_LAYOUTS,
         Action::EditorAction => out.kind = LP_ACTION_EDITOR_ACTION,
+        Action::CursorLeft => out.kind = LP_ACTION_CURSOR_LEFT,
+        Action::CursorRight => out.kind = LP_ACTION_CURSOR_RIGHT,
     }
     out
 }

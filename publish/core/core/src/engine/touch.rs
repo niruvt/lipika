@@ -153,6 +153,19 @@ impl Engine {
 
     fn release_chakra(&mut self, ring: &ChakraTouch) -> Vec<Action> {
         let mut actions = vec![Action::Feedback(Feedback::KeyTap)];
+        let modify = self
+            .key(ring.key)
+            .filter(|k| k.action == Some(KeyAction::Modify))
+            .map(|k| {
+                ring.highlighted
+                    .and_then(|i| k.array.as_ref()?.elements.get(usize::from(i)).cloned())
+            });
+        if let Some(mark) = modify {
+            if ring.highlighted.is_none() || mark.as_ref().is_some_and(|m| !m.is_empty()) {
+                actions.extend(self.modify(mark.as_deref()));
+            }
+            return actions;
+        }
         if let Some(output) = self.chakra_output(ring) {
             actions.push(Action::Commit(output));
             self.end_one_shot(&mut actions);
@@ -330,7 +343,30 @@ impl Engine {
             KeyAction::Layouts => vec![Action::ShowLayouts],
             KeyAction::Emoji => self.open_emoji(),
             KeyAction::Hide => vec![Action::Hide],
+            KeyAction::CursorLeft => vec![Action::CursorLeft],
+            KeyAction::CursorRight => vec![Action::CursorRight],
+            KeyAction::Modify => self.modify(None),
         }
+    }
+
+    pub(super) fn modify(&mut self, mark: Option<&str>) -> Vec<Action> {
+        if self.converting.is_some() {
+            return Vec::new();
+        }
+        let before = if self.reading.is_empty() {
+            &self.before_cursor
+        } else {
+            &self.reading
+        };
+        let last = text::delete_before(before, BackspaceMode::Grapheme).to_string();
+        if last.is_empty() {
+            return Vec::new();
+        }
+        let Some(next) = self.layout().modify.next(&last, mark) else {
+            return Vec::new();
+        };
+        let next = next.to_string();
+        vec![Action::DeleteBefore(last), Action::Commit(next)]
     }
 
     fn open_screen(&mut self, opens: &Opens) {

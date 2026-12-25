@@ -157,7 +157,20 @@ A key's id is its text, or the name after `@`. Ids must be unique within a scree
 
 With `after_one` and `toggle`, put the key on the screen it opens too, so that it can be tapped again.
 
-**`action`** is one of `backspace`, `enter`, `space`, `next_layout`, `previous_layout`, `next_input_method`, `layouts` (show the list of layouts), `emoji` or `hide`.
+**`action`** is one of `backspace`, `enter`, `space`, `next_layout`, `previous_layout`, `next_input_method`, `layouts` (show the list of layouts), `emoji`, `hide`, `cursor_left`, `cursor_right` or `modify`.
+
+**`modify`** changes the last letter before the cursor instead of typing one, like the ゛゜小 key on Japanese phones. The layout's `[modify]` table says how:
+
+```toml
+[modify]
+cycles = [["か", "が"], ["は", "ば", "ぱ"], ["つ", "っ", "づ"]]
+
+[modify.marks."゜"]
+"は" = "ぱ"
+"ば" = "ぱ"
+```
+
+A tap moves the last letter to the next one in its cycle. A `modify` key may have a wheel whose elements are names of `marks` tables (`array = ["小", "゜", "", "゛"]`); flicking to one applies that table. A letter that is not listed stays as it is.
 
 **`long_press`** has exactly one of these. It works only on keys without a wheel.
 

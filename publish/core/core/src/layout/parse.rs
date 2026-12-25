@@ -66,8 +66,10 @@ const TOP_FIELDS: &[&str] = &[
     "inflection",
     "word_final",
     "prebase",
+    "modify",
 ];
 const INFLECTION_FIELDS: &[&str] = &["affixes", "class"];
+const MODIFY_FIELDS: &[&str] = &["cycles", "marks"];
 const CLASS_FIELDS: &[&str] = &[
     "name",
     "strip",
@@ -138,10 +140,12 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let compose = p.compose(&root);
     let word_final = p.word_final(&root);
     let prebase = p.prebase(&root);
+    let modify = p.modify(&root);
     let ipa = p.ipa(&root);
     let speech = p.speech(&root);
     p.check_array_refs();
     let sets: Vec<&ScreenSet> = main.iter().chain(swipe.iter()).collect();
+    p.check_modify_keys(&modify, &sets);
     p.check_opens(&keys, &sets);
     p.check_locks(&keys, &sets);
     p.check_ipa(&ipa, &sets, physical.as_ref());
@@ -208,6 +212,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         compose,
         word_final,
         prebase,
+        modify,
         ipa,
         standard_conjuncts,
         inflection,
@@ -1306,6 +1311,84 @@ impl Parser {
             }
         }
         out
+    }
+
+    fn modify(&mut self, root: &Table) -> Modify {
+        let mut out = Modify::default();
+        let Some(t) = opt_table(root, "modify", "", &mut self.d) else {
+            return out;
+        };
+        check_fields(t, "modify", &[MODIFY_FIELDS], &mut self.d);
+        let mut seen: Vec<String> = Vec::new();
+        if let Some(list) = opt_array(t, "cycles", "modify", &mut self.d) {
+            for (i, v) in list.iter().enumerate() {
+                let path = index("modify.cycles", i);
+                let Value::Array(items) = v else {
+                    self.d.error(invalid_type(path, "array"));
+                    continue;
+                };
+                let cycle: Vec<String> =
+                    self.strings(items, &path).iter().map(|s| nfc(s)).collect();
+                if cycle.len() < 2 {
+                    self.d.error(invalid_value(path, ""));
+                    continue;
+                }
+                for item in &cycle {
+                    if item.is_empty() || seen.contains(item) {
+                        self.d.error(invalid_value(path.clone(), item));
+                    }
+                    seen.push(item.clone());
+                }
+                out.cycles.push(cycle);
+            }
+        }
+        if let Some(marks) = opt_table(t, "marks", "modify", &mut self.d) {
+            for (name, v) in marks {
+                let path = join("modify.marks", name);
+                let Value::Table(m) = v else {
+                    self.d.error(invalid_type(path, "table"));
+                    continue;
+                };
+                let map: BTreeMap<String, String> = self
+                    .string_map(m, &path)
+                    .into_iter()
+                    .map(|(k, v)| (nfc(&k), v))
+                    .collect();
+                if name.is_empty()
+                    || map.is_empty()
+                    || map.iter().any(|(k, v)| k.is_empty() || v.is_empty())
+                {
+                    self.d.error(invalid_value(path, name));
+                    continue;
+                }
+                out.marks.insert(name.clone(), map);
+            }
+        }
+        out
+    }
+
+    fn check_modify_keys(&mut self, modify: &Modify, sets: &[&ScreenSet]) {
+        for set in sets {
+            for (screen, s) in &set.screens {
+                for key in s
+                    .keys
+                    .iter()
+                    .filter(|k| k.action == Some(KeyAction::Modify))
+                {
+                    let path = format!("screen.{screen}.{}", key.id);
+                    if modify.cycles.is_empty() && modify.marks.is_empty() {
+                        self.d.error(with_path(ids::MISSING_FIELD, "modify"));
+                        return;
+                    }
+                    let elements = key.array.iter().flat_map(|a| a.elements.iter());
+                    for element in elements.filter(|e| !e.is_empty()) {
+                        if !modify.marks.contains_key(element) {
+                            self.d.error(invalid_value(path.clone(), element));
+                        }
+                    }
+                }
+            }
+        }
     }
 
     fn ipa(&mut self, root: &Table) -> BTreeMap<String, Vec<String>> {

@@ -30,7 +30,7 @@
 
 use super::*;
 
-use crate::layout::{Array, ArrayMode};
+use crate::layout::{Array, ArrayMode, KeyAction};
 use crate::state::{ElementRange, Placement};
 
 const EDGE_MARGIN: f32 = 0.05;
@@ -232,7 +232,7 @@ impl Engine {
             return None;
         }
         let key = self.key(key_ref)?;
-        if key.action.is_some() || key.opens.is_some() {
+        if (key.action.is_some() && key.action != Some(KeyAction::Modify)) || key.opens.is_some() {
             return None;
         }
         let array = key.array.as_ref()?;

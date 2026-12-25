@@ -374,6 +374,9 @@ fn action_name(a: KeyAction) -> &'static str {
         KeyAction::Layouts => "layouts",
         KeyAction::Hide => "hide",
         KeyAction::Emoji => "emoji",
+        KeyAction::CursorLeft => "cursor_left",
+        KeyAction::CursorRight => "cursor_right",
+        KeyAction::Modify => "modify",
     }
 }
 

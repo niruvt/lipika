@@ -35,6 +35,7 @@ use lipika_core::layout::{ConversionEngine, ConversionFormat};
 use lipika_core::message::ids;
 
 const JAPANESE: &[u8] = include_bytes!("../../packs/japanese/layout.toml");
+const JA_SCREENS: &[u8] = include_bytes!("fixtures/ja-screens.toml");
 const KOREAN: &[u8] = include_bytes!("../../packs/korean/layout.toml");
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"x.toml\"]\n";
 const DEFAULTS: &[u8] = b"format_version = 1\n";
@@ -286,7 +287,7 @@ fn test_67_shared_empty_slices() {
 
 #[test]
 fn test_68_compose_screens_keep_only_valid_letters() {
-    let e = engine(JAPANESE, &[]);
+    let e = engine(JA_SCREENS, &[]);
     let ga = key(&e, "濁点", "が");
     assert_eq!(elements(ga), ["が", "ぎ", "ぐ", "げ", "ご"]);
     let a = key(&e, "濁点", "あ");
@@ -309,7 +310,7 @@ fn test_68_compose_screens_keep_only_valid_letters() {
         ["ぁ", "ぃ", "ぅ", "ぇ", "ぉ"]
     );
     assert_eq!(elements(key(&e, "小", "た")), ["", "", "っ", "", ""]);
-    let mut e = engine(JAPANESE, &[]);
+    let mut e = engine(JA_SCREENS, &[]);
     let mut out = Typed::default();
     apply(&mut out, &tap(&mut e, "半濁点"));
     apply(&mut out, &tap(&mut e, "ぱ"));
@@ -321,7 +322,7 @@ fn test_68_compose_screens_keep_only_valid_letters() {
 
 #[test]
 fn test_69_chained_screens_and_function_keys_in_map() {
-    let e = engine(JAPANESE, &[]);
+    let e = engine(JA_SCREENS, &[]);
     let opener = key(&e, "濁点", "拗音濁");
     assert_eq!(opener.source.as_deref(), Some("拗音"));
     assert_eq!(key(&e, "カナ", "拗音カナ").source.as_deref(), Some("拗音"));
@@ -334,7 +335,7 @@ fn test_69_chained_screens_and_function_keys_in_map() {
         .keys
         .iter()
         .any(|k| k.id == "ギ"));
-    let mut e = engine(JAPANESE, &[]);
+    let mut e = engine(JA_SCREENS, &[]);
     let mut out = Typed::default();
     apply(&mut out, &tap(&mut e, "拗音"));
     apply(&mut out, &swipe(&mut e, "き", Some(0.0)));
@@ -390,23 +391,17 @@ fn test_70_composing_with_the_text_before_the_cursor() {
 
 #[test]
 fn japanese_types_kana_and_loanword_sounds() {
-    let mut e = engine(JAPANESE, &["や"]);
+    let mut e = engine(JAPANESE, &[]);
     let mut out = Typed::default();
     apply(&mut out, &tap(&mut e, "かな"));
     assert_eq!(e.state().screen, "カナ");
-    apply(&mut out, &tap(&mut e, "濁点カナ"));
-    apply(&mut out, &swipe(&mut e, "ア", Some(144.0)));
-    apply(&mut out, &tap(&mut e, "小カナ"));
-    apply(&mut out, &tap(&mut e, "ァ"));
+    apply(&mut out, &swipe(&mut e, "ア", Some(0.0)));
+    apply(&mut out, &swipe(&mut e, "modify", Some(270.0)));
+    apply(&mut out, &tap(&mut e, "ア"));
+    apply(&mut out, &swipe(&mut e, "modify", Some(0.0)));
     assert_eq!(out, "ヴァ");
-    assert_eq!(
-        elements(key(&e, "カナ", "ヤ")),
-        ["ヤ", "\u{1B120}", "ユ", "\u{1B121}", "ヨ"]
-    );
-    assert_eq!(
-        elements(key(&e, "main", "わ")),
-        ["わ", "ゐ", "\u{1B11F}", "ゑ", "を"]
-    );
+    assert_eq!(elements(key(&e, "カナ", "ヤ")), ["ユ", "」", "ヨ", "「"]);
+    assert_eq!(elements(key(&e, "main", "わ")), ["ん", "ー", "〜", "を"]);
 }
 
 #[test]
@@ -435,10 +430,10 @@ fn japanese_converts_with_the_bundled_skk_dictionary() {
     let mut e = engine(JAPANESE, &[]);
     e.add_conversion_source("japanese", &data).expect("source");
     let mut out = Typed::default();
-    apply(&mut out, &swipe(&mut e, "か", Some(0.0)));
-    apply(&mut out, &tap(&mut e, "ん"));
-    apply(&mut out, &tap(&mut e, "濁点"));
-    apply(&mut out, &swipe(&mut e, "ざ", Some(72.0)));
+    apply(&mut out, &tap(&mut e, "か"));
+    apply(&mut out, &swipe(&mut e, "わ", Some(0.0)));
+    apply(&mut out, &swipe(&mut e, "さ", Some(270.0)));
+    apply(&mut out, &tap(&mut e, "modify"));
     assert_eq!(out, "かんじ");
     assert!(out.done.is_empty());
     let picked = e
