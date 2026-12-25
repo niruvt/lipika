@@ -59,6 +59,29 @@ class ChakraSizeTest {
     }
 
     @Test
+    fun dividersAreOneAndAHalfDpOnEveryDensity() {
+        for (density in listOf(1f, 2f, 2.625f, 3.5f)) {
+            assertEquals(1.5f * density, ChakraSize.dividerWidth(density), 0.0001f)
+        }
+    }
+
+    @Test
+    fun japaneseLayoutsCoverKanaAndKanji() {
+        for (part in listOf("Hira", "Kana", "Hani")) assertTrue(LabelFonts.covers("Jpan", part))
+        assertTrue(LabelFonts.covers("Kore", "Hang"))
+        assertTrue(LabelFonts.covers("Hans", "Hani"))
+        assertTrue(LabelFonts.covers("Deva", "Deva"))
+        assertTrue(!LabelFonts.covers("Jpan", "Latn"))
+        assertTrue(!LabelFonts.covers("Deva", "Hani"))
+    }
+
+    @Test
+    fun onlyTheSystemThemeUsesDynamicColours() {
+        assertTrue(Look.dynamic(Theme.SYSTEM))
+        assertTrue(!Look.dynamic("forest"))
+    }
+
+    @Test
     fun medianOfKeyHeights() {
         assertEquals(2f, ChakraSize.median(listOf(3f, 1f, 2f)), 0f)
         assertEquals(2.5f, ChakraSize.median(listOf(1f, 2f, 3f, 4f)), 0f)

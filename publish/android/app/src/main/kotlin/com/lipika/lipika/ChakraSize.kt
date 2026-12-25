@@ -32,6 +32,9 @@ package com.lipika.lipika
 
 object ChakraSize {
     const val RATIO = 0.364f
+    const val DIVIDER_DP = 1.5f
+
+    fun dividerWidth(density: Float): Float = DIVIDER_DP * density
 
     fun median(values: List<Float>): Float {
         val sorted = values.sorted()

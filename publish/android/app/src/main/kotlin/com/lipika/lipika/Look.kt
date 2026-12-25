@@ -35,17 +35,15 @@ import android.content.Context
 import android.graphics.Color
 import android.view.ContextThemeWrapper
 import com.google.android.material.color.DynamicColors
-import com.google.android.material.color.DynamicColorsOptions
 import com.google.android.material.color.MaterialColors
 
 object Look {
 
+    fun dynamic(id: String): Boolean = id == Theme.SYSTEM
+
     fun apply(activity: Activity) {
-        val chosen = Theme.selected(activity)
-        if (chosen.id == Theme.SYSTEM) {
+        if (dynamic(Theme.selected(activity).id)) {
             DynamicColors.applyToActivityIfAvailable(activity)
-        } else {
-            DynamicColors.applyToActivityIfAvailable(activity, seeded(chosen))
         }
     }
 
@@ -53,18 +51,14 @@ object Look {
 
     fun themed(context: Context, chosen: Theme = Theme.selected(context)): Context {
         val base = ContextThemeWrapper(context, R.style.LipikaSettings)
-        return if (chosen.id == Theme.SYSTEM) {
-            DynamicColors.wrapContextIfAvailable(base)
-        } else {
-            DynamicColors.wrapContextIfAvailable(base, seeded(chosen))
-        }
+        return if (dynamic(chosen.id)) DynamicColors.wrapContextIfAvailable(base) else base
     }
 
     fun surface(context: Context): Int =
         MaterialColors.getColor(themed(context), com.google.android.material.R.attr.colorSurfaceContainerHigh, Color.WHITE)
 
     fun colors(context: Context, chosen: Theme): Theme {
-        if (!DynamicColors.isDynamicColorAvailable()) {
+        if (!dynamic(chosen.id) || !DynamicColors.isDynamicColorAvailable()) {
             return chosen
         }
         val themed = themed(context, chosen)
@@ -77,7 +71,4 @@ object Look {
             color(com.google.android.material.R.attr.colorSurfaceContainer),
         )
     }
-
-    private fun seeded(theme: Theme): DynamicColorsOptions =
-        DynamicColorsOptions.Builder().setContentBasedSource(theme.primary).build()
 }

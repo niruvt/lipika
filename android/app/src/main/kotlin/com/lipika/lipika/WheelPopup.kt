@@ -39,6 +39,7 @@ import android.graphics.RectF
 import android.view.Gravity
 import android.view.View
 import android.widget.PopupWindow
+import androidx.core.graphics.ColorUtils
 import org.json.JSONObject
 import kotlin.math.cos
 import kotlin.math.sin
@@ -65,6 +66,7 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
     private var theme = Look.keyboard(context)
     private val bounds = RectF()
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val divider = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
 
     private var labels: Labels = Labels.PLAIN
@@ -115,8 +117,6 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
         val r = shown.radius
         val array = shown.array
         val highlighted = if (array.isNull("highlighted")) -1 else array.getInt("highlighted")
-        fill.color = DIVIDER
-        canvas.drawCircle(cx, cy, r, fill)
         bounds.set(cx - r, cy - r, cx + r, cy + r)
         val elements = array.getJSONArray("elements")
         for (i in 0 until elements.length()) {
@@ -125,7 +125,18 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
             val to = e.getDouble("to_deg").toFloat()
             val lit = highlighted in e.getInt("first")..e.getInt("last") && e.getString("text").isNotEmpty()
             fill.color = if (lit) theme.primaryLight else theme.primary
-            canvas.drawArc(bounds, from - 90f, to - from - GAP_DEG, true, fill)
+            canvas.drawArc(bounds, from - 90f, to - from, true, fill)
+        }
+        if (elements.length() > 1) {
+            divider.strokeWidth = ChakraSize.dividerWidth(resources.displayMetrics.density)
+            divider.color = ColorUtils.blendARGB(theme.primary, theme.textOn(theme.primary), DIVIDER_SHARE)
+            for (i in 0 until elements.length()) {
+                val angle = Math.toRadians(elements.getJSONObject(i).getDouble("from_deg"))
+                val dx = sin(angle).toFloat()
+                val dy = -cos(angle).toFloat()
+                val inner = r * INNER_RADIUS
+                canvas.drawLine(cx + dx * inner, cy + dy * inner, cx + dx * r, cy + dy * r, divider)
+            }
         }
         for (i in 0 until elements.length()) {
             val e = elements.getJSONObject(i)
@@ -162,10 +173,9 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
     }
 
     companion object {
-        private val DIVIDER = Color.rgb(200, 200, 200)
         private val INNER = Color.WHITE
         private val INNER_TEXT = Color.BLACK
-        private const val GAP_DEG = 1f
+        private const val DIVIDER_SHARE = 0.45f
         private const val INNER_RADIUS = 0.18f
         private const val ARC_TEXT = 0.15f
         private const val INNER_TEXT_SIZE = 0.20f

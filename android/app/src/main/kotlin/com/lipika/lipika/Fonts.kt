@@ -102,16 +102,26 @@ class LabelFonts(
             else -> LATIN
         }
         val list = ArrayList<FontPick?>()
+        val own = covers(script, target)
         if (slot == "math") list.add(math)
-        if (target == script) list.add(override)
-        list.add(global[target])
-        if (target == script) list.addAll(fallback)
+        if (own) list.add(override)
+        list.add(global[target] ?: if (own) global[script] else null)
+        if (own) list.addAll(fallback)
         list.add(null)
         return list.filterIndexed { i, p -> p != null || i == list.lastIndex }
     }
 
     companion object {
         const val LATIN = "Latn"
+        private val PARTS = mapOf(
+            "Jpan" to setOf("Hira", "Kana", "Hani", "Hrkt"),
+            "Kore" to setOf("Hang", "Hani"),
+            "Hans" to setOf("Hani"),
+            "Hant" to setOf("Hani"),
+        )
+
+        fun covers(layoutScript: String, target: String): Boolean =
+            target == layoutScript || PARTS[layoutScript]?.contains(target) == true
     }
 }
 
