@@ -198,3 +198,13 @@ fn myanmar_medials_and_asat_can_be_typed() {
         assert!(texts.iter().any(|t| t.contains(mark)), "{mark} missing");
     }
 }
+
+#[test]
+fn tibetan_has_a_subjoined_screen_for_every_consonant() {
+    let tibetan = generated_layout("tibetan", SE1[5].1);
+    let subjoined = &tibetan.screens["subjoined"];
+    for (base, below) in [("ཀ", "ྐ"), ("ར", "ྲ"), ("ཡ", "ྱ"), ("ལ", "ླ")] {
+        assert!(subjoined.key(below).is_some(), "{base} has {below}");
+    }
+    assert!(tibetan.screens["main"].key("subjoined").is_some());
+}

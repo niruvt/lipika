@@ -1076,6 +1076,22 @@ fn varga(
         keys.push('\n');
     }
     let joined = ra.is_some() && virama.is_some();
+    let subjoined: Vec<(String, String)> = roles
+        .consonants
+        .iter()
+        .filter_map(|c| {
+            let s = char::from_u32(u32::from(*c) + 0x50)?;
+            (CodePointMapData::<Isc>::new().get(s) == Isc::ConsonantSubjoined)
+                .then(|| (c.to_string(), s.to_string()))
+        })
+        .collect();
+    let subjoined = if joined { Vec::new() } else { subjoined };
+    if let Some((c, s)) = subjoined.first() {
+        keys.push_str(&format!(
+            "[key.subjoined]\nlabel = {}\narray = false\nopens = {{ screen = \"subjoined\", return = \"after_one\" }}\n\n",
+            q(&format!("{c}{s}"))
+        ));
+    }
     if let (Some(ra), Some(v)) = (&ra, &virama) {
         keys.push_str(&format!(
             "[key.trakar]\nlabel = {}\narray = false\nopens = {{ screen = \"trakar\" }}\n\n[key.rafar]\nlabel = {}\narray = false\nopens = {{ screen = \"rafar\" }}\n\n",
@@ -1129,6 +1145,9 @@ fn varga(
         board.put("52", "trakar", false);
         board.put("53", "rafar", false);
     }
+    if !subjoined.is_empty() {
+        board.put("52", "subjoined", false);
+    }
     for (slot, key) in [
         ("@string/previous_layout", "previous"),
         ("@string/next_layout", "globe"),
@@ -1164,6 +1183,16 @@ fn varga(
             "{}, others = \"keep\" }}\n\n[screen.rafar]\ngenerate = {{ base = \"main\", keys = \"$consonants - $ra\", prefix = {}, others = \"keep\" }}\n\n",
             q(&format!("{}{}", virama.clone().unwrap_or_default(), ra.clone().unwrap_or_default())),
             q(&format!("{}{}", ra.clone().unwrap_or_default(), virama.clone().unwrap_or_default()))
+        ));
+    }
+    if !subjoined.is_empty() {
+        let map: Vec<String> = subjoined
+            .iter()
+            .map(|(c, s)| format!("{} = {}", q(c), q(s)))
+            .collect();
+        screens.push_str(&format!(
+            "[screen.subjoined]\ngenerate = {{ base = \"main\", map = {{ {} }}, others = \"drop\" }}\n\n",
+            map.join(", ")
         ));
     }
     screens.push_str(numbers.layout.trim_start());
