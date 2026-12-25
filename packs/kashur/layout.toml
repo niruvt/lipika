@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 2
+version = 3
 format_version = 1
 
 [layout]
@@ -45,6 +45,10 @@ array = "matras"
 [array.matras]
 mode = "append"
 elements = ["َ", "ٔ", "ٲ", "ٕ", "ٟ", "ِ", "یٖ", "یٚ", "وٚ", "ُ", "وٗ", "ۄ"]
+
+[array.initial]
+mode = "replace"
+elements = ["اَ", "آ", "أ", "ٲ", "إ", "اٟ", "اِ", "ایٖ", "ایٚ", "اوٚ", "اُ", "اوٗ"]
 
 [word_final]
 "یٖ" = "ی"
@@ -202,8 +206,7 @@ swipeable = false
 opens = { screen = "letters-13", return = "stay" }
 
 [key."ا"]
-mode = "replace"
-array = ["اَ", "آ", "أ", "ٲ", "إ", "اٟ", "اِ", "ایٖ", "ایٚ", "اوٚ", "اُ", "اوٗ"]
+array = "initial"
 
 [key."ں"]
 array = false
