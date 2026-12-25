@@ -38,6 +38,7 @@ name = "සිංහල"
 script = "Sinh"
 languages = ["si"]
 swipe_allowed = false
+word_sources = [{ file = "si-freq.txt.gz", format = "freq", role = "words" }]
 
 [groups]
 consonants = ["ක", "ඛ", "ග", "ඝ", "ඞ", "ඟ", "ච", "ඡ", "ජ", "ඣ", "ඤ", "ඥ", "ට", "ඨ", "ඩ", "ඪ", "ණ", "ඬ", "ත", "ථ", "ද", "ධ", "න", "ඳ", "ප", "ඵ", "බ", "භ", "ම", "ඹ", "ය", "ර", "ල", "ව", "ශ", "ෂ", "ස"]

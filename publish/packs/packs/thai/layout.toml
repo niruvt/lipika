@@ -39,6 +39,7 @@ name = "ไทย"
 script = "Thai"
 languages = ["th"]
 swipe_allowed = false
+word_sources = [{ file = "th-freq.txt.gz", format = "freq", role = "words" }]
 
 [groups]
 consonants = ["ก", "ข", "ฃ", "ค", "ฅ", "ฆ", "ง", "จ", "ฉ", "ช", "ซ", "ฌ", "ญ", "ฎ", "ฏ", "ฐ", "ฑ", "ฒ", "ณ", "ด", "ต", "ถ", "ท", "ธ", "น", "บ", "ป", "ผ", "ฝ", "พ", "ฟ", "ภ", "ม", "ย", "ร", "ฤ", "ล"]
