@@ -161,6 +161,12 @@ def copy_tree(repo, files, out):
         dest.write_text(text, encoding="utf-8")
 
 
+EXTRA_PATHS = {
+    "android": ["android/app/src/test/**", "android/app/test.gradle.kts", "scripts/ime-names.py", ".github/stage-extra/android.yml"],
+    "packs": ["scripts/font-coverage.py", ".github/stage-extra/packs.yml"],
+}
+
+
 def staged_workflow(repo):
     text = (ROOT / "stage" / repo / ".github/workflows" / STAGED_WORKFLOWS[repo]).read_text(encoding="utf-8")
     body = text[text.index("name: "):]
@@ -172,9 +178,10 @@ def staged_workflow(repo):
         "  push:\n"
         "    branches: [main]\n"
         "    paths:\n"
-        '      - "publish/**"\n'
+        f'      - "publish/{repo}/**"\n'
         f'      - ".github/workflows/stage-{repo}.yml"\n'
-        "  workflow_dispatch:\n\n"
+        + "".join(f'      - "{path}"\n' for path in EXTRA_PATHS.get(repo, []))
+        + "  workflow_dispatch:\n\n"
     ) + body[end:]
     body = re.sub(r"\npermissions:\n(  .*\n)+", "\npermissions:\n  contents: read\n", body, count=1)
     body = re.sub(r"(\nconcurrency:\n  group: )", rf"\1stage-{repo}-", body, count=1)
@@ -192,6 +199,10 @@ def staged_workflow(repo):
     )
     if "\n  page:\n" in body:
         body = body[: body.index("\n  page:\n") + 1]
+    extra = ROOT / ".github/stage-extra" / f"{repo}.yml"
+    if extra.is_file():
+        jobs = "\n".join(l for l in extra.read_text(encoding="utf-8").split("\n") if not l.startswith("#")).strip("\n")
+        body = body.rstrip("\n") + "\n\n" + jobs + "\n"
     lines = [f"# {line}".rstrip() for line in HEADER]
     return "\n".join(lines) + "\n\n" + body
 

@@ -34,14 +34,6 @@ on:
     branches: [main]
     paths:
       - "web/**"
-      - "assets/icon/**"
-      - "android/app/src/main/assets/shell/hive.toml"
-      - "scripts/builder-grids.py"
-      - "scripts/builder-smoke.mjs"
-      - "scripts/librejs-check.py"
-      - "core/**"
-      - "ffi/**"
-      - "rust-toolchain.toml"
       - ".github/workflows/web.yml"
   workflow_dispatch:
 

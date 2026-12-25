@@ -28,61 +28,8 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-name: Android
-
-on:
-  push:
-    branches: [main]
-    paths:
-      - "android/**"
-      - "core/**"
-      - "ffi/**"
-      - "i18n/**"
-      - "keys/**"
-      - "packs/**"
-      - "bundles/**"
-      - "scripts/pack-build.py"
-      - "scripts/pack-check.py"
-      - "scripts/pack-sign.sh"
-      - "speech/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - "rust-toolchain.toml"
-      - ".github/workflows/android.yml"
-      - ".github/scripts/**"
-  pull_request:
-    paths:
-      - "android/**"
-      - "core/**"
-      - "ffi/**"
-      - "i18n/**"
-      - "keys/**"
-      - "packs/**"
-      - "bundles/**"
-      - "scripts/pack-build.py"
-      - "scripts/pack-check.py"
-      - "scripts/pack-sign.sh"
-      - "speech/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - "rust-toolchain.toml"
-      - ".github/workflows/android.yml"
-      - ".github/scripts/**"
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-concurrency:
-  group: android-${{ github.ref }}
-  cancel-in-progress: true
-
-env:
-  CARGO_TERM_COLOR: never
-
-jobs:
-  apk:
-    name: APK
+  tests:
+    name: Unit tests and keyboard names
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -93,35 +40,11 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: |
-          url="https://github.com/${GITHUB_REPOSITORY}.git"
-          auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           {
-            git clone -q --depth 1 --no-checkout "$auth" .
+            git clone -q --depth 1 --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
             git fetch -q --depth 1 origin "$GITHUB_SHA"
             git checkout -q FETCH_HEAD
           } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
-          git remote set-url origin "$url"
-          echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
-
-      - name: Rust toolchain and Android targets
-        id: toolchain
-        run: |
-          { rustup show active-toolchain || rustup toolchain install; } 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
-          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android 2>&1 | tee -a "$RUNNER_TEMP/toolchain.log"
-          ndk="$(sed -n 's/^lipika.ndk=//p' android/gradle.properties)"
-          if [ ! -d "$ANDROID_HOME/ndk/$ndk" ]; then
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" > /dev/null
-          fi
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
-          echo "CARGO_NDK_VERSION=$(sed -n 's/^lipika.cargoNdk=//p' android/gradle.properties)" >> "$GITHUB_ENV"
-
-      - name: Cache Cargo registry and target directory
-        uses: Swatinem/rust-cache@v2
-
-      - name: Install cargo-ndk
-        uses: taiki-e/install-action@v2
-        with:
-          tool: cargo-ndk@${{ env.CARGO_NDK_VERSION }}
 
       - name: Java
         uses: actions/setup-java@v5
@@ -132,54 +55,24 @@ jobs:
       - name: Gradle
         uses: gradle/actions/setup-gradle@v5
 
-      - name: Core for Android
-        id: ndk
-        run: |
-          export RUSTFLAGS="--remap-path-prefix=$PWD=/lipika --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
-          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 21 build -p lipika-ffi --release 2>&1 | tee "$RUNNER_TEMP/ndk.log"
-
-      - name: APK
-        id: gradle
-        env:
-          LIPIKA_PREVIEW: "1"
+      - name: Tests
+        id: tests
         run: |
           cd android
-          ./gradlew --no-daemon --console=plain testLipikaReleaseUnitTest assembleRelease 2>&1 | tee "$RUNNER_TEMP/gradle.log"
-          python3 -I ../scripts/ime-names.py app .. 2>&1 | tee -a "$RUNNER_TEMP/gradle.log"
-          mkdir -p "$RUNNER_TEMP/apks"
-          for apk in app/build/outputs/apk/*/release/*.apk; do
-            flavour="$(basename "$(dirname "$(dirname "$apk")")" | sed 's/\([A-Z]\)/-\L\1/g')"
-            if [ "$flavour" = lipika ]; then name=lipika; else name="lipika-$flavour"; fi
-            cp "$apk" "$RUNNER_TEMP/apks/$name.apk"
-            unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-files.txt"
-            grep -Eq '^assets/emoji/emoji-test\.txt(\.gz)?$' "$RUNNER_TEMP/apk-files.txt" || { echo "$apk has no emoji list" | tee -a "$RUNNER_TEMP/gradle.log"; exit 1; }
-          done
-          ls -l "$RUNNER_TEMP/apks"
-
-      - name: Release
-        id: release
-        if: github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          {
-            gh release delete android-latest --yes --cleanup-tag || true
-            gh release create android-latest "$RUNNER_TEMP"/apks/*.apk \
-              --title "lipika for Android (latest main)" \
-              --notes "Release build of ${GITHUB_SHA} (signed with the repository's debug key)." \
-              --target "$GITHUB_REF_NAME" --prerelease
-          } 2>&1 | tee "$RUNNER_TEMP/release.log"
+          tasks="$(python3 -I -c 'import json, subprocess, sys
+          bundles = json.loads(subprocess.run([sys.executable, "-I", "../scripts/pack-build.py", "bundles", "../packs"], check=True, capture_output=True, text=True).stdout)
+          names = ["lipika"] + [b["id"].split("-")[0] + "".join(p.title() for p in b["id"].split("-")[1:]) for b in bundles]
+          print(" ".join(f"process{n[0].upper()}{n[1:]}ReleaseMainManifest generate{n[0].upper()}{n[1:]}ReleaseResValues" for n in names))')"
+          ./gradlew --no-daemon --console=plain testLipikaReleaseUnitTest $tasks 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          python3 -I ../scripts/ime-names.py app .. 2>&1 | tee -a "$RUNNER_TEMP/tests.log"
 
       - name: Failure summary
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out toolchain:Toolchain ndk:Core-for-Android gradle:APK release:Release"
+          STEPS: "checkout:Check-out tests:Tests"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
-          OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}
-          OUTCOME_NDK: ${{ steps.ndk.outcome }}
-          OUTCOME_GRADLE: ${{ steps.gradle.outcome }}
-          OUTCOME_RELEASE: ${{ steps.release.outcome }}
+          OUTCOME_TESTS: ${{ steps.tests.outcome }}
         run: bash .github/scripts/failure-summary.sh
 
   graphite:

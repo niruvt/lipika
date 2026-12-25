@@ -34,8 +34,12 @@ on:
   push:
     branches: [main]
     paths:
-      - "publish/**"
+      - "publish/android/**"
       - ".github/workflows/stage-android.yml"
+      - "android/app/src/test/**"
+      - "android/app/test.gradle.kts"
+      - "scripts/ime-names.py"
+      - ".github/stage-extra/android.yml"
   workflow_dispatch:
 
 permissions:
@@ -310,3 +314,99 @@ jobs:
             gh release delete "$old" --repo "$GITHUB_REPOSITORY" --yes
             echo "deleted the older release $old (its tag stays); the last three are kept"
           done
+
+  tests:
+    name: Unit tests and keyboard names
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        id: checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          {
+            git clone -q --depth 1 --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+            git fetch -q --depth 1 origin "$GITHUB_SHA"
+            git checkout -q FETCH_HEAD
+          } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+
+      - name: Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Tests
+        id: tests
+        run: |
+          cd android
+          tasks="$(python3 -I -c 'import json, subprocess, sys
+          bundles = json.loads(subprocess.run([sys.executable, "-I", "../scripts/pack-build.py", "bundles", "../packs"], check=True, capture_output=True, text=True).stdout)
+          names = ["lipika"] + [b["id"].split("-")[0] + "".join(p.title() for p in b["id"].split("-")[1:]) for b in bundles]
+          print(" ".join(f"process{n[0].upper()}{n[1:]}ReleaseMainManifest generate{n[0].upper()}{n[1:]}ReleaseResValues" for n in names))')"
+          ./gradlew --no-daemon --console=plain testLipikaReleaseUnitTest $tasks 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          python3 -I ../scripts/ime-names.py app .. 2>&1 | tee -a "$RUNNER_TEMP/tests.log"
+
+      - name: Failure summary
+        if: failure()
+        env:
+          LOG_DIR: ${{ runner.temp }}
+          STEPS: "checkout:Check-out tests:Tests"
+          OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
+          OUTCOME_TESTS: ${{ steps.tests.outcome }}
+        run: bash .github/scripts/failure-summary.sh
+
+  graphite:
+    name: Graphite
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        id: checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          {
+            git clone -q --depth 1 --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+            git fetch -q --depth 1 origin "$GITHUB_SHA"
+            git checkout -q FETCH_HEAD
+          } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+
+      - name: Shape with graphite2 and compare with HarfBuzz
+        id: shape
+        run: |
+          {
+            sudo apt-get install -y -qq libharfbuzz-bin cmake > /dev/null
+            hb-shape --list-shapers | grep -qx graphite2 || { echo "hb-shape has no graphite2 shaper"; exit 1; }
+            cmake -S android/app/src/test/graphite -B "$RUNNER_TEMP/gr" -DCMAKE_BUILD_TYPE=Release > /dev/null
+            cmake --build "$RUNNER_TEMP/gr" -j 4 > /dev/null
+            font=android/app/src/test/graphite/AwamiNastaliq-Regular.ttf
+            plain=packs/marathi/imported/Mukta-Regular.ttf
+            [ "$("$RUNNER_TEMP/gr/shape-test" "$plain" "क" || true)" = "not graphite" ] || { echo "Mukta was taken for a Graphite font"; exit 1; }
+            for word in اردو نستعلیق پاکستان; do
+              ours="$("$RUNNER_TEMP/gr/shape-test" "$font" "$word")"
+              ref="$(hb-shape --shapers=graphite2 --direction=rtl --language=ur --no-glyph-names --no-positions --no-clusters "$font" "$word" | tr -d '[]' | tr '|' ' ')"
+              if [ "$(printf '%s\n' $ours | sort -n | paste -sd ' ')" != "$(printf '%s\n' $ref | sort -n | paste -sd ' ')" ]; then
+                echo "$word: graphite2 gives $ours, HarfBuzz with Graphite gives $ref"
+                exit 1
+              fi
+              echo "$word: $ours"
+            done
+          } 2>&1 | tee "$RUNNER_TEMP/shape.log"
+
+      - name: Failure summary
+        if: failure()
+        env:
+          LOG_DIR: ${{ runner.temp }}
+          STEPS: "checkout:Check-out shape:Shape"
+          OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
+          OUTCOME_SHAPE: ${{ steps.shape.outcome }}
+        run: bash .github/scripts/failure-summary.sh

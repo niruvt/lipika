@@ -34,7 +34,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "publish/**"
+      - "publish/builder/**"
       - ".github/workflows/stage-builder.yml"
   workflow_dispatch:
 

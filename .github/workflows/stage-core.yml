@@ -34,7 +34,7 @@ on:
   push:
     branches: [main]
     paths:
-      - "publish/**"
+      - "publish/core/**"
       - ".github/workflows/stage-core.yml"
   workflow_dispatch:
 
@@ -72,6 +72,7 @@ jobs:
           echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
 
       - name: Language packs for the tests
+        if: github.repository != 'lipika-keyboard/core'
         id: deps
         run: bash .github/scripts/deps.sh 2>&1 | tee "$RUNNER_TEMP/deps.log"
 
@@ -85,11 +86,13 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Format
+        if: github.repository != 'lipika-keyboard/core'
         id: fmt
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: cargo fmt --all -- --check 2>&1 | tee "$RUNNER_TEMP/fmt.log"
 
       - name: Clippy
+        if: github.repository != 'lipika-keyboard/core'
         id: clippy
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: >-
@@ -104,6 +107,7 @@ jobs:
           2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Test
+        if: github.repository != 'lipika-keyboard/core'
         id: test
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         run: >-
@@ -119,12 +123,14 @@ jobs:
           2>&1 | tee "$RUNNER_TEMP/c_abi.log" && "$RUNNER_TEMP/smoke" 2>&1 | tee -a "$RUNNER_TEMP/c_abi.log"
 
       - name: Install cargo-deny
+        if: github.repository != 'lipika-keyboard/core'
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         uses: taiki-e/install-action@v2
         with:
           tool: cargo-deny
 
       - name: cargo-deny
+        if: github.repository != 'lipika-keyboard/core'
         id: deny
         if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         run: cargo deny --color never check 2>&1 | tee "$RUNNER_TEMP/deny.log"

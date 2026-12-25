@@ -34,16 +34,9 @@ on:
   push:
     branches: [main]
     paths:
-      - "android/**"
-      - "core/**"
-      - "ffi/**"
-      - "packs/**"
-      - "bundles/**"
-      - "scripts/pack-build.py"
-      - "scripts/apk-compare.py"
+      - "android/gradle.properties"
       - "Cargo.toml"
-      - "Cargo.lock"
-      - "rust-toolchain.toml"
+      - "scripts/apk-compare.py"
       - ".github/workflows/reproducible.yml"
   workflow_dispatch:
 

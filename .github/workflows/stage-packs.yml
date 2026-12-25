@@ -34,8 +34,10 @@ on:
   push:
     branches: [main]
     paths:
-      - "publish/**"
+      - "publish/packs/**"
       - ".github/workflows/stage-packs.yml"
+      - "scripts/font-coverage.py"
+      - ".github/stage-extra/packs.yml"
   workflow_dispatch:
 
 permissions:
@@ -260,3 +262,49 @@ jobs:
           OUTCOME_CHANGED: ${{ steps.changed.outcome }}
         run: bash .github/scripts/failure-summary.sh
 
+  checks:
+    name: Font coverage and same bytes twice
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        id: checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          {
+            git clone -q --depth 1 --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+            git fetch -q --depth 1 origin "$GITHUB_SHA"
+            git checkout -q FETCH_HEAD
+          } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+
+      - name: Japanese font coverage
+        id: coverage
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet fonttools
+          "$RUNNER_TEMP/venv/bin/python" -I scripts/font-coverage.py packs/japanese 2>&1 | tee "$RUNNER_TEMP/coverage.log"
+
+      - name: Same bytes twice
+        id: twice
+        run: |
+          {
+            for run in one two; do
+              python3 -I scripts/pack-build.py stage packs "$RUNNER_TEMP/$run/staged"
+              python3 -I scripts/pack-build.py zip-preload "$RUNNER_TEMP/$run/staged" "$RUNNER_TEMP/$run/dist"
+            done
+            diff -r "$RUNNER_TEMP/one/dist" "$RUNNER_TEMP/two/dist"
+            echo "two builds of every pack are identical"
+          } 2>&1 | tee "$RUNNER_TEMP/twice.log"
+
+      - name: Failure summary
+        if: failure()
+        env:
+          LOG_DIR: ${{ runner.temp }}
+          STEPS: "checkout:Check-out coverage:Coverage twice:Twice"
+          OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
+          OUTCOME_COVERAGE: ${{ steps.coverage.outcome }}
+          OUTCOME_TWICE: ${{ steps.twice.outcome }}
+        run: bash .github/scripts/failure-summary.sh
