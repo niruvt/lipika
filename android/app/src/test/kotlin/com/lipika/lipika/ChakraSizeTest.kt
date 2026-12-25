@@ -62,6 +62,14 @@ class ChakraSizeTest {
     }
 
     @Test
+    fun theFlickWheelIsAboutHalfAKeyAcross() {
+        val flickKey = 0.0843f * 2400f
+        val flick = ChakraSize.FLICK_SCALE * flickKey
+        assertTrue(flick < flickKey)
+        assertTrue(flick < ChakraSize.SWARACHAKRA * 1080f / 3f)
+    }
+
+    @Test
     fun medianOfKeyHeights() {
         assertEquals(2f, ChakraSize.median(listOf(3f, 1f, 2f)), 0f)
         assertEquals(2.5f, ChakraSize.median(listOf(1f, 2f, 3f, 4f)), 0f)

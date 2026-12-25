@@ -90,6 +90,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private var sentTop = Int.MIN_VALUE
     var enterLabel = ""
     private var shownPreview = ""
+    private var currentGrid = ""
     private var bottomInset = 0
     private var keys: List<DrawnKey> = emptyList()
     private var state: JSONObject? = null
@@ -239,6 +240,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             else -> hive.grid(placement.mainGrid, host.level, land, tablet)?.rows(placement.mainRows)
         }
         val gridName = own?.grid ?: if (symbols) placement.symbolsGrid else placement.mainGrid
+        currentGrid = gridName
         val bySlot = (own?.slots ?: if (symbols) placement.symbols else placement.main).toMutableMap()
         if (land && own == null) {
             bySlot.putAll(if (symbols) placement.symbolsLand else placement.mainLand)
@@ -427,6 +429,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     }
 
     private fun chakraScale(): Float {
+        if (currentGrid.startsWith(FLICK_GRID)) return ChakraSize.FLICK_SCALE
         val reference = hive.grid(ChakraSize.REFERENCE_GRID, ChakraSize.REFERENCE_LEVEL, landscape, tablet)
             ?.slots?.map { it.h * screenHeight }.orEmpty()
         return ChakraSize.scale(screenWidth, screenHeight, ChakraSize.median(reference))

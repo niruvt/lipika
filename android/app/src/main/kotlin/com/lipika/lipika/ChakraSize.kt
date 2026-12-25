@@ -44,6 +44,8 @@ object ChakraSize {
         return if (n % 2 == 1) sorted[n / 2] else (sorted[n / 2 - 1] + sorted[n / 2]) / 2f
     }
 
+    const val FLICK_SCALE = 0.6f
+
     fun scale(screenWidth: Float, screenHeight: Float, referenceKey: Float): Float =
         if (referenceKey <= 0f) 0f else SWARACHAKRA * min(screenWidth, screenHeight) / referenceKey
 
