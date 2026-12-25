@@ -742,6 +742,9 @@ impl Engine {
         if !picked && !searching && !converting && !self.layout().word_final.is_empty() {
             actions = self.word_final(actions);
         }
+        if !picked && !searching && !converting && !self.layout().prebase.is_empty() {
+            actions = self.prebase(actions);
+        }
         if !picked && !searching && !converting {
             actions = self.compose_with_before(actions);
         }
@@ -802,6 +805,51 @@ impl Engine {
         actions
     }
 
+    fn prebase(&self, actions: Vec<Action>) -> Vec<Action> {
+        let prebase = &self.layout().prebase;
+        let consonant = |c: char| text::is_consonant(c);
+        let mut before = self.before_cursor.clone();
+        let mut out = Vec::with_capacity(actions.len());
+        for action in actions {
+            match action {
+                Action::Commit(text) => {
+                    let mut chars: Vec<char> = text.chars().collect();
+                    for i in 1..chars.len() {
+                        if prebase.contains(&chars[i]) && consonant(chars[i - 1]) {
+                            chars.swap(i - 1, i);
+                        }
+                    }
+                    let fixed: String = chars.iter().collect();
+                    let first = chars.first().copied();
+                    let last_before = before.chars().last();
+                    match (first, last_before) {
+                        (Some(v), Some(c)) if prebase.contains(&v) && consonant(c) => {
+                            let mut rest = fixed.chars();
+                            rest.next();
+                            let moved = format!("{v}{c}{}", rest.as_str());
+                            before.truncate(before.len() - c.len_utf8());
+                            before.push_str(&moved);
+                            out.push(Action::DeleteBefore(c.to_string()));
+                            out.push(Action::Commit(moved));
+                        }
+                        _ => {
+                            before.push_str(&fixed);
+                            out.push(Action::Commit(fixed));
+                        }
+                    }
+                }
+                Action::DeleteBefore(text) => {
+                    if let Some(rest) = before.strip_suffix(text.as_str()) {
+                        before = rest.to_string();
+                    }
+                    out.push(Action::DeleteBefore(text));
+                }
+                other => out.push(other),
+            }
+        }
+        out
+    }
+
     fn compose_with_before(&self, actions: Vec<Action>) -> Vec<Action> {
         let mut before = self.before_cursor.clone();
         let mut out = Vec::with_capacity(actions.len());
@@ -810,7 +858,7 @@ impl Engine {
                 Action::Commit(text) if !text.is_empty() => {
                     let cluster = before[text::last_cluster(&before)..].to_string();
                     let typed = format!("{cluster}{text}");
-                    let joined = text::nfc(&typed);
+                    let joined = text::myanmar_order(&text::nfc(&typed));
                     if !cluster.is_empty() && joined != typed {
                         before.truncate(before.len() - cluster.len());
                         before.push_str(&joined);

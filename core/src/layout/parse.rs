@@ -65,6 +65,7 @@ const TOP_FIELDS: &[&str] = &[
     "ipa",
     "inflection",
     "word_final",
+    "prebase",
 ];
 const INFLECTION_FIELDS: &[&str] = &["affixes", "class"];
 const CLASS_FIELDS: &[&str] = &[
@@ -136,6 +137,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let physical = p.physical(&root);
     let compose = p.compose(&root);
     let word_final = p.word_final(&root);
+    let prebase = p.prebase(&root);
     let ipa = p.ipa(&root);
     let speech = p.speech(&root);
     p.check_array_refs();
@@ -205,6 +207,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         physical,
         compose,
         word_final,
+        prebase,
         ipa,
         standard_conjuncts,
         inflection,
@@ -1283,6 +1286,26 @@ impl Parser {
                 Some((k, v))
             })
             .collect()
+    }
+
+    fn prebase(&mut self, root: &Table) -> Vec<char> {
+        let list = match root.get("prebase") {
+            None => return Vec::new(),
+            Some(Value::Array(list)) => self.strings(list, "prebase"),
+            Some(_) => {
+                self.d.error(invalid_type("prebase".to_string(), "array"));
+                return Vec::new();
+            }
+        };
+        let mut out = Vec::new();
+        for item in list {
+            let mut chars = item.chars();
+            match (chars.next(), chars.next()) {
+                (Some(c), None) => out.push(c),
+                _ => self.d.error(invalid_value(join("prebase", &item), &item)),
+            }
+        }
+        out
     }
 
     fn ipa(&mut self, root: &Table) -> BTreeMap<String, Vec<String>> {

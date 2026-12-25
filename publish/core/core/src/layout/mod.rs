@@ -73,6 +73,7 @@ pub struct Layout {
     pub physical: Option<Physical>,
     pub compose: BTreeMap<String, String>,
     pub word_final: BTreeMap<String, String>,
+    pub prebase: Vec<char>,
     pub ipa: BTreeMap<String, Vec<String>>,
     pub standard_conjuncts: Vec<String>,
     pub inflection: Inflection,

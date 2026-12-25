@@ -288,6 +288,42 @@ pub fn first_cluster(text: &str) -> &str {
     &text[..end]
 }
 
+pub fn is_consonant(c: char) -> bool {
+    CodePointMapData::<Insc>::new().get(c) == Insc::Consonant
+}
+
+fn myanmar_weight(c: char) -> Option<u8> {
+    Some(match c {
+        '\u{103B}' => 1,
+        '\u{103C}' => 2,
+        '\u{103D}' => 3,
+        '\u{103E}' => 4,
+        '\u{1031}' => 5,
+        '\u{102D}' | '\u{102E}' | '\u{1032}' => 6,
+        '\u{102F}' | '\u{1030}' => 7,
+        '\u{102B}' | '\u{102C}' => 8,
+        '\u{1036}' => 9,
+        '\u{1037}' => 10,
+        '\u{103A}' => 11,
+        '\u{1038}' => 12,
+        _ => return None,
+    })
+}
+
+pub fn myanmar_order(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let start = chars
+        .iter()
+        .rposition(|c| myanmar_weight(*c).is_none())
+        .map_or(0, |i| i + 1);
+    if chars.len() - start < 2 {
+        return text.to_string();
+    }
+    let mut marks = chars[start..].to_vec();
+    marks.sort_by_key(|c| myanmar_weight(*c));
+    chars[..start].iter().chain(marks.iter()).collect()
+}
+
 pub fn cluster_count(text: &str) -> usize {
     grapheme_boundaries(text).len().saturating_sub(1)
 }
