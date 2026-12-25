@@ -59,7 +59,7 @@ def checker():
 def gather(folder, source, check):
     files = {}
     for entry in sorted(folder.iterdir()):
-        if entry.is_file() and entry.name != check.SOURCE and not check.standard(entry.name):
+        if entry.is_file() and entry.name not in (check.SOURCE, check.PROFILE) and not check.standard(entry.name):
             files[entry.name] = (entry, source["licence"])
     for item in source.get("imported", []):
         files[item["path"]] = (folder / check.IMPORTED / item["path"], item["licence"])
@@ -116,8 +116,11 @@ def stage(packs_dir, out_dir, community=False):
         for line in problems:
             print(f"pack-check: {line}", file=sys.stderr)
         fail(f"{len(problems)} problem(s) found by the pack checker")
+    groups = {}
     for folder in check.folders(packs_dir):
         source = tomllib.loads((folder / check.SOURCE).read_text(encoding="utf-8"))
+        if "group" in source:
+            groups[folder.name] = source["group"]
         files = gather(folder, source, check)
         roles = roles_of(folder, files)
         target = Path(out_dir) / folder.name
@@ -141,6 +144,7 @@ def stage(packs_dir, out_dir, community=False):
                 f"licence = {quote(licence)}",
             ]
         (target / "pack.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (Path(out_dir) / "groups.json").write_text(json.dumps(groups, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def stage_bundles(packs_dir, dist, out_dir):
@@ -242,7 +246,10 @@ def page(staged, dist, base_url, staged_bundles=None, staged_community=None):
                 "size": (Path(dist) / f"{folder.name}.lipika").stat().st_size,
                 "url": f"{base_url.rstrip('/')}/{folder.name}.lipika",
             })
-    rows = pack_rows(packs)
+    groups_file = Path(staged) / "groups.json"
+    grouped = json.loads(groups_file.read_text(encoding="utf-8")) if groups_file.is_file() else {}
+    historic = [p for p in packs if grouped.get(p["id"]) == "historic"]
+    rows = pack_rows([p for p in packs if p not in historic])
     bundle_rows = "\n".join(
         f'<tr><td>{html.escape(b["name"])}<div class="members">{html.escape(b["languages"])}</div></td>'
         f'<td>{html.escape(b["version"])}</td><td>{b["size"] / 1048576:.1f} MB</td>'
@@ -250,6 +257,8 @@ def page(staged, dist, base_url, staged_bundles=None, staged_community=None):
         for b in groups
     )
     extra = BUNDLES_TEMPLATE.replace("{rows}", bundle_rows) if groups else ""
+    if historic:
+        extra = HISTORIC_TEMPLATE.replace("{rows}", pack_rows(historic)) + extra
     if community:
         extra += COMMUNITY_TEMPLATE.replace("{rows}", pack_rows(community))
     text = TEMPLATE.replace("{rows}", rows).replace("{bundles}", extra)
@@ -257,6 +266,17 @@ def page(staged, dist, base_url, staged_bundles=None, staged_community=None):
     everything = packs + community
     (Path(dist) / "packs.json").write_text(json.dumps(everything, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (Path(dist) / "bundles.json").write_text(json.dumps(groups, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+HISTORIC_TEMPLATE = """<h2>Historic scripts</h2>
+<p>Scripts of India's past, for scholars, students and enthusiasts. No suggestions.</p>
+<table>
+<thead><tr><th>Script</th><th>Version</th><th>Size</th><th></th></tr></thead>
+<tbody>
+{rows}
+</tbody>
+</table>
+"""
 
 
 COMMUNITY_TEMPLATE = """<h2>Community</h2>

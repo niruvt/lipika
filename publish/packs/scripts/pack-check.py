@@ -37,6 +37,8 @@ from pathlib import Path
 NAME = re.compile(r"^[a-z]+(-[a-z]+)*(\.[a-z]+)?$")
 STANDARD = re.compile(r"^(README|COPYING|LICENSE|LICENCE|MANIFEST|AUTHORS|NOTICE|CHANGELOG)([._-].*)?$")
 SOURCE = "pack.toml"
+PROFILE = "profile.toml"
+GROUPS = ("historic",)
 IMPORTED = "imported"
 VERSION_LINE = re.compile(r"^#\s*version\s*=\s*(\d+)\s*$")
 BUNDLES = "bundles"
@@ -91,6 +93,8 @@ def read_source(folder, problems):
         return None
     if not isinstance(source.get("licence"), str) or not source.get("licence"):
         problems.append(f"{folder.name}/{SOURCE}: no licence for the hand-written files")
+    if "group" in source and source["group"] not in GROUPS:
+        problems.append(f"{folder.name}/{SOURCE}: group must be one of {', '.join(GROUPS)}")
     return source
 
 
@@ -268,8 +272,12 @@ def bundles(packs_dir):
     return found
 
 
+def waiting(folder):
+    return (folder / PROFILE).is_file() and not (folder / "layout.toml").is_file()
+
+
 def folders(packs_dir):
-    return sorted(p for p in Path(packs_dir).iterdir() if p.is_dir())
+    return sorted(p for p in Path(packs_dir).iterdir() if p.is_dir() and not waiting(p))
 
 
 def check(packs_dir, base=None, community=False):

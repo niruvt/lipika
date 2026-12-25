@@ -30,8 +30,9 @@
 
 use std::collections::BTreeMap;
 
-use icu_properties::props::{GeneralCategory, IndicSyllabicCategory as Isc};
-use icu_properties::CodePointMapData;
+use icu_properties::props::{GeneralCategory, IndicSyllabicCategory as Isc, Script};
+use icu_properties::script::ScriptWithExtensions;
+use icu_properties::{CodePointMapData, PropertyParser};
 use toml::Value;
 
 use crate::config::{check_fields, invalid_value, join, open, with_path, Diag};
@@ -55,6 +56,8 @@ const FIELDS: &[&str] = &[
     "rows",
     "version",
     "licence",
+    "ra",
+    "digits",
 ];
 const WHEEL: usize = 10;
 const SIGN_OFFSET: u32 = 0x38;
@@ -273,6 +276,8 @@ pub struct Profile {
     pub rows: Vec<usize>,
     pub version: i64,
     pub licence: String,
+    pub ra: Option<String>,
+    pub digits: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -430,6 +435,18 @@ fn read_profile(bytes: &[u8]) -> Result<Profile, Vec<Message>> {
     let languages = list("languages", &mut d);
     let characters = list("characters", &mut d);
     let punctuation = list("punctuation", &mut d);
+    let digits = list("digits", &mut d);
+    if !digits.is_empty() && digits.len() != 10 {
+        d.error(invalid_value("digits".to_string(), "?"));
+    }
+    let ra = match root.get("ra") {
+        None => None,
+        Some(Value::String(s)) if s.chars().count() == 1 => Some(s.clone()),
+        Some(_) => {
+            d.error(invalid_value("ra".to_string(), "?"));
+            None
+        }
+    };
     let map = |key: &str, d: &mut Diag| -> BTreeMap<String, String> {
         let mut out = BTreeMap::new();
         match root.get(key) {
@@ -495,6 +512,8 @@ fn read_profile(bytes: &[u8]) -> Result<Profile, Vec<Message>> {
         rows,
         version,
         licence,
+        ra,
+        digits,
     })
 }
 
@@ -789,6 +808,50 @@ fn indic_numbers(profile: &Profile, digits: &[String], marks: &[String]) -> Scre
     out
 }
 
+fn decimal_run(zero: u32) -> Option<Vec<String>> {
+    let nd = CodePointMapData::<GeneralCategory>::new();
+    (0..10)
+        .map(|d| {
+            char::from_u32(zero + d)
+                .filter(|c| nd.get(*c) == GeneralCategory::DecimalNumber)
+                .map(|c| c.to_string())
+        })
+        .collect()
+}
+
+fn script_digits(profile: &Profile, base: u32) -> Vec<String> {
+    if !profile.digits.is_empty() {
+        return profile.digits.clone();
+    }
+    if let Some(run) = decimal_run(base + DIGIT_OFFSET) {
+        return run;
+    }
+    let Some(script) = PropertyParser::<Script>::new().get_strict(&profile.script) else {
+        return Vec::new();
+    };
+    let nd = CodePointMapData::<GeneralCategory>::new();
+    let scripts = ScriptWithExtensions::new();
+    let zero_of = |own: bool| {
+        (0..=0x1_FFFF_u32).find(|&z| {
+            char::from_u32(z).is_some_and(|c| {
+                nd.get(c) == GeneralCategory::DecimalNumber
+                    && (z == 0
+                        || nd.get(char::from_u32(z - 1).unwrap_or('\0'))
+                            != GeneralCategory::DecimalNumber)
+                    && if own {
+                        scripts.get_script_val(c) == script
+                    } else {
+                        scripts.has_script(c, script)
+                    }
+            })
+        })
+    };
+    zero_of(true)
+        .or_else(|| zero_of(false))
+        .and_then(decimal_run)
+        .unwrap_or_default()
+}
+
 fn native_digits(profile: &Profile) -> Option<u32> {
     let extended = ["ur", "fa", "ks", "ps", "sd", "pa", "bal"];
     match profile.script.as_str() {
@@ -867,7 +930,16 @@ fn varga(
     let (vowels1, vowels2) = vowels.split_at(vowels.len().min(WHEEL));
     let mut modifiers = chars(&roles.modifiers);
     let base = u32::from(roles.consonants[0]) & !BLOCK;
-    let anusvara = char::from_u32(base + 2).map(|c| c.to_string());
+    let anusvara = char::from_u32(base + 2)
+        .filter(|c| roles.modifiers.contains(c))
+        .or_else(|| {
+            roles
+                .modifiers
+                .iter()
+                .copied()
+                .find(|c| CodePointMapData::<Isc>::new().get(*c) == Isc::Bindu)
+        })
+        .map(|c| c.to_string());
     if let Some(a) = anusvara.filter(|a| modifiers.contains(a)) {
         modifiers.retain(|m| *m != a);
         modifiers.insert(0, a);
@@ -883,17 +955,13 @@ fn varga(
         .filter(|m| Some(*m) != mod2.as_ref())
         .cloned()
         .collect();
-    let ra = char::from_u32(base + RA_OFFSET)
-        .filter(|c| roles.consonants.contains(c))
-        .map(|c| c.to_string());
+    let ra = profile.ra.clone().or_else(|| {
+        char::from_u32(base + RA_OFFSET)
+            .filter(|c| roles.consonants.contains(c))
+            .map(|c| c.to_string())
+    });
     let virama = roles.virama.map(|c| c.to_string());
-    let digits: Vec<String> = (0..10)
-        .filter_map(|d| char::from_u32(base + DIGIT_OFFSET + d))
-        .filter(|c| {
-            CodePointMapData::<GeneralCategory>::new().get(*c) == GeneralCategory::DecimalNumber
-        })
-        .map(|c| c.to_string())
-        .collect();
+    let digits = script_digits(profile, base);
     let fixed = [".", ",", "!", "?", "\"", "'", "-", "$"];
     let script_marks: Vec<String> = profile
         .punctuation
