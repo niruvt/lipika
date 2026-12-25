@@ -569,7 +569,7 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 ## Milestone NQ1: Nastaliq in the app's screens (user decision, 25 Dec 2026)
 
 1. Wherever the app itself shows text in a Nastaliq language (layout names on the home screen and in the layout menu, the pack page, settings titles, previews), it uses Nastaliq: Awami Nastaliq through lipika's own shaping (GR1) where lipika draws the text; where a standard Android text view draws it, Noto Nastaliq Urdu (OpenType, SIL OFL; fetch it under the policy into the app). Not the phone's Naskh.
-2. **Nastaliq languages:** Urdu, Kashur, Punjabi (Shahmukhi), Saraiki, Hindko, Khowar, Burushaski, Shina, Balti. **Naskh:** Arabic and languages written like it. Sindhi, Pashto and Persian are printed mostly in Naskh; they follow the user's decision when added.
+2. **Nastaliq languages:** Urdu, Kashur, Punjabi (Shahmukhi), Saraiki, Hindko, Khowar, Burushaski, Shina, Balti. **Naskh:** Arabic and languages written like it. Sindhi, Pashto and Persian use Naskh (user decision).
 3. The pack declares its style (`style = "nastaliq"` or `"naskh"` in `pack.toml`); the app picks the font from it. Nastaliq is tall: list rows and menu entries take their height from the font's metrics.
 4. Tests: Urdu and Kashur names are drawn with a Nastaliq font in the home list and the layout menu.
 
