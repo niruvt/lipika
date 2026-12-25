@@ -89,6 +89,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | NQ1 | Nastaliq in the app's own screens for Urdu, Kashur and the other Nastaliq languages; Naskh only for Arabic-like ones (see "Milestone NQ1") | "Milestone NQ1" below | tests; on device | done |
 | RL1 | Faster releases: measure push-to-APK and remove the serial waits (see "Milestone RL1") | "Milestone RL1" below | timings before and after | done |
 | ST1 | Swipe trail: none on chakra layouts; a smoothed, thicker stroke in a quiet themed colour the user can change (see "Milestone ST1") | "Milestone ST1" below | tests; on device | done |
+| SQ1 | Smart quotes by rules, each language's own quotes, apostrophes inside words for suggestions; before the release (see "Milestone SQ1") | "Milestone SQ1" below | tests; on device | todo |
 | CI1 | Fewer CI runs: build each thing once, run only what changed (see "Milestone CI1") | "Milestone CI1" below | the workflow list after; timings | done |
 | AC1 | Inventory of all third-party material and its licences, for the acknowledgements (see "Milestone AC1") | "Milestone AC1" below | inventory file; CI check | done |
 | JA1 | Japanese as a 12-key flick keyboard: the standard Japanese phone layout and directions, keeping all of lipika's extras (see "Milestone JA1") | "Milestone JA1" below | tests; on device | done |
@@ -562,6 +563,18 @@ A Tamil pack `packs/tamil/`, designed from the Unicode Tamil block (U+0B80–0BF
 6. **Secrets script:** the session cannot and must not hold secret values. Add `scripts/set-secrets.sh` for the user to run on their own computer after recreating the repos: it reads the key files from a folder the user names and sets every secret of every repo with `gh secret set` (the checklist in one command).
 7. `CLAUDE.md`'s "Lipika repositories" section is rewritten for this flow (with the user's approval of the wording).
 8. Test the whole flow against a throwaway repo in the org before the real switch.
+
+## Milestone SQ1: smart quotes (before the release; user decision, 25 Dec 2026)
+
+One `'` key and one `"` key; the core decides the character by deterministic rules:
+1. **Opening or closing:** at the start of the text, after whitespace, or after an opening bracket, dash or slash → the opening quote; otherwise the closing quote.
+2. **Apostrophe:** `'` between two letters → ’ (U+2019).
+3. **Known exceptions** (→ ’): `'` followed by two digits ('90s); a short list of elisions ('tis, 'twas, 'em, 'n'); after a digit (5') the straight quote stays.
+4. **Each language's quotes** from CLDR's delimiters (quotation start/end and the alternate pair for inner quotes, by nesting): „…“, « … » with its spaces, 「…」 『…』, “…”. Fetched under the policy, stored with the layout's language data.
+5. **Escape by long-press (user):** long-press on the quote key gives the straight quote as the first choice and opens a small wheel with the opening and closing quotes of the language, so any quote can be chosen. Backspace behaves as usual (no undo of the conversion). What users pick this way is learned like any word, so special cases improve over time.
+6. **Off** in password, URL, email and code fields (the field's input type): straight quotes only.
+7. **Apostrophes inside words:** word boundaries follow UAX #29 (`'` and ’ belong to the word), so the English list's don't, I'm … are suggested and learned; words are stored and matched in both forms and shown with ’.
+8. Tests: each rule and exception; nesting with the alternate pair; the long-press wheel's choices; no conversion in a password field; "don't" suggested after "don".
 
 ## Milestone CI1: fewer CI runs (user decision, 25 Dec 2026)
 
