@@ -68,7 +68,7 @@ You can add or remove languages later, whichever file you start with.
 
 ## Learn to use it
 
-The [user guide](https://lipika-keyboard.github.io/android/) covers typing, numbers and mathematics, suggestions, settings and language packs. If you write Kashur, start with [Typing in Kashur](https://lipika-keyboard.github.io/android/kashur.html).
+The [user guide](https://lipika-keyboard.github.io/android/) covers typing, numbers and mathematics, suggestions, settings and language packs. There are short guides for [Kashur](https://lipika-keyboard.github.io/android/kashur.html) and [Japanese](https://lipika-keyboard.github.io/android/japanese.html) ([日本語](https://lipika-keyboard.github.io/android/ja.html)).
 
 ## Reporting a problem
 

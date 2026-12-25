@@ -111,3 +111,5 @@ tr:has([lang="ks"]) > * { vertical-align: baseline; }
 .clock td:first-child { min-width: 3.5rem; }
 .clock [lang="ks"] { font-size: 1.3em; }
 @media (min-width: 64rem) { .body.single { grid-template-columns: minmax(0, 44rem); } }
+html[lang="ja"] body { font-family: system-ui, "Noto Sans CJK JP", "Noto Sans JP", sans-serif; line-height: 1.8; }
+html[lang="ja"] h1 { line-height: 1.3; }
