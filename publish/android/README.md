@@ -36,9 +36,9 @@ License, version 3 or (at your option) any later version, as stated above.
 
 lipika is a free keyboard that can type any script in Unicode. This is its Android app.
 
-Each language gets a keyboard that suits its writing. You can tap letters one by one, slide from a key to open a wheel of related characters, or swipe through a whole word. Japanese is typed in kana and converted to kanji.
+Each language gets a keyboard that suits its writing. You can tap letters one by one, slide from a key to open a wheel of related characters, or swipe through a whole word. Japanese is typed in kana and converted to kanji. As you type, a strip above the keys offers whole words, endings and corrections.
 
-<img src="docs/images/japanese.svg" width="230" alt="The Japanese keyboard with a wheel open around は. A finger has slid to ひ."> <img src="docs/images/kashur.svg" width="230" alt="The Kashur keyboard with a wheel open around ک. A finger has slid to کٲ."> <img src="docs/images/wheel.svg" width="230" alt="The Marathi keyboard with a wheel open around ठ. A finger has slid to ठी."> <img src="docs/images/swipe.svg" width="230" alt="The English keyboard with a line swiped through h, e, l and o.">
+<img src="docs/images/japanese.svg" width="230" alt="The Japanese keyboard with a wheel open around は. A finger has slid to ひ. After lifting, the text reads ゆうひ and the strip offers 夕日 and other ways to write it."> <img src="docs/images/kashur.svg" width="230" alt="The Kashur keyboard with a wheel open around ک. A finger has slid to کٲ. After lifting, the text reads کٲ and the strip offers کٲشُر."> <img src="docs/images/wheel.svg" width="230" alt="The Marathi keyboard with a wheel open around ठ. A finger has slid to ठी. After lifting, the text reads मराठी and the strip offers longer words and endings."> <img src="docs/images/swipe.svg" width="230" alt="The English keyboard with a line swiped through h, e, l and o. The text reads hello, and the strip offers help and other words.">
 
 [![Number of language packs](https://lipika-keyboard.github.io/packs/packs.svg)](https://lipika-keyboard.github.io/packs/)
 
