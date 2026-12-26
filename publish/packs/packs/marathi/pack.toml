@@ -30,7 +30,7 @@
 
 id = "marathi"
 name = "मराठी"
-version = 23
+version = 24
 licence = "GPL-3.0-or-later"
 
 [[imported]]
@@ -111,6 +111,12 @@ path = "mr-morphology.toml.gz"
 licence = "GPL-3.0-only"
 source = "Apertium Marathi (https://github.com/apertium/apertium-mar, commit 959f483, 2021-07-19; Francis M. Tyers and others, lexicon from LTRC IIIT Hyderabad), apertium-mar.mar.dix: paradigms (first inflection level, oblique cells marked) and stems, converted by scripts/apertium-morphology.py, gzip-compressed"
 notes = "GPL-3.0 as published in the source repository (file COPYING)"
+
+[[imported]]
+path = "mr-agreement.tsv.gz"
+licence = "GPL-3.0-only"
+source = "Derived by scripts/marathi-agreement.py: noun forms with gender and number from Apertium Marathi (https://github.com/apertium/apertium-mar, commit 959f483, apertium-mar.mar.dix, nominative cells, plus the -आ → -े masculine and consonant + -े neuter plurals); forms that agree (marked *): Apertium's variable adjectives and generated verb forms, words of mr-bigrams.tsv.gz and of Shantanu Oak and Omkar Joshi's mr_IN.dic (https://github.com/shantanuo/marathi_spell_check, commit 743c56f) whose -ी, -े and -्या forms also exist, and a short hand-written list of adjectives and irregular verb forms; gzip-compressed"
+notes = "GPL-3.0 (Apertium Marathi, mr_IN.dic) with CC0 material from IndicCorp v2"
 
 [[imported]]
 path = "mr-stems.tsv.gz"

@@ -277,6 +277,7 @@ fn skk_okurigana_splits_the_reading_by_class() {
         classes: vec![class("r", &["ら", "り", "る", "れ", "ろ", "っ"])],
         keys: Vec::new(),
         sandhi: None,
+        agreement: None,
     };
     let mut table = converter(ConversionEngine::Table, &inflection);
     let skk = ";; okuri-ari entries.\nおくr /送/贈/\n;; okuri-nasi entries.\nおく /奥/\n";

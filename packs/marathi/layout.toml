@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 23
+version = 24
 format_version = 1
 
 [layout]
@@ -38,7 +38,7 @@ short_name = "म"
 display_names = { en = "Marathi" }
 script = "Deva"
 languages = ["mr"]
-word_sources = [{ file = "mr-roots.dic.gz", format = "hunspell", role = "words" }, { file = "mr-bigrams.tsv.gz", format = "ngram", role = "ngrams" }, { file = "mr-morphology.toml.gz", format = "toml", role = "morphology" }, { file = "mr-stems.tsv.gz", format = "tsv", role = "stems" }]
+word_sources = [{ file = "mr-roots.dic.gz", format = "hunspell", role = "words" }, { file = "mr-bigrams.tsv.gz", format = "ngram", role = "ngrams" }, { file = "mr-morphology.toml.gz", format = "toml", role = "morphology" }, { file = "mr-stems.tsv.gz", format = "tsv", role = "stems" }, { file = "mr-agreement.tsv.gz", format = "tsv", role = "agreement" }]
 direction = "ltr"
 swipe_allowed = false
 
@@ -251,7 +251,7 @@ opens = { screen = "indic", return = "stay" }
 keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ॅ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॉ", "@'", "ष", "स", "ह", "ळ", "क्ष", "@inflections", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@नुक्ता", "@ऱ्य", "प्र", "@ॲ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.inflections]
-keys = ["@+ा", "@+े", "@+्या", "@+ां", "@+्यां", "@+ी", "@+ीं", "@+ं", "@bksp", "@+चा", "@+ची", "@+चे", "@+चं", "@+ला", "@+ना", "@+ने", "@+नी", "@+शी", "@+त", "@+तून", "@+ऊन", "@+हून", "@+मध्ये", "@+मधून", "@+वर", "@+वरून", "@+खाली", "@+खालून", "@+कडे", "@+कडून", "@+साठी", "@+पासून", "@+पर्यंत", "@+बरोबर", "@+सोबत", "@+पेक्षा", "@+तला", "@+तली", "@+तले", "@+तील", "@+विषयी", "@+जवळ", "@+आत", "@+आतून", "@+ही", "@+च", "@+सुद्धा", "@+देखील", "@totext", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@+ा", "@+े", "@+्या", "@+ां", "@+्यां", "@+ी", "@+ीं", "@+ं", "@bksp", "@+चा", "@+ची", "@+चे", "@+चं", "@+ला", "@+ना", "@+ने", "@+नी", "@+शी", "@+त", "@+तून", "@+ऊन", "@+हून", "@+मध्ये", "@+मधून", "@+वर", "@+वरून", "@+खाली", "@+खालून", "@+कडे", "@+कडून", "@+साठी", "@+पासून", "@+पर्यंत", "@+बरोबर", "@+सोबत", "@+पेक्षा", "@+तला", "@+तली", "@+तले", "@+तील", "@+विषयी", "@+जवळ", "@+आत", "@+आतून", "@+ही", "@+च", "@+सुद्धा", "@+देखील", "@agree", "@totext", "@previous", "@globe", "@emoji", "@space", "@enter"]
 swipeable = false
 array = false
 
@@ -321,3 +321,13 @@ terminals = ["ही", "च", "सुद्धा", "देखील"]
 [physical]
 source = "screens"
 file = "physical.toml"
+
+[agreement]
+key = "जुळवा"
+values = ["m.sg", "f.sg", "n.sg", "m.pl", "f.pl", "n.pl"]
+words = [["हा", "ही", "हे", "हे", "ह्या", "ही"], ["तो", "ती", "ते", "ते", "त्या", "ती"], ["आहे", "आहे", "आहे", "आहेत", "आहेत", "आहेत"], ["नाही", "नाही", "नाही", "नाहीत", "नाहीत", "नाहीत"]]
+genitives = [["चा", "ची", "चे", "चे", "च्या", "ची"]]
+suffixes = [["लेला", "लेली", "लेले", "लेले", "लेल्या", "लेली"], ["णारा", "णारी", "णारे", "णारे", "णाऱ्या", "णारी"]]
+endings = [["ा", "ी", "े", "े", "्या", "ी"], ["तो", "ते", "ते", "तात", "तात", "तात"], ["ेल", "ेल", "ेल", "तील", "तील", "तील"], ["ईल", "ईल", "ईल", "तील", "तील", "तील"]]
+agents = ["ने", "नी", "नं"]
+breaks = ["की", "पण", "म्हणून", "कारण", "तर"]

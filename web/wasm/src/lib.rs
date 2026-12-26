@@ -338,6 +338,9 @@ fn action(a: &Action) -> Value {
         Action::DeleteSpace { between, after } => {
             json!({ "kind": "delete_space", "text": between, "after": after })
         }
+        Action::ReplaceAfter { gone, text } => {
+            json!({ "kind": "replace_after", "gone": gone, "text": text })
+        }
     }
 }
 

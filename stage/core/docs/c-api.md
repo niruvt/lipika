@@ -142,6 +142,7 @@ For keys, `phys` decides where the key itself goes:
 |---|---|
 | `COMMIT`, `SET_COMPOSING`, `DELETE_BEFORE` | `text` |
 | `DELETE_SPACE` | `text`: what lies between the space and the cursor. `at` is 0 if the space is before the cursor, 1 if after. |
+| `REPLACE_AFTER` | `text`: the new text. `at`: the length, in UTF-16 code units, of the text after the cursor that it replaces; the cursor stays before it. |
 | `REQUEST_TIMER` | `at` |
 | `FEEDBACK` | `feedback`: 0 key tap, 1 wheel selection, 2 swipe not recognised, 3 error |
 | `SAVE_USER_DATA` | `text` holds the bytes, which are not UTF-8 |

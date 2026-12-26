@@ -290,6 +290,7 @@ pub enum Action {
     CursorLeft,
     CursorRight,
     DeleteSpace { between: String, after: bool },
+    ReplaceAfter { gone: String, text: String },
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -361,6 +362,7 @@ pub struct Engine {
     inflected: Option<(String, String)>,
     paradigm_choice: Option<(String, usize)>,
     sandhi_last: Option<(String, String)>,
+    agree_last: Option<[String; 4]>,
     marks: crate::marks::Marks,
     locked: bool,
     preview: Option<ActivePreview>,
@@ -480,6 +482,7 @@ impl Engine {
             inflected: None,
             paradigm_choice: None,
             sandhi_last: None,
+            agree_last: None,
             marks: crate::marks::Marks::load(),
             locked: false,
             preview: None,

@@ -90,6 +90,7 @@ pub const LP_ACTION_EDITOR_ACTION: u32 = 14;
 pub const LP_ACTION_CURSOR_LEFT: u32 = 15;
 pub const LP_ACTION_CURSOR_RIGHT: u32 = 16;
 pub const LP_ACTION_DELETE_SPACE: u32 = 17;
+pub const LP_ACTION_REPLACE_AFTER: u32 = 18;
 
 pub const LP_COMPASS_NONE: i32 = -1;
 
@@ -485,6 +486,10 @@ pub(crate) fn action(a: &Action) -> LpAction {
         Action::DeleteSpace { between, after } => {
             (out.kind, out.text) = (LP_ACTION_DELETE_SPACE, LpStr::of(between.as_bytes()));
             out.at = u64::from(*after);
+        }
+        Action::ReplaceAfter { gone, text } => {
+            (out.kind, out.text) = (LP_ACTION_REPLACE_AFTER, LpStr::of(text.as_bytes()));
+            out.at = gone.encode_utf16().count() as u64;
         }
     }
     out

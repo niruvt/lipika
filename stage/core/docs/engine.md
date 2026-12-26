@@ -159,6 +159,7 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 | `ShowLayouts` | Show a list of layouts, then send `SelectLayout`. |
 | `Hide` | Hide the keyboard. |
 | `DeleteSpace { between, after }` | Remove one space near the cursor without moving the cursor: the space is just before `between` (which ends at the cursor) when `after` is false, or just after `between` (which starts at the cursor) when it is true. |
+| `ReplaceAfter { gone, text }` | Replace `gone`, the text that starts at the cursor, by `text`, keeping the cursor where it is. |
 | `CursorLeft`, `CursorRight` | Move the cursor one character left or right. Any composing text has been committed just before. |
 
 `DeleteBefore` gives you the text, so you can count it in whatever unit your platform uses.

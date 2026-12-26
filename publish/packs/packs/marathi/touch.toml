@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 23
+version = 24
 
 [placement.marathi]
 main_grid = "indic_main"
@@ -40,7 +40,7 @@ main_land = { "38" = "प्र", "123" = "ॲ" }
 
 [placement.marathi.screens.inflections]
 grid = "inflect"
-slots = { "o1" = "+ा", "o2" = "+े", "o3" = "+्या", "o4" = "+ां", "o5" = "+्यां", "o6" = "+ी", "o7" = "+ीं", "o8" = "+ं", "@string/backspace" = "bksp", "s1" = "+चा", "s2" = "+ची", "s3" = "+चे", "s4" = "+चं", "s5" = "+ला", "s6" = "+ना", "s7" = "+ने", "s8" = "+नी", "s9" = "+शी", "s10" = "+त", "s11" = "+तून", "s12" = "+ऊन", "s13" = "+हून", "s14" = "+मध्ये", "s15" = "+मधून", "s16" = "+वर", "s17" = "+वरून", "s18" = "+खाली", "s19" = "+खालून", "s20" = "+कडे", "s21" = "+कडून", "s22" = "+साठी", "s23" = "+पासून", "s24" = "+पर्यंत", "s25" = "+बरोबर", "s26" = "+सोबत", "s27" = "+पेक्षा", "s28" = "+तला", "s29" = "+तली", "s30" = "+तले", "s31" = "+तील", "s32" = "+विषयी", "s33" = "+जवळ", "s34" = "+आत", "s35" = "+आतून", "s36" = "+ही", "s37" = "+च", "s38" = "+सुद्धा", "s39" = "+देखील", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "o1" = "+ा", "o2" = "+े", "o3" = "+्या", "o4" = "+ां", "o5" = "+्यां", "o6" = "+ी", "o7" = "+ीं", "o8" = "+ं", "@string/backspace" = "bksp", "s1" = "+चा", "s2" = "+ची", "s3" = "+चे", "s4" = "+चं", "s5" = "+ला", "s6" = "+ना", "s7" = "+ने", "s8" = "+नी", "s9" = "+शी", "s10" = "+त", "s11" = "+तून", "s12" = "+ऊन", "s13" = "+हून", "s14" = "+मध्ये", "s15" = "+मधून", "s16" = "+वर", "s17" = "+वरून", "s18" = "+खाली", "s19" = "+खालून", "s20" = "+कडे", "s21" = "+कडून", "s22" = "+साठी", "s23" = "+पासून", "s24" = "+पर्यंत", "s25" = "+बरोबर", "s26" = "+सोबत", "s27" = "+पेक्षा", "s28" = "+तला", "s29" = "+तली", "s30" = "+तले", "s31" = "+तील", "s32" = "+विषयी", "s33" = "+जवळ", "s34" = "+आत", "s35" = "+आतून", "s36" = "+ही", "s37" = "+च", "s38" = "+सुद्धा", "s39" = "+देखील", "s40" = "agree", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.marathi.screens.math]
 grid = "numpad_center"

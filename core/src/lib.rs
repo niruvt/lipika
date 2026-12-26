@@ -32,6 +32,7 @@
 mod config;
 pub mod conversion;
 
+pub mod agreement;
 pub mod emoji;
 pub mod engine;
 pub mod font;

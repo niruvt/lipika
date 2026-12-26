@@ -90,6 +90,7 @@ object ActionKind {
     const val CURSOR_LEFT = 15
     const val CURSOR_RIGHT = 16
     const val DELETE_SPACE = 17
+    const val REPLACE_AFTER = 18
 }
 
 object EnterKind {

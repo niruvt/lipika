@@ -415,6 +415,93 @@ impl Engine {
         None
     }
 
+    fn agree(&mut self) -> Vec<Action> {
+        let Some(agreement) = self.layout().inflection.agreement.clone() else {
+            return Vec::new();
+        };
+        let auto = self.after_auto_space();
+        let mut before = self.before_cursor.clone();
+        if auto {
+            before.pop();
+        }
+        let after = self.after_cursor.clone();
+        let last = self.agree_last.take();
+        let undo = last.filter(|[new_tail, _, new_head, _]| {
+            before.ends_with(new_tail.as_str()) && after.starts_with(new_head.as_str())
+        });
+        let [gone_tail, tail, gone_head, head] = match undo {
+            Some([new_tail, old_tail, new_head, old_head]) => {
+                [new_tail, old_tail, new_head, old_head]
+            }
+            None => {
+                let Some(lexicon) = self.lexicons.get(&self.layout().id) else {
+                    return Vec::new();
+                };
+                let values = |w: &str| lexicon.agreement_values(w);
+                let listed = |w: &str| lexicon.agreement_listed(w);
+                let look = crate::agreement::Lookup {
+                    values: &values,
+                    listed: &listed,
+                };
+                let cursor = before.len();
+                let text = format!("{before}{after}");
+                let changes = agreement.changes(&text, cursor, &look);
+                if changes.is_empty() {
+                    return Vec::new();
+                }
+                let edit = |range: std::ops::Range<usize>| -> (String, String) {
+                    let mut new = String::new();
+                    let mut at = range.start;
+                    for c in changes
+                        .iter()
+                        .filter(|c| c.start >= range.start && c.end <= range.end)
+                    {
+                        new.push_str(&text[at..c.start]);
+                        new.push_str(&c.text);
+                        at = c.end;
+                    }
+                    new.push_str(&text[at..range.end]);
+                    (text[range].to_string(), new)
+                };
+                let start = changes
+                    .iter()
+                    .map(|c| c.start)
+                    .filter(|&s| s < cursor)
+                    .min();
+                let end = changes.iter().map(|c| c.end).filter(|&e| e > cursor).max();
+                let (old_tail, new_tail) = start.map_or_else(Default::default, |s| edit(s..cursor));
+                let (old_head, new_head) = end.map_or_else(Default::default, |e| edit(cursor..e));
+                self.agree_last = Some([
+                    new_tail.clone(),
+                    old_tail.clone(),
+                    new_head.clone(),
+                    old_head.clone(),
+                ]);
+                [old_tail, new_tail, old_head, new_head]
+            }
+        };
+        self.preview = None;
+        self.inflected = None;
+        let mut out = Vec::new();
+        if auto {
+            out.push(Action::DeleteBefore(" ".to_string()));
+            self.provisional = None;
+            self.swipe_result = None;
+        }
+        if gone_tail != tail {
+            out.push(Action::DeleteBefore(gone_tail));
+            out.push(Action::Commit(tail));
+        }
+        if gone_head != head {
+            self.after_cursor = format!("{head}{}", &after[gone_head.len()..]);
+            out.push(Action::ReplaceAfter {
+                gone: gone_head,
+                text: head,
+            });
+        }
+        out
+    }
+
     fn sandhi_join(&mut self) -> Vec<Action> {
         let Some(sandhi) = self.layout().inflection.sandhi.clone() else {
             return Vec::new();
@@ -453,6 +540,7 @@ impl Engine {
             InflectKind::Cell(cell) => return self.paradigm_key(Some(cell)),
             InflectKind::Switch => return self.paradigm_key(None),
             InflectKind::Join => return self.sandhi_join(),
+            InflectKind::Agree => return self.agree(),
             _ => {}
         }
         self.preview = None;
@@ -515,7 +603,8 @@ impl Engine {
                 let space = if inflect.separate { " " } else { "" };
                 out.push(Action::Commit(format!("{space}{}", inflect.add)));
             }
-            InflectKind::Cell(_) | InflectKind::Switch | InflectKind::Join => {}
+            InflectKind::Cell(_) | InflectKind::Switch | InflectKind::Join | InflectKind::Agree => {
+            }
         }
         out
     }

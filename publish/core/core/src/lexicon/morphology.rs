@@ -204,7 +204,8 @@ impl Morphology {
                 InflectKind::Oblique
                 | InflectKind::Cell(_)
                 | InflectKind::Switch
-                | InflectKind::Join => {}
+                | InflectKind::Join
+                | InflectKind::Agree => {}
             }
         }
     }

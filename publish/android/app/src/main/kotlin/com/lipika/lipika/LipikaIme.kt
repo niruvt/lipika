@@ -396,6 +396,14 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         currentInputEditorInfo?.let { sendContext(it) }
     }
 
+    private fun replaceAfter(gone: Int, text: String) {
+        val ic = currentInputConnection ?: return
+        ic.beginBatchEdit()
+        ic.deleteSurroundingText(0, gone)
+        ic.commitText(text, 0)
+        ic.endBatchEdit()
+    }
+
     private fun deleteSpace(between: Int, after: Boolean) {
         val ic = currentInputConnection ?: return
         val text = ic.getExtractedText(ExtractedTextRequest(), 0) ?: return
@@ -481,6 +489,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
                 ActionKind.CURSOR_LEFT -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT)
                 ActionKind.CURSOR_RIGHT -> sendDownUpKeyEvents(KeyEvent.KEYCODE_DPAD_RIGHT)
                 ActionKind.DELETE_SPACE -> deleteSpace(action.text.length, action.at != 0L)
+                ActionKind.REPLACE_AFTER -> replaceAfter(action.at.toInt(), action.text)
                 ActionKind.PASS_THROUGH -> Unit
             }
         }
@@ -625,6 +634,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
             ActionKind.CURSOR_LEFT,
             ActionKind.CURSOR_RIGHT,
             ActionKind.DELETE_SPACE,
+            ActionKind.REPLACE_AFTER,
         )
         private val PLAIN_SETTINGS = "format_version = 1\n".toByteArray(Charsets.UTF_8)
     }
