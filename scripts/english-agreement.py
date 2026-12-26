@@ -29,14 +29,47 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 
 import gzip
+import re
 import sys
+from pathlib import Path
 
 PRONOUNS = [("i", "1"), ("you", "2"), ("he", "3sg"), ("she", "3sg"), ("it", "3sg"), ("we", "pl"), ("they", "pl")]
 MODALS = {"can", "will", "may", "must", "shall", "should", "would", "could", "might", "ought", "need", "dare", "used"}
 IRREGULAR = ["go", "say", "get", "make", "know", "think", "take", "see", "come", "want", "look", "use", "find", "give", "tell", "work", "call", "try", "ask", "feel", "leave", "put", "mean", "keep", "let", "begin", "seem", "help", "talk", "turn", "start", "show", "hear", "play", "run", "move", "like", "live", "believe", "hold", "bring", "write", "sit", "stand", "lose", "pay", "meet", "learn", "lead", "understand", "watch", "follow", "stop", "speak", "read", "spend", "grow", "open", "walk", "win", "teach", "offer", "remember", "love", "consider", "appear", "buy", "wait", "serve", "die", "send", "expect", "build", "stay", "fall", "cut", "reach", "kill", "remain", "eat", "drink", "sleep", "fly", "cry", "carry", "study", "worry", "marry", "hurry", "fix", "miss", "pass", "wish", "push", "catch", "teach", "reach", "touch", "finish", "wash", "kiss", "guess", "mix", "relax", "buzz"]
 
 
-def main(freq_path, out_path):
+IRREGULAR_PLURALS = {"man": "men", "woman": "women", "child": "children", "person": "people", "foot": "feet", "tooth": "teeth", "mouse": "mice", "goose": "geese"}
+
+
+def plural(noun):
+    if noun in IRREGULAR_PLURALS:
+        return IRREGULAR_PLURALS[noun]
+    if noun.endswith(("s", "x", "z", "ch", "sh")):
+        return noun + "es"
+    if noun.endswith("y") and noun[-2:-1] not in ("a", "e", "i", "o", "u"):
+        return noun[:-1] + "ies"
+    return noun + "s"
+
+
+def wordnet(yaml_dir):
+    nouns, adjectives = set(), set()
+    for f in Path(yaml_dir).glob("entries-*.yaml"):
+        lemma = None
+        for line in f.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"^'?([a-z]+)'?:$", line)
+            if m:
+                lemma = m.group(1)
+                continue
+            if not line.startswith(" ") and line.strip():
+                lemma = None
+                continue
+            m = re.match(r"^  ([nvasr]):$", line)
+            if lemma and m:
+                (nouns if m.group(1) == "n" else adjectives if m.group(1) in "as" else set()).add(lemma)
+    return nouns - adjectives
+
+
+def main(freq_path, yaml_dir, out_path):
     words = {}
     with gzip.open(freq_path, "rt", encoding="utf-8") as f:
         for line in f:
@@ -58,11 +91,22 @@ def main(freq_path, out_path):
     verbs -= MODALS
     verbs -= {p for p, _ in PRONOUNS}
     lines = [f"{p}\t{v}" for p, v in PRONOUNS]
-    lines += [f"{v}\t*" for v in sorted(verbs)]
+    pairs = []
+    for noun in sorted(wordnet(yaml_dir)):
+        many = plural(noun)
+        if noun in words and many in words and noun not in MODALS and len(noun) > 1:
+            pairs.append((noun, many))
+    plurals = {many for _, many in pairs}
+    pairs = [(one, many) for one, many in pairs if one not in plurals]
+    for one, many in pairs:
+        lines += [f"{one}\t3sg", f"{many}\tpl"]
+    nouns = len(pairs)
+    verbs -= plurals - {one for one, _ in pairs}
+    lines += [f"{v}\tv" for v in sorted(verbs)]
     with gzip.GzipFile(out_path, "wb", 9, mtime=0) as f:
         f.write(("\n".join(lines) + "\n").encode("utf-8"))
-    print(len(verbs), "verbs")
+    print(nouns, "nouns;", len(verbs), "verbs")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

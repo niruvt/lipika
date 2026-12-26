@@ -316,3 +316,11 @@ fn hindi_feminine_plural_kiya_and_persons() {
     assert_eq!(hindi("तुम", " गया"), nfc("तुम| गए"));
     assert_eq!(hindi("मुझे किताब", " चाहिए"), nfc("मुझे किताब| चाहिए"));
 }
+
+#[test]
+fn english_nouns_take_their_verbs() {
+    assert_eq!(english("the dog", " run fast"), "the dog| runs fast");
+    assert_eq!(english("the dogs", " runs"), "the dogs| run");
+    assert_eq!(english("this dogs", " is here"), "these dogs| are here");
+    assert_eq!(english("The children", " plays"), "The children| play");
+}

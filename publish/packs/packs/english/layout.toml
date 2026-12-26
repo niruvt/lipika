@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 11
+version = 12
 format_version = 1
 
 [layout]
@@ -144,6 +144,6 @@ swipeable = false
 [agreement]
 values = ["1", "2", "3sg", "pl"]
 order = "svo"
-words = [["am", "are", "is", "are"], ["was", "were", "was", "were"], ["have", "have", "has", "have"], ["do", "do", "does", "do"], ["don't", "don't", "doesn't", "don't"], ["haven't", "haven't", "hasn't", "haven't"], ["wasn't", "weren't", "wasn't", "weren't"]]
-endings = [["ay", "ay", "ays", "ay"], ["ey", "ey", "eys", "ey"], ["oy", "oy", "oys", "oy"], ["uy", "uy", "uys", "uy"], ["y", "y", "ies", "y"], ["o", "o", "oes", "o"], ["sh", "sh", "shes", "sh"], ["ch", "ch", "ches", "ch"], ["ss", "ss", "sses", "ss"], ["x", "x", "xes", "x"], ["zz", "zz", "zzes", "zz"], ["", "", "s", ""]]
+words = [["this", "this", "this", "these"], ["am", "are", "is", "are"], ["was", "were", "was", "were"], ["have", "have", "has", "have"], ["do", "do", "does", "do"], ["don't", "don't", "doesn't", "don't"], ["haven't", "haven't", "hasn't", "haven't"], ["wasn't", "weren't", "wasn't", "weren't"]]
+verb_endings = [["ay", "ay", "ays", "ay"], ["ey", "ey", "eys", "ey"], ["oy", "oy", "oys", "oy"], ["uy", "uy", "uys", "uy"], ["y", "y", "ies", "y"], ["o", "o", "oes", "o"], ["sh", "sh", "shes", "sh"], ["ch", "ch", "ches", "ch"], ["ss", "ss", "sses", "ss"], ["x", "x", "xes", "x"], ["zz", "zz", "zzes", "zz"], ["", "", "s", ""]]
 breaks = ["what", "that", "which", "who", "whom", "whose", "where", "when", "why", "how", "if", "because", "and", "but", "or", "so", "while", "although", "though", "than"]

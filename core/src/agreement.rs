@@ -182,10 +182,14 @@ impl Agreement {
                 return Some(m);
             }
         }
-        if !(look.values)(word).is_empty() {
+        let noun = !(look.values)(word).is_empty();
+        if noun && !self.verb_first {
             return None;
         }
         for (rows, genitive) in [(&self.genitives, true), (&self.suffixes, false)] {
+            if noun {
+                break;
+            }
             for row in rows {
                 for (member, text) in longest_first(row) {
                     if !text.is_empty() && word.len() > text.len() && word.ends_with(text.as_str())
@@ -202,6 +206,9 @@ impl Agreement {
             }
         }
         for (verb, rows) in [(true, &self.verb_endings), (false, &self.endings)] {
+            if noun && !verb {
+                break;
+            }
             for (index, row) in rows.iter().enumerate() {
                 for (member, text) in longest_first(row) {
                     if !word.ends_with(text.as_str()) {
@@ -320,6 +327,7 @@ impl Agreement {
         let predicate: Vec<usize> = if self.verb_first {
             (at + 1..=last)
                 .find(|&i| self.found(&list[i].text, false, look).is_some())
+                .filter(|&i| (at + 1..i).all(|j| !noun(j)))
                 .into_iter()
                 .collect()
         } else {
@@ -355,7 +363,7 @@ impl Agreement {
                 break;
             }
         }
-        let predicate: Vec<(usize, Match)> = if head == Some(at) {
+        let predicate: Vec<(usize, Match)> = if head == Some(at) || self.verb_first {
             predicate
                 .into_iter()
                 .filter_map(|i| self.found(&list[i].text, false, look).map(|m| (i, m)))

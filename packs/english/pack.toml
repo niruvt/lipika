@@ -30,13 +30,14 @@
 
 id = "english"
 name = "English"
-version = 11
+version = 12
 licence = "GPL-3.0-or-later"
 
 [[imported]]
 path = "en-agreement.tsv.gz"
-licence = "CC-BY-SA-4.0"
-source = "Derived by scripts/english-agreement.py: the personal pronouns with their person and number, and the verbs of en-freq.txt.gz (words whose -s and -ed forms also occur there, without modals) plus a short hand-written list; gzip-compressed"
+licence = "CC-BY-SA-4.0 AND CC-BY-4.0"
+source = "Derived by scripts/english-agreement.py: the personal pronouns with their person and number; the nouns of Open English WordNet (https://github.com/globalwordnet/english-wordnet, commit 31eff73, src/yaml, lemmas with a noun sense and no adjective sense) whose singular and regular or listed irregular plural both occur in en-freq.txt.gz, as 3sg and pl; and the verbs of en-freq.txt.gz (words whose -s and -ed forms also occur there, without modals) plus a short hand-written list, marked v; gzip-compressed"
+notes = "Open English WordNet is CC BY 4.0, derived from Princeton WordNet under the WordNet License (attribution to Princeton WordNet and the Open English Wordnet team)"
 
 [[imported]]
 path = "en-freq.txt.gz"
