@@ -30,14 +30,14 @@
 
 id = "malayalam"
 name = "മലയാളം"
-version = 16
+version = 17
 licence = "GPL-3.0-or-later"
 default-font = ["RIT-Rachana-Regular.ttf"]
 
 [[imported]]
-path = "ml-freq.txt.gz"
-licence = "CC-BY-SA-4.0"
-source = "FrequencyWords (https://github.com/hermitdave/FrequencyWords, Hermit Dave, from OpenSubtitles), content/2018/ml/ml_50k.txt"
+path = "ml-words.txt.gz"
+licence = "CC0-1.0"
+source = "IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/IndicCorpV2), data/ml.txt, first 2,000,000 lines; the 50,000 commonest words seen at least 3 times, in the corpus's own script, counted by scripts/ngrams.py; both chillu encodings kept as found"
 
 [[imported]]
 path = "names-ml.tsv.gz"

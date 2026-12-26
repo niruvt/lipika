@@ -29,7 +29,7 @@
 # License, version 3 or (at your option) any later version, as stated above.
 
 format_version = 1
-version = 4
+version = 5
 id = "tibetan"
 name = "བོད་ཡིག"
 script = "Tibt"
@@ -47,3 +47,4 @@ characters = [
     "ྺ", "ྮ", "ྯ", "ྰ", "ྱ", "ྻ", "ྲ", "ྼ", "ླ", "ྴ",
     "ྵ", "ྶ", "ྷ", "ྸ", "ཷ", "ཹ",
 ]
+ngrams = "bo-bigrams.tsv.gz"
