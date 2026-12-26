@@ -324,3 +324,16 @@ fn english_nouns_take_their_verbs() {
     assert_eq!(english("this dogs", " is here"), "these dogs| are here");
     assert_eq!(english("The children", " plays"), "The children| play");
 }
+
+#[test]
+fn reviewed_genders_lead_the_handshake() {
+    assert_eq!(
+        agreed("हा माझा बायको", " आणि तो त्याचा बायको", 2),
+        "ही माझी बायको| आणि तो त्याचा बायको"
+    );
+    assert_eq!(
+        agreed("ही माझी बायको आणि तो त्याचा बायको", "", 2),
+        "ही माझी बायको आणि ती त्याची बायको|"
+    );
+    assert_eq!(agreed("तो न्यायमूर्ती", "", 2), "ते न्यायमूर्ती|");
+}

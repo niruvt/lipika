@@ -59,7 +59,7 @@ def checker():
 def gather(folder, source, check):
     files = {}
     for entry in sorted(folder.iterdir()):
-        if entry.is_file() and entry.name not in (check.SOURCE, check.PROFILE) and not check.standard(entry.name):
+        if entry.is_file() and entry.suffix == ".toml" and entry.name not in (check.SOURCE, check.PROFILE) and not check.standard(entry.name):
             files[entry.name] = (entry, source["licence"])
     for item in source.get("imported", []):
         files[item["path"]] = (folder / check.IMPORTED / item["path"], item["licence"])

@@ -29,6 +29,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 
 import gzip
+import importlib.util
 import re
 import sys
 from pathlib import Path
@@ -38,6 +39,38 @@ IRREGULAR = ["गेला", "आला", "केला", "दिला", "घ�
 ADJECTIVES = "देखणा मोठा छोटा चांगला गोरा काळा जाडा नवा जुना ताजा शिळा ओला सुका कोरडा पिवळा हिरवा निळा तांबडा पांढरा जांभळा भलता साधा सोपा खरा खोटा पहिला दुसरा तिसरा चौथा पाचवा थोडा बरा आवडता लाडका शहाणा वेडा म्हातारा धाकटा मधला थोरला उभा आडवा वाकडा उलटा पुरा अर्धा कच्चा पक्का रिकामा भरलेला".split()
 PRONOUNS = [("तो", "m.sg"), ("ती", "f.sg"), ("ते", "m.pl"), ("त्या", "f.pl"), ("मी", "m.sg.1"), ("मी", "f.sg.1"), ("तू", "m.sg.2"), ("तू", "f.sg.2"), ("आम्ही", "pl.1"), ("तुम्ही", "pl.2")]
 SHORT = {"ी": "ि", "ू": "ु"}
+ONE_FORM = "महात्मा जीवात्मा योद्धा मौलाना अल्ला राष्ट्रपिता अभियंता पक्षनेता अधिष्ठाता करदाता प्रवक्ता प्रश्नकर्ता पालनकर्ता गतविजेता बळीराजा लष्करशहा युवा".split()
+PLACES = "ऑस्ट्रेलिया कॅनडा कोरिया बुलढाणा मराठवाडा रशिया लोणावळा सातारा".split()
+NOT_NOUNS = "लीटर किलो क्विंटल रब्बी लाग बनावट माओवादी हवालदिल कंत्राटी संथ पोलिसी सभ्यपणे".split()
+
+
+def load_fixes():
+    spec = importlib.util.spec_from_file_location("mr_fixes", Path(__file__).with_name("mr-fixes.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def reviewed(path):
+    out = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.startswith("#"):
+            continue
+        word, value = line.split("\t")
+        out.setdefault(word, set()).add(value)
+    return out
+
+
+def plural(word, value):
+    if value == "n.sg":
+        return (word + "े", "n.pl") if is_consonant(word[-1]) else None
+    if value != "m.sg" or word in PLACES or word.endswith("पणा"):
+        return None
+    if not word.endswith("ा") or word in ONE_FORM:
+        return word, "m.pl"
+    if word.endswith("्या") and not word.endswith("य्या"):
+        return word[:-3] + "े", "m.pl"
+    return word[:-1] + "े", "m.pl"
 
 
 def is_consonant(c):
@@ -60,18 +93,19 @@ def entries(dix):
     return re.findall(r'<e lm="[^"]*"[^>]*>\s*<i>([^<]*)</i>\s*<par n="([^"]*)"\s*/>', section)
 
 
-def vocabulary(bigrams, dic):
+def vocabulary(bigrams, dic, fixes):
     words = set()
     with gzip.open(bigrams, "rt", encoding="utf-8") as f:
         for line in f:
             words.update(line.split("\t")[0].split())
     for line in Path(dic).read_text(encoding="utf-8").splitlines()[1:]:
         words.add(line.split("/")[0].strip())
-    return words
+    return {w for w in map(fixes.fix, words) if w}
 
 
-def main(dix_path, bigrams, dic, out_path):
-    dix = Path(dix_path).read_text(encoding="utf-8")
+def main(dix_path, bigrams, dic, genders, out_path):
+    fixes = load_fixes()
+    dix = fixes.candra(Path(dix_path).read_text(encoding="utf-8"))
     pars = pardefs(dix)
     nouns, listed, adjectives, verbs = {}, set(), set(), set()
     for stem, par in entries(dix):
@@ -108,7 +142,7 @@ def main(dix_path, bigrams, dic, out_path):
     verbs.update(IRREGULAR)
     listed.update(a for a in ADJECTIVES if a.endswith("ा"))
     adjectives.update(a for a in ADJECTIVES if a.endswith("ा"))
-    words = vocabulary(bigrams, dic)
+    words = vocabulary(bigrams, dic, fixes)
     for w in words:
         if w.endswith("ा") and all(w[:-1] + e in words for e in ("ी", "े", "्या")):
             listed.add(w)
@@ -119,6 +153,22 @@ def main(dix_path, bigrams, dic, out_path):
                 nouns.pop(f, None)
         if w.endswith("तो") and w[:-2] + "ते" in words and w[:-2] + "तात" in words:
             verbs.add(w)
+    for form in list(nouns):
+        right = fixes.fix(form)
+        if right != form:
+            values = nouns.pop(form)
+            if right:
+                nouns.setdefault(right, set()).update(values)
+    for word in NOT_NOUNS:
+        nouns.pop(word, None)
+    user = reviewed(genders)
+    for word, values in user.items():
+        nouns[word] = set(values)
+    for word, values in user.items():
+        for value in values:
+            made = plural(word, value)
+            if made and (made[0] == word or made[0] not in user):
+                nouns.setdefault(made[0], set()).add(made[1])
     for form, value in PRONOUNS:
         nouns.setdefault(form, set()).add(value)
     listed = {w for w in listed if w not in nouns and len(w) > 1 and w not in verbs}
@@ -132,4 +182,4 @@ def main(dix_path, bigrams, dic, out_path):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:6])

@@ -435,3 +435,11 @@ Own review of the stems after the user's request (26 Dec 2026). `mr-stems.py` no
 User answers (26 Dec 2026): Sanskrit adjectives (the -शील ones) never shorten, Marathi nouns like कानशील, अशील, तपशील, हशील do; spellings वधुपक्ष, तसबीर, लेझीम (एकपत्नीकत्व stays as it is); गोचीड takes the oblique ी; where both forms are in use the vowel drops: परीट → परट, थोटूक → थोटक, कथील → कथल, तांदूळ → तांदळ.
 
 - MW1 planned (user, 26 Dec 2026): Marathi writes ॲ (U+0972), never ऍ, and ऍ leaves the ॅ key; the misspelled and Hindi words the user marked leave the Marathi word list; 3,046 nouns get the genders the user reviewed, which win over Apertium's; न्यायमूर्ती is an honorific masculine plural. A rule for English plurals in ्स and ेस was considered and dropped by the user as too risky.
+
+## MW1: Marathi word fixes and genders (26 Dec 2026)
+
+- One module, `scripts/mr-fixes.py`, holds every Marathi word fix (ॲ for ऍ, अ + ZWJ + ॅ and अ + ॅ; the reviewed misspellings, whole words or word starts as the milestone says; चित्ती, कढीलिंब and the Hindi words removed, आम आदमी and आदमी पक्ष kept; seven words added). `inflection-roots.py`, `ngrams.py` (for any locale with a `<locale>-fixes.py`) and `marathi-agreement.py` use it, so a rebuild keeps the fixes. The pairs were fixed in place (4 dropped, 8 changed, counts merged), without a new corpus run.
+- 155 ॲ roots remain, not 157: with one spelling, ॲकॅडमीने and ॲक्टिव्हिटीचा are inflected forms of ॲकॅडमी and ॲक्टिव्हिटी and leave the list like any inflected form.
+- `genders.tsv` is a hand-written pack file (licence header, `# version = N`); `pack-build.py` now ships only the TOML files of a pack's top level, so build sources stay out of the built pack.
+- Regular plurals for the reviewed m.sg and n.sg nouns: -ा → -े (-्या → -े, but -य्या → -य्ये: बिबट्या → बिबटे, खवय्या → खवय्ये), consonant neuters + -े, other masculines and the milestone's one-form list keep their form for the plural. Place names (ऑस्ट्रेलिया, कॅनडा, कोरिया, बुलढाणा, मराठवाडा, रशिया, लोणावळा, सातारा) and the abstract -पणा nouns get no plural: their -पणे form is an adverb (शांतपणे), which must not count as a noun.
+

@@ -29,6 +29,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 
 import gzip
+import importlib.util
 import sys
 import tomllib
 import unicodedata
@@ -36,44 +37,6 @@ from pathlib import Path
 
 IDENTITY = ("ी", "ू", "े", "ै", "ो", "ौ")
 VERB_ENDINGS = ("णे", "ायला", "ायचा", "ायची", "ायचे")
-CORRECTIONS = {
-    "इंजीन": "इंजिन",
-    "उद्दीष्ट": "उद्दिष्ट",
-    "ऋतूचक्र": "ऋतुचक्र",
-    "कौतूक": "कौतुक",
-    "गुरूपद": "गुरुपद",
-    "जातीधर्म": "जातिधर्म",
-    "जीवलग": "जिवलग",
-    "तरूण": "तरुण",
-    "तरूणपण": "तरुणपण",
-    "तसवीर": "तसबीर",
-    "तिमीर": "तिमिर",
-    "तेंडूलकर": "तेंडुलकर",
-    "दुरूस्त": "दुरुस्त",
-    "पुरूष": "पुरुष",
-    "पूरण": "पुरण",
-    "बिस्कीट": "बिस्किट",
-    "बील": "बिल",
-    "बुजूर्ग": "बुजुर्ग",
-    "मंदीर": "मंदिर",
-    "मिनीट": "मिनिट",
-    "मिनीस्टर": "मिनिस्टर",
-    "मुकूट": "मुकुट",
-    "मुस्लीम": "मुस्लिम",
-    "लेजीम": "लेझीम",
-    "वधूपक्ष": "वधुपक्ष",
-    "वर्तूळ": "वर्तुळ",
-    "विचारविनीमय": "विचारविनिमय",
-    "विनीमय": "विनिमय",
-    "वीजबील": "वीजबिल",
-    "शत्रूपक्ष": "शत्रुपक्ष",
-    "शारिरीक": "शारीरिक",
-    "शिबीर": "शिबिर",
-    "शिवचरीत्र": "शिवचरित्र",
-    "सत्पुरूष": "सत्पुरुष",
-    "सेक्यूलर": "सेक्युलर",
-    "हॉस्पीटल": "हॉस्पिटल",
-}
 
 
 def clusters(word):
@@ -144,14 +107,23 @@ class Inflection:
         return False
 
 
+def load_fixes():
+    spec = importlib.util.spec_from_file_location("mr_fixes", Path(__file__).with_name("mr-fixes.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def main(layout_path, source, target):
+    fixes = load_fixes()
     layout = tomllib.loads(Path(layout_path).read_text(encoding="utf-8"))
     inflection = Inflection(layout["inflection"])
-    words = read_words(source)
+    words = list(dict.fromkeys(w for w in map(fixes.fix, read_words(source)) if w))
     known = set(words)
     inflection.learn_verbs(words)
     roots = [w for w in words if not inflection.root(w, known)]
-    roots = list(dict.fromkeys(CORRECTIONS.get(w, w) for w in roots))
+    present = set(roots)
+    roots += [w for w in fixes.ADDED if w not in present]
     body = f"{len(roots)}\n" + "".join(f"{w}\n" for w in roots)
     with open(target, "wb") as out:
         with gzip.GzipFile(fileobj=out, mode="wb", mtime=0, filename="") as gz:

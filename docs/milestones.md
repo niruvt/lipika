@@ -864,7 +864,7 @@ Status: done
 
 ## Milestone MW1: Marathi word fixes and noun genders (next; user decision, 26 Dec 2026)
 
-Status: todo (the user has finished the review; implement and release)
+Status: in progress (word fixes in scripts/mr-fixes.py applied to the word list, pairs and agreement data; genders.tsv in the pack; ऍ array removed; tests in mw1.rs and ag1.rs)
 
 1. **ॲ, never ऍ.** The Marathi keyboard types ॲ (U+0972), but `mr-roots.dic.gz` spells the same vowel three other ways: ऍ (U+090D, 118 entries), अ + ZWJ + ॅ (55) and अ + ॅ (1). None of its entries has ॲ, so these words are not matched as the user types them. Change all three to ॲ and drop the doubles this makes (157 entries stay). Do the same in `mr-bigrams.tsv.gz`, and in the scripts that build both files, so that a rebuild keeps it.
 2. **ऍ leaves the keyboard.** In `packs/marathi/layout.toml` the ॅ key's array holds only ऍ (element 6). Remove it, so the key has no array. This replaces item 2 of the missing-letters step for Marathi; Hindi is not changed.

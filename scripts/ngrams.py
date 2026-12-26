@@ -241,6 +241,29 @@ def roots(pack, root, words):
     return dict(zip(words, lemmas))
 
 
+def fixed(locale, root, pairs, singles):
+    script = Path(root) / "scripts" / f"{locale}-fixes.py"
+    if not script.exists():
+        return pairs, singles
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("fixes", script)
+    fixes = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fixes)
+    out_pairs = Counter()
+    for (a, b), n in pairs.items():
+        pair = fixes.fix_pair(f"{a} {b}")
+        if pair:
+            first, second = pair.split(" ", 1)
+            out_pairs[(first, second)] += n
+    out_singles = Counter()
+    for w, n in singles.items():
+        word = fixes.fix(w)
+        if word:
+            out_singles[word] += n
+    return out_pairs, out_singles
+
+
 def run(pack, root):
     pack, _, extra = pack.partition("+")
     kind, code, locale = PACKS[pack]
@@ -255,6 +278,7 @@ def run(pack, root):
             described.append(done.value)
 
     pairs, singles = count(lines(), locale)
+    pairs, singles = fixed(locale, root, pairs, singles)
     mapping = roots(pack, root, sorted(singles))
     if mapping:
         reduced = Counter()
