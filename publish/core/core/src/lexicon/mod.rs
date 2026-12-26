@@ -368,7 +368,11 @@ impl Lexicon {
     }
 }
 
-fn merge(map: &mut BTreeMap<String, u64>, pairs: Vec<(String, u64)>, typable: &BTreeSet<char>) {
+fn merge(
+    map: &mut BTreeMap<String, u64>,
+    pairs: Vec<(String, u64)>,
+    typable: &Option<BTreeSet<char>>,
+) {
     for (entry, frequency) in pairs {
         if fits(&entry, typable) {
             let count = map.entry(entry).or_insert(0);
@@ -388,11 +392,17 @@ fn prune<K: Ord + Clone>(map: &mut BTreeMap<K, u64>) {
     *map = ranked.into_iter().collect();
 }
 
-fn fits(entry: &str, typable: &BTreeSet<char>) -> bool {
-    !entry.is_empty() && text::nfd(entry).chars().all(|c| typable.contains(&c))
+fn fits(entry: &str, typable: &Option<BTreeSet<char>>) -> bool {
+    !entry.is_empty()
+        && typable
+            .as_ref()
+            .is_none_or(|set| text::nfd(entry).chars().all(|c| set.contains(&c)))
 }
 
-fn typable(layout: &Layout) -> BTreeSet<char> {
+fn typable(layout: &Layout) -> Option<BTreeSet<char>> {
+    if layout.conversion.is_some() {
+        return None;
+    }
     let mut outputs: Vec<&str> = Vec::new();
     let swipe = layout.swipe_screens.iter().flat_map(|s| s.values());
     for screen in layout.screens.values().chain(swipe) {
@@ -413,5 +423,5 @@ fn typable(layout: &Layout) -> BTreeSet<char> {
     if chars.contains(&'\'') {
         chars.insert('\u{2019}');
     }
-    chars
+    Some(chars)
 }
