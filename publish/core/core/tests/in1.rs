@@ -166,9 +166,9 @@ fn typing_text_on_the_inflection_screen_returns_to_main() {
     let mut e = engine();
     typed(&mut e, &["घ", "र", "inflections", "+ा", "+चा"]);
     assert_eq!(e.state().screen, "inflections");
-    typed(&mut e, &["bksp"]);
+    press(&mut e, "bksp");
     assert_eq!(e.state().screen, "inflections");
-    typed(&mut e, &["space"]);
+    press(&mut e, "space");
     assert_eq!(e.state().screen, "main");
 }
 
