@@ -37,5 +37,9 @@ Repository: https://github.com/apertium/apertium-mar (checked at commit 959f483,
 1. **माधुकरी analysed as माधुकी.** The form is matched by the paradigm `भिका/री__n_m` / `भिका/री__n_f`, but the lemma comes out as माधुकी instead of माधुकरी. Please check the stem split of the entry or the paradigm's lemma side.
 2. **मुल as a lemma.** The neuter noun meaning "child" is entered with the stem मुल; its citation form is मूल (oblique मुला-, plural मुलं), so the lemma should be मूल. The same long-vowel shortening affects other nouns (पोलीस → पोलिसां-, सूर → सुरा-, फूल → फुला-), while Sanskrit stems keep the long vowel (दीप → दीपा-).
 3. **मधल्या analysed with the lemma मधे.** Through `__post_unbound` the form gets the lemma मधे; the postposition is spelled मध्ये and does not inflect to मधल्या (that form belongs to मधला).
+4. **राजा as a neuter noun.** Line 14098 enters राजा with the paradigm `अंथरूण__n_nt`; राजा is masculine (राजा आला), so it needs a masculine paradigm for nouns in -आ that keep the -आ in the plural (राजे is not used; राजा, obl. राजा-).
+5. **देखणा as a noun.** Line 15929 enters देखणा with `रस्त/ा__n_m`; it is an adjective that agrees in gender and number (देखणा, देखणी, देखणे, देखण्या) and belongs with `काळ/ा__adj`.
+6. **Common nouns missing.** For example पंखा (m., "fan") and चिठ्ठी (f., "note") have no entry.
+7. **Spoken plural for -आ nouns.** `मुल/गा__n_m` gives the nominative plural मुलगं; the written standard plural is मुलगे (as in घोडे, रस्ते). If the spoken form is wanted, it could be an alternative rather than the only plural.
 
 Thank you for the dictionary.
