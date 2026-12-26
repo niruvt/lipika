@@ -52,6 +52,7 @@ LEIPZIG_FILE = "https://downloads.wortschatz-leipzig.de/corpora/{name}.tar.gz"
 SIZES = {"10K": 1, "30K": 2, "100K": 3, "300K": 4, "1M": 5, "3M": 6, "10M": 7}
 LINES = 2_000_000
 KEEP = 30_000
+WORDS = 50_000
 MIN_COUNT = 3
 
 PACKS = {
@@ -189,17 +190,41 @@ def words(breaker, line):
 def count(lines, locale):
     breaker = icu.BreakIterator.createWordInstance(icu.Locale(locale))
     pairs = Counter()
+    singles = Counter()
     for line in lines:
         if not line:
             continue
         tokens = words(breaker, icu.Normalizer2.getNFCInstance().normalize(line))
+        singles.update(t for t in tokens if t)
         for a, b in zip(tokens, tokens[1:]):
             if a and b:
                 pairs[(a, b)] += 1
-    return pairs
+    return pairs, singles
+
+
+def script_of(c):
+    return icu.Script.getScript(ord(c)).getShortName()
+
+
+def word_list(singles):
+    shared = {"Zyyy", "Zinh"}
+    weight = Counter()
+    for word, n in singles.most_common(20000):
+        weight[script_of(word[0])] += n
+    weight = Counter({k: v for k, v in weight.items() if k not in shared})
+    own = weight.most_common(1)[0][0]
+    kept = []
+    for word, n in singles.most_common():
+        if n < MIN_COUNT or len(kept) >= WORDS:
+            break
+        scripts = {script_of(c) for c in word}
+        if own in scripts and scripts <= {own} | shared:
+            kept.append((word, n))
+    return kept
 
 
 def run(pack, root):
+    pack, _, extra = pack.partition("+")
     kind, code, locale = PACKS[pack]
     source = {"indiccorp": indiccorp, "wikipedia": wikipedia, "leipzig": leipzig}[kind](code)
     described = []
@@ -211,12 +236,18 @@ def run(pack, root):
         except StopIteration as done:
             described.append(done.value)
 
-    pairs = count(lines(), locale)
+    pairs, singles = count(lines(), locale)
     kept = [(p, n) for p, n in pairs.most_common(KEEP) if n >= MIN_COUNT]
     if not kept:
         raise SystemExit(f"{pack}: no word pairs")
     out = Path(root) / "packs" / pack / "imported" / f"{locale}-bigrams.tsv.gz"
     out.parent.mkdir(parents=True, exist_ok=True)
+    if extra == "words":
+        listed = word_list(singles)
+        target = out.parent / f"{locale}-words.txt.gz"
+        with gzip.GzipFile(target, "wb", mtime=0) as f:
+            f.write("".join(f"{w} {n}\n" for w, n in listed).encode("utf-8"))
+        print(f"::notice title=words {pack}::{len(listed)} words (count >= {MIN_COUNT})")
     body = "".join(f"{a} {b}\t{n}\n" for (a, b), n in kept)
     with gzip.GzipFile(out, "wb", mtime=0) as f:
         f.write(body.encode("utf-8"))

@@ -34,7 +34,7 @@ on:
   workflow_dispatch:
     inputs:
       packs:
-        description: "Pack ids separated by spaces (empty: all)"
+        description: "Pack ids separated by spaces (empty: all); pack+words also writes a word list"
         required: false
         default: ""
 

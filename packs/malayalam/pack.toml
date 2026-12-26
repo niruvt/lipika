@@ -30,7 +30,7 @@
 
 id = "malayalam"
 name = "മലയാളം"
-version = 15
+version = 16
 licence = "GPL-3.0-or-later"
 default-font = ["RIT-Rachana-Regular.ttf"]
 
@@ -57,39 +57,39 @@ source = "IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/Ind
 [[imported]]
 path = "RIT-Rachana-Regular.ttf"
 licence = "OFL-1.1"
-source = "RIT Rachana 1.4.4 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/RIT-Rachana), supplied by the user"
+source = "RIT Rachana 1.5.2 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/RIT-Rachana, release 1.5.2, build-tag artifacts, fonts/ttf)"
 notes = "the default label font (user decision, 26 Dec 2026)"
 
 [[imported]]
 path = "RIT-Rachana-Bold.ttf"
 licence = "OFL-1.1"
-source = "RIT Rachana 1.4.4 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/RIT-Rachana), supplied by the user"
+source = "RIT Rachana 1.5.2 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/RIT-Rachana, release 1.5.2, build-tag artifacts, fonts/ttf)"
 notes = "a style of the default font"
 
 [[imported]]
 path = "RIT-Rachana-Italic.ttf"
 licence = "OFL-1.1"
-source = "RIT Rachana 1.4.4 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/RIT-Rachana), supplied by the user"
+source = "RIT Rachana 1.5.2 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/RIT-Rachana, release 1.5.2, build-tag artifacts, fonts/ttf)"
 notes = "a style of the default font"
 
 [[imported]]
 path = "RIT-Rachana-BoldItalic.ttf"
 licence = "OFL-1.1"
-source = "RIT Rachana 1.4.4 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/RIT-Rachana), supplied by the user"
+source = "RIT Rachana 1.5.2 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/RIT-Rachana, release 1.5.2, build-tag artifacts, fonts/ttf)"
 notes = "a style of the default font"
 
 [[imported]]
 path = "RIT-MeeraNew.ttf"
 licence = "OFL-1.1"
-source = "RIT Meera New 1.5 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/MeeraNew), supplied by the user"
+source = "RIT Meera New 1.6.2 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/MeeraNew, release 1.6.2, build-tag artifacts, fonts/ttf)"
 notes = "a label font offered in settings"
 
 [[imported]]
 path = "OFL-rachana.txt"
 licence = "OFL-1.1"
-source = "RIT Rachana (https://gitlab.com/rit-fonts/RIT-Rachana, commit 6e3bdc1): LICENSE.txt"
+source = "RIT Rachana 1.5.2 (https://gitlab.com/rit-fonts/RIT-Rachana, release 1.5.2): fonts/LICENSE.txt"
 
 [[imported]]
 path = "OFL-meera.txt"
 licence = "OFL-1.1"
-source = "RIT Meera New (https://gitlab.com/rit-fonts/MeeraNew, commit 27e6fcf): LICENSE.txt"
+source = "RIT Meera New 1.6.2 (https://gitlab.com/rit-fonts/MeeraNew, release 1.6.2): fonts/LICENSE.txt"
