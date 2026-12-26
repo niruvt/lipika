@@ -164,7 +164,10 @@ impl Morphology {
                     }
                 }
                 InflectKind::Terminal => self.terminals.push(inflect.add.clone()),
-                InflectKind::Oblique | InflectKind::Cell(_) | InflectKind::Switch => {}
+                InflectKind::Oblique
+                | InflectKind::Cell(_)
+                | InflectKind::Switch
+                | InflectKind::Join => {}
             }
         }
     }

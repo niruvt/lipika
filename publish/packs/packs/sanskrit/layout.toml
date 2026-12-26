@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 4
+version = 5
 format_version = 1
 
 [layout]
@@ -649,32 +649,32 @@ swipeable = false
 array = false
 
 [screen.vibhakti]
-keys = ["@cell-1", "@cell-2", "@cell-3", "@cell-4", "@cell-5", "@cell-6", "@cell-7", "@cell-8", "@cell-9", "@cell-10", "@cell-11", "@cell-12", "@cell-13", "@cell-14", "@cell-15", "@cell-16", "@cell-17", "@cell-18", "@cell-19", "@cell-20", "@cell-21", "@cell-22", "@cell-23", "@cell-24", "@cell-25", "@cell-26", "@cell-27", "@cell-switch", "@tin", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+keys = ["@cell-1", "@cell-2", "@cell-3", "@cell-4", "@cell-5", "@cell-6", "@cell-7", "@cell-8", "@cell-9", "@cell-10", "@cell-11", "@cell-12", "@cell-13", "@cell-14", "@cell-15", "@cell-16", "@cell-17", "@cell-18", "@cell-19", "@cell-20", "@cell-21", "@cell-22", "@cell-23", "@cell-24", "@cell-25", "@cell-26", "@cell-27", "@cell-switch", "@tin", "@sandhi", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.tin-lat]
-keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-28", "@cell-29", "@cell-30", "@cell-31", "@cell-32", "@cell-33", "@cell-34", "@cell-35", "@cell-36", "@cell-switch", "@vibhakti", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-28", "@cell-29", "@cell-30", "@cell-31", "@cell-32", "@cell-33", "@cell-34", "@cell-35", "@cell-36", "@cell-switch", "@vibhakti", "@sandhi", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.tin-lan]
-keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-37", "@cell-38", "@cell-39", "@cell-40", "@cell-41", "@cell-42", "@cell-43", "@cell-44", "@cell-45", "@cell-switch", "@vibhakti", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-37", "@cell-38", "@cell-39", "@cell-40", "@cell-41", "@cell-42", "@cell-43", "@cell-44", "@cell-45", "@cell-switch", "@vibhakti", "@sandhi", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.tin-lot]
-keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-46", "@cell-47", "@cell-48", "@cell-49", "@cell-50", "@cell-51", "@cell-52", "@cell-53", "@cell-54", "@cell-switch", "@vibhakti", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-46", "@cell-47", "@cell-48", "@cell-49", "@cell-50", "@cell-51", "@cell-52", "@cell-53", "@cell-54", "@cell-switch", "@vibhakti", "@sandhi", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.tin-lin]
-keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-55", "@cell-56", "@cell-57", "@cell-58", "@cell-59", "@cell-60", "@cell-61", "@cell-62", "@cell-63", "@cell-switch", "@vibhakti", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-55", "@cell-56", "@cell-57", "@cell-58", "@cell-59", "@cell-60", "@cell-61", "@cell-62", "@cell-63", "@cell-switch", "@vibhakti", "@sandhi", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
 [screen.tin-lrt]
-keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-64", "@cell-65", "@cell-66", "@cell-67", "@cell-68", "@cell-69", "@cell-70", "@cell-71", "@cell-72", "@cell-switch", "@vibhakti", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-64", "@cell-65", "@cell-66", "@cell-67", "@cell-68", "@cell-69", "@cell-70", "@cell-71", "@cell-72", "@cell-switch", "@vibhakti", "@sandhi", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -740,6 +740,77 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "�
 [inflection]
 paradigm = ["प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "द्वि॰ ए॰", "द्वि॰ द्वि॰", "द्वि॰ ब॰", "तृ॰ ए॰", "तृ॰ द्वि॰", "तृ॰ ब॰", "च॰ ए॰", "च॰ द्वि॰", "च॰ ब॰", "प॰ ए॰", "प॰ द्वि॰", "प॰ ब॰", "ष॰ ए॰", "ष॰ द्वि॰", "ष॰ ब॰", "स॰ ए॰", "स॰ द्वि॰", "स॰ ब॰", "सं॰ ए॰", "सं॰ द्वि॰", "सं॰ ब॰", "विकल्पः", "विकल्पः", "विकल्पः", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰"]
 paradigm_switch = "⇄"
+
+[sandhi]
+key = "सन्धिः"
+groups = { C = ["क", "ख", "ग", "घ", "ङ", "च", "छ", "ज", "झ", "ञ", "ट", "ठ", "ड", "ढ", "ण", "त", "थ", "द", "ध", "न", "प", "फ", "ब", "भ", "म", "य", "र", "ल", "व", "श", "ष", "स", "ह", "ळ"], V = ["अ", "आ", "इ", "ई", "उ", "ऊ", "ऋ", "ॠ", "ए", "ऐ", "ओ", "औ"], M = ["", "ा", "ि", "ी", "ु", "ू", "ृ", "ॄ", "े", "ै", "ो", "ौ"], NI = ["अ", "आ", "उ", "ऊ", "ऋ", "ॠ", "ए", "ऐ", "ओ", "औ"], NIM = ["", "ा", "ु", "ू", "ृ", "ॄ", "े", "ै", "ो", "ौ"], NU = ["अ", "आ", "इ", "ई", "ऋ", "ॠ", "ए", "ऐ", "ओ", "औ"], NUM = ["", "ा", "ि", "ी", "ृ", "ॄ", "े", "ै", "ो", "ौ"], NR = ["अ", "आ", "इ", "ई", "उ", "ऊ", "ए", "ऐ", "ओ", "औ"], NRM = ["", "ा", "ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ"], NA = ["आ", "इ", "ई", "उ", "ऊ", "ऋ", "ॠ", "ए", "ऐ", "ओ", "औ"], NAM = ["ा", "ि", "ी", "ु", "ू", "ृ", "ॄ", "े", "ै", "ो", "ौ"], VA = ["अ", "आ"], VI = ["इ", "ई"], VU = ["उ", "ऊ"], VE = ["ए", "ऐ"], VO = ["ओ", "औ"], G = ["ग", "घ", "ज", "झ", "ड", "ढ", "द", "ध", "ब", "भ", "ङ", "ञ", "ण", "न", "म", "य", "र", "ल", "व", "ह"], GD = ["ग", "घ", "द", "ध", "ब", "भ", "य", "र", "व"], CH = ["च", "छ"], J = ["ज", "झ"], TA = ["त", "थ"], TT = ["ट", "ठ"], DD = ["ड", "ढ"], NM = ["न", "म"], X = ["ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ"], XS = ["ि", "ु"], XL = ["ी", "ू"], SH = ["ि", "ु", "ृ"] }
+rules = [
+  ["^सः", "{C}", "स {C}"],
+  ["^एषः", "{C}", "एष {C}"],
+  ["{C}ः", "अ", "{C}ोऽ"],
+  ["{C}ः", "{G}", "{C}ो {G}"],
+  ["{C}ः", "{V}", "{C} {V}"],
+  ["ाः", "{V}", "ा {V}"],
+  ["ाः", "{G}", "ा {G}"],
+  ["{XS}ः", "र", "{XS>XL} र"],
+  ["{X}ः", "{V}", "{X}र{V>M}"],
+  ["{X}ः", "{G}", "{X}र्{G}"],
+  ["ः", "{CH}", "श्{CH}"],
+  ["ः", "{TA}", "स्{TA}"],
+  ["ः", "{TT}", "ष्{TT}"],
+  ["{C}", "{VA}", "{C}ा"],
+  ["ा", "{VA}", "ा"],
+  ["{C}", "{VI}", "{C}े"],
+  ["ा", "{VI}", "े"],
+  ["{C}", "{VU}", "{C}ो"],
+  ["ा", "{VU}", "ो"],
+  ["{C}", "ऋ", "{C}र्"],
+  ["ा", "ऋ", "र्"],
+  ["{C}", "{VE}", "{C}ै"],
+  ["ा", "{VE}", "ै"],
+  ["{C}", "{VO}", "{C}ौ"],
+  ["ा", "{VO}", "ौ"],
+  ["ि", "{VI}", "ी"],
+  ["ी", "{VI}", "ी"],
+  ["ि", "{NI}", "्य{NI>NIM}"],
+  ["ी", "{NI}", "्य{NI>NIM}"],
+  ["ु", "{VU}", "ू"],
+  ["ू", "{VU}", "ू"],
+  ["ु", "{NU}", "्व{NU>NUM}"],
+  ["ू", "{NU}", "्व{NU>NUM}"],
+  ["ृ", "ऋ", "ॄ"],
+  ["ृ", "{NR}", "्र{NR>NRM}"],
+  ["े", "अ", "ेऽ"],
+  ["े", "{NA}", " {NA}"],
+  ["ो", "अ", "ोऽ"],
+  ["ो", "{NA}", "व{NA>NAM}"],
+  ["ै", "{V}", "ाय{V>M}"],
+  ["ौ", "{V}", "ाव{V>M}"],
+  ["त्", "{V}", "द{V>M}"],
+  ["त्", "{GD}", "द्{GD}"],
+  ["त्", "{CH}", "च्{CH}"],
+  ["त्", "{J}", "ज्{J}"],
+  ["त्", "{TT}", "ट्{TT}"],
+  ["त्", "{DD}", "ड्{DD}"],
+  ["त्", "ल", "ल्ल"],
+  ["त्", "श", "च्छ"],
+  ["त्", "ह", "द्ध"],
+  ["त्", "{NM}", "न्{NM}"],
+  ["क्", "{V}", "ग{V>M}"],
+  ["क्", "{GD}", "ग्{GD}"],
+  ["क्", "{NM}", "ङ्{NM}"],
+  ["ट्", "{V}", "ड{V>M}"],
+  ["ट्", "{GD}", "ड्{GD}"],
+  ["प्", "{V}", "ब{V>M}"],
+  ["प्", "{GD}", "ब्{GD}"],
+  ["{C}न्", "{V}", "{C}न्न{V>M}"],
+  ["{SH}न्", "{V}", "{SH}न्न{V>M}"],
+  ["न्", "{V}", "न{V>M}"],
+  ["न्", "{CH}", "ंश्{CH}"],
+  ["न्", "{TA}", "ंस्{TA}"],
+  ["म्", "{V}", "म{V>M}"],
+  ["म्", "{C}", "ं {C}"],
+]
 
 [physical]
 source = "screens"

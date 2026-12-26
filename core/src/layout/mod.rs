@@ -145,6 +145,7 @@ pub struct Inflection {
     pub affixes: Option<String>,
     pub classes: Vec<InflectionClass>,
     pub keys: Vec<(String, Inflect)>,
+    pub sandhi: Option<crate::sandhi::Sandhi>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -164,6 +165,7 @@ pub enum InflectKind {
     Terminal,
     Cell(usize),
     Switch,
+    Join,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

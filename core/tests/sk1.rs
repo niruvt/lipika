@@ -226,3 +226,34 @@ fn irregular_verbs_and_forms_move_between_cells() {
         nfc("कुरुते")
     );
 }
+
+fn joined(text: &str) -> String {
+    nfc(&after(text, &["vibhakti", "sandhi"]))
+}
+
+#[test]
+fn the_sandhi_key_joins_the_last_two_words() {
+    assert_eq!(joined("रामः अत्र"), nfc("रामोऽत्र"));
+    assert_eq!(joined("रामः गच्छति"), nfc("रामो गच्छति"));
+    assert_eq!(joined("हरिः गच्छति"), nfc("हरिर्गच्छति"));
+    assert_eq!(joined("देव इन्द्रः"), nfc("देवेन्द्रः"));
+    assert_eq!(joined("इति आह"), nfc("इत्याह"));
+    assert_eq!(joined("तत् एव"), nfc("तदेव"));
+    assert_eq!(joined("तत् शिवः"), nfc("तच्छिवः"));
+    assert_eq!(joined("सः गच्छति"), nfc("स गच्छति"));
+    assert_eq!(joined("अहम् रामम् गच्छामि"), nfc("अहम् रामं गच्छामि"));
+}
+
+#[test]
+fn pressing_sandhi_again_splits_the_words() {
+    assert_eq!(
+        nfc(&after("रामः अत्र", &["vibhakti", "sandhi", "sandhi"])),
+        nfc("रामः अत्र")
+    );
+}
+
+#[test]
+fn words_without_a_rule_stay_apart() {
+    assert_eq!(joined("रामः कथयति"), nfc("रामः कथयति"));
+    assert_eq!(joined("राम"), nfc("राम"));
+}

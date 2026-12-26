@@ -381,10 +381,56 @@ impl Engine {
         out
     }
 
+    fn sandhi_join(&mut self) -> Vec<Action> {
+        let Some(sandhi) = self.layout().inflection.sandhi.clone() else {
+            return Vec::new();
+        };
+        let auto = self.after_auto_space();
+        let mut before = self.before_cursor.clone();
+        if auto {
+            before.pop();
+        }
+        let last = self.sandhi_last.take();
+        let (gone, typed) = match last.filter(|(joined, _)| before.ends_with(joined.as_str())) {
+            Some((joined, original)) => (joined, original),
+            None => {
+                let Some(second) = text::current_word(&before).filter(|w| before.ends_with(*w))
+                else {
+                    return Vec::new();
+                };
+                let rest = &before[..before.len() - second.len()];
+                let Some(rest) = rest.strip_suffix(' ') else {
+                    return Vec::new();
+                };
+                let Some(first) = text::current_word(rest).filter(|w| rest.ends_with(*w)) else {
+                    return Vec::new();
+                };
+                let Some(joined) = sandhi.join(first, second) else {
+                    return Vec::new();
+                };
+                let original = format!("{first} {second}");
+                self.sandhi_last = Some((joined.clone(), original.clone()));
+                (original, joined)
+            }
+        };
+        self.preview = None;
+        self.inflected = None;
+        let mut out = Vec::new();
+        if auto {
+            out.push(Action::DeleteBefore(" ".to_string()));
+            self.provisional = None;
+            self.swipe_result = None;
+        }
+        out.push(Action::DeleteBefore(gone));
+        out.push(Action::Commit(typed));
+        out
+    }
+
     fn inflect(&mut self, inflect: &Inflect) -> Vec<Action> {
         match inflect.kind {
             InflectKind::Cell(cell) => return self.paradigm_key(Some(cell)),
             InflectKind::Switch => return self.paradigm_key(None),
+            InflectKind::Join => return self.sandhi_join(),
             _ => {}
         }
         self.preview = None;
@@ -447,7 +493,7 @@ impl Engine {
                 let space = if inflect.separate { " " } else { "" };
                 out.push(Action::Commit(format!("{space}{}", inflect.add)));
             }
-            InflectKind::Cell(_) | InflectKind::Switch => {}
+            InflectKind::Cell(_) | InflectKind::Switch | InflectKind::Join => {}
         }
         out
     }

@@ -47,6 +47,7 @@ pub mod master;
 pub mod message;
 pub mod pack;
 pub mod quotes;
+pub mod sandhi;
 pub mod settings;
 pub mod shell;
 pub mod speech;

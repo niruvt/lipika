@@ -65,6 +65,7 @@ const TOP_FIELDS: &[&str] = &[
     "speech",
     "ipa",
     "inflection",
+    "sandhi",
     "word_final",
     "prebase",
     "modify",
@@ -658,9 +659,74 @@ impl Parser {
         Some(Preview { starts_after, keys })
     }
 
+    fn sandhi(&mut self, root: &Table) -> (Option<crate::sandhi::Sandhi>, Option<String>) {
+        let Some(t) = opt_table(root, "sandhi", "", &mut self.d) else {
+            return (None, None);
+        };
+        let base = "sandhi";
+        check_fields(t, base, &[&["key", "groups", "rules"]], &mut self.d);
+        let label = opt_str(t, "key", base, &mut self.d).map(|l| nfc(&l));
+        let mut groups = BTreeMap::new();
+        if let Some(table) = opt_table(t, "groups", base, &mut self.d) {
+            for (name, value) in table {
+                let path = join(&join(base, "groups"), name);
+                let Value::Array(list) = value else {
+                    self.d.error(invalid_type(path, "array"));
+                    continue;
+                };
+                let items: Vec<String> = self.strings(list, &path).iter().map(|s| nfc(s)).collect();
+                groups.insert(name.clone(), items);
+            }
+        }
+        let mut rules = Vec::new();
+        let rules_base = join(base, "rules");
+        for (i, v) in opt_array(t, "rules", base, &mut self.d)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+            .iter()
+            .enumerate()
+        {
+            let item = index(&rules_base, i);
+            let Value::Array(parts) = v else {
+                self.d.error(invalid_type(item, "array"));
+                continue;
+            };
+            let texts: Vec<String> = self.strings(parts, &item).iter().map(|s| nfc(s)).collect();
+            let [end, start, joined] = texts.as_slice() else {
+                self.d.error(invalid_value(item, &texts.join(",")));
+                continue;
+            };
+            rules.push((end.clone(), start.clone(), joined.clone()));
+        }
+        match crate::sandhi::Sandhi::new(groups, &rules) {
+            Ok(s) => (Some(s), label),
+            Err(text) => {
+                self.d.error(invalid_value(rules_base, &text));
+                (None, None)
+            }
+        }
+    }
+
     fn inflection(&mut self, root: &Table) -> Inflection {
+        let (sandhi, sandhi_key) = self.sandhi(root);
+        let join_key = sandhi_key.map(|label| {
+            (
+                "sandhi".to_string(),
+                Inflect {
+                    kind: InflectKind::Join,
+                    add: label,
+                    replaces: Vec::new(),
+                    oblique: None,
+                    separate: false,
+                },
+            )
+        });
         let Some(t) = opt_table(root, "inflection", "", &mut self.d) else {
-            return Inflection::default();
+            return Inflection {
+                keys: join_key.into_iter().collect(),
+                sandhi,
+                ..Inflection::default()
+            };
         };
         let base = "inflection";
         check_fields(t, base, &[INFLECTION_FIELDS], &mut self.d);
@@ -688,11 +754,13 @@ impl Parser {
                 }
             }
         }
-        let keys = self.inflect_keys(t, base);
+        let mut keys = self.inflect_keys(t, base);
+        keys.extend(join_key);
         Inflection {
             affixes,
             classes,
             keys,
+            sandhi,
         }
     }
 
@@ -868,7 +936,9 @@ impl Parser {
                 InflectKind::Oblique if text::starts_with_mark(&inflect.add) => {
                     format!("{DOTTED_CIRCLE}{}", inflect.add)
                 }
-                InflectKind::Cell(_) | InflectKind::Switch => inflect.add.clone(),
+                InflectKind::Cell(_) | InflectKind::Switch | InflectKind::Join => {
+                    inflect.add.clone()
+                }
                 _ => id.clone(),
             };
             let def = KeyDef {
