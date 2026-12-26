@@ -478,7 +478,7 @@ New input only (backspace, pasting and text already in the field are untouched):
 
 ### 7.1 Taps and screens
 - A tap types the key's text or performs its action.
-- `opens`: `after_one` (**default**) returns after one key (nukta, shift, chillu); `after_word` remains for inflection keys and returns after any other key that types text (space, enter, a letter; IN1); `stay` remains; `toggle` switches back and forth.
+- `opens`: `after_one` (**default**) returns after one key (nukta, shift, chillu); `after_word` remains for inflection keys and returns after any other key that types text (space, enter, a letter; IN1); an `after_word` key pressed on an `after_word` screen only switches screens, like a tab, and the return still goes to the screen before the first (SK1); `stay` remains; `toggle` switches back and forth.
 - A key with `featured = true` is drawn in the highlight colour (the Marathi `+ने` key that opens the inflection screen).
 - Every key that opens the `main` screen from another screen is drawn as a back arrow, whatever its label; so is the emoji panel's way back (IN1).
 - An `after_one` screen is used up only by a key that **types text** (character keys, chakra outputs, space, enter). Backspace and other actions (`hide`, `next_layout`, `next_input_method`) leave it open, so correcting a typo does not lose shift or nukta.

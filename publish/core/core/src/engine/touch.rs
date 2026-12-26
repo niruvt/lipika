@@ -558,6 +558,10 @@ impl Engine {
     }
 
     fn open_screen(&mut self, opens: &Opens) {
+        if self.word_screen && opens.return_mode == ScreenReturn::AfterWord {
+            self.screen.clone_from(&opens.screen);
+            return;
+        }
         if self.screen == opens.screen {
             if self.locked || opens.return_mode != ScreenReturn::Stay {
                 self.go_back();

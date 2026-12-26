@@ -165,7 +165,7 @@ fn the_screen_shows_the_forms_of_the_word() {
     typed(&mut e, "राम");
     press(&mut e, "vibhakti");
     let forms = e.state().paradigm;
-    assert_eq!(forms.len(), 24);
+    assert_eq!(forms.len(), 27);
     assert_eq!(nfc(&forms[6]), nfc("रामेण"));
     assert_eq!(nfc(&forms[21]), nfc("राम"));
 }

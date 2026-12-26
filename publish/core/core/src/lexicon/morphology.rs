@@ -308,7 +308,12 @@ impl Morphology {
                 }
             }
         }
-        let (_, _, _, class, stem, cell) = cited.or(formed)?;
+        let pick = match (cited, formed) {
+            (Some(c), Some(f)) if !f.0 && c.0 => f,
+            (Some(c), _) => c,
+            (None, f) => f?,
+        };
+        let (_, _, _, class, stem, cell) = pick;
         Some((class, stem.to_string(), cell))
     }
 
