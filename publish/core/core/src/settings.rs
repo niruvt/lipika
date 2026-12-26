@@ -62,6 +62,7 @@ const GLOBAL_FIELDS: &[&str] = &[
     "hysteresis",
     "backspace_repeat_escalation",
     "emoji",
+    "smart_diacritics",
 ];
 const LAYOUT_FIELDS: &[&str] = &["learning", "suggestions", "swipe", "backspace"];
 
@@ -84,6 +85,7 @@ pub struct GlobalSettings {
     pub hysteresis: f64,
     pub backspace_repeat_escalation: bool,
     pub emoji: Option<bool>,
+    pub smart_diacritics: bool,
 }
 
 impl Default for GlobalSettings {
@@ -100,6 +102,7 @@ impl Default for GlobalSettings {
             hysteresis: 0.10,
             backspace_repeat_escalation: false,
             emoji: None,
+            smart_diacritics: true,
         }
     }
 }
@@ -209,6 +212,7 @@ fn global(t: &Table, d: &mut Diag) -> GlobalSettings {
     }
     g.backspace_repeat_escalation = flag(t, "backspace_repeat_escalation", b, d);
     g.emoji = opt_bool(t, "emoji", b, d);
+    g.smart_diacritics = opt_bool(t, "smart_diacritics", b, d).unwrap_or(true);
     g
 }
 

@@ -1,0 +1,223 @@
+compose	0905 093A	0973
+compose	0905 093B	0974
+compose	0905 093E	0906
+compose	0905 0945	0972
+compose	0905 0946	0904
+compose	0905 0949	0911
+compose	0905 094A	0912
+compose	0905 094B	0913
+compose	0905 094C	0914
+compose	0905 094F	0975
+compose	0905 0956	0976
+compose	0905 0957	0977
+compose	0906 093A	0974
+compose	0906 0945	0911
+compose	0906 0946	0912
+compose	0906 0947	0913
+compose	0906 0948	0914
+compose	0909 0941	090A
+compose	090F 0945	090D
+compose	090F 0946	090E
+compose	090F 0947	0910
+compose	0985 09BE	0986
+compose	098B 09C3	09E0
+compose	098C 09E2	09E1
+compose	0A05 0A3E	0A06
+compose	0A05 0A48	0A10
+compose	0A05 0A4C	0A14
+compose	0A72 0A3F	0A07
+compose	0A72 0A40	0A08
+compose	0A72 0A47	0A0F
+compose	0A73 0A41	0A09
+compose	0A73 0A42	0A0A
+compose	0A73 0A4B	0A13
+compose	0A85 0ABE	0A86
+compose	0A85 0AC5	0A8D
+compose	0A85 0AC7	0A8F
+compose	0A85 0AC8	0A90
+compose	0A85 0AC9	0A91
+compose	0A85 0ACB	0A93
+compose	0A85 0ACC	0A94
+compose	0AC5 0ABE	0AC9
+compose	0B05 0B3E	0B06
+compose	0B0F 0B57	0B10
+compose	0B13 0B57	0B14
+compose	0B85 0BC2	0B86
+compose	0C12 0C4C	0C14
+compose	0C12 0C55	0C13
+compose	0C3F 0C55	0C40
+compose	0C46 0C55	0C47
+compose	0C4A 0C55	0C4B
+compose	0C89 0CBE	0C8A
+compose	0C8B 0CBE	0CE0
+compose	0C92 0CCC	0C94
+compose	0D07 0D57	0D08
+compose	0D09 0D57	0D0A
+compose	0D0E 0D46	0D10
+compose	0D12 0D3E	0D13
+compose	0D12 0D57	0D14
+compose	0D85 0DCF	0D86
+compose	0D85 0DD0	0D87
+compose	0D85 0DD1	0D88
+compose	0D8B 0DDF	0D8C
+compose	0D8D 0DD8	0D8E
+compose	0D8F 0DDF	0D90
+compose	0D91 0DCA	0D92
+compose	0D91 0DD9	0D93
+compose	0D94 0DDF	0D96
+compose	11005 11038	11006
+compose	1100B 1103E	1100C
+compose	1100F 11042	11010
+compose	1118D 111BC	1118E
+compose	11200 1122C	11201
+compose	11200 11231	11205
+compose	11200 11233	11207
+compose	11206 1122C	11203
+compose	1122C 11230	11232
+compose	1122C 11231	11233
+compose	11240 1122E	11202
+compose	112B0 112E0	112B1
+compose	112B0 112E5	112B6
+compose	112B0 112E6	112B7
+compose	112B0 112E7	112B8
+compose	112B0 112E8	112B9
+compose	11481 114B0	11482
+compose	1148B 114BA	1148C
+compose	1148D 114BA	1148E
+compose	114AA 114B5	11489
+compose	114AA 114B6	1148A
+compose	11600 11639	1160A
+compose	11600 1163A	1160B
+compose	11601 11639	1160C
+compose	11601 1163A	1160D
+compose	11680 116AD	11681
+compose	11680 116B4	11688
+compose	11680 116B5	11689
+compose	11686 116B2	11687
+ignore	0D91 0DDA	
+ignore	0D91 0DDC	
+ignore	0D91 0DDD	
+ignore	0D91 0DDE	
+slot	0E30	Right
+slot	0E31	Top
+slot	0E32	Right
+slot	0E33	Right
+slot	0E34	Top
+slot	0E35	Top
+slot	0E36	Top
+slot	0E37	Top
+slot	0E38	Bottom
+slot	0E39	Bottom
+slot	0E40	Visual_Order_Left
+slot	0E41	Visual_Order_Left
+slot	0E42	Visual_Order_Left
+slot	0E43	Visual_Order_Left
+slot	0E44	Visual_Order_Left
+slot	0E45	Right
+slot	0E47	Top
+slot	0E48	Top
+slot	0E49	Top
+slot	0E4A	Top
+slot	0E4B	Top
+slot	0EB0	Right
+slot	0EB1	Top
+slot	0EB2	Right
+slot	0EB3	Right
+slot	0EB4	Top
+slot	0EB5	Top
+slot	0EB6	Top
+slot	0EB7	Top
+slot	0EB8	Bottom
+slot	0EB9	Bottom
+slot	0EBB	Top
+slot	0EC0	Visual_Order_Left
+slot	0EC1	Visual_Order_Left
+slot	0EC2	Visual_Order_Left
+slot	0EC3	Visual_Order_Left
+slot	0EC4	Visual_Order_Left
+slot	0EC8	Top
+slot	0EC9	Top
+slot	0ECA	Top
+slot	0ECB	Top
+slot	0F71	Bottom
+slot	0F72	Top
+slot	0F73	Top_And_Bottom
+slot	0F74	Bottom
+slot	0F75	Bottom
+slot	0F76	Top_And_Bottom
+slot	0F77	Top_And_Bottom
+slot	0F78	Top_And_Bottom
+slot	0F79	Top_And_Bottom
+slot	0F7A	Top
+slot	0F7B	Top
+slot	0F7C	Top
+slot	0F7D	Top
+slot	0F80	Top
+slot	0F81	Top_And_Bottom
+slot	102B	Right
+slot	102C	Right
+slot	102D	Top
+slot	102E	Top
+slot	102F	Bottom
+slot	1030	Bottom
+slot	1031	Left
+slot	1032	Top
+slot	1033	Top
+slot	1034	Top
+slot	1035	Top
+slot	1037	Bottom
+slot	1056	Right
+slot	1057	Right
+slot	1058	Bottom
+slot	1059	Bottom
+slot	1062	Right
+slot	1063	Right
+slot	1064	Right
+slot	1067	Right
+slot	1068	Right
+slot	1069	Right
+slot	106A	Right
+slot	106B	Right
+slot	106C	Right
+slot	106D	Right
+slot	1071	Top
+slot	1072	Top
+slot	1073	Top
+slot	1074	Top
+slot	1083	Right
+slot	1084	Left
+slot	1085	Top
+slot	1086	Top
+slot	1087	Right
+slot	1088	Right
+slot	1089	Right
+slot	108A	Right
+slot	108B	Right
+slot	108C	Right
+slot	108D	Bottom
+slot	108F	Right
+slot	109A	Right
+slot	109B	Right
+slot	109C	Right
+slot	109D	Top
+slot	17B6	Right
+slot	17B7	Top
+slot	17B8	Top
+slot	17B9	Top
+slot	17BA	Top
+slot	17BB	Bottom
+slot	17BC	Bottom
+slot	17BD	Bottom
+slot	17BE	Top_And_Left
+slot	17BF	Top_And_Left_And_Right
+slot	17C0	Left_And_Right
+slot	17C1	Left
+slot	17C2	Left
+slot	17C3	Left
+slot	17C4	Left_And_Right
+slot	17C5	Left_And_Right
+slot	17C8	Right
+slot	A9E5	Top
+slot	AA7B	Right
+slot	AA7C	Top
+slot	AA7D	Right

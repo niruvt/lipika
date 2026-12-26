@@ -72,6 +72,7 @@ object Prefs {
     private const val SWIPE = "swipe"
     private const val VIBRATE = "vibrate"
     private const val STRAY = "stray_spaces"
+    private const val DIACRITICS = "smart_diacritics"
     private const val CLIPBOARD = "clipboard_history"
     private const val DEFAULTS_ON = "defaults_on"
     private const val EMOJI = "emoji"
@@ -366,6 +367,7 @@ object Prefs {
     const val EMOJI_FLAG = EMOJI
     const val VIBRATE_FLAG = VIBRATE
     const val STRAY_FLAG = STRAY
+    const val DIACRITICS_FLAG = DIACRITICS
     const val CLIPBOARD_FLAG = CLIPBOARD
 
     fun emoji(context: Context): Boolean = of(context).getBoolean(EMOJI, true)
@@ -388,6 +390,8 @@ object Prefs {
 
     fun strayMarker(context: Context): Boolean = of(context).getBoolean(STRAY, true)
 
+    fun smartDiacritics(context: Context): Boolean = of(context).getBoolean(DIACRITICS, true)
+
     fun clipboard(context: Context): Boolean = of(context).getBoolean(CLIPBOARD, true)
 
     fun learning(context: Context): Boolean = of(context).getBoolean(LEARNING, true)
@@ -401,7 +405,7 @@ object Prefs {
     fun settingsToml(context: Context, order: List<String>, full: Boolean): ByteArray {
         val listed = order.joinToString(", ") { JSONObject.quote(it) }
         val locale = JSONObject.quote(Locale.getDefault().language.ifEmpty { "en" })
-        val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$listed]\nlayout_order = [$listed]\nbackspace_quick_ms = ${backspaceQuick(context)}\nemoji = ${emoji(context)}\n")
+        val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$listed]\nlayout_order = [$listed]\nbackspace_quick_ms = ${backspaceQuick(context)}\nemoji = ${emoji(context)}\nsmart_diacritics = ${smartDiacritics(context)}\n")
         val suggest = full && suggestions(context)
         val learn = full && learning(context)
         if (suggest || learn || swipe(context)) {

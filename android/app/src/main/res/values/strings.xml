@@ -57,6 +57,7 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="suggestions">Word suggestions (from the dictionaries in the app)</string>
     <string name="vibrate">Vibrate on key press</string>
     <string name="stray_spaces">Point out stray spaces</string>
+    <string name="smart_diacritics">Smart diacritics</string>
     <string name="clipboard_history">Clipboard history</string>
     <string name="clipboard_clear">Clear clipboard history</string>
     <string name="clipboard_title">Clipboard</string>

@@ -32,3 +32,8 @@
 path = "quotes.tsv"
 licence = "Unicode-3.0"
 source = "CLDR 49 (https://github.com/unicode-org/cldr, tag release-49), common/main/*.xml delimiters: quotation start and end, alternate start and end, resolved through parent locales; only locales that differ from root, written by scripts/cldr-quotes.py"
+
+[[file]]
+path = "marks.tsv"
+licence = "Unicode-3.0"
+source = "Unicode 18.0 core specification chapters 12-16 (https://www.unicode.org/versions/Unicode18.0.0/core-spec/, vowel-letter tables of sequences not to use), IndicShapingInvalidCluster.txt (https://github.com/harfbuzz/harfbuzz, src/ms-use), IndicSyllabicCategory.txt and IndicPositionalCategory.txt (https://github.com/unicode-org/unicodetools, unicodetools/data/ucd/dev); written by scripts/dg1-marks.py"

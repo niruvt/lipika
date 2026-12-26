@@ -67,6 +67,7 @@ class SettingsActivity : LipikaActivity() {
             flag(R.string.emoji, Prefs.EMOJI_FLAG, Prefs.emoji(this)),
             flag(R.string.vibrate, Prefs.VIBRATE_FLAG, Prefs.vibrate(this)),
             flag(R.string.stray_spaces, Prefs.STRAY_FLAG, Prefs.strayMarker(this)),
+            flag(R.string.smart_diacritics, Prefs.DIACRITICS_FLAG, Prefs.smartDiacritics(this)),
             flag(R.string.clipboard_history, Prefs.CLIPBOARD_FLAG, Prefs.clipboard(this)),
             outlined(R.string.clipboard_clear) { button ->
                 Clipboard.clear(this)
