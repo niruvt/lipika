@@ -771,6 +771,7 @@ impl Parser {
         let breaks = list(self, "breaks");
         let postpositions = list(self, "postpositions");
         let split_agents = list(self, "split_agents");
+        let fixed_before = list(self, "fixed_before");
         let verb_endings = self.rows(t, "verb_endings", base);
         let nonfinal: Vec<(String, String)> = self
             .rows(t, "nonfinal", base)
@@ -858,6 +859,7 @@ impl Parser {
             breaks,
             postpositions,
             verb_first,
+            fixed_before,
             paradigm,
         };
         (Some(agreement), label)

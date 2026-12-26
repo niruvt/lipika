@@ -488,6 +488,15 @@ impl Morphology {
         None
     }
 
+    fn cell_of(&self, found: &Found, word: &str) -> Option<usize> {
+        if found.2.is_some() || !found.3.is_empty() {
+            return found.2;
+        }
+        let word = text::nfc(word);
+        let tail = word.strip_prefix(found.1.as_str())?;
+        self.paradigms[found.0].1.iter().position(|c| c == tail)
+    }
+
     pub fn agree(
         &self,
         words: &[String],
@@ -497,9 +506,10 @@ impl Morphology {
         let Some(found) = words.get(head).and_then(|w| self.found(w, None)) else {
             return Vec::new();
         };
-        let (class, _, Some(cell), _) = &found else {
+        let Some(cell) = &self.cell_of(&found, &words[head]) else {
             return Vec::new();
         };
+        let class = &found.0;
         if *cell >= conf.nominal {
             return Vec::new();
         }
@@ -511,12 +521,13 @@ impl Morphology {
             if i == head {
                 continue;
             }
-            let Some(other) = self.found(word, None) else {
+            let Some(mut other) = self.found(word, None) else {
                 continue;
             };
-            let Some(k) = other.2 else {
+            let Some(k) = self.cell_of(&other, word) else {
                 continue;
             };
+            other.2 = Some(k);
             let new = if k == *cell {
                 match (&gender, &self.genders[other.0]) {
                     (Some(g), Some(h)) if g != h => self.regendered(&other, g),

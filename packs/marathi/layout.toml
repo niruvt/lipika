@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 32
+version = 33
 format_version = 1
 
 [layout]
@@ -332,5 +332,6 @@ verb_endings = [["ा", "ी", "े", "े", "्या", "ी", "ो", "े", "
 perfective = [1]
 endings = [["ा", "ी", "े", "े", "्या", "ी", "ा", "ी", "ा", "ी", "े", "े"]]
 split_agents = ["मी", "तू", "आम्ही", "तुम्ही"]
+fixed_before = ["लाग"]
 agents = ["ने", "नी", "नं"]
 breaks = ["की", "पण", "म्हणून", "कारण", "तर"]

@@ -294,16 +294,16 @@ fn a_prefixed_verb_keeps_its_prefix() {
 
 #[test]
 fn the_sandhi_key_splits_a_joined_word() {
-    let mut e = engine();
-    e.add_word_source(
-        "sanskrit",
-        WordFormat::Freq,
-        WordRole::Words,
-        "अत्र\t100\nरामः\t50\nइति\t90\nआह\t40\n".as_bytes(),
-    )
-    .expect("words");
     for (joined, split) in [("रामोऽत्र", "रामः अत्र"), ("इत्याह", "इति आह")]
     {
+        let mut e = engine();
+        e.add_word_source(
+            "sanskrit",
+            WordFormat::Freq,
+            WordRole::Words,
+            "अत्र\t100\nरामः\t50\nइति\t90\nआह\t40\n".as_bytes(),
+        )
+        .expect("words");
         typed(&mut e, joined);
         let mut text = joined.to_string();
         press(&mut e, "vibhakti");

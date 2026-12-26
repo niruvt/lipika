@@ -43,6 +43,7 @@ pub struct Agreement {
     pub breaks: Vec<String>,
     pub postpositions: Vec<String>,
     pub verb_first: bool,
+    pub fixed_before: Vec<String>,
     pub paradigm: Option<Paradigm>,
 }
 
@@ -249,6 +250,7 @@ impl Agreement {
 
     fn agent(&self, word: &str, look: &Lookup) -> bool {
         (look.values)(word).is_empty()
+            && (self.agents.iter().any(|a| a == word) || self.found(word, false, look).is_none())
             && self
                 .agents
                 .iter()
@@ -308,6 +310,13 @@ impl Agreement {
         let marked = |i: usize| i < last && self.postpositions.contains(&list[i + 1].text);
         let noun = |i: usize| !(look.values)(&list[i].text).is_empty() && !marked(i);
         let after_nouns = (at..=last).filter(|&i| noun(i)).max().unwrap_or(at);
+        let fixed = |i: usize| {
+            i < last
+                && self
+                    .fixed_before
+                    .iter()
+                    .any(|f| list[i + 1].text.starts_with(f.as_str()))
+        };
         let predicate: Vec<usize> = if self.verb_first {
             (at + 1..=last)
                 .find(|&i| self.found(&list[i].text, false, look).is_some())
@@ -315,7 +324,7 @@ impl Agreement {
                 .collect()
         } else {
             (after_nouns + 1..=last)
-                .filter(|&i| self.found(&list[i].text, false, look).is_some())
+                .filter(|&i| !fixed(i) && self.found(&list[i].text, false, look).is_some())
                 .collect()
         };
         let perfective = predicate.iter().any(|&i| {
