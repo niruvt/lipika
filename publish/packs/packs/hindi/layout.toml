@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 14
+version = 15
 format_version = 1
 
 [layout]
@@ -38,7 +38,7 @@ short_name = "हि"
 display_names = { en = "Hindi" }
 script = "Deva"
 languages = ["hi"]
-word_sources = [{ file = "hi-hunspell.dic.gz", format = "hunspell", role = "words" }]
+word_sources = [{ file = "hi-hunspell.dic.gz", format = "hunspell", role = "words" }, { file = "hi-bigrams.tsv.gz", format = "ngram", role = "ngrams" }]
 direction = "ltr"
 swipe_allowed = false
 
