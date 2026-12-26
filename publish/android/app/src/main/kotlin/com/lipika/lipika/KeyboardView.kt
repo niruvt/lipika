@@ -172,7 +172,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val searching: Boolean get() = emoji?.isNull("query") == false
     private val panelOpen: Boolean get() = emoji?.isNull("query") == true
     private val stripHeight: Float
-        get() = if (host.suggestionsOn || converting || searching) dp(STRIP_DP) else 0f
+        get() = dp(STRIP_DP)
 
     private fun dp(value: Float): Float =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics)

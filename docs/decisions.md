@@ -349,3 +349,4 @@ One line each. The spec (`docs/core-spec.md`) has the details. New decisions are
 ## Word pairs wired into 13 packs (26 Dec 2026)
 
 The IndicCorp word pairs for English, Marathi, Bangla, Asomiya, Gujarati, Punjabi, Odia, Tamil, Telugu, Kannada, Malayalam, Urdu and Kashur are listed in each pack and its layouts as `role = "ngrams"`. Hindi's IndicCorp file is `data/hi-1.txt`. Leipzig downloads now retry, and if the download page cannot be read the corpus name is found by trying the download host directly. The user allows access to every website (CLAUDE.md).
+- 26 Dec 2026 (user): the suggestion bar is always shown, so the settings and clipboard buttons are always reachable; translations of the app's texts come in TR1 once everything is ready.

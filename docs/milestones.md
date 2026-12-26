@@ -105,6 +105,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | done |
 | SE1 | Sinhala, Thai, Lao, Khmer, Myanmar, Tibetan: study, then build, before the F-Droid release (see "Milestone SE1") | "Milestone SE1" below; `docs/scripts.md` | study report; tests; on device | done |
 | FX2 | Fixes from testers: themes identical on some phones; wheel dividers; wheel ignores the layout's fonts; Japanese predictions (see "Milestone FX2") | "Milestone FX2" below | tests; on device | todo |
+| TR1 | Translations of the app's own texts (settings, panels, dialogs) into the languages lipika supports, once every screen is final (see "Milestone TR1") | "Milestone TR1" below; §10 | translations present; native review | todo |
 | R2 | F-Droid ready: plain and bundle apps buildable by F-Droid from source (see "Milestone R2") | "Milestone R2" below | F-Droid recipe builds in CI; user submits | todo |
 | R3 | More ABIs: armeabi-v7a and x86_64 besides arm64-v8a (see "Milestone R3") | "Milestone R3" below | CI | done |
 | D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | done |
@@ -776,6 +777,10 @@ Only the language's own content is mirrored: letters, digits and the language's 
 2. **Wheel dividers differ between phones.** Cause (read): `WheelPopup` separates sectors by a 1° angular gap over a fixed light-grey disc (`DIVIDER`, `GAP_DEG`), so the gap's width depends on the wheel's radius (screen and keyboard size) and narrows to nothing at the centre, and its contrast depends on the theme. Fix: draw the dividers as lines of a fixed width in dp (about 1.5 dp, the same on every density and size) from the centre circle to the rim, in a colour derived from the theme with enough contrast against the sectors. Test: divider width in pixels equals 1.5 dp × density for several sizes.
 3. **Rare characters missing on the wheel; wrong Japanese font there** (reproduced by the user). Cause (read): `WheelPopup` draws its text with the default typeface: it uses neither the layout's fonts (BIZ UDGothic) nor the fallback chain (`LipikaHanRare`), so the wheel shows the phone's font and boxes for the 16 rare characters. Also check `Fonts`: the fallback is added only when the target script equals the layout's script, but Japanese text is Hiragana, Katakana or Han while the layout's script is `Jpan`; treat `Jpan` as covering Hira, Kana and Hani (likewise `Kore`, `Hans`, `Hant`). Fix: the wheel, previews and every place that draws layout text use the same label fonts as the keys. Test: each of the 16 characters on the 古 screen and on wheels is drawn by BIZ UDGothic or the fallback.
 4. **Japanese word suggestions** (a tester's wish): while kana are typed, the suggestion bar offers predictions (completions of the reading: ありが → ありがとう, ありがとうございます), ranked deterministically by dictionary cost and the user's learned words, beside the kanji conversion candidates; after a word is committed, likely next words from the same data. Space conversion unchanged.
+
+## Milestone TR1: translations (after the features settle; user decision, 26 Dec 2026)
+
+When every screen is final, translate the app's own texts (Android `strings.xml`, the core's Fluent messages, the pack page) into the languages lipika supports, starting with the Indic ones; each language needs a native reviewer before it ships. Until then new texts are added in English only.
 
 ## Milestone R2: F-Droid ready (after K1; user decision, 24 Dec 2026)
 
