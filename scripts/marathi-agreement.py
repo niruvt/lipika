@@ -36,7 +36,7 @@ from pathlib import Path
 GENDERS = {"n_m": "m", "n_f": "f", "n_nt": "n"}
 IRREGULAR = ["गेला", "आला", "केला", "दिला", "घेतला", "झाला", "खाल्ला", "प्याला", "नेला", "घातला", "पाहिला", "म्हणाला", "बोलला", "सांगितला", "धुतला", "शिकला", "बघितला", "ऐकला", "होता", "नव्हता", "असला", "नसला", "मेला", "राहिला", "लागला", "मिळाला", "दिसला", "वाटला", "आवडला", "पडला", "उठला", "बसला", "निघाला", "पोहोचला", "सुटला"]
 ADJECTIVES = "देखणा मोठा छोटा चांगला गोरा काळा जाडा नवा जुना ताजा शिळा ओला सुका कोरडा पिवळा हिरवा निळा तांबडा पांढरा जांभळा भलता साधा सोपा खरा खोटा पहिला दुसरा तिसरा चौथा पाचवा थोडा बरा आवडता लाडका शहाणा वेडा म्हातारा धाकटा मधला थोरला उभा आडवा वाकडा उलटा पुरा अर्धा कच्चा पक्का रिकामा भरलेला".split()
-PRONOUNS = [("तो", "m.sg"), ("ती", "f.sg")]
+PRONOUNS = [("तो", "m.sg"), ("ती", "f.sg"), ("ते", "m.pl"), ("त्या", "f.pl"), ("मी", "m.sg.1"), ("मी", "f.sg.1"), ("तू", "m.sg.2"), ("तू", "f.sg.2"), ("आम्ही", "pl.1"), ("तुम्ही", "pl.2")]
 SHORT = {"ी": "ि", "ू": "ु"}
 
 
@@ -73,7 +73,7 @@ def vocabulary(bigrams, dic):
 def main(dix_path, bigrams, dic, out_path):
     dix = Path(dix_path).read_text(encoding="utf-8")
     pars = pardefs(dix)
-    nouns, listed, adjectives = {}, set(), set()
+    nouns, listed, adjectives, verbs = {}, set(), set(), set()
     for stem, par in entries(dix):
         kind = par.split("__")[-1]
         if kind in GENDERS:
@@ -97,14 +97,15 @@ def main(dix_path, bigrams, dic, out_path):
             if not root:
                 continue
             short = root[:-1] + SHORT[root[-1]] if root[-1] in SHORT else root
-            listed.add(short + "तो")
+            verbs.add(short + "तो")
             if is_consonant(root[-1]):
-                listed.update({root + "ला", root + "ाला", root + "ेल", root + "ावा"})
+                verbs.update({root + "ला", root + "ाला", root + "ेल"})
+                listed.add(root + "ावा")
             elif root[-1] in SHORT:
-                listed.update({short + "ला", root + "ल"})
+                verbs.update({short + "ला", root + "ल"})
             else:
-                listed.add(root + "ईल")
-    listed.update(IRREGULAR)
+                verbs.add(root + "ईल")
+    verbs.update(IRREGULAR)
     listed.update(a for a in ADJECTIVES if a.endswith("ा"))
     adjectives.update(a for a in ADJECTIVES if a.endswith("ा"))
     words = vocabulary(bigrams, dic)
@@ -117,15 +118,17 @@ def main(dix_path, bigrams, dic, out_path):
             for f in (form, stem + "ी", stem + "े", stem + "्या"):
                 nouns.pop(f, None)
         if w.endswith("तो") and w[:-2] + "ते" in words and w[:-2] + "तात" in words:
-            listed.add(w)
+            verbs.add(w)
     for form, value in PRONOUNS:
         nouns.setdefault(form, set()).add(value)
-    listed = {w for w in listed if w not in nouns and len(w) > 1}
+    listed = {w for w in listed if w not in nouns and len(w) > 1 and w not in verbs}
+    verbs = {w for w in verbs if w not in nouns and len(w) > 1}
     lines = [f"{form}\t{v}" for form in sorted(nouns) if form for v in sorted(nouns[form])]
     lines += [f"{w}\t*" for w in sorted(listed)]
+    lines += [f"{w}\tv" for w in sorted(verbs)]
     with gzip.GzipFile(out_path, "wb", 9, mtime=0) as f:
         f.write(("\n".join(lines) + "\n").encode("utf-8"))
-    print(len(nouns), "noun forms;", len(listed), "agreeing forms")
+    print(len(nouns), "noun forms;", len(listed), "agreeing forms;", len(verbs), "verb forms")
 
 
 if __name__ == "__main__":

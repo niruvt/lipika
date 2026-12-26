@@ -103,6 +103,7 @@ pub fn state(s: &State) -> Value {
                 SuggestionKind::NextWord => "next_word",
                 SuggestionKind::Conversion => "conversion",
                 SuggestionKind::DeleteChoice => "delete_choice",
+                SuggestionKind::Agreement => "agreement",
             };
             json!({ "text": g.text, "kind": kind })
         })

@@ -759,6 +759,24 @@ impl Parser {
         let agents = list(self, "agents");
         let breaks = list(self, "breaks");
         let postpositions = list(self, "postpositions");
+        let split_agents = list(self, "split_agents");
+        let verb_endings = self.rows(t, "verb_endings", base);
+        let nonfinal: Vec<(String, String)> = self
+            .rows(t, "nonfinal", base)
+            .into_iter()
+            .filter_map(|r| match r.as_slice() {
+                [from, to] => Some((from.clone(), to.clone())),
+                _ => None,
+            })
+            .collect();
+        let perfective: Vec<usize> = opt_array(t, "perfective", base, &mut self.d)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+            .iter()
+            .filter_map(|v| v.as_integer().and_then(|n| usize::try_from(n).ok()))
+            .filter(|&n| n > 0)
+            .map(|n| n - 1)
+            .collect();
         let verb_first = match opt_str(t, "order", base, &mut self.d).as_deref() {
             None | Some("sov") => false,
             Some("svo") => true,
@@ -806,6 +824,7 @@ impl Parser {
             ("genitives", &genitives),
             ("suffixes", &suffixes),
             ("endings", &endings),
+            ("verb_endings", &verb_endings),
         ] {
             for (i, row) in rows.iter().enumerate() {
                 if row.len() != values.len() {
@@ -820,6 +839,10 @@ impl Parser {
             genitives,
             suffixes,
             endings,
+            verb_endings,
+            perfective,
+            nonfinal,
+            split_agents,
             agents,
             breaks,
             postpositions,

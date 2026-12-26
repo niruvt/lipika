@@ -131,19 +131,19 @@ fn agreed(before: &str, after: &str, presses: usize) -> String {
 #[test]
 fn modifiers_and_the_predicate_follow_the_new_noun() {
     assert_eq!(
-        agreed("रामचा बहीण", " भलता देखणा होता", 1),
+        agreed("रामचा बहीण", " भलता देखणा होता", 2),
         "रामची बहीण| भलती देखणी होती"
     );
-    assert_eq!(agreed("माझे खोली", " फार जुने आहे", 1), "माझी खोली| फार जुनी आहे");
-    assert_eq!(agreed("माझा मोठा बहीण", "", 1), "माझी मोठी बहीण|");
-    assert_eq!(agreed("हे घरे", " जुने आहे", 1), "ही घरे| जुनी आहेत");
+    assert_eq!(agreed("माझे खोली", " फार जुने आहे", 2), "माझी खोली| फार जुनी आहे");
+    assert_eq!(agreed("माझा मोठा बहीण", "", 2), "माझी मोठी बहीण|");
+    assert_eq!(agreed("हे घरे", " जुने आहे", 2), "ही घरे| जुनी आहेत");
 }
 
 #[test]
 fn with_an_agent_the_verb_follows_the_object() {
-    assert_eq!(agreed("रामने वही", " लिहिले", 1), "रामने वही| लिहिली");
+    assert_eq!(agreed("रामने वही", " लिहिले", 2), "रामने वही| लिहिली");
     assert_eq!(
-        agreed("रामने बहिणीला", " पत्र लिहिले", 1),
+        agreed("रामने बहिणीला", " पत्र लिहिले", 2),
         "रामने बहिणीला| पत्र लिहिले"
     );
 }
@@ -151,7 +151,7 @@ fn with_an_agent_the_verb_follows_the_object() {
 #[test]
 fn a_genitive_on_the_word_is_left_alone() {
     assert_eq!(
-        agreed("माझ्या बहिणीचा", " मित्र आला", 1),
+        agreed("माझ्या बहिणीचा", " मित्र आला", 2),
         "माझ्या बहिणीचा| मित्र आला"
     );
 }
@@ -159,7 +159,7 @@ fn a_genitive_on_the_word_is_left_alone() {
 #[test]
 fn the_clause_runs_on_over_and_but_stops_at_punctuation() {
     assert_eq!(
-        agreed("मुलगी", " आला आणि खेळू लागला. तो गेला", 1),
+        agreed("मुलगी", " आला आणि खेळू लागला. तो गेला", 2),
         "मुलगी| आली आणि खेळू लागली. तो गेला"
     );
 }
@@ -167,7 +167,7 @@ fn the_clause_runs_on_over_and_but_stops_at_punctuation() {
 #[test]
 fn pressing_again_puts_the_words_back() {
     assert_eq!(
-        agreed("रामचा बहीण", " भलता देखणा होता", 2),
+        agreed("रामचा बहीण", " भलता देखणा होता", 3),
         "रामचा बहीण| भलता देखणा होता"
     );
 }
@@ -185,7 +185,9 @@ fn other(id: &str, layout: &[u8], role: WordRole, format: WordFormat, data: &[u8
 fn by_event(mut e: Engine, before: &str, after: &str) -> String {
     context(&mut e, before, after);
     let (mut b, mut a) = (before.to_string(), after.to_string());
-    for action in e.handle_event(Event::Agree) {
+    let mut actions = e.handle_event(Event::Agree);
+    actions.extend(e.handle_event(Event::Agree));
+    for action in actions {
         match action {
             Action::DeleteBefore(gone) => b.truncate(b.len() - gone.len()),
             Action::Commit(new) => b.push_str(&new),
@@ -257,4 +259,60 @@ fn sanskrit_agreement_follows_case_number_and_person() {
     assert_eq!(sanskrit("रामौ", " गच्छति"), nfc("रामौ| गच्छतः"));
     assert_eq!(sanskrit("अहम्", " गच्छति"), nfc("अहम्| गच्छामि"));
     assert_eq!(sanskrit("सः बालिका", ""), nfc("सा बालिका|"));
+}
+
+#[test]
+fn marathi_first_and_second_person() {
+    assert_eq!(agreed("मी", " गेला", 2), "मी| गेलो");
+    assert_eq!(agreed("मी", " गेली", 2), "मी| गेले");
+    assert_eq!(agreed("तू", " आजारी आहे", 2), "तू| आजारी आहेस");
+    assert_eq!(agreed("आम्ही", " गेला", 2), "आम्ही| गेलो");
+    assert_eq!(agreed("तुम्ही", " जातो", 2), "तुम्ही| जाता");
+    assert_eq!(agreed("मी आंबा", " खाल्ली", 2), "मी आंबा| खाल्ला");
+    assert_eq!(agreed("मी", " आंबा खाल्ला", 2), "मी| आंबा खाल्ला");
+    assert_eq!(agreed("मला", " भूक लागली", 2), "मला| भूक लागली");
+}
+
+#[test]
+fn one_word_can_be_picked_from_the_strip() {
+    let mut e = engine();
+    context(&mut e, "रामचा बहीण", " भलता देखणा होता");
+    press(&mut e, "inflections");
+    press(&mut e, "agree");
+    let shown: Vec<String> = e
+        .state()
+        .suggestions
+        .iter()
+        .map(|s| s.text.clone())
+        .collect();
+    assert_eq!(
+        shown,
+        [
+            "रामची · भलती · देखणी · होती",
+            "रामचा→रामची",
+            "भलता→भलती",
+            "देखणा→देखणी",
+            "होता→होती"
+        ]
+    );
+    let (mut b, mut a) = ("रामचा बहीण".to_string(), " भलता देखणा होता".to_string());
+    for action in e.handle_event(Event::PickSuggestion { index: 2, t: 0 }) {
+        match action {
+            Action::DeleteBefore(gone) => b.truncate(b.len() - gone.len()),
+            Action::Commit(new) => b.push_str(&new),
+            Action::ReplaceAfter { gone, text } => a = format!("{text}{}", &a[gone.len()..]),
+            _ => {}
+        }
+    }
+    assert_eq!(format!("{b}|{a}"), "रामचा बहीण| भलती देखणा होता");
+    assert_eq!(e.state().suggestions.len(), 4);
+}
+
+#[test]
+fn hindi_feminine_plural_kiya_and_persons() {
+    assert_eq!(hindi("लड़कियाँ", " गया था"), nfc("लड़कियाँ| गई थीं"));
+    assert_eq!(hindi("राम ने बात", " किया"), nfc("राम ने बात| की"));
+    assert_eq!(hindi("मैं", " जाती है"), nfc("मैं| जाती हूँ"));
+    assert_eq!(hindi("तुम", " गया"), nfc("तुम| गए"));
+    assert_eq!(hindi("मुझे किताब", " चाहिए"), nfc("मुझे किताब| चाहिए"));
 }

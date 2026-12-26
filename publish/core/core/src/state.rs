@@ -133,4 +133,5 @@ pub enum SuggestionKind {
     NextWord,
     Conversion,
     DeleteChoice,
+    Agreement,
 }

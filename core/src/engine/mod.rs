@@ -364,6 +364,8 @@ pub struct Engine {
     paradigm_choice: Option<(String, usize)>,
     sandhi_last: Option<(String, String)>,
     agree_last: Option<[String; 4]>,
+    agree_open: bool,
+    agree_applied: bool,
     marks: crate::marks::Marks,
     locked: bool,
     preview: Option<ActivePreview>,
@@ -484,6 +486,8 @@ impl Engine {
             paradigm_choice: None,
             sandhi_last: None,
             agree_last: None,
+            agree_open: false,
+            agree_applied: false,
             marks: crate::marks::Marks::load(),
             locked: false,
             preview: None,
@@ -1558,6 +1562,9 @@ impl Engine {
         if let Some(list) = self.choice_candidates() {
             return list;
         }
+        if let Some(list) = self.agree_candidates() {
+            return list;
+        }
         if self.field.purpose == FieldPurpose::Password {
             return Vec::new();
         }
@@ -1679,6 +1686,9 @@ impl Engine {
         }
         if chosen.kind == SuggestionKind::DeleteChoice {
             return self.pick_choice(chosen);
+        }
+        if chosen.kind == SuggestionKind::Agreement {
+            return self.pick_agreement(usize::from(index));
         }
         let mut actions = Vec::new();
         if !chosen.delete.is_empty() {
@@ -1847,6 +1857,16 @@ impl Engine {
     }
 
     fn mirror(&mut self, actions: &[Action]) {
+        if actions
+            .iter()
+            .any(|a| matches!(a, Action::Commit(_) | Action::DeleteBefore(_)))
+        {
+            if self.agree_applied {
+                self.agree_applied = false;
+            } else {
+                self.agree_open = false;
+            }
+        }
         for action in actions {
             match action {
                 Action::Commit(text) => {

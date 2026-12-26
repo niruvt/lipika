@@ -35,6 +35,10 @@ pub struct Agreement {
     pub genitives: Vec<Vec<String>>,
     pub suffixes: Vec<Vec<String>>,
     pub endings: Vec<Vec<String>>,
+    pub verb_endings: Vec<Vec<String>>,
+    pub perfective: Vec<usize>,
+    pub nonfinal: Vec<(String, String)>,
+    pub split_agents: Vec<String>,
     pub agents: Vec<String>,
     pub breaks: Vec<String>,
     pub postpositions: Vec<String>,
@@ -60,7 +64,16 @@ pub struct Span {
 
 pub struct Lookup<'a> {
     pub values: &'a dyn Fn(&str) -> Vec<String>,
-    pub listed: &'a dyn Fn(&str) -> bool,
+    pub listed: &'a dyn Fn(&str) -> Option<bool>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Match {
+    row: Vec<String>,
+    stem: String,
+    member: usize,
+    genitive: bool,
+    verb_row: Option<usize>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -122,28 +135,30 @@ fn longest_first(row: &[String]) -> Vec<(usize, &String)> {
 }
 
 impl Agreement {
-    fn column(&self, values: &[String]) -> Option<usize> {
-        values
-            .iter()
-            .find_map(|v| self.values.iter().position(|c| c == v))
-    }
-
-    fn agrees(&self, word: &str, column: usize, look: &Lookup) -> Option<(String, bool)> {
-        let lower = word.to_lowercase();
-        let (new, genitive) = self.agrees_lower(&lower, column, look)?;
-        let capital = word.chars().next().is_some_and(char::is_uppercase);
-        if capital && lower != word {
-            let mut chars = new.chars();
-            let first: String = chars
-                .next()
-                .map(|c| c.to_uppercase().collect())
-                .unwrap_or_default();
-            return Some((format!("{first}{}", chars.as_str()), genitive));
+    fn gender(&self, column: usize) -> &str {
+        let value = self.values.get(column).map_or("", String::as_str);
+        let head = value.split('.').next().unwrap_or("");
+        if matches!(head, "m" | "f" | "n") {
+            head
+        } else {
+            ""
         }
-        Some((new, genitive))
     }
 
-    fn agrees_lower(&self, word: &str, column: usize, look: &Lookup) -> Option<(String, bool)> {
+    fn found(&self, word: &str, before: bool, look: &Lookup) -> Option<Match> {
+        let word = word.to_lowercase();
+        let word = word.as_str();
+        let whole = |rows: &Vec<Vec<String>>, genitive: bool| {
+            rows.iter().find_map(|row| {
+                row.iter().position(|m| m == word).map(|member| Match {
+                    row: row.clone(),
+                    stem: String::new(),
+                    member,
+                    genitive,
+                    verb_row: None,
+                })
+            })
+        };
         if self
             .agents
             .iter()
@@ -156,9 +171,14 @@ impl Agreement {
         {
             return None;
         }
-        for row in &self.words {
-            if row.iter().any(|m| m == word) {
-                return Some((row.get(column)?.clone(), false));
+        let order = if before {
+            [(&self.genitives, true), (&self.words, false)]
+        } else {
+            [(&self.words, false), (&self.genitives, true)]
+        };
+        for (rows, genitive) in order {
+            if let Some(m) = whole(rows, genitive) {
+                return Some(m);
             }
         }
         if !(look.values)(word).is_empty() {
@@ -166,30 +186,65 @@ impl Agreement {
         }
         for (rows, genitive) in [(&self.genitives, true), (&self.suffixes, false)] {
             for row in rows {
-                for (_, member) in longest_first(row) {
-                    if !member.is_empty()
-                        && word.len() > member.len()
-                        && word.ends_with(member.as_str())
+                for (member, text) in longest_first(row) {
+                    if !text.is_empty() && word.len() > text.len() && word.ends_with(text.as_str())
                     {
-                        let stem = &word[..word.len() - member.len()];
-                        return Some((format!("{stem}{}", row.get(column)?), genitive));
+                        return Some(Match {
+                            row: row.clone(),
+                            stem: word[..word.len() - text.len()].to_string(),
+                            member,
+                            genitive,
+                            verb_row: None,
+                        });
                     }
                 }
             }
         }
-        for row in &self.endings {
-            for (_, member) in longest_first(row) {
-                if !word.ends_with(member.as_str()) {
-                    continue;
-                }
-                let stem = &word[..word.len() - member.len()];
-                let first = row.first()?;
-                if (look.listed)(&format!("{stem}{first}")) {
-                    return Some((format!("{stem}{}", row.get(column)?), false));
+        for (verb, rows) in [(true, &self.verb_endings), (false, &self.endings)] {
+            for (index, row) in rows.iter().enumerate() {
+                for (member, text) in longest_first(row) {
+                    if !word.ends_with(text.as_str()) {
+                        continue;
+                    }
+                    let stem = &word[..word.len() - text.len()];
+                    let first = row.first()?;
+                    let listed = (look.listed)(&format!("{stem}{first}"));
+                    if listed == Some(true) || (!verb && listed.is_some()) {
+                        return Some(Match {
+                            row: row.clone(),
+                            stem: stem.to_string(),
+                            member,
+                            genitive: false,
+                            verb_row: verb.then_some(index),
+                        });
+                    }
                 }
             }
         }
         None
+    }
+
+    fn spelled(word: &str, m: &Match, column: usize) -> Option<String> {
+        let new = format!("{}{}", m.stem, m.row.get(column)?);
+        let capital = word.chars().next().is_some_and(char::is_uppercase);
+        if capital && word.to_lowercase() != word {
+            let mut chars = new.chars();
+            let first: String = chars
+                .next()
+                .map(|c| c.to_uppercase().collect())
+                .unwrap_or_default();
+            return Some(format!("{first}{}", chars.as_str()));
+        }
+        Some(new)
+    }
+
+    fn plain(&self, text: String) -> String {
+        for (from, to) in &self.nonfinal {
+            if let Some(stem) = text.strip_suffix(from.as_str()) {
+                return format!("{stem}{to}");
+            }
+        }
+        text
     }
 
     fn agent(&self, word: &str, look: &Lookup) -> bool {
@@ -241,26 +296,79 @@ impl Agreement {
         let Some(at) = list.iter().position(|t| t.end == cursor) else {
             return Vec::new();
         };
-        let Some(column) = self.column(&(look.values)(&list[at].text)) else {
+        let mut columns: Vec<usize> = (look.values)(&list[at].text)
+            .iter()
+            .filter_map(|v| self.values.iter().position(|c| c == v))
+            .collect();
+        columns.sort_unstable();
+        let Some(&first_column) = columns.first() else {
             return Vec::new();
         };
-        let boundary = |t: &Token| self.breaks.contains(&t.text);
-        let mut first = at;
-        while first > 0
-            && !list[first - 1].closes
-            && !list[first].opens
-            && !boundary(&list[first - 1])
-        {
-            first -= 1;
+        let (first, last) = self.bounds(&list, at);
+        let marked = |i: usize| i < last && self.postpositions.contains(&list[i + 1].text);
+        let noun = |i: usize| !(look.values)(&list[i].text).is_empty() && !marked(i);
+        let after_nouns = (at..=last).filter(|&i| noun(i)).max().unwrap_or(at);
+        let predicate: Vec<usize> = if self.verb_first {
+            (at + 1..=last)
+                .find(|&i| self.found(&list[i].text, false, look).is_some())
+                .into_iter()
+                .collect()
+        } else {
+            (after_nouns + 1..=last)
+                .filter(|&i| self.found(&list[i].text, false, look).is_some())
+                .collect()
+        };
+        let perfective = predicate.iter().any(|&i| {
+            self.found(&list[i].text, false, look)
+                .and_then(|m| m.verb_row)
+                .is_some_and(|r| self.perfective.contains(&r))
+        });
+        let agent = (first..=last).find(|&i| {
+            self.agent(&list[i].text, look)
+                || (perfective
+                    && self.split_agents.contains(&list[i].text)
+                    && (i + 1..=last).any(noun))
+        });
+        let head = match agent {
+            Some(a) => (a + 1..=last).find(|&i| noun(i)),
+            None => (first..=last).find(|&i| noun(i)),
+        };
+        let mut modifiers = Vec::new();
+        let mut i = at;
+        while i > first && at - i < MODIFIERS {
+            i -= 1;
+            let Some(m) = self.found(&list[i].text, true, look) else {
+                break;
+            };
+            let genitive = m.genitive;
+            modifiers.push((i, m));
+            if genitive {
+                break;
+            }
         }
-        let mut last = at;
-        while !list[last].closes
-            && last + 1 < list.len()
-            && !list[last + 1].opens
-            && !boundary(&list[last + 1])
-        {
-            last += 1;
-        }
+        let predicate: Vec<(usize, Match)> = if head == Some(at) {
+            predicate
+                .into_iter()
+                .filter_map(|i| self.found(&list[i].text, false, look).map(|m| (i, m)))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let column = if columns.len() > 1 {
+            let shown = predicate
+                .iter()
+                .chain(&modifiers)
+                .map(|(_, m)| m)
+                .find_map(|m| {
+                    let g = self.gender(m.member);
+                    (!g.is_empty()).then_some(g)
+                });
+            shown
+                .and_then(|g| columns.iter().copied().find(|&c| self.gender(c) == g))
+                .unwrap_or(first_column)
+        } else {
+            first_column
+        };
         let mut out = Vec::new();
         let mut push = |t: &Token, new: String| {
             if new != t.text {
@@ -271,39 +379,16 @@ impl Agreement {
                 });
             }
         };
-        let mut i = at;
-        while i > first && at - i < MODIFIERS {
-            i -= 1;
-            let Some((new, genitive)) = self.agrees(&list[i].text, column, look) else {
-                break;
-            };
-            push(&list[i], new);
-            if genitive {
-                break;
+        for (i, m) in &modifiers {
+            if let Some(new) = Self::spelled(&list[*i].text, m, column) {
+                push(&list[*i], self.plain(new));
             }
         }
-        let marked = |i: usize| i < last && self.postpositions.contains(&list[i + 1].text);
-        let noun = |i: usize| !(look.values)(&list[i].text).is_empty() && !marked(i);
-        let agent = (first..=last).find(|&i| self.agent(&list[i].text, look));
-        let head = match agent {
-            Some(a) => (a + 1..=last).find(|&i| noun(i)),
-            None => (first..=last).find(|&i| noun(i)),
-        };
-        if head == Some(at) && self.verb_first {
-            if let Some(t) = list[at + 1..=last]
-                .iter()
-                .find(|t| self.agrees(&t.text, column, look).is_some())
-            {
-                if let Some((new, _)) = self.agrees(&t.text, column, look) {
-                    push(t, new);
-                }
-            }
-        } else if head == Some(at) {
-            let after = (at..=last).filter(|&i| noun(i)).max().unwrap_or(at);
-            for t in &list[after + 1..=last] {
-                if let Some((new, _)) = self.agrees(&t.text, column, look) {
-                    push(t, new);
-                }
+        let count = predicate.len();
+        for (n, (i, m)) in predicate.iter().enumerate() {
+            if let Some(new) = Self::spelled(&list[*i].text, m, column) {
+                let new = if n + 1 < count { self.plain(new) } else { new };
+                push(&list[*i], new);
             }
         }
         out.sort_by_key(|c| c.start);

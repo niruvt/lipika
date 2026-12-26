@@ -34,7 +34,7 @@ import sys
 from pathlib import Path
 
 GENDERS = {"n_m": "m", "n_f": "f"}
-PRONOUNS = [("मैं", "m.sg"), ("वह", "m.sg"), ("यह", "m.sg")]
+PRONOUNS = [("मैं", "m.sg.1"), ("मैं", "f.sg.1"), ("तू", "m.sg.2"), ("तू", "f.sg.2"), ("हम", "m.pl.1"), ("हम", "f.pl.1"), ("तुम", "m.pl.2"), ("तुम", "f.pl.2"), ("आप", "m.pl"), ("आप", "f.pl"), ("वह", "m.sg"), ("वह", "f.sg"), ("यह", "m.sg"), ("यह", "f.sg"), ("वे", "m.pl"), ("वे", "f.pl"), ("ये", "m.pl"), ("ये", "f.pl")]
 IRREGULAR = ["रहा", "चुका", "सका", "लगा", "पाया", "आया", "खाया", "गाया", "सोया", "रोया"]
 VOWEL_FINAL = ("ा", "ो", "े", "ी", "ू")
 
@@ -65,7 +65,7 @@ def vocabulary(bigrams):
 def main(dix_path, bigrams, out_path):
     dix = Path(dix_path).read_text(encoding="utf-8")
     pars = pardefs(dix)
-    nouns, listed = {}, set()
+    nouns, listed, verbs = {}, set(), set()
     for lemma, stem, par in entries(dix):
         kind = par.split("__")[-1]
         head = par.split("__")[0]
@@ -81,18 +81,22 @@ def main(dix_path, bigrams, out_path):
             root = lemma[:-2] if lemma.endswith("ना") else lemma
             if not root:
                 continue
-            listed.add(root + "ता")
-            listed.add(root + ("या" if root.endswith(VOWEL_FINAL) else "ा"))
-    listed.update(IRREGULAR)
+            vowel = root.endswith(VOWEL_FINAL)
+            verbs.add(root + "ता")
+            verbs.add(root + ("या" if vowel else "ा"))
+            verbs.add(root + ("एगा" if vowel else "ेगा"))
+    verbs.update(IRREGULAR)
     words = vocabulary(bigrams)
     for w in words:
         if w.endswith("ा") and all(w[:-1] + e in words for e in ("ी", "े")):
             listed.add(w)
     for form, value in PRONOUNS:
         nouns.setdefault(form, set()).add(value)
-    listed = {w for w in listed if w not in nouns and len(w) > 1}
+    listed = {w for w in listed if w not in nouns and len(w) > 1 and w not in verbs}
+    verbs = {w for w in verbs if w not in nouns and len(w) > 1}
     lines = [f"{form}\t{v}" for form in sorted(nouns) if form for v in sorted(nouns[form])]
     lines += [f"{w}\t*" for w in sorted(listed)]
+    lines += [f"{w}\tv" for w in sorted(verbs)]
     with gzip.GzipFile(out_path, "wb", 9, mtime=0) as f:
         f.write(("\n".join(lines) + "\n").encode("utf-8"))
     print(len(nouns), "noun forms;", len(listed), "agreeing forms")

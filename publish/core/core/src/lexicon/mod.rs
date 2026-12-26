@@ -51,6 +51,7 @@ const STEMS_PER_CUT: usize = 32;
 const FORMS_PER_STEM: usize = 8;
 
 const LISTED: &str = "*";
+const VERB: &str = "v";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Form {
@@ -187,14 +188,22 @@ impl Lexicon {
     pub fn agreement_values(&self, word: &str) -> Vec<String> {
         self.agreement
             .get(word)
-            .map(|v| v.iter().filter(|x| *x != LISTED).cloned().collect())
+            .map(|v| {
+                v.iter()
+                    .filter(|x| *x != LISTED && *x != VERB)
+                    .cloned()
+                    .collect()
+            })
             .unwrap_or_default()
     }
 
-    pub fn agreement_listed(&self, word: &str) -> bool {
-        self.agreement
-            .get(word)
-            .is_some_and(|v| v.iter().any(|x| x == LISTED))
+    pub fn agreement_listed(&self, word: &str) -> Option<bool> {
+        let values = self.agreement.get(word)?;
+        if values.iter().any(|x| x == VERB) {
+            Some(true)
+        } else {
+            values.iter().any(|x| x == LISTED).then_some(false)
+        }
     }
 
     pub fn inflecting_stem(&self, root: &str) -> Option<&str> {
