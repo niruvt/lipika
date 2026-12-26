@@ -392,4 +392,4 @@ User: a Sanskrit milestone with deep grammar (vibhakti, sandhi, samāsa) from da
 - SK1 uses Sanskrit 2020 (SIL OFL, checked by the user); Sanskrit 2003 later.
 - The vibhakti/inflection key sits at the end of the ष–क्ष row, for Sanskrit and Hindi too (IN2).
 - Vedic marks are grouped in the traditional order Ṛg, Yajus (Kṛṣṇa, Śukla), Sāma, Atharva.
-- LGPLLR (Heritage data) studied: usable only as separate data files kept under LGPLLR; decision pending with the user.
+- LGPLLR (Heritage data) approved as separate data files kept under LGPLLR, only where vidyut's data lacks something; the Vedic order approved.
