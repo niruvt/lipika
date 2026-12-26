@@ -30,7 +30,7 @@
 
 id = "marathi"
 name = "मराठी"
-version = 21
+version = 22
 licence = "GPL-3.0-or-later"
 
 [[imported]]
@@ -111,3 +111,9 @@ path = "mr-morphology.toml.gz"
 licence = "GPL-3.0-only"
 source = "Apertium Marathi (https://github.com/apertium/apertium-mar, commit 959f483, 2021-07-19; Francis M. Tyers and others, lexicon from LTRC IIIT Hyderabad), apertium-mar.mar.dix: paradigms (first inflection level, oblique cells marked) and stems, converted by scripts/apertium-morphology.py, gzip-compressed"
 notes = "GPL-3.0 as published in the source repository (file COPYING)"
+
+[[imported]]
+path = "mr-stems.tsv.gz"
+licence = "GPL-3.0-only"
+source = "Derived by scripts/mr-stems.py: roots of mr-roots.dic.gz whose final long ी/ू shortens before an inflection, decided by the inflected forms in Shantanu Oak and Omkar Joshi's mr_IN.dic (https://github.com/shantanuo/marathi_spell_check, commit 743c56f), and for nouns without such forms by the rule, except Sanskrit stems of the Digital Corpus of Sanskrit's dictionary (https://github.com/OliverHellwig/sanskrit, commit 8aeed5a, dcs/data/conllu/lookup/dictionary.csv, CC BY 4.0); Apertium Marathi's noun stems as the list of nouns; gzip-compressed"
+notes = "GPL-3.0 (from mr_IN.dic) with CC BY 4.0 material from the DCS"

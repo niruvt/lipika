@@ -178,3 +178,51 @@ fn the_back_key_returns_to_main() {
     typed(&mut e, &["inflections", "totext"]);
     assert_eq!(e.state().screen, "main");
 }
+
+const STEMS: &[u8] = include_bytes!("../../packs/marathi/imported/mr-stems.tsv.gz");
+
+fn after(word: &str, keys: &[&str]) -> String {
+    let mut e = engine();
+    e.add_word_source(
+        "marathi",
+        lipika_core::layout::WordFormat::Tsv,
+        lipika_core::layout::WordRole::Stems,
+        STEMS,
+    )
+    .expect("stems");
+    e.handle_event(Event::Context {
+        field: FieldInfo::default(),
+        before_cursor: word.to_string(),
+        has_selection: false,
+    });
+    let mut text = word.to_string();
+    for id in keys {
+        for action in press(&mut e, id) {
+            match action {
+                Action::DeleteBefore(gone) => {
+                    assert!(text.ends_with(gone.as_str()), "{text} {gone}");
+                    text.truncate(text.len() - gone.len());
+                }
+                Action::Commit(new) => text.push_str(&new),
+                _ => {}
+            }
+        }
+    }
+    text
+}
+
+#[test]
+fn a_final_long_vowel_shortens_when_the_root_inflects() {
+    assert_eq!(after("पोलीस", &["inflections", "+ां", "+चा"]), "पोलिसांचा");
+    assert_eq!(after("मूल", &["inflections", "+ां", "+ना"]), "मुलांना");
+    assert_eq!(
+        after("सूर", &["inflections", "+ा", "+चा", "+ला"]),
+        "सुराच्याला"
+    );
+}
+
+#[test]
+fn sanskrit_stems_keep_their_long_vowel() {
+    assert_eq!(after("दीप", &["inflections", "+ा", "+ला"]), "दीपाला");
+    assert_eq!(after("गीत", &["inflections", "+ा", "+त"]), "गीतात");
+}

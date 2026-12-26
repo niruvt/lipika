@@ -393,3 +393,9 @@ User: a Sanskrit milestone with deep grammar (vibhakti, sandhi, samāsa) from da
 - The vibhakti/inflection key sits at the end of the ष–क्ष row, for Sanskrit and Hindi too (IN2).
 - Vedic marks are grouped in the traditional order Ṛg, Yajus (Kṛṣṇa, Śukla), Sāma, Atharva.
 - LGPLLR (Heritage data) approved as separate data files kept under LGPLLR, only where vidyut's data lacks something; the Vedic order approved.
+
+- LGPLLR (Heritage data) studied: usable only as separate data files kept under LGPLLR; decision pending with the user.
+
+## MO1: Marathi vowel shortening and data fixes (26 Dec 2026)
+
+User: a final long ी/ू of a Marathi root shortens when the root inflects (सूर → सुराच्या, पोलीस → पोलिसांच्या), Sanskrit stems excepted (दीप → दीपाला); the data must stay as correct as possible. `scripts/mr-stems.py` decides per root, in this order: the inflected forms in the original Marathi dictionary (shortened vs long oblique forms with genitive and postposition suffixes; verb-like endings such as ला and त are not counted), then, for Apertium nouns without such forms, the rule unless the root is a Sanskrit stem of the DCS dictionary (CC BY 4.0, transliterated from IAST); words with no evidence that are not known nouns get no entry, so lipika never changes them. Result: 413 roots that shorten (for review by the user). Data fixes: Apertium's internal clitic paradigms (`__…`, e.g. the one that gave the false root मधे) are no longer classes; a lemma that is not in the Marathi word list is dropped (माधुकरी no longer gives माधुकी); a stem maps back to its root (मुलांना: मूल or मुलगा, kept whole). The faults found go upstream to Apertium as well (draft in `docs/apertium-mar-report.md`; the user files it).

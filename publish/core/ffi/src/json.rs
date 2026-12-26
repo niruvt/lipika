@@ -398,6 +398,7 @@ fn format_name(f: WordFormat) -> &'static str {
         WordFormat::Corpus => "corpus",
         WordFormat::Ngram => "ngram",
         WordFormat::Toml => "toml",
+        WordFormat::Tsv => "tsv",
     }
 }
 
@@ -408,5 +409,6 @@ fn role_name(r: WordRole) -> &'static str {
         WordRole::Ngrams => "ngrams",
         WordRole::Affixes => "affixes",
         WordRole::Morphology => "morphology",
+        WordRole::Stems => "stems",
     }
 }

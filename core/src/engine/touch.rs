@@ -359,6 +359,19 @@ impl Engine {
             self.provisional = None;
             self.swipe_result = None;
         }
+        let word = text::current_word(&before)
+            .filter(|w| before.ends_with(*w))
+            .map(str::to_string);
+        let stem = word.as_ref().and_then(|w| {
+            let lexicon = self.lexicons.get(&self.layout().id)?;
+            Some((w.clone(), lexicon.inflecting_stem(w)?.to_string()))
+        });
+        if let Some((root, stem)) = stem {
+            out.push(Action::DeleteBefore(root.clone()));
+            out.push(Action::Commit(stem.clone()));
+            before.truncate(before.len() - root.len());
+            before.push_str(&stem);
+        }
         let remembered = self
             .inflected
             .take()

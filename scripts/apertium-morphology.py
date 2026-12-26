@@ -100,6 +100,8 @@ def convert(dix):
         if children[0].tag != "i" or children[1].tag != "par":
             continue
         stems.setdefault(children[0].text or "", set()).add(children[1].get("n"))
+    stems = {stem: {n for n in names if not n.startswith("__")} for stem, names in stems.items()}
+    stems = {stem: names for stem, names in stems.items() if names}
     names = sorted({n for s in stems.values() for n in s})
     lines = ["format_version = 1", ""]
     for name in names:

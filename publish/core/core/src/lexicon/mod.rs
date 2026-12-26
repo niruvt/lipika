@@ -77,6 +77,8 @@ pub struct Lexicon {
     spellings: Vec<Spelling>,
     variants: BTreeMap<String, String>,
     morphology: Option<morphology::Morphology>,
+    stems: BTreeMap<String, String>,
+    roots_of: BTreeMap<String, String>,
 }
 
 impl Lexicon {
@@ -141,7 +143,26 @@ impl Lexicon {
     }
 
     pub fn lemma(&self, word: &str) -> Option<morphology::Lemma> {
-        self.morphology.as_ref()?.lemma(word)
+        let found = self.morphology.as_ref()?.analyses(word);
+        let mut kept: Vec<morphology::Lemma> = Vec::new();
+        for mut lemma in found {
+            if let Some(root) = self.roots_of.get(&lemma.lemma) {
+                lemma.lemma = root.clone();
+            }
+            if !self.words.is_empty() && !self.words.contains_key(&self.key(&lemma.lemma)) {
+                continue;
+            }
+            kept.push(lemma);
+        }
+        let first = kept.first()?;
+        if kept.iter().any(|l| l.lemma != first.lemma) {
+            return None;
+        }
+        kept.into_iter().min_by_key(|l| l.chain.len())
+    }
+
+    pub fn inflecting_stem(&self, root: &str) -> Option<&str> {
+        self.stems.get(&text::nfc(root)).map(String::as_str)
     }
 
     pub fn root(&self, word: &str) -> String {
@@ -196,6 +217,23 @@ impl Lexicon {
         role: WordRole,
         bytes: &[u8],
     ) -> Result<(), Vec<Message>> {
+        if role == WordRole::Stems {
+            let source = read::unpack(bytes)?;
+            for (i, line) in source.lines().enumerate() {
+                if line.trim().is_empty() {
+                    continue;
+                }
+                let Some((root, stem)) = line.split_once('\t') else {
+                    return Err(vec![Message::new(crate::message::ids::WORD_SOURCE_SYNTAX)
+                        .arg("format", "tsv")
+                        .arg("line", i + 1)]);
+                };
+                let (root, stem) = (text::nfc(root.trim()), text::nfc(stem.trim()));
+                self.roots_of.insert(stem.clone(), root.clone());
+                self.stems.insert(root, stem);
+            }
+            return Ok(());
+        }
         if role == WordRole::Morphology {
             let source = read::unpack(bytes)?;
             return self.set_morphology(&source, Some(layout));
@@ -269,7 +307,7 @@ impl Lexicon {
                     }
                 }
             }
-            WordRole::Affixes | WordRole::Morphology => {}
+            WordRole::Affixes | WordRole::Morphology | WordRole::Stems => {}
             WordRole::Ngrams => {
                 let pairs: Vec<(String, u64)> =
                     entries.into_iter().map(|(e, f, _)| (e, f)).collect();

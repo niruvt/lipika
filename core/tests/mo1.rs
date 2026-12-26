@@ -35,12 +35,16 @@ const ONE: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\"]\n";
 const MARATHI: &[u8] = include_bytes!("../../packs/marathi/layout.toml");
 const MORPHOLOGY: &[u8] = include_bytes!("../../packs/marathi/imported/mr-morphology.toml.gz");
 const TABLE: &str = include_str!("fixtures/words/mr-mtld-lemmas.csv");
+const ROOTS: &[u8] = include_bytes!("../../packs/marathi/imported/mr-roots.dic.gz");
+const STEMS: &[u8] = include_bytes!("../../packs/marathi/imported/mr-stems.tsv.gz");
 
 fn engine() -> Engine {
     let mut e = match Engine::new(ONE, &[MARATHI], b"format_version = 1\n") {
         Ok(e) => e,
         Err(errors) => panic!("engine rejected: {errors:?}"),
     };
+    e.add_word_source("marathi", WordFormat::Hunspell, WordRole::Words, ROOTS)
+        .expect("roots");
     e.add_word_source(
         "marathi",
         WordFormat::Toml,
@@ -48,6 +52,8 @@ fn engine() -> Engine {
         MORPHOLOGY,
     )
     .expect("morphology");
+    e.add_word_source("marathi", WordFormat::Tsv, WordRole::Stems, STEMS)
+        .expect("stems");
     e
 }
 
@@ -82,6 +88,19 @@ fn each_root_takes_only_its_own_oblique() {
 fn two_possible_roots_keep_the_word_whole() {
     let e = engine();
     assert_eq!(lemma(&e, "मुलाला"), None);
+    assert_eq!(lemma(&e, "मुलांनासुद्धा"), None);
+}
+
+#[test]
+fn a_shortened_stem_leads_back_to_its_root() {
+    let e = engine();
+    assert_eq!(lemma(&e, "पोलिसांनी").as_deref(), Some("पोलीस"));
+}
+
+#[test]
+fn a_lemma_outside_the_dictionary_keeps_the_word_whole() {
+    let e = engine();
+    assert_eq!(lemma(&e, "माधुकरी"), None);
 }
 
 #[test]
@@ -110,6 +129,6 @@ fn most_forms_of_the_mtld_table_find_their_base_word() {
         }
     }
     assert!(total > 10_000, "{total}");
-    assert!(found * 100 >= total * 65, "{found} of {total}");
-    assert!(other * 100 <= total * 7, "{other} of {total}");
+    assert!(found * 100 >= total * 55, "{found} of {total}");
+    assert!(other * 100 <= total * 5, "{other} of {total}");
 }

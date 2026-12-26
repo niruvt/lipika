@@ -265,6 +265,7 @@ pub enum WordFormat {
     Corpus,
     Ngram,
     Toml,
+    Tsv,
 }
 
 impl WordFormat {
@@ -278,6 +279,7 @@ impl WordFormat {
             "corpus" => Some(Self::Corpus),
             "ngram" => Some(Self::Ngram),
             "toml" => Some(Self::Toml),
+            "tsv" => Some(Self::Tsv),
             _ => None,
         }
     }
@@ -290,6 +292,7 @@ pub enum WordRole {
     Ngrams,
     Affixes,
     Morphology,
+    Stems,
 }
 
 impl WordRole {
@@ -300,6 +303,7 @@ impl WordRole {
             "ngrams" => Some(Self::Ngrams),
             "affixes" => Some(Self::Affixes),
             "morphology" => Some(Self::Morphology),
+            "stems" => Some(Self::Stems),
             _ => None,
         }
     }

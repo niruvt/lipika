@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 21
+version = 22
 format_version = 1
 
 [layout]
@@ -38,7 +38,7 @@ short_name = "म"
 display_names = { en = "Marathi" }
 script = "Deva"
 languages = ["mr"]
-word_sources = [{ file = "mr-roots.dic.gz", format = "hunspell", role = "words" }, { file = "mr-bigrams.tsv.gz", format = "ngram", role = "ngrams" }, { file = "mr-morphology.toml.gz", format = "toml", role = "morphology" }]
+word_sources = [{ file = "mr-roots.dic.gz", format = "hunspell", role = "words" }, { file = "mr-bigrams.tsv.gz", format = "ngram", role = "ngrams" }, { file = "mr-morphology.toml.gz", format = "toml", role = "morphology" }, { file = "mr-stems.tsv.gz", format = "tsv", role = "stems" }]
 direction = "ltr"
 swipe_allowed = false
 
