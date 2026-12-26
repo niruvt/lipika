@@ -862,22 +862,26 @@ Status: done
 3. **Rare characters missing on the wheel; wrong Japanese font there** (reproduced by the user). Cause (read): `WheelPopup` draws its text with the default typeface: it uses neither the layout's fonts (BIZ UDGothic) nor the fallback chain (`LipikaHanRare`), so the wheel shows the phone's font and boxes for the 16 rare characters. Also check `Fonts`: the fallback is added only when the target script equals the layout's script, but Japanese text is Hiragana, Katakana or Han while the layout's script is `Jpan`; treat `Jpan` as covering Hira, Kana and Hani (likewise `Kore`, `Hans`, `Hant`). Fix: the wheel, previews and every place that draws layout text use the same label fonts as the keys. Test: each of the 16 characters on the 古 screen and on wheels is drawn by BIZ UDGothic or the fallback.
 4. **Japanese word suggestions** (a tester's wish): while kana are typed, the suggestion bar offers predictions (completions of the reading: ありが → ありがとう, ありがとうございます), ranked deterministically by dictionary cost and the user's learned words, beside the kanji conversion candidates; after a word is committed, likely next words from the same data. Space conversion unchanged.
 
-## Milestone MW1: Marathi word fixes and English plurals (user decision, 26 Dec 2026)
+## Milestone MW1: Marathi word fixes and noun genders (next; user decision, 26 Dec 2026)
 
-Status: todo
+Status: todo (the user has finished the review; implement and release)
 
-1. **ॲ, never ऍ.** The Marathi keyboard types ॲ (U+0972), but `mr-roots.dic.gz` spells the same vowel three other ways: ऍ (U+090D, 118 entries), अ + ZWJ + ॅ (55) and अ + ॅ (1). None of its entries has ॲ, so these words are not matched as the user types them. Change all three to ॲ and drop the doubles this makes (157 entries stay). Do the same in `mr-bigrams.tsv.gz`, and in the script that builds each file, so that a rebuild keeps it.
-2. **Misspellings.** Remove these roots, and make sure the correct one is there: रहिवाशी → रहिवासी, बिल्डींग → बिल्डिंग, बीअर → बिअर (missing now), मिटींग → मीटिंग, मैत्रिण → मैत्रीण, फाईल्स → फाइल्स. Remove चित्ती. Add गीझर, which is missing. Correct the inflected entries of बिल्डींग, बीअर, मिटींग and फाईल्स in the same way, and the pair येथील रहिवाशी. Keep the inflected forms रहिवाशां- and मैत्रिणी-, which are correct, and the pair मैत्रीण → मैत्रिण in `mr-stems.tsv.gz`.
-3. **Hindi words.** Remove the roots आदमी, पर्दाफाश, नारा and बुजुर्ग with their inflected forms, and their word pairs, except आम आदमी and आदमी पक्ष, the name of a party. Match whole words: नारायण and नाराज stay.
-4. **English plurals.** The analyser finds the singular of an English plural written in Devanagari: टॉवर्स → टॉवर, बसेस → बस. The plural takes the singular's gender, in the plural (मोठा टॉवर, मोठे टॉवर्स; मोठी बस, मोठ्या बसेस). The endings are pack data; the core gets no English or Marathi rule.
-   - ्स after a consonant. ेस only after स, ज, च or श, because after other consonants it is a Marathi form (पूर्वेस, वेळेस, बँकेस, करतेस).
-   - Only when what remains is a noun with a gender, and the whole word has no gender of its own. So नर्स, पर्स, कोर्स and फोर्स stay whole once they have theirs.
-   - Exceptions to list: फार्स, मार्क्स, टाइम्स, टाईम्स, अल्झायमर्स, and the subjects in -िक्स (इलेक्ट्रॉनिक्स, जेनेटिक्स, ग्राफिक्स).
-   - चर्चेस can be the plural of चर्च or a form of चर्चा: leave it whole.
-   - For scale: about 470 words of the list end in ्स and about 40 in ेस with the singular also in the list.
-5. **Honorifics.** न्यायमूर्ती takes the masculine plural (ते न्यायमूर्ती), not the neuter.
-6. **Genders.** The user is marking the nouns without a gender. They come as a file of their own when the marking is done; this milestone does not wait for them.
-7. **Tests.** ॲडमिशन is suggested from ॲड; none of the removed words is suggested; टॉवर्स, बसेस and मॅचेस give their singular; वेळेस, करतेस and कोर्स do not; the handshake after टॉवर → टॉवर्स gives मोठे टॉवर्स.
+1. **ॲ, never ऍ.** The Marathi keyboard types ॲ (U+0972), but `mr-roots.dic.gz` spells the same vowel three other ways: ऍ (U+090D, 118 entries), अ + ZWJ + ॅ (55) and अ + ॅ (1). None of its entries has ॲ, so these words are not matched as the user types them. Change all three to ॲ and drop the doubles this makes (157 entries stay). Do the same in `mr-bigrams.tsv.gz`, and in the scripts that build both files, so that a rebuild keeps it.
+2. **ऍ leaves the keyboard.** In `packs/marathi/layout.toml` the ॅ key's array holds only ऍ (element 6). Remove it, so the key has no array. This replaces item 2 of the missing-letters step for Marathi; Hindi is not changed.
+3. **Misspellings.** Remove these roots, and make sure the correct one is there:
+   - रहिवाशी → रहिवासी, बिल्डींग → बिल्डिंग, बीअर → बिअर, मिटींग → मीटिंग, मैत्रिण → मैत्रीण, फाईल्स → फाइल्स, स्वैपाक → स्वयंपाक, विद्ध्वंस → विध्वंस, नाईलाज → नाइलाज, सोहोळा → सोहळा, मृदगंध → मृद्गंध, लालच → लालूच.
+   - Remove चित्ती and कढीलिंब.
+   - Correct the inflected and compound entries in the same way (बिल्डींगच्या, नाईलाजानं, स्वैपाकघर, विद्ध्वंसानंतर, …) and the pair येथील रहिवाशी. Compare whole words: लालचुटूक is another word and stays. Keep रहिवाशां- and मैत्रिणी-, which are correct, and the pair मैत्रीण → मैत्रिण in `mr-stems.tsv.gz`.
+4. **Hindi words.** Remove the roots आदमी, पर्दाफाश, नारा, बुजुर्ग, आतंकवाद, औजार, मतलब and आसमान with their inflected forms and their word pairs, except आम आदमी and आदमी पक्ष, the name of a party. Match whole words: नारायण and नाराज stay. The Marathi दहशतवाद and अवजार are in the list already.
+5. **Missing words.** Add the roots कबूतर, ऊ, वड, दव, वायर, गीझर and बिअर.
+6. **Genders.** `docs/mw1-genders.tsv` holds the 3,046 nouns the user reviewed, one `<word>` TAB `<gender>.<number>` per line, in the spelling of items 1 and 3. Move it into the pack as a hand-written source, give it to `scripts/marathi-agreement.py` as an input, and rebuild `mr-agreement.tsv.gz`.
+   - The user's gender wins over Apertium's. They differ for one word: बिल्डिंग is feminine.
+   - A word listed as `m.sg` or `n.sg` also gets its regular plural, as the script does for Apertium's nouns. A masculine in -ा that does not change to -े keeps one form: महात्मा, जीवात्मा, योद्धा, मौलाना, अल्ला, राष्ट्रपिता, अभियंता, पक्षनेता, अधिष्ठाता, करदाता, प्रवक्ता, प्रश्नकर्ता, पालनकर्ता, गतविजेता, बळीराजा, लष्करशहा, युवा, and place names.
+   - A word listed only as a plural (हॉटेल्स, बसेस, न्यायमूर्ती, आईबाबा) gets nothing more. न्यायमूर्ती is an honorific: ते न्यायमूर्ती, masculine plural, not neuter.
+   - Not nouns, so without a gender: लीटर, किलो, क्विंटल, रब्बी, लाग, बनावट, माओवादी, हवालदिल, कंत्राटी, संथ, पोलिसी, सभ्यपणे. They stay in the word list.
+7. **No rule for English plurals.** The user dropped it: the endings ्स and ेस are too easily confused with Marathi words. The plurals the user reviewed are in the file as words of their own.
+8. **Tests.** ॲडमिशन is suggested from ॲड; none of the removed words is suggested; ही माझी बायको आणि ती त्याची बायको comes from हा माझा बायको आणि तो त्याचा बायको with the handshake after each बायको; न्यायमूर्ती takes ते.
+9. **Release.** Raise the Marathi pack's version in `pack.toml` and in each of its hand-written files, stage, and push with a `Publish:` line, so that the passing run republishes 0.1.0. Then the documentation session takes the note about बायको out of the agreement page.
 
 ## Milestone DG1: smart diacritics (user decision, 26 Dec 2026)
 

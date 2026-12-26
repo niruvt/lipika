@@ -434,4 +434,4 @@ Own review of the stems after the user's request (26 Dec 2026). `mr-stems.py` no
 
 User answers (26 Dec 2026): Sanskrit adjectives (the -शील ones) never shorten, Marathi nouns like कानशील, अशील, तपशील, हशील do; spellings वधुपक्ष, तसबीर, लेझीम (एकपत्नीकत्व stays as it is); गोचीड takes the oblique ी; where both forms are in use the vowel drops: परीट → परट, थोटूक → थोटक, कथील → कथल, तांदूळ → तांदळ.
 
-- MW1 planned (user, 26 Dec 2026): Marathi writes ॲ (U+0972), never ऍ; seven misspelled and four Hindi words leave the Marathi word list; English plurals in ्स and ेस are reduced to their singular; न्यायमूर्ती is an honorific masculine plural.
+- MW1 planned (user, 26 Dec 2026): Marathi writes ॲ (U+0972), never ऍ, and ऍ leaves the ॅ key; the misspelled and Hindi words the user marked leave the Marathi word list; 3,046 nouns get the genders the user reviewed, which win over Apertium's; न्यायमूर्ती is an honorific masculine plural. A rule for English plurals in ्स and ेस was considered and dropped by the user as too risky.
