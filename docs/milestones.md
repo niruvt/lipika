@@ -916,6 +916,66 @@ Goal: F-Droid builds each app from source, finds it identical to ours and publis
 2. One APK per ABI (smaller downloads) with distinct versionCodes by the usual offset, or one universal APK if the size stays small; report the sizes and let the user choose.
 3. CI time: report it; cache per target.
 
+## Milestone GA1: companion app, a word game with pack updates (user request, 26 Dec 2026; proposed)
+
+Status: proposed (no stage starts before the open points below are answered)
+
+A second Android app, with internet access. People answer small questions about words, the answers improve the packs, and the app downloads new packs and installs them in the keyboard. The keyboard keeps having no permissions and no network.
+
+**Rules for every stage**
+
+- Nothing typed on the keyboard reaches the companion app by itself. A later "suggest this word" sends one word, only when the user taps it.
+- No accounts. The server keeps no names, no IP addresses and no device identifiers that lead back to a person.
+- Contributions are given under CC0 1.0; the app asks for this once, before the first answer.
+- Free software throughout, no Google services; fit for F-Droid.
+
+**Stage 1: pack updates (keyboard and companion app)**
+
+1. The keyboard shares its list of installed packs (id, version, signer) with the companion app, through an interface that needs a `signature` permission: only apps signed with our certificate can use it. F-Droid builds are reproducible and carry our signature, so they qualify too. Learned words and settings are never shared.
+2. The companion app hands packs over through the same interface. **Silent updates are on by default (user).** A switch in the keyboard's settings turns them off; then every update asks, as `InstallActivity` does now.
+3. An update is silent only if the pack is already installed, its version is higher, its signature is valid and its signer is the one that signed the installed pack. Anything else, a new language included, asks the user. The keyboard checks all of this itself and does not rely on the companion app.
+4. **Learned words are never overwritten (user).** They live outside the packs, keyed by layout id (spec §3.1), so an update leaves them alone. Tests: learned words, enabled languages, order, chosen fonts and settings are the same after a silent update; a failed update leaves the old pack working.
+5. An update never interrupts typing: the new pack is loaded when the keyboard is next opened.
+6. With several keyboard apps on the phone (plain and bundles), each gets the updates for its own packs.
+7. The app looks for updates and news itself, about once a day; some hours of delay are fine (user). No push service, UnifiedPush included. Notifications are optional, and Android 13 and later ask for permission.
+
+**Stage 2: the game**
+
+1. First language: Marathi. First question: the gender of a noun, asked by example (माझा, माझी or माझे), without grammar terms. "I don't know" and "more than one is right" are always possible.
+2. Words come from the pack: common nouns without a gender first (बायको, टेबल, मोबाईल, फूल and म्हैस had none on 26 Dec 2026), then doubtful ones.
+3. Words with a known answer are mixed in. They measure how reliable a player's answers are.
+4. It works offline and sends the answers later.
+5. Every text is a translatable message (spec §10).
+
+**Stage 3: server and votes**
+
+1. A small server collects answers and publishes the results as open data. Its code is in a repository of the organisation.
+2. A change is approved when enough reliable players answered and they agree. Proposal: 10 answers, 80 % the same. A steady split keeps both genders, since some nouns differ by region.
+3. Limits against abuse: a rate limit per installation with an anonymous token, and no weight for players who fail the known words.
+
+**Stage 4: dashboard and new words**
+
+1. A user can add a word or report a wrong one. Others see it on the dashboard and approve or reject it.
+2. New words need more care than genders (names, insults, misspellings). Proposal: a person looks over approved new words before they go into a pack, at least at first.
+3. Rejected words are remembered, so they do not come back at once.
+
+**Stage 5: into the packs, twice a week**
+
+1. A scheduled workflow takes the approved changes, writes them to a word source of their own in the pack (source and licence in `pack.toml`), raises the pack's version, runs the tests and publishes. Without changes, or with a failing test, nothing is published.
+2. Changes from players stay separate from imported data, so either can be rebuilt or taken back alone.
+3. Community packs are signed by their makers and are not changed. Their makers get the suggestions as a list.
+
+**Stage 6: more**
+
+Hindi and other languages with genders, then other questions: spelling, plurals, whether a word is common.
+
+**Open points (user)**
+
+1. The app's name and id.
+2. Who runs the server and where, without tying it to a person.
+3. The numbers for approval (stage 3), and whether a person looks over new words (stage 4).
+4. The minimum age for playing, and what the privacy text says.
+
 ## Milestone D1: Linux keyboard (user request, 23 Dec 2026; planned by the implementation session)
 
 1. **An IBus engine** (`linux/`), written in Python with IBus's GObject bindings, on the core's C ABI (`liblipika_ffi.so` through `ctypes`): English QWERTY from a physical keyboard, suggestions in IBus's candidate list (pick with the mouse or Alt+1…9).
