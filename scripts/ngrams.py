@@ -43,6 +43,9 @@ from pathlib import Path
 import icu
 
 INDICCORP = "https://huggingface.co/datasets/ai4bharat/IndicCorpV2/resolve/main/data/{code}.txt"
+WIKI_DUMP = "20231101"
+WIKI_TREE = "https://huggingface.co/api/datasets/wikimedia/wikipedia/tree/main/{dump}.{code}"
+WIKI_FILE = "https://huggingface.co/datasets/wikimedia/wikipedia/resolve/main/{path}"
 LEIPZIG_PAGE = "https://wortschatz.uni-leipzig.de/en/download/{code}"
 GENRES = ("wikipedia", "news", "newscrawl", "web", "community", "mixed")
 LEIPZIG_FILE = "https://downloads.wortschatz-leipzig.de/corpora/{name}.tar.gz"
@@ -66,14 +69,14 @@ PACKS = {
     "malayalam": ("indiccorp", "ml", "ml"),
     "urdu": ("indiccorp", "ur", "ur"),
     "kashur": ("indiccorp", "ks", "ks"),
-    "japanese": ("leipzig", "jpn", "ja"),
-    "korean": ("leipzig", "kor", "ko"),
-    "thai": ("leipzig", "tha", "th"),
-    "lao": ("leipzig", "lao", "lo"),
-    "khmer": ("leipzig", "khm", "km"),
-    "myanmar": ("leipzig", "mya", "my"),
-    "tibetan": ("leipzig", "bod", "bo"),
-    "sinhala": ("leipzig", "sin", "si"),
+    "japanese": ("wikipedia", "ja", "ja"),
+    "korean": ("wikipedia", "ko", "ko"),
+    "thai": ("wikipedia", "th", "th"),
+    "lao": ("wikipedia", "lo", "lo"),
+    "khmer": ("wikipedia", "km", "km"),
+    "myanmar": ("wikipedia", "my", "my"),
+    "tibetan": ("wikipedia", "bo", "bo"),
+    "sinhala": ("wikipedia", "si", "si"),
 }
 
 
@@ -97,6 +100,37 @@ def indiccorp(code):
                 break
             yield line.strip()
     return f"IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/IndicCorpV2), data/{code}.txt, first {LINES} lines"
+
+
+def wikipedia(code):
+    import json
+    import shutil
+    import tempfile
+
+    import pyarrow.parquet as pq
+
+    with request(WIKI_TREE.format(dump=WIKI_DUMP, code=code)) as response:
+        files = sorted(f["path"] for f in json.load(response) if f["path"].endswith(".parquet"))
+    if not files:
+        raise SystemExit(f"no Wikipedia dump for {code}")
+    described = f"Wikipedia ({code}.wikipedia.org) articles, dump {WIKI_DUMP}, via https://huggingface.co/datasets/wikimedia/wikipedia"
+    n = 0
+    for path in files:
+        with tempfile.NamedTemporaryFile(suffix=".parquet") as tmp:
+            with request(WIKI_FILE.format(path=path)) as response:
+                shutil.copyfileobj(response, tmp)
+            tmp.flush()
+            for batch in pq.ParquetFile(tmp.name).iter_batches(columns=["text"], batch_size=1000):
+                for text in batch.column(0).to_pylist():
+                    for line in (text or "").splitlines():
+                        line = line.strip()
+                        if not line:
+                            continue
+                        yield line
+                        n += 1
+                        if n >= LINES:
+                            return described
+    return described
 
 
 def leipzig_guess(code):
@@ -167,7 +201,7 @@ def count(lines, locale):
 
 def run(pack, root):
     kind, code, locale = PACKS[pack]
-    source = indiccorp(code) if kind == "indiccorp" else leipzig(code)
+    source = {"indiccorp": indiccorp, "wikipedia": wikipedia, "leipzig": leipzig}[kind](code)
     described = []
 
     def lines():

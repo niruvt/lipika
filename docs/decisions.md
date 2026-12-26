@@ -360,3 +360,7 @@ User decision: Marathi inflections are typed from an inflection screen instead o
 ## DG1: smart diacritics built (26 Dec 2026)
 
 Implemented in `core/src/marks.rs` per `docs/dg1-study.md`, with two choices the study left open: (1) in Brahmic scripts a second vowel sign always replaces the first (one vowel per consonant), while Thai, Lao, Khmer, Myanmar and Tibetan replace only a vowel sign of the same Indic_Positional_Category, so their legitimate combinations stay; (2) the result is always NFC, so Arabic shadda + vowel is stored in NFC order rather than UTR #53's AMTRA order (HarfBuzz reorders for display). A nukta, bindu or visarga typed out of order is moved into place rather than ignored. The vowel-letter targets come from the Unicode core specification's tables (name-based guessing is wrong for अ+ॅ = ॲ, not ऍ); four Sinhala sequences without a table entry are ignored. The CI HarfBuzz check uses Debian's Noto fonts and the packs' own fonts.
+
+## Word pairs from Wikipedia (26 Dec 2026)
+
+User decision: the Leipzig servers cannot be reached from GitHub's runners or the sessions, so Japanese, Korean, Thai, Lao, Khmer, Myanmar, Tibetan and Sinhala take their word pairs from Wikipedia (dump 20231101, as published at huggingface.co/datasets/wikimedia/wikipedia). Contributions are under CC BY-SA 3.0 (which allows adaptations under later versions) and 4.0, so the pair files are CC BY-SA 4.0, which is one-way compatible with GPLv3.
