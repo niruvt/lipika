@@ -433,7 +433,3 @@ Own review of the stems after the user's request (26 Dec 2026). `mr-stems.py` no
 - AG1 (user, 26 Dec 2026): the agreement key shows Phosphor's Handshake icon (no text label; the label is अन्विति, also the Marathi term, spelled with a short final इ); built for all four languages at once. The suggestion bar also carries the handshake for every layout with agreement, so the user need not open the inflection screen.
 
 User answers (26 Dec 2026): Sanskrit adjectives (the -शील ones) never shorten, Marathi nouns like कानशील, अशील, तपशील, हशील do; spellings वधुपक्ष, तसबीर, लेझीम (एकपत्नीकत्व stays as it is); गोचीड takes the oblique ी; where both forms are in use the vowel drops: परीट → परट, थोटूक → थोटक, कथील → कथल, तांदूळ → तांदळ.
-
-## Companion app proposed (GA1, 26 Dec 2026)
-
-User: a second app with internet access, not a web page: a playful game asks for the right genders and other word data, anonymously; changes that enough people agree on are approved; a dashboard lets users add words and approve or reject those of others; approved changes go into the packs twice a week. The app also downloads pack updates and installs them in the keyboard. Updates are silent by default, with a switch for those who want to be asked; the keyboard shares its list of installed packs with the app; learned words are never overwritten; the app looks for news itself instead of using a push service, and a delay is fine. Plan and open points: `docs/milestones.md`, GA1.
