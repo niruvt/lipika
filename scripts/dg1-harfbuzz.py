@@ -29,71 +29,159 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 
 import sys
+import unicodedata
+import urllib.request
 from collections import defaultdict
 from pathlib import Path
 
 import uharfbuzz as hb
 
-FONTS = {
-    "Deva": "NotoSansDevanagari", "Beng": "NotoSansBengali", "Guru": "NotoSansGurmukhi",
-    "Gujr": "NotoSansGujarati", "Orya": "NotoSansOriya", "Taml": "NotoSansTamil",
-    "Telu": "NotoSansTelugu", "Knda": "NotoSansKannada", "Mlym": "NotoSansMalayalam",
-    "Sinh": "NotoSansSinhala", "Thai": "NotoSansThai", "Laoo": "NotoSansLao",
-    "Khmr": "NotoSansKhmer", "Mymr": "NotoSansMyanmar", "Tibt": "NotoSerifTibetan",
-    "Arab": "NotoNaskhArabic", "Brah": "NotoSansBrahmi", "Gran": "NotoSerifGrantha",
-    "Shrd": "NotoSansSharada", "Sidd": "NotoSansSiddham", "Modi": "NotoSansModi",
-    "Tirh": "NotoSansTirhuta", "Takr": "NotoSansTakri", "Kthi": "NotoSansKaithi",
-    "Bhks": "NotoSansBhaiksuki", "Newa": "NotoSansNewa", "Nand": "NotoSansNandinagari",
-    "Khar": "NotoSansKharoshthi",
+NOTO = "https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/{family}/unhinted/ttf/{family}-Regular.ttf"
+UCD = "https://raw.githubusercontent.com/unicode-org/unicodetools/main/unicodetools/data/ucd/dev/"
+SCRIPTS = {
+    "Deva": ("Devanagari", 0x0915, "NotoSansDevanagari"),
+    "Beng": ("Bengali", 0x0995, "NotoSansBengali"),
+    "Guru": ("Gurmukhi", 0x0A15, "NotoSansGurmukhi"),
+    "Gujr": ("Gujarati", 0x0A95, "NotoSansGujarati"),
+    "Orya": ("Oriya", 0x0B15, "NotoSansOriya"),
+    "Taml": ("Tamil", 0x0B95, "NotoSansTamil"),
+    "Telu": ("Telugu", 0x0C15, "NotoSansTelugu"),
+    "Knda": ("Kannada", 0x0C95, "NotoSansKannada"),
+    "Mlym": ("Malayalam", 0x0D15, "NotoSansMalayalam"),
+    "Sinh": ("Sinhala", 0x0D9A, "NotoSansSinhala"),
+    "Thai": ("Thai", 0x0E01, "NotoSansThai"),
+    "Laoo": ("Lao", 0x0E81, "NotoSansLao"),
+    "Khmr": ("Khmer", 0x1780, "NotoSansKhmer"),
+    "Mymr": ("Myanmar", 0x1000, "NotoSansMyanmar"),
+    "Tibt": ("Tibetan", 0x0F40, "NotoSerifTibetan"),
+    "Arab": ("Arabic", 0x0628, "NotoNaskhArabic"),
+    "Brah": ("Brahmi", 0x11013, "NotoSansBrahmi"),
+    "Gran": ("Grantha", 0x11315, "NotoSerifGrantha"),
+    "Shrd": ("Sharada", 0x11191, "NotoSansSharada"),
+    "Sidd": ("Siddham", 0x1158E, "NotoSansSiddham"),
+    "Modi": ("Modi", 0x1160E, "NotoSansModi"),
+    "Tirh": ("Tirhuta", 0x1148F, "NotoSansTirhuta"),
+    "Takr": ("Takri", 0x1168A, "NotoSansTakri"),
+    "Kthi": ("Kaithi", 0x1108D, "NotoSansKaithi"),
+    "Bhks": ("Bhaiksuki", 0x11C0E, "NotoSansBhaiksuki"),
+    "Newa": ("Newa", 0x1140E, "NotoSansNewa"),
+    "Nand": ("Nandinagari", 0x119AE, "NotoSansNandinagari"),
+    "Khar": ("Kharoshthi", 0x10A10, "NotoSansKharoshthi"),
 }
 DOTTED = 0x25CC
 
 
-def find(prefix, roots):
-    for root in roots:
-        for path in sorted(Path(root).rglob(f"{prefix}-Regular.*")):
-            if path.suffix.lower() in (".ttf", ".otf") and "publish" not in path.parts:
-                return path
-    return None
+def fetch(url):
+    request = urllib.request.Request(url, headers={"User-Agent": "lipika-dg1"})
+    with urllib.request.urlopen(request, timeout=120) as response:
+        return response.read()
 
 
-def main(dump, *roots):
-    fonts = {}
-    for code, prefix in FONTS.items():
-        path = find(prefix, roots)
-        if path:
-            face = hb.Face(path.read_bytes())
-            font = hb.Font(face)
+def ranges(text):
+    for line in text.splitlines():
+        data = line.split("#")[0]
+        if ";" not in data:
+            continue
+        cps, value = (part.strip() for part in data.split(";", 1))
+        first, _, last = cps.partition("..")
+        for cp in range(int(first, 16), int(last or first, 16) + 1):
+            yield cp, value
+
+
+class Shaper:
+    def __init__(self, cache):
+        self.cache = Path(cache)
+        self.cache.mkdir(parents=True, exist_ok=True)
+        self.fonts = {}
+
+    def font(self, code):
+        if code not in self.fonts:
+            family = SCRIPTS[code][2]
+            path = self.cache / f"{family}-Regular.ttf"
+            if not path.exists():
+                try:
+                    path.write_bytes(fetch(NOTO.format(family=family)))
+                except OSError as error:
+                    print(f"::warning title=dg1 font::{family}: {error}")
+                    self.fonts[code] = None
+                    return None
+            font = hb.Font(hb.Face(path.read_bytes()))
             dotted = font.get_nominal_glyph(DOTTED)
-            if dotted:
-                fonts[code] = (font, dotted)
+            self.fonts[code] = (font, dotted) if dotted else None
+        return self.fonts[code]
+
+    def broken(self, code, text):
+        font, dotted = self.font(code)
+        buf = hb.Buffer()
+        buf.add_str(text)
+        buf.guess_segment_properties()
+        hb.shape(font, buf, {})
+        return any(info.codepoint == dotted for info in buf.glyph_infos)
+
+
+def script_marks():
+    scripts = {cp: v for cp, v in ranges(fetch(UCD + "Scripts.txt").decode())}
+    general = {cp: v for cp, v in ranges(fetch(UCD + "extracted/DerivedGeneralCategory.txt").decode())}
+    out = defaultdict(list)
+    for cp, name in scripts.items():
+        if general.get(cp) in ("Mn", "Mc", "Me"):
+            out[name].append(cp)
+    return out
+
+
+def nfc(cps):
+    return unicodedata.normalize("NFC", "".join(map(chr, cps)))
+
+
+def pairs(target, cache):
+    shaper = Shaper(cache)
+    marks = script_marks()
+    lines = []
+    for code, (name, base, _) in SCRIPTS.items():
+        if shaper.font(code) is None:
+            continue
+        own = sorted(marks.get(name.replace(" ", "_"), []))
+        alone = {m for m in own if shaper.broken(code, nfc([base, m]))}
+        lines.extend(f"alone\t{m:04X}" for m in sorted(alone))
+        for x in own:
+            for y in own:
+                if x in alone or y in alone:
+                    continue
+                text = nfc([base, x, y])
+                if text != chr(base) + chr(x) + chr(y) or not shaper.broken(code, text):
+                    continue
+                swapped = chr(base) + chr(y) + chr(x)
+                if nfc([base, y, x]) == swapped and not shaper.broken(code, swapped):
+                    lines.append(f"swap\t{x:04X} {y:04X}")
+                else:
+                    lines.append(f"drop\t{x:04X} {y:04X}")
+    Path(target).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"{len(lines)} shaping rules")
+
+
+def check(dump, cache):
+    shaper = Shaper(cache)
     broken = defaultdict(list)
     counted = defaultdict(int)
     skipped = set()
     for line in Path(dump).read_text(encoding="utf-8").splitlines():
         code, typed, result = line.split("\t")
-        if code not in fonts:
+        if code not in SCRIPTS or shaper.font(code) is None:
             skipped.add(code)
             continue
-        font, dotted = fonts[code]
-        buf = hb.Buffer()
-        buf.add_str(result)
-        buf.guess_segment_properties()
-        hb.shape(font, buf, {})
         counted[code] += 1
-        if any(info.codepoint == dotted for info in buf.glyph_infos):
+        if shaper.broken(code, result):
             broken[code].append((typed, result))
     for code in sorted(counted):
         print(f"{code}: {counted[code]} sequences, {len(broken[code])} broken")
     if skipped:
         print("::notice title=dg1 harfbuzz::no font for " + " ".join(sorted(skipped)))
-    failed = False
     for code, items in sorted(broken.items()):
-        failed = True
         for typed, result in items[:5]:
             print(f"BROKEN {code}: typed {' '.join(f'{ord(c):04X}' for c in typed)} gives {' '.join(f'{ord(c):04X}' for c in result)}")
-    sys.exit(1 if failed else 0)
+    sys.exit(1 if broken else 0)
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    mode, path, cache = sys.argv[1:4]
+    pairs(path, cache) if mode == "pairs" else check(path, cache)

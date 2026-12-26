@@ -37,6 +37,7 @@ use icu_properties::CodePointMapData;
 use crate::text;
 
 const TABLE: &str = include_str!("../data/marks.tsv");
+const SHAPING: &str = include_str!("../data/marks-shaping.tsv");
 const ZWJ: char = '\u{200d}';
 const ZWNJ: char = '\u{200c}';
 const THAI_NO_TONE: [char; 2] = ['\u{e47}', '\u{e4c}'];
@@ -56,6 +57,9 @@ pub struct Marks {
     compose: BTreeMap<(char, char), char>,
     ignore: BTreeSet<(char, char)>,
     slots: BTreeMap<char, String>,
+    alone: BTreeSet<char>,
+    swap: BTreeSet<(char, char)>,
+    drop: BTreeSet<(char, char)>,
 }
 
 fn hex(s: &str) -> Option<char> {
@@ -126,7 +130,7 @@ pub fn cluster_start(before: &str) -> usize {
 impl Marks {
     pub fn load() -> Self {
         let mut out = Self::default();
-        for line in TABLE.lines() {
+        for line in TABLE.lines().chain(SHAPING.lines()) {
             let mut fields = line.split('\t');
             let (Some(kind), Some(key), value) = (fields.next(), fields.next(), fields.next())
             else {
@@ -144,6 +148,15 @@ impl Marks {
                 }
                 ("slot", [a]) => {
                     out.slots.insert(*a, value.unwrap_or("").to_string());
+                }
+                ("alone", [a]) => {
+                    out.alone.insert(*a);
+                }
+                ("swap", [a, b]) => {
+                    out.swap.insert((*a, *b));
+                }
+                ("drop", [a, b]) => {
+                    out.drop.insert((*a, *b));
                 }
                 _ => {}
             }
@@ -164,6 +177,9 @@ impl Marks {
         };
         let mut marks: Vec<char> = chars.collect();
         let last = marks.last().copied();
+        if self.alone.contains(&m) {
+            return cluster.to_string();
+        }
         if m == ZWJ || m == ZWNJ {
             match last {
                 Some(ZWJ | ZWNJ) => {
@@ -268,10 +284,33 @@ impl Marks {
         } else if !free_slots(base) {
             marks.sort_by_key(|c| rank(*c));
         }
+        self.shape(&mut marks);
         let mut out = String::new();
         out.push(base);
         out.extend(marks);
         text::nfc(&out)
+    }
+
+    fn shape(&self, marks: &mut Vec<char>) {
+        for _ in 0..marks.len() * marks.len() {
+            let found = marks.windows(2).enumerate().find_map(|(i, w)| {
+                let pair = (w[0], w[1]);
+                if self.swap.contains(&pair) {
+                    Some((i, true))
+                } else if self.drop.contains(&pair) {
+                    Some((i, false))
+                } else {
+                    None
+                }
+            });
+            match found {
+                Some((i, true)) => marks.swap(i, i + 1),
+                Some((i, false)) => {
+                    marks.remove(i);
+                }
+                None => return,
+            }
+        }
     }
 
     pub fn compositions(&self) -> impl Iterator<Item = (char, char, char)> + '_ {

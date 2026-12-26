@@ -61,6 +61,7 @@ const BASES: &[(&str, char)] = &[
     ("Newa", '\u{1140E}'),
     ("Nand", '\u{119AE}'),
     ("Khar", '\u{10A10}'),
+    ("Khoj", '\u{11208}'),
 ];
 
 fn typed(before: &str, keys: &[&str]) -> String {
@@ -99,7 +100,7 @@ fn marks_of_different_slots_combine_where_the_script_allows() {
     assert_eq!(typed("ཀ", &["\u{f71}", "\u{f72}"]), "ཀ\u{f71}\u{f72}");
     assert_eq!(typed("က", &["\u{102d}", "\u{102f}"]), "က\u{102d}\u{102f}");
     assert_eq!(typed("क", &["ँ", "ः"]), "कँः");
-    assert_eq!(typed("क", &["॑", "॒"]), "क॒॑");
+    assert_eq!(typed("क", &["\u{951}", "\u{952}"]), "क\u{952}\u{951}");
     assert_eq!(typed("ب", &["\u{651}", "\u{64e}"]), nfc("ب\u{651}\u{64e}"));
 }
 

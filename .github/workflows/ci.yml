@@ -111,11 +111,10 @@ jobs:
         if: ${{ !cancelled() && steps.toolchain.outcome == 'success' && hashFiles('scripts/dg1-harfbuzz.py') != '' }}
         run: |
           {
-            sudo apt-get install -y -qq fonts-noto-core fonts-noto-extra > /dev/null
             python3 -m venv "$RUNNER_TEMP/hb"
             "$RUNNER_TEMP/hb/bin/pip" install -q uharfbuzz
             DG1_DUMP="$RUNNER_TEMP/dg1.tsv" cargo test -q -p lipika-core --test dg1 -- --ignored --exact dump_sequences
-            "$RUNNER_TEMP/hb/bin/python" -I scripts/dg1-harfbuzz.py "$RUNNER_TEMP/dg1.tsv" /usr/share/fonts packs bundles android
+            "$RUNNER_TEMP/hb/bin/python" -I scripts/dg1-harfbuzz.py check "$RUNNER_TEMP/dg1.tsv" "$RUNNER_TEMP/fonts"
           } 2>&1 | tee "$RUNNER_TEMP/harfbuzz.log"
 
       - name: C header
