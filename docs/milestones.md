@@ -821,6 +821,18 @@ Goal: a Sanskrit pack (`packs/sanskrit/`, Devanagari, the existing chakra keyboa
 8. **Tests.** Generated forms against vidyut-prakriya; the sandhi table against the DCS's joined and split lines; every Vedic sequence shaped by HarfBuzz with the font, no dotted circles; a sample reviewed by the user.
 9. **Follow-up (not in SK1).** The grammar data is kept script-neutral, so each Brahmic pack used for Sanskrit (Sharada, Siddham, Grantha, Nandinagari, Brahmi, Newa, Bangla, Telugu, Kannada, Malayalam, …) can take it, mapped at build time.
 
+## Milestone AG1: agreement key (user decision, 26 Dec 2026)
+
+Status: todo (Sanskrit first; Marathi and Hindi after their data, researched by the discussion session; spec §9.1e to be written once the user approves the examples)
+
+1. **Key.** `agree` on the inflection screens. With the cursor after a word the user has just changed (भाऊ → बहीण), the engine reads that word's gender, number and person from the lexicon, finds the words of the same clause that agree with it and still show other values, and proposes their new forms in the suggestion strip (old → new). One tap applies all; a tap on one applies only that one. Nothing changes silently. Stateless: the old values are read from the surrounding words.
+2. **Deterministic only.** No parser, no statistics. Pack data `[agreement]`: the feature values; closed tables of forms by gender and number (genitive चा/ची/चे/च्या, pronoun genitives माझा …, auxiliaries होता/होती/होते …); ending rows for open classes (-आ adjectives, perfective verbs and participles) applied only to words the lexicon marks as variable; scope rules: modifiers before the word back to the previous noun, case-marked word or punctuation; predicate words after it up to the clause end (punctuation, listed conjunctions), only when the word is in the direct case and the clause has no agent marker (Marathi ने/नी/नं, Hindi ने; then the verb follows the object instead). The changed word's own endings and a genitive it carries (भावाचा, which agrees with the next noun) are never touched.
+3. **Sanskrit.** Words that agree share case and number: nominals in the changed word's cell that show its old gender move along the ⇄ chain; a finite verb follows a nominative subject's person and number.
+4. **Marathi and Hindi data.** Noun genders and variable adjectives from Apertium (apertium-mar: 11,223 nouns, 434 variable adjectives; apertium-hin: 17,164 nouns, verbs marked transitive or intransitive; GPL-3.0), converted into `imported/` word sources.
+5. **English (later).** Pronoun sets (I/me/my/mine/myself, he/him/his/himself, she/her/hers/herself, …) and subject–verb agreement (am/is/are, was/were, has/have, does/do, -s).
+6. **Android.** Words are replaced within the current sentence through the input connection; where the app refuses, nothing changes.
+7. **Tests.** Example sentences per language, including the agent case, genitives that agree with another noun, and a clause boundary.
+
 ## Milestone IN2: Hindi inflection screen (after IN1; user decision, 26 Dec 2026)
 
 Status: done
