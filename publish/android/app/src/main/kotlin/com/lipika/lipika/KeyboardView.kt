@@ -93,6 +93,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private var sentTop = Int.MIN_VALUE
     var enterLabel = ""
     private var shownPreview = ""
+    private var shownParadigm = ""
     private var keyboardSpan = 0f
     private var wheelScale = 1f
     private var bottomInset = 0
@@ -267,6 +268,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         keyboardSpan = grid?.slots?.takeIf { it.isNotEmpty() }?.let { s -> (s.maxOf { it.y + it.h } - s.minOf { it.y }) * height } ?: 0f
         val preview = state?.optJSONObject("preview")
         shownPreview = preview?.toString() ?: ""
+        shownParadigm = state?.optJSONArray("paradigm")?.toString() ?: ""
         val previewPrefix = preview?.str("prefix") ?: ""
         val previewKeys = HashSet<String>()
         preview?.optJSONArray("keys")?.let { list -> for (k in 0 until list.length()) previewKeys.add(list.getString(k)) }
@@ -357,6 +359,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             action == "enter" && enterLabel.isNotEmpty() -> enterLabel
             action.isNotEmpty() -> ACTION_GLYPHS[action] ?: label
             key.optJSONObject("opens")?.optString("screen") == MAIN_SCREEN -> BACK_GLYPH
+            id.startsWith(CELL_PREFIX) && paradigmLabel(id).isNotEmpty() -> paradigmLabel(id)
             label.isNotEmpty() -> label
             (text == "'" || text == "\"") && key.optJSONObject("array") == null -> state?.optJSONObject("quote_labels")?.optString(text)?.ifEmpty { text } ?: text
             text.isNotEmpty() -> text
@@ -370,6 +373,11 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val wheel = array?.optJSONArray("elements")?.let { e -> (0 until e.length()).any { e.optString(it).isNotEmpty() } } == true
         val featured = key.optBoolean("featured", false)
         return DrawnKey(id, rect, if (combining) "◌$shown" else shown, special, append, text, action, featured = featured, wheel = wheel)
+    }
+
+    private fun paradigmLabel(id: String): String {
+        val index = id.removePrefix(CELL_PREFIX).toIntOrNull()?.minus(1) ?: return ""
+        return state?.optJSONArray("paradigm")?.optString(index).orEmpty()
     }
 
     private fun currentWidth(): Float = if (width > 0) width.toFloat() else screenWidth
@@ -605,7 +613,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             null
         }
         val preview = state?.optJSONObject("preview")?.toString() ?: ""
-        if (preview != shownPreview) {
+        val paradigm = state?.optJSONArray("paradigm")?.toString() ?: ""
+        if (preview != shownPreview || paradigm != shownParadigm) {
             refresh()
         }
         updateWheel()
@@ -958,6 +967,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private val PAD_SLOT = Regex("n[0-9]+")
         private const val SHIFT_GLYPH = "⇧"
         const val BACK_GLYPH = "←"
+        const val CELL_PREFIX = "cell-"
         private const val TRAIL_WIDTH_DP = 4.5f
         private const val TRAIL_JITTER_DP = 3f
         private const val TRAIL_FADE_MS = 220L

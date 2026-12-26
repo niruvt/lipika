@@ -43,6 +43,7 @@ pub struct State {
     pub emoji: Option<EmojiState>,
     pub conversion: Option<ConversionState>,
     pub quote_labels: Vec<(String, String)>,
+    pub paradigm: Vec<String>,
     pub stray: Option<StrayState>,
 }
 

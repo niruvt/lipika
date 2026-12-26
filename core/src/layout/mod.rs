@@ -162,6 +162,7 @@ pub enum InflectKind {
     Oblique,
     Suffix,
     Terminal,
+    Cell(usize),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

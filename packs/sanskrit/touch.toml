@@ -34,9 +34,13 @@ version = 2
 main_grid = "indic_main_inflect"
 symbols_grid = "numpad_center"
 symbols_screen = "numbers"
-main = { "41" = ".", "1" = "क", "2" = "ख", "3" = "ग", "4" = "घ", "5" = "ङ", "@string/backspace" = "bksp", "42" = ",", "107" = "ा", "6" = "च", "7" = "छ", "8" = "ज", "9" = "झ", "10" = "ञ", "43" = "!", "11" = "ट", "12" = "ठ", "13" = "ड", "14" = "ढ", "15" = "ण", "48" = "ं", "44" = "?", "109" = "अ", "16" = "त", "17" = "थ", "18" = "द", "19" = "ध", "20" = "न", "120" = "ँ", "45" = "।", "21" = "प", "22" = "फ", "23" = "ब", "24" = "भ", "25" = "म", "49" = "ऽ", "46" = "\"", "108" = "ृ", "26" = "य", "27" = "र", "28" = "ल", "29" = "व", "30" = "श", "122" = "ॐ", "47" = "'", "31" = "ष", "32" = "स", "33" = "ह", "34" = "ळ", "35" = "क्ष", "50" = "ः", "@string/symbols" = "numbers", "36" = "ज्ञ", "37" = "श्र", "39" = "त्र", "121" = "vedic", "52" = "रकार", "51" = "ᳲ", "53" = "रफार", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+main = { "41" = ".", "1" = "क", "2" = "ख", "3" = "ग", "4" = "घ", "5" = "ङ", "@string/backspace" = "bksp", "42" = ",", "107" = "ा", "6" = "च", "7" = "छ", "8" = "ज", "9" = "झ", "10" = "ञ", "43" = "!", "11" = "ट", "12" = "ठ", "13" = "ड", "14" = "ढ", "15" = "ण", "48" = "ं", "44" = "?", "109" = "अ", "16" = "त", "17" = "थ", "18" = "द", "19" = "ध", "20" = "न", "120" = "ँ", "45" = "।", "21" = "प", "22" = "फ", "23" = "ब", "24" = "भ", "25" = "म", "49" = "ऽ", "46" = "\"", "108" = "ृ", "26" = "य", "27" = "र", "28" = "ल", "29" = "व", "30" = "श", "122" = "ॐ", "47" = "'", "31" = "ष", "32" = "स", "33" = "ह", "34" = "ळ", "35" = "क्ष", "inflect" = "vibhakti", "50" = "ः", "@string/symbols" = "numbers", "36" = "ज्ञ", "37" = "श्र", "39" = "त्र", "121" = "vedic", "52" = "रकार", "51" = "ᳲ", "53" = "रफार", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 symbols = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "१", "n4" = "२", "n5" = "३", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "४", "n11" = "५", "n12" = "६", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "७", "n18" = "८", "n19" = "९", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "=", "n24" = "*", "n25" = "०", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "group-indic", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 main_land = { "38" = "प्र" }
+
+[placement.sanskrit.screens.vibhakti]
+grid = "vibhakti"
+slots = { "v1" = "cell-1", "v2" = "cell-2", "v3" = "cell-3", "v4" = "cell-4", "v5" = "cell-5", "v6" = "cell-6", "v7" = "cell-7", "v8" = "cell-8", "v9" = "cell-9", "v10" = "cell-10", "v11" = "cell-11", "v12" = "cell-12", "v13" = "cell-13", "v14" = "cell-14", "v15" = "cell-15", "v16" = "cell-16", "v17" = "cell-17", "v18" = "cell-18", "v19" = "cell-19", "v20" = "cell-20", "v21" = "cell-21", "v22" = "cell-22", "v23" = "cell-23", "v24" = "cell-24", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.sanskrit.screens.vedic-rv]
 grid = "inflect"
@@ -101,6 +105,42 @@ slots = { "n3" = "_", "n4" = "-", "n5" = "–", "n10" = "—", "n11" = "|", "n12
 [placement.sanskrit.screens.indic]
 grid = "numpad_center"
 slots = { "n3" = "।", "n4" = "॥", "n5" = "ॐ", "n10" = "॰", "@string/emoji" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[[grid.vibhakti_port_phone]]
+height = 0.4608
+slots = [
+  { slot = "v1", x = 0.0, y = 0.0283, w = 0.282, h = 0.0467 },
+  { slot = "v2", x = 0.282, y = 0.0283, w = 0.282, h = 0.0467 },
+  { slot = "v3", x = 0.564, y = 0.0283, w = 0.282, h = 0.0467 },
+  { slot = "v4", x = 0.0, y = 0.075, w = 0.282, h = 0.0467 },
+  { slot = "v5", x = 0.282, y = 0.075, w = 0.282, h = 0.0467 },
+  { slot = "v6", x = 0.564, y = 0.075, w = 0.282, h = 0.0467 },
+  { slot = "v7", x = 0.0, y = 0.1217, w = 0.282, h = 0.0467 },
+  { slot = "v8", x = 0.282, y = 0.1217, w = 0.282, h = 0.0467 },
+  { slot = "v9", x = 0.564, y = 0.1217, w = 0.282, h = 0.0467 },
+  { slot = "v10", x = 0.0, y = 0.1684, w = 0.282, h = 0.0467 },
+  { slot = "v11", x = 0.282, y = 0.1684, w = 0.282, h = 0.0467 },
+  { slot = "v12", x = 0.564, y = 0.1684, w = 0.282, h = 0.0467 },
+  { slot = "v13", x = 0.0, y = 0.2151, w = 0.282, h = 0.0467 },
+  { slot = "v14", x = 0.282, y = 0.2151, w = 0.282, h = 0.0467 },
+  { slot = "v15", x = 0.564, y = 0.2151, w = 0.282, h = 0.0467 },
+  { slot = "v16", x = 0.0, y = 0.2618, w = 0.282, h = 0.0467 },
+  { slot = "v17", x = 0.282, y = 0.2618, w = 0.282, h = 0.0467 },
+  { slot = "v18", x = 0.564, y = 0.2618, w = 0.282, h = 0.0467 },
+  { slot = "v19", x = 0.0, y = 0.3085, w = 0.282, h = 0.0467 },
+  { slot = "v20", x = 0.282, y = 0.3085, w = 0.282, h = 0.0467 },
+  { slot = "v21", x = 0.564, y = 0.3085, w = 0.282, h = 0.0467 },
+  { slot = "v22", x = 0.0, y = 0.3552, w = 0.282, h = 0.0467 },
+  { slot = "v23", x = 0.282, y = 0.3552, w = 0.282, h = 0.0467 },
+  { slot = "v24", x = 0.564, y = 0.3552, w = 0.282, h = 0.0467 },
+  { slot = "@string/backspace", x = 0.846, y = 0.0283, w = 0.15, h = 0.0467 },
+  { slot = "@string/symbols", x = 0, y = 0.4019, w = 0.146, h = 0.0589 },
+  { slot = "@string/emoji", x = 0.146, y = 0.4019, w = 0.116, h = 0.0589 },
+  { slot = "@string/previous_layout", x = 0.262, y = 0.4019, w = 0.06, h = 0.0589 },
+  { slot = "@string/space", x = 0.322, y = 0.4019, w = 0.34685, h = 0.0589 },
+  { slot = "@string/next_layout", x = 0.66885, y = 0.4019, w = 0.06, h = 0.0589 },
+  { slot = "@string/enter", x = 0.72885, y = 0.4019, w = 0.25, h = 0.0589 },
+]
 
 [[grid.numpad_center_port_phone]]
 height = 0.4608

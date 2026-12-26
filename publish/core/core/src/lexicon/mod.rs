@@ -161,6 +161,10 @@ impl Lexicon {
         kept.into_iter().min_by_key(|l| l.chain.len())
     }
 
+    pub fn paradigm(&self, word: &str) -> Option<Vec<String>> {
+        self.morphology.as_ref()?.paradigm(word)
+    }
+
     pub fn inflecting_stem(&self, root: &str) -> Option<&str> {
         self.stems.get(&text::nfc(root)).map(String::as_str)
     }

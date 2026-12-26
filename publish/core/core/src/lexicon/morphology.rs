@@ -37,6 +37,7 @@ use crate::message::{ids, Message};
 use crate::text;
 
 const MAX_CHAIN: usize = 4;
+const NO_FORM: &str = "-";
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Morphology {
@@ -45,6 +46,7 @@ pub struct Morphology {
     endings: BTreeMap<String, Vec<(usize, String, bool)>>,
     longest: usize,
     stems: BTreeMap<String, Vec<usize>>,
+    paradigms: Vec<(String, Vec<String>)>,
     suffixes: Vec<String>,
     obliques: BTreeMap<String, String>,
     terminals: Vec<String>,
@@ -96,6 +98,7 @@ impl Morphology {
             let nominal = t.get("nominal").and_then(Value::as_bool).unwrap_or(false);
             let at = out.names.len();
             out.names.push((name.to_string(), nominal));
+            out.paradigms.push((String::new(), Vec::new()));
             index.insert(name.to_string(), at);
             for ending in t
                 .get("endings")
@@ -107,6 +110,14 @@ impl Morphology {
                 let [surface, lemma, flag] = parts.as_slice() else {
                     return Err(invalid("endings"));
                 };
+                let cells = &mut out.paradigms[at];
+                if cells.1.is_empty() {
+                    cells.0 = lemma.clone();
+                }
+                cells.1.push(surface.clone());
+                if surface == NO_FORM {
+                    continue;
+                }
                 out.longest = out.longest.max(surface.chars().count());
                 out.endings.entry(surface.clone()).or_default().push((
                     at,
@@ -146,7 +157,7 @@ impl Morphology {
                     }
                 }
                 InflectKind::Terminal => self.terminals.push(inflect.add.clone()),
-                InflectKind::Oblique => {}
+                InflectKind::Oblique | InflectKind::Cell(_) => {}
             }
         }
     }
@@ -250,6 +261,54 @@ impl Morphology {
             }
         }
         out
+    }
+
+    pub fn paradigm(&self, word: &str) -> Option<Vec<String>> {
+        let word = text::nfc(word);
+        let cuts: Vec<usize> = word
+            .char_indices()
+            .map(|(i, _)| i)
+            .chain(std::iter::once(word.len()))
+            .collect();
+        type Found<'a> = (bool, usize, usize, usize, &'a str);
+        let mut cited: Option<Found> = None;
+        let mut formed: Option<Found> = None;
+        for &cut in &cuts {
+            let (stem, tail) = word.split_at(cut);
+            let Some(classes) = self.stems.get(stem) else {
+                continue;
+            };
+            let shorter = word.len() - cut;
+            for (rank, &class) in classes.iter().enumerate() {
+                let (lemma_end, cells) = &self.paradigms[class];
+                let open = self.names[class].1;
+                let found = (open, shorter, rank, class, stem);
+                let better = |best: &Option<Found>| {
+                    best.is_none_or(|(o, s, r, _, _)| (open, shorter, rank) < (o, s, r))
+                };
+                if tail == lemma_end.as_str() {
+                    if better(&cited) {
+                        cited = Some(found);
+                    }
+                } else if cells.iter().any(|c| c == tail) && better(&formed) {
+                    formed = Some(found);
+                }
+            }
+        }
+        let (_, _, _, class, stem) = cited.or(formed)?;
+        let cells = &self.paradigms[class].1;
+        Some(
+            cells
+                .iter()
+                .map(|c| {
+                    if c == NO_FORM {
+                        String::new()
+                    } else {
+                        format!("{stem}{c}")
+                    }
+                })
+                .collect(),
+        )
     }
 
     pub fn lemma(&self, word: &str) -> Option<Lemma> {

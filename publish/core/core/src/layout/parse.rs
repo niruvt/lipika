@@ -78,6 +78,7 @@ const INFLECTION_FIELDS: &[&str] = &[
     "suffix_obliques",
     "terminals",
     "separate",
+    "paradigm",
 ];
 const MODIFY_FIELDS: &[&str] = &["cycles", "marks"];
 const CLASS_FIELDS: &[&str] = &[
@@ -95,6 +96,7 @@ const CONVERSION_SOURCE_FIELDS: &[&str] = &["file", "format"];
 const SHORT_NAME_CLUSTERS: usize = 3;
 const SPELLING_FIELDS: &[&str] = &["name", "label", "options", "examples", "pairs", "folds"];
 const INFLECT_PREFIX: &str = "+";
+const CELL_PREFIX: &str = "cell-";
 const DOTTED_CIRCLE: char = '\u{25cc}';
 const VISIBLE_VIRAMA: &str = "visible";
 const LAYOUT_FIELDS: &[&str] = &[
@@ -832,6 +834,16 @@ impl Parser {
             };
             push(self, "terminals", add, inflect);
         }
+        for (i, label) in self.text_list(t, "paradigm", base).into_iter().enumerate() {
+            let inflect = Inflect {
+                kind: InflectKind::Cell(i),
+                add: label,
+                replaces: Vec::new(),
+                oblique: None,
+                separate: false,
+            };
+            out.push((format!("{CELL_PREFIX}{}", i + 1), inflect));
+        }
         out
     }
 
@@ -845,6 +857,7 @@ impl Parser {
                 InflectKind::Oblique if text::starts_with_mark(&inflect.add) => {
                     format!("{DOTTED_CIRCLE}{}", inflect.add)
                 }
+                InflectKind::Cell(_) => inflect.add.clone(),
                 _ => id.clone(),
             };
             let def = KeyDef {

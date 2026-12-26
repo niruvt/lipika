@@ -349,7 +349,36 @@ impl Engine {
         actions
     }
 
+    fn paradigm_cell(&mut self, cell: usize) -> Vec<Action> {
+        let Some((word, auto)) = self.paradigm_word() else {
+            return Vec::new();
+        };
+        let form = self
+            .lexicons
+            .get(&self.layout().id)
+            .and_then(|l| l.paradigm(&word))
+            .and_then(|cells| cells.get(cell).cloned())
+            .filter(|f| !f.is_empty());
+        let Some(form) = form else {
+            return Vec::new();
+        };
+        self.preview = None;
+        self.inflected = None;
+        let mut out = Vec::new();
+        if auto {
+            out.push(Action::DeleteBefore(" ".to_string()));
+            self.provisional = None;
+            self.swipe_result = None;
+        }
+        out.push(Action::DeleteBefore(word));
+        out.push(Action::Commit(form));
+        out
+    }
+
     fn inflect(&mut self, inflect: &Inflect) -> Vec<Action> {
+        if let InflectKind::Cell(cell) = inflect.kind {
+            return self.paradigm_cell(cell);
+        }
         self.preview = None;
         let mut out = Vec::new();
         let mut before = self.before_cursor.clone();
@@ -410,6 +439,7 @@ impl Engine {
                 let space = if inflect.separate { " " } else { "" };
                 out.push(Action::Commit(format!("{space}{}", inflect.add)));
             }
+            InflectKind::Cell(_) => {}
         }
         out
     }

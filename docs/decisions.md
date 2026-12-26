@@ -403,3 +403,7 @@ User: a final long ी/ू of a Marathi root shortens when the root inflects (�
 ## IN2: Hindi inflection screen (26 Dec 2026)
 
 Built on IN1 and MO1's stems: `[inflection] separate = true` makes postpositions and particles separate words; the automatic oblique (लड़का + का → लड़के का) comes from `hi-stems.tsv.gz`, derived by `scripts/hi-stems.py` from the Hindi dictionary itself: a root in -ा whose forms include -ों but not -ाओं (3,160 roots; राजा, पिता, माता keep their form). The opener key is labelled +का. Obliques on the top row: े, ों, ाओं, ियों, ुओं, ें, एँ, ियाँ.
+
+## SK1: paradigm keys (26 Dec 2026)
+
+User ("try it"): the vibhakti screen fills a grid with the forms of the typed stem. Spec §9.1c gains paradigm keys (`[inflection] paradigm`, keys `cell-<n>`, state `paradigm`). Endings and classes are written for lipika from standard Sanskrit grammar; stems, genders and word forms come from the DCS (CC BY 4.0). Where a stem belongs to several classes, the most frequent in the DCS is shown.

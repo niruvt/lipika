@@ -38,6 +38,7 @@ short_name = "सं"
 display_names = { en = "Sanskrit" }
 script = "Deva"
 languages = ["sa"]
+word_sources = [{ file = "sa-words.tsv.gz", format = "freq", role = "words" }, { file = "sa-morphology.toml.gz", format = "toml", role = "morphology" }]
 direction = "ltr"
 swipe_allowed = false
 
@@ -234,6 +235,13 @@ array = false
 [key."ᳲ"]
 label = "ᳲ"
 array = ["ᳵ", "ᳶ", "ᳳ", "", "", "", "", "", "", ""]
+
+[key.vibhakti]
+label = "सुप्"
+featured = true
+array = false
+swipeable = false
+opens = { screen = "vibhakti", return = "after_word" }
 
 [key.vedic]
 label = "◌॑"
@@ -603,8 +611,13 @@ keys = ["@veda-rv", "@veda-ky", "@veda-sy", "@veda-sv", "@veda-av", "@veda-all",
 swipeable = false
 array = false
 
+[screen.vibhakti]
+keys = ["@cell-1", "@cell-2", "@cell-3", "@cell-4", "@cell-5", "@cell-6", "@cell-7", "@cell-8", "@cell-9", "@cell-10", "@cell-11", "@cell-12", "@cell-13", "@cell-14", "@cell-15", "@cell-16", "@cell-17", "@cell-18", "@cell-19", "@cell-20", "@cell-21", "@cell-22", "@cell-23", "@cell-24", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
 [screen.main]
-keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ऽ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॐ", "@'", "ष", "स", "ह", "ळ", "क्ष", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@vedic", "@रकार", "@ᳲ", "@रफार", "प्र", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ऽ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॐ", "@'", "ष", "स", "ह", "ळ", "क्ष", "@vibhakti", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@vedic", "@रकार", "@ᳲ", "@रफार", "प्र", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
 keys = ["@group-ops", "@group-brackets", "१", "२", "३", "@group-punct", "@bksp", "+", "-", "४", "५", "६", ",", ".", "@group-currency", "@group-signs", "७", "८", "९", "@group-quotes", "@group-lines", "@math", "=", "*", "०", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
@@ -661,6 +674,9 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "�
 
 [screen."रफार"]
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "र्", others = "keep" }
+
+[inflection]
+paradigm = ["प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "द्वि॰ ए॰", "द्वि॰ द्वि॰", "द्वि॰ ब॰", "तृ॰ ए॰", "तृ॰ द्वि॰", "तृ॰ ब॰", "च॰ ए॰", "च॰ द्वि॰", "च॰ ब॰", "प॰ ए॰", "प॰ द्वि॰", "प॰ ब॰", "ष॰ ए॰", "ष॰ द्वि॰", "ष॰ ब॰", "स॰ ए॰", "स॰ द्वि॰", "स॰ ब॰", "सं॰ ए॰", "सं॰ द्वि॰", "सं॰ ब॰"]
 
 [physical]
 source = "screens"

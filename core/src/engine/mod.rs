@@ -531,6 +531,7 @@ impl Engine {
             emoji: self.emoji_state(),
             conversion: self.conversion_state(),
             stray: self.stray_state(),
+            paradigm: self.paradigm_state(),
             quote_labels: ["'", "\""]
                 .iter()
                 .map(|k| (k.to_string(), self.next_quote(k)))
@@ -915,6 +916,32 @@ impl Engine {
             return key.to_string();
         }
         self.quote_for(&self.before_cursor, key).0
+    }
+
+    fn paradigm_word(&self) -> Option<(String, bool)> {
+        let auto = self.after_auto_space();
+        let mut before = self.before_cursor.clone();
+        if auto {
+            before.pop();
+        }
+        let word = text::current_word(&before).filter(|w| before.ends_with(*w))?;
+        Some((word.to_string(), auto))
+    }
+
+    fn paradigm_state(&self) -> Vec<String> {
+        let shown = self.layout().screens.get(&self.screen).is_some_and(|s| {
+            s.keys.iter().any(|k| {
+                k.inflect
+                    .as_ref()
+                    .is_some_and(|i| matches!(i.kind, crate::layout::InflectKind::Cell(_)))
+            })
+        });
+        if !shown {
+            return Vec::new();
+        }
+        self.paradigm_word()
+            .and_then(|(word, _)| self.lexicons.get(&self.layout().id)?.paradigm(&word))
+            .unwrap_or_default()
     }
 
     fn after_auto_space(&self) -> bool {
