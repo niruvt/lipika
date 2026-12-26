@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 17
+version = 18
 format_version = 1
 
 [layout]
@@ -301,7 +301,7 @@ swipeable = false
 array = false
 
 [screen."नुक्ता"]
-generate = { base = "main", map = { "क" = "क़", "ख" = "ख़", "ग" = "ग़", "ज" = "ज़", "ड" = "ड़", "ढ" = "ढ़", "न" = "ऩ", "फ" = "फ़", "य" = "य़", "र" = "ऱ", "त्र" = "@़" }, others = "drop" }
+generate = { base = "main", map = { "क" = "क़", "ख" = "ख़", "ग" = "ग़", "ज" = "ज़", "ड" = "ड़", "ढ" = "ढ़", "न" = "ऩ", "फ" = "फ़", "य" = "य़", "त्र" = "@़" }, others = "drop" }
 
 [inflection]
 affixes = "hi-hunspell.aff"
