@@ -229,8 +229,16 @@ impl Morphology {
                         continue;
                     }
                     let (name, nominal) = &self.names[*class];
+                    let text = format!("{stem}{lemma_end}");
+                    let chars: Vec<char> = text.chars().collect();
+                    let broken = chars
+                        .windows(2)
+                        .any(|w| text::is_vowel_sign(w[0]) && text::is_vowel_sign(w[1]));
+                    if broken || text::base_letters(&text) < 2 {
+                        continue;
+                    }
                     let lemma = Lemma {
-                        lemma: format!("{stem}{lemma_end}"),
+                        lemma: text,
                         class: name.clone(),
                         nominal: *nominal,
                         chain: chain.clone(),

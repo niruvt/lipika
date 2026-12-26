@@ -65,6 +65,21 @@ pub fn unicode_version() -> (u8, u8, u8) {
     (14, 0, 0)
 }
 
+pub fn is_vowel_sign(c: char) -> bool {
+    insc(c) == Insc::VowelDependent
+}
+
+pub fn base_letters(text: &str) -> usize {
+    text.chars()
+        .filter(|c| {
+            !matches!(
+                insc(*c),
+                Insc::VowelDependent | Insc::Virama | Insc::Bindu | Insc::Visarga | Insc::Nukta
+            )
+        })
+        .count()
+}
+
 pub fn is_virama(c: char) -> bool {
     insc(c) == Insc::Virama
 }

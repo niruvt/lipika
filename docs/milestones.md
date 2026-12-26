@@ -104,8 +104,11 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | FX1 | Fixes: haptic feedback switch; visible shift key; provisional space kept across screen switches; select all / deselect all layouts; each app's own name in the system keyboard list (see "Milestone FX1") | "Milestone FX1" below | tests; on device | done |
 | G2 | lipika-builder (web, LibreJS) and community packs (see "Milestone G2") | "Milestone G2" below | CI; LibreJS check in the browser | done |
 | SE1 | Sinhala, Thai, Lao, Khmer, Myanmar, Tibetan: study, then build, before the F-Droid release (see "Milestone SE1") | "Milestone SE1" below; `docs/scripts.md` | study report; tests; on device | done |
-| FX2 | Fixes from testers: themes identical on some phones; wheel dividers; wheel ignores the layout's fonts; Japanese predictions (see "Milestone FX2") | "Milestone FX2" below | tests; on device | todo |
-| DG1 | Smart diacritics: no invalid or invisible stacked marks (ं twice, two vowel signs, stray nukta …) in any script, by Unicode's rules with HarfBuzz as the test oracle (see "Milestone DG1") | "Milestone DG1" below; §6 | study report; oracle tests; on device | todo |
+| FX2 | Fixes from testers: themes identical on some phones; wheel dividers; wheel ignores the layout's fonts; Japanese predictions (see "Milestone FX2") | "Milestone FX2" below | tests; on device | done |
+| DG1 | Smart diacritics: no invalid or invisible stacked marks (ं twice, two vowel signs, stray nukta …) in any script, by Unicode's rules with HarfBuzz as the test oracle (see "Milestone DG1") | "Milestone DG1" below; §6 | study report; oracle tests; on device | done |
+| IN1 | Inflection screen for Marathi; back arrows; roots-only dictionary (see "Milestone IN1") | "Milestone IN1" below; §7.1, §9.1a | tests; on device | done |
+| ML1 | Malayalam spelling styles, RIT fonts, IndicCorp word list (see "Milestone ML1") | "Milestone ML1" below; §9.1b | tests; on device | done |
+| MO1 | Morphology in the core, data in the packs (see "Milestone MO1") | "Milestone MO1" below; §9.1c | tests; user's sample review | in progress |
 | TR1 | Translations of the app's own texts (settings, panels, dialogs) into the languages lipika supports, once every screen is final (see "Milestone TR1") | "Milestone TR1" below; §10 | translations present; native review | todo |
 | R2 | F-Droid ready: plain and bundle apps buildable by F-Droid from source (see "Milestone R2") | "Milestone R2" below | F-Droid recipe builds in CI; user submits | todo |
 | R3 | More ABIs: armeabi-v7a and x86_64 besides arm64-v8a (see "Milestone R3") | "Milestone R3" below | CI | done |
