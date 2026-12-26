@@ -57,6 +57,17 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="suggestions">Word suggestions (from the dictionaries in the app)</string>
     <string name="vibrate">Vibrate on key press</string>
     <string name="stray_spaces">Point out stray spaces</string>
+    <string name="clipboard_history">Clipboard history</string>
+    <string name="clipboard_clear">Clear clipboard history</string>
+    <string name="clipboard_title">Clipboard</string>
+    <string name="clipboard_clear_all">Clear all</string>
+    <string name="clipboard_empty">Copied text appears here.</string>
+    <string name="clipboard_pin_day">Pin for 24 hours</string>
+    <string name="clipboard_pin_week">Pin for 7 days</string>
+    <string name="clipboard_pin_month">Pin for 30 days</string>
+    <string name="clipboard_pin_forever">Pin forever</string>
+    <string name="clipboard_unpin">Unpin</string>
+    <string name="clipboard_delete">Delete</string>
     <string name="swipe">Swipe typing (where the layout allows it)</string>
     <string name="backspace_quick">Quick backspace taps within: %1$d ms</string>
     <string name="backspace_quick_hint">Taps closer than this delete one character each. One slower tap on a conjunct offers what to keep.</string>

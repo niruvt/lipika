@@ -72,6 +72,7 @@ object Prefs {
     private const val SWIPE = "swipe"
     private const val VIBRATE = "vibrate"
     private const val STRAY = "stray_spaces"
+    private const val CLIPBOARD = "clipboard_history"
     private const val DEFAULTS_ON = "defaults_on"
     private const val EMOJI = "emoji"
     private const val DELETE_CHOICE = "delete_choice"
@@ -365,6 +366,7 @@ object Prefs {
     const val EMOJI_FLAG = EMOJI
     const val VIBRATE_FLAG = VIBRATE
     const val STRAY_FLAG = STRAY
+    const val CLIPBOARD_FLAG = CLIPBOARD
 
     fun emoji(context: Context): Boolean = of(context).getBoolean(EMOJI, true)
 
@@ -385,6 +387,8 @@ object Prefs {
     fun vibrate(context: Context): Boolean = of(context).getBoolean(VIBRATE, true)
 
     fun strayMarker(context: Context): Boolean = of(context).getBoolean(STRAY, true)
+
+    fun clipboard(context: Context): Boolean = of(context).getBoolean(CLIPBOARD, true)
 
     fun learning(context: Context): Boolean = of(context).getBoolean(LEARNING, true)
 

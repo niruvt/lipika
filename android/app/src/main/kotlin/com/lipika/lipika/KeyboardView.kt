@@ -38,6 +38,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
+import androidx.core.content.ContextCompat
 import android.os.Build
 import android.os.SystemClock
 import android.util.Log
@@ -82,6 +83,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         fun emojiNeeded()
         fun report(error: Throwable)
         fun pickInputMethod()
+        fun paste(text: String)
+        fun openSettings()
     }
 
     private val layouts = HashMap<String, JSONObject>()
@@ -100,6 +103,10 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private var stripIndex = -1
     private val cells = ArrayList<RectF>()
     private var cellItems: List<StripItem> = emptyList()
+    private val tools = ArrayList<Pair<RectF, () -> Unit>>()
+    private val clipPanel = ClipPanel(this, host)
+    private val settingsIcon = ContextCompat.getDrawable(context, R.drawable.ic_bar_settings)?.mutate()
+    private val clipboardIcon = ContextCompat.getDrawable(context, R.drawable.ic_bar_clipboard)?.mutate()
     private val emojiPanel = EmojiPanel(this)
     private val mathPanel = MathPanel(this)
     private var mathRect: RectF? = null
@@ -607,6 +614,10 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val i = event.actionIndex
         val down = event.actionMasked == MotionEvent.ACTION_DOWN || event.actionMasked == MotionEvent.ACTION_POINTER_DOWN
         if (down && event.getY(i) < stripHeight) {
+            tools.firstOrNull { it.first.contains(event.getX(i), event.getY(i)) }?.let { tool ->
+                tool.second()
+                return true
+            }
             stripPointer = event.getPointerId(i)
             stripIndex = cells.indexOfFirst { event.getX(i) >= it.left && event.getX(i) < it.right }
             return true
@@ -637,7 +648,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             return
         }
         val items = stripItems()
-        val total = currentWidth()
+        val total = currentWidth() - drawTools(canvas, height)
         val pad = dp(CELL_PAD_DP)
         val minimum = total / MIN_CELLS_DIVISOR
         val stripText = TypedValue.applyDimension(
@@ -666,6 +677,38 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             x += width
         }
         cellItems = shown
+    }
+
+    private fun drawTools(canvas: Canvas, height: Float): Float {
+        tools.clear()
+        val open = emoji
+        if (open != null && !open.isNull("query")) {
+            return 0f
+        }
+        val cell = height
+        val right = currentWidth()
+        val inset = height * ICON_INSET
+        val tint = theme.textOn(theme.background)
+        val entries = listOfNotNull(
+            clipboardIcon?.let { it to { openClipboard() } }.takeIf { Prefs.clipboard(context) },
+            settingsIcon?.let { it to { host.openSettings() } },
+        )
+        entries.forEachIndexed { index, (icon, action) ->
+            val left = right - cell * (entries.size - index)
+            val rect = RectF(left, 0f, left + cell, height)
+            icon.setTint(tint)
+            icon.setBounds((rect.left + inset).toInt(), (rect.top + inset).toInt(), (rect.right - inset).toInt(), (rect.bottom - inset).toInt())
+            icon.draw(canvas)
+            tools.add(rect to action)
+        }
+        return cell * entries.size
+    }
+
+    private fun openClipboard() {
+        val origin = IntArray(2)
+        getLocationOnScreen(origin)
+        val panelHeight = (height - bottomInset).coerceAtLeast(1)
+        clipPanel.show(origin[0], origin[1], width, panelHeight)
     }
 
     private fun stripItems(): List<StripItem> {
@@ -888,6 +931,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val LABEL_FILL_HEIGHT = 1.1f
         private const val FALLBACK_HEIGHT = 0.4f
         private const val STRIP_DP = 40f
+        private const val ICON_INSET = 0.25f
         private const val STRIP_SP = 16f
         private const val STRIP_INDIC_SP = 17f
         private const val CELL_PAD_DP = 10f

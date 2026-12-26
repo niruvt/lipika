@@ -30,6 +30,7 @@
 
 package com.lipika.lipika
 
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.inputmethodservice.InputMethodService
@@ -86,6 +87,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
 
     override fun onCreate() {
         super.onCreate()
+        (getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.addPrimaryClipChangedListener(clipListener)
         hive = Prefs.hive(this)
         build()
         if (Packs.preloadPending(this)) {
@@ -97,6 +99,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
     }
 
     override fun onDestroy() {
+        (getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager)?.removePrimaryClipChangedListener(clipListener)
         generation += 1
         handler.removeCallbacksAndMessages(null)
         engine?.close()
@@ -538,6 +541,35 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         keyboard?.invalidate()
     }
 
+    private val clipListener = ClipboardManager.OnPrimaryClipChangedListener { rememberClip() }
+
+    private fun rememberClip() {
+        if (!Prefs.clipboard(this)) return
+        val type = currentInputEditorInfo?.inputType ?: 0
+        if (purpose(type) == FieldPurpose.PASSWORD) return
+        val manager = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+        val clip = runCatching { manager.primaryClip }.getOrNull() ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && clip.description?.extras?.getBoolean(SENSITIVE, false) == true) return
+        if (clip.itemCount == 0) return
+        val text = clip.getItemAt(0).coerceToText(this)?.toString() ?: return
+        Clipboard.add(this, text, System.currentTimeMillis())
+    }
+
+    override fun paste(text: String) {
+        val ic = currentInputConnection ?: return
+        heldSpace = false
+        ic.finishComposingText()
+        ic.commitText(text, 1)
+        currentInputEditorInfo?.let { sendContext(it) }
+    }
+
+    override fun openSettings() {
+        runCatching {
+            startActivity(Intent(this, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            requestHideSelf(0)
+        }
+    }
+
     @Suppress("DEPRECATION")
     override fun pickInputMethod() {
         val manager = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
@@ -565,6 +597,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
     }
 
     companion object {
+        private const val SENSITIVE = "android.content.extra.IS_SENSITIVE"
         private const val TAG = "lipika"
         private const val REBUILD_GAP_MS = 10_000L
         private const val DAY_MS = 86_400_000L

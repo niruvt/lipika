@@ -67,6 +67,11 @@ class SettingsActivity : LipikaActivity() {
             flag(R.string.emoji, Prefs.EMOJI_FLAG, Prefs.emoji(this)),
             flag(R.string.vibrate, Prefs.VIBRATE_FLAG, Prefs.vibrate(this)),
             flag(R.string.stray_spaces, Prefs.STRAY_FLAG, Prefs.strayMarker(this)),
+            flag(R.string.clipboard_history, Prefs.CLIPBOARD_FLAG, Prefs.clipboard(this)),
+            outlined(R.string.clipboard_clear) { button ->
+                Clipboard.clear(this)
+                button.isEnabled = false
+            },
             quickChoice(),
             outlined(R.string.forget_learning) { button ->
                 UserKey.forget(this)
