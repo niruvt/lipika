@@ -77,6 +77,7 @@ const INFLECTION_FIELDS: &[&str] = &[
     "suffixes",
     "suffix_obliques",
     "terminals",
+    "separate",
 ];
 const MODIFY_FIELDS: &[&str] = &["cycles", "marks"];
 const CLASS_FIELDS: &[&str] = &[
@@ -772,6 +773,7 @@ impl Parser {
         let replaces = self.text_list(t, "replaces", base);
         let suffixes = self.text_list(t, "suffixes", base);
         let terminals = self.text_list(t, "terminals", base);
+        let separate = opt_bool(t, "separate", base, &mut self.d).unwrap_or(false);
         let mut suffix_obliques = BTreeMap::new();
         if let Some(table) = opt_table(t, "suffix_obliques", base, &mut self.d) {
             let path = join(base, "suffix_obliques");
@@ -806,6 +808,7 @@ impl Parser {
                     Vec::new()
                 },
                 oblique: None,
+                separate: false,
             };
             push(self, "obliques", add, inflect);
         }
@@ -815,6 +818,7 @@ impl Parser {
                 add: add.clone(),
                 replaces: Vec::new(),
                 oblique: suffix_obliques.get(add).cloned(),
+                separate,
             };
             push(self, "suffixes", add, inflect);
         }
@@ -824,6 +828,7 @@ impl Parser {
                 add: add.clone(),
                 replaces: Vec::new(),
                 oblique: None,
+                separate,
             };
             push(self, "terminals", add, inflect);
         }

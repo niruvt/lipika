@@ -30,7 +30,7 @@
 
 id = "hindi"
 name = "हिंदी"
-version = 15
+version = 16
 licence = "GPL-3.0-or-later"
 
 [[imported]]
@@ -67,3 +67,8 @@ source = "Enhanced InScript keyboard layout (IS 16350:2016) as the inscript2 key
 path = "hi-bigrams.tsv.gz"
 licence = "CC0-1.0"
 source = "IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/IndicCorpV2), data/hi-1.txt, first 2,000,000 lines; adjacent word pairs (ICU word breaks), the 30,000 commonest seen at least 3 times, counted by scripts/ngrams.py"
+
+[[imported]]
+path = "hi-stems.tsv.gz"
+licence = "GPL-2.0-or-later"
+source = "Derived by scripts/hi-stems.py from hi-hunspell.dic.gz and hi-hunspell.aff (LibreOffice hi_IN): roots in -ा whose expanded forms have the oblique plural -ों but not -ाओं take the oblique -े before a postposition; gzip-compressed"

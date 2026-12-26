@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 15
+version = 16
 format_version = 1
 
 [layout]
@@ -38,7 +38,7 @@ short_name = "हि"
 display_names = { en = "Hindi" }
 script = "Deva"
 languages = ["hi"]
-word_sources = [{ file = "hi-hunspell.dic.gz", format = "hunspell", role = "words" }, { file = "hi-bigrams.tsv.gz", format = "ngram", role = "ngrams" }]
+word_sources = [{ file = "hi-hunspell.dic.gz", format = "hunspell", role = "words" }, { file = "hi-bigrams.tsv.gz", format = "ngram", role = "ngrams" }, { file = "hi-stems.tsv.gz", format = "tsv", role = "stems" }]
 direction = "ltr"
 swipe_allowed = false
 
@@ -197,6 +197,13 @@ array = false
 swipeable = false
 opens = { screen = "main", return = "stay" }
 
+[key.inflections]
+label = "+का"
+featured = true
+array = false
+swipeable = false
+opens = { screen = "inflections", return = "after_word" }
+
 [key.math]
 label = "∑"
 array = false
@@ -252,7 +259,12 @@ swipeable = false
 opens = { screen = "indic", return = "stay" }
 
 [screen.main]
-keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ॅ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॉ", "@'", "ष", "स", "ह", "क्ष", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@नुक्ता", "@रकार", "@ऱ्य", "@रफार", "प्र", "@ॲ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ॅ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॉ", "@'", "ष", "स", "ह", "क्ष", "@inflections", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@नुक्ता", "@रकार", "@ऱ्य", "@रफार", "प्र", "@ॲ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+
+[screen.inflections]
+keys = ["@+े", "@+ों", "@+ाओं", "@+ियों", "@+ुओं", "@+ें", "@+एँ", "@+ियाँ", "@bksp", "@+का", "@+के", "@+की", "@+को", "@+से", "@+में", "@+पर", "@+तक", "@+ने", "@+के लिए", "@+के साथ", "@+के बाद", "@+के पास", "@+के बारे में", "@+की तरह", "@+के बिना", "@+के अंदर", "@+के ऊपर", "@+के नीचे", "@+के पीछे", "@+के सामने", "@+के बीच", "@+की ओर", "@+के द्वारा", "@+के कारण", "@+के अलावा", "@+से पहले", "@+वाला", "@+वाली", "@+वाले", "@+ही", "@+भी", "@+तो", "@totext", "@previous", "@globe", "@emoji", "@space", "@enter"]
+swipeable = false
+array = false
 
 [screen.numbers]
 keys = ["@group-ops", "@group-brackets", "१", "२", "३", "@group-punct", "@bksp", "+", "-", "४", "५", "६", ",", ".", "@group-currency", "@group-signs", "७", "८", "९", "@group-quotes", "@group-lines", "@math", "=", "*", "०", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
@@ -318,6 +330,11 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "�
 
 [inflection]
 affixes = "hi-hunspell.aff"
+obliques = ["े", "ों", "ाओं", "ियों", "ुओं", "ें", "एँ", "ियाँ"]
+replaces = ["ा", "ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ"]
+suffixes = ["का", "के", "की", "को", "से", "में", "पर", "तक", "ने", "के लिए", "के साथ", "के बाद", "के पास", "के बारे में", "की तरह", "के बिना", "के अंदर", "के ऊपर", "के नीचे", "के पीछे", "के सामने", "के बीच", "की ओर", "के द्वारा", "के कारण", "के अलावा", "से पहले", "वाला", "वाली", "वाले"]
+terminals = ["ही", "भी", "तो"]
+separate = true
 
 [physical]
 source = "screens"

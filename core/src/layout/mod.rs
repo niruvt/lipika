@@ -170,6 +170,7 @@ pub struct Inflect {
     pub add: String,
     pub replaces: Vec<String>,
     pub oblique: Option<String>,
+    pub separate: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]

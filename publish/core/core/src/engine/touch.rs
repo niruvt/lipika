@@ -359,6 +359,10 @@ impl Engine {
             self.provisional = None;
             self.swipe_result = None;
         }
+        if inflect.separate && before.ends_with(' ') {
+            before.pop();
+            out.push(Action::DeleteBefore(" ".to_string()));
+        }
         let word = text::current_word(&before)
             .filter(|w| before.ends_with(*w))
             .map(str::to_string);
@@ -389,19 +393,23 @@ impl Engine {
                 out.push(Action::Commit(inflect.add.clone()));
             }
             InflectKind::Suffix => {
+                let space = if inflect.separate { " " } else { "" };
                 match remembered {
                     Some((tail, oblique)) => {
                         out.push(Action::DeleteBefore(tail));
-                        out.push(Action::Commit(format!("{oblique}{}", inflect.add)));
+                        out.push(Action::Commit(format!("{oblique}{space}{}", inflect.add)));
                     }
-                    None => out.push(Action::Commit(inflect.add.clone())),
+                    None => out.push(Action::Commit(format!("{space}{}", inflect.add))),
                 }
                 self.inflected = inflect
                     .oblique
                     .as_ref()
                     .map(|o| (inflect.add.clone(), o.clone()));
             }
-            InflectKind::Terminal => out.push(Action::Commit(inflect.add.clone())),
+            InflectKind::Terminal => {
+                let space = if inflect.separate { " " } else { "" };
+                out.push(Action::Commit(format!("{space}{}", inflect.add)));
+            }
         }
         out
     }

@@ -28,16 +28,20 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 15
+version = 16
 
 [placement.hindi]
-main_grid = "indic_main"
+main_grid = "indic_main_inflect"
 symbols_grid = "numpad_center"
 symbols_screen = "numbers"
-main = { "41" = ".", "1" = "क", "2" = "ख", "3" = "ग", "4" = "घ", "5" = "ङ", "@string/backspace" = "bksp", "42" = ",", "107" = "ा", "6" = "च", "7" = "छ", "8" = "ज", "9" = "झ", "10" = "ञ", "43" = "!", "11" = "ट", "12" = "ठ", "13" = "ड", "14" = "ढ", "15" = "ण", "48" = "ं", "44" = "?", "109" = "अ", "16" = "त", "17" = "थ", "18" = "द", "19" = "ध", "20" = "न", "120" = "ँ", "45" = "।", "21" = "प", "22" = "फ", "23" = "ब", "24" = "भ", "25" = "म", "49" = "ॅ", "46" = "\"", "108" = "ृ", "26" = "य", "27" = "र", "28" = "ल", "29" = "व", "30" = "श", "122" = "ॉ", "47" = "'", "31" = "ष", "32" = "स", "33" = "ह", "34" = "क्ष", "50" = "ः", "@string/symbols" = "numbers", "35" = "ज्ञ", "36" = "श्र", "37" = "त्र", "39" = "नुक्ता", "121" = "रकार", "52" = "ऱ्य", "51" = "रफार", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+main = { "41" = ".", "1" = "क", "2" = "ख", "3" = "ग", "4" = "घ", "5" = "ङ", "@string/backspace" = "bksp", "42" = ",", "107" = "ा", "6" = "च", "7" = "छ", "8" = "ज", "9" = "झ", "10" = "ञ", "43" = "!", "11" = "ट", "12" = "ठ", "13" = "ड", "14" = "ढ", "15" = "ण", "48" = "ं", "44" = "?", "109" = "अ", "16" = "त", "17" = "थ", "18" = "द", "19" = "ध", "20" = "न", "120" = "ँ", "45" = "।", "21" = "प", "22" = "फ", "23" = "ब", "24" = "भ", "25" = "म", "49" = "ॅ", "46" = "\"", "108" = "ृ", "26" = "य", "27" = "र", "28" = "ल", "29" = "व", "30" = "श", "122" = "ॉ", "47" = "'", "31" = "ष", "32" = "स", "33" = "ह", "34" = "क्ष", "50" = "ः", "@string/symbols" = "numbers", "35" = "ज्ञ", "inflect" = "inflections", "36" = "श्र", "37" = "त्र", "39" = "नुक्ता", "121" = "रकार", "52" = "ऱ्य", "51" = "रफार", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 symbols = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "१", "n4" = "२", "n5" = "३", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "४", "n11" = "५", "n12" = "६", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "७", "n18" = "८", "n19" = "९", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "=", "n24" = "*", "n25" = "०", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "group-indic", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 main_land = { "38" = "प्र", "123" = "ॲ" }
 main_slots = { "36" = { x = 0.221, w = 0.116 }, "37" = { x = 0.337, w = 0.116 }, "39" = { x = 0.453, w = 0.116 }, "121" = { x = 0.569, w = 0.116 }, "52" = { x = 0.685, w = 0.116 }, "51" = { x = 0.801, w = 0.116 } }
+
+[placement.hindi.screens.inflections]
+grid = "inflect"
+slots = { "o1" = "+े", "o2" = "+ों", "o3" = "+ाओं", "o4" = "+ियों", "o5" = "+ुओं", "o6" = "+ें", "o7" = "+एँ", "o8" = "+ियाँ", "@string/backspace" = "bksp", "s1" = "+का", "s2" = "+के", "s3" = "+की", "s4" = "+को", "s5" = "+से", "s6" = "+में", "s7" = "+पर", "s8" = "+तक", "s9" = "+ने", "s10" = "+के लिए", "s11" = "+के साथ", "s12" = "+के बाद", "s13" = "+के पास", "s14" = "+के बारे में", "s15" = "+की तरह", "s16" = "+के बिना", "s17" = "+के अंदर", "s18" = "+के ऊपर", "s19" = "+के नीचे", "s20" = "+के पीछे", "s21" = "+के सामने", "s22" = "+के बीच", "s23" = "+की ओर", "s24" = "+के द्वारा", "s25" = "+के कारण", "s26" = "+के अलावा", "s27" = "+से पहले", "s28" = "+वाला", "s29" = "+वाली", "s30" = "+वाले", "s31" = "+ही", "s32" = "+भी", "s33" = "+तो", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.hindi.screens.math]
 grid = "numpad_center"
