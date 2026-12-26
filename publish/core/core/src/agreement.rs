@@ -357,9 +357,9 @@ impl Agreement {
             let Some(m) = self.found(&list[i].text, true, look) else {
                 break;
             };
-            let genitive = m.genitive;
+            let possessor = m.genitive && !self.words.iter().any(|row| row.contains(&m.stem));
             modifiers.push((i, m));
-            if genitive {
+            if possessor {
                 break;
             }
         }

@@ -442,4 +442,4 @@ User answers (26 Dec 2026): Sanskrit adjectives (the -शील ones) never shor
 - 155 ॲ roots remain, not 157: with one spelling, ॲकॅडमीने and ॲक्टिव्हिटीचा are inflected forms of ॲकॅडमी and ॲक्टिव्हिटी and leave the list like any inflected form.
 - `genders.tsv` is a hand-written pack file (licence header, `# version = N`); `pack-build.py` now ships only the TOML files of a pack's top level, so build sources stay out of the built pack.
 - Regular plurals for the reviewed m.sg and n.sg nouns: -ा → -े (-्या → -े, but -य्या → -य्ये: बिबट्या → बिबटे, खवय्या → खवय्ये), consonant neuters + -े, other masculines and the milestone's one-form list keep their form for the plural. Place names (ऑस्ट्रेलिया, कॅनडा, कोरिया, बुलढाणा, मराठवाडा, रशिया, लोणावळा, सातारा) and the abstract -पणा nouns get no plural: their -पणे form is an adverb (शांतपणे), which must not count as a noun.
-
+- Agreement: a possessive whose stem is one of the layout's agreement words (त्याचा from त्या) is a determiner, like माझा, so the handshake walks on past it to तो; other possessives (बहिणीचा) still end the walk, since the words before them belong to the possessor.
