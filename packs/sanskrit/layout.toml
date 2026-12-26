@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 7
+version = 8
 format_version = 1
 
 [layout]
@@ -820,3 +820,10 @@ rules = [
 [physical]
 source = "screens"
 file = "physical.toml"
+
+[agreement]
+subject = [1, 2, 3]
+nominal = 24
+verbs = 28
+block = 9
+numbers = 3

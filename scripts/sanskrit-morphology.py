@@ -267,6 +267,7 @@ PREFIXES = [
 
 AUGMENT = {"अ": "आ", "आ": "आ", "इ": "ऐ", "ई": "ऐ", "उ": "औ", "ऊ": "औ", "ऋ": "आर्", "ए": "ऐ", "ओ": "औ"}
 MIN_COUNT = 2
+PERSONS = {"asmad": 2, "yushmad": 1}
 MAX_WORDS = 300000
 
 
@@ -614,6 +615,11 @@ def main(conllu_dir, out_dir):
         lines.append(f'name = "{name}"')
         if prefixed:
             lines.append("prefixed = true")
+        gender = next((p for p in name.split("-")[1:] if p in ("m", "n", "f")), None)
+        if gender and not prefixed:
+            lines.append(f'gender = "{gender}"')
+        if name in PERSONS:
+            lines.append(f"person = {PERSONS[name]}")
         if name in switch:
             lines.append(f'switch = "{switch[name]}"')
         lines.append(f"nominal = {'true' if nominal else 'false'}")

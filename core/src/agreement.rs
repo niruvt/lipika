@@ -37,6 +37,25 @@ pub struct Agreement {
     pub endings: Vec<Vec<String>>,
     pub agents: Vec<String>,
     pub breaks: Vec<String>,
+    pub postpositions: Vec<String>,
+    pub verb_first: bool,
+    pub paradigm: Option<Paradigm>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Paradigm {
+    pub subject: Vec<usize>,
+    pub nominal: usize,
+    pub verbs: usize,
+    pub block: usize,
+    pub numbers: usize,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Span {
+    pub start: usize,
+    pub end: usize,
+    pub text: String,
 }
 
 pub struct Lookup<'a> {
@@ -110,6 +129,33 @@ impl Agreement {
     }
 
     fn agrees(&self, word: &str, column: usize, look: &Lookup) -> Option<(String, bool)> {
+        let lower = word.to_lowercase();
+        let (new, genitive) = self.agrees_lower(&lower, column, look)?;
+        let capital = word.chars().next().is_some_and(char::is_uppercase);
+        if capital && lower != word {
+            let mut chars = new.chars();
+            let first: String = chars
+                .next()
+                .map(|c| c.to_uppercase().collect())
+                .unwrap_or_default();
+            return Some((format!("{first}{}", chars.as_str()), genitive));
+        }
+        Some((new, genitive))
+    }
+
+    fn agrees_lower(&self, word: &str, column: usize, look: &Lookup) -> Option<(String, bool)> {
+        if self
+            .agents
+            .iter()
+            .chain(&self.postpositions)
+            .any(|a| a == word)
+            && !self
+                .genitives
+                .iter()
+                .any(|row| row.iter().any(|m| m == word))
+        {
+            return None;
+        }
         for row in &self.words {
             if row.iter().any(|m| m == word) {
                 return Some((row.get(column)?.clone(), false));
@@ -151,7 +197,43 @@ impl Agreement {
             && self
                 .agents
                 .iter()
-                .any(|a| word.len() > a.len() && word.ends_with(a.as_str()))
+                .any(|a| word == a || (word.len() > a.len() && word.ends_with(a.as_str())))
+    }
+
+    pub fn clause(&self, text: &str, cursor: usize) -> Option<(Vec<Span>, usize)> {
+        let list = tokens(text);
+        let at = list.iter().position(|t| t.end == cursor)?;
+        let (first, last) = self.bounds(&list, at);
+        let spans = list[first..=last]
+            .iter()
+            .map(|t| Span {
+                start: t.start,
+                end: t.end,
+                text: t.text.clone(),
+            })
+            .collect();
+        Some((spans, at - first))
+    }
+
+    fn bounds(&self, list: &[Token], at: usize) -> (usize, usize) {
+        let boundary = |t: &Token| self.breaks.contains(&t.text);
+        let mut first = at;
+        while first > 0
+            && !list[first - 1].closes
+            && !list[first].opens
+            && !boundary(&list[first - 1])
+        {
+            first -= 1;
+        }
+        let mut last = at;
+        while !list[last].closes
+            && last + 1 < list.len()
+            && !list[last + 1].opens
+            && !boundary(&list[last + 1])
+        {
+            last += 1;
+        }
+        (first, last)
     }
 
     pub fn changes(&self, text: &str, cursor: usize, look: &Lookup) -> Vec<Change> {
@@ -200,13 +282,23 @@ impl Agreement {
                 break;
             }
         }
-        let noun = |i: usize| !(look.values)(&list[i].text).is_empty();
+        let marked = |i: usize| i < last && self.postpositions.contains(&list[i + 1].text);
+        let noun = |i: usize| !(look.values)(&list[i].text).is_empty() && !marked(i);
         let agent = (first..=last).find(|&i| self.agent(&list[i].text, look));
         let head = match agent {
             Some(a) => (a + 1..=last).find(|&i| noun(i)),
             None => (first..=last).find(|&i| noun(i)),
         };
-        if head == Some(at) {
+        if head == Some(at) && self.verb_first {
+            if let Some(t) = list[at + 1..=last]
+                .iter()
+                .find(|t| self.agrees(&t.text, column, look).is_some())
+            {
+                if let Some((new, _)) = self.agrees(&t.text, column, look) {
+                    push(t, new);
+                }
+            }
+        } else if head == Some(at) {
             let after = (at..=last).filter(|&i| noun(i)).max().unwrap_or(at);
             for t in &list[after + 1..=last] {
                 if let Some((new, _)) = self.agrees(&t.text, column, look) {

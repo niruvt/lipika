@@ -29,10 +29,18 @@
 // License, version 3 or (at your option) any later version, as stated above.
 use lipika_core::engine::*;
 use lipika_core::layout::{WordFormat, WordRole};
+use lipika_core::text::nfc;
 
 const ONE: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\"]\n";
 const MARATHI: &[u8] = include_bytes!("../../packs/marathi/layout.toml");
 const AGREEMENT: &[u8] = include_bytes!("../../packs/marathi/imported/mr-agreement.tsv.gz");
+const HINDI: &[u8] = include_bytes!("../../packs/hindi/layout.toml");
+const HINDI_AGREEMENT: &[u8] = include_bytes!("../../packs/hindi/imported/hi-agreement.tsv.gz");
+const ENGLISH: &[u8] = include_bytes!("../../packs/english/layout.toml");
+const ENGLISH_AGREEMENT: &[u8] = include_bytes!("../../packs/english/imported/en-agreement.tsv.gz");
+const SANSKRIT: &[u8] = include_bytes!("../../packs/sanskrit/layout.toml");
+const SANSKRIT_MORPHOLOGY: &[u8] =
+    include_bytes!("../../packs/sanskrit/imported/sa-morphology.toml.gz");
 const ROW: usize = 12;
 const KEY_SIZE: f32 = 100.0;
 const OFFSET: f32 = 100.0;
@@ -162,4 +170,91 @@ fn pressing_again_puts_the_words_back() {
         agreed("रामचा बहीण", " भलता देखणा होता", 2),
         "रामचा बहीण| भलता देखणा होता"
     );
+}
+
+fn other(id: &str, layout: &[u8], role: WordRole, format: WordFormat, data: &[u8]) -> Engine {
+    let manifest = format!("format_version = 1\nlayouts = [\"{id}.toml\"]\n");
+    let mut e = match Engine::new(manifest.as_bytes(), &[layout], b"format_version = 1\n") {
+        Ok(e) => e,
+        Err(errors) => panic!("engine rejected: {errors:?}"),
+    };
+    e.add_word_source(id, format, role, data).expect("source");
+    e
+}
+
+fn by_event(mut e: Engine, before: &str, after: &str) -> String {
+    context(&mut e, before, after);
+    let (mut b, mut a) = (before.to_string(), after.to_string());
+    for action in e.handle_event(Event::Agree) {
+        match action {
+            Action::DeleteBefore(gone) => b.truncate(b.len() - gone.len()),
+            Action::Commit(new) => b.push_str(&new),
+            Action::ReplaceAfter { gone, text } => a = format!("{text}{}", &a[gone.len()..]),
+            _ => {}
+        }
+    }
+    format!("{b}|{a}")
+}
+
+fn hindi(before: &str, after: &str) -> String {
+    let e = other(
+        "hindi",
+        HINDI,
+        WordRole::Agreement,
+        WordFormat::Tsv,
+        HINDI_AGREEMENT,
+    );
+    nfc(&by_event(e, &nfc(before), &nfc(after)))
+}
+
+fn english(before: &str, after: &str) -> String {
+    let e = other(
+        "english",
+        ENGLISH,
+        WordRole::Agreement,
+        WordFormat::Tsv,
+        ENGLISH_AGREEMENT,
+    );
+    by_event(e, before, after)
+}
+
+fn sanskrit(before: &str, after: &str) -> String {
+    let e = other(
+        "sanskrit",
+        SANSKRIT,
+        WordRole::Morphology,
+        WordFormat::Toml,
+        SANSKRIT_MORPHOLOGY,
+    );
+    nfc(&by_event(e, &nfc(before), &nfc(after)))
+}
+
+#[test]
+fn hindi_genitives_adjectives_and_verbs_follow_the_noun() {
+    assert_eq!(
+        hindi("राम की भाई", " बहुत अच्छी थी"),
+        nfc("राम का भाई| बहुत अच्छा था")
+    );
+    assert_eq!(hindi("मेरी किताब", ""), nfc("मेरी किताब|"));
+    assert_eq!(hindi("मेरा किताब", " अच्छा है"), nfc("मेरी किताब| अच्छी है"));
+}
+
+#[test]
+fn hindi_with_ne_the_verb_follows_the_object() {
+    assert_eq!(hindi("राम ने किताब", " पढ़ा"), nfc("राम ने किताब| पढ़ी"));
+}
+
+#[test]
+fn english_verbs_follow_the_pronoun() {
+    assert_eq!(english("he", " ask what I want"), "he| asks what I want");
+    assert_eq!(english("he asks what I", " wants"), "he asks what I| want");
+    assert_eq!(english("They", " is here"), "They| are here");
+    assert_eq!(english("she", " try and I watch"), "she| tries and I watch");
+}
+
+#[test]
+fn sanskrit_agreement_follows_case_number_and_person() {
+    assert_eq!(sanskrit("रामौ", " गच्छति"), nfc("रामौ| गच्छतः"));
+    assert_eq!(sanskrit("अहम्", " गच्छति"), nfc("अहम्| गच्छामि"));
+    assert_eq!(sanskrit("सः बालिका", ""), nfc("सा बालिका|"));
 }

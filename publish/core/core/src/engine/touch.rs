@@ -415,7 +415,7 @@ impl Engine {
         None
     }
 
-    fn agree(&mut self) -> Vec<Action> {
+    pub(crate) fn agree(&mut self) -> Vec<Action> {
         let Some(agreement) = self.layout().inflection.agreement.clone() else {
             return Vec::new();
         };
@@ -437,15 +437,41 @@ impl Engine {
                 let Some(lexicon) = self.lexicons.get(&self.layout().id) else {
                     return Vec::new();
                 };
-                let values = |w: &str| lexicon.agreement_values(w);
-                let listed = |w: &str| lexicon.agreement_listed(w);
+                let values = |w: &str| {
+                    let found = lexicon.agreement_values(w);
+                    if found.is_empty() {
+                        lexicon.agreement_values(&w.to_lowercase())
+                    } else {
+                        found
+                    }
+                };
+                let listed = |w: &str| {
+                    lexicon.agreement_listed(w) || lexicon.agreement_listed(&w.to_lowercase())
+                };
                 let look = crate::agreement::Lookup {
                     values: &values,
                     listed: &listed,
                 };
                 let cursor = before.len();
                 let text = format!("{before}{after}");
-                let changes = agreement.changes(&text, cursor, &look);
+                let changes = match &agreement.paradigm {
+                    Some(conf) => agreement
+                        .clause(&text, cursor)
+                        .map(|(spans, head)| {
+                            let words: Vec<String> = spans.iter().map(|s| s.text.clone()).collect();
+                            lexicon
+                                .paradigm_agreement(&words, head, conf)
+                                .into_iter()
+                                .map(|(i, text)| crate::agreement::Change {
+                                    start: spans[i].start,
+                                    end: spans[i].end,
+                                    text,
+                                })
+                                .collect::<Vec<_>>()
+                        })
+                        .unwrap_or_default(),
+                    None => agreement.changes(&text, cursor, &look),
+                };
                 if changes.is_empty() {
                     return Vec::new();
                 }

@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 18
+version = 19
 
 [placement.hindi]
 main_grid = "indic_main"
@@ -41,7 +41,7 @@ main_slots = { "36" = { x = 0.221, w = 0.116 }, "37" = { x = 0.337, w = 0.116 },
 
 [placement.hindi.screens.inflections]
 grid = "inflect"
-slots = { "o1" = "+े", "o2" = "+ों", "o3" = "+ाओं", "o4" = "+ियों", "o5" = "+ुओं", "o6" = "+ें", "o7" = "+एँ", "o8" = "+ियाँ", "@string/backspace" = "bksp", "s1" = "+का", "s2" = "+के", "s3" = "+की", "s4" = "+को", "s5" = "+से", "s6" = "+में", "s7" = "+पर", "s8" = "+तक", "s9" = "+ने", "s10" = "+के लिए", "s11" = "+के साथ", "s12" = "+के बाद", "s13" = "+के पास", "s14" = "+के बारे में", "s15" = "+की तरह", "s16" = "+के बिना", "s17" = "+के अंदर", "s18" = "+के ऊपर", "s19" = "+के नीचे", "s20" = "+के पीछे", "s21" = "+के सामने", "s22" = "+के बीच", "s23" = "+की ओर", "s24" = "+के द्वारा", "s25" = "+के कारण", "s26" = "+के अलावा", "s27" = "+से पहले", "s28" = "+वाला", "s29" = "+वाली", "s30" = "+वाले", "s31" = "+ही", "s32" = "+भी", "s33" = "+तो", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "o1" = "+े", "o2" = "+ों", "o3" = "+ाओं", "o4" = "+ियों", "o5" = "+ुओं", "o6" = "+ें", "o7" = "+एँ", "o8" = "+ियाँ", "@string/backspace" = "bksp", "s1" = "+का", "s2" = "+के", "s3" = "+की", "s4" = "+को", "s5" = "+से", "s6" = "+में", "s7" = "+पर", "s8" = "+तक", "s9" = "+ने", "s10" = "+के लिए", "s11" = "+के साथ", "s12" = "+के बाद", "s13" = "+के पास", "s14" = "+के बारे में", "s15" = "+की तरह", "s16" = "+के बिना", "s17" = "+के अंदर", "s18" = "+के ऊपर", "s19" = "+के नीचे", "s20" = "+के पीछे", "s21" = "+के सामने", "s22" = "+के बीच", "s23" = "+की ओर", "s24" = "+के द्वारा", "s25" = "+के कारण", "s26" = "+के अलावा", "s27" = "+से पहले", "s28" = "+वाला", "s29" = "+वाली", "s30" = "+वाले", "s31" = "+ही", "s32" = "+भी", "s33" = "+तो", "s34" = "agree", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.hindi.screens.math]
 grid = "numpad_center"

@@ -116,6 +116,7 @@ pub fn state(s: &State) -> Value {
         "suggestions": suggestions,
         "emoji_enabled": s.emoji_enabled,
         "layout_count": s.layout_count,
+        "agreement": s.agreement,
         "stray": s.stray.as_ref().map(|t| json!({ "kind": t.kind, "count": t.count, "count_label": t.count_label })),
         "paradigm": s.paradigm,
         "quote_labels": s

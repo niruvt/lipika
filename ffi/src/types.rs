@@ -55,6 +55,7 @@ pub const LP_EVENT_CONVERSION_RESIZE: u32 = 20;
 pub const LP_EVENT_CONTEXT_AFTER: u32 = 21;
 pub const LP_EVENT_REMOVE_STRAY_SPACE: u32 = 22;
 pub const LP_EVENT_RESET_SCREEN: u32 = 23;
+pub const LP_EVENT_AGREE: u32 = 24;
 
 pub const LP_PHYS_CODE: u32 = 0;
 pub const LP_PHYS_CHAR: u32 = 1;
@@ -366,6 +367,7 @@ pub(crate) unsafe fn event(e: &LpEvent) -> Result<Event, Bad> {
         },
         LP_EVENT_REMOVE_STRAY_SPACE => Event::RemoveStraySpace,
         LP_EVENT_RESET_SCREEN => Event::ResetScreen,
+        LP_EVENT_AGREE => Event::Agree,
         LP_EVENT_PICK_SUGGESTION => Event::PickSuggestion {
             index: small(e.index, "index")?,
             t: e.t,

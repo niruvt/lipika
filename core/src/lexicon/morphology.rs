@@ -53,6 +53,8 @@ pub struct Morphology {
     paradigms: Vec<(String, Vec<String>)>,
     switch: Vec<Option<usize>>,
     prefixed: Vec<bool>,
+    genders: Vec<Option<String>>,
+    persons: Vec<usize>,
     prefixes: Vec<Prefix>,
     suffixes: Vec<String>,
     obliques: BTreeMap<String, String>,
@@ -108,6 +110,14 @@ impl Morphology {
             out.names.push((name.to_string(), nominal));
             out.prefixed
                 .push(t.get("prefixed").and_then(Value::as_bool).unwrap_or(false));
+            out.genders
+                .push(t.get("gender").and_then(Value::as_str).map(str::to_string));
+            out.persons.push(
+                t.get("person")
+                    .and_then(Value::as_integer)
+                    .and_then(|n| usize::try_from(n).ok())
+                    .unwrap_or(0),
+            );
             out.paradigms.push((String::new(), Vec::new()));
             switch_names.push(t.get("switch").and_then(Value::as_str).map(str::to_string));
             index.insert(name.to_string(), at);
@@ -458,6 +468,75 @@ impl Morphology {
             next = self.switch.get(next).copied().flatten()?;
         }
         None
+    }
+
+    fn regendered(&self, found: &Found, gender: &str) -> Option<String> {
+        let (class, stem, cell, prefixes) = found;
+        let cell = (*cell)?;
+        let listed = self.stems.get(stem)?;
+        let mut next = self.switch.get(*class).copied().flatten()?;
+        for _ in 0..self.switch.len() {
+            if next == *class {
+                return None;
+            }
+            if listed.contains(&next) && self.genders[next].as_deref() == Some(gender) {
+                let form = self.form(stem, next, cell, prefixes);
+                return (!form.is_empty()).then_some(form);
+            }
+            next = self.switch.get(next).copied().flatten()?;
+        }
+        None
+    }
+
+    pub fn agree(
+        &self,
+        words: &[String],
+        head: usize,
+        conf: &crate::agreement::Paradigm,
+    ) -> Vec<(usize, String)> {
+        let Some(found) = words.get(head).and_then(|w| self.found(w, None)) else {
+            return Vec::new();
+        };
+        let (class, _, Some(cell), _) = &found else {
+            return Vec::new();
+        };
+        if *cell >= conf.nominal {
+            return Vec::new();
+        }
+        let gender = self.genders[*class].clone();
+        let subject = conf.subject.iter().position(|c| c == cell);
+        let person = self.persons[*class];
+        let mut out = Vec::new();
+        for (i, word) in words.iter().enumerate() {
+            if i == head {
+                continue;
+            }
+            let Some(other) = self.found(word, None) else {
+                continue;
+            };
+            let Some(k) = other.2 else {
+                continue;
+            };
+            let new = if k == *cell {
+                match (&gender, &self.genders[other.0]) {
+                    (Some(g), Some(h)) if g != h => self.regendered(&other, g),
+                    _ => None,
+                }
+            } else if k >= conf.verbs && conf.block > 0 {
+                subject.and_then(|n| {
+                    let block = (k - conf.verbs) / conf.block;
+                    let target = conf.verbs + block * conf.block + person * conf.numbers + n;
+                    let form = self.form(&other.1, other.0, target, &other.3);
+                    (!form.is_empty()).then_some(form)
+                })
+            } else {
+                None
+            };
+            if let Some(new) = new.filter(|n| text::nfc(n) != text::nfc(word)) {
+                out.push((i, new));
+            }
+        }
+        out
     }
 
     pub fn lemma(&self, word: &str) -> Option<Lemma> {

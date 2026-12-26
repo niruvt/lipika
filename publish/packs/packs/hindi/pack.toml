@@ -30,7 +30,7 @@
 
 id = "hindi"
 name = "हिंदी"
-version = 18
+version = 19
 licence = "GPL-3.0-or-later"
 
 [[imported]]
@@ -67,6 +67,12 @@ source = "Enhanced InScript keyboard layout (IS 16350:2016) as the inscript2 key
 path = "hi-bigrams.tsv.gz"
 licence = "CC0-1.0"
 source = "IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/IndicCorpV2), data/hi-1.txt, first 2,000,000 lines; adjacent word pairs (ICU word breaks), the 30,000 commonest seen at least 3 times, counted by scripts/ngrams.py"
+
+[[imported]]
+path = "hi-agreement.tsv.gz"
+licence = "GPL-3.0-only"
+source = "Derived by scripts/hindi-agreement.py: noun forms with gender and number from Apertium Hindi (https://github.com/apertium/apertium-hin, commit ddabfe2, apertium-hin.hin.dix, nominative cells); forms that agree (marked *): Apertium's variable adjectives, habitual and perfective forms generated from its verbs, words of hi-bigrams.tsv.gz whose -ी and -े forms also exist, and a short hand-written list; gzip-compressed"
+notes = "GPL-3.0 as published in Apertium Hindi (file COPYING), with material from hi-bigrams.tsv.gz"
 
 [[imported]]
 path = "hi-stems.tsv.gz"

@@ -309,6 +309,7 @@ fn read_event(v: &Value) -> Option<Event> {
             has_selection: v.get("selection").and_then(Value::as_bool).unwrap_or(false),
         },
         "dismiss" => Event::Dismiss { t },
+        "agree" => Event::Agree,
         "day" => Event::SetDay {
             day: whole(v, "day")? as u32,
         },

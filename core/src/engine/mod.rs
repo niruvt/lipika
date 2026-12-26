@@ -232,6 +232,7 @@ pub enum Event {
         after_cursor: String,
     },
     RemoveStraySpace,
+    Agree,
     ResetScreen,
     PickSuggestion {
         index: u8,
@@ -539,6 +540,7 @@ impl Engine {
             conversion: self.conversion_state(),
             stray: self.stray_state(),
             paradigm: self.paradigm_state(),
+            agreement: self.layout().inflection.agreement.is_some(),
             quote_labels: ["'", "\""]
                 .iter()
                 .map(|k| (k.to_string(), self.next_quote(k)))
@@ -748,6 +750,7 @@ impl Engine {
             Event::Context { .. }
                 | Event::ContextAfter { .. }
                 | Event::RemoveStraySpace
+                | Event::Agree
                 | Event::ResetScreen
                 | Event::PickSuggestion { .. }
                 | Event::SetGeometry { .. }
@@ -769,6 +772,7 @@ impl Engine {
                 Event::Context { .. }
                     | Event::ContextAfter { .. }
                     | Event::RemoveStraySpace
+                    | Event::Agree
                     | Event::ResetScreen
                     | Event::PickSuggestion { .. }
                     | Event::SetGeometry { .. }
@@ -1509,6 +1513,13 @@ impl Engine {
                 }
             }
             Event::RemoveStraySpace => self.remove_stray_space(),
+            Event::Agree => {
+                let mut out = self.agree();
+                if !out.is_empty() {
+                    out.push(Action::StateChanged);
+                }
+                out
+            }
             Event::ResetScreen => {
                 let mut out = self.reset_layout_state();
                 self.emoji_view = None;

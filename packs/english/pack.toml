@@ -30,8 +30,13 @@
 
 id = "english"
 name = "English"
-version = 10
+version = 11
 licence = "GPL-3.0-or-later"
+
+[[imported]]
+path = "en-agreement.tsv.gz"
+licence = "CC-BY-SA-4.0"
+source = "Derived by scripts/english-agreement.py: the personal pronouns with their person and number, and the verbs of en-freq.txt.gz (words whose -s and -ed forms also occur there, without modals) plus a short hand-written list; gzip-compressed"
 
 [[imported]]
 path = "en-freq.txt.gz"

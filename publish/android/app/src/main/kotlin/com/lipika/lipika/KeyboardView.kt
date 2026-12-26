@@ -108,6 +108,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val clipPanel = ClipPanel(this, host)
     private val settingsIcon = ContextCompat.getDrawable(context, R.drawable.ic_bar_settings)?.mutate()
     private val clipboardIcon = ContextCompat.getDrawable(context, R.drawable.ic_bar_clipboard)?.mutate()
+    private val agreeIcon = ContextCompat.getDrawable(context, R.drawable.ic_key_agree)?.mutate()
     private val emojiPanel = EmojiPanel(this)
     private val mathPanel = MathPanel(this)
     private var mathRect: RectF? = null
@@ -702,6 +703,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val inset = height * ICON_INSET
         val tint = theme.textOn(theme.background)
         val entries = listOfNotNull(
+            agreeIcon?.let { it to { agree() } }.takeIf { state?.optBoolean("agreement") == true },
             clipboardIcon?.let { it to { openClipboard() } }.takeIf { Prefs.clipboard(context) },
             settingsIcon?.let { it to { host.openSettings() } },
         )
@@ -714,6 +716,15 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             tools.add(rect to action)
         }
         return cell * entries.size
+    }
+
+    private fun agree() {
+        val engine = host.engine ?: return
+        try {
+            host.apply(engine.agree())
+        } catch (e: CoreException) {
+            host.report(e)
+        }
     }
 
     private fun openClipboard() {
@@ -811,7 +822,20 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             textPaint.color = if (key.action.isNotEmpty()) theme.textOn(theme.neutral) else theme.textOn(fill)
             val bigIcon = key.action == "emoji" || (key.action == "enter" && enterLabel.isEmpty())
             textPaint.isFakeBoldText = bigIcon
-            drawKeyLabel(canvas, key.label, edge, if (bigIcon) BIG_ICON else 1f)
+            val icon = agreeIcon.takeIf { key.id == AGREE_KEY }
+            if (icon != null) {
+                val side = minOf(edge.width(), edge.height()) * (1f - 2 * ICON_INSET)
+                icon.setTint(textPaint.color)
+                icon.setBounds(
+                    (edge.centerX() - side / 2).toInt(),
+                    (edge.centerY() - side / 2).toInt(),
+                    (edge.centerX() + side / 2).toInt(),
+                    (edge.centerY() + side / 2).toInt(),
+                )
+                icon.draw(canvas)
+            } else {
+                drawKeyLabel(canvas, key.label, edge, if (bigIcon) BIG_ICON else 1f)
+            }
             textPaint.isFakeBoldText = false
         }
         drawTrail(canvas)
@@ -944,6 +968,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val FALLBACK_HEIGHT = 0.4f
         private const val STRIP_DP = 40f
         private const val ICON_INSET = 0.25f
+        private const val AGREE_KEY = "agree"
         private const val STRIP_SP = 16f
         private const val STRIP_INDIC_SP = 17f
         private const val CELL_PAD_DP = 10f

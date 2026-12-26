@@ -758,6 +758,45 @@ impl Parser {
         let values = list(self, "values");
         let agents = list(self, "agents");
         let breaks = list(self, "breaks");
+        let postpositions = list(self, "postpositions");
+        let verb_first = match opt_str(t, "order", base, &mut self.d).as_deref() {
+            None | Some("sov") => false,
+            Some("svo") => true,
+            Some(other) => {
+                self.d.error(invalid_value(join(base, "order"), other));
+                false
+            }
+        };
+        let number = |p: &mut Self, field: &str| {
+            opt_int(t, field, base, &mut p.d).and_then(|n| usize::try_from(n).ok())
+        };
+        let subject: Vec<usize> = opt_array(t, "subject", base, &mut self.d)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+            .iter()
+            .filter_map(|v| v.as_integer().and_then(|n| usize::try_from(n).ok()))
+            .filter(|&n| n > 0)
+            .map(|n| n - 1)
+            .collect();
+        let paradigm = match (
+            number(self, "nominal"),
+            number(self, "verbs"),
+            number(self, "block"),
+            number(self, "numbers"),
+        ) {
+            (Some(nominal), Some(verbs), Some(block), Some(numbers))
+                if verbs > 0 && numbers > 0 =>
+            {
+                Some(crate::agreement::Paradigm {
+                    subject,
+                    nominal,
+                    verbs: verbs - 1,
+                    block,
+                    numbers,
+                })
+            }
+            _ => None,
+        };
         let words = self.rows(t, "words", base);
         let genitives = self.rows(t, "genitives", base);
         let suffixes = self.rows(t, "suffixes", base);
@@ -783,6 +822,9 @@ impl Parser {
             endings,
             agents,
             breaks,
+            postpositions,
+            verb_first,
+            paradigm,
         };
         (Some(agreement), label)
     }

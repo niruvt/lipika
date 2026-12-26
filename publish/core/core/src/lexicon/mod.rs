@@ -172,6 +172,18 @@ impl Lexicon {
         self.morphology.as_ref()?.switched(word, chosen)
     }
 
+    pub fn paradigm_agreement(
+        &self,
+        words: &[String],
+        head: usize,
+        conf: &crate::agreement::Paradigm,
+    ) -> Vec<(usize, String)> {
+        self.morphology
+            .as_ref()
+            .map(|m| m.agree(words, head, conf))
+            .unwrap_or_default()
+    }
+
     pub fn agreement_values(&self, word: &str) -> Vec<String> {
         self.agreement
             .get(word)

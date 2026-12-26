@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 18
+version = 19
 format_version = 1
 
 [layout]
@@ -38,7 +38,7 @@ short_name = "हि"
 display_names = { en = "Hindi" }
 script = "Deva"
 languages = ["hi"]
-word_sources = [{ file = "hi-hunspell.dic.gz", format = "hunspell", role = "words" }, { file = "hi-bigrams.tsv.gz", format = "ngram", role = "ngrams" }, { file = "hi-stems.tsv.gz", format = "tsv", role = "stems" }]
+word_sources = [{ file = "hi-hunspell.dic.gz", format = "hunspell", role = "words" }, { file = "hi-bigrams.tsv.gz", format = "ngram", role = "ngrams" }, { file = "hi-stems.tsv.gz", format = "tsv", role = "stems" }, { file = "hi-agreement.tsv.gz", format = "tsv", role = "agreement" }]
 direction = "ltr"
 swipe_allowed = false
 
@@ -246,7 +246,7 @@ opens = { screen = "indic", return = "stay" }
 keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ॅ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॉ", "@'", "ष", "स", "ह", "क्ष", "@inflections", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@नुक्ता", "प्र", "@ॲ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.inflections]
-keys = ["@+े", "@+ों", "@+ाओं", "@+ियों", "@+ुओं", "@+ें", "@+एँ", "@+ियाँ", "@bksp", "@+का", "@+के", "@+की", "@+को", "@+से", "@+में", "@+पर", "@+तक", "@+ने", "@+के लिए", "@+के साथ", "@+के बाद", "@+के पास", "@+के बारे में", "@+की तरह", "@+के बिना", "@+के अंदर", "@+के ऊपर", "@+के नीचे", "@+के पीछे", "@+के सामने", "@+के बीच", "@+की ओर", "@+के द्वारा", "@+के कारण", "@+के अलावा", "@+से पहले", "@+वाला", "@+वाली", "@+वाले", "@+ही", "@+भी", "@+तो", "@totext", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@+े", "@+ों", "@+ाओं", "@+ियों", "@+ुओं", "@+ें", "@+एँ", "@+ियाँ", "@bksp", "@+का", "@+के", "@+की", "@+को", "@+से", "@+में", "@+पर", "@+तक", "@+ने", "@+के लिए", "@+के साथ", "@+के बाद", "@+के पास", "@+के बारे में", "@+की तरह", "@+के बिना", "@+के अंदर", "@+के ऊपर", "@+के नीचे", "@+के पीछे", "@+के सामने", "@+के बीच", "@+की ओर", "@+के द्वारा", "@+के कारण", "@+के अलावा", "@+से पहले", "@+वाला", "@+वाली", "@+वाले", "@+ही", "@+भी", "@+तो", "@agree", "@totext", "@previous", "@globe", "@emoji", "@space", "@enter"]
 swipeable = false
 array = false
 
@@ -314,3 +314,14 @@ separate = true
 [physical]
 source = "screens"
 file = "physical.toml"
+
+[agreement]
+key = "अन्विति"
+values = ["m.sg", "f.sg", "m.pl", "f.pl"]
+words = [["था", "थी", "थे", "थीं"], ["है", "है", "हैं", "हैं"], ["हुआ", "हुई", "हुए", "हुईं"], ["गया", "गई", "गए", "गईं"], ["दिया", "दी", "दिए", "दीं"], ["लिया", "ली", "लिए", "लीं"], ["यह", "यह", "ये", "ये"], ["वह", "वह", "वे", "वे"]]
+genitives = [["का", "की", "के", "की"]]
+suffixes = [["वाला", "वाली", "वाले", "वाली"]]
+endings = [["या", "ई", "ए", "ईं"], ["ा", "ी", "े", "ी"]]
+agents = ["ने"]
+postpositions = ["ने", "को", "से", "में", "पर", "तक", "का", "की", "के"]
+breaks = ["कि", "लेकिन", "क्योंकि", "इसलिए", "परंतु", "किंतु"]

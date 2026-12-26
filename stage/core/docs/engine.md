@@ -129,6 +129,7 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 | `Context` | The user enters a text field, moves the cursor or changes the text some other way. |
 | `ContextAfter` | Right after `Context`: the text after the cursor, so stray spaces there can be found. |
 | `RemoveStraySpace` | The user tapped the stray-space marker. |
+| `Agree` | The user tapped the agreement button: make the words around the cursor agree with the word that ends at it. |
 | `ResetScreen` | The user enters a new text field: just before `Context`, to show the letters again if symbols, emoji or a locked screen were open. |
 | `PickSuggestion` | The user taps a suggestion. `index` is its place in the list. |
 | `PickElement` | The user picks from a wheel's elements by some other means, such as a list for screen-reader users. |
@@ -179,6 +180,7 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 | `suggestions` | What to offer, each with a `kind` |
 | `conversion` | The parts of a conversion in progress, and which has focus |
 | `stray` | Present when the text around the cursor has a space that should not be there. `kind` shows the nearest one, such as `␣,`, and `count` says how many there are. `count_label` is the number in the layout's own digits, empty for one. |
+| `agreement` | True when the layout can make words agree (Marathi, Hindi, Sanskrit, English). Show an agreement button (lipika uses a handshake) that sends `Agree`. |
 | `quote_labels` | For the keys `'` and `"`, the character each will type next. Draw it as the key's label. |
 | `paradigm` | While a screen with [paradigm keys](layout.md#paradigm-keys) is open, the forms of the word before the cursor. Draw form *n* as the label of `cell-n`. An empty string, or an empty list, means that the key keeps its own label. |
 | `emoji` | Present while the emoji screen is open. `query` is set while searching, with the matches in `emojis`. If `loaded` is false, call `add_emoji_list`. |
