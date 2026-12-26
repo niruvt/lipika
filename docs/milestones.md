@@ -774,7 +774,7 @@ Only the language's own content is mirrored: letters, digits and the language's 
 
 ## Milestone ML1: Malayalam spelling styles and fonts (user decision, 26 Dec 2026)
 
-Status: in progress
+Status: done
 
 1. **Fonts.** RIT Rachana (regular, bold, italic, bold italic) is Malayalam's default font; RIT Meera New is offered. Done.
 2. **Styles.** Both Malayalam styles are valid and in use; the user picks one and every suggestion follows it, with no duplicates (പരിപ്പു് and പരിപ്പ് are one entry). Deterministic both ways: chillu encoding (atomic ↔ virama + ZWJ) and the au sign (ൗ ↔ ൌ). One way only: samvruthokaram (ു് → ്); the traditional form is shown only where a source attests it. Traditional script (ligatures, detached u signs) is a font matter, not a spelling one: Rachana draws it from the same text. Mechanism in the core, rules in `[[spelling]]` (spec §9.1b), usable by any pack.
@@ -782,7 +782,7 @@ Status: in progress
 
 ## Milestone MO1: morphology in the core, data in the packs (user decision, 26 Dec 2026)
 
-Status: in progress (analyser, Marathi data, learning, root-based next words and corpus reduction done; Marathi pairs to be rebuilt, then a sample for the user to check)
+Status: in progress (analyser, Marathi data, learning, root-based next words and corpus reduction done; Marathi pairs rebuilt by root; a sample for the user to check is next)
 
 Goal: a language-neutral analyser in the core, fed by lists in each pack's TOML, so the work done for Marathi extends to other languages without code.
 1. **Data (TOML, per pack):** paradigm classes, each a list of endings with the stem change they need (strip / add), the obliques and stacking suffixes already in `[inflection]`, a verb class (stem + त, तो, तात, ला, ली, ले, लेला, णार, ायला, ताना, …), and each root's class in the word list. Sources: Apertium Marathi (lexicon from LTRC IIIT Hyderabad, GPL; check its licence files), mr-mtld's lemma table (504 base words, GPL-3.0+) as acceptance tests and for spoken forms.
@@ -802,6 +802,8 @@ Status: done
 6. Only Marathi for now; other languages later.
 
 ## Milestone FX2: fixes from testers (user and friends, 26 Dec 2026)
+
+Status: done
 
 1. **All themes look the same on a friend's phone.** Cause (read): on Android 12+ `Look.colors` replaces each theme's colours with Material dynamic colours seeded through `DynamicColorsOptions.setContentBasedSource`; where content-based seeding is not available (older Android versions), the wallpaper palette is used for every theme, so all themes come out alike, and their own light or dark character is lost too. Fix: only the "system" theme uses dynamic colours; every other theme uses its own colours, or a palette generated from its seed with Material's colour utilities in the app itself, the same on every Android version, keeping the theme's own light or dark surfaces. Test: on Android 12, 13 and 14 profiles, the themes' keyboard colours differ and match their definitions.
 2. **Wheel dividers differ between phones.** Cause (read): `WheelPopup` separates sectors by a 1° angular gap over a fixed light-grey disc (`DIVIDER`, `GAP_DEG`), so the gap's width depends on the wheel's radius (screen and keyboard size) and narrows to nothing at the centre, and its contrast depends on the theme. Fix: draw the dividers as lines of a fixed width in dp (about 1.5 dp, the same on every density and size) from the centre circle to the rim, in a colour derived from the theme with enough contrast against the sectors. Test: divider width in pixels equals 1.5 dp × density for several sizes.
