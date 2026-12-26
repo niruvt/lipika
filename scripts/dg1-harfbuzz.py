@@ -175,7 +175,7 @@ def check(dump, cache):
     for code, items in sorted(broken.items()):
         for typed, result in items[:5]:
             print(f"BROKEN {code}: typed {' '.join(f'{ord(c):04X}' for c in typed)} gives {' '.join(f'{ord(c):04X}' for c in result)}")
-    sys.exit(1 if broken else 0)
+    sys.exit(1 if any(broken.values()) else 0)
 
 
 if __name__ == "__main__":

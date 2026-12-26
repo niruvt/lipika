@@ -30,10 +30,15 @@
 
 id = "lao"
 name = "ລາວ"
-version = 3
+version = 4
 licence = "GPL-3.0-or-later"
 
 [[imported]]
 path = "names-lo.tsv.gz"
 licence = "Unicode-3.0"
 source = "CLDR 49 common/annotations/lo.xml and common/annotationsDerived/lo.xml (https://github.com/unicode-org/cldr, tag release-49), converted by scripts/emoji-names.py"
+
+[[imported]]
+path = "lo-bigrams.tsv.gz"
+licence = "CC-BY-SA-4.0"
+source = "Wikipedia (lo.wikipedia.org) articles, dump 20231101 (https://huggingface.co/datasets/wikimedia/wikipedia, lo configuration), contributions under CC BY-SA 3.0 and 4.0, this adaptation under CC BY-SA 4.0; adjacent word pairs (ICU word breaks), the 30,000 commonest seen at least 3 times, counted by scripts/ngrams.py"

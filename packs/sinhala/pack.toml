@@ -30,7 +30,7 @@
 
 id = "sinhala"
 name = "සිංහල"
-version = 4
+version = 5
 licence = "GPL-3.0-or-later"
 
 [[imported]]
@@ -42,3 +42,8 @@ source = "CLDR 49 common/annotations/si.xml and common/annotationsDerived/si.xml
 path = "si-freq.txt.gz"
 licence = "CC-BY-SA-4.0"
 source = "FrequencyWords (https://github.com/hermitdave/FrequencyWords, Hermit Dave, from OpenSubtitles), commit 525f9b560de45753a5ea01069454e72e9aa541c6, content/2018/si/si_full.txt, words of Sinhala letters only, gzip-compressed"
+
+[[imported]]
+path = "si-bigrams.tsv.gz"
+licence = "CC-BY-SA-4.0"
+source = "Wikipedia (si.wikipedia.org) articles, dump 20231101 (https://huggingface.co/datasets/wikimedia/wikipedia, si configuration), contributions under CC BY-SA 3.0 and 4.0, this adaptation under CC BY-SA 4.0; adjacent word pairs (ICU word breaks), the 30,000 commonest seen at least 3 times, counted by scripts/ngrams.py"

@@ -216,6 +216,7 @@ def run(pack, root):
     if not kept:
         raise SystemExit(f"{pack}: no word pairs")
     out = Path(root) / "packs" / pack / "imported" / f"{locale}-bigrams.tsv.gz"
+    out.parent.mkdir(parents=True, exist_ok=True)
     body = "".join(f"{a} {b}\t{n}\n" for (a, b), n in kept)
     with gzip.GzipFile(out, "wb", mtime=0) as f:
         f.write(body.encode("utf-8"))

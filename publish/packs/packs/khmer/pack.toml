@@ -30,10 +30,15 @@
 
 id = "khmer"
 name = "ខ្មែរ"
-version = 3
+version = 4
 licence = "GPL-3.0-or-later"
 
 [[imported]]
 path = "names-km.tsv.gz"
 licence = "Unicode-3.0"
 source = "CLDR 49 common/annotations/km.xml and common/annotationsDerived/km.xml (https://github.com/unicode-org/cldr, tag release-49), converted by scripts/emoji-names.py"
+
+[[imported]]
+path = "km-bigrams.tsv.gz"
+licence = "CC-BY-SA-4.0"
+source = "Wikipedia (km.wikipedia.org) articles, dump 20231101 (https://huggingface.co/datasets/wikimedia/wikipedia, km configuration), contributions under CC BY-SA 3.0 and 4.0, this adaptation under CC BY-SA 4.0; adjacent word pairs (ICU word breaks), the 30,000 commonest seen at least 3 times, counted by scripts/ngrams.py"

@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 5
+version = 6
 format_version = 1
 
 [layout]
@@ -37,6 +37,7 @@ name = "日本語"
 display_names = { en = "Japanese" }
 script = "Jpan"
 languages = ["ja"]
+word_sources = [{ file = "ja-bigrams.tsv.gz", format = "ngram", role = "ngrams" }]
 direction = "ltr"
 swipe_allowed = false
 conversion = { engine = "lattice", sources = [{ file = "ja-naist-words.txt.gz", format = "lattice_words" }, { file = "ja-naist-matrix.txt.gz", format = "lattice_matrix" }, { file = "ja-skk-jisyo-l.txt.gz", format = "skk" }] }
