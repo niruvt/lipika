@@ -234,6 +234,7 @@ fn exceptional_nouns_take_their_written_stem() {
     assert_eq!(after("अमूक", &["inflections", "+ा", "+ला"]), "अमक्याला");
     assert_eq!(after("पाटील", &["inflections", "+ा", "+चा"]), "पाटलाचा");
     assert_eq!(after("लसूण", &["inflections", "+ा", "+ची"]), "लसणाची");
+    assert_eq!(after("तांदूळ", &["inflections", "+ा", "+चा"]), "तांदळाचा");
 }
 
 #[test]

@@ -785,7 +785,7 @@ Status: done
 
 ## Milestone MO1: morphology in the core, data in the packs (user decision, 26 Dec 2026)
 
-Status: in progress (analyser, Marathi data, learning, root-based next words and corpus reduction done; Marathi pairs rebuilt by root; stems reviewed by the user and checked again, 283 entries)
+Status: in progress (analyser, Marathi data, learning, root-based next words and corpus reduction done; Marathi pairs rebuilt by root; stems reviewed by the user and checked again, 285 entries)
 
 Goal: a language-neutral analyser in the core, fed by lists in each pack's TOML, so the work done for Marathi extends to other languages without code.
 1. **Data (TOML, per pack):** paradigm classes, each a list of endings with the stem change they need (strip / add), the obliques and stacking suffixes already in `[inflection]`, a verb class (stem + त, तो, तात, ला, ली, ले, लेला, णार, ायला, ताना, …), and each root's class in the word list. Sources: Apertium Marathi (lexicon from LTRC IIIT Hyderabad, GPL; check its licence files), mr-mtld's lemma table (504 base words, GPL-3.0+) as acceptance tests and for spoken forms.
