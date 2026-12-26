@@ -587,6 +587,7 @@ impl Engine {
         for (id, lexicon) in loaded.iter_mut() {
             if let Some(layout) = self.layouts.iter().find(|l| &l.id == id) {
                 lexicon.set_spellings(&layout.spellings);
+                lexicon.set_chain(&layout.inflection.keys);
             }
         }
         self.lexicons.extend(loaded);
@@ -649,18 +650,27 @@ impl Engine {
         if end < before.len() {
             return;
         }
-        let word = text::nfc(last);
+        let empty = Lexicon::default();
+        let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
+        let root = |w: &str| {
+            let w = text::nfc(w);
+            lexicon
+                .lemma(&w)
+                .filter(|l| l.nominal)
+                .map_or(w, |l| l.lemma)
+        };
+        let word = root(last);
+        let first = (words.len() >= 2).then(|| root(words[words.len() - 2]));
         let day = self.day;
+        let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
+        let found = lexicon.analyse(&word).into_iter().next();
         self.store.learn_word(&word, day);
         self.unsaved += 1;
-        if words.len() >= 2 {
-            let first = text::nfc(words[words.len() - 2]);
+        if let Some(first) = first {
             self.store.learn_bigram(&first, &word, day);
             self.unsaved += 1;
         }
-        let empty = Lexicon::default();
-        let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
-        if let Some(found) = lexicon.analyse(&word).into_iter().next() {
+        if let Some(found) = found {
             self.store.learn_suffix(&found.stem, &found.ending, day);
             self.store.learn_word(&found.stem, day);
             self.unsaved += 2;

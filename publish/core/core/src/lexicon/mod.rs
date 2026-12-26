@@ -30,6 +30,7 @@
 
 mod compiled;
 pub(crate) mod inflect;
+pub mod morphology;
 pub(crate) mod read;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -75,6 +76,7 @@ pub struct Lexicon {
     ngrams: BTreeMap<Vec<String>, u64>,
     spellings: Vec<Spelling>,
     variants: BTreeMap<String, String>,
+    morphology: Option<morphology::Morphology>,
 }
 
 impl Lexicon {
@@ -138,6 +140,40 @@ impl Lexicon {
         out
     }
 
+    pub fn lemma(&self, word: &str) -> Option<morphology::Lemma> {
+        self.morphology.as_ref()?.lemma(word)
+    }
+
+    pub fn analyses(&self, word: &str) -> Vec<morphology::Lemma> {
+        self.morphology
+            .as_ref()
+            .map(|m| m.analyses(word))
+            .unwrap_or_default()
+    }
+
+    pub(crate) fn set_chain(&mut self, keys: &[(String, crate::layout::Inflect)]) {
+        if let Some(m) = self.morphology.as_mut() {
+            m.set_chain(keys);
+        }
+    }
+
+    pub(crate) fn morphology_source(&self) -> Option<&str> {
+        self.morphology.as_ref().map(morphology::Morphology::source)
+    }
+
+    pub(crate) fn set_morphology(
+        &mut self,
+        source: &str,
+        layout: Option<&Layout>,
+    ) -> Result<(), Vec<Message>> {
+        let mut parsed = morphology::Morphology::parse(source)?;
+        if let Some(layout) = layout {
+            parsed.set_chain(&layout.inflection.keys);
+        }
+        self.morphology = Some(parsed);
+        Ok(())
+    }
+
     pub fn seed(&mut self, layout: &Layout) {
         self.spellings = layout.spellings.clone();
         for spec in &layout.inflection.classes {
@@ -153,6 +189,10 @@ impl Lexicon {
         role: WordRole,
         bytes: &[u8],
     ) -> Result<(), Vec<Message>> {
+        if role == WordRole::Morphology {
+            let source = read::unpack(bytes)?;
+            return self.set_morphology(&source, Some(layout));
+        }
         if role == WordRole::Affixes {
             let source = read::unpack(bytes)?;
             let (mode, classes) = inflect::read_affixes(&source)?;
@@ -222,7 +262,7 @@ impl Lexicon {
                     }
                 }
             }
-            WordRole::Affixes => {}
+            WordRole::Affixes | WordRole::Morphology => {}
             WordRole::Ngrams => {
                 let pairs: Vec<(String, u64)> =
                     entries.into_iter().map(|(e, f, _)| (e, f)).collect();

@@ -372,3 +372,7 @@ User decision: both Malayalam styles stay valid; the user chooses one and sugges
 ## MO1: morphology (26 Dec 2026)
 
 User decision: build the lemmatizer as a core mechanism fed by lists in the packs' TOML, not as Marathi code. The user corrected my example: म्हणाला is not ambiguous, because the noun म्हण takes the oblique म्हणी (म्हणीला); per-root classes resolve such cases.
+
+## MO1: analyser built (26 Dec 2026)
+
+Apertium Marathi (GPL-3.0, COPYING; 959f483) is converted to `imported/mr-morphology.toml.gz`: 95 classes (first inflection level only; clitics are left to the layout's own `[inflection]` suffix lists) and 12,815 stems. On mr-mtld's table (504 base words, 11,973 distinct forms) a Python model of the analyser finds the base word for about 70% of forms, gives another word for about 5% (mostly spelling differences such as अंघोळ/आंघोळ and अंड/अंडे) and keeps about 3% whole as ambiguous (मुलाला: मुल or मुलगा). Learning reduces words of nominal classes to their lemma; verbs are learned as typed, since the inflection screen does not type verb forms.

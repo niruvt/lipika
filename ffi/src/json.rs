@@ -397,6 +397,7 @@ fn format_name(f: WordFormat) -> &'static str {
         WordFormat::Wordnet => "wordnet",
         WordFormat::Corpus => "corpus",
         WordFormat::Ngram => "ngram",
+        WordFormat::Toml => "toml",
     }
 }
 
@@ -406,5 +407,6 @@ fn role_name(r: WordRole) -> &'static str {
         WordRole::Suffixes => "suffixes",
         WordRole::Ngrams => "ngrams",
         WordRole::Affixes => "affixes",
+        WordRole::Morphology => "morphology",
     }
 }

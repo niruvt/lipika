@@ -88,6 +88,7 @@ pub(crate) fn read_entries(format: WordFormat, bytes: &[u8]) -> Result<Entries, 
         WordFormat::Wordnet => plain_entries(wordnet(source)),
         WordFormat::Corpus => plain_entries(corpus(source)),
         WordFormat::Ngram => plain_entries(ngram(source)?),
+        WordFormat::Toml => return Err(syntax("toml", 0)),
     };
     Ok(entries
         .into_iter()

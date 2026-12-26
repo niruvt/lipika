@@ -264,6 +264,7 @@ pub enum WordFormat {
     Wordnet,
     Corpus,
     Ngram,
+    Toml,
 }
 
 impl WordFormat {
@@ -276,6 +277,7 @@ impl WordFormat {
             "wordnet" => Some(Self::Wordnet),
             "corpus" => Some(Self::Corpus),
             "ngram" => Some(Self::Ngram),
+            "toml" => Some(Self::Toml),
             _ => None,
         }
     }
@@ -287,6 +289,7 @@ pub enum WordRole {
     Suffixes,
     Ngrams,
     Affixes,
+    Morphology,
 }
 
 impl WordRole {
@@ -296,6 +299,7 @@ impl WordRole {
             "suffixes" => Some(Self::Suffixes),
             "ngrams" => Some(Self::Ngrams),
             "affixes" => Some(Self::Affixes),
+            "morphology" => Some(Self::Morphology),
             _ => None,
         }
     }

@@ -30,7 +30,7 @@
 
 id = "marathi"
 name = "मराठी"
-version = 18
+version = 19
 licence = "GPL-3.0-or-later"
 
 [[imported]]
@@ -105,3 +105,9 @@ source = "The licence of the Mukta fonts, https://github.com/EkType/Mukta/blob/m
 path = "mr-bigrams.tsv.gz"
 licence = "CC0-1.0"
 source = "IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/IndicCorpV2), data/mr.txt, first 2,000,000 lines; adjacent word pairs (ICU word breaks), the 30,000 commonest seen at least 3 times, counted by scripts/ngrams.py"
+
+[[imported]]
+path = "mr-morphology.toml.gz"
+licence = "GPL-3.0-only"
+source = "Apertium Marathi (https://github.com/apertium/apertium-mar, commit 959f483, 2021-07-19; Francis M. Tyers and others, lexicon from LTRC IIIT Hyderabad), apertium-mar.mar.dix: paradigms (first inflection level, oblique cells marked) and stems, converted by scripts/apertium-morphology.py, gzip-compressed"
+notes = "GPL-3.0 as published in the source repository (file COPYING)"

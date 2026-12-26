@@ -36,7 +36,7 @@ use crate::limits::LEXICON_MAX_ENTRIES;
 use crate::message::{ids, Message};
 
 const MAGIC: &[u8; 4] = b"SCLX";
-const VERSION: u32 = 3;
+const VERSION: u32 = 4;
 
 pub fn compile(lexicons: &BTreeMap<String, Lexicon>) -> Vec<u8> {
     let mut out = MAGIC.to_vec();
@@ -76,6 +76,7 @@ pub fn compile(lexicons: &BTreeMap<String, Lexicon>) -> Vec<u8> {
             }
             put_number(&mut out, *frequency);
         }
+        put_text(&mut out, lexicon.morphology_source().unwrap_or(""));
         put_number(&mut out, lexicon.variants.len() as u64);
         for (folded, variant) in &lexicon.variants {
             put_text(&mut out, folded);
@@ -302,6 +303,7 @@ impl<'a> Reader<'a> {
                 let frequency = self.number()?;
                 ngrams.insert(words, frequency);
             }
+            let morphology = self.text()?;
             let mut variants = BTreeMap::new();
             for _ in 0..self.count()? {
                 let folded = self.text()?;
@@ -316,7 +318,12 @@ impl<'a> Reader<'a> {
                 ngrams,
                 spellings: Vec::new(),
                 variants,
+                morphology: None,
             };
+            let mut lexicon = lexicon;
+            if !morphology.is_empty() {
+                lexicon.set_morphology(&morphology, None).ok()?;
+            }
             lexicons.insert(id, lexicon);
         }
         Some(lexicons)
