@@ -47,6 +47,7 @@ pub struct Morphology {
     longest: usize,
     stems: BTreeMap<String, Vec<usize>>,
     paradigms: Vec<(String, Vec<String>)>,
+    switch: Vec<Option<usize>>,
     suffixes: Vec<String>,
     obliques: BTreeMap<String, String>,
     terminals: Vec<String>,
@@ -87,6 +88,7 @@ impl Morphology {
             .and_then(Value::as_array)
             .ok_or_else(|| invalid("class"))?;
         let mut index: BTreeMap<String, usize> = BTreeMap::new();
+        let mut switch_names: Vec<Option<String>> = Vec::new();
         for class in classes {
             let Some(t) = class.as_table() else {
                 return Err(invalid("class"));
@@ -99,6 +101,7 @@ impl Morphology {
             let at = out.names.len();
             out.names.push((name.to_string(), nominal));
             out.paradigms.push((String::new(), Vec::new()));
+            switch_names.push(t.get("switch").and_then(Value::as_str).map(str::to_string));
             index.insert(name.to_string(), at);
             for ending in t
                 .get("endings")
@@ -126,6 +129,10 @@ impl Morphology {
                 ));
             }
         }
+        out.switch = switch_names
+            .iter()
+            .map(|n| n.as_ref().and_then(|n| index.get(n).copied()))
+            .collect();
         if let Some(stems) = root.get("stems").and_then(Value::as_table) {
             for (stem, list) in stems {
                 let ids: Vec<usize> = strings(Some(list))
@@ -157,7 +164,7 @@ impl Morphology {
                     }
                 }
                 InflectKind::Terminal => self.terminals.push(inflect.add.clone()),
-                InflectKind::Oblique | InflectKind::Cell(_) => {}
+                InflectKind::Oblique | InflectKind::Cell(_) | InflectKind::Switch => {}
             }
         }
     }
@@ -263,14 +270,13 @@ impl Morphology {
         out
     }
 
-    pub fn paradigm(&self, word: &str) -> Option<Vec<String>> {
-        let word = text::nfc(word);
+    fn find(&self, word: &str, only: Option<usize>) -> Option<(usize, String, Option<usize>)> {
         let cuts: Vec<usize> = word
             .char_indices()
             .map(|(i, _)| i)
             .chain(std::iter::once(word.len()))
             .collect();
-        type Found<'a> = (bool, usize, usize, usize, &'a str);
+        type Found<'a> = (bool, usize, usize, usize, &'a str, Option<usize>);
         let mut cited: Option<Found> = None;
         let mut formed: Option<Found> = None;
         for &cut in &cuts {
@@ -280,35 +286,70 @@ impl Morphology {
             };
             let shorter = word.len() - cut;
             for (rank, &class) in classes.iter().enumerate() {
+                if only.is_some_and(|o| o != class) {
+                    continue;
+                }
                 let (lemma_end, cells) = &self.paradigms[class];
                 let open = self.names[class].1;
-                let found = (open, shorter, rank, class, stem);
                 let better = |best: &Option<Found>| {
-                    best.is_none_or(|(o, s, r, _, _)| (open, shorter, rank) < (o, s, r))
+                    best.is_none_or(|(o, s, r, _, _, _)| (open, shorter, rank) < (o, s, r))
                 };
                 if tail == lemma_end.as_str() {
                     if better(&cited) {
-                        cited = Some(found);
+                        cited = Some((open, shorter, rank, class, stem, None));
                     }
-                } else if cells.iter().any(|c| c == tail) && better(&formed) {
-                    formed = Some(found);
+                } else if let Some(cell) = cells.iter().position(|c| c == tail) {
+                    if better(&formed) {
+                        formed = Some((open, shorter, rank, class, stem, Some(cell)));
+                    }
                 }
             }
         }
-        let (_, _, _, class, stem) = cited.or(formed)?;
-        let cells = &self.paradigms[class].1;
-        Some(
-            cells
-                .iter()
-                .map(|c| {
-                    if c == NO_FORM {
-                        String::new()
-                    } else {
-                        format!("{stem}{c}")
-                    }
-                })
-                .collect(),
-        )
+        let (_, _, _, class, stem, cell) = cited.or(formed)?;
+        Some((class, stem.to_string(), cell))
+    }
+
+    fn found(&self, word: &str, chosen: Option<usize>) -> Option<(usize, String, Option<usize>)> {
+        let word = text::nfc(word);
+        chosen
+            .and_then(|c| self.find(&word, Some(c)))
+            .or_else(|| self.find(&word, None))
+    }
+
+    fn form(&self, stem: &str, class: usize, cell: usize) -> String {
+        match self.paradigms[class].1.get(cell) {
+            Some(c) if c != NO_FORM => format!("{stem}{c}"),
+            _ => String::new(),
+        }
+    }
+
+    pub fn paradigm(&self, word: &str, chosen: Option<usize>) -> Option<(usize, Vec<String>)> {
+        let (class, stem, _) = self.found(word, chosen)?;
+        let count = self.paradigms[class].1.len();
+        Some((
+            class,
+            (0..count).map(|i| self.form(&stem, class, i)).collect(),
+        ))
+    }
+
+    pub fn switched(&self, word: &str, chosen: Option<usize>) -> Option<(usize, String)> {
+        let (class, stem, cell) = self.found(word, chosen)?;
+        let listed = self.stems.get(&stem)?;
+        let mut next = self.switch.get(class).copied().flatten()?;
+        for _ in 0..self.switch.len() {
+            if next == class {
+                return None;
+            }
+            if listed.contains(&next) {
+                let form = cell
+                    .map(|i| self.form(&stem, next, i))
+                    .filter(|f| !f.is_empty())
+                    .unwrap_or_else(|| format!("{stem}{}", self.paradigms[next].0));
+                return Some((next, form));
+            }
+            next = self.switch.get(next).copied().flatten()?;
+        }
+        None
     }
 
     pub fn lemma(&self, word: &str) -> Option<Lemma> {

@@ -349,17 +349,22 @@ impl Engine {
         actions
     }
 
-    fn paradigm_cell(&mut self, cell: usize) -> Vec<Action> {
+    fn paradigm_key(&mut self, cell: Option<usize>) -> Vec<Action> {
         let Some((word, auto)) = self.paradigm_word() else {
             return Vec::new();
         };
-        let form = self
+        let chosen = self.paradigm_chosen(&word);
+        let found = self
             .lexicons
             .get(&self.layout().id)
-            .and_then(|l| l.paradigm(&word))
-            .and_then(|cells| cells.get(cell).cloned())
-            .filter(|f| !f.is_empty());
-        let Some(form) = form else {
+            .and_then(|l| match cell {
+                Some(i) => {
+                    let (class, forms) = l.paradigm(&word, chosen)?;
+                    Some((class, forms.get(i).cloned()?))
+                }
+                None => l.switched_paradigm(&word, chosen),
+            });
+        let Some((class, form)) = found.filter(|(_, f)| !f.is_empty()) else {
             return Vec::new();
         };
         self.preview = None;
@@ -371,13 +376,16 @@ impl Engine {
             self.swipe_result = None;
         }
         out.push(Action::DeleteBefore(word));
-        out.push(Action::Commit(form));
+        out.push(Action::Commit(form.clone()));
+        self.paradigm_choice = Some((form, class));
         out
     }
 
     fn inflect(&mut self, inflect: &Inflect) -> Vec<Action> {
-        if let InflectKind::Cell(cell) = inflect.kind {
-            return self.paradigm_cell(cell);
+        match inflect.kind {
+            InflectKind::Cell(cell) => return self.paradigm_key(Some(cell)),
+            InflectKind::Switch => return self.paradigm_key(None),
+            _ => {}
         }
         self.preview = None;
         let mut out = Vec::new();
@@ -439,7 +447,7 @@ impl Engine {
                 let space = if inflect.separate { " " } else { "" };
                 out.push(Action::Commit(format!("{space}{}", inflect.add)));
             }
-            InflectKind::Cell(_) => {}
+            InflectKind::Cell(_) | InflectKind::Switch => {}
         }
         out
     }

@@ -161,8 +161,12 @@ impl Lexicon {
         kept.into_iter().min_by_key(|l| l.chain.len())
     }
 
-    pub fn paradigm(&self, word: &str) -> Option<Vec<String>> {
-        self.morphology.as_ref()?.paradigm(word)
+    pub fn paradigm(&self, word: &str, chosen: Option<usize>) -> Option<(usize, Vec<String>)> {
+        self.morphology.as_ref()?.paradigm(word, chosen)
+    }
+
+    pub fn switched_paradigm(&self, word: &str, chosen: Option<usize>) -> Option<(usize, String)> {
+        self.morphology.as_ref()?.switched(word, chosen)
     }
 
     pub fn inflecting_stem(&self, root: &str) -> Option<&str> {

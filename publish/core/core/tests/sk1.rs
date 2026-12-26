@@ -169,3 +169,33 @@ fn the_screen_shows_the_forms_of_the_word() {
     assert_eq!(nfc(&forms[6]), nfc("रामेण"));
     assert_eq!(nfc(&forms[21]), nfc("राम"));
 }
+
+#[test]
+fn the_extra_row_holds_the_second_forms() {
+    assert_eq!(cell("मति", 10), nfc("मत्यै"));
+    assert_eq!(cell("मति", 25), nfc("मतये"));
+    assert_eq!(cell("अहम्", 26), nfc("मे"));
+    assert_eq!(cell("राम", 25), nfc("राम"));
+}
+
+#[test]
+fn the_gender_key_cycles_masculine_neuter_feminine() {
+    assert_eq!(nfc(&after("सः", &["vibhakti", "cell-switch"])), nfc("तत्"));
+    assert_eq!(
+        nfc(&after("सः", &["vibhakti", "cell-switch", "cell-switch"])),
+        nfc("सा")
+    );
+    assert_eq!(
+        nfc(&after(
+            "सर्वः",
+            &["vibhakti", "cell-switch", "cell-switch", "cell-16"]
+        )),
+        nfc("सर्वस्याः")
+    );
+    let mut e = engine();
+    typed(&mut e, "सः");
+    press(&mut e, "vibhakti");
+    press(&mut e, "cell-switch");
+    assert_eq!(nfc(&e.state().paradigm[0]), nfc("तत्"));
+    assert_eq!(nfc(&e.state().paradigm[2]), nfc("तानि"));
+}

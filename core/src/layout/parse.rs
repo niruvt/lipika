@@ -79,6 +79,7 @@ const INFLECTION_FIELDS: &[&str] = &[
     "terminals",
     "separate",
     "paradigm",
+    "paradigm_switch",
 ];
 const MODIFY_FIELDS: &[&str] = &["cycles", "marks"];
 const CLASS_FIELDS: &[&str] = &[
@@ -844,6 +845,16 @@ impl Parser {
             };
             out.push((format!("{CELL_PREFIX}{}", i + 1), inflect));
         }
+        if let Some(label) = opt_str(t, "paradigm_switch", base, &mut self.d) {
+            let inflect = Inflect {
+                kind: InflectKind::Switch,
+                add: nfc(&label),
+                replaces: Vec::new(),
+                oblique: None,
+                separate: false,
+            };
+            out.push((format!("{CELL_PREFIX}switch"), inflect));
+        }
         out
     }
 
@@ -857,7 +868,7 @@ impl Parser {
                 InflectKind::Oblique if text::starts_with_mark(&inflect.add) => {
                     format!("{DOTTED_CIRCLE}{}", inflect.add)
                 }
-                InflectKind::Cell(_) => inflect.add.clone(),
+                InflectKind::Cell(_) | InflectKind::Switch => inflect.add.clone(),
                 _ => id.clone(),
             };
             let def = KeyDef {

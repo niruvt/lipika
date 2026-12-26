@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 2
+version = 3
 
 [placement.sanskrit]
 main_grid = "indic_main_inflect"
@@ -40,7 +40,7 @@ main_land = { "38" = "प्र" }
 
 [placement.sanskrit.screens.vibhakti]
 grid = "vibhakti"
-slots = { "v1" = "cell-1", "v2" = "cell-2", "v3" = "cell-3", "v4" = "cell-4", "v5" = "cell-5", "v6" = "cell-6", "v7" = "cell-7", "v8" = "cell-8", "v9" = "cell-9", "v10" = "cell-10", "v11" = "cell-11", "v12" = "cell-12", "v13" = "cell-13", "v14" = "cell-14", "v15" = "cell-15", "v16" = "cell-16", "v17" = "cell-17", "v18" = "cell-18", "v19" = "cell-19", "v20" = "cell-20", "v21" = "cell-21", "v22" = "cell-22", "v23" = "cell-23", "v24" = "cell-24", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "v1" = "cell-1", "v2" = "cell-2", "v3" = "cell-3", "v4" = "cell-4", "v5" = "cell-5", "v6" = "cell-6", "v7" = "cell-7", "v8" = "cell-8", "v9" = "cell-9", "v10" = "cell-10", "v11" = "cell-11", "v12" = "cell-12", "v13" = "cell-13", "v14" = "cell-14", "v15" = "cell-15", "v16" = "cell-16", "v17" = "cell-17", "v18" = "cell-18", "v19" = "cell-19", "v20" = "cell-20", "v21" = "cell-21", "v22" = "cell-22", "v23" = "cell-23", "v24" = "cell-24", "v25" = "cell-25", "v26" = "cell-26", "v27" = "cell-27", "vs" = "cell-switch", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.sanskrit.screens.vedic-rv]
 grid = "inflect"
@@ -109,31 +109,35 @@ slots = { "n3" = "।", "n4" = "॥", "n5" = "ॐ", "n10" = "॰", "@string/emoj
 [[grid.vibhakti_port_phone]]
 height = 0.4608
 slots = [
-  { slot = "v1", x = 0.0, y = 0.0283, w = 0.282, h = 0.0467 },
-  { slot = "v2", x = 0.282, y = 0.0283, w = 0.282, h = 0.0467 },
-  { slot = "v3", x = 0.564, y = 0.0283, w = 0.282, h = 0.0467 },
-  { slot = "v4", x = 0.0, y = 0.075, w = 0.282, h = 0.0467 },
-  { slot = "v5", x = 0.282, y = 0.075, w = 0.282, h = 0.0467 },
-  { slot = "v6", x = 0.564, y = 0.075, w = 0.282, h = 0.0467 },
-  { slot = "v7", x = 0.0, y = 0.1217, w = 0.282, h = 0.0467 },
-  { slot = "v8", x = 0.282, y = 0.1217, w = 0.282, h = 0.0467 },
-  { slot = "v9", x = 0.564, y = 0.1217, w = 0.282, h = 0.0467 },
-  { slot = "v10", x = 0.0, y = 0.1684, w = 0.282, h = 0.0467 },
-  { slot = "v11", x = 0.282, y = 0.1684, w = 0.282, h = 0.0467 },
-  { slot = "v12", x = 0.564, y = 0.1684, w = 0.282, h = 0.0467 },
-  { slot = "v13", x = 0.0, y = 0.2151, w = 0.282, h = 0.0467 },
-  { slot = "v14", x = 0.282, y = 0.2151, w = 0.282, h = 0.0467 },
-  { slot = "v15", x = 0.564, y = 0.2151, w = 0.282, h = 0.0467 },
-  { slot = "v16", x = 0.0, y = 0.2618, w = 0.282, h = 0.0467 },
-  { slot = "v17", x = 0.282, y = 0.2618, w = 0.282, h = 0.0467 },
-  { slot = "v18", x = 0.564, y = 0.2618, w = 0.282, h = 0.0467 },
-  { slot = "v19", x = 0.0, y = 0.3085, w = 0.282, h = 0.0467 },
-  { slot = "v20", x = 0.282, y = 0.3085, w = 0.282, h = 0.0467 },
-  { slot = "v21", x = 0.564, y = 0.3085, w = 0.282, h = 0.0467 },
-  { slot = "v22", x = 0.0, y = 0.3552, w = 0.282, h = 0.0467 },
-  { slot = "v23", x = 0.282, y = 0.3552, w = 0.282, h = 0.0467 },
-  { slot = "v24", x = 0.564, y = 0.3552, w = 0.282, h = 0.0467 },
-  { slot = "@string/backspace", x = 0.846, y = 0.0283, w = 0.15, h = 0.0467 },
+  { slot = "v1", x = 0.0, y = 0.0283, w = 0.282, h = 0.04151 },
+  { slot = "v2", x = 0.282, y = 0.0283, w = 0.282, h = 0.04151 },
+  { slot = "v3", x = 0.564, y = 0.0283, w = 0.282, h = 0.04151 },
+  { slot = "v4", x = 0.0, y = 0.06981, w = 0.282, h = 0.04151 },
+  { slot = "v5", x = 0.282, y = 0.06981, w = 0.282, h = 0.04151 },
+  { slot = "v6", x = 0.564, y = 0.06981, w = 0.282, h = 0.04151 },
+  { slot = "v7", x = 0.0, y = 0.11132, w = 0.282, h = 0.04151 },
+  { slot = "v8", x = 0.282, y = 0.11132, w = 0.282, h = 0.04151 },
+  { slot = "v9", x = 0.564, y = 0.11132, w = 0.282, h = 0.04151 },
+  { slot = "v10", x = 0.0, y = 0.15283, w = 0.282, h = 0.04151 },
+  { slot = "v11", x = 0.282, y = 0.15283, w = 0.282, h = 0.04151 },
+  { slot = "v12", x = 0.564, y = 0.15283, w = 0.282, h = 0.04151 },
+  { slot = "v13", x = 0.0, y = 0.19434, w = 0.282, h = 0.04151 },
+  { slot = "v14", x = 0.282, y = 0.19434, w = 0.282, h = 0.04151 },
+  { slot = "v15", x = 0.564, y = 0.19434, w = 0.282, h = 0.04151 },
+  { slot = "v16", x = 0.0, y = 0.23585, w = 0.282, h = 0.04151 },
+  { slot = "v17", x = 0.282, y = 0.23585, w = 0.282, h = 0.04151 },
+  { slot = "v18", x = 0.564, y = 0.23585, w = 0.282, h = 0.04151 },
+  { slot = "v19", x = 0.0, y = 0.27736, w = 0.282, h = 0.04151 },
+  { slot = "v20", x = 0.282, y = 0.27736, w = 0.282, h = 0.04151 },
+  { slot = "v21", x = 0.564, y = 0.27736, w = 0.282, h = 0.04151 },
+  { slot = "v22", x = 0.0, y = 0.31887, w = 0.282, h = 0.04151 },
+  { slot = "v23", x = 0.282, y = 0.31887, w = 0.282, h = 0.04151 },
+  { slot = "v24", x = 0.564, y = 0.31887, w = 0.282, h = 0.04151 },
+  { slot = "v25", x = 0.0, y = 0.36038, w = 0.282, h = 0.04151 },
+  { slot = "v26", x = 0.282, y = 0.36038, w = 0.282, h = 0.04151 },
+  { slot = "v27", x = 0.564, y = 0.36038, w = 0.282, h = 0.04151 },
+  { slot = "@string/backspace", x = 0.846, y = 0.0283, w = 0.15, h = 0.04151 },
+  { slot = "vs", x = 0.846, y = 0.06981, w = 0.15, h = 0.04151 },
   { slot = "@string/symbols", x = 0, y = 0.4019, w = 0.146, h = 0.0589 },
   { slot = "@string/emoji", x = 0.146, y = 0.4019, w = 0.116, h = 0.0589 },
   { slot = "@string/previous_layout", x = 0.262, y = 0.4019, w = 0.06, h = 0.0589 },

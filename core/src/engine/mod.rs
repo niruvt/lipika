@@ -359,6 +359,7 @@ pub struct Engine {
     one_shot: bool,
     word_screen: bool,
     inflected: Option<(String, String)>,
+    paradigm_choice: Option<(String, usize)>,
     marks: crate::marks::Marks,
     locked: bool,
     preview: Option<ActivePreview>,
@@ -476,6 +477,7 @@ impl Engine {
             one_shot: false,
             word_screen: false,
             inflected: None,
+            paradigm_choice: None,
             marks: crate::marks::Marks::load(),
             locked: false,
             preview: None,
@@ -928,6 +930,13 @@ impl Engine {
         Some((word.to_string(), auto))
     }
 
+    fn paradigm_chosen(&self, word: &str) -> Option<usize> {
+        self.paradigm_choice
+            .as_ref()
+            .filter(|(w, _)| w == word)
+            .map(|(_, c)| *c)
+    }
+
     fn paradigm_state(&self) -> Vec<String> {
         let shown = self.layout().screens.get(&self.screen).is_some_and(|s| {
             s.keys.iter().any(|k| {
@@ -940,7 +949,13 @@ impl Engine {
             return Vec::new();
         }
         self.paradigm_word()
-            .and_then(|(word, _)| self.lexicons.get(&self.layout().id)?.paradigm(&word))
+            .and_then(|(word, _)| {
+                let chosen = self.paradigm_chosen(&word);
+                self.lexicons
+                    .get(&self.layout().id)?
+                    .paradigm(&word, chosen)
+            })
+            .map(|(_, forms)| forms)
             .unwrap_or_default()
     }
 

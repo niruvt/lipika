@@ -163,6 +163,7 @@ pub enum InflectKind {
     Suffix,
     Terminal,
     Cell(usize),
+    Switch,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
