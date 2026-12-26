@@ -364,3 +364,11 @@ Implemented in `core/src/marks.rs` per `docs/dg1-study.md`, with two choices the
 ## Word pairs from Wikipedia (26 Dec 2026)
 
 User decision: the Leipzig servers cannot be reached from GitHub's runners or the sessions, so Japanese, Korean, Thai, Lao, Khmer, Myanmar, Tibetan and Sinhala take their word pairs from Wikipedia (dump 20231101, as published at huggingface.co/datasets/wikimedia/wikipedia). Contributions are under CC BY-SA 3.0 (which allows adaptations under later versions) and 4.0, so the pair files are CC BY-SA 4.0, which is one-way compatible with GPLv3.
+
+## ML1: Malayalam spelling styles (26 Dec 2026)
+
+User decision: both Malayalam styles stay valid; the user chooses one and suggestions follow it without duplicates. Analysis: chillu encoding and the au sign convert deterministically both ways; samvruthokaram converts only from traditional to modern (a modern final virama may or may not be a samvruthokaram), so the traditional form is shown only where a source attests it; traditional script is a font matter. Implemented as generic `[[spelling]]` groups (spec §9.1b). RIT Rachana (user-supplied 1.4.4, OFL-1.1 per the RIT-Rachana repository's LICENSE.txt) is Malayalam's default font, RIT Meera New (1.5, OFL-1.1) is offered.
+
+## MO1: morphology (26 Dec 2026)
+
+User decision: build the lemmatizer as a core mechanism fed by lists in the packs' TOML, not as Marathi code. The user corrected my example: म्हणाला is not ambiguous, because the noun म्हण takes the oblique म्हणी (म्हणीला); per-root classes resolve such cases.

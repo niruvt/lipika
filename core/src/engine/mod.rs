@@ -584,6 +584,11 @@ impl Engine {
     pub fn load_compiled_lexicon(&mut self, bytes: &[u8]) -> Result<(), Vec<Message>> {
         let mut loaded = lexicon::load(bytes)?;
         loaded.retain(|id, _| self.layouts.iter().any(|l| &l.id == id));
+        for (id, lexicon) in loaded.iter_mut() {
+            if let Some(layout) = self.layouts.iter().find(|l| &l.id == id) {
+                lexicon.set_spellings(&layout.spellings);
+            }
+        }
         self.lexicons.extend(loaded);
         for layout in &self.layouts {
             if !layout.inflection.classes.is_empty() {
@@ -797,6 +802,9 @@ impl Engine {
         if !picked && !searching && !converting {
             actions = self.compose_with_before(actions);
         }
+        if typed && !picked && !searching && !converting {
+            actions = self.spelling_output(actions);
+        }
         let password = self.field.purpose == FieldPurpose::Password;
         if typed
             && !picked
@@ -964,6 +972,35 @@ impl Engine {
             }
         }
         (out, closed)
+    }
+
+    fn spelling_output(&self, actions: Vec<Action>) -> Vec<Action> {
+        let Some(choices) = self.layout_settings().map(|s| &s.spelling) else {
+            return actions;
+        };
+        let chosen: Vec<&crate::layout::Spelling> = self
+            .layout()
+            .spellings
+            .iter()
+            .filter(|s| choices.get(&s.name) == Some(&s.options[1]) && !s.pairs.is_empty())
+            .collect();
+        if chosen.is_empty() {
+            return actions;
+        }
+        actions
+            .into_iter()
+            .map(|a| match a {
+                Action::Commit(mut text) => {
+                    for spelling in &chosen {
+                        for (first, second) in &spelling.pairs {
+                            text = text.replace(first.as_str(), second);
+                        }
+                    }
+                    Action::Commit(text)
+                }
+                other => other,
+            })
+            .collect()
     }
 
     fn smart_marks(&self, actions: Vec<Action>) -> Vec<Action> {
@@ -1509,12 +1546,55 @@ impl Engine {
         }
         let empty = Lexicon::default();
         let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
-        suggest::candidates(
+        let list = suggest::candidates(
             lexicon,
             &self.store,
             &self.before_cursor,
             self.provisional_word(),
-        )
+        );
+        let choices = self.layout_settings().map(|s| &s.spelling);
+        match choices {
+            Some(choices) if !choices.is_empty() && !self.layout().spellings.is_empty() => {
+                self.render_spelling(lexicon, choices, list)
+            }
+            _ => list,
+        }
+    }
+
+    fn render_spelling(
+        &self,
+        lexicon: &Lexicon,
+        choices: &BTreeMap<String, String>,
+        list: Vec<suggest::Candidate>,
+    ) -> Vec<suggest::Candidate> {
+        let word = if self.before_cursor.ends_with(char::is_whitespace) {
+            ""
+        } else {
+            text::current_word(&self.before_cursor).unwrap_or("")
+        };
+        let mut out: Vec<suggest::Candidate> = Vec::with_capacity(list.len());
+        for mut c in list {
+            let plain = matches!(
+                c.kind,
+                SuggestionKind::Completion | SuggestionKind::NextWord
+            );
+            if let (true, Some(kept)) = (plain, word.strip_suffix(c.delete.as_str())) {
+                let rendered =
+                    lexicon.render(&lexicon.key(&format!("{kept}{}", c.commit)), choices);
+                let common = word
+                    .char_indices()
+                    .zip(rendered.chars())
+                    .find(|((_, a), b)| a != b)
+                    .map_or_else(|| word.len().min(rendered.len()), |((i, _), _)| i);
+                c.delete = word[common..].to_string();
+                c.commit = rendered[common..].to_string();
+                c.shown = rendered;
+            }
+            if !out.iter().any(|o| o.shown == c.shown) {
+                out.push(c);
+            }
+        }
+        out
     }
 
     fn suggestions(&self) -> Vec<Suggestion> {

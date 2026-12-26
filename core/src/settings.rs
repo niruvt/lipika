@@ -64,7 +64,7 @@ const GLOBAL_FIELDS: &[&str] = &[
     "emoji",
     "smart_diacritics",
 ];
-const LAYOUT_FIELDS: &[&str] = &["learning", "suggestions", "swipe", "backspace"];
+const LAYOUT_FIELDS: &[&str] = &["learning", "suggestions", "swipe", "backspace", "spelling"];
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Settings {
@@ -113,6 +113,7 @@ pub struct LayoutSettings {
     pub suggestions: bool,
     pub swipe: bool,
     pub backspace: Option<BackspaceMode>,
+    pub spelling: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -223,7 +224,27 @@ fn layout_settings(t: &Table, b: &str, d: &mut Diag) -> LayoutSettings {
         suggestions: flag(t, "suggestions", b, d),
         swipe: flag(t, "swipe", b, d),
         backspace: opt_enum(t, "backspace", b, d, BackspaceMode::named),
+        spelling: spelling(t, b, d),
     }
+}
+
+fn spelling(t: &Table, b: &str, d: &mut Diag) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    let Some(Value::Table(table)) = t.get("spelling") else {
+        if t.contains_key("spelling") {
+            d.error(invalid_type(join(b, "spelling"), "table"));
+        }
+        return out;
+    };
+    for (name, value) in table {
+        match value {
+            Value::String(s) if !s.is_empty() => {
+                out.insert(name.clone(), s.clone());
+            }
+            _ => d.error(invalid_type(join(&join(b, "spelling"), name), "string")),
+        }
+    }
+    out
 }
 
 fn flag(t: &Table, key: &str, b: &str, d: &mut Diag) -> bool {

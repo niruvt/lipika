@@ -772,6 +772,24 @@ Only the language's own content is mirrored: letters, digits and the language's 
 9. **User adds:** the private repo `lipika-admin`, the community key pair (`scripts/pack-key.sh`; private key as the `lipika-packs` secret `COMMUNITY_SIGNING_KEY`, public key line to Claude), the empty repo `lipika-builder` with Pages set to GitHub Actions.
 10. From G1 (user decision, 24 Dec 2026): the generator's `hive` template and row-break edits. Done in the workshop: packs may define touch grids in `touch.toml` (Android merges them over its own), and `alphabet` and `hive` make their own grid with balanced or given row lengths.
 
+## Milestone ML1: Malayalam spelling styles and fonts (user decision, 26 Dec 2026)
+
+Status: in progress
+
+1. **Fonts.** RIT Rachana (regular, bold, italic, bold italic) is Malayalam's default font; RIT Meera New is offered. Done.
+2. **Styles.** Both Malayalam styles are valid and in use; the user picks one and every suggestion follows it, with no duplicates (പരിപ്പു് and പരിപ്പ് are one entry). Deterministic both ways: chillu encoding (atomic ↔ virama + ZWJ) and the au sign (ൗ ↔ ൌ). One way only: samvruthokaram (ു് → ്); the traditional form is shown only where a source attests it. Traditional script (ligatures, detached u signs) is a font matter, not a spelling one: Rachana draws it from the same text. Mechanism in the core, rules in `[[spelling]]` (spec §9.1b), usable by any pack.
+3. **Word list.** The OpenSubtitles Malayalam list has chillus whose ZWJ was stripped (ഞാന്, നിങ്ങള്, അവര്, ഇപ്പോള് for ഞാൻ, നിങ്ങൾ, അവർ, ഇപ്പോൾ; 590 of the first 20,000 words where IndicCorp clearly has the chillu) and broken fragments (നിര്, സര്); open: replace it by an IndicCorp list (needs the user's go-ahead).
+
+## Milestone MO1: morphology in the core, data in the packs (user decision, 26 Dec 2026)
+
+Status: todo
+
+Goal: a language-neutral analyser in the core, fed by lists in each pack's TOML, so the work done for Marathi extends to other languages without code.
+1. **Data (TOML, per pack):** paradigm classes, each a list of endings with the stem change they need (strip / add), the obliques and stacking suffixes already in `[inflection]`, a verb class (stem + त, तो, तात, ला, ली, ले, लेला, णार, ायला, ताना, …), and each root's class in the word list. Sources: Apertium Marathi (lexicon from LTRC IIIT Hyderabad, GPL; check its licence files), mr-mtld's lemma table (504 base words, GPL-3.0+) as acceptance tests and for spoken forms.
+2. **Core:** analyse a word into root + class + oblique + suffix chain, checked against the root list and the root's class (so म्हणाला is the verb म्हणणे, never the noun म्हण, whose oblique is म्हणी: म्हणीला); when two analyses remain, keep the word whole (no broken data). Deterministic, no machine learning.
+3. **Uses:** reduce corpus word pairs and frequencies to roots, so a much larger part of IndicCorp can be used; learn roots (and the suffix chains typed) from what the user types; order the inflection screen's keys by how often each root takes them.
+4. **Tests:** mr-mtld's table, the Apertium paradigms, and a sample checked by the user.
+
 ## Milestone IN1: inflection screen (Marathi; user decision, 26 Dec 2026)
 
 Status: in progress

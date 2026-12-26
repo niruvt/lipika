@@ -80,6 +80,7 @@ pub struct Layout {
     pub ipa: BTreeMap<String, Vec<String>>,
     pub standard_conjuncts: Vec<String>,
     pub inflection: Inflection,
+    pub spellings: Vec<Spelling>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -144,6 +145,16 @@ pub struct Inflection {
     pub affixes: Option<String>,
     pub classes: Vec<InflectionClass>,
     pub keys: Vec<(String, Inflect)>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Spelling {
+    pub name: String,
+    pub label: String,
+    pub options: Vec<String>,
+    pub examples: Vec<String>,
+    pub pairs: Vec<(String, String)>,
+    pub folds: Vec<(String, String)>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

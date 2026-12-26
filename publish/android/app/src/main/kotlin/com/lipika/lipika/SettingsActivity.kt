@@ -80,6 +80,10 @@ class SettingsActivity : LipikaActivity() {
                 button.text = getString(R.string.learning_forgotten)
             },
         )))
+        val spellingRows = spellingChoices()
+        if (spellingRows.isNotEmpty()) {
+            column.addView(card(R.string.spelling, spellingRows))
+        }
         column.addView(card(R.string.look, listOf(
             outlined(R.string.color_theme) { startActivity(Intent(this, ThemeActivity::class.java)) },
             outlined(R.string.fonts) { startActivity(Intent(this, FontsActivity::class.java)) },
@@ -161,6 +165,39 @@ class SettingsActivity : LipikaActivity() {
     private fun label(text: Int): TextView = TextView(this).apply {
         setText(text)
         setPadding(0, dp(GAP_DP), 0, 0)
+    }
+
+    private fun spellingChoices(): List<View> {
+        val rows = ArrayList<View>()
+        val layouts = runCatching { Prefs.layouts(this) }.getOrDefault(emptyList())
+        for (layout in layouts) {
+            for (spelling in layout.spellings) {
+                rows.add(TextView(this).apply {
+                    text = getString(R.string.spelling_group, layout.name, spelling.label)
+                    setPadding(0, dp(GAP_DP), 0, 0)
+                })
+                val group = MaterialButtonToggleGroup(this).apply {
+                    isSingleSelection = true
+                    isSelectionRequired = true
+                }
+                spelling.options.forEachIndexed { index, option ->
+                    group.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                        id = index + 1
+                        text = spelling.examples.getOrNull(index) ?: option
+                        isAllCaps = false
+                    })
+                }
+                val current = spelling.options.indexOf(Prefs.spelling(this, layout.id, spelling.name)).coerceAtLeast(0)
+                group.check(current + 1)
+                group.addOnButtonCheckedListener { _, id, checked ->
+                    if (checked) {
+                        Prefs.setSpelling(this, layout.id, spelling.name, spelling.options[id - 1])
+                    }
+                }
+                rows.add(group)
+            }
+        }
+        return rows
     }
 
     private fun heightChoice(): View {

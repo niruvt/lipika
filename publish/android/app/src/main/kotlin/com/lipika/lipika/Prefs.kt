@@ -48,7 +48,10 @@ class LayoutInfo(
     val pack: String? = null,
     val script: String = "",
     val languages: List<String> = emptyList(),
+    val spellings: List<SpellingInfo> = emptyList(),
 )
+
+class SpellingInfo(val name: String, val label: String, val options: List<String>, val examples: List<String>)
 
 class LayoutSource(val file: String, val pack: String?)
 
@@ -73,6 +76,7 @@ object Prefs {
     private const val VIBRATE = "vibrate"
     private const val STRAY = "stray_spaces"
     private const val DIACRITICS = "smart_diacritics"
+    private const val SPELLING = "spelling/"
     private const val CLIPBOARD = "clipboard_history"
     private const val DEFAULTS_ON = "defaults_on"
     private const val EMOJI = "emoji"
@@ -158,6 +162,13 @@ object Prefs {
                 val table = header.optJSONObject("conversion")?.optJSONArray("sources")
                 val conversion = (0 until (table?.length() ?: 0)).map { k -> table!!.getJSONObject(k).getString("file") }
                 val langs = header.optJSONArray("languages")
+                val groups = root.optJSONArray("spelling")
+                val spellings = (0 until (groups?.length() ?: 0)).mapNotNull { k ->
+                    val g = groups!!.getJSONObject(k)
+                    val strings = { key: String -> g.optJSONArray(key).let { a -> (0 until (a?.length() ?: 0)).map { a!!.getString(it) } } }
+                    val options = strings("options")
+                    if (options.size != 2) null else SpellingInfo(g.getString("name"), g.optString("label", g.getString("name")), options, strings("examples"))
+                }
                 LayoutInfo(
                     id,
                     header.getString("name"),
@@ -168,6 +179,7 @@ object Prefs {
                     source.pack,
                     header.optString("script", ""),
                     (0 until (langs?.length() ?: 0)).map { langs!!.getString(it) },
+                    spellings,
                 )
             }.getOrNull()
         }
@@ -392,6 +404,20 @@ object Prefs {
 
     fun smartDiacritics(context: Context): Boolean = of(context).getBoolean(DIACRITICS, true)
 
+    fun spelling(context: Context, layout: String, name: String): String = of(context).getString("$SPELLING$layout/$name", "") ?: ""
+
+    fun setSpelling(context: Context, layout: String, name: String, option: String) {
+        of(context).edit().putString("$SPELLING$layout/$name", option).putInt(VERSION, version(context) + 1).apply()
+    }
+
+    private fun spellingToml(context: Context, layout: String): String {
+        val prefix = "$SPELLING$layout/"
+        val chosen = of(context).all.filterKeys { it.startsWith(prefix) }.mapNotNull { (key, value) ->
+            (value as? String)?.takeIf { it.isNotEmpty() }?.let { "${JSONObject.quote(key.removePrefix(prefix))} = ${JSONObject.quote(it)}" }
+        }
+        return if (chosen.isEmpty()) "" else "spelling = { ${chosen.sorted().joinToString(", ")} }\n"
+    }
+
     fun clipboard(context: Context): Boolean = of(context).getBoolean(CLIPBOARD, true)
 
     fun learning(context: Context): Boolean = of(context).getBoolean(LEARNING, true)
@@ -408,12 +434,14 @@ object Prefs {
         val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$listed]\nlayout_order = [$listed]\nbackspace_quick_ms = ${backspaceQuick(context)}\nemoji = ${emoji(context)}\nsmart_diacritics = ${smartDiacritics(context)}\n")
         val suggest = full && suggestions(context)
         val learn = full && learning(context)
-        if (suggest || learn || swipe(context)) {
-            for (id in order) {
+        for (id in order) {
+            val spelling = spellingToml(context, id)
+            if (suggest || learn || swipe(context) || spelling.isNotEmpty()) {
                 text.append("\n[layout.${JSONObject.quote(id)}]\n")
                 text.append("suggestions = $suggest\n")
                 text.append("learning = $learn\n")
                 text.append("swipe = ${swipe(context)}\n")
+                text.append(spelling)
             }
         }
         return text.toString().toByteArray(Charsets.UTF_8)

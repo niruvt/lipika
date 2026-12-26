@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 14
+version = 15
 format_version = 1
 
 [layout]
@@ -41,6 +41,27 @@ languages = ["ml"]
 word_sources = [{ file = "ml-freq.txt.gz", format = "freq", role = "words" }, { file = "ml-bigrams.tsv.gz", format = "ngram", role = "ngrams" }]
 direction = "ltr"
 swipe_allowed = false
+
+[[spelling]]
+name = "chillu"
+label = "Chillu letters"
+options = ["atomic", "joiner"]
+examples = ["അവൻ", "അവന\u0d4d\u200d"]
+pairs = [["ൺ", "ണ\u0d4d\u200d"], ["ൻ", "ന\u0d4d\u200d"], ["ർ", "ര\u0d4d\u200d"], ["ൽ", "ല\u0d4d\u200d"], ["ൾ", "ള\u0d4d\u200d"], ["ൿ", "ക\u0d4d\u200d"]]
+
+[[spelling]]
+name = "au"
+label = "Vowel sign au"
+options = ["modern", "traditional"]
+examples = ["പൗരൻ", "പൌരൻ"]
+pairs = [["\u0d57", "\u0d4c"]]
+
+[[spelling]]
+name = "u-ending"
+label = "Word-final u"
+options = ["modern", "traditional"]
+examples = ["പരിപ്പ്", "പരിപ്പു്"]
+folds = [["\u0d4d", "\u0d41\u0d4d"]]
 
 [groups]
 consonants = [

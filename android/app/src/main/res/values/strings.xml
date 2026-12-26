@@ -58,6 +58,8 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="vibrate">Vibrate on key press</string>
     <string name="stray_spaces">Point out stray spaces</string>
     <string name="smart_diacritics">Smart diacritics</string>
+    <string name="spelling">Spelling</string>
+    <string name="spelling_group">%1$s: %2$s</string>
     <string name="clipboard_history">Clipboard history</string>
     <string name="clipboard_clear">Clear clipboard history</string>
     <string name="clipboard_title">Clipboard</string>

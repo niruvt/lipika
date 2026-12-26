@@ -49,6 +49,7 @@ use icu_properties::CodePointMapData;
 use crate::message::{Message, Parsed};
 
 const TOP_FIELDS: &[&str] = &[
+    "spelling",
     "format_version",
     "version",
     "layout",
@@ -91,6 +92,7 @@ const CLASS_FIELDS: &[&str] = &[
 const CONVERSION_FIELDS: &[&str] = &["engine", "sources"];
 const CONVERSION_SOURCE_FIELDS: &[&str] = &["file", "format"];
 const SHORT_NAME_CLUSTERS: usize = 3;
+const SPELLING_FIELDS: &[&str] = &["name", "label", "options", "examples", "pairs", "folds"];
 const INFLECT_PREFIX: &str = "+";
 const DOTTED_CIRCLE: char = '\u{25cc}';
 const VISIBLE_VIRAMA: &str = "visible";
@@ -138,6 +140,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     p.groups(&root);
     let preview = p.preview(&root);
     let inflection = p.inflection(&root);
+    let spellings = p.spellings(&root);
     let defaults = p.defaults(&root);
     p.arrays(&root);
     let mut keys = p.keys(&root);
@@ -235,6 +238,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         ipa,
         standard_conjuncts,
         inflection,
+        spellings,
     };
     Ok(Parsed {
         value: layout,
@@ -686,6 +690,69 @@ impl Parser {
             classes,
             keys,
         }
+    }
+
+    fn spellings(&mut self, root: &Table) -> Vec<Spelling> {
+        let mut out: Vec<Spelling> = Vec::new();
+        let Some(list) = opt_array(root, "spelling", "", &mut self.d) else {
+            return out;
+        };
+        for (i, v) in list.iter().enumerate() {
+            let base = index("spelling", i);
+            let Value::Table(t) = v else {
+                self.d.error(invalid_type(base, "table"));
+                continue;
+            };
+            check_fields(t, &base, &[SPELLING_FIELDS], &mut self.d);
+            let Some(name) = require(t, "name", &base, &mut self.d, opt_str) else {
+                continue;
+            };
+            let label = opt_str(t, "label", &base, &mut self.d).unwrap_or_else(|| name.clone());
+            let options = self.text_list(t, "options", &base);
+            let examples = self.text_list(t, "examples", &base);
+            if options.len() != 2 || !(examples.is_empty() || examples.len() == 2) {
+                self.d
+                    .error(invalid_value(join(&base, "options"), &options.join(",")));
+                continue;
+            }
+            let pairs = self.text_pairs(t, "pairs", &base);
+            let folds = self.text_pairs(t, "folds", &base);
+            if out.iter().any(|s| s.name == name) {
+                self.d.error(invalid_value(join(&base, "name"), &name));
+                continue;
+            }
+            out.push(Spelling {
+                name,
+                label,
+                options,
+                examples,
+                pairs,
+                folds,
+            });
+        }
+        out
+    }
+
+    fn text_pairs(&mut self, t: &Table, key: &str, base: &str) -> Vec<(String, String)> {
+        let Some(list) = opt_array(t, key, base, &mut self.d) else {
+            return Vec::new();
+        };
+        let path = join(base, key);
+        let mut out = Vec::new();
+        for (i, v) in list.iter().enumerate() {
+            let item = index(&path, i);
+            let Value::Array(pair) = v else {
+                self.d.error(invalid_type(item, "array"));
+                continue;
+            };
+            let texts: Vec<String> = self.strings(pair, &item).iter().map(|s| nfc(s)).collect();
+            if texts.len() != 2 || texts.iter().any(String::is_empty) || texts[0] == texts[1] {
+                self.d.error(invalid_value(item, &texts.join(",")));
+                continue;
+            }
+            out.push((texts[0].clone(), texts[1].clone()));
+        }
+        out
     }
 
     fn text_list(&mut self, t: &Table, key: &str, base: &str) -> Vec<String> {
