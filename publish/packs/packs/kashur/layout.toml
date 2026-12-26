@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 7
+version = 8
 format_version = 1
 
 [layout]
@@ -37,6 +37,7 @@ name = "کٲشُر"
 short_name = "ک"
 script = "Arab"
 languages = ["ks"]
+word_sources = [{ file = "ks-bigrams.tsv.gz", format = "ngram", role = "ngrams" }]
 swipe_allowed = false
 
 [defaults]

@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 13
+version = 14
 format_version = 1
 
 [layout]
@@ -38,7 +38,7 @@ short_name = "ગુ"
 display_names = { en = "Gujarati" }
 script = "Gujr"
 languages = ["gu"]
-word_sources = [{ file = "gu-hunspell.dic.gz", format = "hunspell", role = "words" }]
+word_sources = [{ file = "gu-hunspell.dic.gz", format = "hunspell", role = "words" }, { file = "gu-bigrams.tsv.gz", format = "ngram", role = "ngrams" }]
 direction = "ltr"
 swipe_allowed = false
 

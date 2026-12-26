@@ -30,7 +30,7 @@
 
 id = "marathi"
 name = "मराठी"
-version = 16
+version = 17
 licence = "GPL-3.0-or-later"
 
 [[imported]]
@@ -105,3 +105,8 @@ notes = "a label font offered in settings, never enabled by default (F2)"
 path = "OFL.txt"
 licence = "OFL-1.1"
 source = "The licence of the Mukta fonts, https://github.com/EkType/Mukta/blob/master/OFL.txt"
+
+[[imported]]
+path = "mr-bigrams.tsv.gz"
+licence = "CC0-1.0"
+source = "IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/IndicCorpV2), data/mr.txt, first 2,000,000 lines; adjacent word pairs (ICU word breaks), the 30,000 commonest seen at least 3 times, counted by scripts/ngrams.py"

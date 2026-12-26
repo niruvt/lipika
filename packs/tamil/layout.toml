@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 11
+version = 12
 format_version = 1
 
 [layout]
@@ -38,7 +38,7 @@ short_name = "த"
 display_names = { en = "Tamil" }
 script = "Taml"
 languages = ["ta"]
-word_sources = [{ file = "ta-freq.txt.gz", format = "freq", role = "words" }]
+word_sources = [{ file = "ta-freq.txt.gz", format = "freq", role = "words" }, { file = "ta-bigrams.tsv.gz", format = "ngram", role = "ngrams" }]
 direction = "ltr"
 swipe_allowed = false
 virama = "visible"

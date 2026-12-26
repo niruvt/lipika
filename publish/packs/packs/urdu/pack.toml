@@ -30,7 +30,7 @@
 
 id = "urdu"
 name = "اردو"
-version = 8
+version = 9
 licence = "GPL-3.0-or-later"
 style = "nastaliq"
 default-font = ["AwamiNastaliq-Regular.ttf", "NotoNastaliqUrdu-Regular.ttf"]
@@ -78,3 +78,8 @@ notes = "OpenType Nastaliq, the fallback where Graphite cannot be drawn (below A
 path = "OFL-noto.txt"
 licence = "OFL-1.1"
 source = "Noto Nastaliq Urdu 4.000 by the Noto project (https://github.com/notofonts/nastaliq, release NotoNastaliqUrdu-v4.000, unhinted TTF): OFL.txt"
+
+[[imported]]
+path = "ur-bigrams.tsv.gz"
+licence = "CC0-1.0"
+source = "IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/IndicCorpV2), data/ur.txt, first 2,000,000 lines; adjacent word pairs (ICU word breaks), the 30,000 commonest seen at least 3 times, counted by scripts/ngrams.py"

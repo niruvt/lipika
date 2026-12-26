@@ -34,6 +34,8 @@ import io
 import re
 import sys
 import tarfile
+import time
+import urllib.error
 import urllib.request
 from collections import Counter
 from pathlib import Path
@@ -42,6 +44,7 @@ import icu
 
 INDICCORP = "https://huggingface.co/datasets/ai4bharat/IndicCorpV2/resolve/main/data/{code}.txt"
 LEIPZIG_PAGE = "https://wortschatz.uni-leipzig.de/en/download/{code}"
+GENRES = ("wikipedia", "news", "newscrawl", "web", "community", "mixed")
 LEIPZIG_FILE = "https://downloads.wortschatz-leipzig.de/corpora/{name}.tar.gz"
 SIZES = {"10K": 1, "30K": 2, "100K": 3, "300K": 4, "1M": 5, "3M": 6, "10M": 7}
 LINES = 2_000_000
@@ -50,7 +53,7 @@ MIN_COUNT = 3
 
 PACKS = {
     "english": ("indiccorp", "en", "en"),
-    "hindi": ("indiccorp", "hi", "hi"),
+    "hindi": ("indiccorp", "hi-1", "hi"),
     "marathi": ("indiccorp", "mr", "mr"),
     "bangla": ("indiccorp", "bn", "bn"),
     "asomiya": ("indiccorp", "as", "as"),
@@ -74,8 +77,16 @@ PACKS = {
 }
 
 
-def request(url):
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "lipika-ngrams"}), timeout=120)
+def request(url, method="GET", timeout=300, tries=4):
+    for attempt in range(tries):
+        try:
+            return urllib.request.urlopen(urllib.request.Request(url, method=method, headers={"User-Agent": "lipika-ngrams"}), timeout=timeout)
+        except urllib.error.HTTPError:
+            raise
+        except OSError:
+            if attempt == tries - 1:
+                raise
+            time.sleep(20 * (attempt + 1))
 
 
 def indiccorp(code):
@@ -88,9 +99,25 @@ def indiccorp(code):
     return f"IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/IndicCorpV2), data/{code}.txt, first {LINES} lines"
 
 
+def leipzig_guess(code):
+    for size in ("1M", "300K", "100K"):
+        for year in range(2025, 2009, -1):
+            for kind in GENRES:
+                name = f"{code}_{kind}_{year}_{size}"
+                try:
+                    request(LEIPZIG_FILE.format(name=name), method="HEAD", timeout=60, tries=2).close()
+                    return name
+                except urllib.error.HTTPError:
+                    continue
+    raise SystemExit(f"no Leipzig corpus found for {code}")
+
+
 def leipzig_name(code):
-    with request(LEIPZIG_PAGE.format(code=code)) as response:
-        page = response.read().decode("utf-8", "replace")
+    try:
+        with request(LEIPZIG_PAGE.format(code=code), timeout=120, tries=2) as response:
+            page = response.read().decode("utf-8", "replace")
+    except OSError:
+        return leipzig_guess(code)
     names = set(re.findall(rf"({code}[a-z_-]*_\d{{4}}_(?:{'|'.join(SIZES)}))\.tar\.gz", page))
     if not names:
         raise SystemExit(f"no Leipzig corpus found for {code}")

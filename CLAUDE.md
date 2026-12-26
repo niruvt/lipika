@@ -67,6 +67,8 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
 
 Until the user says otherwise, Claude finds and fetches everything it can and should itself: licence texts, Unicode and CLDR data, fonts, dictionaries and word lists, standard templates and other third-party files a milestone needs. The condition is licence compatibility, checked in the source's own licence file (not only a package tag): GPLv3+-compatible for code and data; for fonts, a free font licence (SIL Open Font License, GUST, …) distributed alongside. Reject anything with unclear or non-free terms (e.g. MPL-1.1, CC BY-NC). Record source, version and licence where the files live (`pack.toml`, `sources.toml`). Ask the user only for what cannot be fetched or created: secrets and keys, account actions, decisions, and native-speaker review.
 
+**Web access (user, 26 Dec 2026):** the user allows access to every website. Do not stop or ask for access; if a site cannot be reached from the session, fetch it from CI instead (a workflow run).
+
 ## Starting an implementation session
 
 1. `git pull` (or clone) and check out `main`. Run `git config core.hooksPath .githooks` once per clone.

@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 12
+version = 13
 format_version = 1
 
 [layout]
@@ -38,7 +38,7 @@ short_name = "മ"
 display_names = { en = "Malayalam" }
 script = "Mlym"
 languages = ["ml"]
-word_sources = [{ file = "ml-freq.txt.gz", format = "freq", role = "words" }]
+word_sources = [{ file = "ml-freq.txt.gz", format = "freq", role = "words" }, { file = "ml-bigrams.tsv.gz", format = "ngram", role = "ngrams" }]
 direction = "ltr"
 swipe_allowed = false
 

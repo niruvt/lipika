@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 15
+version = 16
 format_version = 1
 
 [layout]
@@ -38,7 +38,7 @@ short_name = "বা"
 display_names = { en = "Bangla" }
 script = "Beng"
 languages = ["bn"]
-word_sources = [{ file = "bn-freq.txt.gz", format = "freq", role = "words" }]
+word_sources = [{ file = "bn-freq.txt.gz", format = "freq", role = "words" }, { file = "bn-bigrams.tsv.gz", format = "ngram", role = "ngrams" }]
 direction = "ltr"
 swipe_allowed = false
 

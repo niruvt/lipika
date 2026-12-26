@@ -30,7 +30,7 @@
 
 id = "english"
 name = "English"
-version = 9
+version = 10
 licence = "GPL-3.0-or-later"
 
 [[imported]]
@@ -95,3 +95,8 @@ source = "The licence of the New Computer Modern fonts (GUST Font License, https
 path = "lppl.txt"
 licence = "LPPL-1.3c"
 source = "The LaTeX Project Public License 1.3c, which the GUST Font License refers to, https://github.com/latex3/latex2e/blob/main/base/lppl.txt"
+
+[[imported]]
+path = "en-bigrams.tsv.gz"
+licence = "CC0-1.0"
+source = "IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/IndicCorpV2), data/en.txt, first 2,000,000 lines; adjacent word pairs (ICU word breaks), the 30,000 commonest seen at least 3 times, counted by scripts/ngrams.py"
