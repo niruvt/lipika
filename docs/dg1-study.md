@@ -43,7 +43,7 @@ Every consonant + mark + mark sequence of each script was shaped with HarfBuzz (
 The cluster is everything since the last base (consonant, independent vowel or other letter). For the new mark `m`, in this order:
 
 1. **Compose** when the previous mark and `m` form the canonical decomposition of an encoded character, and return its NFC form. Found in lipika's scripts: Bengali ে+া=ো, ে+ৗ=ৌ; Oriya େ+ୖ=ୈ, େ+ା=ୋ, େ+ୗ=ୌ; Tamil ெ+ா=ொ, ே+ா=ோ, ெ+ௗ=ௌ; Telugu ె+ౖ=ై; Kannada ಿ+ೕ=ೀ, ೆ+ೕ=ೇ, ೆ+ೖ=ೈ, ೆ+ೂ=ೊ, ೊ+ೕ=ೋ; Malayalam െ+ാ=ൊ, േ+ാ=ോ, െ+ൗ=ൌ; Sinhala ෙ+්=ේ, ෙ+ා=ො, ො+්=ෝ, ෙ+ෟ=ෞ; Grantha 𑍇+𑌾=𑍋, 𑍇+𑍗=𑍌; Tirhuta 𑒹+𑒺=𑒻, 𑒹+𑒰=𑒼, 𑒹+𑒽=𑒾; Siddham 𑖸+𑖯=𑖺, 𑖹+𑖯=𑖻 (and Tulu-Tigalari 𑏂+𑏂=𑏅, where a duplicate is meaningful). Tibetan ཱ+ི, ཱ+ུ, ཱ+ྀ stay decomposed (their precomposed forms are excluded from composition and discouraged).
-2. **Independent vowel + vowel sign** listed by Unicode as "do not use" (61 sequences in lipika's scripts: Devanagari 22, Gujarati 10, Gurmukhi 9, Sinhala 13, Malayalam 5, Telugu 5, Tirhuta 5, Modi 4, Takri 4, Bengali 3, Brahmi 3, Kannada 3, Oriya 3, Tamil 1): **compose** to the encoded letter where one exists (अ+ा → आ; derivable by name for 54 of them, the rest from the script chapters' tables), otherwise **ignore** `m`.
+2. **Independent vowel + vowel sign** listed by Unicode as "do not use" (90 sequences in lipika's scripts: Devanagari 22, Gujarati 10, Gurmukhi 9, Sinhala 13, Malayalam 5, Telugu 5, Tirhuta 5, Modi 4, Takri 4, Bengali 3, Brahmi 3, Kannada 3, Oriya 3, Tamil 1): **compose** to the encoded letter where one exists (अ+ा → आ; derivable by name for 54 of them, the rest from the script chapters' tables), otherwise **ignore** `m`.
 3. **Exact duplicate** of the previous mark: **ignore**, except Tibetan subjoined consonants (Consonant_Subjoined, real stacks) and the composing duplicates of step 1.
 4. **One per slot** (by Indic_Syllabic_Category, and for vowel signs also Indic_Positional_Category):
    - Vowel_Dependent: one per positional slot (left, right, top, bottom); a second in the same slot **replaces** the first (ा then ि → ि; Thai ิ then ี → ี). Different slots may combine only where step 1 or the script chapter allows (Tibetan ཱ + ི/ུ/ྀ; Thai and Lao vowel + tone mark; Myanmar top + bottom vowel sign as in UTN #11).
@@ -92,5 +92,5 @@ By combining class and UTR #53:
 
 1. Every rule above as a unit test, per script, with the examples given.
 2. For each script, every consonant + one or two marks after the core's rules: none is marked broken by HarfBuzz; the result is NFC; typing the same sequence twice gives the same text.
-3. The 61 "do not use" sequences never survive; the composition pairs always compose.
+3. The 90 "do not use" sequences never survive; the composition pairs always compose.
 4. Vedic, Grantha, Tibetan and Arabic stacks that are valid stay possible.
