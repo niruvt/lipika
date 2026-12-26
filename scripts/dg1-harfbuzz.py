@@ -145,13 +145,9 @@ def pairs(target, cache):
         lines.extend(f"alone\t{m:04X}" for m in sorted(alone))
         for x in own:
             for y in own:
-                if x in alone or y in alone:
+                if x in alone or y in alone or not shaper.broken(code, nfc([base, x, y])):
                     continue
-                text = nfc([base, x, y])
-                if text != chr(base) + chr(x) + chr(y) or not shaper.broken(code, text):
-                    continue
-                swapped = chr(base) + chr(y) + chr(x)
-                if nfc([base, y, x]) == swapped and not shaper.broken(code, swapped):
+                if not shaper.broken(code, nfc([base, y, x])):
                     lines.append(f"swap\t{x:04X} {y:04X}")
                 else:
                     lines.append(f"drop\t{x:04X} {y:04X}")
