@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 3
+version = 4
 format_version = 1
 
 [layout]
@@ -242,6 +242,43 @@ featured = true
 array = false
 swipeable = false
 opens = { screen = "vibhakti", return = "after_word" }
+
+[key.tin]
+label = "तिङ्"
+featured = true
+array = false
+swipeable = false
+opens = { screen = "tin-lat", return = "after_word" }
+
+[key.lakara-lat]
+label = "लट्"
+array = false
+swipeable = false
+opens = { screen = "tin-lat", return = "after_word" }
+
+[key.lakara-lan]
+label = "लङ्"
+array = false
+swipeable = false
+opens = { screen = "tin-lan", return = "after_word" }
+
+[key.lakara-lot]
+label = "लोट्"
+array = false
+swipeable = false
+opens = { screen = "tin-lot", return = "after_word" }
+
+[key.lakara-lin]
+label = "विधिलिङ्"
+array = false
+swipeable = false
+opens = { screen = "tin-lin", return = "after_word" }
+
+[key.lakara-lrt]
+label = "लृट्"
+array = false
+swipeable = false
+opens = { screen = "tin-lrt", return = "after_word" }
 
 [key.vedic]
 label = "◌॑"
@@ -612,7 +649,32 @@ swipeable = false
 array = false
 
 [screen.vibhakti]
-keys = ["@cell-1", "@cell-2", "@cell-3", "@cell-4", "@cell-5", "@cell-6", "@cell-7", "@cell-8", "@cell-9", "@cell-10", "@cell-11", "@cell-12", "@cell-13", "@cell-14", "@cell-15", "@cell-16", "@cell-17", "@cell-18", "@cell-19", "@cell-20", "@cell-21", "@cell-22", "@cell-23", "@cell-24", "@cell-25", "@cell-26", "@cell-27", "@cell-switch", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+keys = ["@cell-1", "@cell-2", "@cell-3", "@cell-4", "@cell-5", "@cell-6", "@cell-7", "@cell-8", "@cell-9", "@cell-10", "@cell-11", "@cell-12", "@cell-13", "@cell-14", "@cell-15", "@cell-16", "@cell-17", "@cell-18", "@cell-19", "@cell-20", "@cell-21", "@cell-22", "@cell-23", "@cell-24", "@cell-25", "@cell-26", "@cell-27", "@cell-switch", "@tin", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.tin-lat]
+keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-28", "@cell-29", "@cell-30", "@cell-31", "@cell-32", "@cell-33", "@cell-34", "@cell-35", "@cell-36", "@cell-switch", "@vibhakti", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.tin-lan]
+keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-37", "@cell-38", "@cell-39", "@cell-40", "@cell-41", "@cell-42", "@cell-43", "@cell-44", "@cell-45", "@cell-switch", "@vibhakti", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.tin-lot]
+keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-46", "@cell-47", "@cell-48", "@cell-49", "@cell-50", "@cell-51", "@cell-52", "@cell-53", "@cell-54", "@cell-switch", "@vibhakti", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.tin-lin]
+keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-55", "@cell-56", "@cell-57", "@cell-58", "@cell-59", "@cell-60", "@cell-61", "@cell-62", "@cell-63", "@cell-switch", "@vibhakti", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
+swipeable = false
+array = false
+
+[screen.tin-lrt]
+keys = ["@lakara-lat", "@lakara-lan", "@lakara-lot", "@lakara-lin", "@lakara-lrt", "@cell-64", "@cell-65", "@cell-66", "@cell-67", "@cell-68", "@cell-69", "@cell-70", "@cell-71", "@cell-72", "@cell-switch", "@vibhakti", "@bksp", "@totext", "@emoji", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -676,8 +738,8 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "�
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "र्", others = "keep" }
 
 [inflection]
-paradigm = ["प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "द्वि॰ ए॰", "द्वि॰ द्वि॰", "द्वि॰ ब॰", "तृ॰ ए॰", "तृ॰ द्वि॰", "तृ॰ ब॰", "च॰ ए॰", "च॰ द्वि॰", "च॰ ब॰", "प॰ ए॰", "प॰ द्वि॰", "प॰ ब॰", "ष॰ ए॰", "ष॰ द्वि॰", "ष॰ ब॰", "स॰ ए॰", "स॰ द्वि॰", "स॰ ब॰", "सं॰ ए॰", "सं॰ द्वि॰", "सं॰ ब॰", "विकल्पः", "विकल्पः", "विकल्पः"]
-paradigm_switch = "लिङ्गम्"
+paradigm = ["प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "द्वि॰ ए॰", "द्वि॰ द्वि॰", "द्वि॰ ब॰", "तृ॰ ए॰", "तृ॰ द्वि॰", "तृ॰ ब॰", "च॰ ए॰", "च॰ द्वि॰", "च॰ ब॰", "प॰ ए॰", "प॰ द्वि॰", "प॰ ब॰", "ष॰ ए॰", "ष॰ द्वि॰", "ष॰ ब॰", "स॰ ए॰", "स॰ द्वि॰", "स॰ ब॰", "सं॰ ए॰", "सं॰ द्वि॰", "सं॰ ब॰", "विकल्पः", "विकल्पः", "विकल्पः", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰"]
+paradigm_switch = "⇄"
 
 [physical]
 source = "screens"

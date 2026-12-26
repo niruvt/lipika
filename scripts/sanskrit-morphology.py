@@ -175,6 +175,28 @@ CYCLES = [
     ("pron-a-m", "pron-a-n", "pron-aa-f"),
 ] + [(p + "-m", p + "-n", p + "-f") for p in ("tad", "yad", "kim", "etad", "idam")]
 ADJ_CLASSES = {"a-m": ("a-m", "a-n", "aa-f"), "i-m": ("i-m", "i-n", "i-f"), "u-m": ("u-m", "u-n", "u-f")}
+NOUN_CELLS = 27
+VERB_COUNT = 3
+THEMATIC = {
+    "P": ["ति तः न्ति सि थः थ ामि ावः ामः", "त् ताम् न् ः तम् त म् ाव ाम", "तु ताम् न्तु 0 तम् त ानि ाव ाम", "ेत् ेताम् ेयुः ेः ेतम् ेत ेयम् ेव ेम", "ति तः न्ति सि थः थ ामि ावः ामः"],
+    "A": ["ते ेते न्ते से ेथे ध्वे े ावहे ामहे", "त ेताम् न्त थाः ेथाम् ध्वम् े ावहि ामहि", "ताम् ेताम् न्ताम् स्व ेथाम् ध्वम् ै ावहै ामहै", "ेत ेयाताम् ेरन् ेथाः ेयाथाम् ेध्वम् ेय ेवहि ेमहि", "ते ेते न्ते से ेथे ध्वे े ावहे ामहे"],
+}
+IRREGULAR = {
+    ("as", "P"): ("भविष्य", "अस्ति स्तः सन्ति असि स्थः स्थ अस्मि स्वः स्मः | आसीत् आस्ताम् आसन् आसीः आस्तम् आस्त आसम् आस्व आस्म | अस्तु स्ताम् सन्तु एधि स्तम् स्त असानि असाव असाम | स्यात् स्याताम् स्युः स्याः स्यातम् स्यात स्याम् स्याव स्याम"),
+    ("kṛ", "P"): ("करिष्य", "करोति कुरुतः कुर्वन्ति करोषि कुरुथः कुरुथ करोमि कुर्वः कुर्मः | अकरोत् अकुरुताम् अकुर्वन् अकरोः अकुरुतम् अकुरुत अकरवम् अकुर्व अकुर्म | करोतु कुरुताम् कुर्वन्तु कुरु कुरुतम् कुरुत करवाणि करवाव करवाम | कुर्यात् कुर्याताम् कुर्युः कुर्याः कुर्यातम् कुर्यात कुर्याम् कुर्याव कुर्याम"),
+    ("kṛ", "A"): ("करिष्य", "कुरुते कुर्वाते कुर्वते कुरुषे कुर्वाथे कुरुध्वे कुर्वे कुर्वहे कुर्महे | अकुरुत अकुर्वाताम् अकुर्वत अकुरुथाः अकुर्वाथाम् अकुरुध्वम् अकुर्वि अकुर्वहि अकुर्महि | कुरुताम् कुर्वाताम् कुर्वताम् कुरुष्व कुर्वाथाम् कुरुध्वम् करवै करवावहै करवामहै | कुर्वीत कुर्वीयाताम् कुर्वीरन् कुर्वीथाः कुर्वीयाथाम् कुर्वीध्वम् कुर्वीय कुर्वीवहि कुर्वीमहि"),
+    ("dā", "P"): ("दास्य", "ददाति दत्तः ददति ददासि दत्थः दत्थ ददामि दद्वः दद्मः | अददात् अदत्ताम् अददुः अददाः अदत्तम् अदत्त अददाम् अदद्व अदद्म | ददातु दत्ताम् ददतु देहि दत्तम् दत्त ददानि ददाव ददाम | दद्यात् दद्याताम् दद्युः दद्याः दद्यातम् दद्यात दद्याम् दद्याव दद्याम"),
+    ("jñā", "P"): ("ज्ञास्य", "जानाति जानीतः जानन्ति जानासि जानीथः जानीथ जानामि जानीवः जानीमः | अजानात् अजानीताम् अजानन् अजानाः अजानीतम् अजानीत अजानाम् अजानीव अजानीम | जानातु जानीताम् जानन्तु जानीहि जानीतम् जानीत जानानि जानाव जानाम | जानीयात् जानीयाताम् जानीयुः जानीयाः जानीयातम् जानीयात जानीयाम् जानीयाव जानीयाम"),
+    ("śru", "P"): ("श्रोष्य", "शृणोति शृणुतः शृण्वन्ति शृणोषि शृणुथः शृणुथ शृणोमि शृणुवः शृणुमः | अशृणोत् अशृणुताम् अशृण्वन् अशृणोः अशृणुतम् अशृणुत अशृणवम् अशृणुव अशृणुम | शृणोतु शृणुताम् शृण्वन्तु शृणु शृणुतम् शृणुत शृणवानि शृणवाव शृणवाम | शृणुयात् शृणुयाताम् शृणुयुः शृणुयाः शृणुयातम् शृणुयात शृणुयाम् शृणुयाव शृणुयाम"),
+    ("śak", "P"): ("शक्ष्य", "शक्नोति शक्नुतः शक्नुवन्ति शक्नोषि शक्नुथः शक्नुथ शक्नोमि शक्नुवः शक्नुमः | अशक्नोत् अशक्नुताम् अशक्नुवन् अशक्नोः अशक्नुतम् अशक्नुत अशक्नवम् अशक्नुव अशक्नुम | शक्नोतु शक्नुताम् शक्नुवन्तु शक्नुहि शक्नुतम् शक्नुत शक्नवानि शक्नवाव शक्नवाम | शक्नुयात् शक्नुयाताम् शक्नुयुः शक्नुयाः शक्नुयातम् शक्नुयात शक्नुयाम् शक्नुयाव शक्नुयाम"),
+    ("āp", "P"): ("आप्स्य", "आप्नोति आप्नुतः आप्नुवन्ति आप्नोषि आप्नुथः आप्नुथ आप्नोमि आप्नुवः आप्नुमः | आप्नोत् आप्नुताम् आप्नुवन् आप्नोः आप्नुतम् आप्नुत आप्नवम् आप्नुव आप्नुम | आप्नोतु आप्नुताम् आप्नुवन्तु आप्नुहि आप्नुतम् आप्नुत आप्नवानि आप्नवाव आप्नवाम | आप्नुयात् आप्नुयाताम् आप्नुयुः आप्नुयाः आप्नुयातम् आप्नुयात आप्नुयाम् आप्नुयाव आप्नुयाम"),
+    ("brū", "P"): ("वक्ष्य", "ब्रवीति ब्रूतः ब्रुवन्ति ब्रवीषि ब्रूथः ब्रूथ ब्रवीमि ब्रूवः ब्रूमः | अब्रवीत् अब्रूताम् अब्रुवन् अब्रवीः अब्रूतम् अब्रूत अब्रवम् अब्रूव अब्रूम | ब्रवीतु ब्रूताम् ब्रुवन्तु ब्रूहि ब्रूतम् ब्रूत ब्रवाणि ब्रवाव ब्रवाम | ब्रूयात् ब्रूयाताम् ब्रूयुः ब्रूयाः ब्रूयातम् ब्रूयात ब्रूयाम् ब्रूयाव ब्रूयाम"),
+    ("i", "P"): ("एष्य", "एति इतः यन्ति एषि इथः इथ एमि इवः इमः | ऐत् ऐताम् आयन् ऐः ऐतम् ऐत आयम् ऐव ऐम | एतु इताम् यन्तु इहि इतम् इत अयानि अयाव अयाम | इयात् इयाताम् इयुः इयाः इयातम् इयात इयाम् इयाव इयाम"),
+    ("dhā", "P"): ("धास्य", "दधाति धत्तः दधति दधासि धत्थः धत्थ दधामि दध्वः दध्मः | अदधात् अधत्ताम् अदधुः अदधाः अधत्तम् अधत्त अदधाम् अदध्व अदध्म | दधातु धत्ताम् दधतु धेहि धत्तम् धत्त दधानि दधाव दधाम | दध्यात् दध्याताम् दध्युः दध्याः दध्यातम् दध्यात दध्याम् दध्याव दध्याम"),
+    ("han", "P"): ("हनिष्य", "हन्ति हतः घ्नन्ति हंसि हथः हथ हन्मि हन्वः हन्मः | अहन् अहताम् अघ्नन् अहन् अहतम् अहत अहनम् अहन्व अहन्म | हन्तु हताम् घ्नन्तु जहि हतम् हत हनानि हनाव हनाम | हन्यात् हन्याताम् हन्युः हन्याः हन्यातम् हन्यात हन्याम् हन्याव हन्याम"),
+}
+SKIPPED_ROOTS = {"hā"}
+AUGMENT = {"अ": "आ", "आ": "आ", "इ": "ऐ", "ई": "ऐ", "उ": "औ", "ऊ": "औ", "ऋ": "आर्", "ए": "ऐ", "ओ": "औ"}
 MIN_COUNT = 2
 MAX_WORDS = 300000
 
@@ -232,8 +254,33 @@ NAMES = set(CLASSES) | {"an-m-j"} | {c + "-n" for c, v in CLASSES.items() if [wi
 LEMMA_IAST = {"a": "", "ā": "", "i": "", "ī": "", "u": "", "ū": "", "ṛ": "ṛ", "an": "an", "in": "in", "as": "as", "at": "at"}
 
 
+def augmented(stem):
+    first = stem[0]
+    if first in AUGMENT:
+        return AUGMENT[first] + stem[1:]
+    return "अ" + stem
+
+
+def thematic(stem, pada, future):
+    out = []
+    for i, row in enumerate(THEMATIC[pada]):
+        base = future if i == 4 else stem
+        for e in row.split():
+            if base is None:
+                out.append("-")
+                continue
+            e = "" if e == "0" else e
+            out.append((augmented(base) if i == 1 else base) + e)
+    return out
+
+
+def is_consonant(c):
+    return "\u0915" <= c <= "\u0939"
+
+
 def read(conllu_dir):
     lemma_count, forms = Counter(), Counter()
+    verbs = {}
     for path in Path(conllu_dir, "files").rglob("*.conllu"):
         for line in path.read_text(encoding="utf-8").splitlines():
             if not line or line[0] == "#":
@@ -247,12 +294,62 @@ def read(conllu_dir):
             form = misc.get("Unsandhied")
             if form and cols[3] != "PUNCT":
                 forms[form] += 1
-    return lemma_count, forms
+            if form and cols[3] == "VERB" and "Voice=Pass" not in cols[5]:
+                key = None
+                if "Person=3|Number=Sing" in cols[5] and "Mood=Ind" in cols[5]:
+                    key = "pres" if "Tense=Pres" in cols[5] else "fut" if "Tense=Fut" in cols[5] else None
+                if key:
+                    verbs.setdefault(cols[2], Counter())[(key, form)] += 1
+    return lemma_count, forms, verbs
+
+
+def verb_classes(verbs):
+    out = []
+    for root, seen in verbs.items():
+        cite = deva(root)
+        if not cite or root in SKIPPED_ROOTS or sum(seen.values()) < VERB_COUNT:
+            continue
+        stems = {"P": Counter(), "A": Counter()}
+        futures = {"P": Counter(), "A": Counter()}
+        for (key, form), n in seen.items():
+            d = deva(form)
+            if not d or len(d) < 3 or not is_consonant(d[-3]):
+                continue
+            pada = "P" if d.endswith("ति") else "A" if d.endswith("ते") else None
+            if not pada:
+                continue
+            if key == "pres":
+                stems[pada][d[:-2]] += n
+            elif d[:-2].endswith(("ष्य", "स्य")):
+                futures[pada][d[:-2]] += n
+        total = {p: sum(stems[p].values()) for p in stems}
+        for pada in sorted(stems, key=lambda p: -total[p]):
+            irregular = IRREGULAR.get((root, pada))
+            if irregular:
+                future, table = irregular
+                cells = [c for row in table.split("|") for c in row.split()]
+                cells += [future + e for e in THEMATIC[pada][4].split()]
+            elif total[pada] >= VERB_COUNT and total[pada] * 5 >= sum(total.values()):
+                stem = stems[pada].most_common(1)[0][0]
+                future = futures[pada].most_common(1)[0][0] if futures[pada] else None
+                cells = thematic(stem, pada, future)
+            else:
+                continue
+            out.append((sum(seen.values()), f"v-{root}-{pada}", cite, cells))
+    for (root, pada), (future, table) in IRREGULAR.items():
+        name = f"v-{root}-{pada}"
+        if not any(o[1] == name for o in out):
+            cells = [c for row in table.split("|") for c in row.split()]
+            cells += [future + e for e in THEMATIC[pada][4].split()]
+            out.append((0, name, deva(root), cells))
+    out.sort(key=lambda o: -o[0])
+    return [(name, cite, cells) for _, name, cite, cells in out]
 
 
 def main(conllu_dir, out_dir):
     out_dir = Path(out_dir)
-    lemma_count, forms = read(conllu_dir)
+    lemma_count, forms, verbs = read(conllu_dir)
+    verb_list = verb_classes(verbs)
     stems, used = {}, Counter()
     for line in Path(conllu_dir, "lookup", "dictionary.csv").read_text(encoding="utf-8").splitlines()[1:]:
         cols = line.split("\t")
@@ -293,7 +390,7 @@ def main(conllu_dir, out_dir):
             stems[stem] = [n for n in stems.get(stem, []) if not n.startswith(("a-", "aa-"))]
             stems[stem].append(name)
             used[name] += 1
-    stems[""] = list(PRONOUNS)
+    stems[""] = list(PRONOUNS) + [name for name, _, _ in verb_list]
     lines = ["# Sanskrit nominal paradigms: 8 cases x 3 numbers (nominative ... locative, vocative), stems from the Digital Corpus of Sanskrit (CC BY 4.0)", ""]
 
     switch = {}
@@ -323,6 +420,13 @@ def main(conllu_dir, out_dir):
             emit("an-m-j", lemma_end, [e.replace("्न", "्ञ") for e in base])
     for name, (lemma, table) in PRONOUNS.items():
         emit(name, lemma, cells(table), nominal=False)
+    for name in [n for n, _, _ in verb_list]:
+        other = name[:-1] + ("A" if name.endswith("P") else "P")
+        if any(n == other for n, _, _ in verb_list):
+            switch[name] = other
+    for name, cite, verb_forms in verb_list:
+        assert len(verb_forms) == 45, (name, len(verb_forms))
+        emit(name, cite, ["-"] * NOUN_CELLS + verb_forms, nominal=False)
     lines.append("[stems]")
     for stem in sorted(stems):
         lines.append(f'"{stem}" = [' + ", ".join(f'"{c}"' for c in stems[stem]) + "]")
@@ -338,7 +442,7 @@ def main(conllu_dir, out_dir):
             words.append(f"{d}\t{n}")
     with gzip.GzipFile(out_dir / "sa-words.tsv.gz", "wb", 9, mtime=0) as f:
         f.write(("\n".join(words) + "\n").encode("utf-8"))
-    print(len(stems), "stems;", len(words), "words;", dict(used.most_common()))
+    print(len(stems), "stems;", len(words), "words;", len(verb_list), "verb classes;", dict(used.most_common(8)))
 
 
 if __name__ == "__main__":

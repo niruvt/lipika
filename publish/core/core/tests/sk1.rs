@@ -199,3 +199,30 @@ fn the_gender_key_cycles_masculine_neuter_feminine() {
     assert_eq!(nfc(&e.state().paradigm[0]), nfc("तत्"));
     assert_eq!(nfc(&e.state().paradigm[2]), nfc("तानि"));
 }
+
+fn verb(word: &str, lakara: &str, n: usize) -> String {
+    let tab = format!("lakara-{lakara}");
+    let key = format!("cell-{n}");
+    nfc(&after(word, &["vibhakti", "tin", &tab, &key]))
+}
+
+#[test]
+fn a_root_takes_the_form_of_the_verb_cell() {
+    assert_eq!(verb("गम्", "lat", 28), nfc("गच्छति"));
+    assert_eq!(verb("गम्", "lan", 37), nfc("अगच्छत्"));
+    assert_eq!(verb("गम्", "lot", 49), nfc("गच्छ"));
+    assert_eq!(verb("गम्", "lin", 55), nfc("गच्छेत्"));
+    assert_eq!(verb("गम्", "lrt", 64), nfc("गमिष्यति"));
+    assert_eq!(verb("लभ्", "lat", 28), nfc("लभते"));
+}
+
+#[test]
+fn irregular_verbs_and_forms_move_between_cells() {
+    assert_eq!(verb("अस्ति", "lot", 49), nfc("एधि"));
+    assert_eq!(verb("करोति", "lan", 43), nfc("अकरवम्"));
+    assert_eq!(verb("गच्छति", "lat", 34), nfc("गच्छामि"));
+    assert_eq!(
+        nfc(&after("करोति", &["vibhakti", "tin", "cell-switch"])),
+        nfc("कुरुते")
+    );
+}
