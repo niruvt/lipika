@@ -347,8 +347,11 @@ fn the_bundled_dictionaries_load_into_their_layouts() {
             let data = std::fs::read(&path).unwrap_or_else(|e| panic!("{path}: {e}"));
             let added = e.add_word_source(&parsed.id, source.format, source.role, &data);
             assert!(added.is_ok(), "{}: {added:?}", source.file);
-            let size = e.lexicon(&parsed.id).map_or(0, |l| l.len());
-            assert!(size > 1000, "{}: only {size} typable words", source.file);
+            let size = e.lexicon(&parsed.id).map_or(0, |l| match source.role {
+                layout::WordRole::Ngrams => l.ngrams().count(),
+                _ => l.len(),
+            });
+            assert!(size > 1000, "{}: only {size} typable entries", source.file);
             loaded += 1;
         }
         if let Some(file) = &parsed.inflection.affixes {
