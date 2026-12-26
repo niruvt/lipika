@@ -30,7 +30,7 @@
 
 id = "sanskrit"
 name = "संस्कृतम्"
-version = 1
+version = 2
 licence = "GPL-3.0-or-later"
 default-font = ["Sanskrit2020U.otf"]
 
@@ -48,3 +48,8 @@ source = "The font's copyright line and licence declaration, with the SIL Open F
 path = "names-sa.tsv.gz"
 licence = "Unicode-3.0"
 source = "CLDR 49 common/annotations/sa.xml and common/annotationsDerived/sa.xml (https://github.com/unicode-org/cldr), converted by scripts/emoji-names.py"
+
+[[imported]]
+path = "physical.toml"
+licence = "LGPL-2.1-or-later"
+source = "Enhanced InScript keyboard layout (IS 16350:2016), the Marathi keymap shared by the Devanagari packs (it carries ॐ, ऽ, ॠ, ॡ, ऌ, ॢ, ॣ, ॄ), as the inscript2 keymap mr-inscript2.mim by Parag Nemade, Red Hat (https://pagure.io/inscript2), from m17n-db 1.8.5 (Debian package m17n-db_1.8.5-1), converted by scripts/inscript.py"
