@@ -32,6 +32,7 @@ package com.lipika.lipika
 
 import android.app.Activity
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 import android.view.ContextThemeWrapper
 import com.google.android.material.color.DynamicColors
@@ -58,6 +59,9 @@ object Look {
         MaterialColors.getColor(themed(context), com.google.android.material.R.attr.colorSurfaceContainerHigh, Color.WHITE)
 
     fun colors(context: Context, chosen: Theme): Theme {
+        if (chosen.id == Theme.DEFAULT && night(context)) {
+            return Theme.DEFAULT_DARK
+        }
         if (!dynamic(chosen.id) || !DynamicColors.isDynamicColorAvailable()) {
             return chosen
         }
@@ -71,4 +75,7 @@ object Look {
             color(com.google.android.material.R.attr.colorSurfaceContainer),
         )
     }
+
+    private fun night(context: Context): Boolean =
+        context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
 }
