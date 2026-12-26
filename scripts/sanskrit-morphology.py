@@ -196,6 +196,75 @@ IRREGULAR = {
     ("han", "P"): ("हनिष्य", "हन्ति हतः घ्नन्ति हंसि हथः हथ हन्मि हन्वः हन्मः | अहन् अहताम् अघ्नन् अहन् अहतम् अहत अहनम् अहन्व अहन्म | हन्तु हताम् घ्नन्तु जहि हतम् हत हनानि हनाव हनाम | हन्यात् हन्याताम् हन्युः हन्याः हन्यातम् हन्यात हन्याम् हन्याव हन्याम"),
 }
 SKIPPED_ROOTS = {"hā"}
+PAST_IRREGULAR = {
+    ("bhū", "P"): "बभूव बभूवतुः बभूवुः बभूविथ बभूवथुः बभूव बभूव बभूविव बभूविम | अभूत् अभूताम् अभूवन् अभूः अभूतम् अभूत अभूवम् अभूव अभूम",
+    ("as", "P"): "आस आसतुः आसुः आसिथ आसथुः आस आस आसिव आसिम | अभूत् अभूताम् अभूवन् अभूः अभूतम् अभूत अभूवम् अभूव अभूम",
+    ("kṛ", "P"): "चकार चक्रतुः चक्रुः चकर्थ चक्रथुः चक्र चकार चकृव चकृम | अकार्षीत् अकार्ष्टाम् अकार्षुः अकार्षीः अकार्ष्टम् अकार्ष्ट अकार्षम् अकार्ष्व अकार्ष्म",
+    ("kṛ", "A"): "चक्रे चक्राते चक्रिरे चकृषे चक्राथे चकृढ्वे चक्रे चकृवहे चकृमहे | अकृत अकृषाताम् अकृषत अकृथाः अकृषाथाम् अकृढ्वम् अकृषि अकृष्वहि अकृष्महि",
+    ("i", "P"): "इयाय ईयतुः ईयुः इयेथ ईयथुः ईय इयाय ईयिव ईयिम | अगात् अगाताम् अगुः अगाः अगातम् अगात अगाम् अगाव अगाम",
+    ("brū", "P"): "उवाच ऊचतुः ऊचुः उवक्थ ऊचथुः ऊच उवाच ऊचिव ऊचिम | अवोचत् अवोचताम् अवोचन् अवोचः अवोचतम् अवोचत अवोचम् अवोचाव अवोचाम",
+    ("dā", "P"): "ददौ ददतुः ददुः ददाथ ददथुः दद ददौ ददिव ददिम | अदात् अदाताम् अदुः अदाः अदातम् अदात अदाम् अदाव अदाम",
+    ("dhā", "P"): "दधौ दधतुः दधुः दधाथ दधथुः दध दधौ दधिव दधिम | अधात् अधाताम् अधुः अधाः अधातम् अधात अधाम् अधाव अधाम",
+    ("han", "P"): "जघान जघ्नतुः जघ्नुः जघन्थ जघ्नथुः जघ्न जघान जघ्निव जघ्निम | अवधीत् अवधिष्टाम् अवधिषुः अवधीः अवधिष्टम् अवधिष्ट अवधिषम् अवधिष्व अवधिष्म",
+    ("jñā", "P"): "जज्ञौ जज्ञतुः जज्ञुः जज्ञाथ जज्ञथुः जज्ञ जज्ञौ जज्ञिव जज्ञिम | अज्ञासीत् अज्ञासिष्टाम् अज्ञासिषुः अज्ञासीः अज्ञासिष्टम् अज्ञासिष्ट अज्ञासिषम् अज्ञासिष्व अज्ञासिष्म",
+    ("śru", "P"): "शुश्राव शुश्रुवतुः शुश्रुवुः शुश्रोथ शुश्रुवथुः शुश्रुव शुश्राव शुश्रुव शुश्रुम | अश्रौषीत् अश्रौष्टाम् अश्रौषुः अश्रौषीः अश्रौष्टम् अश्रौष्ट अश्रौषम् अश्रौष्व अश्रौष्म",
+    ("āp", "P"): "आप आपतुः आपुः आपिथ आपथुः आप आप आपिव आपिम | आपत् आपताम् आपन् आपः आपतम् आपत आपम् आपाव आपाम",
+    ("śak", "P"): "शशाक शेकतुः शेकुः शेकिथ शेकथुः शेक शशाक शेकिव शेकिम | अशकत् अशकताम् अशकन् अशकः अशकतम् अशकत अशकम् अशकाव अशकाम",
+}
+ANIT_PERFECT = {"kṛ", "sṛ", "bhṛ", "vṛ", "stu", "dru", "sru", "śru"}
+SLOTS = [(p, n) for p in ("3", "2", "1") for n in ("Sing", "Dual", "Plur")]
+PERFECT_ENDS = {
+    "P": [None, ("तुः",), ("ुः",), ("थ",), ("थुः",), None, None, ("व",), ("म",)],
+    "A": [("े",), ("ाते",), ("िरे", "रे"), ("षे", "से"), ("ाथे",), ("ध्वे", "ढ्वे"), ("े",), ("वहे",), ("महे",)],
+}
+AORIST_ENDS = {
+    "P": [("त्",), ("ताम्",), ("न्", "ुः"), ("ः",), ("तम्",), ("त",), ("म्",), ("व",), ("म",)],
+    "A": [("त", "ध", "ट"), ("ाताम्", "ेताम्"), ("त", "न्त"), ("थाः",), ("ाथाम्", "ेथाम्"), ("ध्वम्", "ढ्वम्"), ("ि", "े"), ("वहि",), ("महि",)],
+}
+MATRA = {"अ": "", "आ": "ा", "इ": "ि", "ई": "ी", "उ": "ु", "ऊ": "ू", "ऋ": "ृ", "ए": "े", "ऐ": "ै", "ओ": "ो", "औ": "ौ"}
+A_SANDHI = {"अ": "आ", "आ": "आ", "इ": "ए", "ई": "ए", "उ": "ओ", "ऊ": "ओ", "ऋ": "आर्", "ए": "ऐ", "ऐ": "ऐ", "ओ": "औ", "औ": "औ"}
+
+
+def a_joins(core):
+    out = []
+    for v, r in A_SANDHI.items():
+        out.append((v, core + MATRA[r[0]] + r[1:] if core else r))
+    return out
+
+
+def glide_joins(core, glide, same, long):
+    return [(v, core + (long if v in same else "्" + glide + MATRA[v])) for v in MATRA]
+
+
+def consonant_joins(core, plain, extra):
+    out = [(v, core + MATRA[v]) for v in MATRA]
+    return out + extra
+
+
+def visarga_joins(core, plain):
+    extra = [(c, plain[:-2] + "ष्" + c) for c in "कखपफ"]
+    extra += [(c, plain[:-2] + "श्" + c) for c in "चछ"]
+    extra += [(c, plain[:-2] + "स्" + c) for c in "तथ"]
+    extra += [(c, plain[:-2] + "ः" + c) for c in "शषस"]
+    return consonant_joins(core, plain, extra)
+
+
+UD_EXTRA = [("स्थ", "उत्थ"), ("स्त", "उत्त"), ("श", "उच्छ"), ("ह", "उद्ध")] + [(c, "उत्" + c) for c in "कखपफतथस"] + [(c, "उच्" + c) for c in "चछ"] + [(c, "उज्" + c) for c in "जझ"] + [(c, "उड्" + c) for c in "डढ"] + [(c, "उट्" + c) for c in "टठ"] + [(c, "उन्" + c) for c in "नम"] + [("ल", "उल्ल")]
+PREFIXES = [
+    (["प्र"], a_joins("प्र")),
+    (["परा"], a_joins("पर")),
+    (["अप"], a_joins("अप")),
+    (["अव"], a_joins("अव")),
+    (["उप"], a_joins("उप")),
+    (["आ"], a_joins("")),
+    (["सं", "सम्"], consonant_joins("सम", "सं", [])),
+    (["अनु"], glide_joins("अन", "व", ("उ", "ऊ"), "ू")),
+    (["सु"], glide_joins("स", "व", ("उ", "ऊ"), "ू")),
+    (["उद्", "उत्"], consonant_joins("उद", "उद्", UD_EXTRA)),
+    (["निर्", "निः", "निस्", "निष्", "निश्"], visarga_joins("निर", "निर्")),
+    (["दुर्", "दुः", "दुस्", "दुष्", "दुश्"], visarga_joins("दुर", "दुर्")),
+] + [([p], glide_joins(p[:-1], "य", ("इ", "ई"), "ी")) for p in ("वि", "नि", "अधि", "अपि", "अति", "अभि", "प्रति", "परि")]
+
 AUGMENT = {"अ": "आ", "आ": "आ", "इ": "ऐ", "ई": "ऐ", "उ": "औ", "ऊ": "औ", "ऋ": "आर्", "ए": "ऐ", "ओ": "औ"}
 MIN_COUNT = 2
 MAX_WORDS = 300000
@@ -261,26 +330,35 @@ def augmented(stem):
     return "अ" + stem
 
 
-def thematic(stem, pada, future):
-    out = []
-    for i, row in enumerate(THEMATIC[pada]):
-        base = future if i == 4 else stem
-        for e in row.split():
-            if base is None:
-                out.append("-")
-                continue
-            e = "" if e == "0" else e
-            out.append((augmented(base) if i == 1 else base) + e)
+def is_consonant(c):
+    return "\u0915" <= c <= "\u0939"
+
+
+def preverbs(conllu_dir):
+    out = {}
+    for line in Path(conllu_dir, "lookup", "dictionary.csv").read_text(encoding="utf-8").splitlines()[1:]:
+        cols = line.split("\t")
+        if len(cols) < 4 or not cols[3]:
+            continue
+        pv, lemma = cols[3], cols[1]
+        if not lemma.startswith(pv) and pv.endswith("m"):
+            pv = pv[:-1] + "ṃ"
+        if lemma.startswith(pv):
+            out[cols[0]] = (pv, lemma[len(pv):])
     return out
 
 
-def is_consonant(c):
-    return "\u0915" <= c <= "\u0939"
+def feature(feats, name):
+    for f in feats.split("|"):
+        if f.startswith(name + "="):
+            return f[len(name) + 1:]
+    return None
 
 
 def read(conllu_dir):
     lemma_count, forms = Counter(), Counter()
     verbs = {}
+    prefixed = preverbs(conllu_dir)
     for path in Path(conllu_dir, "files").rglob("*.conllu"):
         for line in path.read_text(encoding="utf-8").splitlines():
             if not line or line[0] == "#":
@@ -294,35 +372,145 @@ def read(conllu_dir):
             form = misc.get("Unsandhied")
             if form and cols[3] != "PUNCT":
                 forms[form] += 1
-            if form and cols[3] == "VERB" and "Voice=Pass" not in cols[5]:
-                key = None
-                if "Person=3|Number=Sing" in cols[5] and "Mood=Ind" in cols[5]:
-                    key = "pres" if "Tense=Pres" in cols[5] else "fut" if "Tense=Fut" in cols[5] else None
-                if key:
-                    verbs.setdefault(cols[2], Counter())[(key, form)] += 1
+            if not form or cols[3] != "VERB" or feature(cols[5], "Mood") != "Ind":
+                continue
+            tense, passive = feature(cols[5], "Tense"), feature(cols[5], "Voice") == "Pass"
+            slot = (feature(cols[5], "Person"), feature(cols[5], "Number"))
+            root, d = cols[2], deva(form)
+            if not d:
+                continue
+            pv = prefixed.get(misc.get("LemmaId", ""))
+            if pv:
+                head = deva(pv[0])
+                if tense not in ("Pres", "Fut") or not head or not d.startswith(head) or not is_consonant(d[len(head):][:1] or "x"):
+                    continue
+                root, d = pv[1], d[len(head):]
+            kind = None
+            if tense == "Pres" and slot == ("3", "Sing"):
+                kind = "pass" if passive else "pres"
+            elif tense == "Fut" and slot == ("3", "Sing") and not passive:
+                kind = "fut"
+            elif tense == "Past" and slot in SLOTS:
+                kind = ("pastpass",) if passive else ("past",) + slot
+            if kind:
+                verbs.setdefault(root, Counter())[(kind, d)] += 1
     return lemma_count, forms, verbs
+
+
+def ends_any(d, ends):
+    return ends is not None and d.endswith(ends)
+
+
+def perfect_slot(d, pada, i):
+    if pada == "P" and i in (0, 5, 6):
+        return d.endswith("ौ") or is_consonant(d[-1])
+    return ends_any(d, PERFECT_ENDS[pada][i])
+
+
+def best(counter):
+    return counter.most_common(1)[0][0] if counter else None
+
+
+def perfect_cells(root, pada, seen):
+    slots = [Counter() for _ in SLOTS]
+    for (kind, d), n in seen.items():
+        if kind[0] != "past" or len(d) < 3 or (d[0] == "अ" and is_consonant(d[1])):
+            continue
+        i = SLOTS.index(kind[1:])
+        if perfect_slot(d, pada, i):
+            slots[i][d] += n
+    attested = [best(c) or "-" for c in slots]
+    out = list(attested)
+    anit = root in ANIT_PERFECT
+    if pada == "P":
+        third, plural = best(slots[0]), best(slots[2])
+        if plural and plural.endswith("ुः") and is_consonant(plural[-3]):
+            w = plural[:-2]
+            gen = [third, w + "तुः", plural, None, w + "थुः", w, third, None if anit else w + "िव", None if anit else w + "िम"]
+            out = [g or a for g, a in zip(gen, attested)]
+    else:
+        source = best(slots[0]) or best(slots[2])
+        w = None
+        if source and source.endswith("िरे"):
+            w = source[:-3]
+        elif source and source.endswith("े"):
+            w = source[:-1]
+        if w and is_consonant(w[-1]):
+            gen = [w + "े", w + "ाते", w + "िरे", None if anit else w + "िषे", w + "ाथे", None if anit else w + "िध्वे", w + "े", None if anit else w + "िवहे", None if anit else w + "िमहे"]
+            out = [g or a for g, a in zip(gen, attested)]
+    return out
+
+
+def aorist_cells(root, pada, seen, imperfect):
+    slots = [Counter() for _ in SLOTS]
+    for (kind, d), n in seen.items():
+        if kind[0] != "past" or len(d) < 3 or d[0] != "अ" or not is_consonant(d[1]) or d in imperfect:
+            continue
+        i = SLOTS.index(kind[1:])
+        if ends_any(d, AORIST_ENDS[pada][i]):
+            slots[i][d] += n
+    attested = [best(c) or "-" for c in slots]
+    third = best(slots[0])
+    gen = None
+    if pada == "P" and third:
+        if third.endswith("त्") and is_consonant(third[-3]):
+            stem = third[:-2]
+            gen = [stem + e for e in THEMATIC["P"][1].split()]
+            gen[3] = stem + "ः"
+        elif third.endswith("ात्"):
+            stem = third[:-2]
+            gen = [stem + "त्", stem + "ताम्", stem[:-1] + "ुः", stem + "ः", stem + "तम्", stem + "त", stem + "म्", stem + "व", stem + "म"]
+        elif third.endswith("ीत्"):
+            b = third[:-3]
+            if b.endswith("क्ष"):
+                gen = [third, None, b + "ुः", b + "ीः", None, None, b + "म्", None, None]
+            elif b.endswith("ष"):
+                gen = [b + e for e in ("ीत्", "्टाम्", "ुः", "ीः", "्टम्", "्ट", "म्", "्व", "्म")]
+            elif is_consonant(b[-1]):
+                gen = [b + e for e in ("ीत्", "िष्टाम्", "िषुः", "ीः", "िष्टम्", "िष्ट", "िषम्", "िष्व", "िष्म")]
+    if gen:
+        return [g or a for g, a in zip(gen, attested)]
+    return attested
+
+
+def tense_rows(stem, pada, future, rows=range(5)):
+    out = []
+    for i in rows:
+        base = future if i == 4 else stem
+        for e in THEMATIC[pada][i].split():
+            if base is None:
+                out.append("-")
+                continue
+            e = "" if e == "0" else e
+            out.append((augmented(base) if i == 1 else base) + e)
+    return out
 
 
 def verb_classes(verbs):
     out = []
     for root, seen in verbs.items():
         cite = deva(root)
-        if not cite or root in SKIPPED_ROOTS or sum(seen.values()) < VERB_COUNT:
+        present_count = sum(n for (k, _), n in seen.items() if k in ("pres", "fut"))
+        if not cite or root in SKIPPED_ROOTS or present_count < VERB_COUNT:
             continue
         stems = {"P": Counter(), "A": Counter()}
         futures = {"P": Counter(), "A": Counter()}
-        for (key, form), n in seen.items():
-            d = deva(form)
-            if not d or len(d) < 3 or not is_consonant(d[-3]):
+        passive = Counter()
+        for (key, d), n in seen.items():
+            if len(d) < 3 or not is_consonant(d[-3]):
                 continue
             pada = "P" if d.endswith("ति") else "A" if d.endswith("ते") else None
+            if key == "pass" and d.endswith("यते"):
+                passive[d[:-2]] += n
             if not pada:
                 continue
             if key == "pres":
                 stems[pada][d[:-2]] += n
-            elif d[:-2].endswith(("ष्य", "स्य")):
+            elif key == "fut" and d[:-2].endswith(("ष्य", "स्य")):
                 futures[pada][d[:-2]] += n
         total = {p: sum(stems[p].values()) for p in stems}
+        any_future = best(futures["P"]) or best(futures["A"])
+        perfect_a = None
         for pada in sorted(stems, key=lambda p: -total[p]):
             irregular = IRREGULAR.get((root, pada))
             if irregular:
@@ -332,15 +520,35 @@ def verb_classes(verbs):
             elif total[pada] >= VERB_COUNT and total[pada] * 5 >= sum(total.values()):
                 stem = stems[pada].most_common(1)[0][0]
                 future = futures[pada].most_common(1)[0][0] if futures[pada] else None
-                cells = thematic(stem, pada, future)
+                cells = tense_rows(stem, pada, future)
             else:
                 continue
-            out.append((sum(seen.values()), f"v-{root}-{pada}", cite, cells))
+            past = PAST_IRREGULAR.get((root, pada))
+            if past:
+                cells += [c for row in past.split("|") for c in row.split()]
+            else:
+                cells += perfect_cells(root, pada, seen) + aorist_cells(root, pada, seen, set(cells[9:18]))
+            if pada == "A":
+                perfect_a = cells[45:54]
+            out.append((present_count, f"v-{root}-{pada}", cite, cells))
+        if sum(passive.values()) >= 2 and any(o[1].startswith(f"v-{root}-") for o in out):
+            stem = best(passive)
+            cells = tense_rows(stem, "A", any_future, range(4))
+            cells += [any_future + e if any_future else "-" for e in THEMATIC["A"][4].split()]
+            if perfect_a is None:
+                perfect_a = perfect_cells(root, "A", seen)
+            aorist = ["-"] * 9
+            third = best(Counter({d: n for (k, d), n in seen.items() if k == ("pastpass",) and d.endswith("ि")}))
+            if third:
+                aorist[0] = third
+            out.append((present_count - 1, f"v-{root}-Pass", cite, cells + perfect_a + aorist))
     for (root, pada), (future, table) in IRREGULAR.items():
         name = f"v-{root}-{pada}"
         if not any(o[1] == name for o in out):
             cells = [c for row in table.split("|") for c in row.split()]
             cells += [future + e for e in THEMATIC[pada][4].split()]
+            past = PAST_IRREGULAR.get((root, pada))
+            cells += [c for row in past.split("|") for c in row.split()] if past else ["-"] * 18
             out.append((0, name, deva(root), cells))
     out.sort(key=lambda o: -o[0])
     return [(name, cite, cells) for _, name, cite, cells in out]
@@ -401,9 +609,11 @@ def main(conllu_dir, out_dir):
             if c + "-n" in NAMES or nxt + "-n" in NAMES:
                 switch[c + "-n"] = nxt + "-n" if nxt + "-n" in NAMES else nxt
 
-    def emit(name, lemma_end, endings, nominal=True):
+    def emit(name, lemma_end, endings, nominal=True, prefixed=False):
         lines.append("[[class]]")
         lines.append(f'name = "{name}"')
+        if prefixed:
+            lines.append("prefixed = true")
         if name in switch:
             lines.append(f'switch = "{switch[name]}"')
         lines.append(f"nominal = {'true' if nominal else 'false'}")
@@ -420,13 +630,20 @@ def main(conllu_dir, out_dir):
             emit("an-m-j", lemma_end, [e.replace("्न", "्ञ") for e in base])
     for name, (lemma, table) in PRONOUNS.items():
         emit(name, lemma, cells(table), nominal=False)
-    for name in [n for n, _, _ in verb_list]:
-        other = name[:-1] + ("A" if name.endswith("P") else "P")
-        if any(n == other for n, _, _ in verb_list):
-            switch[name] = other
+    names = {n for n, _, _ in verb_list}
+    for name in names:
+        root = name.rsplit("-", 1)[0]
+        chain = [c for c in (root + "-P", root + "-A", root + "-Pass") if c in names]
+        if len(chain) > 1:
+            switch[name] = chain[(chain.index(name) + 1) % len(chain)]
     for name, cite, verb_forms in verb_list:
-        assert len(verb_forms) == 45, (name, len(verb_forms))
-        emit(name, cite, ["-"] * NOUN_CELLS + verb_forms, nominal=False)
+        assert len(verb_forms) == 63, (name, len(verb_forms))
+        emit(name, cite, ["-"] * NOUN_CELLS + verb_forms, nominal=False, prefixed=True)
+    for written, joins in PREFIXES:
+        lines.append("[[prefix]]")
+        lines.append("forms = [" + ", ".join(f'"{f}"' for f in written) + "]")
+        lines.append("joins = [" + ", ".join(f'["{a}", "{b}"]' for a, b in joins) + "]")
+        lines.append("")
     lines.append("[stems]")
     for stem in sorted(stems):
         lines.append(f'"{stem}" = [' + ", ".join(f'"{c}"' for c in stems[stem]) + "]")

@@ -223,4 +223,110 @@ impl Sandhi {
         }
         None
     }
+
+    fn unjoin<'a>(
+        &'a self,
+        outs: &'a [Out],
+        w: &[char],
+        at: usize,
+        caps: BTreeMap<&'a str, usize>,
+        found: &mut Vec<(usize, BTreeMap<&'a str, usize>)>,
+    ) {
+        let Some((first, rest)) = outs.split_first() else {
+            found.push((at, caps));
+            return;
+        };
+        let starts = |text: &str| {
+            let chars: Vec<char> = text.chars().collect();
+            w.get(at..at + chars.len()) == Some(chars.as_slice())
+        };
+        match first {
+            Out::Lit(text) => {
+                if starts(text) {
+                    self.unjoin(rest, w, at + text.chars().count(), caps, found);
+                }
+            }
+            Out::Ref(name) | Out::Map(name, _) => {
+                let shown = match first {
+                    Out::Map(_, to) => to.as_str(),
+                    _ => name.as_str(),
+                };
+                for (i, member) in self.groups[shown].iter().enumerate() {
+                    if caps.get(name.as_str()).is_some_and(|&b| b != i) || !starts(member) {
+                        continue;
+                    }
+                    let mut next = caps.clone();
+                    next.insert(name.as_str(), i);
+                    self.unjoin(rest, w, at + member.chars().count(), next, found);
+                }
+            }
+        }
+    }
+
+    fn spelled<'a>(
+        &'a self,
+        tokens: &'a [Tok],
+        caps: BTreeMap<&'a str, usize>,
+    ) -> Vec<(String, BTreeMap<&'a str, usize>)> {
+        let mut out = vec![(String::new(), caps)];
+        for t in tokens {
+            let mut next = Vec::new();
+            for (text, caps) in out {
+                match t {
+                    Tok::Anchor => next.push((text, caps)),
+                    Tok::Lit(c) => next.push((format!("{text}{c}"), caps)),
+                    Tok::Group(name) => match caps.get(name.as_str()) {
+                        Some(&i) => {
+                            let member = &self.groups[name][i];
+                            next.push((format!("{text}{member}"), caps));
+                        }
+                        None => {
+                            for (i, member) in self.groups[name].iter().enumerate() {
+                                let mut c = caps.clone();
+                                c.insert(name.as_str(), i);
+                                next.push((format!("{text}{member}"), c));
+                            }
+                        }
+                    },
+                }
+            }
+            out = next;
+        }
+        out
+    }
+
+    pub fn splits(&self, joined: &str) -> Vec<(String, String)> {
+        let w: Vec<char> = joined.chars().collect();
+        let mut out = Vec::new();
+        for rule in &self.rules {
+            let anchored = rule.end.first() == Some(&Tok::Anchor);
+            for p in 0..w.len() {
+                if anchored && p > 0 {
+                    break;
+                }
+                let mut found = Vec::new();
+                self.unjoin(&rule.join, &w, p, BTreeMap::new(), &mut found);
+                for (q, caps) in found {
+                    for (end, caps) in self.spelled(&rule.end, caps) {
+                        for (start, _) in self.spelled(&rule.start, caps.clone()) {
+                            let head: String = w[..p].iter().collect();
+                            let tail: String = w[q..].iter().collect();
+                            let first = format!("{head}{end}");
+                            let second = format!("{start}{tail}");
+                            if first.is_empty() || second.is_empty() {
+                                continue;
+                            }
+                            let pair = (first, second);
+                            if !out.contains(&pair)
+                                && self.join(&pair.0, &pair.1).as_deref() == Some(joined)
+                            {
+                                out.push(pair);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        out
+    }
 }

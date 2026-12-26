@@ -257,3 +257,63 @@ fn words_without_a_rule_stay_apart() {
     assert_eq!(joined("रामः कथयति"), nfc("रामः कथयति"));
     assert_eq!(joined("राम"), nfc("राम"));
 }
+
+#[test]
+fn the_perfect_and_aorist_tabs_hold_their_forms() {
+    assert_eq!(verb("गम्", "lit", 73), nfc("जगाम"));
+    assert_eq!(verb("गम्", "lit", 75), nfc("जग्मुः"));
+    assert_eq!(verb("गम्", "lun", 82), nfc("अगमत्"));
+    assert_eq!(verb("करोति", "lit", 73), nfc("चकार"));
+    assert_eq!(verb("भवति", "lun", 82), nfc("अभूत्"));
+}
+
+#[test]
+fn the_switch_reaches_the_passive() {
+    assert_eq!(
+        nfc(&after("गच्छति", &["vibhakti", "tin", "cell-switch"])),
+        nfc("गम्यते")
+    );
+    assert_eq!(
+        nfc(&after(
+            "करोति",
+            &["vibhakti", "tin", "cell-switch", "cell-switch"]
+        )),
+        nfc("क्रियते")
+    );
+}
+
+#[test]
+fn a_prefixed_verb_keeps_its_prefix() {
+    assert_eq!(verb("आगच्छति", "lan", 37), nfc("आगच्छत्"));
+    assert_eq!(verb("उपगच्छति", "lan", 37), nfc("उपागच्छत्"));
+    assert_eq!(verb("अनुगच्छति", "lan", 37), nfc("अन्वगच्छत्"));
+    assert_eq!(verb("समागच्छति", "lan", 37), nfc("समागच्छत्"));
+    assert_eq!(verb("प्रागच्छत्", "lat", 28), nfc("प्रगच्छति"));
+    assert_eq!(verb("उत्तिष्ठति", "lrt", 64), nfc("उत्थास्यति"));
+}
+
+#[test]
+fn the_sandhi_key_splits_a_joined_word() {
+    let mut e = engine();
+    e.add_word_source(
+        "sanskrit",
+        WordFormat::Freq,
+        WordRole::Words,
+        "अत्र\t100\nरामः\t50\nइति\t90\nआह\t40\n".as_bytes(),
+    )
+    .expect("words");
+    for (joined, split) in [("रामोऽत्र", "रामः अत्र"), ("इत्याह", "इति आह")]
+    {
+        typed(&mut e, joined);
+        let mut text = joined.to_string();
+        press(&mut e, "vibhakti");
+        for action in press(&mut e, "sandhi") {
+            match action {
+                Action::DeleteBefore(gone) => text.truncate(text.len() - gone.len()),
+                Action::Commit(new) => text.push_str(&new),
+                _ => {}
+            }
+        }
+        assert_eq!(nfc(&text), nfc(split));
+    }
+}

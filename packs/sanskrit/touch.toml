@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 6
+version = 7
 
 [placement.sanskrit]
 main_grid = "indic_main"
@@ -44,23 +44,31 @@ slots = { "v1" = "cell-1", "v2" = "cell-2", "v3" = "cell-3", "v4" = "cell-4", "v
 
 [placement.sanskrit.screens.tin-lat]
 grid = "tin"
-slots = { "t1" = "lakara-lat", "t2" = "lakara-lan", "t3" = "lakara-lot", "t4" = "lakara-lin", "t5" = "lakara-lrt", "c1" = "cell-28", "c2" = "cell-29", "c3" = "cell-30", "c4" = "cell-31", "c5" = "cell-32", "c6" = "cell-33", "c7" = "cell-34", "c8" = "cell-35", "c9" = "cell-36", "ts" = "cell-switch", "tv" = "vibhakti", "tj" = "sandhi", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "t1" = "lakara-lat", "t2" = "lakara-lan", "t3" = "lakara-lit", "t4" = "lakara-lun", "t5" = "lakara-lrt", "t6" = "lakara-lot", "t7" = "lakara-lin", "c1" = "cell-28", "c2" = "cell-29", "c3" = "cell-30", "c4" = "cell-31", "c5" = "cell-32", "c6" = "cell-33", "c7" = "cell-34", "c8" = "cell-35", "c9" = "cell-36", "ts" = "cell-switch", "tv" = "vibhakti", "tj" = "sandhi", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.sanskrit.screens.tin-lan]
 grid = "tin"
-slots = { "t1" = "lakara-lat", "t2" = "lakara-lan", "t3" = "lakara-lot", "t4" = "lakara-lin", "t5" = "lakara-lrt", "c1" = "cell-37", "c2" = "cell-38", "c3" = "cell-39", "c4" = "cell-40", "c5" = "cell-41", "c6" = "cell-42", "c7" = "cell-43", "c8" = "cell-44", "c9" = "cell-45", "ts" = "cell-switch", "tv" = "vibhakti", "tj" = "sandhi", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "t1" = "lakara-lat", "t2" = "lakara-lan", "t3" = "lakara-lit", "t4" = "lakara-lun", "t5" = "lakara-lrt", "t6" = "lakara-lot", "t7" = "lakara-lin", "c1" = "cell-37", "c2" = "cell-38", "c3" = "cell-39", "c4" = "cell-40", "c5" = "cell-41", "c6" = "cell-42", "c7" = "cell-43", "c8" = "cell-44", "c9" = "cell-45", "ts" = "cell-switch", "tv" = "vibhakti", "tj" = "sandhi", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.sanskrit.screens.tin-lot]
 grid = "tin"
-slots = { "t1" = "lakara-lat", "t2" = "lakara-lan", "t3" = "lakara-lot", "t4" = "lakara-lin", "t5" = "lakara-lrt", "c1" = "cell-46", "c2" = "cell-47", "c3" = "cell-48", "c4" = "cell-49", "c5" = "cell-50", "c6" = "cell-51", "c7" = "cell-52", "c8" = "cell-53", "c9" = "cell-54", "ts" = "cell-switch", "tv" = "vibhakti", "tj" = "sandhi", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "t1" = "lakara-lat", "t2" = "lakara-lan", "t3" = "lakara-lit", "t4" = "lakara-lun", "t5" = "lakara-lrt", "t6" = "lakara-lot", "t7" = "lakara-lin", "c1" = "cell-46", "c2" = "cell-47", "c3" = "cell-48", "c4" = "cell-49", "c5" = "cell-50", "c6" = "cell-51", "c7" = "cell-52", "c8" = "cell-53", "c9" = "cell-54", "ts" = "cell-switch", "tv" = "vibhakti", "tj" = "sandhi", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.sanskrit.screens.tin-lin]
 grid = "tin"
-slots = { "t1" = "lakara-lat", "t2" = "lakara-lan", "t3" = "lakara-lot", "t4" = "lakara-lin", "t5" = "lakara-lrt", "c1" = "cell-55", "c2" = "cell-56", "c3" = "cell-57", "c4" = "cell-58", "c5" = "cell-59", "c6" = "cell-60", "c7" = "cell-61", "c8" = "cell-62", "c9" = "cell-63", "ts" = "cell-switch", "tv" = "vibhakti", "tj" = "sandhi", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "t1" = "lakara-lat", "t2" = "lakara-lan", "t3" = "lakara-lit", "t4" = "lakara-lun", "t5" = "lakara-lrt", "t6" = "lakara-lot", "t7" = "lakara-lin", "c1" = "cell-55", "c2" = "cell-56", "c3" = "cell-57", "c4" = "cell-58", "c5" = "cell-59", "c6" = "cell-60", "c7" = "cell-61", "c8" = "cell-62", "c9" = "cell-63", "ts" = "cell-switch", "tv" = "vibhakti", "tj" = "sandhi", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.sanskrit.screens.tin-lrt]
 grid = "tin"
-slots = { "t1" = "lakara-lat", "t2" = "lakara-lan", "t3" = "lakara-lot", "t4" = "lakara-lin", "t5" = "lakara-lrt", "c1" = "cell-64", "c2" = "cell-65", "c3" = "cell-66", "c4" = "cell-67", "c5" = "cell-68", "c6" = "cell-69", "c7" = "cell-70", "c8" = "cell-71", "c9" = "cell-72", "ts" = "cell-switch", "tv" = "vibhakti", "tj" = "sandhi", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "t1" = "lakara-lat", "t2" = "lakara-lan", "t3" = "lakara-lit", "t4" = "lakara-lun", "t5" = "lakara-lrt", "t6" = "lakara-lot", "t7" = "lakara-lin", "c1" = "cell-64", "c2" = "cell-65", "c3" = "cell-66", "c4" = "cell-67", "c5" = "cell-68", "c6" = "cell-69", "c7" = "cell-70", "c8" = "cell-71", "c9" = "cell-72", "ts" = "cell-switch", "tv" = "vibhakti", "tj" = "sandhi", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.sanskrit.screens.tin-lit]
+grid = "tin"
+slots = { "t1" = "lakara-lat", "t2" = "lakara-lan", "t3" = "lakara-lit", "t4" = "lakara-lun", "t5" = "lakara-lrt", "t6" = "lakara-lot", "t7" = "lakara-lin", "c1" = "cell-73", "c2" = "cell-74", "c3" = "cell-75", "c4" = "cell-76", "c5" = "cell-77", "c6" = "cell-78", "c7" = "cell-79", "c8" = "cell-80", "c9" = "cell-81", "ts" = "cell-switch", "tv" = "vibhakti", "tj" = "sandhi", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[placement.sanskrit.screens.tin-lun]
+grid = "tin"
+slots = { "t1" = "lakara-lat", "t2" = "lakara-lan", "t3" = "lakara-lit", "t4" = "lakara-lun", "t5" = "lakara-lrt", "t6" = "lakara-lot", "t7" = "lakara-lin", "c1" = "cell-82", "c2" = "cell-83", "c3" = "cell-84", "c4" = "cell-85", "c5" = "cell-86", "c6" = "cell-87", "c7" = "cell-88", "c8" = "cell-89", "c9" = "cell-90", "ts" = "cell-switch", "tv" = "vibhakti", "tj" = "sandhi", "@string/backspace" = "bksp", "@string/symbols" = "totext", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.sanskrit.screens.vedic-rv]
 grid = "inflect"
@@ -129,11 +137,13 @@ slots = { "n3" = "।", "n4" = "॥", "n5" = "ॐ", "n10" = "॰", "@string/emoj
 [[grid.tin_port_phone]]
 height = 0.4608
 slots = [
-  { slot = "t1", x = 0.0, y = 0.0283, w = 0.1692, h = 0.06 },
-  { slot = "t2", x = 0.1692, y = 0.0283, w = 0.1692, h = 0.06 },
-  { slot = "t3", x = 0.3384, y = 0.0283, w = 0.1692, h = 0.06 },
-  { slot = "t4", x = 0.5076, y = 0.0283, w = 0.1692, h = 0.06 },
-  { slot = "t5", x = 0.6768, y = 0.0283, w = 0.1692, h = 0.06 },
+  { slot = "t1", x = 0.0, y = 0.0283, w = 0.1209, h = 0.06 },
+  { slot = "t2", x = 0.1209, y = 0.0283, w = 0.1209, h = 0.06 },
+  { slot = "t3", x = 0.2418, y = 0.0283, w = 0.1209, h = 0.06 },
+  { slot = "t4", x = 0.3627, y = 0.0283, w = 0.1209, h = 0.06 },
+  { slot = "t5", x = 0.4836, y = 0.0283, w = 0.1209, h = 0.06 },
+  { slot = "t6", x = 0.6045, y = 0.0283, w = 0.1209, h = 0.06 },
+  { slot = "t7", x = 0.7254, y = 0.0283, w = 0.1209, h = 0.06 },
   { slot = "@string/backspace", x = 0.846, y = 0.0283, w = 0.15, h = 0.06 },
   { slot = "c1", x = 0.0, y = 0.0883, w = 0.282, h = 0.10453 },
   { slot = "c2", x = 0.282, y = 0.0883, w = 0.282, h = 0.10453 },

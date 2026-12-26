@@ -30,7 +30,7 @@
 
 id = "sanskrit"
 name = "संस्कृतम्"
-version = 6
+version = 7
 licence = "GPL-3.0-or-later"
 default-font = ["Sanskrit2020U.otf"]
 

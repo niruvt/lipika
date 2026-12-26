@@ -381,6 +381,40 @@ impl Engine {
         out
     }
 
+    fn sandhi_pair(
+        &self,
+        sandhi: &crate::sandhi::Sandhi,
+        before: &str,
+    ) -> Option<(String, String)> {
+        let second = text::current_word(before).filter(|w| before.ends_with(*w))?;
+        let rest = &before[..before.len() - second.len()];
+        let first = rest
+            .strip_suffix(' ')
+            .and_then(|r| text::current_word(r).filter(|w| r.ends_with(*w)));
+        if let Some(first) = first {
+            if let Some(joined) = sandhi.join(first, second) {
+                return Some((format!("{first} {second}"), joined));
+            }
+        }
+        let lexicon = self.lexicons.get(&self.layout().id)?;
+        let known = |w: &str| lexicon.is_known(w) || lexicon.paradigm(w, None).is_some();
+        let pair = first.map(|f| format!("{f} {second}"));
+        for whole in pair
+            .iter()
+            .map(String::as_str)
+            .chain(std::iter::once(second))
+        {
+            if let Some((a, b)) = sandhi
+                .splits(whole)
+                .into_iter()
+                .find(|(a, b)| known(a) && known(b))
+            {
+                return Some((whole.to_string(), format!("{a} {b}")));
+            }
+        }
+        None
+    }
+
     fn sandhi_join(&mut self) -> Vec<Action> {
         let Some(sandhi) = self.layout().inflection.sandhi.clone() else {
             return Vec::new();
@@ -394,23 +428,11 @@ impl Engine {
         let (gone, typed) = match last.filter(|(joined, _)| before.ends_with(joined.as_str())) {
             Some((joined, original)) => (joined, original),
             None => {
-                let Some(second) = text::current_word(&before).filter(|w| before.ends_with(*w))
-                else {
+                let Some(pair) = self.sandhi_pair(&sandhi, &before) else {
                     return Vec::new();
                 };
-                let rest = &before[..before.len() - second.len()];
-                let Some(rest) = rest.strip_suffix(' ') else {
-                    return Vec::new();
-                };
-                let Some(first) = text::current_word(rest).filter(|w| rest.ends_with(*w)) else {
-                    return Vec::new();
-                };
-                let Some(joined) = sandhi.join(first, second) else {
-                    return Vec::new();
-                };
-                let original = format!("{first} {second}");
-                self.sandhi_last = Some((joined.clone(), original.clone()));
-                (original, joined)
+                self.sandhi_last = Some((pair.1.clone(), pair.0.clone()));
+                pair
             }
         };
         self.preview = None;
