@@ -793,6 +793,34 @@ Goal: a language-neutral analyser in the core, fed by lists in each pack's TOML,
 3. **Uses:** reduce corpus word pairs and frequencies to roots, so a much larger part of IndicCorp can be used; learn roots (and the suffix chains typed) from what the user types; order the inflection screen's keys by how often each root takes them.
 4. **Tests:** mr-mtld's table, the Apertium paradigms, and a sample checked by the user.
 
+## Milestone SK1: Sanskrit, grammar and Vedic marks (after MO1; user decision, 26 Dec 2026)
+
+Status: todo
+
+Goal: a Sanskrit pack (`packs/sanskrit/`, Devanagari, the existing chakra keyboard) whose grammar comes from data generated at pack build time. The core stays language-neutral (MO1): no Sanskrit code in it. No English, no Latin input.
+
+0. **Font gate (first).** Font: Sanskrit 2003 (Omkarananda Ashram). The Ashram's only public statement (2017) says the font "is made available freely to anyone to use", which is not a free font licence. Fetch the free-software version the user names (the Ashram's site refuses the session: fetch it in CI) and read its licence (licence file, name table IDs 13/14). If it is not a free font licence, stop and ask. Sanskrit 2020 (advaita56, an upgrade with Vedic marks) states no licence: not usable unless that changes. Shape every character of the layout, Vedic marks included, with the font in HarfBuzz; a glyph it lacks falls back to Noto Sans Devanagari.
+1. **Letters.** The Devanagari chakra plus ळ, ळ्ह, ऽ, ॐ, ॥, jihvāmūlīya and upadhmānīya (U+1CF5, U+1CF6), ardhavisarga, the candrabindu variants.
+2. **Grammar data (generated in CI into `imported/`, listed in `pack.toml`).**
+   - Nouns (subanta): each stem's class and gender; forms for 8 vibhaktis (sambodhana included) × 3 vacanas.
+   - Verbs (tiṅanta): dhātu, gaṇa, pada; 10 lakāras × 3 puruṣas × 3 vacanas; passive, causative and desiderative as classes; the common kṛt forms (kta, ktavatu, śatṛ, śānac, tumun, ktvā/lyap, tavya, anīyar).
+   - Generator: vidyut-prakriya (Ambuda, MIT, Rust; Pāṇinian rules, run at build time only). Check its licence file and that of every data file it uses.
+   - Frequencies and word pairs: the Digital Corpus of Sanskrit (Hellwig; sandhi-split and lemmatised, so it needs no analyser; announced as CC BY: check the repository's licence file and version).
+   - Not used: the Heritage platform's XML banks (LGPLLR; GPLv3 compatibility unclear: ask the user before any use), vidyut-cheda and neural segmenters (statistical; MO1 forbids machine learning).
+3. **Vibhakti screen (the IN1/MO1 mechanism).** For the root just typed: a grid of 8 rows (prathamā … saptamī, sambodhana) × 3 columns (eka-, dvi-, bahuvacana), filled with that root's own forms; a gender switch for adjectives and pronouns. **Verb screen:** a lakāra row and a 3 × 3 puruṣa × vacana grid, pada from the dhātu. Labels in Sanskrit. Key position: as Marathi's `+ने` key unless the user decides otherwise.
+4. **Sandhi at word junctions.**
+   - Core: a language-neutral junction-rule engine; the rules are pack data (`[sandhi]`: end of word 1 × start of word 2 → joined form, with conditions).
+   - Rules: vowel sandhi (savarṇadīrgha, guṇa, vṛddhi, yaṇ, ayādi, pūrvarūpa with ऽ, pragṛhya exceptions, which need the morphology flag); consonant sandhi (jaśtva, ścutva, ṣṭutva, anunāsika, parasavarṇa/anusvāra, chatva, tuk); visarga sandhi (ः → ो, र्, स्, श्, ष्, dropped; सः/एषः before consonants). Exported from vidyut's rules in CI.
+   - Behaviour: words are typed with spaces; a join key (or a candidate in the strip) joins the last two words; undo splits them again. A typed joined word is analysed only against the root list; several analyses: keep it whole, never split it by itself. Pausa forms at a sentence end.
+5. **Compounds (samāsa).** Members are suggested as stems; internal junctions use the same rules; unknown long compounds stay whole.
+6. **Spelling variants (pooled as one word):** anusvāra vs class nasal (संगम/सङ्गम), final virāma; the user's own spelling wins; a setting chooses anusvāra or class nasal before stops.
+7. **Vedic screen.**
+   - Inventory from the latest UCD: Devanagari U+0951–0954, Vedic Extensions U+1CD0–1CFF, Devanagari Extended U+A8E0–A8FF.
+   - Grouped by tradition: Ṛgveda, Kṛṣṇa Yajurveda (Taittirīya), Śukla Yajurveda (Mādhyandina), Sāmaveda (numerals and letters above, karṣaṇa, preṅkha …), Atharvaveda, plus the signs common to all. A setting picks the user's tradition, which comes first; the rest stay one key away.
+   - Marks are typed after the syllable; DG1's order rules apply (several tone marks in sequence allowed). Function keys keep their places.
+8. **Tests.** Generated forms against vidyut-prakriya; the sandhi table against the DCS's joined and split lines; every Vedic sequence shaped by HarfBuzz with the font, no dotted circles; a sample reviewed by the user.
+9. **Follow-up (not in SK1).** The grammar data is kept script-neutral, so each Brahmic pack used for Sanskrit (Sharada, Siddham, Grantha, Nandinagari, Brahmi, Newa, Bangla, Telugu, Kannada, Malayalam, …) can take it, mapped at build time.
+
 ## Milestone IN1: inflection screen (Marathi; user decision, 26 Dec 2026)
 
 Status: done
