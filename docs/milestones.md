@@ -794,7 +794,7 @@ Status: in progress
 
 **Problem:** keys and wheels can produce mark sequences that are invalid or invisible: ं typed twice, two vowel signs on one consonant, ् twice, a nukta on a letter that takes none, a vowel sign on an independent vowel (अ + ा instead of आ), Thai or Lao tone marks stacked, Arabic harakat doubled. Fonts often draw nothing different, so the error goes unseen and breaks searching, sorting and programs.
 
-**Stage 1, study (report before building).** For every script lipika has, derive the rules from Unicode data and documents, not by hand per layout:
+**Stage 1, study: done in the discussion session, see `docs/dg1-study.md`** (rules per category, compositions, "do not use" sequences, Arabic, per-script notes, tests). Finding: HarfBuzz rejects almost no repeated or conflicting marks, so it is the tests' floor, not the source of the rules. The study used:
 - the character properties: General_Category, Canonical_Combining_Class, Indic_Syllabic_Category and Indic_Positional_Category (UCD), so a rule is written per category and applies to every Brahmic script at once;
 - the Unicode Standard's script chapters: the Indic chapter's tables of sequences not to use (independent vowels written as vowel + vowel sign) for Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Telugu, Kannada, Malayalam, Sinhala; the Khmer, Myanmar (UTN #11 order), Thai and Lao, and Tibetan sections;
 - the cluster grammar of HarfBuzz's Indic and Universal Shaping Engine (what it treats as one valid cluster, and where it inserts a dotted circle for a broken one);
