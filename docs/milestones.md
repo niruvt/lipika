@@ -799,15 +799,15 @@ Status: todo
 
 Goal: a Sanskrit pack (`packs/sanskrit/`, Devanagari, the existing chakra keyboard) whose grammar comes from data generated at pack build time. The core stays language-neutral (MO1): no Sanskrit code in it. No English, no Latin input.
 
-0. **Font gate (first).** Font: Sanskrit 2003 (Omkarananda Ashram). The Ashram's only public statement (2017) says the font "is made available freely to anyone to use", which is not a free font licence. Fetch the free-software version the user names (the Ashram's site refuses the session: fetch it in CI) and read its licence (licence file, name table IDs 13/14). If it is not a free font licence, stop and ask. Sanskrit 2020 (advaita56, an upgrade with Vedic marks) states no licence: not usable unless that changes. Shape every character of the layout, Vedic marks included, with the font in HarfBuzz; a glyph it lacks falls back to Noto Sans Devanagari.
+0. **Font.** Sanskrit 2020 (advaita56, an upgrade of Sanskrit 2003 with Vedic marks; SIL OFL per its licence file, checked by the user): fetch it, keep its licence file beside it, record source and version in `pack.toml`. Shape every character of the layout, Vedic marks included, with it in HarfBuzz; a glyph it lacks falls back to Noto Sans Devanagari. Sanskrit 2003 (Omkarananda Ashram) is left for later: its only public statement grants use, not a free font licence.
 1. **Letters.** The Devanagari chakra plus ळ, ळ्ह, ऽ, ॐ, ॥, jihvāmūlīya and upadhmānīya (U+1CF5, U+1CF6), ardhavisarga, the candrabindu variants.
 2. **Grammar data (generated in CI into `imported/`, listed in `pack.toml`).**
    - Nouns (subanta): each stem's class and gender; forms for 8 vibhaktis (sambodhana included) × 3 vacanas.
    - Verbs (tiṅanta): dhātu, gaṇa, pada; 10 lakāras × 3 puruṣas × 3 vacanas; passive, causative and desiderative as classes; the common kṛt forms (kta, ktavatu, śatṛ, śānac, tumun, ktvā/lyap, tavya, anīyar).
    - Generator: vidyut-prakriya (Ambuda, MIT, Rust; Pāṇinian rules, run at build time only). Check its licence file and that of every data file it uses.
    - Frequencies and word pairs: the Digital Corpus of Sanskrit (Hellwig; sandhi-split and lemmatised, so it needs no analyser; announced as CC BY: check the repository's licence file and version).
-   - Not used: the Heritage platform's XML banks (LGPLLR; GPLv3 compatibility unclear: ask the user before any use), vidyut-cheda and neural segmenters (statistical; MO1 forbids machine learning).
-3. **Vibhakti screen (the IN1/MO1 mechanism).** For the root just typed: a grid of 8 rows (prathamā … saptamī, sambodhana) × 3 columns (eka-, dvi-, bahuvacana), filled with that root's own forms; a gender switch for adjectives and pronouns. **Verb screen:** a lakāra row and a 3 × 3 puruṣa × vacana grid, pada from the dhātu. Labels in Sanskrit. Key position: as Marathi's `+ने` key unless the user decides otherwise.
+   - Not used: vidyut-cheda and neural segmenters (statistical; MO1 forbids machine learning). The Heritage platform's XML banks (LGPLLR) only if the user approves them, as separate files under their own licence (see `docs/decisions.md`, 26 Dec 2026).
+3. **Vibhakti screen (the IN1/MO1 mechanism).** For the root just typed: a grid of 8 rows (prathamā … saptamī, sambodhana) × 3 columns (eka-, dvi-, bahuvacana), filled with that root's own forms; a gender switch for adjectives and pronouns. **Verb screen:** a lakāra row and a 3 × 3 puruṣa × vacana grid, pada from the dhātu. Labels in Sanskrit. Key position: as Marathi's `+ने` key, at the end of the ष–क्ष row (user).
 4. **Sandhi at word junctions.**
    - Core: a language-neutral junction-rule engine; the rules are pack data (`[sandhi]`: end of word 1 × start of word 2 → joined form, with conditions).
    - Rules: vowel sandhi (savarṇadīrgha, guṇa, vṛddhi, yaṇ, ayādi, pūrvarūpa with ऽ, pragṛhya exceptions, which need the morphology flag); consonant sandhi (jaśtva, ścutva, ṣṭutva, anunāsika, parasavarṇa/anusvāra, chatva, tuk); visarga sandhi (ः → ो, र्, स्, श्, ष्, dropped; सः/एषः before consonants). Exported from vidyut's rules in CI.
@@ -816,10 +816,19 @@ Goal: a Sanskrit pack (`packs/sanskrit/`, Devanagari, the existing chakra keyboa
 6. **Spelling variants (pooled as one word):** anusvāra vs class nasal (संगम/सङ्गम), final virāma; the user's own spelling wins; a setting chooses anusvāra or class nasal before stops.
 7. **Vedic screen.**
    - Inventory from the latest UCD: Devanagari U+0951–0954, Vedic Extensions U+1CD0–1CFF, Devanagari Extended U+A8E0–A8FF.
-   - Grouped by tradition: Ṛgveda, Kṛṣṇa Yajurveda (Taittirīya), Śukla Yajurveda (Mādhyandina), Sāmaveda (numerals and letters above, karṣaṇa, preṅkha …), Atharvaveda, plus the signs common to all. A setting picks the user's tradition, which comes first; the rest stay one key away.
+   - Grouped by Veda in the traditional order ṛgvedo yajurvedaḥ sāmavedo 'tharvavedaḥ (Muṇḍaka Upaniṣad 1.1.5): Ṛgveda, Kṛṣṇa Yajurveda (Taittirīya), Śukla Yajurveda (Mādhyandina), Sāmaveda (numerals and letters above, karṣaṇa, preṅkha …), Atharvaveda; then the signs common to all. A setting picks the user's tradition, which then comes first; the rest stay one key away.
    - Marks are typed after the syllable; DG1's order rules apply (several tone marks in sequence allowed). Function keys keep their places.
 8. **Tests.** Generated forms against vidyut-prakriya; the sandhi table against the DCS's joined and split lines; every Vedic sequence shaped by HarfBuzz with the font, no dotted circles; a sample reviewed by the user.
 9. **Follow-up (not in SK1).** The grammar data is kept script-neutral, so each Brahmic pack used for Sanskrit (Sharada, Siddham, Grantha, Nandinagari, Brahmi, Newa, Bangla, Telugu, Kannada, Malayalam, …) can take it, mapped at build time.
+
+## Milestone IN2: Hindi inflection screen (after IN1; user decision, 26 Dec 2026)
+
+Status: todo
+
+1. **Main screen.** Hindi takes `indic_main_inflect` like Marathi: the ष–क्ष row moves left and ends in the highlighted inflection key.
+2. **Screen.** Top row: oblique endings (े, ों, ाओं, ियों, ुओं, …), attached to the word. Below: postpositions, written as separate words (the key inserts a space first): का, के, की, को, से, में, पर, तक, ने, and the compound ones (के लिए, के साथ, के बाद, के पास, के बारे में, की तरह, …); then the terminal particles ही, भी, तो. का/के/की agree with the noun that follows, so all three stay offered.
+3. **Core.** The IN1 array of levels, with a per-level flag "separate word"; a postposition after a noun turns the noun oblique by itself where the root's class allows it (लड़का + का → लड़के का); otherwise the user types the oblique.
+4. **Tests.** Oblique and postposition sequences on a sample of nouns from each class; nothing changes for Marathi.
 
 ## Milestone IN1: inflection screen (Marathi; user decision, 26 Dec 2026)
 

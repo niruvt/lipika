@@ -386,3 +386,10 @@ User: a Sanskrit milestone with deep grammar (vibhakti, sandhi, samāsa) from da
 - Sanskrit 2003 (the copy in github.com/sanskrit-coders/sanskrit-fonts, version 1.30 of 21 Oct 2014): no licence and no copyright in its name table (IDs 0, 13, 14 empty), no entry in that repository's LICENSES.md; the Ashram's 2017 statement ("made available freely to anyone to use") is not a free font licence. Not usable until the user decides (font gate of SK1).
 - vidyut (github.com/ambuda-org/vidyut, commit b93b06f): MIT, stated in README.md and every Cargo.toml (no separate licence file); its data files (Dhātupāṭha and others, from ashtadhyayi.com) are shared under MIT per vidyut-prakriya/data/README.md.
 - Digital Corpus of Sanskrit (github.com/OliverHellwig/sanskrit, commit 8aeed5a): dcs/data/conllu/readme.md states CC BY 4.0 for that directory.
+
+## Sanskrit font, inflection key, Vedic order, LGPLLR (26 Dec 2026)
+
+- SK1 uses Sanskrit 2020 (SIL OFL, checked by the user); Sanskrit 2003 later.
+- The vibhakti/inflection key sits at the end of the ष–क्ष row, for Sanskrit and Hindi too (IN2).
+- Vedic marks are grouped in the traditional order Ṛg, Yajus (Kṛṣṇa, Śukla), Sāma, Atharva.
+- LGPLLR (Heritage data) studied: usable only as separate data files kept under LGPLLR; decision pending with the user.
