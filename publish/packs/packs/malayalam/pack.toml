@@ -30,8 +30,9 @@
 
 id = "malayalam"
 name = "മലയാളം"
-version = 13
+version = 14
 licence = "GPL-3.0-or-later"
+default-font = ["RIT-Rachana-Regular.ttf"]
 
 [[imported]]
 path = "ml-freq.txt.gz"
@@ -52,3 +53,43 @@ source = "Enhanced InScript keyboard layout (IS 16350:2016) as the inscript2 key
 path = "ml-bigrams.tsv.gz"
 licence = "CC0-1.0"
 source = "IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/IndicCorpV2), data/ml.txt, first 2,000,000 lines; adjacent word pairs (ICU word breaks), the 30,000 commonest seen at least 3 times, counted by scripts/ngrams.py"
+
+[[imported]]
+path = "RIT-Rachana-Regular.ttf"
+licence = "OFL-1.1"
+source = "RIT Rachana 1.4.4 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/RIT-Rachana), supplied by the user"
+notes = "the default label font (user decision, 26 Dec 2026)"
+
+[[imported]]
+path = "RIT-Rachana-Bold.ttf"
+licence = "OFL-1.1"
+source = "RIT Rachana 1.4.4 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/RIT-Rachana), supplied by the user"
+notes = "a style of the default font"
+
+[[imported]]
+path = "RIT-Rachana-Italic.ttf"
+licence = "OFL-1.1"
+source = "RIT Rachana 1.4.4 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/RIT-Rachana), supplied by the user"
+notes = "a style of the default font"
+
+[[imported]]
+path = "RIT-Rachana-BoldItalic.ttf"
+licence = "OFL-1.1"
+source = "RIT Rachana 1.4.4 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/RIT-Rachana), supplied by the user"
+notes = "a style of the default font"
+
+[[imported]]
+path = "RIT-MeeraNew.ttf"
+licence = "OFL-1.1"
+source = "RIT Meera New 1.5 by Chitrajakumar R, Hussain KH, Rajeesh KV, Rachana Institute of Typography (https://gitlab.com/rit-fonts/MeeraNew), supplied by the user"
+notes = "a label font offered in settings"
+
+[[imported]]
+path = "OFL-rachana.txt"
+licence = "OFL-1.1"
+source = "RIT Rachana (https://gitlab.com/rit-fonts/RIT-Rachana, commit 6e3bdc1): LICENSE.txt"
+
+[[imported]]
+path = "OFL-meera.txt"
+licence = "OFL-1.1"
+source = "RIT Meera New (https://gitlab.com/rit-fonts/MeeraNew, commit 27e6fcf): LICENSE.txt"
