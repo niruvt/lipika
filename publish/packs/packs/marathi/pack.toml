@@ -30,7 +30,7 @@
 
 id = "marathi"
 name = "मराठी"
-version = 24
+version = 25
 licence = "GPL-3.0-or-later"
 
 [[imported]]
@@ -121,5 +121,5 @@ notes = "GPL-3.0 (Apertium Marathi, mr_IN.dic) with CC0 material from IndicCorp 
 [[imported]]
 path = "mr-stems.tsv.gz"
 licence = "GPL-3.0-only"
-source = "Derived by scripts/mr-stems.py: roots of mr-roots.dic.gz whose final long ी/ू shortens before an inflection, decided by the inflected forms in Shantanu Oak and Omkar Joshi's mr_IN.dic (https://github.com/shantanuo/marathi_spell_check, commit 743c56f), and for nouns without such forms by the rule, except Sanskrit stems of the Digital Corpus of Sanskrit's dictionary (https://github.com/OliverHellwig/sanskrit, commit 8aeed5a, dcs/data/conllu/lookup/dictionary.csv, CC BY 4.0); Apertium Marathi's noun stems as the list of nouns; gzip-compressed"
+source = "Derived by scripts/mr-stems.py: roots of mr-roots.dic.gz whose final long ी/ू shortens before an inflection, decided by the inflected forms in Shantanu Oak and Omkar Joshi's mr_IN.dic (https://github.com/shantanuo/marathi_spell_check, commit 743c56f), and for nouns without such forms by the rule, except Sanskrit stems of the Digital Corpus of Sanskrit's dictionary (https://github.com/OliverHellwig/sanskrit, commit 8aeed5a, dcs/data/conllu/lookup/dictionary.csv, CC BY 4.0); Apertium Marathi's noun stems as the list of nouns; less eleven roots the user reviewed as keeping the long vowel; gzip-compressed"
 notes = "GPL-3.0 (from mr_IN.dic) with CC BY 4.0 material from the DCS"

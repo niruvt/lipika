@@ -420,3 +420,8 @@ User: the ्र and र् screens go from the other Indic layouts too, so that
 - SK1 stage 6 (user: try all of them, confirm with research): perfect from the corpus's 3rd singular and plural (strong and weak stems; iṭ except the eight roots of Aṣṭādhyāyī 7.2.13), aorist from the 3rd singular for the a-, root, s-, iṣ- and siṣ-types (other forms only as attested), passive from the attested -yate stem, preverbs as data (the twenty-two of 1.4.58–59) with the augment between preverb and verb, and splitting by reversing the sandhi rules, kept only when both words are known.
 - AG1 planned (user, 26 Dec 2026): an agreement key, deterministic only (tables and scope rules, no parser); Sanskrit first; Marathi and Hindi noun genders from Apertium (GPL-3.0).
 - AG1 order changed (user, 26 Dec 2026): Marathi first, built by the discussion session. The first version applies all changes with one press and undoes them with a second; the per-word choice in the strip comes later.
+
+
+## Marathi stems reviewed (26 Dec 2026)
+
+User review of the 413 shortening roots (sheet "Marathi stems review (MO1)"): eleven keep their long vowel (अपील, अमूक, आसूड, द्वीप, धर्मीय, पुढील, प्रतीक, भगीरथ, विश्वरूपदर्शन, शील, शौकीन), listed in `scripts/mr-stems.py`; the other 402 are accepted, the -शील words and पाटील included. MO1's sample check is done.

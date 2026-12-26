@@ -36,6 +36,7 @@ import urllib.request
 DICTIONARY = "https://raw.githubusercontent.com/shantanuo/marathi_spell_check/{commit}/dicts/mr_IN.dic"
 SANSKRIT = "https://raw.githubusercontent.com/OliverHellwig/sanskrit/{commit}/dcs/data/conllu/lookup/dictionary.csv"
 SHORT = {"ी": "ि", "ू": "ु"}
+REVIEWED_KEEP = {"अपील", "अमूक", "आसूड", "द्वीप", "धर्मीय", "पुढील", "प्रतीक", "भगीरथ", "विश्वरूपदर्शन", "शील", "शौकीन"}
 MARKS = set(chr(c) for c in [*range(0x93E, 0x94D), 0x962, 0x963, 0x901, 0x902, 0x903])
 OBLIQUES = ("ा", "ां", "े")
 SUFFIXES = ("चा", "ची", "चे", "च्या", "शी", "वर", "साठी", "पासून", "कडे", "मध्ये", "तून")
@@ -116,10 +117,13 @@ def main(roots_path, morphology_path, dictionary_commit, sanskrit_commit, target
                 sanskrit.add(word)
                 sanskrit.add(word.rstrip("्"))
     changes = []
-    counts = {"evidence": 0, "sanskrit": 0, "rule": 0, "kept": 0, "unknown": 0}
+    counts = {"evidence": 0, "sanskrit": 0, "rule": 0, "kept": 0, "unknown": 0, "reviewed": 0}
     for root in roots:
         at = long_vowel(root)
         if at is None:
+            continue
+        if root in REVIEWED_KEEP:
+            counts["reviewed"] += 1
             continue
         stem = root[:at] + SHORT[root[at]] + root[at + 1:]
         short, long = evidence(stem, forms), evidence(root, forms)
