@@ -380,3 +380,9 @@ Apertium Marathi (GPL-3.0, COPYING; 959f483) is converted to `imported/mr-morpho
 ## SK1: Sanskrit planned (26 Dec 2026)
 
 User: a Sanskrit milestone with deep grammar (vibhakti, sandhi, samāsa) from data generated at build time, the Sanskrit 2003 font (free version, licence to be checked first) and Vedic marks.
+
+## SK1: licence checks (26 Dec 2026)
+
+- Sanskrit 2003 (the copy in github.com/sanskrit-coders/sanskrit-fonts, version 1.30 of 21 Oct 2014): no licence and no copyright in its name table (IDs 0, 13, 14 empty), no entry in that repository's LICENSES.md; the Ashram's 2017 statement ("made available freely to anyone to use") is not a free font licence. Not usable until the user decides (font gate of SK1).
+- vidyut (github.com/ambuda-org/vidyut, commit b93b06f): MIT, stated in README.md and every Cargo.toml (no separate licence file); its data files (Dhātupāṭha and others, from ashtadhyayi.com) are shared under MIT per vidyut-prakriya/data/README.md.
+- Digital Corpus of Sanskrit (github.com/OliverHellwig/sanskrit, commit 8aeed5a): dcs/data/conllu/readme.md states CC BY 4.0 for that directory.
