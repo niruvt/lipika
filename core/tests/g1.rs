@@ -102,7 +102,8 @@ fn test_85_generated_brahmic_pack() {
     let array = ka.array.as_ref().expect("क has the vowel signs");
     assert_eq!(array.elements[0], "्");
     assert_eq!(array.elements[1], "ा");
-    for screen in ["trakar", "rafar", "numbers", "math"] {
+    assert!(!e.layout().screens.contains_key("trakar"));
+    for screen in ["numbers", "math"] {
         assert!(e.layout().screens.contains_key(screen), "{screen}");
     }
     let touch = file(&generated.files, "touch.toml");

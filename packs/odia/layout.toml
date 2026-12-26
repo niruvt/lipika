@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 13
+version = 14
 format_version = 1
 
 [layout]
@@ -50,7 +50,6 @@ consonants = [
   "ଷ", "ସ", "ହ", "ଳ",
 ]
 conjuncts = ["କ୍ଷ", "ଜ୍ଞ"]
-ra = ["ର"]
 
 [preview]
 starts_after = ["୍"]
@@ -124,16 +123,6 @@ label = "଼"
 array = false
 opens = { screen = "nukta" }
 long_press = { lock = true }
-
-[key.trakar]
-label = "◌୍ର"
-array = false
-opens = { screen = "trakar" }
-
-[key.rafar]
-label = "ର୍◌"
-array = false
-opens = { screen = "rafar" }
 
 [key."-"]
 label = "-"
@@ -235,7 +224,7 @@ swipeable = false
 opens = { screen = "indic", return = "stay" }
 
 [screen.main]
-keys = ["@.", "କ", "ଖ", "ଗ", "ଘ", "ଙ", "@bksp", "@,", "@ା", "ଚ", "ଛ", "ଜ", "ଝ", "ଞ", "@!", "ଟ", "ଠ", "ଡ", "ଢ", "ଣ", "@ଂ", "@?", "@ଅ", "ତ", "ଥ", "ଦ", "ଧ", "ନ", "@ଁ", "@।", "ପ", "ଫ", "ବ", "ଭ", "ମ", "@\"", "@ୃ", "ଯ", "ର", "ଲ", "ୱ", "ଶ", "@'", "ଷ", "ସ", "ହ", "ଳ", "ୟ", "କ୍ଷ", "@ଃ", "@numbers", "ଜ୍ଞ", "@ଶ୍ରୀ", "@nukta", "@trakar", "@rafar", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@.", "କ", "ଖ", "ଗ", "ଘ", "ଙ", "@bksp", "@,", "@ା", "ଚ", "ଛ", "ଜ", "ଝ", "ଞ", "@!", "ଟ", "ଠ", "ଡ", "ଢ", "ଣ", "@ଂ", "@?", "@ଅ", "ତ", "ଥ", "ଦ", "ଧ", "ନ", "@ଁ", "@।", "ପ", "ଫ", "ବ", "ଭ", "ମ", "@\"", "@ୃ", "ଯ", "ର", "ଲ", "ୱ", "ଶ", "@'", "ଷ", "ସ", "ହ", "ଳ", "ୟ", "କ୍ଷ", "@ଃ", "@numbers", "ଜ୍ଞ", "@ଶ୍ରୀ", "@nukta", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
 keys = ["@group-ops", "@group-brackets", "୧", "୨", "୩", "@group-punct", "@bksp", "+", "-", "୪", "୫", "୬", ",", ".", "@group-currency", "@group-signs", "୭", "୮", "୯", "@group-quotes", "@group-lines", "@math", "=", "*", "୦", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
@@ -289,12 +278,6 @@ array = false
 
 [screen.nukta]
 generate = { base = "main", map = { "ଡ" = "ଡ଼", "ଢ" = "ଢ଼", "ୱ" = "ଵ" }, others = "drop" }
-
-[screen.trakar]
-generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "୍ର", others = "keep" }
-
-[screen.rafar]
-generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "ର୍", others = "keep" }
 
 [physical]
 source = "screens"

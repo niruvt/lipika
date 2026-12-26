@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 16
+version = 17
 format_version = 1
 
 [layout]
@@ -50,7 +50,6 @@ consonants = [
   "স", "হ",
 ]
 conjuncts = ["ক্ষ", "জ্ঞ", "শ্র", "ত্র"]
-ra = ["র"]
 
 [preview]
 starts_after = ["্"]
@@ -129,16 +128,6 @@ array = false
 opens = { screen = "নুক্তা" }
 long_press = { lock = true }
 
-[key."র-ফলা"]
-label = "◌্র"
-array = false
-opens = { screen = "র-ফলা" }
-
-[key."রেফ"]
-label = "র্◌"
-array = false
-opens = { screen = "রেফ" }
-
 [key."-"]
 label = "-"
 array = ["–", "—", "", "", "", "", "", "", "", ""]
@@ -174,12 +163,6 @@ array = false
 
 [key.va]
 label = "ব"
-
-[key.vaphala]
-label = "ব্র"
-
-[key.vareph]
-label = "র্ব"
 
 [key.numbers]
 label = "১২৩"
@@ -248,7 +231,7 @@ swipeable = false
 opens = { screen = "indic", return = "stay" }
 
 [screen.main]
-keys = ["@.", "ক", "খ", "গ", "ঘ", "ঙ", "@bksp", "@,", "@া", "চ", "ছ", "জ", "ঝ", "ঞ", "@!", "ট", "ঠ", "ড", "ঢ", "ণ", "@ং", "@?", "@অ", "ত", "থ", "দ", "ধ", "ন", "@ঁ", "@।", "প", "ফ", "ব", "ভ", "ম", "@্য", "@\"", "@ৃ", "@va", "য", "র", "ল", "শ", "@'", "ষ", "স", "হ", "ৎ", "ক্ষ", "জ্ঞ", "@ঃ", "@numbers", "শ্র", "ত্র", "@নুক্তা", "@র-ফলা", "@রেফ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@.", "ক", "খ", "গ", "ঘ", "ঙ", "@bksp", "@,", "@া", "চ", "ছ", "জ", "ঝ", "ঞ", "@!", "ট", "ঠ", "ড", "ঢ", "ণ", "@ং", "@?", "@অ", "ত", "থ", "দ", "ধ", "ন", "@ঁ", "@।", "প", "ফ", "ব", "ভ", "ম", "@্য", "@\"", "@ৃ", "@va", "য", "র", "ল", "শ", "@'", "ষ", "স", "হ", "ৎ", "ক্ষ", "জ্ঞ", "@ঃ", "@numbers", "শ্র", "ত্র", "@নুক্তা", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
 keys = ["@group-ops", "@group-brackets", "১", "২", "৩", "@group-punct", "@bksp", "+", "-", "৪", "৫", "৬", ",", ".", "@group-currency", "@group-signs", "৭", "৮", "৯", "@group-quotes", "@group-lines", "@math", "=", "*", "০", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
@@ -302,12 +285,6 @@ array = false
 
 [screen."নুক্তা"]
 generate = { base = "main", map = { "ড" = "ড়", "ঢ" = "ঢ়", "য" = "য়", "ত্র" = "@়" }, others = "drop" }
-
-[screen."র-ফলা"]
-generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "্র", map = { "va" = "@vaphala" }, others = "keep" }
-
-[screen."রেফ"]
-generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "র্", map = { "va" = "@vareph" }, others = "keep" }
 
 [physical]
 source = "screens"

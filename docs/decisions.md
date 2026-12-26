@@ -412,3 +412,8 @@ User ("try it"): the vibhakti screen fills a grid with the forms of the typed st
 
 User, after trying it: the key at the end of the ष–क्ष row broke muscle memory (स, ह, ळ are frequent). The ्र and र् screens are removed (the easiest to do without, and less useful than inflection). On Marathi the bottom row now reads नुक्ता, eyelash र (ऱ्य, moved left), the inflection key, and one empty position kept for later. Hindi and Sanskrit do not need eyelash र: Hindi has नुक्ता then the inflection key; Sanskrit has the Vedic key, then सुप् (vibhakti) and तिङ्, then ᳲ. The ष–क्ष row is back on the plain `indic_main` grid. Other Indic layouts keep their ra-sign screens.
 - Vedic screen: no tradition setting; the standard order for everyone (user, 26 Dec 2026).
+
+
+## Ra-sign screens removed from every Indic layout (26 Dec 2026)
+
+User: the ्र and र् screens go from the other Indic layouts too, so that inflection keys can come there later. Removed from Asomiya, Bangla (with its ব্র/র্ব keys), Gujarati, Kannada, Odia, Telugu and every generated pack (Sinhala and the historic scripts); the generator no longer writes them or the `ra` group, and their bottom-row slots are left empty. The screen mechanism stays in the core (spec §3.1).

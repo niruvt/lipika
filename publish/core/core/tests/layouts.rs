@@ -79,7 +79,6 @@ struct Script {
     sign_i: &'static str,
     vowel: &'static str,
     vowel_aa: &'static str,
-    trakar: Option<(&'static str, &'static str)>,
     symbols: &'static str,
     digit_one: &'static str,
 }
@@ -91,7 +90,6 @@ const SCRIPTS: [Script; 10] = [
         sign_i: "ि",
         vowel: "अ",
         vowel_aa: "आ",
-        trakar: None,
         symbols: "numbers",
         digit_one: "१",
     },
@@ -101,7 +99,6 @@ const SCRIPTS: [Script; 10] = [
         sign_i: "ि",
         vowel: "अ",
         vowel_aa: "आ",
-        trakar: None,
         symbols: "numbers",
         digit_one: "१",
     },
@@ -111,7 +108,6 @@ const SCRIPTS: [Script; 10] = [
         sign_i: "ি",
         vowel: "অ",
         vowel_aa: "আ",
-        trakar: Some(("ৰ-ফলা", "ক্ৰ")),
         symbols: "numbers",
         digit_one: "১",
     },
@@ -121,7 +117,6 @@ const SCRIPTS: [Script; 10] = [
         sign_i: "ি",
         vowel: "অ",
         vowel_aa: "আ",
-        trakar: Some(("র-ফলা", "ক্র")),
         symbols: "numbers",
         digit_one: "১",
     },
@@ -131,7 +126,6 @@ const SCRIPTS: [Script; 10] = [
         sign_i: "ି",
         vowel: "ଅ",
         vowel_aa: "ଆ",
-        trakar: Some(("trakar", "କ୍ର")),
         symbols: "numbers",
         digit_one: "୧",
     },
@@ -141,7 +135,6 @@ const SCRIPTS: [Script; 10] = [
         sign_i: "ಿ",
         vowel: "ಅ",
         vowel_aa: "ಆ",
-        trakar: Some(("trakar", "ಕ್ರ")),
         symbols: "numbers",
         digit_one: "೧",
     },
@@ -151,7 +144,6 @@ const SCRIPTS: [Script; 10] = [
         sign_i: "ి",
         vowel: "అ",
         vowel_aa: "ఆ",
-        trakar: Some(("trakar", "క్ర")),
         symbols: "numbers",
         digit_one: "౧",
     },
@@ -161,7 +153,6 @@ const SCRIPTS: [Script; 10] = [
         sign_i: "િ",
         vowel: "અ",
         vowel_aa: "આ",
-        trakar: Some(("રકાર", "ક્ર")),
         symbols: "numbers",
         digit_one: "૧",
     },
@@ -171,7 +162,6 @@ const SCRIPTS: [Script; 10] = [
         sign_i: "ਿ",
         vowel: "ਅ",
         vowel_aa: "ਆ",
-        trakar: None,
         symbols: "numbers",
         digit_one: "੧",
     },
@@ -181,7 +171,6 @@ const SCRIPTS: [Script; 10] = [
         sign_i: "ി",
         vowel: "അ",
         vowel_aa: "ആ",
-        trakar: None,
         symbols: "numbers",
         digit_one: "൧",
     },
@@ -297,10 +286,6 @@ fn every_indic_script_types_its_letters() {
         let aa = swipe(&mut e, script.vowel, Some(36.0));
         assert_eq!(aa, [script.vowel_aa], "{id} vowel");
         let layout = e.layout();
-        if let Some((screen, trakar)) = script.trakar {
-            let generated = layout.screens[screen].key(trakar).expect("trakar key");
-            assert_eq!(generated.source.as_deref(), Some(ka), "{id} trakar");
-        }
         let digit = layout.screens[script.symbols].key(script.digit_one);
         assert!(digit.is_some(), "{id} digits");
     }

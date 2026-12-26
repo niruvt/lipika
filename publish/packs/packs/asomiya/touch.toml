@@ -28,13 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 14
+version = 15
 
 [placement.asomiya]
 main_grid = "indic_main"
 symbols_grid = "numpad_center"
 symbols_screen = "numbers"
-main = { "41" = ".", "1" = "ক", "2" = "খ", "3" = "গ", "4" = "ঘ", "5" = "ঙ", "@string/backspace" = "bksp", "42" = ",", "107" = "া", "6" = "চ", "7" = "ছ", "8" = "জ", "9" = "ঝ", "10" = "ঞ", "43" = "!", "11" = "ট", "12" = "ঠ", "13" = "ড", "14" = "ঢ", "15" = "ণ", "48" = "ং", "44" = "?", "109" = "অ", "16" = "ত", "17" = "থ", "18" = "দ", "19" = "ধ", "20" = "ন", "120" = "ঁ", "45" = "।", "21" = "প", "22" = "ফ", "23" = "ব", "24" = "ভ", "25" = "ম", "49" = "্য", "46" = "\"", "108" = "ৃ", "26" = "য", "27" = "ৰ", "28" = "ল", "29" = "ৱ", "30" = "শ", "122" = "ৎ", "47" = "'", "31" = "ষ", "32" = "স", "33" = "হ", "34" = "ক্ষ", "35" = "জ্ঞ", "50" = "ঃ", "@string/symbols" = "numbers", "36" = "শ্ৰ", "37" = "ত্ৰ", "121" = "নুক্তা", "52" = "ৰ-ফলা", "53" = "ৰেফ", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+main = { "41" = ".", "1" = "ক", "2" = "খ", "3" = "গ", "4" = "ঘ", "5" = "ঙ", "@string/backspace" = "bksp", "42" = ",", "107" = "া", "6" = "চ", "7" = "ছ", "8" = "জ", "9" = "ঝ", "10" = "ঞ", "43" = "!", "11" = "ট", "12" = "ঠ", "13" = "ড", "14" = "ঢ", "15" = "ণ", "48" = "ং", "44" = "?", "109" = "অ", "16" = "ত", "17" = "থ", "18" = "দ", "19" = "ধ", "20" = "ন", "120" = "ঁ", "45" = "।", "21" = "প", "22" = "ফ", "23" = "ব", "24" = "ভ", "25" = "ম", "49" = "্য", "46" = "\"", "108" = "ৃ", "26" = "য", "27" = "ৰ", "28" = "ল", "29" = "ৱ", "30" = "শ", "122" = "ৎ", "47" = "'", "31" = "ষ", "32" = "স", "33" = "হ", "34" = "ক্ষ", "35" = "জ্ঞ", "50" = "ঃ", "@string/symbols" = "numbers", "36" = "শ্ৰ", "37" = "ত্ৰ", "121" = "নুক্তা", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 symbols = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "১", "n4" = "২", "n5" = "৩", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "৪", "n11" = "৫", "n12" = "৬", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "৭", "n18" = "৮", "n19" = "৯", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "=", "n24" = "*", "n25" = "০", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "group-indic", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 main_land = { "38" = "ৎ", "122" = "" }
 

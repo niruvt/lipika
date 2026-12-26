@@ -1152,13 +1152,6 @@ fn varga(
             q(&format!("{c}{s}"))
         ));
     }
-    if let (Some(ra), Some(v)) = (&ra, &virama) {
-        keys.push_str(&format!(
-            "[key.trakar]\nlabel = {}\narray = false\nopens = {{ screen = \"trakar\" }}\n\n[key.rafar]\nlabel = {}\narray = false\nopens = {{ screen = \"rafar\" }}\n\n",
-            q(&format!("{v}{ra}")),
-            q(&format!("{ra}{v}"))
-        ));
-    }
     if danda.is_none() {
         keys.push_str("[key.\"-\"]\nlabel = \"-\"\narray = [\"–\", \"—\", \"\", \"\", \"\", \"\", \"\", \"\", \"\", \"\"]\n\n");
     }
@@ -1208,10 +1201,6 @@ fn varga(
     }
     let tail = 35 + extra_rows * EXTRA_ROW;
     board.run_into(&consonants, tail, &["36".to_string(), "37".to_string()]);
-    if joined {
-        board.put("52", "trakar", false);
-        board.put("53", "rafar", false);
-    }
     if !subjoined.is_empty() {
         board.put("52", "subjoined", false);
     }
@@ -1229,13 +1218,10 @@ fn varga(
     if profile.script == "Taml" {
         extra.push_str("virama = \"visible\"\n");
     }
-    let mut groups = format!(
+    let groups = format!(
         "\n[groups]\nconsonants = {}\n",
         list(&consonants[..consonants.len().min(capacity)])
     );
-    if let Some(r) = &ra {
-        groups.push_str(&format!("ra = [{}]\n", q(r)));
-    }
     let preview = match &virama {
         Some(v) => format!(
             "\n[preview]\nstarts_after = [{}]\nkeys = \"$consonants\"\n",
@@ -1244,14 +1230,6 @@ fn varga(
         None => String::new(),
     };
     let mut screens = format!("[screen.main]\nkeys = {}\n\n", list(&board.screen));
-    if joined {
-        screens.push_str("[screen.trakar]\ngenerate = { base = \"main\", keys = \"$consonants - $ra\", suffix = ");
-        screens.push_str(&format!(
-            "{}, others = \"keep\" }}\n\n[screen.rafar]\ngenerate = {{ base = \"main\", keys = \"$consonants - $ra\", prefix = {}, others = \"keep\" }}\n\n",
-            q(&format!("{}{}", virama.clone().unwrap_or_default(), ra.clone().unwrap_or_default())),
-            q(&format!("{}{}", ra.clone().unwrap_or_default(), virama.clone().unwrap_or_default()))
-        ));
-    }
     if !subjoined.is_empty() {
         let map: Vec<String> = subjoined
             .iter()

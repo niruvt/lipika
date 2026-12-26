@@ -29,7 +29,7 @@
 # License, version 3 or (at your option) any later version, as stated above.
 
 format_version = 1
-version = 4
+version = 5
 id = "kaithi"
 name = "𑂍𑂶𑂟𑂲"
 script = "Kthi"

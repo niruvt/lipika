@@ -28,13 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 13
+version = 14
 
 [placement.kannada]
 main_grid = "indic_main"
 symbols_grid = "numpad_center"
 symbols_screen = "numbers"
-main = { "41" = ".", "1" = "ಕ", "2" = "ಖ", "3" = "ಗ", "4" = "ಘ", "5" = "ಙ", "@string/backspace" = "bksp", "42" = ",", "107" = "ಾ", "6" = "ಚ", "7" = "ಛ", "8" = "ಜ", "9" = "ಝ", "10" = "ಞ", "43" = "!", "11" = "ಟ", "12" = "ಠ", "13" = "ಡ", "14" = "ಢ", "15" = "ಣ", "48" = "ಂ", "44" = "?", "109" = "ಅ", "16" = "ತ", "17" = "ಥ", "18" = "ದ", "19" = "ಧ", "20" = "ನ", "120" = "ಎ", "45" = "।", "21" = "ಪ", "22" = "ಫ", "23" = "ಬ", "24" = "ಭ", "25" = "ಮ", "49" = "ೆ", "46" = "\"", "26" = "ಯ", "27" = "ರ", "28" = "ಲ", "29" = "ವ", "30" = "ಶ", "47" = "'", "31" = "ಷ", "32" = "ಸ", "33" = "ಹ", "34" = "ಳ", "35" = "ಕ್ಷ", "50" = "ಃ", "@string/symbols" = "numbers", "36" = "ಜ್ಞ", "37" = "ಱ", "52" = "trakar", "53" = "rafar", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter", "108" = "ೃ" }
+main = { "41" = ".", "1" = "ಕ", "2" = "ಖ", "3" = "ಗ", "4" = "ಘ", "5" = "ಙ", "@string/backspace" = "bksp", "42" = ",", "107" = "ಾ", "6" = "ಚ", "7" = "ಛ", "8" = "ಜ", "9" = "ಝ", "10" = "ಞ", "43" = "!", "11" = "ಟ", "12" = "ಠ", "13" = "ಡ", "14" = "ಢ", "15" = "ಣ", "48" = "ಂ", "44" = "?", "109" = "ಅ", "16" = "ತ", "17" = "ಥ", "18" = "ದ", "19" = "ಧ", "20" = "ನ", "120" = "ಎ", "45" = "।", "21" = "ಪ", "22" = "ಫ", "23" = "ಬ", "24" = "ಭ", "25" = "ಮ", "49" = "ೆ", "46" = "\"", "26" = "ಯ", "27" = "ರ", "28" = "ಲ", "29" = "ವ", "30" = "ಶ", "47" = "'", "31" = "ಷ", "32" = "ಸ", "33" = "ಹ", "34" = "ಳ", "35" = "ಕ್ಷ", "50" = "ಃ", "@string/symbols" = "numbers", "36" = "ಜ್ಞ", "37" = "ಱ", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter", "108" = "ೃ" }
 symbols = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "೧", "n4" = "೨", "n5" = "೩", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "೪", "n11" = "೫", "n12" = "೬", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "೭", "n18" = "೮", "n19" = "೯", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "=", "n24" = "*", "n25" = "೦", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "group-indic", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.kannada.screens.math]
