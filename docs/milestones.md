@@ -792,7 +792,7 @@ Goal: a language-neutral analyser in the core, fed by lists in each pack's TOML,
 
 ## Milestone IN1: inflection screen (Marathi; user decision, 26 Dec 2026)
 
-Status: in progress
+Status: done
 
 1. **Core.** An array of inflections of several levels. A root's oblique (ा, े, ्या, ां, …) cannot be derived and is typed by the user; suffixes stack (घरापासूनचा, घरापासूनच्याला, घरापासूनच्यालाही); terminal ones (ही) end the chain. An inflection is remembered: a following stacking suffix turns the previous suffix oblique by itself (घर, +ा, +चा, +ला → घराच्याला, not घराचाला); tapping +्या after घराचा gives घराच्या by hand.
 2. **Inflection screen.** Top row: all obliques. Below: all suffixes, first the stacking ones, then the terminal ones. Key sizes will depend on the length of the inflections (to be decided with the user; equal sizes for now).
@@ -810,7 +810,7 @@ Status: in progress
 
 ## Milestone DG1: smart diacritics (user decision, 26 Dec 2026)
 
-Status: in progress
+Status: done
 
 **Problem:** keys and wheels can produce mark sequences that are invalid or invisible: ं typed twice, two vowel signs on one consonant, ् twice, a nukta on a letter that takes none, a vowel sign on an independent vowel (अ + ा instead of आ), Thai or Lao tone marks stacked, Arabic harakat doubled. Fonts often draw nothing different, so the error goes unseen and breaks searching, sorting and programs.
 
