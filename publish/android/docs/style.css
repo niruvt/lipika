@@ -35,6 +35,8 @@ License, version 3 or (at your option) any later version, as stated above.
 
 @font-face { font-family: Nastaliq; src: url(fonts/noto-nastaliq-urdu.woff2) format("woff2"); font-display: swap; }
 
+@font-face { font-family: Sanskrit2020; src: url(fonts/sanskrit-2020.woff2) format("woff2"); font-display: swap; }
+
 :root {
   --paper: #eeeae3;
   --page: #faf8f4;
@@ -105,6 +107,7 @@ code { font: .92em ui-monospace, monospace; }
 table { border-collapse: collapse; width: 100%; font-size: 1.05rem; line-height: 1.45; }
 th, td { text-align: left; vertical-align: top; padding: .5rem 1rem .5rem 0; border-bottom: 1px solid var(--line); }
 td:first-child { min-width: 7rem; }
+.sanskrit [lang="sa"] { font-family: Sanskrit2020, Mukta, serif; font-size: 1.08em; }
 [lang="ks"], [lang="ur"] { font-family: Nastaliq, Mukta, serif; line-height: 2; }
 tr:has([lang="ks"], [lang="ur"]) > * { vertical-align: baseline; }
 .lone { width: 17rem; }

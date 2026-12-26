@@ -99,6 +99,7 @@ Positions come from two places. `assets/shell/hive.toml` holds the grids: named 
 | `LipikaIme.kt` | The service: engine lifecycle, text field, timers, saving learned words |
 | `KeyboardView.kt` | Key placement, touch input, suggestion strip, drawing |
 | `WheelPopup.kt`, `EmojiPanel.kt` | The wheel and the emoji screen |
+| `ClipPanel.kt`, `Clipboard.kt` | The clipboard list, and its encrypted file `clipboard.bin` |
 | `MathPanel.kt`, `MathSymbols.kt` | The mathematics screen and its symbols. The app draws it in the free area of a screen named `math`. |
 | `Enter.kt` | What the enter key does in the current field |
 | `Engine.kt`, `Native.kt`, `cpp/bridge.c` | Kotlin, JNI and C sides of the connection to the core |
@@ -107,7 +108,7 @@ Positions come from two places. `assets/shell/hive.toml` holds the grids: named 
 | `HomeActivity.kt`, `SettingsActivity.kt`, `ThemeActivity.kt`, `FontsActivity.kt` | The app's own screens |
 | `Prefs.kt` | Saved settings, and the settings file handed to the core |
 | `Theme.kt`, `Look.kt`, `Fonts.kt` | Colours and label fonts |
-| `UserKey.kt` | The encryption key for learned words, kept in Android's keystore |
+| `UserKey.kt` | The encryption key for learned words and the clipboard, kept in Android's keystore |
 
 The Kotlin files are in `app/src/main/kotlin/com/lipika/lipika/`.
 

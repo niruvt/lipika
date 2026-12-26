@@ -68,7 +68,7 @@ version = 5
 licence = "GPL-3.0-or-later"
 
 [[imported]]
-path = "mr-hunspell.dic.gz"
+path = "mr-roots.dic.gz"
 licence = "GPL-3.0-only"
 source = "Who made it, and where it can be found"
 ```
@@ -132,6 +132,10 @@ These grids are part of the app. The labels in the pictures are slot names. The 
 **`numpad_center`**, for digits with symbols around them. Landscape adds `51`, `52`, `53` and `121`.
 
 <img src="images/numpad_center.svg" width="420" alt="Slots of the numpad_center grid">
+
+**`inflect`**, for [inflection keys](https://github.com/lipika-keyboard/core/blob/main/docs/layout.md#inflection-keys): one row for the endings that join the word, and six rows for the others. मराठी (Marathi) and हिंदी (Hindi) use it.
+
+<img src="images/inflect.svg" width="420" alt="Slots of the inflect grid">
 
 **`indic_symbols`**, for many symbols on one screen. Landscape adds `47` and `135`.
 

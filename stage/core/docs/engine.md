@@ -79,6 +79,7 @@ learning = true
 | `dead_zone` | 0.25 | 0–0.9 | How far to slide before an element is chosen, as a fraction of the wheel's radius |
 | `hysteresis` | 0.10 | 0–0.5 | Accepted, but has no effect |
 | `backspace_repeat_escalation` | false | | Delete whole words after backspace has repeated ten times |
+| `smart_diacritics` | true | | Put [marks](#marks) in order as they are typed |
 | `incognito` | false | | Learn nothing |
 | `emoji` | master's choice | | Allow the emoji screen |
 
@@ -88,6 +89,7 @@ learning = true
 | `learning` | false | Learn words |
 | `swipe` | false | Swipe typing, if the layout allows it |
 | `backspace` | layout's choice | A [backspace mode](#backspace) |
+| `spelling` | first styles | The user's [spelling styles](layout.md#spelling-styles), such as `{ au = "traditional" }` |
 
 Settings are read once. To change them, make a new engine.
 
@@ -177,16 +179,32 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 | `conversion` | The parts of a conversion in progress, and which has focus |
 | `stray` | Present when the text around the cursor has a space that should not be there. `kind` shows the nearest one, such as `␣,`, and `count` says how many there are. `count_label` is the number in the layout's own digits, empty for one. |
 | `quote_labels` | For the keys `'` and `"`, the character each will type next. Draw it as the key's label. |
+| `paradigm` | While a screen with [paradigm keys](layout.md#paradigm-keys) is open, the forms of the word before the cursor. Draw form *n* as the label of `cell-n`. An empty string, or an empty list, means that the key keeps its own label. |
 | `emoji` | Present while the emoji screen is open. `query` is set while searching, with the matches in `emojis`. If `loaded` is false, call `add_emoji_list`. |
 | `emoji_enabled`, `layout_count` | Whether to draw the emoji key and the layout arrows |
 
-The kinds of suggestion are `Completion`, `Suffix` (an ending, shown with a `+`), `NextWord`, `Conversion`, and `DeleteChoice`. When the list holds `DeleteChoice` items, the user has tapped backspace once on a conjunct and is being asked how much to keep. Show those choices prominently, with a way to send `Dismiss`.
+The kinds of suggestion are `Completion`, `Suffix` (an ending, shown with a `+`), `NextWord`, `Conversion`, and `DeleteChoice`. While a かな (kana) reading is typed, the list has two conversions, then up to four longer words that begin with the reading, then the other conversions. All of them are `Conversion`. When the list holds `DeleteChoice` items, the user has tapped backspace once on a conjunct and is being asked how much to keep. Show those choices prominently, with a way to send `Dismiss`.
 
 ### Spaces
 
 After `PickSuggestion` or a swiped word, the engine commits the word with a space. If the next text attaches to the word, such as punctuation or a vowel sign, or is a line break, the engine sends `DeleteBefore(" ")` first. It does the same when a quote key closes a quotation that is open. Backspace right after the word removes only the space.
 
 Separately, the engine looks for stray spaces in the text from `Context` and `ContextAfter`: before `, . ; : ! ? ) ] }` or a closing quote, after `( [ {` or an opening quote, repeated between words, before a line break, and at the end of the text unless the cursor is right behind it. For French, the spaces before `; : ! ?` and inside « » are correct. It never removes one by itself. Show `stray` where the user can tap it, and send `RemoveStraySpace`; the answer is `DeleteSpace` for the space nearest the cursor. Both `stray` and smart quotes work only in fields with the purpose `Normal`.
+
+### Marks
+
+When a key types a vowel sign, a tone or another mark, the engine looks at the letter before the cursor and the marks it already has. Depending on the script, the new mark is added, replaces one, is put in its proper place, becomes one character with what is there, or is ignored:
+
+| Before the cursor | Typed | Result |
+|---|---|---|
+| का | ि | कि |
+| कं | ं | कं |
+| कं | ा | कां |
+| अ | ा | आ |
+| কে | া | কো |
+| ก่ | ้ | ก้ |
+
+You see this as a `DeleteBefore` followed by a `Commit`. The rules come from Unicode's character properties, its tables of sequences to avoid, and HarfBuzz's knowledge of which clusters a font can show. The result is always in NFC. Marks without a letter are left alone, and so are password fields and text that is already there. `smart_diacritics = false` turns this off.
 
 `emoji_all()` returns every emoji by category. It is large, so read it once.
 

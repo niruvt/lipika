@@ -50,7 +50,7 @@ License, version 3 or (at your option) any later version, as stated above.
   <div class="trio">
     <img src="images/japanese.svg" alt="The 日本語 (Japanese) keyboard. A wheel is open around は with its row of かな (kana), and a finger has slid to ひ. After lifting, the text reads ゆうひ and the strip offers 夕日 and other ways to write it.">
     <img src="images/kashur.svg" alt="The کٲشُر (Kashur) keyboard. A wheel is open around ک with its twelve vowel forms, and a finger has slid to کٲ. After lifting, the text reads کٲ and the strip offers کٲشُر.">
-    <img src="images/wheel.svg" alt="The मराठी (Marathi) keyboard. A wheel is open around ठ with its ten vowel forms, and a finger has slid to ठी. After lifting, the text reads मराठी and the strip offers longer words and endings.">
+    <img src="images/wheel.svg" alt="The मराठी (Marathi) keyboard. A wheel is open around ठ with its ten vowel forms, and a finger has slid to ठी. After lifting, the text reads मराठी and the strip offers longer words.">
     <img src="images/swipe.svg" alt="The English keyboard with a line swiped through h, e, l and o. The text reads hello, and the strip offers help and other words.">
   </div>
 </header>
@@ -63,13 +63,18 @@ License, version 3 or (at your option) any later version, as stated above.
     <li><a href="#typing">Tap and slide</a></li>
     <li><a href="#english">English</a></li>
     <li><a href="#indic">Indian scripts</a></li>
+    <li><a href="#endings">Endings</a></li>
+    <li><a href="#sanskrit"><span lang="sa">संस्कृतम्</span> (Sanskrit)</a></li>
+    <li><a href="#malayalam"><span lang="ml">മലയാളം</span> (Malayalam)</a></li>
     <li><a href="#kashur"><span lang="ks" dir="rtl">کٲشُر</span> (Kashur)</a></li>
     <li><a href="#japanese"><span lang="ja">日本語</span> (Japanese)</a></li>
     <li><a href="#korean"><span lang="ko">한국어</span> (Korean)</a></li>
     <li><a href="#backspace">Smart backspace</a></li>
     <li><a href="#spaces">Smart spaces</a></li>
     <li><a href="#quotes">Smart quotes</a></li>
+    <li><a href="#marks">Smart diacritics</a></li>
     <li><a href="#suggestions">Suggestions</a></li>
+    <li><a href="#clipboard">Clipboard</a></li>
     <li><a href="#numbers">Numbers and symbols</a></li>
     <li><a href="#math">Mathematics</a></li>
     <li><a href="#emoji">Emoji</a></li>
@@ -89,9 +94,11 @@ License, version 3 or (at your option) any later version, as stated above.
   <li><b>Type the way a script works.</b> Tap letters one by one, slide from a key to a wheel of related characters, or swipe through a whole word. <span lang="ja">日本語</span> (Japanese) is typed in <span lang="ja">かな</span> (kana) and converted to <span lang="ja">漢字</span> (kanji).</li>
   <li><b>Keep many languages side by side.</b> There are <span data-packs>many</span> <a href="https://lipika-keyboard.github.io/packs/">language packs</a> so far, from <span lang="ta">தமிழ்</span> (Tamil), <span lang="ur" dir="rtl">اردو</span> (Urdu) and <span lang="th">ไทย</span> (Thai) to historic scripts such as 𑀩𑁆𑀭𑀸𑀳𑁆𑀫𑀻 (Brahmi) and 𑆯𑆳𑆫𑆢𑆳 (Sharada).</li>
   <li><b>Take on new ones.</b> A language is a small file that anyone can <a href="#make">make in a browser</a> and share. If its characters are in Unicode, lipika can type it.</li>
-  <li><b>Help with words.</b> It suggests words and endings, and learns the ones you use.</li>
+  <li><b>Help with words.</b> It completes the word you are typing, suggests the next one, and learns the words you use.</li>
+  <li><b>Know some grammar.</b> In <span lang="mr">मराठी</span> (Marathi) and <span lang="hi">हिंदी</span> (Hindi), a tap adds an <a href="#endings">ending</a>. In <span lang="sa">संस्कृतम्</span> (Sanskrit), the keys show <a href="#sanskrit">every form of a word</a>.</li>
+  <li><b>Keep what you copy.</b> The <a href="#clipboard">clipboard</a> is one tap away, and you can pin what you need often.</li>
   <li><b>Write mathematics.</b> Symbols, Greek and letter styles have a keyboard of their own, with search.</li>
-  <li><b>Leave the details to the keyboard.</b> Quotation marks, spaces and backspace <a href="#backspace">do the right thing</a> for your script.</li>
+  <li><b>Leave the details to the keyboard.</b> Quotation marks, vowel signs, spaces and backspace <a href="#backspace">do the right thing</a> for your script.</li>
   <li><b>Stay private.</b> The app has no access to the network.</li>
 </ul>
 </section>
@@ -124,7 +131,8 @@ License, version 3 or (at your option) any later version, as stated above.
 <p>Near the edge of the keyboard, the wheel opens further in so that you can read all of it. Slide from the key as usual; only the direction from where your finger started counts.</p>
 <p>What the wheel holds depends on the script: vowel signs in Indian languages, a row of <span lang="ja">かな</span> (kana) in <span lang="ja">日本語</span> (Japanese), syllables in <span lang="ko">한국어</span> (Korean), or related punctuation. The directions stay the same, so after a while you can type without looking.</p>
 <p>If you change your mind, slide back to the middle and lift. You get what a tap gives.</p>
-<p>A darker key opens another screen or does something other than type, such as backspace.</p>
+<p>A darker key opens another screen or does something other than type, such as backspace. On another screen, <b>←</b> at the bottom left goes back to the letters.</p>
+<p>The strip above the keys shows <a href="#suggestions">suggestions</a>. At its right end are two buttons: the <a href="#clipboard">clipboard</a>, and a pen nib that opens the <a href="#settings">settings</a>.</p>
 </section>
 
 <section id="english">
@@ -159,13 +167,53 @@ License, version 3 or (at your option) any later version, as stated above.
 <p>The darker keys near the bottom change the next letter you type. Tap one, and the keyboard shows the changed letters. Pick one and the keyboard returns to normal.</p>
 <div class="scroll"><table>
   <tr><th>Key</th><th>What it does</th><th>Example</th></tr>
-  <tr><td lang="mr">◌्र</td><td>Adds र after the consonant</td><td lang="mr">क → क्र</td></tr>
-  <tr><td lang="mr">र्◌</td><td>Puts र before the consonant</td><td lang="mr">म → र्म</td></tr>
-  <tr><td lang="mr">र्‍◌</td><td>Eyelash र, in <span lang="mr">मराठी</span> (Marathi) and <span lang="hi">हिंदी</span> (Hindi)</td><td lang="mr">य → र्‍य</td></tr>
+  <tr><td lang="mr">र्‍◌</td><td>Eyelash र, in <span lang="mr">मराठी</span> (Marathi)</td><td lang="mr">य → र्‍य</td></tr>
   <tr><td lang="mr">◌़</td><td>Adds a dot. Tap the key twice quickly, or hold it, to keep the dotted letters on screen. Tap it again to go back.</td><td lang="mr">ज → ज़</td></tr>
 </table></div>
-<p>These keys vary with the script. <span lang="ml">മലയാളം</span> (Malayalam) has a key for <span lang="ml">ചില്ല്</span> letters instead, for example, and <span lang="ta">தமிழ்</span> (Tamil) and <span lang="pa">ਪੰਜਾਬੀ</span> (Punjabi) need none of them.</p>
+<p>The other forms of <span lang="mr">र</span> are typed like any conjunct. For <span lang="mr">क्र</span>, slide <span lang="mr">क</span> up and tap <span lang="mr">र</span>. For <span lang="mr">र्म</span>, slide <span lang="mr">र</span> up and tap <span lang="mr">म</span>.</p>
+<p>Other scripts work the same way: in <span lang="bn">বাংলা</span> (Bangla), slide <span lang="bn">ক</span> up and tap <span lang="bn">র</span> for <span lang="bn">ক্র</span>. Their darker keys vary. <span lang="ml">മലയാളം</span> (Malayalam) has one for <span lang="ml">ചില്ല്</span> letters, for example, and <span lang="ta">தமிழ்</span> (Tamil) and <span lang="pa">ਪੰਜਾਬੀ</span> (Punjabi) need none of them.</p>
 
+</section>
+
+<section id="endings">
+<h2>Endings</h2>
+<div class="split">
+<div>
+<p>In <span lang="mr">मराठी</span> (Marathi) and <span lang="hi">हिंदी</span> (Hindi), a lilac key in the bottom row of letters opens a screen of endings: <b><span lang="mr">+ने</span></b> or <b><span lang="hi">+का</span></b>. Type the noun, open the screen, and build the form with a tap for each part.</p>
+<ul>
+  <li><span lang="mr">घर</span>, <b><span lang="mr">◌ा</span></b>, <b><span lang="mr">+चा</span></b>, <b><span lang="mr">+ला</span></b> gives <span lang="mr">घराच्याला</span>. The <span lang="mr">चा</span> in the middle changes by itself.</li>
+  <li><span lang="mr">पोलीस</span>, <b><span lang="mr">◌ां</span></b>, <b><span lang="mr">+चा</span></b> gives <span lang="mr">पोलिसांचा</span>, with the short <span lang="mr">ि</span>.</li>
+  <li><span lang="hi">लड़का</span>, <b><span lang="hi">+के साथ</span></b> gives <span lang="hi">लड़के के साथ</span>, with the space and the changed noun.</li>
+</ul>
+<p><a href="endings.html">Endings in <span lang="mr">मराठी</span> (Marathi) and <span lang="hi">हिंदी</span> (Hindi)</a> has many more examples.</p>
+</div>
+<img src="images/endings-marathi.svg" alt="The मराठी (Marathi) endings. The text reads पोलिसां, and a finger taps +चा. Below, the text reads पोलिसांचा.">
+</div>
+</section>
+
+<section id="sanskrit">
+<h2><span lang="sa">संस्कृतम्</span> (Sanskrit)</h2>
+<div class="split">
+<div>
+<p>Type <span lang="sa">राम</span> and tap <b><span lang="sa">सुप्</span></b>, and the keys show all its forms, from <span lang="sa">रामः</span> to <span lang="sa">रामेषु</span>. Tap one to use it. <b><span lang="sa">तिङ्</span></b> does the same for verbs: from <span lang="sa">गम्</span> to <span lang="sa">गच्छति</span>, <span lang="sa">अगच्छत्</span> or <span lang="sa">गमिष्यति</span>.</p>
+<p><b><span lang="sa">सन्धिः</span></b> joins the last two words: <span lang="sa">सूर्य उदयः</span> becomes <span lang="sa">सूर्योदयः</span>, and <span lang="sa">यदि अपि</span> becomes <span lang="sa">यद्यपि</span>.</p>
+<p>There are also marks for the <span lang="sa">वेदाः</span>, arranged by tradition. <a href="sanskrit.html">Typing in <span lang="sa">संस्कृतम्</span> (Sanskrit)</a> shows all of this step by step.</p>
+</div>
+<img src="images/sanskrit-sup.svg" alt="The संस्कृतम् (Sanskrit) keyboard showing the forms of राम. A finger taps रामेण, and the text becomes रामेण.">
+</div>
+</section>
+
+<section id="malayalam">
+<h2><span lang="ml">മലയാളം</span> (Malayalam)</h2>
+<p>Some words can be spelled in two ways, and both are right. Choose yours under <b>Settings → Spelling</b>, and the suggestions follow it:</p>
+<div class="scroll"><table>
+  <tr><th>Setting</th><th>First choice</th><th>Second choice</th></tr>
+  <tr><td>Chillu letters</td><td><span lang="ml">അവൻ</span>, with <span lang="ml">ൻ</span> as one character</td><td><span lang="ml">അവന്‍</span>, with <span lang="ml">ന്</span> and a joiner. It looks the same, but some older programs and fonts expect it.</td></tr>
+  <tr><td>Vowel sign au</td><td><span lang="ml">പൗരൻ</span></td><td><span lang="ml">പൌരൻ</span></td></tr>
+  <tr><td>Word-final u</td><td><span lang="ml">പരിപ്പ്</span></td><td><span lang="ml">പരിപ്പു്</span></td></tr>
+</table></div>
+<p>The first two also change what the keys type. The third changes only suggestions, and only for words whose older spelling is in the word list.</p>
+<p>The keys are drawn with RIT Rachana, which has the traditional joined letters. RIT Meera New is there too, under <b>Settings → Fonts</b>.</p>
 </section>
 
 <section id="kashur">
@@ -251,24 +299,59 @@ License, version 3 or (at your option) any later version, as stated above.
 </div>
 </section>
 
+<section id="marks">
+<h2>Smart diacritics</h2>
+<p>Many scripts put signs on a letter: vowels, dots, tones. Some combinations make no sense, and often you can't see the mistake, only that a search doesn't find the word later. lipika puts such signs right as you type them:</p>
+<div class="scroll"><table>
+  <tr><th>You type</th><th>You get</th><th>Why</th></tr>
+  <tr><td><span lang="hi">क</span>, <span lang="hi">ा</span>, <span lang="hi">ि</span></td><td><span lang="hi">कि</span></td><td>A consonant has one vowel sign, so the new one takes the place of the old. To correct a vowel, just type the right one.</td></tr>
+  <tr><td><span lang="hi">क</span>, <span lang="hi">ं</span>, <span lang="hi">ं</span></td><td><span lang="hi">कं</span></td><td>The second dot would lie unseen on the first.</td></tr>
+  <tr><td><span lang="hi">क</span>, <span lang="hi">ं</span>, <span lang="hi">ा</span></td><td><span lang="hi">कां</span></td><td>The vowel sign goes before the dot, whichever you type first.</td></tr>
+  <tr><td><span lang="hi">अ</span>, <span lang="hi">ा</span></td><td><span lang="hi">आ</span></td><td>Unicode has a letter for this.</td></tr>
+  <tr><td><span lang="bn">ক</span>, <span lang="bn">ে</span>, <span lang="bn">া</span></td><td><span lang="bn">কো</span></td><td>The two parts are one vowel. <span lang="ta">தமிழ்</span> (Tamil) and <span lang="ml">മലയാളം</span> (Malayalam) work the same way: <span lang="ta">கெ</span> and <span lang="ta">ா</span> give <span lang="ta">கொ</span>.</td></tr>
+  <tr><td><span lang="th">ก</span>, <span lang="th">่</span>, <span lang="th">้</span></td><td><span lang="th">ก้</span></td><td>A letter in <span lang="th">ไทย</span> (Thai) has one tone mark.</td></tr>
+</table></div>
+<p>Signs that belong together stay together, such as a vowel and a tone in <span lang="th">กิ่</span>, or the accents of the <span lang="sa">वेदाः</span>.</p>
+<p>Only what you type is changed, never text that is already there. To type signs freely, turn off <b>Smart diacritics</b> in Settings.</p>
+</section>
+
 <section id="suggestions">
 <h2>Suggestions</h2>
 <div class="split">
 <div>
 <p>The strip above the keys offers words as you type. Tap one to use it.</p>
-<p>Suggestions that start with <b>+</b> are endings. After <span lang="mr">घर</span>, tap <span lang="mr">+ला</span> and the word becomes <span lang="mr">घराला</span>, with the stem changed as the grammar needs. <span lang="mr">मराठी</span> (Marathi) and <span lang="hi">हिंदी</span> (Hindi) have endings.</p>
-<p>The keyboard also learns the words you use, and suggests them first.</p>
+<p>After a space, it offers words that often come next. Type <i>looking</i> and a space, tap <i>forward</i>, and the strip goes on with <i>to</i>.</p>
+<ul>
+  <li>English: <i>thank</i> is followed by <i>you</i>.</li>
+  <li><span lang="mr">मराठी</span> (Marathi): <span lang="mr">पोलीस</span> is followed by <span lang="mr">ठाण्यात</span>, <span lang="mr">निरीक्षक</span> or <span lang="mr">आयुक्त</span>. After <span lang="mr">पोलिसांना</span> the same words come, because lipika looks for the root.</li>
+  <li><span lang="hi">हिंदी</span> (Hindi): <span lang="hi">बहुत</span> is followed by <span lang="hi">ही</span>, <span lang="hi">से</span>, <span lang="hi">कम</span> or <span lang="hi">ज्यादा</span>.</li>
+  <li><span lang="ur" dir="rtl">اردو</span> (Urdu): <span lang="ur" dir="rtl">بہت</span> is followed by <span lang="ur" dir="rtl">سے</span>, <span lang="ur" dir="rtl">زیادہ</span> or <span lang="ur" dir="rtl">سی</span>.</li>
+</ul>
+<p>The keyboard also learns the words you use, and which ones you use together. It suggests those first.</p>
 </div>
-<img src="images/endings.svg" alt="The suggestion strip after typing घर, offering words and the endings +ला, +ने and +चा.">
+<img src="images/next-word.svg" alt="The text reads looking, and the strip offers for, at, to, forward and into. A finger taps forward. Below, the text reads looking forward, and the strip offers to, and, for and others.">
 </div>
-<p>Some languages have no word list yet. There you see only words the keyboard has learned from you.</p>
+<p>Some languages have no word list yet. There, the strip completes only words the keyboard has learned from you.</p>
+</section>
+
+<section id="clipboard">
+<h2>Clipboard</h2>
+<div class="split">
+<div>
+<p>Tap the clipboard at the right end of the strip to see what you have copied. Tap a text to insert it.</p>
+<p>The last twenty texts are kept for an hour. To keep one longer, hold it and choose <b>Pin for 24 hours</b>, <b>7 days</b>, <b>30 days</b> or <b>Pin forever</b>. That is useful for an address, or a greeting you send often. Pinned texts have a 📌 and stay at the top.</p>
+<p>Hold a text also to unpin or delete it. <b>Clear all</b> empties the list, pinned texts included.</p>
+<p>Texts that an app marks as secret, as many password managers do, are not kept, and neither is anything copied while you are in a password field. To keep nothing at all, turn off <b>Clipboard history</b> in Settings, then tap <b>Clear clipboard history</b>.</p>
+</div>
+<img src="images/clipboard.svg" alt="The clipboard covers the keyboard. It lists four texts, the first one pinned, with Clear all and a cross at the top.">
+</div>
 </section>
 
 <section id="numbers">
 <h2>Numbers and symbols</h2>
 <div class="split">
 <div>
-<p>The key at the bottom left, labelled 123 or with the language's own digits, opens the numbers. The key in the same place brings the letters back.</p>
+<p>The key at the bottom left, labelled 123 or with the language's own digits, opens the numbers. <b>←</b> in the same place brings the letters back.</p>
 <p>In English, this screen has digits and common symbols, and <b>&lt;~+</b> opens more of them. Hold <b>$</b> for other currencies, such as €, £, ¥ and ₹.</p>
 <p>In Indian languages and many others, the digits sit in the middle, and the darker keys around them each open a group: brackets, currency signs, quotation marks and so on. The digits are those of the script; for 0 to 9, switch to English.</p>
 </div>
@@ -290,7 +373,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 <section id="emoji">
 <h2>Emoji</h2>
-<p>The <b>☺</b> key opens the emoji screen. Scroll, or tap a category at the top. Hold an emoji to choose a skin tone. Tap <b>⌕</b> and type to search by name, in English and, for many languages, in your own. The key at the bottom left goes back to the letters.</p>
+<p>The <b>☺</b> key opens the emoji screen. Scroll, or tap a category at the top. Hold an emoji to choose a skin tone. Tap <b>⌕</b> and type to search by name, in English and, for many languages, in your own. <b>←</b> at the bottom left goes back to the letters.</p>
 </section>
 
 <section id="switch">
@@ -318,18 +401,21 @@ License, version 3 or (at your option) any later version, as stated above.
 
 <section id="settings">
 <h2>Settings</h2>
-<p>Tap the gear in the app.</p>
+<p>Tap the pen nib at the right end of the strip, or the gear in the app.</p>
 <div class="scroll"><table>
   <tr><th>Setting</th><th>What it changes</th></tr>
-  <tr><td>Word suggestions</td><td>Shows or hides the strip above the keys.</td></tr>
+  <tr><td>Word suggestions</td><td>Shows or hides words in the strip above the keys.</td></tr>
   <tr><td>Swipe typing</td><td>Turns sliding through words on or off, in the languages that have it, such as English and <span lang="ur" dir="rtl">اردو</span> (Urdu).</td></tr>
   <tr><td>Learn from my typing</td><td>Lets the keyboard remember your words. Needs Android 6.0 or later.</td></tr>
   <tr><td>Emoji key</td><td>Shows or hides the ☺ key.</td></tr>
   <tr><td>Vibrate on key press</td><td>A short vibration with each key.</td></tr>
   <tr><td>Point out stray spaces</td><td>Shows the red mark for <a href="#spaces">spaces that shouldn't be there</a>.</td></tr>
+  <tr><td>Smart diacritics</td><td>Puts <a href="#marks">signs on letters</a> right as you type.</td></tr>
+  <tr><td>Clipboard history</td><td>Keeps what you copy, and shows the <a href="#clipboard">clipboard</a> button. <b>Clear clipboard history</b> below it deletes what is kept.</td></tr>
   <tr><td>Quick backspace taps</td><td>How close together taps must be to count as quick. Raise it if you are asked what to keep too often.</td></tr>
-  <tr><td>Colour theme</td><td>Twelve colour sets. On Android 12 and later, one of them follows your wallpaper. The colour of the line that follows a swipe is chosen here too.</td></tr>
+  <tr><td>Colour theme</td><td>Twelve colour sets. The first is purple and turns dark when your phone does. On Android 12 and later, one follows your wallpaper. The colour of the line that follows a swipe is chosen here too.</td></tr>
   <tr><td>Fonts</td><td>The font on the keys, for each script or language. Some packs, such as English, <span lang="mr">मराठी</span> (Marathi) and <span lang="ks" dir="rtl">کٲشُر</span> (Kashur), bring fonts to choose from, and you can add your own font file.</td></tr>
+  <tr><td>Spelling</td><td>Which spelling the suggestions use, in languages with more than one, such as <a href="#malayalam"><span lang="ml">മലയാളം</span></a> (Malayalam).</td></tr>
   <tr><td>Keyboard height</td><td>Five sizes.</td></tr>
   <tr><td>Delay before the chakra appears</td><td><span lang="mr">चक्र</span> (chakra) is the wheel. A longer delay hides it when you type fast.</td></tr>
   <tr><td>Keys you trust</td><td>The makers whose packs you chose to trust. Tap one to stop.</td></tr>
@@ -353,6 +439,7 @@ License, version 3 or (at your option) any later version, as stated above.
 <h2>Privacy</h2>
 <p>lipika has no access to the network. It asks Android for no permissions at all, so what you type stays on your phone.</p>
 <p>The words it learns are encrypted with a key held by Android's keystore, and are left out of phone backups. It doesn't learn in fields for passwords, PINs or other numbers, or in apps that ask keyboards not to, such as private browser tabs. You can turn learning off, or tap <b>Delete what the keyboard has learned</b>, in Settings.</p>
+<p>The <a href="#clipboard">clipboard history</a> is encrypted in the same way and also stays on the phone. Before Android 6.0, it is kept only in memory.</p>
 <p>When you tap <b>+</b>, the address opened in your browser lists the packs you have and their versions, so that the page can point out updates.</p>
 </section>
 

@@ -47,6 +47,8 @@ A layout names its lists in `word_sources`, and the app passes each file to `add
 | `wordnet` | A WordNet index or data file |
 | `corpus` | Running text. The engine counts the words. |
 | `ngram` | Two or more words separated by spaces, then a tab and a count |
+| `tsv` | Pairs of a root and its changed stem, for the role `stems` |
+| `toml` | Classes and stems, for the role `morphology` |
 
 | Role | Use |
 |---|---|
@@ -54,10 +56,52 @@ A layout names its lists in `word_sources`, and the app passes each file to `add
 | `ngrams` | Sequences, to suggest the next word |
 | `suffixes` | Endings that can follow any word |
 | `affixes` | A Hunspell `.aff` file. The format given is ignored. |
+| `stems`, `morphology` | [Grammar](#grammar) |
 
-Words with characters that the layout cannot type are left out.
+Words with characters that the layout cannot type are left out, except in layouts with a conversion, where 漢字 (kanji) have no keys of their own.
 
 `compile_lexicon()` returns all loaded lists in a fast binary form. It is a cache: if `load_compiled_lexicon()` rejects it after an update, build it again from the sources.
+
+## Grammar
+
+Two kinds of list let the engine work with roots and forms. They are named in `word_sources` like word lists, and may be compressed with gzip.
+
+**`stems`**, with the format `tsv`, is for roots that change when an ending follows. Each line has the root, a tab, and what it becomes. The [inflection keys](layout.md#inflection-keys) use it.
+
+```
+पोलीस	पोलिस
+मूल	मुल
+```
+
+**`morphology`**, with the format `toml`, gives classes of words with their endings, and the classes of each stem:
+
+```toml
+[[class]]
+name = "a-m"
+nominal = true
+endings = [["ः", "", ""], ["ौ", "", ""], ["ाः", "", ""], ["म्", "", ""]]
+
+[stems]
+"राम" = ["a-m"]
+```
+
+| Field | Meaning |
+|---|---|
+| `name` | The class's name |
+| `nominal` | `true` for nouns and adjectives |
+| `endings` | For each form: its ending, the ending of the dictionary form, and `"obl"` if suffixes can follow it. For [paradigm keys](layout.md#paradigm-keys), the order is the order of the keys, and `"-"` marks a form that doesn't exist. |
+| `switch` | The class that the switch key goes to next, such as the feminine of an adjective |
+
+The engine uses it in two ways:
+
+- **Forms.** Paradigm keys fill in the forms of the word before the cursor.
+- **Roots.** With the layout's `suffixes` and `terminals`, a word is traced back to its root: पोलिसांना to पोलीस. The engine then learns the root, and looks up next words by it. A word that could come from two roots is left as it is, and verbs are learned as typed.
+
+This program from the core prints the root of each word it reads:
+
+```sh
+cargo run -p lipika-core --example lemmatize -- layout.toml mr-morphology.toml.gz < words.txt
+```
 
 ## Conversion tables
 
@@ -136,6 +180,7 @@ punctuation = ["।"]
 | `digits` | The script's ten digits, if the core does not find them by itself |
 | `ra` | The letter ra, for scripts that join it to other consonants, if the core does not find it by itself |
 | `words` | The name of a word list to use for suggestions |
+| `ngrams` | The name of a list of word pairs, to suggest the next word |
 | `moves` | Keys to place elsewhere: `{ "क" = "2" }` puts क in slot 2 and moves what was there to the old place |
 | `rows` | For `alphabet` and `hive`, the number of letters in each row. They must add up to the number of letters, with at most 10 in a row and 7 in the last. |
 | `version`, `licence` | For `pack.toml`. The defaults are 1 and `GPL-3.0-or-later`. |

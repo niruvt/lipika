@@ -165,7 +165,16 @@ source = "Name of the project, https://…"
 word_sources = [{ file = "kok-words.txt.gz", format = "freq", role = "words" }]
 ```
 
-The [formats](https://github.com/lipika-keyboard/core/blob/main/docs/data-files.md#word-lists) include plain lists, lists with counts, and Hunspell dictionaries.
+The [formats](https://github.com/lipika-keyboard/core/blob/main/docs/data-files.md#word-lists) include plain lists, lists with counts, and Hunspell dictionaries. A second list, of word pairs, lets the keyboard suggest the next word:
+
+```toml
+word_sources = [
+  { file = "kok-words.txt.gz", format = "freq", role = "words" },
+  { file = "kok-bigrams.tsv.gz", format = "ngram", role = "ngrams" },
+]
+```
+
+**To add endings on keys,** see [Inflection keys](https://github.com/lipika-keyboard/core/blob/main/docs/layout.md#inflection-keys). `packs/marathi` is an example with endings that join the word, `packs/hindi` with separate postpositions, and `packs/sanskrit` with complete tables of forms and a key for सन्धि.
 
 ## 6. Share it
 

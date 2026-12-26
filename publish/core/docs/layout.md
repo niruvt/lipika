@@ -145,6 +145,7 @@ A key's id is its text, or the name after `@`. Ids must be unique within a scree
 | `opens` | `{ screen, return }`: opens a screen |
 | `action` | Does something other than type |
 | `long_press` | What holding the key does |
+| `featured` | `true` asks the app to draw the key in its highlight colour |
 | `swipeable` | `false` leaves the key out of swiped words. Default `true`. |
 
 **`opens`**. `return` says when the keyboard goes back:
@@ -152,6 +153,7 @@ A key's id is its text, or the name after `@`. Ids must be unique within a scree
 | `return` | Goes back |
 |---|---|
 | `after_one` (default) | After one letter, or if the same key is tapped again |
+| `after_word` | After a space, enter or any other text. [Inflection keys](#inflection-keys) keep it open. Keys on it that open another `after_word` screen work like tabs. |
 | `toggle` | When the same key is tapped again |
 | `stay` | Never by itself; another key must open the next screen |
 
@@ -248,7 +250,7 @@ A conjunct that you write as a key on a screen, such as `"क्ष"`, counts as
 
 ```toml
 [inflection]
-affixes = "mr-hunspell.aff"
+affixes = "hi-hunspell.aff"
 
 [[inflection.class]]
 name = "noun-aa"
@@ -272,6 +274,106 @@ This class takes a word that ends in `ा`, removes that, and adds `्या` a
 | `attached` | `false` to recognise the endings without offering them |
 
 `affixes` names a Hunspell `.aff` file with more rules.
+
+## Inflection keys
+
+A layout can also put endings on keys. `[inflection]` lists them, and each entry becomes a key whose id is `+` and its text. Place it on any screen as `"@+चा"`.
+
+```toml
+[inflection]
+obliques = ["ा", "े", "्या", "ां"]
+replaces = ["ा", "ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ"]
+suffixes = ["चा", "ला", "पासून"]
+suffix_obliques = { "चा" = "च्या" }
+terminals = ["ही"]
+
+[key.inflections]
+label = "+ने"
+featured = true
+opens = { screen = "inflections", return = "after_word" }
+
+[key.totext]
+opens = { screen = "main", return = "stay" }
+
+[screen.inflections]
+keys = ["@+ा", "@+े", "@+्या", "@+ां", "@+चा", "@+ला", "@+पासून", "@+ही", "@totext"]
+```
+
+| Field | What its keys do |
+|---|---|
+| `obliques` | Add their text to the word. If the word ends in one of `replaces`, that goes first: मुलगा and ्या give मुलग्या. |
+| `suffixes` | Add their text. If the key before was a suffix listed in `suffix_obliques`, it changes to the form given there: घराचा and ला give घराच्याला. |
+| `terminals` | Add their text and leave the suffix before them alone: घराचा and ही give घराचाही. |
+| `separate` | `true` writes suffixes and terminals as words of their own, with a space in front: घर and में give घर में. |
+
+After a suggestion is picked, the first of these keys removes the space that came with it. If the word is in the layout's `stems` list, its root changes too: पोलीस, ां and चा give पोलिसांचा. See [Data files](data-files.md#grammar).
+
+### Paradigm keys
+
+Where a word has a fixed set of forms, the keys can show all of them.
+
+```toml
+[inflection]
+paradigm = ["प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰"]
+paradigm_switch = "⇄"
+```
+
+This makes the keys `cell-1`, `cell-2` and `cell-3`, with these labels, and `cell-switch`. The engine looks up the word before the cursor in the layout's `morphology` list. Key `cell-1` replaces it with the first form in its class, and so on: राम becomes रामः, रामौ or रामाः. `cell-switch` moves the word to its next gender or voice.
+
+While such a screen is open, the state's `paradigm` holds the forms, for the app to show as labels. If the word is unknown, `paradigm` is empty and the keys do nothing.
+
+## Joining words
+
+`[sandhi]` makes a key, with the id `sandhi`, that joins the last two words before the cursor:
+
+```toml
+[sandhi]
+key = "सन्धिः"
+groups = { C = ["क", "त", "म"], V = ["अ", "इ", "उ"], M = ["", "ि", "ु"] }
+rules = [
+    ["^सः", "{C}", "स {C}"],
+    ["{C}ः", "अ", "{C}ोऽ"],
+    ["त्", "{V}", "द{V>M}"],
+]
+```
+
+Each rule has the end of the first word, the start of the second, and what the two become. The first rule that fits is used.
+
+- `{C}` stands for any one entry of the group `C`, and repeats it in the result.
+- `{V>M}` gives the entry of `M` at the place that the matched entry has in `V`. Both groups need the same length, and an entry can be empty.
+- `^` at the start means that the first word must match as a whole.
+
+With these rules, रामः अत्र becomes रामोऽत्र, and तत् इति becomes तदिति. The result can contain a space. Pressing the key again right away brings the two words back. If no rule fits, nothing happens.
+
+## Spelling styles
+
+Some languages have two accepted ways to spell a word. `[[spelling]]` tells the engine that both are the same word, and lets the user choose which one to see:
+
+```toml
+[[spelling]]
+name = "au"
+label = "Vowel sign au"
+options = ["modern", "traditional"]
+examples = ["പൗരൻ", "പൌരൻ"]
+pairs = [["ൗ", "ൌ"]]
+
+[[spelling]]
+name = "u-ending"
+label = "Word-final u"
+options = ["modern", "traditional"]
+examples = ["പരിപ്പ്", "പരിപ്പു്"]
+folds = [["്", "ു്"]]
+```
+
+| Field | Meaning |
+|---|---|
+| `name`, `label` | Its name in the settings, and what the user sees |
+| `options` | The two styles. The first is the default. |
+| `examples` | A word in each style, for the settings screen |
+| `pairs` | Spellings that can be converted both ways. If the user chooses the second style, what the keys type is converted too. |
+| `folds` | Differences at the end of a word that can only be converted from the second style to the first. The second is offered only for words that the word list has in that form. |
+
+The choice is the setting `spelling = { au = "traditional" }` under `[layout.<id>]`.
 
 ## Physical keyboards
 
