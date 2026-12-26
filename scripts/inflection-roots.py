@@ -36,6 +36,19 @@ from pathlib import Path
 
 IDENTITY = ("ी", "ू", "े", "ै", "ो", "ौ")
 VERB_ENDINGS = ("णे", "ायला", "ायचा", "ायची", "ायचे")
+CORRECTIONS = {
+    "उद्दीष्ट": "उद्दिष्ट",
+    "ऋतूचक्र": "ऋतुचक्र",
+    "बील": "बिल",
+    "मंदीर": "मंदिर",
+    "मिनीट": "मिनिट",
+    "मिनीस्टर": "मिनिस्टर",
+    "विचारविनीमय": "विचारविनिमय",
+    "विनीमय": "विनिमय",
+    "सत्पुरूष": "सत्पुरुष",
+    "सेक्यूलर": "सेक्युलर",
+    "हॉस्पीटल": "हॉस्पिटल",
+}
 
 
 def clusters(word):
@@ -113,6 +126,7 @@ def main(layout_path, source, target):
     known = set(words)
     inflection.learn_verbs(words)
     roots = [w for w in words if not inflection.root(w, known)]
+    roots = list(dict.fromkeys(CORRECTIONS.get(w, w) for w in roots))
     body = f"{len(roots)}\n" + "".join(f"{w}\n" for w in roots)
     with open(target, "wb") as out:
         with gzip.GzipFile(fileobj=out, mode="wb", mtime=0, filename="") as gz:
