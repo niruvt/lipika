@@ -823,7 +823,7 @@ Goal: a Sanskrit pack (`packs/sanskrit/`, Devanagari, the existing chakra keyboa
 
 ## Milestone IN2: Hindi inflection screen (after IN1; user decision, 26 Dec 2026)
 
-Status: in progress (screen, separate words, automatic -े oblique from `hi-stems.tsv.gz` built; CI and device check open)
+Status: done
 
 1. **Main screen.** Hindi takes `indic_main_inflect` like Marathi: the ष–क्ष row moves left and ends in the highlighted inflection key.
 2. **Screen.** Top row: oblique endings (े, ों, ाओं, ियों, ुओं, …), attached to the word. Below: postpositions, written as separate words (the key inserts a space first): का, के, की, को, से, में, पर, तक, ने, and the compound ones (के लिए, के साथ, के बाद, के पास, के बारे में, की तरह, …); then the terminal particles ही, भी, तो. का/के/की agree with the noun that follows, so all three stay offered.
