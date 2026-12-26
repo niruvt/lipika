@@ -180,7 +180,7 @@ Times are in milliseconds from any clock, as long as it is the same one everywhe
 | `suggestions` | What to offer, each with a `kind` |
 | `conversion` | The parts of a conversion in progress, and which has focus |
 | `stray` | Present when the text around the cursor has a space that should not be there. `kind` shows the nearest one, such as `␣,`, and `count` says how many there are. `count_label` is the number in the layout's own digits, empty for one. |
-| `agreement` | True when the layout can make words agree (Marathi, Hindi, Sanskrit, English). Show an agreement button (lipika uses a handshake) that sends `Agree`. |
+| `agreement` | True when the layout can make words agree (Marathi, Hindi, Sanskrit, English). Show an agreement button (lipika uses a handshake) that sends `Agree`. The first `Agree` puts the changes into the strip, as suggestions of the kind `Agreement`; a second applies them all, and a third undoes them. See [Agreement](layout.md#agreement). |
 | `quote_labels` | For the keys `'` and `"`, the character each will type next. Draw it as the key's label. |
 | `paradigm` | While a screen with [paradigm keys](layout.md#paradigm-keys) is open, the forms of the word before the cursor. Draw form *n* as the label of `cell-n`. An empty string, or an empty list, means that the key keeps its own label. |
 | `emoji` | Present while the emoji screen is open. `query` is set while searching, with the matches in `emojis`. If `loaded` is false, call `add_emoji_list`. |

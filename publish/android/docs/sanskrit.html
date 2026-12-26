@@ -35,7 +35,7 @@ License, version 3 or (at your option) any later version, as stated above.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Typing in संस्कृतम् (Sanskrit) with lipika</title>
-<meta name="description" content="How to type संस्कृतम् (Sanskrit) on an Android phone with lipika: nouns, verbs, sandhi and Vedic marks.">
+<meta name="description" content="How to type संस्कृतम् (Sanskrit) on an Android phone with lipika: nouns, verbs, sandhi, agreement and Vedic marks.">
 <link rel="icon" href="images/icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -86,7 +86,7 @@ License, version 3 or (at your option) any later version, as stated above.
   <tr><td><span lang="sa">गुरु</span></td><td><span lang="sa">गुरुः</span></td><td><span lang="sa">गुरुणा</span></td><td><span lang="sa">गुरोः</span></td><td><span lang="sa">गुरुषु</span></td></tr>
   <tr><td><span lang="sa">पितृ</span></td><td><span lang="sa">पिता</span></td><td><span lang="sa">पित्रा</span></td><td><span lang="sa">पितुः</span></td><td><span lang="sa">पितृषु</span></td></tr>
   <tr><td><span lang="sa">राजन्</span></td><td><span lang="sa">राजा</span></td><td><span lang="sa">राज्ञा</span></td><td><span lang="sa">राज्ञः</span></td><td><span lang="sa">राजसु</span></td></tr>
-  <tr><td><span lang="sa">फल</span></td><td><span lang="sa"></span></td><td><span lang="sa"></span></td><td><span lang="sa"></span></td><td><span lang="sa"></span></td></tr>
+  <tr><td><span lang="sa">वन</span></td><td><span lang="sa">वनम्</span></td><td><span lang="sa">वनेन</span></td><td><span lang="sa">वनस्य</span></td><td><span lang="sa">वनेषु</span></td></tr>
 </table></div>
 <p>The row at the bottom, <span lang="sa">विकल्पः</span>, holds second forms where a word has them. For <span lang="sa">मति</span>, the fourth row has <span lang="sa">मत्यै</span> and the bottom row has <span lang="sa">मतये</span>.</p>
 <p>lipika knows the forms of more than 36,000 words. If it doesn't know yours, the keys show the names of the cases and do nothing when tapped. Type the ending yourself.</p>
@@ -110,31 +110,63 @@ License, version 3 or (at your option) any later version, as stated above.
 <div class="split">
 <div>
 <p>Type the root, such as <span lang="sa">गम्</span>, and tap <b><span lang="sa">तिङ्</span></b>. The rows are <span lang="sa">प्रथमपुरुषः</span>, <span lang="sa">मध्यमपुरुषः</span> and <span lang="sa">उत्तमपुरुषः</span>, and the columns are the three numbers.</p>
-<p>The keys at the top choose the <span lang="sa">लकारः</span>: <span lang="sa">लट्</span>, <span lang="sa">लङ्</span>, <span lang="sa">लोट्</span>, <span lang="sa">विधिलिङ्</span> or <span lang="sa">लृट्</span>.</p>
-<p><b>⇄</b> changes between <span lang="sa">परस्मैपदम्</span> and <span lang="sa">आत्मनेपदम्</span> for roots that have both: with <span lang="sa">कृ</span>, the keys go from <span lang="sa">करोति</span> to <span lang="sa">कुरुते</span>.</p>
+<p>The keys at the top choose the <span lang="sa">लकारः</span>: <span lang="sa">लट्</span>, <span lang="sa">लङ्</span>, <span lang="sa">लिट्</span>, <span lang="sa">लुङ्</span>, <span lang="sa">लृट्</span>, <span lang="sa">लोट्</span> or <span lang="sa">विधिलिङ्</span>.</p>
 <p>You can start from a form as well. With <span lang="sa">करोति</span> typed, tap <b><span lang="sa">लङ्</span></b> and then <span lang="sa">अकरवम्</span>. With <span lang="sa">अस्ति</span>, <b><span lang="sa">लोट्</span></b> has <span lang="sa">एधि</span>.</p>
 </div>
-<img src="images/sanskrit-tin.svg" alt="The text reads गम्. The top row has लट्, लङ्, लोट्, विधिलिङ् and लृट्, and the keys below show the nine forms from गच्छति to गच्छामः. A finger taps गच्छति, and the text becomes गच्छति.">
+<img src="images/sanskrit-tin.svg" alt="The text reads गम्. The top row has the seven लकाराः from लट् to विधिलिङ्, and the keys below show the nine forms from गच्छति to गच्छामः. A finger taps गच्छति, and the text becomes गच्छति.">
 </div>
 <p>The first form in each <span lang="sa">लकारः</span>, for a few roots:</p>
 <div class="scroll"><table>
-  <tr><th>Root</th><th><span lang="sa">लट्</span></th><th><span lang="sa">लङ्</span></th><th><span lang="sa">लोट्</span></th><th><span lang="sa">विधिलिङ्</span></th><th><span lang="sa">लृट्</span></th></tr>
-  <tr><td><span lang="sa">गम्</span></td><td><span lang="sa">गच्छति</span></td><td><span lang="sa">अगच्छत्</span></td><td><span lang="sa">गच्छतु</span></td><td><span lang="sa">गच्छेत्</span></td><td><span lang="sa">गमिष्यति</span></td></tr>
-  <tr><td><span lang="sa">पठ्</span></td><td><span lang="sa">पठति</span></td><td><span lang="sa">अपठत्</span></td><td><span lang="sa">पठतु</span></td><td><span lang="sa">पठेत्</span></td><td><span lang="sa">पठिष्यति</span></td></tr>
-  <tr><td><span lang="sa">दृश्</span></td><td><span lang="sa">पश्यति</span></td><td><span lang="sa">अपश्यत्</span></td><td><span lang="sa">पश्यतु</span></td><td><span lang="sa">पश्येत्</span></td><td><span lang="sa">द्रक्ष्यति</span></td></tr>
-  <tr><td><span lang="sa">स्था</span></td><td><span lang="sa">तिष्ठति</span></td><td><span lang="sa">अतिष्ठत्</span></td><td><span lang="sa">तिष्ठतु</span></td><td><span lang="sa">तिष्ठेत्</span></td><td><span lang="sa">स्थास्यति</span></td></tr>
-  <tr><td><span lang="sa">कृ</span></td><td><span lang="sa">करोति</span></td><td><span lang="sa">अकरोत्</span></td><td><span lang="sa">करोतु</span></td><td><span lang="sa">कुर्यात्</span></td><td><span lang="sa">करिष्यति</span></td></tr>
-  <tr><td><span lang="sa">लभ्</span></td><td><span lang="sa">लभते</span></td><td><span lang="sa">अलभत</span></td><td><span lang="sa">लभताम्</span></td><td><span lang="sa">लभेत</span></td><td><span lang="sa">लप्स्यते</span></td></tr>
+  <tr><th>Root</th><th><span lang="sa">लट्</span></th><th><span lang="sa">लङ्</span></th><th><span lang="sa">लिट्</span></th><th><span lang="sa">लुङ्</span></th><th><span lang="sa">लृट्</span></th><th><span lang="sa">लोट्</span></th><th><span lang="sa">विधिलिङ्</span></th></tr>
+  <tr><td><span lang="sa">गम्</span></td><td><span lang="sa">गच्छति</span></td><td><span lang="sa">अगच्छत्</span></td><td><span lang="sa">जगाम</span></td><td><span lang="sa">अगमत्</span></td><td><span lang="sa">गमिष्यति</span></td><td><span lang="sa">गच्छतु</span></td><td><span lang="sa">गच्छेत्</span></td></tr>
+  <tr><td><span lang="sa">भू</span></td><td><span lang="sa">भवति</span></td><td><span lang="sa">अभवत्</span></td><td><span lang="sa">बभूव</span></td><td><span lang="sa">अभूत्</span></td><td><span lang="sa">भविष्यति</span></td><td><span lang="sa">भवतु</span></td><td><span lang="sa">भवेत्</span></td></tr>
+  <tr><td><span lang="sa">दृश्</span></td><td><span lang="sa">पश्यति</span></td><td><span lang="sa">अपश्यत्</span></td><td><span lang="sa">ददर्श</span></td><td><span lang="sa">अद्राक्षीत्</span></td><td><span lang="sa">द्रक्ष्यति</span></td><td><span lang="sa">पश्यतु</span></td><td><span lang="sa">पश्येत्</span></td></tr>
+  <tr><td><span lang="sa">स्था</span></td><td><span lang="sa">तिष्ठति</span></td><td><span lang="sa">अतिष्ठत्</span></td><td><span lang="sa">तस्थौ</span></td><td><span lang="sa">अस्थात्</span></td><td><span lang="sa">स्थास्यति</span></td><td><span lang="sa">तिष्ठतु</span></td><td><span lang="sa">तिष्ठेत्</span></td></tr>
+  <tr><td><span lang="sa">कृ</span></td><td><span lang="sa">करोति</span></td><td><span lang="sa">अकरोत्</span></td><td><span lang="sa">चकार</span></td><td><span lang="sa">अकार्षीत्</span></td><td><span lang="sa">करिष्यति</span></td><td><span lang="sa">करोतु</span></td><td><span lang="sa">कुर्यात्</span></td></tr>
+  <tr><td><span lang="sa">लभ्</span></td><td><span lang="sa">लभते</span></td><td><span lang="sa">अलभत</span></td><td><span lang="sa">लेभे</span></td><td><span lang="sa">अलब्ध</span></td><td><span lang="sa">लप्स्यते</span></td><td><span lang="sa">लभताम्</span></td><td><span lang="sa">लभेत</span></td></tr>
 </table></div>
-<p>About 1,700 roots are included.</p>
+<p>If the texts lipika learned from don't have a form, and the rules can't make it safely, its key shows only the person and number. This is most common with <span lang="sa">लुङ्</span>.</p>
+<h3><span lang="sa">परस्मैपदम्</span>, <span lang="sa">आत्मनेपदम्</span> and the passive</h3>
+<div class="split">
+<div>
+<p><b>⇄</b> goes through the voices a root has. From <span lang="sa">करोति</span>, one tap gives <span lang="sa">कुरुते</span>, and the next the passive <span lang="sa">क्रियते</span>. The keys then show the forms of that voice.</p>
+<div class="scroll"><table>
+  <tr><th>Root</th><th>Active</th><th>Passive</th></tr>
+  <tr><td><span lang="sa">गम्</span></td><td><span lang="sa">गच्छति</span></td><td><span lang="sa">गम्यते</span></td></tr>
+  <tr><td><span lang="sa">कृ</span></td><td><span lang="sa">करोति</span></td><td><span lang="sa">क्रियते</span></td></tr>
+  <tr><td><span lang="sa">दृश्</span></td><td><span lang="sa">पश्यति</span></td><td><span lang="sa">दृश्यते</span></td></tr>
+  <tr><td><span lang="sa">लिख्</span></td><td><span lang="sa">लिखति</span></td><td><span lang="sa">लिख्यते</span></td></tr>
+  <tr><td><span lang="sa">नी</span></td><td><span lang="sa">नयति</span></td><td><span lang="sa">नीयते</span></td></tr>
+  <tr><td><span lang="sa">श्रु</span></td><td><span lang="sa">शृणोति</span></td><td><span lang="sa">श्रूयते</span></td></tr>
+</table></div>
+</div>
+<img src="images/sanskrit-passive.svg" alt="The text reads गम्यते, and the keys show its nine forms. A finger taps गम्यन्ते, and the text becomes गम्यन्ते.">
+</div>
+<h3>With an <span lang="sa">उपसर्गः</span></h3>
+<div class="split">
+<div>
+<p>Type the verb with its <span lang="sa">उपसर्गः</span>, or with two, and the keys show every form with it. The <span lang="sa">अट्</span> goes in its place, between the two: <span lang="sa">उपगच्छति</span> has <span lang="sa">उपागच्छत्</span>, and <span lang="sa">अनुगच्छति</span> has <span lang="sa">अन्वगच्छत्</span>.</p>
+<p>The passive keeps it as well: <span lang="sa">आनयति</span> gives <span lang="sa">आनीयते</span>.</p>
+</div>
+<img src="images/sanskrit-prefix.svg" alt="The text reads उपगच्छति. लङ् is open, and the keys show उपागच्छत् and its other forms. A finger taps उपागच्छत्.">
+</div>
+<div class="scroll"><table>
+  <tr><th>You type</th><th><span lang="sa">लङ्</span></th><th><span lang="sa">लिट्</span></th><th><span lang="sa">लृट्</span></th></tr>
+  <tr><td><span lang="sa">उपगच्छति</span></td><td><span lang="sa">उपागच्छत्</span></td><td><span lang="sa">उपजगाम</span></td><td><span lang="sa">उपगमिष्यति</span></td></tr>
+  <tr><td><span lang="sa">अनुगच्छति</span></td><td><span lang="sa">अन्वगच्छत्</span></td><td><span lang="sa">अनुजगाम</span></td><td><span lang="sa">अनुगमिष्यति</span></td></tr>
+  <tr><td><span lang="sa">प्रविशति</span></td><td><span lang="sa">प्राविशत्</span></td><td><span lang="sa">प्रविवेश</span></td><td><span lang="sa">प्रवेक्ष्यति</span></td></tr>
+  <tr><td><span lang="sa">विहरति</span></td><td><span lang="sa">व्यहरत्</span></td><td><span lang="sa">विजहार</span></td><td><span lang="sa">विहरिष्यति</span></td></tr>
+  <tr><td><span lang="sa">अनुभवति</span></td><td><span lang="sa">अन्वभवत्</span></td><td><span lang="sa">अनुबभूव</span></td><td><span lang="sa">अनुभविष्यति</span></td></tr>
+  <tr><td><span lang="sa">उत्तिष्ठति</span></td><td><span lang="sa">उदतिष्ठत्</span></td><td><span lang="sa">उत्तस्थौ</span></td><td><span lang="sa">उत्थास्यति</span></td></tr>
+</table></div>
 </section>
 
 <section id="sandhi">
-<h2><span lang="sa">सन्धिः</span>: join two words</h2>
+<h2><span lang="sa">सन्धिः</span>: join words, and take them apart</h2>
 <div class="split">
 <div>
 <p>Type two words with a space between them, open <b><span lang="sa">सुप्</span></b> or <b><span lang="sa">तिङ्</span></b>, and tap <b><span lang="sa">सन्धिः</span></b>. The words are joined by the rules: <span lang="sa">सूर्य उदयः</span> becomes <span lang="sa">सूर्योदयः</span>.</p>
-<p>Tap it again to take them apart.</p>
+<p>Tap it again to undo.</p>
 <p>In a longer sentence, only the last two words change. So you can type a word, join it, and go on.</p>
 </div>
 <img src="images/sanskrit-sandhi.svg" alt="The text reads सूर्य उदयः, and a finger taps the सन्धिः key at the right. Below, the text reads सूर्योदयः.">
@@ -171,6 +203,35 @@ License, version 3 or (at your option) any later version, as stated above.
 </table></div>
 <p>Sometimes only the sound changes and the space stays: <span lang="sa">रामः गच्छति</span> becomes <span lang="sa">रामो गच्छति</span>, and <span lang="sa">सः गच्छति</span> becomes <span lang="sa">स गच्छति</span>. If no rule applies, as in <span lang="sa">बालकः पठति</span>, nothing happens.</p>
 <p>The key goes by the letters it sees and doesn't know every exception. For <span lang="sa">पुनः अपि</span> it gives <span lang="sa">पुनोऽपि</span>; tap it again, and type <span lang="sa">पुनरपि</span> yourself.</p>
+<h3>Take a joined word apart</h3>
+<div class="split">
+<div>
+<p>With the cursor after a word that is already joined, the same key separates it: <span lang="sa">सूर्योदयः</span> becomes <span lang="sa">सूर्य उदयः</span>. That helps when you are reading a text and want to look up its words, or see where one ends.</p>
+<div class="scroll"><table>
+  <tr><th>You have</th><th>You get</th></tr>
+  <tr><td><span lang="sa">रामोऽत्र</span></td><td><span lang="sa">रामः अत्र</span></td></tr>
+  <tr><td><span lang="sa">सूर्योदयः</span></td><td><span lang="sa">सूर्य उदयः</span></td></tr>
+  <tr><td><span lang="sa">यद्यपि</span></td><td><span lang="sa">यदि अपि</span></td></tr>
+  <tr><td><span lang="sa">तथैव</span></td><td><span lang="sa">तथा एव</span></td></tr>
+  <tr><td><span lang="sa">हरिर्गच्छति</span></td><td><span lang="sa">हरिः गच्छति</span></td></tr>
+  <tr><td><span lang="sa">तच्छिवः</span></td><td><span lang="sa">तत् शिवः</span></td></tr>
+  <tr><td><span lang="sa">कोऽपि</span></td><td><span lang="sa">कः अपि</span></td></tr>
+</table></div>
+</div>
+<img src="images/sanskrit-split.svg" alt="The text reads सूर्योदयः, and a finger taps सन्धिः. Below, the text reads सूर्य उदयः.">
+</div>
+<p>lipika separates a word only where it knows both parts. Often there is more than one way, and it can't tell which one is meant: <span lang="sa">तदेव</span> becomes <span lang="sa">तदा इव</span>, though it is usually <span lang="sa">तत् एव</span>. Tap the key again to get the word back.</p>
+</section>
+
+<section id="agree">
+<h2>Words that agree</h2>
+<div class="split">
+<div>
+<p>Change <span lang="sa">सः</span> to <span lang="sa">वयम्</span> in <span lang="sa">सः ग्रामम् गच्छति</span>, and tap the handshake <img src="images/agree-key.svg" alt="handshake" class="key"> in the strip. It offers <span lang="sa">गच्छति→गच्छामः</span>. Tap that, and the verb has the right <span lang="sa">पुरुषः</span> and <span lang="sa">वचनम्</span>.</p>
+<p>Adjectives and pronouns can follow a noun in the same way. <a href="agreement.html#sanskrit">Change one word, and the others follow</a> has more examples.</p>
+</div>
+<img src="images/agree-sanskrit.svg" alt="The text reads वयम् ग्रामम् गच्छति. After the handshake and a tap on गच्छति→गच्छामः, the text reads वयम् ग्रामम् गच्छामः.">
+</div>
 </section>
 
 <section id="vedic">
@@ -202,7 +263,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 <section id="help">
 <h2>Good to know</h2>
-<p>The perfect, the aorist, the passive and verbs with prefixes have to be typed letter by letter for now.</p>
+<p>Participles and other words made from verbs are typed letter by letter, unless they are in the strip.</p>
 <p>The words and stems come from the <a href="https://github.com/OliverHellwig/sanskrit">Digital Corpus of Sanskrit</a> by Oliver Hellwig. If a form is wrong or missing, please <a href="https://github.com/lipika-keyboard/packs/issues">tell us</a>. We especially want to hear from people who read and write <span lang="sa">संस्कृतम्</span> (Sanskrit) every day.</p>
 </section>
 </main>

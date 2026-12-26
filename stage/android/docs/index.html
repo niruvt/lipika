@@ -65,6 +65,7 @@ License, version 3 or (at your option) any later version, as stated above.
     <li><a href="#indic">Indian scripts</a></li>
     <li><a href="#endings">Endings</a></li>
     <li><a href="#sanskrit"><span lang="sa">संस्कृतम्</span> (Sanskrit)</a></li>
+    <li><a href="#agreement">Agreement</a></li>
     <li><a href="#malayalam"><span lang="ml">മലയാളം</span> (Malayalam)</a></li>
     <li><a href="#kashur"><span lang="ks" dir="rtl">کٲشُر</span> (Kashur)</a></li>
     <li><a href="#japanese"><span lang="ja">日本語</span> (Japanese)</a></li>
@@ -95,7 +96,7 @@ License, version 3 or (at your option) any later version, as stated above.
   <li><b>Keep many languages side by side.</b> There are <span data-packs>many</span> <a href="https://lipika-keyboard.github.io/packs/">language packs</a> so far, from <span lang="ta">தமிழ்</span> (Tamil), <span lang="ur" dir="rtl">اردو</span> (Urdu) and <span lang="th">ไทย</span> (Thai) to historic scripts such as 𑀩𑁆𑀭𑀸𑀳𑁆𑀫𑀻 (Brahmi) and 𑆯𑆳𑆫𑆢𑆳 (Sharada).</li>
   <li><b>Take on new ones.</b> A language is a small file that anyone can <a href="#make">make in a browser</a> and share. If its characters are in Unicode, lipika can type it.</li>
   <li><b>Help with words.</b> It completes the word you are typing, suggests the next one, and learns the words you use.</li>
-  <li><b>Know some grammar.</b> In <span lang="mr">मराठी</span> (Marathi) and <span lang="hi">हिंदी</span> (Hindi), a tap adds an <a href="#endings">ending</a>. In <span lang="sa">संस्कृतम्</span> (Sanskrit), the keys show <a href="#sanskrit">every form of a word</a>.</li>
+  <li><b>Know some grammar.</b> In <span lang="mr">मराठी</span> (Marathi) and <span lang="hi">हिंदी</span> (Hindi), a tap adds an <a href="#endings">ending</a>. In <span lang="sa">संस्कृतम्</span> (Sanskrit), the keys show <a href="#sanskrit">every form of a word</a>. In these three and in English, you can change one word and let <a href="#agreement">the others follow</a>.</li>
   <li><b>Keep what you copy.</b> The <a href="#clipboard">clipboard</a> is one tap away, and you can pin what you need often.</li>
   <li><b>Write mathematics.</b> Symbols, Greek and letter styles have a keyboard of their own, with search.</li>
   <li><b>Leave the details to the keyboard.</b> Quotation marks, vowel signs, spaces and backspace <a href="#backspace">do the right thing</a> for your script.</li>
@@ -132,7 +133,7 @@ License, version 3 or (at your option) any later version, as stated above.
 <p>What the wheel holds depends on the script: vowel signs in Indian languages, a row of <span lang="ja">かな</span> (kana) in <span lang="ja">日本語</span> (Japanese), syllables in <span lang="ko">한국어</span> (Korean), or related punctuation. The directions stay the same, so after a while you can type without looking.</p>
 <p>If you change your mind, slide back to the middle and lift. You get what a tap gives.</p>
 <p>A darker key opens another screen or does something other than type, such as backspace. On another screen, <b>←</b> at the bottom left goes back to the letters.</p>
-<p>The strip above the keys shows <a href="#suggestions">suggestions</a>. At its right end are two buttons: the <a href="#clipboard">clipboard</a>, and a pen nib that opens the <a href="#settings">settings</a>.</p>
+<p>The strip above the keys shows <a href="#suggestions">suggestions</a>. At its right end are buttons for the <a href="#clipboard">clipboard</a> and, with a pen nib, the <a href="#settings">settings</a>. Languages that can make words <a href="#agreement">agree</a> also have a handshake there.</p>
 </section>
 
 <section id="english">
@@ -195,11 +196,29 @@ License, version 3 or (at your option) any later version, as stated above.
 <h2><span lang="sa">संस्कृतम्</span> (Sanskrit)</h2>
 <div class="split">
 <div>
-<p>Type <span lang="sa">राम</span> and tap <b><span lang="sa">सुप्</span></b>, and the keys show all its forms, from <span lang="sa">रामः</span> to <span lang="sa">रामेषु</span>. Tap one to use it. <b><span lang="sa">तिङ्</span></b> does the same for verbs: from <span lang="sa">गम्</span> to <span lang="sa">गच्छति</span>, <span lang="sa">अगच्छत्</span> or <span lang="sa">गमिष्यति</span>.</p>
-<p><b><span lang="sa">सन्धिः</span></b> joins the last two words: <span lang="sa">सूर्य उदयः</span> becomes <span lang="sa">सूर्योदयः</span>, and <span lang="sa">यदि अपि</span> becomes <span lang="sa">यद्यपि</span>.</p>
+<p>Type <span lang="sa">राम</span> and tap <b><span lang="sa">सुप्</span></b>, and the keys show all its forms, from <span lang="sa">रामः</span> to <span lang="sa">रामेषु</span>. Tap one to use it. <b><span lang="sa">तिङ्</span></b> does the same for verbs: from <span lang="sa">गम्</span> to <span lang="sa">गच्छति</span>, <span lang="sa">अगच्छत्</span>, <span lang="sa">जगाम</span> or the passive <span lang="sa">गम्यते</span>. It also knows verbs with an <span lang="sa">उपसर्गः</span>, such as <span lang="sa">उपगच्छति</span>.</p>
+<p><b><span lang="sa">सन्धिः</span></b> joins the last two words: <span lang="sa">सूर्य उदयः</span> becomes <span lang="sa">सूर्योदयः</span>, and <span lang="sa">यदि अपि</span> becomes <span lang="sa">यद्यपि</span>. After a word that is already joined, it takes it apart.</p>
 <p>There are also marks for the <span lang="sa">वेदाः</span>, arranged by tradition. <a href="sanskrit.html">Typing in <span lang="sa">संस्कृतम्</span> (Sanskrit)</a> shows all of this step by step.</p>
 </div>
 <img src="images/sanskrit-sup.svg" alt="The संस्कृतम् (Sanskrit) keyboard showing the forms of राम. A finger taps रामेण, and the text becomes रामेण.">
+</div>
+</section>
+
+<section id="agreement">
+<h2>Agreement</h2>
+<div class="split">
+<div>
+<p>Change one word of a sentence, and others may have to change with it. In <span lang="mr">मराठी</span> (Marathi), <span lang="hi">हिंदी</span> (Hindi), <span lang="sa">संस्कृतम्</span> (Sanskrit) and English, tap the handshake <img src="images/agree-key.svg" alt="handshake" class="key"> in the strip. It offers the words that should change. Tap the first offer to change them all, or another to change only that word.</p>
+<div class="scroll"><table>
+  <tr><th>You change</th><th>You get</th></tr>
+  <tr><td><span lang="mr">भाऊ</span> → <span lang="mr">बहीण</span></td><td><span lang="mr">माझी मोठी बहीण काल आली</span></td></tr>
+  <tr><td><span lang="hi">बेटा</span> → <span lang="hi">बेटी</span></td><td><span lang="hi">मेरी बेटी कल दिल्ली गई थी</span></td></tr>
+  <tr><td><span lang="sa">सः</span> → <span lang="sa">वयम्</span></td><td><span lang="sa">वयम् ग्रामम् गच्छामः</span></td></tr>
+  <tr><td>I → She</td><td>She has a dog</td></tr>
+</table></div>
+<p>Another tap on the handshake brings the old words back. <a href="agreement.html">Change one word, and the others follow</a> shows it step by step, with examples in all four languages.</p>
+</div>
+<img src="images/agree-hindi.svg" alt="The text reads मेरा बेटी कल आया था, and a finger taps the handshake. The strip offers मेरी · आई · थी. After a tap, the text reads मेरी बेटी कल आई थी.">
 </div>
 </section>
 

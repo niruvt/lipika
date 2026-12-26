@@ -343,7 +343,69 @@ Each rule has the end of the first word, the start of the second, and what the t
 - `{V>M}` gives the entry of `M` at the place that the matched entry has in `V`. Both groups need the same length, and an entry can be empty.
 - `^` at the start means that the first word must match as a whole.
 
-With these rules, रामः अत्र becomes रामोऽत्र, and तत् इति becomes तदिति. The result can contain a space. Pressing the key again right away brings the two words back. If no rule fits, nothing happens.
+With these rules, रामः अत्र becomes रामोऽत्र, and तत् इति becomes तदिति. The result can contain a space. If no rule joins the words, the key works the other way round: it takes the last word apart, रामोऽत्र to रामः अत्र, at the first rule that gives two words the engine knows. Known words are those in the word list and those with a paradigm. Pressing the key again right away undoes either change.
+
+## Agreement
+
+`[agreement]` lets the user change one word and have the others follow. The words around the cursor's word are found by tables and simple rules about word order. There are two kinds of layout: those with tables of endings, and those that use [paradigms](#paradigm-keys).
+
+### With tables
+
+```toml
+[agreement]
+key = "अन्विति"
+values = ["m.sg", "f.sg", "n.sg", "m.pl", "f.pl", "n.pl"]
+words = [["आहे", "आहे", "आहे", "आहेत", "आहेत", "आहेत"]]
+genitives = [["चा", "ची", "चे", "चे", "च्या", "ची"]]
+suffixes = [["लेला", "लेली", "लेले", "लेले", "लेल्या", "लेली"]]
+endings = [["ा", "ी", "े", "े", "्या", "ी"]]
+agents = ["ने", "नी", "नं"]
+breaks = ["की", "पण", "कारण"]
+```
+
+A word source with the role [`agreement`](data-files.md#grammar) gives the value of each noun and pronoun. In every table, a row has one form for each of `values`, in the same order. When the user changes भाऊ to बहीण, which is `f.sg`, a word in the first column moves to the second.
+
+| Field | Meaning |
+|---|---|
+| `key` | Makes a key with the id `agree` and this label, for an inflection screen. Without it, the app's button is the only way in. |
+| `values` | The names of the columns. The part before the first `.` is the gender. |
+| `words` | Whole words that agree |
+| `genitives` | Endings or words of possession, such as चा. They agree with the noun after them, and end the search backwards. |
+| `suffixes` | Endings that agree on any word |
+| `endings` | Endings that agree only on words that the word source lists |
+| `verb_endings` | The same for the verb forms it lists. They are tried first. |
+| `perfective` | Which rows of `verb_endings`, counted from 1, are perfective |
+| `agents` | Endings or words that mark who did something, such as ने. The verb then follows the next noun. |
+| `split_agents` | Words that act like that only with a perfective verb, such as मी |
+| `postpositions` | Words that take the noun before them out of the running as subject, such as को |
+| `nonfinal` | Pairs of endings: the first becomes the second in every changed word but the last. हिंदी (Hindi) has `["ीं", "ी"]`, for गई थीं. |
+| `breaks` | Words that end the clause. Punctuation and line breaks always do. |
+| `order` | `"sov"`, the default, changes the agreeing words after the last noun. `"svo"` changes only the first one after the subject. |
+
+Before the word, up to four agreeing words in a row are changed. After it, the predicate changes only if the word is the subject, or the object when there is an agent.
+
+### With paradigms
+
+```toml
+[agreement]
+subject = [1, 2, 3]
+nominal = 24
+verbs = 28
+block = 9
+numbers = 3
+```
+
+This is how संस्कृतम् (Sanskrit) does it. The numbers are those of the paradigm keys.
+
+| Field | Meaning |
+|---|---|
+| `subject` | The keys of the subject case, from singular to plural |
+| `nominal` | How many keys, from the first, hold forms with case and number |
+| `verbs` | The first verb key |
+| `block` | How many keys each tense has |
+| `numbers` | How many numbers there are for each person |
+
+Words in the same case and number take the gender of the changed word, along the `switch` chain. If the word is a subject, verbs move to its person and number within their tense. The classes of the `morphology` list need a [`gender` and a `person`](data-files.md#grammar) for this.
 
 ## Spelling styles
 

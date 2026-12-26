@@ -48,6 +48,7 @@ A layout names its lists in `word_sources`, and the app passes each file to `add
 | `corpus` | Running text. The engine counts the words. |
 | `ngram` | Two or more words separated by spaces, then a tab and a count |
 | `tsv` | Pairs of a root and its changed stem, for the role `stems` |
+| `tsv` | Forms and what they agree as, for the role `agreement` |
 | `toml` | Classes and stems, for the role `morphology` |
 
 | Role | Use |
@@ -56,7 +57,7 @@ A layout names its lists in `word_sources`, and the app passes each file to `add
 | `ngrams` | Sequences, to suggest the next word |
 | `suffixes` | Endings that can follow any word |
 | `affixes` | A Hunspell `.aff` file. The format given is ignored. |
-| `stems`, `morphology` | [Grammar](#grammar) |
+| `stems`, `morphology`, `agreement` | [Grammar](#grammar) |
 
 Words with characters that the layout cannot type are left out, except in layouts with a conversion, where 漢字 (kanji) have no keys of their own.
 
@@ -64,7 +65,7 @@ Words with characters that the layout cannot type are left out, except in layout
 
 ## Grammar
 
-Two kinds of list let the engine work with roots and forms. They are named in `word_sources` like word lists, and may be compressed with gzip.
+Three kinds of list let the engine work with roots and forms. They are named in `word_sources` like word lists, and may be compressed with gzip.
 
 **`stems`**, with the format `tsv`, is for roots that change when an ending follows. Each line has the root, a tab, and what it becomes. The [inflection keys](layout.md#inflection-keys) use it.
 
@@ -91,11 +92,39 @@ endings = [["ः", "", ""], ["ौ", "", ""], ["ाः", "", ""], ["म्", "", 
 | `nominal` | `true` for nouns and adjectives |
 | `endings` | For each form: its ending, the ending of the dictionary form, and `"obl"` if suffixes can follow it. For [paradigm keys](layout.md#paradigm-keys), the order is the order of the keys, and `"-"` marks a form that doesn't exist. |
 | `switch` | The class that the switch key goes to next, such as the feminine of an adjective |
+| `gender` | The gender, for [agreement](layout.md#agreement) |
+| `person` | The person a pronoun stands for: 0 is the third and the default, 1 the second, 2 the first |
+| `prefixed` | `true` if words of this class can take a prefix |
 
 The engine uses it in two ways:
 
 - **Forms.** Paradigm keys fill in the forms of the word before the cursor.
 - **Roots.** With the layout's `suffixes` and `terminals`, a word is traced back to its root: पोलिसांना to पोलीस. The engine then learns the root, and looks up next words by it. A word that could come from two roots is left as it is, and verbs are learned as typed.
+
+Verbs with prefixes don't need entries of their own. `[[prefix]]` describes each prefix, and the engine finds up to two of them in front of a form of a `prefixed` class:
+
+```toml
+[[prefix]]
+forms = ["उप"]
+joins = [["अ", "उपा"], ["आ", "उपा"]]
+```
+
+`forms` has its spellings, the usual one first. `joins` says what it becomes together with the first letter of the form: उप and अगच्छत् give उपागच्छत्.
+
+**`agreement`**, with the format `tsv`, has a form, a tab, and one of these:
+
+- a value from the layout's `values`, for nouns and pronouns
+- `*`, for an adjective or other word whose ending agrees
+- `v`, for a verb form whose ending agrees
+
+A form with several values has a line for each.
+
+```
+भाऊ	m.sg
+बहीण	f.sg
+मोठा	*
+आला	v
+```
 
 This program from the core prints the root of each word it reads:
 

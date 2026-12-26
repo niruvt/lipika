@@ -174,7 +174,7 @@ word_sources = [
 ]
 ```
 
-**To add endings on keys,** see [Inflection keys](https://github.com/lipika-keyboard/core/blob/main/docs/layout.md#inflection-keys). `packs/marathi` is an example with endings that join the word, `packs/hindi` with separate postpositions, and `packs/sanskrit` with complete tables of forms and a key for सन्धि.
+**To add endings on keys,** see [Inflection keys](https://github.com/lipika-keyboard/core/blob/main/docs/layout.md#inflection-keys). `packs/marathi` is an example with endings that join the word, `packs/hindi` with separate postpositions, and `packs/sanskrit` with complete tables of forms and a key for सन्धि. All three, and `packs/english`, also have [agreement](https://github.com/lipika-keyboard/core/blob/main/docs/layout.md#agreement).
 
 ## 6. Share it
 

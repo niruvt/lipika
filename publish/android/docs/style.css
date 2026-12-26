@@ -111,6 +111,7 @@ td:first-child { min-width: 7rem; }
 [lang="ks"], [lang="ur"] { font-family: Nastaliq, Mukta, serif; line-height: 2; }
 tr:has([lang="ks"], [lang="ur"]) > * { vertical-align: baseline; }
 .lone { width: 17rem; }
+.key, .split .key { height: 1.3em; width: 1.3em; vertical-align: -.25em; }
 .clock td:first-child { min-width: 3.5rem; }
 .clock [lang="ks"] { font-size: 1.3em; }
 @media (min-width: 64rem) { .body.single { grid-template-columns: minmax(0, 44rem); } }
