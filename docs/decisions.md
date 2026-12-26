@@ -433,3 +433,5 @@ Own review of the stems after the user's request (26 Dec 2026). `mr-stems.py` no
 - AG1 (user, 26 Dec 2026): the agreement key shows Phosphor's Handshake icon (no text label; the label is अन्विति, also the Marathi term, spelled with a short final इ); built for all four languages at once. The suggestion bar also carries the handshake for every layout with agreement, so the user need not open the inflection screen.
 
 User answers (26 Dec 2026): Sanskrit adjectives (the -शील ones) never shorten, Marathi nouns like कानशील, अशील, तपशील, हशील do; spellings वधुपक्ष, तसबीर, लेझीम (एकपत्नीकत्व stays as it is); गोचीड takes the oblique ी; where both forms are in use the vowel drops: परीट → परट, थोटूक → थोटक, कथील → कथल, तांदूळ → तांदळ.
+
+- MW1 planned (user, 26 Dec 2026): Marathi writes ॲ (U+0972), never ऍ; seven misspelled and four Hindi words leave the Marathi word list; English plurals in ्स and ेस are reduced to their singular; न्यायमूर्ती is an honorific masculine plural.
