@@ -36,7 +36,9 @@ import urllib.request
 DICTIONARY = "https://raw.githubusercontent.com/shantanuo/marathi_spell_check/{commit}/dicts/mr_IN.dic"
 SANSKRIT = "https://raw.githubusercontent.com/OliverHellwig/sanskrit/{commit}/dcs/data/conllu/lookup/dictionary.csv"
 SHORT = {"ी": "ि", "ू": "ु"}
-REVIEWED_KEEP = {"अपील", "अमूक", "आसूड", "द्वीप", "धर्मीय", "पुढील", "प्रतीक", "भगीरथ", "विश्वरूपदर्शन", "शील", "शौकीन"}
+REVIEWED_KEEP = {"अपील", "आसूड", "करूण", "चीत", "द्वीप", "धर्मीय", "पुढील", "प्रतीक", "भगीरथ", "विश्वरूपदर्शन", "शील", "शौकीन"}
+REVIEWED_MISSPELLED = {"उद्दीष्ट", "ऋतूचक्र", "बील", "मंदीर", "मिनीट", "मिनीस्टर", "विचारविनीमय", "विनीमय", "सत्पुरूष", "सेक्यूलर", "हॉस्पीटल"}
+REVIEWED_STEMS = {"अमूक": "अमक्य", "तमूक": "तमक्य", "माणूस": "माणस"}
 MARKS = set(chr(c) for c in [*range(0x93E, 0x94D), 0x962, 0x963, 0x901, 0x902, 0x903])
 OBLIQUES = ("ा", "ां", "े")
 SUFFIXES = ("चा", "ची", "चे", "च्या", "शी", "वर", "साठी", "पासून", "कडे", "मध्ये", "तून")
@@ -122,7 +124,7 @@ def main(roots_path, morphology_path, dictionary_commit, sanskrit_commit, target
         at = long_vowel(root)
         if at is None:
             continue
-        if root in REVIEWED_KEEP:
+        if root in REVIEWED_KEEP or root in REVIEWED_MISSPELLED or root in REVIEWED_STEMS:
             counts["reviewed"] += 1
             continue
         stem = root[:at] + SHORT[root[at]] + root[at + 1:]
@@ -139,6 +141,7 @@ def main(roots_path, morphology_path, dictionary_commit, sanskrit_commit, target
         else:
             changes.append((root, stem))
             counts["rule"] += 1
+    changes += sorted(REVIEWED_STEMS.items())
     body = "".join(f"{root}\t{stem}\n" for root, stem in sorted(changes))
     with open(target, "wb") as out:
         with gzip.GzipFile(fileobj=out, mode="wb", mtime=0, filename="") as gz:
