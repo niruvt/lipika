@@ -68,7 +68,15 @@ const TOP_FIELDS: &[&str] = &[
     "prebase",
     "modify",
 ];
-const INFLECTION_FIELDS: &[&str] = &["affixes", "class"];
+const INFLECTION_FIELDS: &[&str] = &[
+    "affixes",
+    "class",
+    "obliques",
+    "replaces",
+    "suffixes",
+    "suffix_obliques",
+    "terminals",
+];
 const MODIFY_FIELDS: &[&str] = &["cycles", "marks"];
 const CLASS_FIELDS: &[&str] = &[
     "name",
@@ -83,6 +91,8 @@ const CLASS_FIELDS: &[&str] = &[
 const CONVERSION_FIELDS: &[&str] = &["engine", "sources"];
 const CONVERSION_SOURCE_FIELDS: &[&str] = &["file", "format"];
 const SHORT_NAME_CLUSTERS: usize = 3;
+const INFLECT_PREFIX: &str = "+";
+const DOTTED_CIRCLE: char = '\u{25cc}';
 const VISIBLE_VIRAMA: &str = "visible";
 const LAYOUT_FIELDS: &[&str] = &[
     "id",
@@ -100,7 +110,7 @@ const LAYOUT_FIELDS: &[&str] = &[
 ];
 const WORD_SOURCE_FIELDS: &[&str] = &["file", "format", "role"];
 const ATTR_FIELDS: &[&str] = &["array", "swipeable"];
-const KEY_EXTRA: &[&str] = &["label", "opens", "action", "mode", "long_press"];
+const KEY_EXTRA: &[&str] = &["label", "opens", "action", "mode", "long_press", "featured"];
 const LONG_PRESS_FIELDS: &[&str] = &["action", "lock", "keys"];
 const GENERATE_FIELDS: &[&str] = &[
     "base",
@@ -130,7 +140,8 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let inflection = p.inflection(&root);
     let defaults = p.defaults(&root);
     p.arrays(&root);
-    let keys = p.keys(&root);
+    let mut keys = p.keys(&root);
+    p.inflection_keys(&inflection, &mut keys);
     let main = p.screen_set(&root, "screen", &keys, &defaults);
     if !root.contains_key("screen") {
         p.d.error(with_path(ids::MISSING_FIELD, "screen"));
@@ -252,6 +263,8 @@ struct KeyDef {
     action: Option<KeyAction>,
     mode: Option<ArrayMode>,
     long_press: Option<LongPressDef>,
+    inflect: Option<Inflect>,
+    featured: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -667,7 +680,112 @@ impl Parser {
                 }
             }
         }
-        Inflection { affixes, classes }
+        let keys = self.inflect_keys(t, base);
+        Inflection {
+            affixes,
+            classes,
+            keys,
+        }
+    }
+
+    fn text_list(&mut self, t: &Table, key: &str, base: &str) -> Vec<String> {
+        let Some(values) = opt_array(t, key, base, &mut self.d) else {
+            return Vec::new();
+        };
+        let path = join(base, key);
+        let out: Vec<String> = self.strings(values, &path).iter().map(|s| nfc(s)).collect();
+        if out.iter().any(String::is_empty) {
+            self.d.error(invalid_value(path, ""));
+        }
+        out
+    }
+
+    fn inflect_keys(&mut self, t: &Table, base: &str) -> Vec<(String, Inflect)> {
+        let obliques = self.text_list(t, "obliques", base);
+        let replaces = self.text_list(t, "replaces", base);
+        let suffixes = self.text_list(t, "suffixes", base);
+        let terminals = self.text_list(t, "terminals", base);
+        let mut suffix_obliques = BTreeMap::new();
+        if let Some(table) = opt_table(t, "suffix_obliques", base, &mut self.d) {
+            let path = join(base, "suffix_obliques");
+            for (from, to) in self.string_map(table, &path) {
+                let (from, to) = (nfc(&from), nfc(&to));
+                if !suffixes.contains(&from) || to.is_empty() {
+                    self.d.error(invalid_value(join(&path, &from), &to));
+                    continue;
+                }
+                suffix_obliques.insert(from, to);
+            }
+        }
+        let mut out: Vec<(String, Inflect)> = Vec::new();
+        let mut push = |p: &mut Self, list: &str, add: &String, inflect: Inflect| {
+            let id = format!("{INFLECT_PREFIX}{add}");
+            if out.iter().any(|(i, _)| *i == id) {
+                p.d.error(invalid_value(join(base, list), add));
+                return;
+            }
+            out.push((id, inflect));
+        };
+        for add in &obliques {
+            let starts = |r: &String| add.starts_with(r.as_str());
+            let replacing =
+                add.chars().next().is_some_and(text::is_virama) || replaces.iter().any(starts);
+            let inflect = Inflect {
+                kind: InflectKind::Oblique,
+                add: add.clone(),
+                replaces: if replacing {
+                    replaces.clone()
+                } else {
+                    Vec::new()
+                },
+                oblique: None,
+            };
+            push(self, "obliques", add, inflect);
+        }
+        for add in &suffixes {
+            let inflect = Inflect {
+                kind: InflectKind::Suffix,
+                add: add.clone(),
+                replaces: Vec::new(),
+                oblique: suffix_obliques.get(add).cloned(),
+            };
+            push(self, "suffixes", add, inflect);
+        }
+        for add in &terminals {
+            let inflect = Inflect {
+                kind: InflectKind::Terminal,
+                add: add.clone(),
+                replaces: Vec::new(),
+                oblique: None,
+            };
+            push(self, "terminals", add, inflect);
+        }
+        out
+    }
+
+    fn inflection_keys(&mut self, inflection: &Inflection, keys: &mut BTreeMap<String, KeyDef>) {
+        for (id, inflect) in &inflection.keys {
+            if keys.contains_key(id) {
+                self.d.error(invalid_value(join("key", id), id));
+                continue;
+            }
+            let label = match inflect.kind {
+                InflectKind::Oblique if text::starts_with_mark(&inflect.add) => {
+                    format!("{DOTTED_CIRCLE}{}", inflect.add)
+                }
+                _ => id.clone(),
+            };
+            let def = KeyDef {
+                attrs: Attrs {
+                    array: Some(ArrayAttr::Off),
+                    swipeable: Some(false),
+                },
+                label: Some(label),
+                inflect: Some(inflect.clone()),
+                ..KeyDef::default()
+            };
+            keys.insert(id.clone(), def);
+        }
     }
 
     fn inflection_class(&mut self, t: &Table, base: &str) -> Option<InflectionClass> {
@@ -788,6 +906,8 @@ impl Parser {
             action: opt_enum(t, "action", base, &mut self.d, KeyAction::named),
             mode: opt_enum(t, "mode", base, &mut self.d, ArrayMode::named),
             long_press: self.long_press(t, base),
+            inflect: None,
+            featured: opt_bool(t, "featured", base, &mut self.d).unwrap_or(false),
         };
         if matches!(def.long_press, Some(LongPressDef::Lock)) && def.opens.is_none() {
             let path = join(base, "long_press");
@@ -1256,6 +1376,8 @@ impl Parser {
             opens: def.and_then(|d| d.opens.clone()),
             action: def.and_then(|d| d.action),
             long_press,
+            inflect: def.and_then(|d| d.inflect.clone()),
+            featured: def.is_some_and(|d| d.featured),
         }
     }
 
@@ -1656,6 +1778,8 @@ fn add_quote_pages(screens: &mut BTreeMap<String, Screen>, quotes: &crate::quote
                 opens: None,
                 action: None,
                 long_press: None,
+                inflect: None,
+                featured: false,
             })
             .collect();
         screens.entry(page).or_insert(Screen { keys });

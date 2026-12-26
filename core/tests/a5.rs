@@ -81,8 +81,8 @@ fn test_75_short_name_and_layout_info() {
     assert!(info[0]
         .word_sources
         .iter()
-        .any(|w| w.file == "mr-hunspell.dic.gz"));
-    assert_eq!(info[0].affixes.as_deref(), Some("mr-hunspell.aff"));
+        .any(|w| w.file == "mr-roots.dic.gz"));
+    assert_eq!(info[0].affixes, None);
     assert!(info[1]
         .word_sources
         .iter()

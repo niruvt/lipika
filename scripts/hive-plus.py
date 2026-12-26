@@ -36,6 +36,10 @@ from pathlib import Path
 
 VARIANTS = ["port_phone", "port_tablet", "land_phone"]
 ROW = 5
+OBLIQUES = 8
+SUFFIX_COLUMNS = 7
+SUFFIX_ROWS = 6
+BOTTOM = ["@string/emoji", "@string/previous_layout", "@string/space", "@string/next_layout", "@string/enter"]
 
 
 def number(v):
@@ -61,6 +65,47 @@ def plus(level, extra):
     return {"height": level["height"] + extra * pitch, "slots": out}
 
 
+def with_inflect(level):
+    slots = level["slots"]
+    at = {s["slot"]: s for s in slots}
+    row = [at[str(n)] for n in range(31, 36)]
+    left = at["47"]["x"] + at["47"]["w"]
+    width = row[0]["w"]
+    shift = (row[0]["x"] - left - at["50"]["x"] + row[-1]["x"] + 2 * width) / 2
+    out = []
+    for s in slots:
+        moved = dict(s)
+        if s in row:
+            moved["x"] = s["x"] - shift
+        out.append(moved)
+    last = row[-1]
+    out.append({"slot": "inflect", "x": last["x"] - shift + width, "y": last["y"], "w": width, "h": last["h"]})
+    return {"height": level["height"], "slots": out}
+
+
+def inflect(level):
+    at = {s["slot"]: s for s in level["slots"]}
+    top = at["1"]["y"]
+    gap = at["6"]["y"] - at["1"]["y"] - at["1"]["h"]
+    space = at["@string/space"]
+    pitch = (space["y"] - top) / (1 + SUFFIX_ROWS)
+    h = pitch - gap
+    back = at["@string/backspace"]
+    out = []
+    span = back["x"] / OBLIQUES
+    for i in range(OBLIQUES):
+        out.append({"slot": f"o{i + 1}", "x": i * span, "y": top, "w": span, "h": h})
+    out.append({"slot": "@string/backspace", "x": back["x"], "y": top, "w": back["w"], "h": h})
+    span = 1 / SUFFIX_COLUMNS
+    for r in range(SUFFIX_ROWS):
+        for c in range(SUFFIX_COLUMNS):
+            out.append({"slot": f"s{r * SUFFIX_COLUMNS + c + 1}", "x": c * span, "y": top + (r + 1) * pitch, "w": span, "h": h})
+    symbols = at["@string/symbols"]
+    out.append({"slot": "@string/symbols", "x": symbols["x"], "y": space["y"], "w": symbols["w"], "h": space["h"]})
+    out.extend(dict(at[name]) for name in BOTTOM)
+    return {"height": level["height"], "slots": out}
+
+
 def render(name, levels):
     lines = []
     for g in levels:
@@ -84,6 +129,11 @@ def main(path):
             levels = hive["grid"].get(f"indic_main_{variant}")
             if levels:
                 parts.append(render(f"indic_main_plus{extra}_{variant}", [plus(g, extra) for g in levels]))
+    for variant in VARIANTS:
+        levels = hive["grid"].get(f"indic_main_{variant}")
+        if levels:
+            parts.append(render(f"indic_main_inflect_{variant}", [with_inflect(g) for g in levels]))
+            parts.append(render(f"inflect_{variant}", [inflect(g) for g in levels]))
     Path(path).write_text(text + "\n" + "\n".join(parts), encoding="utf-8")
 
 

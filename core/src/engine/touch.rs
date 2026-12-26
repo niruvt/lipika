@@ -30,7 +30,7 @@
 
 use super::*;
 
-use crate::layout::{KeyAction, LongPress, Opens, ScreenReturn};
+use crate::layout::{Inflect, InflectKind, KeyAction, LongPress, Opens, ScreenReturn};
 
 const DOUBLE_TAP_MS: u64 = 400;
 
@@ -331,14 +331,66 @@ impl Engine {
             actions.push(Action::StateChanged);
             return actions;
         }
+        if let Some(inflect) = &key.inflect {
+            actions.extend(self.inflect(inflect));
+            return actions;
+        }
+        self.inflected = None;
         self.quote_key = key.array.is_none() && matches!(key.text(), Some("'" | "\""));
         let performed = self.perform(&key);
         let typed = performed.iter().any(|a| matches!(a, Action::Commit(_)));
         actions.extend(performed);
-        if typed {
+        if typed && self.word_screen {
+            self.go_back();
+            actions.push(Action::StateChanged);
+        } else if typed {
             self.end_one_shot(&mut actions);
         }
         actions
+    }
+
+    fn inflect(&mut self, inflect: &Inflect) -> Vec<Action> {
+        self.preview = None;
+        let mut out = Vec::new();
+        let mut before = self.before_cursor.clone();
+        if self.after_auto_space() {
+            before.pop();
+            out.push(Action::DeleteBefore(" ".to_string()));
+            self.provisional = None;
+            self.swipe_result = None;
+        }
+        let remembered = self
+            .inflected
+            .take()
+            .filter(|(tail, _)| before.ends_with(tail.as_str()));
+        match inflect.kind {
+            InflectKind::Oblique => {
+                let replaced = inflect
+                    .replaces
+                    .iter()
+                    .filter(|r| before.ends_with(r.as_str()))
+                    .max_by_key(|r| r.len());
+                if let Some(r) = replaced {
+                    out.push(Action::DeleteBefore(r.clone()));
+                }
+                out.push(Action::Commit(inflect.add.clone()));
+            }
+            InflectKind::Suffix => {
+                match remembered {
+                    Some((tail, oblique)) => {
+                        out.push(Action::DeleteBefore(tail));
+                        out.push(Action::Commit(format!("{oblique}{}", inflect.add)));
+                    }
+                    None => out.push(Action::Commit(inflect.add.clone())),
+                }
+                self.inflected = inflect
+                    .oblique
+                    .as_ref()
+                    .map(|o| (inflect.add.clone(), o.clone()));
+            }
+            InflectKind::Terminal => out.push(Action::Commit(inflect.add.clone())),
+        }
+        out
     }
 
     fn perform(&mut self, key: &Key) -> Vec<Action> {
@@ -410,6 +462,7 @@ impl Engine {
         let previous = std::mem::replace(&mut self.screen, opens.screen.clone());
         self.previous = Some(previous);
         self.one_shot = opens.return_mode == ScreenReturn::AfterOne;
+        self.word_screen = opens.return_mode == ScreenReturn::AfterWord;
         self.locked = false;
     }
 
@@ -419,6 +472,7 @@ impl Engine {
             self.previous = Some(previous);
         }
         self.one_shot = false;
+        self.word_screen = false;
         self.locked = true;
     }
 
@@ -426,6 +480,7 @@ impl Engine {
         let previous = std::mem::replace(&mut self.screen, page.to_string());
         self.previous = Some(previous);
         self.one_shot = true;
+        self.word_screen = false;
         self.locked = false;
     }
 
@@ -433,6 +488,7 @@ impl Engine {
         let previous = self.previous.take();
         self.screen = previous.unwrap_or_else(|| MAIN_SCREEN.to_string());
         self.one_shot = false;
+        self.word_screen = false;
         self.locked = false;
     }
 

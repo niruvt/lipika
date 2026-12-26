@@ -65,6 +65,10 @@ pub fn unicode_version() -> (u8, u8, u8) {
     (14, 0, 0)
 }
 
+pub fn is_virama(c: char) -> bool {
+    insc(c) == Insc::Virama
+}
+
 pub fn conjuncts_cluster<'a>(texts: impl IntoIterator<Item = &'a str>) -> bool {
     let mut viramas = Vec::new();
     let mut consonants = Vec::new();

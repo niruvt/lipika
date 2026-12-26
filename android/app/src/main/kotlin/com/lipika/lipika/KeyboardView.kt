@@ -323,7 +323,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
                 }
             }
             val featured = gridName.startsWith(CENTER_GRID) && slotId in CENTER_SLOTS
-            val drawnKey = drawn(id, rect, key).copy(featured = featured)
+            val plain = drawn(id, rect, key)
+            val drawnKey = plain.copy(featured = featured || plain.featured)
             val previewed = previewPrefix.isNotEmpty() && drawnKey.text in previewKeys
             out.add(if (previewed) drawnKey.copy(label = previewPrefix + drawnKey.text, lead = previewPrefix) else drawnKey)
         }
@@ -355,6 +356,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val shown = when {
             action == "enter" && enterLabel.isNotEmpty() -> enterLabel
             action.isNotEmpty() -> ACTION_GLYPHS[action] ?: label
+            key.optJSONObject("opens")?.optString("screen") == MAIN_SCREEN -> BACK_GLYPH
             label.isNotEmpty() -> label
             (text == "'" || text == "\"") && key.optJSONObject("array") == null -> state?.optJSONObject("quote_labels")?.optString(text)?.ifEmpty { text } ?: text
             text.isNotEmpty() -> text
@@ -366,7 +368,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val append = array?.optString("mode") == "append"
         val special = action.isNotEmpty() || !key.isNull("opens")
         val wheel = array?.optJSONArray("elements")?.let { e -> (0 until e.length()).any { e.optString(it).isNotEmpty() } } == true
-        return DrawnKey(id, rect, if (combining) "◌$shown" else shown, special, append, text, action, wheel = wheel)
+        val featured = key.optBoolean("featured", false)
+        return DrawnKey(id, rect, if (combining) "◌$shown" else shown, special, append, text, action, featured = featured, wheel = wheel)
     }
 
     private fun currentWidth(): Float = if (width > 0) width.toFloat() else screenWidth
@@ -768,7 +771,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             val bar = EmojiPanel.Bar(
                 keys.firstOrNull { it.action == "emoji" }?.rect,
                 keys.firstOrNull { it.action == "backspace" }?.rect,
-                host.layouts.firstOrNull { it.id == state?.str("layout") }?.shortName ?: "",
+                BACK_GLYPH,
                 TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, LABEL_SP, resources.displayMetrics),
                 message,
             )
@@ -945,6 +948,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val MENU_ELEVATION_DP = 8f
         private val ARROW_SLOTS = listOf("@string/previous_layout", "@string/next_layout")
         private const val MATH_SCREEN = "math"
+        private const val MAIN_SCREEN = "main"
         private const val CENTER_GRID = "numpad_center"
         private const val FLICK_GRID = "flick"
         private const val PAGE_PREFIX = "long_press."
@@ -953,6 +957,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private val CENTER_SLOTS = setOf("n3", "n4", "n5", "n10", "n11", "n12", "n17", "n18", "n19", "n24", "n25", "n26")
         private val PAD_SLOT = Regex("n[0-9]+")
         private const val SHIFT_GLYPH = "⇧"
+        const val BACK_GLYPH = "←"
         private const val TRAIL_WIDTH_DP = 4.5f
         private const val TRAIL_JITTER_DP = 3f
         private const val TRAIL_FADE_MS = 220L

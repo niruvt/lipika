@@ -42,8 +42,7 @@ packs/marathi/
   layout.toml        the layout (version = N on its first line)
   touch.toml       where the Android keyboard puts each key (version = N)
   imported/          outside data, taken as it is or converted by a script
-    mr-hunspell.dic.gz
-    mr-hunspell.aff
+    mr-roots.dic.gz
     names-mr.tsv.gz
     ...
 ```

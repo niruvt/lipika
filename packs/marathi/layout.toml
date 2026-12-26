@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 17
+version = 18
 format_version = 1
 
 [layout]
@@ -38,7 +38,7 @@ short_name = "म"
 display_names = { en = "Marathi" }
 script = "Deva"
 languages = ["mr"]
-word_sources = [{ file = "mr-hunspell.dic.gz", format = "hunspell", role = "words" }, { file = "mr-bigrams.tsv.gz", format = "ngram", role = "ngrams" }]
+word_sources = [{ file = "mr-roots.dic.gz", format = "hunspell", role = "words" }, { file = "mr-bigrams.tsv.gz", format = "ngram", role = "ngrams" }]
 direction = "ltr"
 swipe_allowed = false
 
@@ -197,6 +197,13 @@ array = false
 swipeable = false
 opens = { screen = "main", return = "stay" }
 
+[key.inflections]
+label = "+ने"
+featured = true
+array = false
+swipeable = false
+opens = { screen = "inflections", return = "after_word" }
+
 [key.math]
 label = "∑"
 array = false
@@ -252,7 +259,12 @@ swipeable = false
 opens = { screen = "indic", return = "stay" }
 
 [screen.main]
-keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ॅ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॉ", "@'", "ष", "स", "ह", "ळ", "क्ष", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@नुक्ता", "@रकार", "@ऱ्य", "@रफार", "प्र", "@ॲ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ॅ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॉ", "@'", "ष", "स", "ह", "ळ", "क्ष", "@inflections", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@नुक्ता", "@रकार", "@ऱ्य", "@रफार", "प्र", "@ॲ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+
+[screen.inflections]
+keys = ["@+ा", "@+े", "@+्या", "@+ां", "@+्यां", "@+ी", "@+ीं", "@+ं", "@bksp", "@+चा", "@+ची", "@+चे", "@+चं", "@+ला", "@+ना", "@+ने", "@+नी", "@+शी", "@+त", "@+तून", "@+ऊन", "@+हून", "@+मध्ये", "@+मधून", "@+वर", "@+वरून", "@+खाली", "@+खालून", "@+कडे", "@+कडून", "@+साठी", "@+पासून", "@+पर्यंत", "@+बरोबर", "@+सोबत", "@+पेक्षा", "@+तला", "@+तली", "@+तले", "@+तील", "@+विषयी", "@+जवळ", "@+आत", "@+आतून", "@+ही", "@+च", "@+सुद्धा", "@+देखील", "@totext", "@previous", "@globe", "@emoji", "@space", "@enter"]
+swipeable = false
+array = false
 
 [screen.numbers]
 keys = ["@group-ops", "@group-brackets", "१", "२", "३", "@group-punct", "@bksp", "+", "-", "४", "५", "६", ",", ".", "@group-currency", "@group-signs", "७", "८", "९", "@group-quotes", "@group-lines", "@math", "=", "*", "०", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
@@ -317,32 +329,11 @@ generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "�
 generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "र्", others = "keep" }
 
 [inflection]
-affixes = "mr-hunspell.aff"
-
-[[inflection.class]]
-name = "mr-consonant"
-add = "ा"
-condition = [
-  "क", "ख", "ग", "घ", "च", "छ", "ज", "झ", "ट", "ठ", "ड", "ढ", "ण",
-  "त", "थ", "द", "ध", "न", "प", "फ", "ब", "भ", "म", "य", "र", "ल", "व",
-  "श", "ष", "स", "ह", "ळ",
-]
-endings = ["ला", "ने", "चा", "ची", "चे", "त", "तून", "वर", "साठी", "शी", "कडे", "पासून"]
-applies_to_all = true
-
-[[inflection.class]]
-name = "mr-aa"
-strip = "ा"
-add = "्या"
-condition = ["ा"]
-endings = ["ला", "ने", "चा", "ची", "चे", "त", "तून", "वर", "साठी", "शी", "कडे", "पासून"]
-applies_to_all = true
-
-[[inflection.class]]
-name = "mr-vowel"
-condition = ["ी", "ू", "े", "ै", "ो", "ौ"]
-endings = ["ला", "ने", "चा", "ची", "चे", "त", "तून", "वर", "साठी", "शी", "कडे", "पासून"]
-applies_to_all = true
+obliques = ["ा", "े", "्या", "ां", "्यां", "ी", "ीं", "ं"]
+replaces = ["ा", "ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ"]
+suffixes = ["चा", "ची", "चे", "चं", "ला", "ना", "ने", "नी", "शी", "त", "तून", "ऊन", "हून", "मध्ये", "मधून", "वर", "वरून", "खाली", "खालून", "कडे", "कडून", "साठी", "पासून", "पर्यंत", "बरोबर", "सोबत", "पेक्षा", "तला", "तली", "तले", "तील", "विषयी", "जवळ", "आत", "आतून"]
+suffix_obliques = { "चा" = "च्या", "ची" = "च्या", "चे" = "च्या", "चं" = "च्या", "तला" = "तल्या", "तली" = "तल्या", "तले" = "तल्या" }
+terminals = ["ही", "च", "सुद्धा", "देखील"]
 
 [physical]
 source = "screens"

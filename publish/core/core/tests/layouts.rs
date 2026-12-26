@@ -368,5 +368,6 @@ fn the_bundled_dictionaries_load_into_their_layouts() {
     }
     assert!(loaded >= 8);
     let marathi = e.lexicon("marathi").expect("marathi lexicon");
-    assert!(marathi.is_known("घराला"));
+    assert!(marathi.is_known("घर"));
+    assert!(!marathi.is_known("घरात"));
 }

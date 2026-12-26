@@ -357,6 +357,8 @@ pub struct Engine {
     screen: String,
     previous: Option<String>,
     one_shot: bool,
+    word_screen: bool,
+    inflected: Option<(String, String)>,
     locked: bool,
     preview: Option<ActivePreview>,
     geometry: BTreeMap<(String, String), Geometry>,
@@ -471,6 +473,8 @@ impl Engine {
             screen: MAIN_SCREEN.to_string(),
             previous: None,
             one_shot: false,
+            word_screen: false,
+            inflected: None,
             locked: false,
             preview: None,
             geometry: BTreeMap::new(),
@@ -1752,6 +1756,8 @@ impl Engine {
         self.screen = MAIN_SCREEN.to_string();
         self.previous = None;
         self.one_shot = false;
+        self.word_screen = false;
+        self.inflected = None;
         self.locked = false;
         self.preview = None;
         self.touches.clear();

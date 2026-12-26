@@ -143,6 +143,22 @@ impl Layout {
 pub struct Inflection {
     pub affixes: Option<String>,
     pub classes: Vec<InflectionClass>,
+    pub keys: Vec<(String, Inflect)>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InflectKind {
+    Oblique,
+    Suffix,
+    Terminal,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Inflect {
+    pub kind: InflectKind,
+    pub add: String,
+    pub replaces: Vec<String>,
+    pub oblique: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -319,11 +335,13 @@ pub struct Key {
     pub opens: Option<Opens>,
     pub action: Option<KeyAction>,
     pub long_press: Option<LongPress>,
+    pub inflect: Option<Inflect>,
+    pub featured: bool,
 }
 
 impl Key {
     pub fn text(&self) -> Option<&str> {
-        if self.action.is_some() || self.opens.is_some() {
+        if self.action.is_some() || self.opens.is_some() || self.inflect.is_some() {
             return None;
         }
         match &self.content {
@@ -361,6 +379,7 @@ pub struct Opens {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScreenReturn {
     AfterOne,
+    AfterWord,
     Stay,
     Toggle,
 }
@@ -369,6 +388,7 @@ impl ScreenReturn {
     pub(crate) fn named(name: &str) -> Option<Self> {
         match name {
             "after_one" => Some(Self::AfterOne),
+            "after_word" => Some(Self::AfterWord),
             "stay" => Some(Self::Stay),
             "toggle" => Some(Self::Toggle),
             _ => None,

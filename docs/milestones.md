@@ -772,6 +772,17 @@ Only the language's own content is mirrored: letters, digits and the language's 
 9. **User adds:** the private repo `lipika-admin`, the community key pair (`scripts/pack-key.sh`; private key as the `lipika-packs` secret `COMMUNITY_SIGNING_KEY`, public key line to Claude), the empty repo `lipika-builder` with Pages set to GitHub Actions.
 10. From G1 (user decision, 24 Dec 2026): the generator's `hive` template and row-break edits. Done in the workshop: packs may define touch grids in `touch.toml` (Android merges them over its own), and `alphabet` and `hive` make their own grid with balanced or given row lengths.
 
+## Milestone IN1: inflection screen (Marathi; user decision, 26 Dec 2026)
+
+Status: in progress
+
+1. **Core.** An array of inflections of several levels. A root's oblique (ा, े, ्या, ां, …) cannot be derived and is typed by the user; suffixes stack (घरापासूनचा, घरापासूनच्याला, घरापासूनच्यालाही); terminal ones (ही) end the chain. An inflection is remembered: a following stacking suffix turns the previous suffix oblique by itself (घर, +ा, +चा, +ला → घराच्याला, not घराचाला); tapping +्या after घराचा gives घराच्या by hand.
+2. **Inflection screen.** Top row: all obliques. Below: all suffixes, first the stacking ones, then the terminal ones. Key sizes will depend on the length of the inflections (to be decided with the user; equal sizes for now).
+3. **Marathi main screen.** The ष–क्ष row moves a little to the left and gains a `+ने` key, the same size as its neighbours, in the highlight colour, opening the inflection screen.
+4. **Back keys.** Every "go back to the letters" key on every layout (म, മ, En, ABC, …) shows a back icon instead of a label.
+5. **Dictionary.** Inflected words leave the Marathi dictionary; only roots stay. The `+ला`, `+ने` suggestions go.
+6. Only Marathi for now; other languages later.
+
 ## Milestone FX2: fixes from testers (user and friends, 26 Dec 2026)
 
 1. **All themes look the same on a friend's phone.** Cause (read): on Android 12+ `Look.colors` replaces each theme's colours with Material dynamic colours seeded through `DynamicColorsOptions.setContentBasedSource`; where content-based seeding is not available (older Android versions), the wallpaper palette is used for every theme, so all themes come out alike, and their own light or dark character is lost too. Fix: only the "system" theme uses dynamic colours; every other theme uses its own colours, or a palette generated from its seed with Material's colour utilities in the app itself, the same on every Android version, keeping the theme's own light or dark surfaces. Test: on Android 12, 13 and 14 profiles, the themes' keyboard colours differ and match their definitions.

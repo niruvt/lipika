@@ -30,18 +30,13 @@
 
 id = "marathi"
 name = "मराठी"
-version = 17
+version = 18
 licence = "GPL-3.0-or-later"
 
 [[imported]]
-path = "mr-hunspell.aff"
+path = "mr-roots.dic.gz"
 licence = "GPL-3.0-only"
-source = "Shantanu Oak and Omkar Joshi, https://github.com/shantanuo/marathi_spell_check, dicts/mr_IN.aff (commit 743c56f, 2021-02-08)"
-
-[[imported]]
-path = "mr-hunspell.dic.gz"
-licence = "GPL-3.0-only"
-source = "Shantanu Oak and Omkar Joshi, https://github.com/shantanuo/marathi_spell_check, dicts/mr_IN.dic (commit 743c56f, 2021-02-08), gzip-compressed"
+source = "Shantanu Oak and Omkar Joshi, https://github.com/shantanuo/marathi_spell_check, dicts/mr_IN.dic (commit 743c56f, 2021-02-08), without the inflected forms that the inflection screen types (scripts/inflection-roots.py), gzip-compressed"
 notes = "GPL-3.0 as published in the source repository (file LICENCE)"
 
 [[imported]]

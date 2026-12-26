@@ -328,6 +328,7 @@ fn key(k: &Key) -> Value {
     let opens = k.opens.as_ref().map(|o| {
         let back = match o.return_mode {
             ScreenReturn::AfterOne => "after_one",
+            ScreenReturn::AfterWord => "after_word",
             ScreenReturn::Stay => "stay",
             ScreenReturn::Toggle => "toggle",
         };
@@ -349,6 +350,7 @@ fn key(k: &Key) -> Value {
         "opens": opens,
         "action": k.action.map(action_name),
         "long_press": long_press,
+        "featured": k.featured,
     })
 }
 
