@@ -652,13 +652,7 @@ impl Engine {
         }
         let empty = Lexicon::default();
         let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
-        let root = |w: &str| {
-            let w = text::nfc(w);
-            lexicon
-                .lemma(&w)
-                .filter(|l| l.nominal)
-                .map_or(w, |l| l.lemma)
-        };
+        let root = |w: &str| lexicon.root(w);
         let word = root(last);
         let first = (words.len() >= 2).then(|| root(words[words.len() - 2]));
         let day = self.day;

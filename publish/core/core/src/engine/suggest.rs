@@ -162,7 +162,7 @@ fn next_words(lexicon: &Lexicon, store: &Store, before: &str) -> Vec<Candidate> 
     let words = text::words(before);
     let learned: Vec<&str> = words
         .last()
-        .map(|last| store.next_words(&text::nfc(last), SUGGESTIONS))
+        .map(|last| store.next_words(&lexicon.root(last), SUGGESTIONS))
         .unwrap_or_default()
         .into_iter()
         .map(|(w, _)| w)

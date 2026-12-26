@@ -223,6 +223,24 @@ def word_list(singles):
     return kept
 
 
+def roots(pack, root, words):
+    import subprocess
+    import tomllib
+
+    layout = Path(root) / "packs" / pack / "layout.toml"
+    if not layout.exists():
+        return None
+    header = tomllib.loads(layout.read_text(encoding="utf-8")).get("layout", {})
+    found = [s["file"] for s in header.get("word_sources", []) if s.get("role") == "morphology"]
+    if not found:
+        return None
+    morphology = Path(root) / "packs" / pack / "imported" / found[0]
+    command = ["cargo", "run", "-q", "--release", "-p", "lipika-core", "--example", "lemmatize", "--", str(layout), str(morphology)]
+    result = subprocess.run(command, cwd=root, input="\n".join(words) + "\n", capture_output=True, text=True, check=True)
+    lemmas = result.stdout.split("\n")
+    return dict(zip(words, lemmas))
+
+
 def run(pack, root):
     pack, _, extra = pack.partition("+")
     kind, code, locale = PACKS[pack]
@@ -237,6 +255,16 @@ def run(pack, root):
             described.append(done.value)
 
     pairs, singles = count(lines(), locale)
+    mapping = roots(pack, root, sorted(singles))
+    if mapping:
+        reduced = Counter()
+        for (a, b), n in pairs.items():
+            reduced[(mapping.get(a) or a, mapping.get(b) or b)] += n
+        pairs = reduced
+        merged = Counter()
+        for w, n in singles.items():
+            merged[mapping.get(w) or w] += n
+        singles = merged
     kept = [(p, n) for p, n in pairs.most_common(KEEP) if n >= MIN_COUNT]
     if not kept:
         raise SystemExit(f"{pack}: no word pairs")

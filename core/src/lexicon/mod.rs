@@ -144,6 +144,13 @@ impl Lexicon {
         self.morphology.as_ref()?.lemma(word)
     }
 
+    pub fn root(&self, word: &str) -> String {
+        let word = text::nfc(word);
+        self.lemma(&word)
+            .filter(|l| l.nominal)
+            .map_or(word, |l| l.lemma)
+    }
+
     pub fn analyses(&self, word: &str) -> Vec<morphology::Lemma> {
         self.morphology
             .as_ref()
@@ -446,7 +453,7 @@ impl Lexicon {
     }
 
     pub fn next_words(&self, context: &[&str], limit: usize) -> Vec<(&str, u64)> {
-        let context: Vec<String> = context.iter().map(|w| self.key(w)).collect();
+        let context: Vec<String> = context.iter().map(|w| self.key(&self.root(w))).collect();
         let mut found: Vec<(&str, u64)> = Vec::new();
         for k in (1..=context.len().min(MAX_CONTEXT)).rev() {
             let prefix = &context[context.len() - k..];
