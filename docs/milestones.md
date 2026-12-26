@@ -795,7 +795,7 @@ Goal: a language-neutral analyser in the core, fed by lists in each pack's TOML,
 
 ## Milestone SK1: Sanskrit, grammar and Vedic marks (after MO1; user decision, 26 Dec 2026)
 
-Status: todo
+Status: in progress (stage 1 done: pack, Sanskrit 2020 font, letters, Vedic screens; the vibhakti slot stays empty until the vibhakti screen exists; a setting for the user's tradition is still open)
 
 Goal: a Sanskrit pack (`packs/sanskrit/`, Devanagari, the existing chakra keyboard) whose grammar comes from data generated at pack build time. The core stays language-neutral (MO1): no Sanskrit code in it. No English, no Latin input.
 
