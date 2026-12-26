@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 5
+version = 6
 format_version = 1
 
 [layout]
@@ -50,7 +50,6 @@ consonants = [
   "ष", "स", "ह", "ळ",
 ]
 conjuncts = ["क्ष", "ज्ञ", "श्र", "त्र", "प्र"]
-ra = ["र"]
 
 [preview]
 starts_after = ["्"]
@@ -114,16 +113,6 @@ array = false
 [key."'"]
 label = "'"
 array = false
-
-[key."रकार"]
-label = "◌्र"
-array = false
-opens = { screen = "रकार" }
-
-[key."रफार"]
-label = "र्◌"
-array = false
-opens = { screen = "रफार" }
 
 [key."-"]
 label = "-"
@@ -679,7 +668,7 @@ swipeable = false
 array = false
 
 [screen.main]
-keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ऽ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॐ", "@'", "ष", "स", "ह", "ळ", "क्ष", "@vibhakti", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@vedic", "@रकार", "@ᳲ", "@रफार", "प्र", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ऽ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॐ", "@'", "ष", "स", "ह", "ळ", "क्ष", "@vibhakti", "@tin", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@vedic", "@ᳲ", "प्र", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
 keys = ["@group-ops", "@group-brackets", "१", "२", "३", "@group-punct", "@bksp", "+", "-", "४", "५", "६", ",", ".", "@group-currency", "@group-signs", "७", "८", "९", "@group-quotes", "@group-lines", "@math", "=", "*", "०", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
@@ -730,12 +719,6 @@ array = false
 keys = ["+", "=", "*", "/", "%", "^", "~", "x", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
-
-[screen."रकार"]
-generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "्र", others = "keep" }
-
-[screen."रफार"]
-generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "र्", others = "keep" }
 
 [inflection]
 paradigm = ["प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "द्वि॰ ए॰", "द्वि॰ द्वि॰", "द्वि॰ ब॰", "तृ॰ ए॰", "तृ॰ द्वि॰", "तृ॰ ब॰", "च॰ ए॰", "च॰ द्वि॰", "च॰ ब॰", "प॰ ए॰", "प॰ द्वि॰", "प॰ ब॰", "ष॰ ए॰", "ष॰ द्वि॰", "ष॰ ब॰", "स॰ ए॰", "स॰ द्वि॰", "स॰ ब॰", "सं॰ ए॰", "सं॰ द्वि॰", "सं॰ ब॰", "विकल्पः", "विकल्पः", "विकल्पः", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰", "प्र॰ ए॰", "प्र॰ द्वि॰", "प्र॰ ब॰", "म॰ ए॰", "म॰ द्वि॰", "म॰ ब॰", "उ॰ ए॰", "उ॰ द्वि॰", "उ॰ ब॰"]

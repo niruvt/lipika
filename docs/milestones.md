@@ -825,7 +825,7 @@ Goal: a Sanskrit pack (`packs/sanskrit/`, Devanagari, the existing chakra keyboa
 
 Status: done
 
-1. **Main screen.** Hindi takes `indic_main_inflect` like Marathi: the ष–क्ष row moves left and ends in the highlighted inflection key.
+1. **Main screen.** The highlighted inflection key sits in the bottom row after नुक्ता, where the ्र and र् screen keys were (eyelash र removed; 26 Dec 2026).
 2. **Screen.** Top row: oblique endings (े, ों, ाओं, ियों, ुओं, …), attached to the word. Below: postpositions, written as separate words (the key inserts a space first): का, के, की, को, से, में, पर, तक, ने, and the compound ones (के लिए, के साथ, के बाद, के पास, के बारे में, की तरह, …); then the terminal particles ही, भी, तो. का/के/की agree with the noun that follows, so all three stay offered.
 3. **Core.** The IN1 array of levels, with a per-level flag "separate word"; a postposition after a noun turns the noun oblique by itself where the root's class allows it (लड़का + का → लड़के का); otherwise the user types the oblique.
 4. **Tests.** Oblique and postposition sequences on a sample of nouns from each class; nothing changes for Marathi.
@@ -836,7 +836,7 @@ Status: done
 
 1. **Core.** An array of inflections of several levels. A root's oblique (ा, े, ्या, ां, …) cannot be derived and is typed by the user; suffixes stack (घरापासूनचा, घरापासूनच्याला, घरापासूनच्यालाही); terminal ones (ही) end the chain. An inflection is remembered: a following stacking suffix turns the previous suffix oblique by itself (घर, +ा, +चा, +ला → घराच्याला, not घराचाला); tapping +्या after घराचा gives घराच्या by hand.
 2. **Inflection screen.** Top row: all obliques. Below: all suffixes, first the stacking ones, then the terminal ones. Key sizes will depend on the length of the inflections (to be decided with the user; equal sizes for now).
-3. **Marathi main screen.** The ष–क्ष row moves a little to the left and gains a `+ने` key, the same size as its neighbours, in the highlight colour, opening the inflection screen.
+3. **Marathi main screen.** The `+ने` key, in the highlight colour, opens the inflection screen; it sits in the bottom row after नुक्ता and eyelash र, where the ्र and र् screen keys were (moved there from the ष–क्ष row after testing, 26 Dec 2026).
 4. **Back keys.** Every "go back to the letters" key on every layout (म, മ, En, ABC, …) shows a back icon instead of a label.
 5. **Dictionary.** Inflected words leave the Marathi dictionary; only roots stay. The `+ला`, `+ने` suggestions go.
 6. Only Marathi for now; other languages later.

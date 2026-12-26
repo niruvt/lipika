@@ -28,13 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 5
+version = 6
 
 [placement.sanskrit]
-main_grid = "indic_main_inflect"
+main_grid = "indic_main"
 symbols_grid = "numpad_center"
 symbols_screen = "numbers"
-main = { "41" = ".", "1" = "क", "2" = "ख", "3" = "ग", "4" = "घ", "5" = "ङ", "@string/backspace" = "bksp", "42" = ",", "107" = "ा", "6" = "च", "7" = "छ", "8" = "ज", "9" = "झ", "10" = "ञ", "43" = "!", "11" = "ट", "12" = "ठ", "13" = "ड", "14" = "ढ", "15" = "ण", "48" = "ं", "44" = "?", "109" = "अ", "16" = "त", "17" = "थ", "18" = "द", "19" = "ध", "20" = "न", "120" = "ँ", "45" = "।", "21" = "प", "22" = "फ", "23" = "ब", "24" = "भ", "25" = "म", "49" = "ऽ", "46" = "\"", "108" = "ृ", "26" = "य", "27" = "र", "28" = "ल", "29" = "व", "30" = "श", "122" = "ॐ", "47" = "'", "31" = "ष", "32" = "स", "33" = "ह", "34" = "ळ", "35" = "क्ष", "inflect" = "vibhakti", "50" = "ः", "@string/symbols" = "numbers", "36" = "ज्ञ", "37" = "श्र", "39" = "त्र", "121" = "vedic", "52" = "रकार", "51" = "ᳲ", "53" = "रफार", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+main = { "41" = ".", "1" = "क", "2" = "ख", "3" = "ग", "4" = "घ", "5" = "ङ", "@string/backspace" = "bksp", "42" = ",", "107" = "ा", "6" = "च", "7" = "छ", "8" = "ज", "9" = "झ", "10" = "ञ", "43" = "!", "11" = "ट", "12" = "ठ", "13" = "ड", "14" = "ढ", "15" = "ण", "48" = "ं", "44" = "?", "109" = "अ", "16" = "त", "17" = "थ", "18" = "द", "19" = "ध", "20" = "न", "120" = "ँ", "45" = "।", "21" = "प", "22" = "फ", "23" = "ब", "24" = "भ", "25" = "म", "49" = "ऽ", "46" = "\"", "108" = "ृ", "26" = "य", "27" = "र", "28" = "ल", "29" = "व", "30" = "श", "122" = "ॐ", "47" = "'", "31" = "ष", "32" = "स", "33" = "ह", "34" = "ळ", "35" = "क्ष", "50" = "ः", "@string/symbols" = "numbers", "36" = "ज्ञ", "37" = "श्र", "39" = "त्र", "121" = "vedic", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter", "52" = "vibhakti", "51" = "tin", "53" = "ᳲ" }
 symbols = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "१", "n4" = "२", "n5" = "३", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "४", "n11" = "५", "n12" = "६", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "७", "n18" = "८", "n19" = "९", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "=", "n24" = "*", "n25" = "०", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "group-indic", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 main_land = { "38" = "प्र" }
 

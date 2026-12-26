@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 22
+version = 23
 format_version = 1
 
 [layout]
@@ -50,7 +50,6 @@ consonants = [
   "ष", "स", "ह", "ळ",
 ]
 conjuncts = ["क्ष", "ज्ञ", "श्र", "त्र", "प्र"]
-ra = ["र"]
 
 [preview]
 starts_after = ["्"]
@@ -132,16 +131,6 @@ label = "़"
 array = false
 opens = { screen = "नुक्ता" }
 long_press = { lock = true }
-
-[key."रकार"]
-label = "◌्र"
-array = false
-opens = { screen = "रकार" }
-
-[key."रफार"]
-label = "र्◌"
-array = false
-opens = { screen = "रफार" }
 
 [key."ऱ्य"]
 label = "र्‍◌"
@@ -259,7 +248,7 @@ swipeable = false
 opens = { screen = "indic", return = "stay" }
 
 [screen.main]
-keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ॅ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॉ", "@'", "ष", "स", "ह", "ळ", "क्ष", "@inflections", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@नुक्ता", "@रकार", "@ऱ्य", "@रफार", "प्र", "@ॲ", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["@.", "क", "ख", "ग", "घ", "ङ", "@bksp", "@,", "@ा", "च", "छ", "ज", "झ", "ञ", "@!", "ट", "ठ", "ड", "ढ", "ण", "@ं", "@?", "@अ", "त", "थ", "द", "ध", "न", "@ँ", "@।", "प", "फ", "ब", "भ", "म", "@ॅ", "@\"", "@ृ", "य", "र", "ल", "व", "श", "@ॉ", "@'", "ष", "स", "ह", "ळ", "क्ष", "@inflections", "@ः", "@numbers", "ज्ञ", "श्र", "त्र", "@नुक्ता", "@ऱ्य", "प्र", "@ॲ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.inflections]
 keys = ["@+ा", "@+े", "@+्या", "@+ां", "@+्यां", "@+ी", "@+ीं", "@+ं", "@bksp", "@+चा", "@+ची", "@+चे", "@+चं", "@+ला", "@+ना", "@+ने", "@+नी", "@+शी", "@+त", "@+तून", "@+ऊन", "@+हून", "@+मध्ये", "@+मधून", "@+वर", "@+वरून", "@+खाली", "@+खालून", "@+कडे", "@+कडून", "@+साठी", "@+पासून", "@+पर्यंत", "@+बरोबर", "@+सोबत", "@+पेक्षा", "@+तला", "@+तली", "@+तले", "@+तील", "@+विषयी", "@+जवळ", "@+आत", "@+आतून", "@+ही", "@+च", "@+सुद्धा", "@+देखील", "@totext", "@previous", "@globe", "@emoji", "@space", "@enter"]
@@ -321,12 +310,6 @@ generate = { base = "main", map = { "क" = "क़", "ख" = "ख़", "ग" = 
 
 [screen."ऱ्य"]
 generate = { base = "main", map = { "य" = "र्‍य", "ह" = "र्‍ह" }, others = "drop" }
-
-[screen."रकार"]
-generate = { base = "main", keys = "$consonants + $conjuncts - $ra", suffix = "्र", others = "keep" }
-
-[screen."रफार"]
-generate = { base = "main", keys = "$consonants + $conjuncts - $ra", prefix = "र्", others = "keep" }
 
 [inflection]
 obliques = ["ा", "े", "्या", "ां", "्यां", "ी", "ीं", "ं"]

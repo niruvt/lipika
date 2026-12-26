@@ -65,24 +65,6 @@ def plus(level, extra):
     return {"height": level["height"] + extra * pitch, "slots": out}
 
 
-def with_inflect(level):
-    slots = level["slots"]
-    at = {s["slot"]: s for s in slots}
-    row = [at[str(n)] for n in range(31, 36)]
-    left = at["47"]["x"] + at["47"]["w"]
-    width = row[0]["w"]
-    shift = (row[0]["x"] - left - at["50"]["x"] + row[-1]["x"] + 2 * width) / 2
-    out = []
-    for s in slots:
-        moved = dict(s)
-        if s in row:
-            moved["x"] = s["x"] - shift
-        out.append(moved)
-    last = row[-1]
-    out.append({"slot": "inflect", "x": last["x"] - shift + width, "y": last["y"], "w": width, "h": last["h"]})
-    return {"height": level["height"], "slots": out}
-
-
 def inflect(level):
     at = {s["slot"]: s for s in level["slots"]}
     top = at["1"]["y"]
@@ -132,7 +114,6 @@ def main(path):
     for variant in VARIANTS:
         levels = hive["grid"].get(f"indic_main_{variant}")
         if levels:
-            parts.append(render(f"indic_main_inflect_{variant}", [with_inflect(g) for g in levels]))
             parts.append(render(f"inflect_{variant}", [inflect(g) for g in levels]))
     Path(path).write_text(text + "\n" + "\n".join(parts), encoding="utf-8")
 
