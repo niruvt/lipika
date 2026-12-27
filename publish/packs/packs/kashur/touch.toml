@@ -28,14 +28,14 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 9
+version = 10
 
 [placement.kashur]
 wheel_scale = 1.15
 main_grid = "kashur_main"
 symbols_grid = "numpad_center"
 symbols_screen = "numbers"
-main = { "u1" = "ا", "u2" = "ب", "u3" = "پ", "u4" = "پھ", "u5" = "ت", "u6" = "تھ", "u7" = "ٹ", "u8" = "ٹھ", "u9" = "ث", "u10" = "ج", "u11" = "چ", "u12" = "چھ", "u13" = "ح", "u14" = "خ", "u15" = "د", "u16" = "ڈ", "u17" = "ذ", "u18" = "،", "u19" = "ر", "u20" = "ڑ", "u21" = "ز", "u22" = "ژ", "u23" = "ژھ", "u24" = "س", "u25" = "ش", "u26" = "ص", "u27" = "ض", "u28" = "ط", "u29" = "ظ", "u30" = "ع", "u31" = "غ", "u32" = "ف", "u33" = "ق", "u34" = "ک", "u35" = "کھ", "u36" = "گ", "u37" = "ل", "u38" = "م", "u39" = "ن", "u40" = "ں", "u41" = "و", "u42" = "ۄ", "u43" = "ہ", "u44" = "ھ", "u45" = "ی", "u46" = "ے", "u47" = "ۍ", "@string/backspace" = "bksp", "@string/symbols" = "numbers", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "u48" = "۔", "@string/enter" = "enter" }
+main = { "u1" = "ا", "u2" = "ب", "u3" = "پ", "u4" = "پھ", "u5" = "ت", "u6" = "تھ", "u7" = "ٹ", "u8" = "ٹھ", "u9" = "ث", "u10" = "ج", "u11" = "چ", "u12" = "چھ", "u13" = "ح", "u14" = "خ", "u15" = "د", "u16" = "ڈ", "u17" = "ذ", "u18" = "،", "u19" = "ر", "u20" = "ڑ", "u21" = "ز", "u22" = "ژ", "u23" = "ژھ", "u24" = "س", "u25" = "ش", "u26" = "ص", "u27" = "ض", "u28" = "ط", "u29" = "ظ", "u30" = "ع", "u31" = "غ", "u32" = "ف", "u33" = "ق", "u34" = "ک", "u35" = "کھ", "u36" = "گ", "u37" = "ل", "u38" = "م", "u39" = "ن", "u40" = "ں", "u41" = "و", "u42" = "ۄ", "u43" = "ہ", "u44" = "ھ", "u45" = "ی", "u46" = "ے", "u47" = "ؠ", "@string/backspace" = "bksp", "@string/symbols" = "numbers", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "u48" = "۔", "@string/enter" = "enter" }
 symbols = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "۱", "n4" = "۲", "n5" = "۳", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "۴", "n11" = "۵", "n12" = "۶", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "۷", "n18" = "۸", "n19" = "۹", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "=", "n24" = "*", "n25" = "۰", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "group-arabic", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.kashur.screens."numbers"]

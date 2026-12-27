@@ -197,7 +197,7 @@ const KASHUR: &[u8] = include_bytes!("../../packs/kashur/layout.toml");
 fn kashur_follows_the_ciil_primer() {
     let layout = parse_layout(KASHUR).expect("Kashur layout parses").value;
     let main = &layout.screens["main"];
-    for letter in ["ا", "ب", "پ", "ژ", "ۄ", "ہ", "ی", "ے", "ۍ", "ھ", "ں"] {
+    for letter in ["ا", "ب", "پ", "ژ", "ۄ", "ہ", "ی", "ے", "ؠ", "ھ", "ں"] {
         assert!(main.key(letter).is_some(), "{letter} on the main screen");
     }
     let wheel = &main
