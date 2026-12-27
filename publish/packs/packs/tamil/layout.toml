@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 13
+version = 14
 format_version = 1
 
 [layout]
@@ -77,6 +77,10 @@ array = false
 [key."ஃ"]
 label = "ஃ"
 array = false
+
+[key."ஶ"]
+label = "ஶ"
+array = "matras"
 
 [key."ஸ்ரீ"]
 label = "ஸ்ரீ"
@@ -207,7 +211,7 @@ swipeable = false
 opens = { screen = "indic", return = "stay" }
 
 [screen.main]
-keys = ["@,", "க", "ச", "ட", "த", "ப", "ற", "@bksp", "@?", "ங", "ஞ", "ண", "ந", "ம", "ன", "@அ", "@!", "ய", "ர", "ல", "வ", "ழ", "ள", "@ா", "@'", "ஜ", "ஷ", "ஸ", "ஹ", "க்ஷ", "@ஸ்ரீ", "@ஃ", "@numbers", "@emoji", "@previous", "@space", "@globe", "@.", "@enter"]
+keys = ["@,", "க", "ச", "ட", "த", "ப", "ற", "@bksp", "@?", "ங", "ஞ", "ண", "ந", "ம", "ன", "@அ", "@'", "ய", "ர", "ல", "வ", "ழ", "ள", "@ா", "@\"", "ஜ", "ஷ", "ஸ", "ஹ", "க்ஷ", "@ஸ்ரீ", "@ஃ", "@numbers", "@emoji", "@previous", "@space", "@globe", "@.", "@enter"]
 
 [screen.numbers]
 keys = ["@group-ops", "@group-brackets", "௧", "௨", "௩", "@group-punct", "@bksp", "+", "-", "௪", "௫", "௬", ",", ".", "@group-currency", "@group-signs", "௭", "௮", "௯", "@group-quotes", "@group-lines", "@math", "@group-indic", "*", "௦", "#", "/", "%", "@totext", "@fractions", "@previous", "@space", "@globe", "@enter"]
@@ -220,7 +224,7 @@ swipeable = false
 array = false
 
 [screen.indic]
-keys = ["।", "॥", "ॐ", "ௐ", "௺", "௰", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["।", "॥", "ॐ", "ௐ", "௺", "௰", "@ஶ", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 

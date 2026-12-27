@@ -28,13 +28,13 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 13
+version = 14
 
 [placement.tamil]
 main_grid = "tamil_main"
 symbols_grid = "numpad_center"
 symbols_screen = "numbers"
-main = { "t1" = ",", "t2" = "க", "t3" = "ச", "t4" = "ட", "t5" = "த", "t6" = "ப", "t7" = "ற", "@string/backspace" = "bksp", "t8" = "?", "t9" = "ங", "t10" = "ஞ", "t11" = "ண", "t12" = "ந", "t13" = "ம", "t14" = "ன", "t15" = "அ", "t16" = "!", "t17" = "ய", "t18" = "ர", "t19" = "ல", "t20" = "வ", "t21" = "ழ", "t22" = "ள", "t23" = "ா", "t24" = "'", "t25" = "ஜ", "t26" = "ஷ", "t27" = "ஸ", "t28" = "ஹ", "t29" = "க்ஷ", "t30" = "ஸ்ரீ", "t31" = "ஃ", "@string/symbols" = "numbers", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "t40" = ".", "@string/enter" = "enter" }
+main = { "t1" = ",", "t2" = "க", "t3" = "ச", "t4" = "ட", "t5" = "த", "t6" = "ப", "t7" = "ற", "@string/backspace" = "bksp", "t8" = "?", "t9" = "ங", "t10" = "ஞ", "t11" = "ண", "t12" = "ந", "t13" = "ம", "t14" = "ன", "t15" = "அ", "t16" = "'", "t17" = "ய", "t18" = "ர", "t19" = "ல", "t20" = "வ", "t21" = "ழ", "t22" = "ள", "t23" = "ா", "t24" = "\"", "t25" = "ஜ", "t26" = "ஷ", "t27" = "ஸ", "t28" = "ஹ", "t29" = "க்ஷ", "t30" = "ஸ்ரீ", "t31" = "ஃ", "@string/symbols" = "numbers", "@string/emoji" = "emoji", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "t40" = ".", "@string/enter" = "enter" }
 symbols = { "n1" = "group-ops", "n2" = "group-brackets", "n3" = "௧", "n4" = "௨", "n5" = "௩", "n6" = "group-punct", "n7" = "bksp", "n8" = "+", "n9" = "-", "n10" = "௪", "n11" = "௫", "n12" = "௬", "n13" = ",", "n14" = ".", "n15" = "group-currency", "n16" = "group-signs", "n17" = "௭", "n18" = "௮", "n19" = "௯", "n20" = "group-quotes", "n21" = "group-lines", "n22" = "math", "n23" = "group-indic", "n24" = "*", "n25" = "௦", "n26" = "#", "n27" = "/", "n28" = "%", "@string/symbols" = "totext", "@string/emoji" = "fractions", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.tamil.screens.fractions]
@@ -79,7 +79,7 @@ slots = { "n3" = "_", "n4" = "-", "n5" = "–", "n10" = "—", "n11" = "|", "n12
 
 [placement.tamil.screens.indic]
 grid = "numpad_center"
-slots = { "n3" = "।", "n4" = "॥", "n5" = "ॐ", "n10" = "ௐ", "n11" = "௺", "n12" = "௰", "n23" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n3" = "।", "n4" = "॥", "n5" = "ॐ", "n10" = "ௐ", "n11" = "௺", "n12" = "௰", "n17" = "ஶ", "n23" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [[grid.numpad_center_port_phone]]
 height = 0.4608
