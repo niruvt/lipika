@@ -287,8 +287,8 @@ impl Engine {
     }
 
     pub(super) fn move_chakra(&self, chakra: &mut ChakraTouch, at: PointPx) {
-        let reach = self.geometry().map_or(1.0, |g| g.letter_reach) * chakra.radius;
-        let inside = chakra.placement == Placement::Moved && distance(chakra.center, at) <= reach;
+        let inside =
+            chakra.placement == Placement::Moved && distance(chakra.center, at) <= chakra.radius;
         let from = if inside { chakra.center } else { chakra.down };
         let dead = self.settings.global.dead_zone as f32 * chakra.radius;
         if distance(chakra.down, at) > dead {
