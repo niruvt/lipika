@@ -36,7 +36,6 @@ import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import androidx.core.content.ContextCompat
@@ -407,10 +406,6 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val tall = minOf(h, (GESTURE_EXCLUSION_DP * resources.displayMetrics.density).toInt())
-            systemGestureExclusionRects = listOf(Rect(0, 0, w, tall))
-        }
         if (w != oldw || h != oldh) {
             post { refresh() }
         }
@@ -974,7 +969,6 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val STRIP_DP = 40f
         private const val ICON_INSET = 0.25f
         private const val AGREE_KEY = "agree"
-        private const val GESTURE_EXCLUSION_DP = 200f
         private const val STRIP_SP = 16f
         private const val STRIP_INDIC_SP = 17f
         private const val CELL_PAD_DP = 10f
