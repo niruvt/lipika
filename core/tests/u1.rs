@@ -215,6 +215,13 @@ fn kashur_follows_the_ciil_primer() {
         .expect("alef has initial vowels");
     assert_eq!(alef.elements[1], "آ");
     assert!(main.key("ں").is_some_and(|k| k.array.is_none()));
+    for aspirate in ["پھ", "تھ", "ٹھ", "چھ", "ژھ", "کھ"] {
+        assert!(
+            main.key(aspirate).is_some_and(|k| k.array.is_some()),
+            "{aspirate} is a key with a wheel"
+        );
+    }
+    assert!(layout.centred_wheel);
     assert_eq!(layout.word_final.get("یٖ").map(String::as_str), Some("ی"));
 }
 

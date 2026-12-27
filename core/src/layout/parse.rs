@@ -110,6 +110,7 @@ const LAYOUT_FIELDS: &[&str] = &[
     "script",
     "direction",
     "swipe_allowed",
+    "moved_wheel",
     "backspace",
     "virama",
     "word_sources",
@@ -222,6 +223,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
         script: header.script,
         direction,
         swipe_allowed: header.swipe_allowed,
+        centred_wheel: header.centred_wheel,
         visible_virama: header.visible_virama,
         backspace: header.backspace.unwrap_or(backspace_modes[0]),
         backspace_modes,
@@ -372,6 +374,7 @@ struct Header {
     script: String,
     direction: Option<TextDirection>,
     swipe_allowed: bool,
+    centred_wheel: bool,
     backspace: Option<BackspaceMode>,
     visible_virama: bool,
     word_sources: Vec<WordSource>,
@@ -425,6 +428,11 @@ impl Parser {
         h.direction = opt_enum(t, "direction", b, &mut self.d, TextDirection::named);
         let swipe = opt_bool(t, "swipe_allowed", b, &mut self.d);
         h.swipe_allowed = swipe.unwrap_or(false);
+        match opt_str(t, "moved_wheel", b, &mut self.d).as_deref() {
+            None | Some("corner") => {}
+            Some("centre") => h.centred_wheel = true,
+            Some(other) => self.d.error(invalid_value(join(b, "moved_wheel"), other)),
+        }
         h.backspace = opt_enum(t, "backspace", b, &mut self.d, BackspaceMode::named);
         match opt_str(t, "virama", b, &mut self.d) {
             Some(v) if v == VISIBLE_VIRAMA => h.visible_virama = true,

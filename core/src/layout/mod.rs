@@ -58,6 +58,7 @@ pub struct Layout {
     pub script: String,
     pub direction: TextDirection,
     pub swipe_allowed: bool,
+    pub centred_wheel: bool,
     pub visible_virama: bool,
     pub backspace: BackspaceMode,
     pub backspace_modes: Vec<BackspaceMode>,

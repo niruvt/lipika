@@ -34,6 +34,8 @@ use crate::layout::{Array, ArrayMode, KeyAction};
 use crate::state::{ElementRange, Placement};
 
 const EDGE_MARGIN: f32 = 0.05;
+const OPTICAL_CENTRE: f32 = 0.45;
+const HYSTERESIS: f32 = 0.12;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(super) struct ChakraTouch {
@@ -222,6 +224,28 @@ pub fn place(rect: RectPx, down: PointPx, reach: f32, margin: f32) -> PointPx {
     }
 }
 
+fn optical_centre(rect: RectPx, reach: f32, margin: f32) -> PointPx {
+    let fit = reach + margin;
+    let y = if rect.height < 2.0 * fit {
+        rect.y + rect.height / 2.0
+    } else {
+        (rect.y + rect.height * OPTICAL_CENTRE).clamp(rect.y + fit, rect.y + rect.height - fit)
+    };
+    PointPx {
+        x: rect.x + rect.width / 2.0,
+        y,
+    }
+}
+
+fn rotate(point: PointPx, around: PointPx, angle: f32) -> PointPx {
+    let (sin, cos) = angle.sin_cos();
+    let (dx, dy) = (point.x - around.x, point.y - around.y);
+    PointPx {
+        x: around.x + dx * cos - dy * sin,
+        y: around.y + dx * sin + dy * cos,
+    }
+}
+
 pub fn distance(a: PointPx, b: PointPx) -> f32 {
     (a.x - b.x).hypot(a.y - b.y)
 }
@@ -251,7 +275,10 @@ impl Engine {
             highlighted: None,
         };
         let reach = radius * geometry.letter_reach;
-        let center = place(geometry.keyboard_rect, down, reach, radius * EDGE_MARGIN);
+        let mut center = place(geometry.keyboard_rect, down, reach, radius * EDGE_MARGIN);
+        if center != down && self.layout().centred_wheel {
+            center = optical_centre(geometry.keyboard_rect, reach, radius * EDGE_MARGIN);
+        }
         if center != down {
             chakra.center = center;
             chakra.placement = Placement::Moved;
@@ -260,7 +287,9 @@ impl Engine {
     }
 
     pub(super) fn move_chakra(&self, chakra: &mut ChakraTouch, at: PointPx) {
-        let from = chakra.down;
+        let reach = self.geometry().map_or(1.0, |g| g.letter_reach) * chakra.radius;
+        let inside = chakra.placement == Placement::Moved && distance(chakra.center, at) <= reach;
+        let from = if inside { chakra.center } else { chakra.down };
         let dead = self.settings.global.dead_zone as f32 * chakra.radius;
         if distance(chakra.down, at) > dead {
             chakra.moved = true;
@@ -275,10 +304,20 @@ impl Engine {
             .and_then(|k| k.array.as_ref())
             .filter(|_| chakra.shared)
             .map(|array| shared_ranges(array, start));
-        chakra.highlighted = match shared {
-            Some(ranges) => range_at(&ranges, from, at, dead),
-            None => element_at(from, at, n, start, dead),
+        let pick = |point: PointPx| match &shared {
+            Some(ranges) => range_at(ranges, from, point, dead),
+            None => element_at(from, point, n, start, dead),
         };
+        let found = pick(at);
+        let kept = chakra.highlighted.filter(|&h| {
+            inside
+                && found.is_some()
+                && found != Some(h)
+                && [HYSTERESIS, -HYSTERESIS]
+                    .iter()
+                    .any(|&turn| pick(rotate(at, from, turn)) == Some(h))
+        });
+        chakra.highlighted = kept.or(found);
     }
 
     pub(super) fn chakra_output(&self, chakra: &ChakraTouch) -> Option<String> {

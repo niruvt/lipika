@@ -604,6 +604,28 @@ fn tight_geometry(e: &mut Engine, reach: f32, size: f32) {
 }
 
 #[test]
+fn a_finger_inside_the_moved_chakra_selects_what_it_points_at() {
+    let mut e = engine(MR, DEFAULTS);
+    tight_geometry(&mut e, 1.0, KEY_SIZE);
+    let mut free = engine(MR, DEFAULTS);
+    add_geometry_with(&mut free, "main", 0.0, WIDE);
+    let corner = PointPx { x: 916.0, y: 216.0 };
+    e.handle_event(down(50.0, 50.0, 0));
+    free.handle_event(down(50.0, 50.0, 0));
+    assert_eq!(e.state().array.expect("chakra opens").center_px, corner);
+    for (dx, dy) in [
+        (RADIUS * 0.6, 0.0),
+        (0.0, RADIUS * 0.6),
+        (-RADIUS * 0.5, -RADIUS * 0.4),
+    ] {
+        e.handle_event(touch_move(corner.x + dx, corner.y + dy));
+        free.handle_event(touch_move(50.0 + dx, 50.0 + dy));
+        assert!(highlighted(&e).is_some());
+        assert_eq!(highlighted(&e), highlighted(&free));
+    }
+}
+
+#[test]
 fn a_moved_chakra_under_the_finger_waits_for_movement() {
     let mut e = engine(MR, DEFAULTS);
     tight_geometry(&mut e, 1.0, KEY_SIZE);

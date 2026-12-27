@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 8
+version = 9
 format_version = 1
 
 [layout]
@@ -39,6 +39,7 @@ script = "Arab"
 languages = ["ks"]
 word_sources = [{ file = "ks-bigrams.tsv.gz", format = "ngram", role = "ngrams" }]
 swipe_allowed = false
+moved_wheel = "centre"
 
 [defaults]
 array = "matras"
@@ -259,7 +260,7 @@ array = false
 swipeable = false
 
 [screen.main]
-keys = ["@ا", "ب", "پ", "ت", "ٹ", "ث", "ج", "چ", "ح", "خ", "د", "ڈ", "ذ", "ر", "ڑ", "ز", "ژ", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ک", "گ", "ل", "م", "ن", "و", "ۄ", "ہ", "ی", "ے", "ۍ", "ھ", "@ں", "@،", "@bksp", "@numbers", "@emoji", "@previous", "@space", "@globe", "@۔", "@enter"]
+keys = ["@ا", "ب", "پ", "پھ", "ت", "تھ", "ٹ", "ٹھ", "ث", "ج", "چ", "چھ", "ح", "خ", "د", "ڈ", "ذ", "@،", "ر", "ڑ", "ز", "ژ", "ژھ", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "ک", "کھ", "گ", "ل", "م", "ن", "@ں", "و", "ۄ", "ہ", "ھ", "ی", "ے", "ۍ", "@bksp", "@numbers", "@emoji", "@previous", "@space", "@globe", "@۔", "@enter"]
 
 [screen."numbers"]
 keys = ["@group-ops", "@group-brackets", "۱", "۲", "۳", "@group-punct", "@bksp", "+", "-", "۴", "۵", "۶", ",", ".", "@group-currency", "@group-signs", "۷", "۸", "۹", "@group-quotes", "@group-lines", "@math", "=", "*", "۰", "#", "/", "%", "@totext", "@group-arabic", "@previous", "@space", "@globe", "@enter"]
