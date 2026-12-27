@@ -404,11 +404,17 @@ impl Engine {
             .map(String::as_str)
             .chain(std::iter::once(second))
         {
-            if let Some((a, b)) = sandhi
+            let splits: Vec<(String, String)> = sandhi
                 .splits(whole)
                 .into_iter()
-                .find(|(a, b)| known(a) && known(b))
-            {
+                .filter(|(a, b)| known(a) && known(b))
+                .collect();
+            let best = splits.iter().max_by_key(|(a, b)| {
+                let (fa, fb) = (lexicon.frequency(a), lexicon.frequency(b));
+                let both = u8::from(fa.is_some()) + u8::from(fb.is_some());
+                (both, fa.unwrap_or(0).min(fb.unwrap_or(0)))
+            });
+            if let Some((a, b)) = best {
                 return Some((whole.to_string(), format!("{a} {b}")));
             }
         }
