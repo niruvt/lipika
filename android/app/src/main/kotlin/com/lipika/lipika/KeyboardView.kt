@@ -96,6 +96,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private var shownParadigm = ""
     private var keyboardSpan = 0f
     private var wheelScale = 1f
+    private var labelRadius = WheelPopup.LABEL_RADIUS
     private var bottomInset = 0
     private var keys: List<DrawnKey> = emptyList()
     private var state: JSONObject? = null
@@ -241,6 +242,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             return
         }
         wheelScale = placement.wheelScale
+        labelRadius = placement.labelRadius
         val own = placement.screens[screen]
         val symbols = screen == placement.symbolsScreen
         val rowsPicked = own == null && !symbols && placement.mainRows.isNotEmpty()
@@ -445,6 +447,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             radius,
             key?.label ?: "",
             prefix,
+            labelRadius,
         )
         wheel.show(shown)
     }

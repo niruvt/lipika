@@ -51,6 +51,7 @@ class Wheel(
     val radius: Float,
     val label: String,
     val prefix: String,
+    val labelRadius: Float = WheelPopup.LABEL_RADIUS,
 )
 
 @SuppressLint("ViewConstructor")
@@ -148,16 +149,37 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
             val to = e.getDouble("to_deg").toFloat()
             val lit = highlighted in e.getInt("first")..e.getInt("last")
             val mid = Math.toRadians(((from + to) / 2f).toDouble())
-            val x = cx + r * TEXT_RADIUS * sin(mid).toFloat()
-            val y = cy - r * TEXT_RADIUS * cos(mid).toFloat()
-            val room = 2f * r * TEXT_RADIUS * sin(Math.toRadians((to - from) / 2.0)).toFloat() * LABEL_MARGIN
+            val half = sin(Math.toRadians((to - from) / 2.0)).toFloat()
+            val shownLabel = shown.prefix + label
+            var at = shown.labelRadius
+            while (at > TEXT_RADIUS * PULL_LIMIT && !fits(shownLabel, cx, cy, r, mid, at, half)) {
+                at -= PULL_STEP
+            }
+            val x = cx + r * at * sin(mid).toFloat()
+            val y = cy - r * at * cos(mid).toFloat()
             text.color = theme.textOn(if (lit) theme.primaryLight else theme.primary)
-            draw(canvas, shown.prefix + label, x, y, r * ARC_TEXT, room)
+            draw(canvas, shownLabel, x, y, r * ARC_TEXT, room(r, at, half))
         }
         fill.color = INNER
         canvas.drawCircle(cx, cy, r * INNER_RADIUS, fill)
         text.color = INNER_TEXT
         draw(canvas, shown.label, cx, cy, r * INNER_TEXT_SIZE, 2f * r * INNER_RADIUS * LABEL_MARGIN)
+    }
+
+    private fun room(r: Float, at: Float, half: Float): Float = 2f * r * at * half * LABEL_MARGIN
+
+    private fun fits(label: String, cx: Float, cy: Float, r: Float, mid: Double, at: Float, half: Float): Boolean {
+        text.textSize = r * ARC_TEXT
+        val measured = labels.measure(label, text)
+        val room = room(r, at, half)
+        if (measured > room && measured > 0f) {
+            text.textSize = r * ARC_TEXT * room / measured
+        }
+        val w = minOf(measured, room) / 2f
+        val h = (text.descent() - text.ascent()) / 2f
+        val x = cx + r * at * sin(mid).toFloat()
+        val y = cy - r * at * cos(mid).toFloat()
+        return x - w >= 0f && x + w <= width && y - h >= 0f && y + h <= height
     }
 
     private fun draw(canvas: Canvas, label: String, x: Float, y: Float, size: Float, room: Float) {
@@ -183,5 +205,8 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
         private const val LABEL_MARGIN = 0.85f
         private const val LABEL_HALF_BOX = 0.6f
         const val LETTER_REACH = TEXT_RADIUS + ARC_TEXT * LABEL_HALF_BOX
+        const val LABEL_RADIUS = (INNER_RADIUS + 1f) / 2f
+        private const val PULL_STEP = 0.02f
+        private const val PULL_LIMIT = 0.7f
     }
 }
