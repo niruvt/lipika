@@ -30,9 +30,9 @@
 
 id = "sanskrit"
 name = "संस्कृतम्"
-version = 9
+version = 10
 licence = "GPL-3.0-or-later"
-font-samples = ["क्ष्म्य ह्म ह्य द्ध द्व श्र", "१२३४५६७८९०", "1/2 x2"]
+font-samples = ["क्ष्म्य ह्म द्ध श्र", "१२३४५६७८९०"]
 default-font = ["Sanskrit2020U.otf"]
 
 [[imported]]
@@ -68,19 +68,19 @@ source = "Digital Corpus of Sanskrit by Oliver Hellwig (https://github.com/Olive
 [[font-feature]]
 feature = "frac"
 name = "भिन्नाङ्काः"
-sample = "1/2 3/4"
+sample = "1/2"
 
 [[font-feature]]
 feature = "sups"
-name = "उपरिलिखिताः अङ्काः"
-sample = "x2 x3"
+name = "उपर्यङ्काः"
+sample = "x2"
 
 [[font-feature]]
 feature = "cpsp"
-name = "महाक्षराणाम् अन्तरम्"
-sample = "CAPITALS"
+name = "महाक्षरान्तरम्"
+sample = "ABC"
 
 [[font-feature]]
 feature = "onum"
-name = "प्राचीनशैल्याः अङ्काः"
-sample = "0123456789"
+name = "प्राचीनाङ्काः"
+sample = "0123"

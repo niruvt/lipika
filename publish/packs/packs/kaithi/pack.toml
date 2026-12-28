@@ -30,9 +30,9 @@
 
 id = "kaithi"
 name = "𑂍𑂶𑂟𑂲"
-version = 6
+version = 7
 licence = "GPL-3.0-or-later"
-font-samples = ["𑂃 𑂄 𑂅 𑂆 𑂍 𑂍𑂳 𑂎𑂳 𑂏𑂳 𑂨 𑂍𑂹𑂨"]
+font-samples = ["𑂃 𑂍 𑂍𑂳 𑂏𑂳 𑂨"]
 group = "historic"
 
 [[imported]]
@@ -49,16 +49,16 @@ source = "https://github.com/notofonts/kaithi, release NotoSansKaithi-v2.006: OF
 font = "Noto Sans Kaithi"
 feature = "ss01"
 name = "𑂠𑂷𑂮𑂩⸱𑂩𑂴𑂣"
-sample = "𑂃 𑂄 𑂅 𑂆 𑂍"
+sample = "𑂃 𑂍"
 
 [[font-feature]]
 font = "Noto Sans Kaithi"
 feature = "ss02"
-name = "𑂇𑂍𑂰𑂩⸱𑂔𑂳𑂚𑂪⸱𑂃𑂍𑂹𑂭𑂩⸱𑂍𑂵⸱𑂠𑂷𑂮𑂩⸱𑂩𑂴𑂣"
-sample = "𑂍𑂳 𑂎𑂳 𑂏𑂳"
+name = "𑂇𑂍𑂰𑂩⸱𑂩𑂴𑂣"
+sample = "𑂍𑂳 𑂏𑂳"
 
 [[font-feature]]
 font = "Noto Sans Kaithi"
 feature = "ss03"
-name = "𑂥𑂱𑂢𑂰⸱𑂥𑂱𑂁𑂠𑂲⸱𑂍𑂵⸱𑂨𑂍𑂰𑂩"
-sample = "𑂨 𑂍𑂹𑂨"
+name = "𑂥𑂱𑂁𑂠𑂲⸱𑂥𑂱𑂢𑂰⸱𑂨"
+sample = "𑂨"

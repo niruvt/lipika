@@ -30,8 +30,10 @@
 
 id = "hindi"
 name = "हिंदी"
-version = 20
+version = 21
 licence = "GPL-3.0-or-later"
+font-samples = ["१२३४५६७८९०", "क्क क्र त्र प्त ल्ल द्ध", "के ने पे"]
+default-font = ["Mukta-Regular.ttf"]
 
 [[imported]]
 path = "hi-hunspell.aff"
@@ -78,3 +80,98 @@ notes = "GPL-3.0 as published in Apertium Hindi (file COPYING), with material fr
 path = "hi-stems.tsv.gz"
 licence = "GPL-2.0-or-later"
 source = "Derived by scripts/hi-stems.py from hi-hunspell.dic.gz and hi-hunspell.aff (LibreOffice hi_IN): roots in -ा whose expanded forms have the oblique plural -ों but not -ाओं take the oblique -े before a postposition; gzip-compressed"
+
+[[imported]]
+path = "Mukta-Regular.ttf"
+licence = "OFL-1.1"
+source = "Mukta 2.538 by Girish Dalvi, Ek Type (https://github.com/EkType/Mukta), supplied by the user"
+notes = "the default label font; with the language hi it draws ५ and ८ in their Hindi forms (user decision, 28 Dec 2026)"
+
+[[imported]]
+path = "Mukta-Bold.ttf"
+licence = "OFL-1.1"
+source = "Mukta 2.538 by Girish Dalvi, Ek Type (https://github.com/EkType/Mukta), supplied by the user"
+notes = "a style of the default font"
+
+[[imported]]
+path = "Mukta-OFL.txt"
+licence = "OFL-1.1"
+source = "The licence of the Mukta fonts, https://github.com/EkType/Mukta/blob/master/OFL.txt"
+
+[[font-feature]]
+font = "Mukta"
+feature = "ss02"
+name = "पुराने संयुक्ताक्षर"
+sample = "क्क क्र प्त ल्ल"
+
+[[font-feature]]
+font = "Mukta"
+feature = "ss03"
+name = "दूसरी ए की मात्रा"
+sample = "के ने"
+
+[[font-feature]]
+font = "Mukta"
+feature = "salt"
+name = "वैकल्पिक रूप"
+sample = "क्र प्त"
+
+[[font-feature]]
+feature = "onum"
+name = "पुराने रोमन अंक"
+sample = "0123"
+
+[[font-feature]]
+feature = "lnum"
+name = "रेखा पर रोमन अंक"
+sample = "0123"
+
+[[font-feature]]
+feature = "pnum"
+name = "आनुपातिक अंक"
+sample = "1111"
+
+[[font-feature]]
+feature = "tnum"
+name = "समचौड़े अंक"
+sample = "1111"
+
+[[font-feature]]
+feature = "frac"
+name = "भिन्न"
+sample = "1/2"
+
+[[font-feature]]
+feature = "sups"
+name = "ऊपर के अंक"
+sample = "x2"
+
+[[font-feature]]
+feature = "subs"
+name = "नीचे के अंक"
+sample = "H2O"
+
+[[font-feature]]
+feature = "smcp"
+name = "छोटे कैपिटल"
+sample = "Abc"
+
+[[font-feature]]
+feature = "c2sc"
+name = "कैपिटल का छोटा रूप"
+sample = "ABC"
+
+[[font-feature]]
+feature = "zero"
+name = "कटा शून्य"
+sample = "0"
+
+[[font-feature]]
+feature = "liga"
+name = "रोमन संयुक्ताक्षर"
+sample = "fi fl"
+
+[[font-feature]]
+feature = "dlig"
+name = "विशेष संयुक्ताक्षर"
+sample = "ct st"

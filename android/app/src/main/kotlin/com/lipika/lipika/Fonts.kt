@@ -386,7 +386,8 @@ object Fonts {
         val out = ArrayList(generic())
         for (pack in Packs.installed(context)) {
             if (pack.fonts.isEmpty() || !fits(pack, target, layouts)) continue
-            out.addAll(group(pack.id, false, fileFaces(pack.fonts.map { File(Packs.dir(context, pack.id), it) })))
+            val known = out.map { it.name }.toSet()
+            out.addAll(group(pack.id, false, fileFaces(pack.fonts.map { File(Packs.dir(context, pack.id), it) })).filter { it.name !in known })
         }
         out.addAll(group("user:$target", true, fileFaces(userFiles(context, target))))
         return out

@@ -30,7 +30,7 @@
 
 id = "bhaiksuki"
 name = "𑰥𑰹𑰎𑰿𑰬𑰲𑰎𑰱"
-version = 6
+version = 7
 licence = "GPL-3.0-or-later"
 font-samples = ["𑰎𑰼 𑰎𑰽"]
 group = "historic"
@@ -48,5 +48,5 @@ source = "https://github.com/notofonts/bhaiksuki, release NotoSansBhaiksuki-v2.0
 [[font-feature]]
 font = "Noto Sans Bhaiksuki"
 feature = "ss01"
-name = "𑰀𑰡𑰲𑰭𑰿𑰪𑰯𑰨𑰓𑰡𑰿𑰟𑰿𑰨𑰤𑰰𑰡𑰿𑰟𑰿𑰪𑰺𑰾𑱃𑰀𑰡𑰿𑰧𑰨𑰳𑰢𑰦𑰿"
+name = "𑰤𑰰𑰡𑰿𑰟𑰲𑰥𑰸𑰟𑰾"
 sample = "𑰎𑰼 𑰎𑰽"

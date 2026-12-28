@@ -30,9 +30,9 @@
 
 id = "english"
 name = "English"
-version = 13
+version = 14
 licence = "GPL-3.0-or-later"
-font-samples = ["0123456789", "fi fl ff ffi", "Small Caps ABC", "ct st sp", "1/2 x2 H2O", "area name kick gag", "₹10 « — »"]
+font-samples = ["0123456789", "fi fl ff", "Abc ABC", "1/2 x2"]
 
 [[imported]]
 path = "en-agreement.tsv.gz"
@@ -112,42 +112,42 @@ source = "IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/Ind
 font = "NewComputerModern"
 feature = "cv01"
 name = "Alternative k"
-sample = "kick"
+sample = "k"
 
 [[font-feature]]
 font = "NewComputerModern"
 feature = "cv02"
 name = "Swash endings"
-sample = "area name"
+sample = "name"
 
 [[font-feature]]
 font = "NewComputerModern"
 feature = "cv07"
-name = "Devanagari-style rupee sign"
-sample = "₹10"
+name = "Devanagari ₹"
+sample = "₹"
 
 [[font-feature]]
 font = "NewComputerModern"
 feature = "ss05"
-name = "IPA forms"
-sample = "gag"
+name = "IPA g"
+sample = "g"
 
 [[font-feature]]
 font = "NewComputerModern Sans"
 feature = "ss05"
-name = "IPA forms"
-sample = "gag"
+name = "IPA g"
+sample = "g"
 
 [[font-feature]]
 font = "NewComputerModern"
 feature = "cv03"
-name = "Cyrillic quotes and dash"
+name = "Cyrillic punctuation"
 sample = "« — »"
 
 [[font-feature]]
 font = "NewComputerModern Sans"
 feature = "cv03"
-name = "Cyrillic quotes and dash"
+name = "Cyrillic punctuation"
 sample = "« — »"
 
 [[font-feature]]
@@ -177,68 +177,68 @@ sample = "θ"
 [[font-feature]]
 font = "NewComputerModern"
 feature = "ss01"
-name = "Greek iota adscript"
-sample = "ᾈ ᾘ ᾨ"
+name = "Iota adscript"
+sample = "ᾈ ᾨ"
 
 [[font-feature]]
 font = "NewComputerModern Sans"
 feature = "ss01"
-name = "Greek iota adscript"
-sample = "ᾈ ᾘ ᾨ"
+name = "Iota adscript"
+sample = "ᾈ ᾨ"
 
 [[font-feature]]
 font = "NewComputerModern Sans"
 feature = "ss02"
-name = "Archaic Greek capitals (4th century BCE)"
-sample = "ΑΒΓΕΖΗΘ"
+name = "Greek, 4th c. BCE"
+sample = "ΑΒΓΕ"
 
 [[font-feature]]
 font = "NewComputerModern Sans"
 feature = "ss03"
-name = "Archaic Greek capitals, second form"
-sample = "ΑΒΓΔΕΖ"
+name = "Greek, 4th c. BCE, alt."
+sample = "ΑΒΓΔ"
 
 [[font-feature]]
 font = "NewComputerModern Sans"
 feature = "ss04"
-name = "Archaic Greek capitals (6th century BCE)"
-sample = "ΑΒΓΔΕΖ"
+name = "Greek, 6th c. BCE"
+sample = "ΑΒΓΔ"
 
 [[font-feature]]
 font = "NewComputerModern Sans"
 feature = "salt"
 name = "Greek alternates"
-sample = "ᾼ ῌ ῼ"
+sample = "ᾼ ῼ"
 
 [[font-feature]]
 feature = "onum"
 name = "Oldstyle figures"
-sample = "0123456789"
+sample = "0123"
 
 [[font-feature]]
 feature = "lnum"
 name = "Lining figures"
-sample = "0123456789"
+sample = "0123"
 
 [[font-feature]]
 feature = "pnum"
 name = "Proportional figures"
-sample = "1111 0101"
+sample = "1111"
 
 [[font-feature]]
 feature = "tnum"
 name = "Tabular figures"
-sample = "1111 0101"
+sample = "1111"
 
 [[font-feature]]
 feature = "frac"
 name = "Fractions"
-sample = "1/2 3/4"
+sample = "1/2"
 
 [[font-feature]]
 feature = "sups"
 name = "Superscript"
-sample = "x2 m3"
+sample = "x2"
 
 [[font-feature]]
 feature = "subs"
@@ -248,39 +248,39 @@ sample = "H2O"
 [[font-feature]]
 feature = "smcp"
 name = "Small capitals"
-sample = "Small Caps"
+sample = "Abc"
 
 [[font-feature]]
 feature = "c2sc"
-name = "Small capitals from capitals"
+name = "Capitals to small capitals"
 sample = "ABC"
 
 [[font-feature]]
 feature = "zero"
 name = "Slashed zero"
-sample = "0 100"
+sample = "0"
 
 [[font-feature]]
 feature = "liga"
 name = "Ligatures"
-sample = "fi fl ff ffi"
+sample = "fi fl"
 
 [[font-feature]]
 feature = "dlig"
 name = "Rare ligatures"
-sample = "ct st sp"
+sample = "ct st"
 
 [[font-feature]]
 feature = "hist"
 name = "Historical forms"
-sample = "dust best"
+sample = "dust"
 
 [[font-feature]]
 feature = "cpsp"
 name = "Capital spacing"
-sample = "CAPITALS"
+sample = "ABC"
 
 [[font-feature]]
 feature = "case"
-name = "Case-sensitive forms"
-sample = "(A)-[B]"
+name = "Case forms"
+sample = "(A)"

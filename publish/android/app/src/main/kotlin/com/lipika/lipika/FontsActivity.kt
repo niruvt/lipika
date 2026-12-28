@@ -214,7 +214,7 @@ class FontsActivity : LipikaActivity() {
         val out = ArrayList<View>()
         for (tag in tags) {
             val entry = own.firstOrNull { it.feature == tag && it.font == familyName } ?: own.firstOrNull { it.feature == tag }
-            val name = entry?.name ?: face.names[tag]?.takeIf { it.isNotBlank() } ?: tag
+            val name = entry?.name ?: tag
             val sample = entry?.sample ?: (samples + listOfNotNull(face.samples[tag])).firstOrNull { differs(face.typeface, tag, it, locale) }
             val default = tag in face.onByDefault
             out.add(MaterialSwitch(this).apply {

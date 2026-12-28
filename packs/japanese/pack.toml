@@ -30,9 +30,9 @@
 
 id = "japanese"
 name = "日本語"
-version = 7
+version = 8
 licence = "GPL-3.0-or-later"
-font-samples = ["亜 悪 医 為 唖 芦 逢 噌", "ABC 123 !! ??", "、。・"]
+font-samples = ["亜 悪 唖 芦 逢", "A1 !!"]
 default-font = ["BIZUDGothic-Regular.ttf"]
 fallback-font = ["LipikaHanRare-Regular.ttf"]
 
@@ -109,59 +109,59 @@ source = "Wikipedia (ja.wikipedia.org) articles, dump 20231101 (https://huggingf
 [[font-feature]]
 feature = "trad"
 name = "旧字体"
-sample = "亜 悪 医 為 圧"
+sample = "亜 悪 医"
 
 [[font-feature]]
 feature = "jp78"
 name = "JIS78字形"
-sample = "唖 鯵 茨 欝"
+sample = "唖 鯵"
 
 [[font-feature]]
 feature = "jp83"
 name = "JIS83字形"
-sample = "芦 飴 溢 茨"
+sample = "芦 飴"
 
 [[font-feature]]
 feature = "jp90"
 name = "JIS90字形"
-sample = "逢 芦 飴 溢"
+sample = "逢 芦"
 
 [[font-feature]]
 feature = "nlck"
 name = "印刷標準字体"
-sample = "唖 芦 噌 頚"
+sample = "唖 噌"
 
 [[font-feature]]
 feature = "expt"
-name = "専門用語の字形"
-sample = "唖 逢 噌"
+name = "専門字形"
+sample = "逢 噌"
 
 [[font-feature]]
 feature = "hojo"
-name = "補助漢字の字形"
-sample = "瑢 絜 瘦"
+name = "補助漢字"
+sample = "瑢 瘦"
 
 [[font-feature]]
 feature = "fwid"
 name = "全角"
-sample = "ABC 123"
+sample = "A1"
 
 [[font-feature]]
 feature = "hwid"
 name = "半角"
-sample = "、。・："
+sample = "、。"
 
 [[font-feature]]
 feature = "dlig"
-name = "任意の合字"
-sample = "!! ?? hPa GB"
+name = "任意合字"
+sample = "!! hPa"
 
 [[font-feature]]
 feature = "zero"
-name = "スラッシュ付きゼロ"
-sample = "0 100"
+name = "斜線ゼロ"
+sample = "0"
 
 [[font-feature]]
 feature = "sups"
-name = "上付き数字"
-sample = "x2 m3"
+name = "上付き"
+sample = "x2"
