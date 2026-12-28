@@ -55,13 +55,11 @@ With a free Apple ID, Apple lets an app you sign yourself run for seven days and
 - [AltStore Classic](https://faq.altstore.io) renews lipika over Wi-Fi while its program, AltServer, runs on your computer.
 - [Sideloadly](https://sideloadly.io) installs `lipika.ipa` with a cable, like iloader. It costs nothing, but it is not free software.
 
-In SideStore or AltStore Classic, add this source and install lipika from it:
+In SideStore or AltStore Classic, add this source and install lipika from it; newer test builds then arrive as updates:
 
 `https://github.com/lipika-keyboard/ios/releases/latest/download/source.json`
 
 If you are asked about app extensions, keep them: the extension is the keyboard.
-
-All test builds have the version number 0.1.0 for now, so SideStore does not announce a newer one. To get it, delete lipika and install it again from the source.
 
 lipika's keyboard never asks for "Full Access" and never uses the network.
 
