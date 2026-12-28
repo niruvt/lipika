@@ -30,7 +30,8 @@
 
 id = "modi"
 name = "𑘦𑘻𑘚𑘲"
-version = 5
+sort = "मोडी"
+version = 6
 licence = "GPL-3.0-or-later"
 group = "historic"
 

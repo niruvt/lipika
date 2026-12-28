@@ -30,7 +30,8 @@
 
 id = "newa"
 name = "𑐣𑐾𑐰𑐵"
-version = 5
+sort = "नेवा"
+version = 6
 licence = "GPL-3.0-or-later"
 group = "historic"
 

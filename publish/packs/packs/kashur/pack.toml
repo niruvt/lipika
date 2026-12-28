@@ -30,7 +30,8 @@
 
 id = "kashur"
 name = "کٲشُر"
-version = 10
+sort = "काशुर"
+version = 11
 licence = "GPL-3.0-or-later"
 style = "nastaliq"
 default-font = ["AwamiNastaliq-Regular.ttf", "NotoNastaliqUrdu-Regular.ttf"]

@@ -77,6 +77,7 @@ source = "Who made it, and where it can be found"
 |---|---|
 | `id` | The folder's name. It must differ from the id of every bundle. |
 | `name` | The language's name, in the language |
+| `sort` | The same name spelt in Devanagari, as it sounds (`इंग्लिश` for English, `निहोंगो` for 日本語). Lists of languages follow the Devanagari order of these spellings. |
 | `version` | A whole number. Raise it with every change to the folder; the app offers an update when it is higher. |
 | `licence` | Licence of the files you wrote |
 | `style` | `nastaliq` or `naskh`, for languages in the Arabic script. The app then shows the language's name in that style. |

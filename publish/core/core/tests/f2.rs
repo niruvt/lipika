@@ -120,8 +120,10 @@ fn a_newer_format_asks_for_an_app_update() {
 #[test]
 fn font_features_come_from_the_manifest() {
     let layout = layout();
-    let base = manifest_with(&layout, "notice", "1")
-        .replace("format = 1", "format = 1\nfont_samples = [\"क्क क्र\"]");
+    let base = manifest_with(&layout, "notice", "1").replace(
+        "format = 1",
+        "format = 1\nsort = \"मराठी\"\nfont_samples = [\"क्क क्र\"]",
+    );
     let given = [("layout.toml", layout.as_bytes()), ("future.bin", FUTURE)];
     let good = format!("{base}\n[[font_feature]]\nfont = \"Mukta\"\nfeature = \"ss02\"\nname = \"अखंड जोडाक्षरे\"\nsample = \"क्क त्र\"\n\n[[font_feature]]\nfeature = \"onum\"\nname = \"Oldstyle figures\"\nsample = \"0123\"\n");
     let pack = check_pack(
@@ -132,6 +134,7 @@ fn font_features_come_from_the_manifest() {
     )
     .expect("pack installs");
     assert_eq!(pack.font_samples, ["क्क क्र"]);
+    assert_eq!(pack.sort.as_deref(), Some("मराठी"));
     assert_eq!(pack.font_features.len(), 2);
     assert_eq!(pack.font_features[0].font, "Mukta");
     assert_eq!(pack.font_features[0].name, "अखंड जोडाक्षरे");

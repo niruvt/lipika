@@ -30,7 +30,8 @@
 
 id = "bangla"
 name = "বাংলা"
-version = 17
+sort = "बांला"
+version = 18
 licence = "GPL-3.0-or-later"
 
 [[imported]]

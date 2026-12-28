@@ -30,7 +30,8 @@
 
 id = "urdu"
 name = "اردو"
-version = 9
+sort = "उर्दू"
+version = 10
 licence = "GPL-3.0-or-later"
 style = "nastaliq"
 default-font = ["AwamiNastaliq-Regular.ttf", "NotoNastaliqUrdu-Regular.ttf"]

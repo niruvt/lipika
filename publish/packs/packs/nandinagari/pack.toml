@@ -30,7 +30,8 @@
 
 id = "nandinagari"
 name = "𑧁𑧁𑧠𑦿𑧒𑧁𑧑𑦰𑧈𑧓"
-version = 7
+sort = "नन्दिनागरी"
+version = 8
 licence = "GPL-3.0-or-later"
 font-samples = ["𑦹 𑦻 𑦮𑧠𑦮 𑦠 𑦡 𑧒"]
 group = "historic"

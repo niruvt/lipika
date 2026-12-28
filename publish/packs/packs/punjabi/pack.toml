@@ -30,7 +30,8 @@
 
 id = "punjabi"
 name = "ਪੰਜਾਬੀ"
-version = 13
+sort = "पंजाबी"
+version = 14
 licence = "GPL-3.0-or-later"
 
 [[imported]]

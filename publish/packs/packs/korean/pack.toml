@@ -30,7 +30,8 @@
 
 id = "korean"
 name = "한국어"
-version = 2
+sort = "हांगुगो"
+version = 3
 licence = "GPL-3.0-or-later"
 
 [[imported]]

@@ -30,7 +30,8 @@
 
 id = "brahmi"
 name = "𑀩𑁆𑀭𑀸𑀳𑁆𑀫𑀻"
-version = 5
+sort = "ब्राह्मी"
+version = 6
 licence = "GPL-3.0-or-later"
 group = "historic"
 

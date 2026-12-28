@@ -30,7 +30,8 @@
 
 id = "tibetan"
 name = "བོད་ཡིག"
-version = 5
+sort = "बोद यिग"
+version = 6
 licence = "GPL-3.0-or-later"
 
 [[imported]]

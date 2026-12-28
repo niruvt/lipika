@@ -30,7 +30,8 @@
 
 id = "sanskrit"
 name = "संस्कृतम्"
-version = 10
+sort = "संस्कृतम्"
+version = 11
 licence = "GPL-3.0-or-later"
 font-samples = ["क्ष्म्य ह्म द्ध श्र", "१२३४५६७८९०"]
 default-font = ["Sanskrit2020U.otf"]

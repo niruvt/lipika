@@ -30,7 +30,8 @@
 
 id = "english"
 name = "English"
-version = 14
+sort = "इंग्लिश"
+version = 15
 licence = "GPL-3.0-or-later"
 font-samples = ["0123456789", "fi fl ff", "Abc ABC", "1/2 x2"]
 

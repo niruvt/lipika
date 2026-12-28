@@ -30,7 +30,8 @@
 
 id = "bhaiksuki"
 name = "𑰥𑰹𑰎𑰿𑰬𑰲𑰎𑰱"
-version = 7
+sort = "भैक्षुकी"
+version = 8
 licence = "GPL-3.0-or-later"
 font-samples = ["𑰎𑰼 𑰎𑰽"]
 group = "historic"

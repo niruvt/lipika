@@ -30,7 +30,8 @@
 
 id = "sinhala"
 name = "සිංහල"
-version = 6
+sort = "सिंहल"
+version = 7
 licence = "GPL-3.0-or-later"
 
 [[imported]]

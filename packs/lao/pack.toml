@@ -30,7 +30,8 @@
 
 id = "lao"
 name = "ລາວ"
-version = 4
+sort = "लाव"
+version = 5
 licence = "GPL-3.0-or-later"
 
 [[imported]]

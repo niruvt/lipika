@@ -30,7 +30,8 @@
 
 id = "odia"
 name = "ଓଡ଼ିଆ"
-version = 14
+sort = "ओड़िआ"
+version = 15
 licence = "GPL-3.0-or-later"
 
 [[imported]]

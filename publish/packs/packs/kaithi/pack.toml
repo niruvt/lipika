@@ -30,7 +30,8 @@
 
 id = "kaithi"
 name = "𑂍𑂶𑂟𑂲"
-version = 7
+sort = "कैथी"
+version = 8
 licence = "GPL-3.0-or-later"
 font-samples = ["𑂃 𑂍 𑂍𑂳 𑂏𑂳 𑂨"]
 group = "historic"

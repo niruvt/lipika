@@ -30,7 +30,8 @@
 
 id = "japanese"
 name = "日本語"
-version = 8
+sort = "निहोंगो"
+version = 9
 licence = "GPL-3.0-or-later"
 font-samples = ["亜 悪 唖 芦 逢", "A1 !!"]
 default-font = ["BIZUDGothic-Regular.ttf"]

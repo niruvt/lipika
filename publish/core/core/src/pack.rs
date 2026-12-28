@@ -53,6 +53,7 @@ const TOP_FIELDS: &[&str] = &[
     "fallback_font",
     "font_feature",
     "font_samples",
+    "sort",
 ];
 const FONT_FEATURE_FIELDS: &[&str] = &["font", "feature", "name", "sample"];
 const FONT_TEXT_MAX: usize = 200;
@@ -133,6 +134,7 @@ pub struct Pack {
     pub fallback_font: Vec<String>,
     pub font_features: Vec<FontFeature>,
     pub font_samples: Vec<String>,
+    pub sort: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -575,6 +577,10 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
     {
         d.error(invalid_value("style".to_string(), s));
     }
+    let sort = opt_str(&root, "sort", "", &mut d);
+    if let Some(s) = sort.as_deref().filter(|s| !font_text(s)) {
+        d.error(invalid_value("sort".to_string(), s));
+    }
     let font_features = font_features(&root, &mut d);
     let mut font_samples = Vec::new();
     if let Some(list) = opt_array(&root, "font_samples", "", &mut d) {
@@ -604,6 +610,7 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
         fallback_font,
         font_features,
         font_samples,
+        sort,
     })
 }
 

@@ -131,6 +131,8 @@ def stage(packs_dir, out_dir, community=False):
             f"version = {source['version']}",
             f"format = {LAYOUT_FORMAT}",
         ]
+        if source.get("sort"):
+            lines.append(f"sort = {quote(source['sort'])}")
         if source.get("style"):
             lines.append(f"style = {quote(source['style'])}")
         if source.get("fallback-font"):
@@ -226,13 +228,53 @@ def listed(staged, dist, base_url, community):
         found.append({
             "id": manifest["id"],
             "name": manifest["name"],
+            "sort": manifest.get("sort", manifest["name"]),
             "version": manifest["version"],
             "format": manifest.get("format", 1),
             "size": archive.stat().st_size,
             "url": f"{base_url.rstrip('/')}/{folder.name}.lipika",
             "community": community,
         })
-    return found
+    return sorted(found, key=lambda p: devanagari_key(p["sort"]))
+
+
+VOWEL_ORDER = "अआइईउऊऋॠऌॡएॲऍऎऐओऑऒऔ"
+SIGN_ORDER = "\u093e\u093f\u0940\u0941\u0942\u0943\u0944\u0962\u0963\u0947\u0945\u0946\u0948\u094b\u0949\u094a\u094c"
+CONSONANT_ORDER = "कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसहळ"
+SECONDARY = "\u0900\u0901\u0902\u0903\u093c\u200c\u200d"
+VIRAMA = "\u094d"
+
+
+def devanagari_key(text):
+    import unicodedata
+    chars = unicodedata.normalize("NFD", text)
+    primary, secondary = [], []
+    i = 0
+    while i < len(chars):
+        c = chars[i]
+        i += 1
+        if c in SECONDARY:
+            secondary.append(SECONDARY.index(c) + 1)
+        elif c in VOWEL_ORDER:
+            primary.append((0, VOWEL_ORDER.index(c) + 1))
+        elif c in CONSONANT_ORDER:
+            primary.append((1, CONSONANT_ORDER.index(c)))
+            while i < len(chars) and chars[i] in SECONDARY:
+                secondary.append(SECONDARY.index(chars[i]) + 1)
+                i += 1
+            if i < len(chars) and chars[i] in SIGN_ORDER:
+                primary.append((0, SIGN_ORDER.index(chars[i]) + 2))
+                i += 1
+            elif i < len(chars) and chars[i] == VIRAMA:
+                primary.append((0, 99))
+                i += 1
+            else:
+                primary.append((0, 1))
+        elif c.isspace() or c in "-‐":
+            primary.append((-1, 0))
+        else:
+            primary.append((9, ord(c)))
+    return primary, secondary, text
 
 
 def pack_rows(packs):
@@ -254,12 +296,13 @@ def page(staged, dist, base_url, staged_bundles=None, staged_community=None):
         for folder in sorted(p for p in Path(staged_bundles).iterdir() if p.is_dir()):
             manifest = tomllib.loads((folder / "bundle.toml").read_text(encoding="utf-8"))
             names = {p["id"]: p["name"] for p in packs}
+            sorts = {p["id"]: p["sort"] for p in packs}
             groups.append({
                 "id": manifest["id"],
                 "name": manifest["name"],
                 "version": manifest["version"],
                 "packs": [m["id"] for m in manifest["member"]],
-                "languages": ", ".join(names.get(m["id"], m["id"]) for m in manifest["member"]),
+                "languages": ", ".join(names.get(i, i) for i in sorted((m["id"] for m in manifest["member"]), key=lambda i: devanagari_key(sorts.get(i, i)))),
                 "size": (Path(dist) / f"{folder.name}.lipika").stat().st_size,
                 "url": f"{base_url.rstrip('/')}/{folder.name}.lipika",
             })

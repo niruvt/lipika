@@ -55,6 +55,7 @@ class InstalledPack(
     val fallbackFonts: List<String> = emptyList(),
     val fontFeatures: List<FontFeature> = emptyList(),
     val fontSamples: List<String> = emptyList(),
+    val sort: String = name,
 )
 
 class FontFeature(val font: String, val feature: String, val name: String, val sample: String)
@@ -118,9 +119,10 @@ object Packs {
                         }
                     }.orEmpty(),
                     root.optJSONArray("font_samples")?.let { list -> (0 until list.length()).map { list.getString(it) } }.orEmpty(),
+                    root.optString("sort").ifEmpty { root.getString("name") },
                 )
             }.getOrNull()
-        }
+        }.sortedWith(compareBy(Collation.devanagari) { it.sort })
     }
 
     private fun keyLines(context: Context, names: List<String>): List<String> =

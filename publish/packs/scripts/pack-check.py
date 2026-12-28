@@ -98,6 +98,9 @@ def read_source(folder, problems):
         fonts = source.get(key, [])
         if not isinstance(fonts, list) or not all(isinstance(f, str) and f.lower().endswith((".ttf", ".otf")) and f in listed_paths for f in fonts):
             problems.append(f"{folder.name}/{SOURCE}: {key} must list font files of imported/, in order")
+    sort = source.get("sort", "अ")
+    if not isinstance(sort, str) or not sort.strip() or not all("\u0900" <= c <= "\u097f" or c in " \u200c\u200d" for c in sort):
+        problems.append(f"{folder.name}/{SOURCE}: sort must be the name spelt in Devanagari (it orders the languages)")
     samples = source.get("font-samples", [])
     if not isinstance(samples, list) or not all(isinstance(t, str) and t.strip() and len(t) <= 200 for t in samples):
         problems.append(f"{folder.name}/{SOURCE}: font-samples must list texts of 1 to 200 characters")

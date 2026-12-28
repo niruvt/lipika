@@ -30,7 +30,8 @@
 
 id = "khmer"
 name = "ខ្មែរ"
-version = 4
+sort = "ख्मेर"
+version = 5
 licence = "GPL-3.0-or-later"
 
 [[imported]]

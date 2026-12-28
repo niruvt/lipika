@@ -30,7 +30,8 @@
 
 id = "hindi"
 name = "हिंदी"
-version = 22
+sort = "हिंदी"
+version = 23
 licence = "GPL-3.0-or-later"
 font-samples = ["१२३४५६७८९०", "क्क क्र त्र प्त ल्ल द्ध", "के ने पे"]
 default-font = ["Mukta-Regular.ttf"]
