@@ -75,7 +75,10 @@ jobs:
           mkdir -p "$data"
           cp -r "$RUNNER_TEMP/workshop/fdroid/metadata" "$RUNNER_TEMP/workshop/fdroid/srclibs" "$data/"
           cd "$data"
-          printf 'sdk_path: %s\n' "${ANDROID_HOME:-/opt/android-sdk}" > config.yml
+          sdk="${ANDROID_HOME:-/opt/android-sdk}"
+          ndk="$(sed -n 's/^ *ndk: //p' metadata/*.yml | head -n 1)"
+          yes | sdkmanager --sdk_root="$sdk" "ndk;$ndk" > "$RUNNER_TEMP/ndk.log" 2>&1 || { tail -n 20 "$RUNNER_TEMP/ndk.log"; exit 1; }
+          printf 'sdk_path: %s\nndk_paths:\n  %s: %s\n' "$sdk" "$ndk" "$sdk/ndk/$ndk" > config.yml
           chmod 600 config.yml
           app=io.github.lipika_keyboard.lipika
           code="$(sed -n 's/^CurrentVersionCode: //p' "metadata/$app.yml")"
