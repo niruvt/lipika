@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # lipika
 
-lipika is a smart cross-platform multiscript keyboard. This is its core. The first app that uses it is for Android.
+lipika is a free/libre, cross-platform and multi-script keyboard. This is its core. The first app that uses it is for Android.
 
 Most keyboards are programs written for one kind of writing on one kind of device. lipika separates the two. A keyboard for a language is a text file that describes its keys and what they do. A core library, written in Rust, reads that file and works out what each touch or key press means. A small program for each platform, called a *shell*, draws the keyboard and passes the input along.
 

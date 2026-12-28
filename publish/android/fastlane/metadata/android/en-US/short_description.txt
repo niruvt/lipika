@@ -1,1 +1,1 @@
-A smart cross-platform multiscript keyboard: wheels, swipe and suggestions
+A free/libre, cross-platform and multi-script keyboard with wheels and swipe

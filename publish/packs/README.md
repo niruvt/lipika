@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # Language packs for lipika
 
-These are the languages of [lipika](https://github.com/lipika-keyboard/core), a smart cross-platform multiscript keyboard. Each language is a *pack*: a keyboard layout, usually with a word list and emoji names.
+These are the languages of [lipika](https://github.com/lipika-keyboard/core), a free/libre, cross-platform and multi-script keyboard. Each language is a *pack*: a keyboard layout, usually with a word list and emoji names.
 
 A pack is data, not code. It can describe an alphabet with one key per letter, syllables on a wheel, or a language typed by its reading, and it isn't tied to one platform.
 

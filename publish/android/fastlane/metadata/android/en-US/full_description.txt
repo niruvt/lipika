@@ -1,4 +1,4 @@
-lipika is a smart cross-platform multiscript keyboard.
+lipika is a free/libre, cross-platform and multi-script keyboard.
 
 Each language gets a keyboard that suits its writing. You can tap letters one by one, slide from a key to open a wheel of related characters (the chakra, as in Swarachakra), or swipe through a whole word. Japanese is typed in kana and converted to kanji. As you type, a strip above the keys offers whole words, endings and corrections.
 
