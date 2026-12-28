@@ -85,6 +85,8 @@ Columns: what it is · authors · source and version · licence · where it live
 | Item | Authors | Source | Licence | Where | Attribution |
 |---|---|---|---|---|---|
 | PenNib (bold), recoloured; Clipboard (regular) for the keyboard's clipboard button; Handshake (regular) for the agreement key; ArrowRight, MagnifyingGlass, PaperPlaneRight, ArrowLineRight, ArrowLineLeft and Check (regular) for the enter key's actions; Trash (regular) for deleting | Phosphor Icons (Helena Zhang, Tobias Fried) | phosphoricons.com | MIT | `assets/icon/` and every app icon | MIT notice in `assets/icon/phosphor-licence.txt` and `android/licences/phosphor.txt` |
+| Copy, ClipboardText, List, ArrowCounterClockwise and ArrowLeft (regular) for the web app's bar | Phosphor Icons 2.1.1 (Helena Zhang, Tobias Fried) | npmjs.com/package/@phosphor-icons/core | MIT | `web/app/icons.json` | MIT notice in `web/app/icon/phosphor-licence.txt` |
+| Roboto and the Noto fonts of the web app | The Roboto and Noto Project Authors | Fontsource packages on npm, and notofonts.github.io for Nandinagari; versions in `web/app/fonts/sources.toml` | OFL-1.1 | `web/app/fonts/` | Notices and licence in `web/app/fonts/OFL-fonts.txt` |
 
 ## Libraries and build tools
 

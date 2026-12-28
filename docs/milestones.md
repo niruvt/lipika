@@ -82,7 +82,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | A8 | Swarachakra fidelity audit, emoji fixes, English swipe (see "Milestone A8") | "Milestone A8" below | report approved by the user; tests pass; on device | done |
 | F1 | Language forms with the phone's own font: every layout asks for its language's OpenType forms (see "Milestone F1"; done together with F2) | "Milestone F1" below; §3.1 `languages`, §3.1g | test; on device | done |
 | F2 | Fonts for labels: shipped in packs or added by the user, off until enabled, with OpenType features (see "Milestone F2") | "Milestone F2" below; §3.1g | tests; on device | done |
-| W2 | lipika on the web: the whole Android app as an offline web app, the same on every device (see "Milestone W2") | "Milestone W2" below | CI: core adapter, LibreJS check, browser tests in Chromium, Firefox and WebKit | in progress |
+| W3 | lipika on the web: the whole Android app as an offline web app, the same on every device (see "Milestone W3") | "Milestone W3" below | CI: core adapter, LibreJS check, browser tests in Chromium, Firefox and WebKit | in progress |
 | X1 | Anonymous publishing: the lipika repos are written only by the org's GitHub App from the workshop; fresh start at 0.1.0 (see "Milestone X1") | "Milestone X1" below | a publish run by `lipika-bot[bot]` | done |
 | W1 | Chakra wheel: size follows the keys, and only a wheel whose letters would be cut off is moved, towards the opposite corner, while the swipe still starts at the key (see "Milestone W1") | "Milestone W1" below; §5 geometry | tests; on device | done |
 | E1 | Smart enter: the field's action (Go, Search, Send, Next, Done) instead of a line break where the field asks for it (see "Milestone E1") | "Milestone E1" below; §5 | tests; on device | done |
@@ -963,7 +963,7 @@ Typing a whole phrase (きょうはいいてんきです) converts to 今日は�
 - Data: **NAIST-jdic** in its MeCab form (BSD-style licence; word costs, word types and the connection-cost table), fetched with the user's approval, plus SKK-JISYO.L for vocabulary. Mozc's dictionary is not used: it is IPAdic-based and IPAdic's GPL compatibility is unclear.
 - A new conversion engine behind the existing interface: a lattice over the reading, best path by word and connection costs; segments can be adjusted and each segment's candidates chosen; learning promotes choices.
 
-## Milestone W2: lipika on the web (user request, 29 Dec 2026)
+## Milestone W3: lipika on the web (user request, 29 Dec 2026)
 
 **Goal.** A ready-to-use web app at `https://lipika-keyboard.github.io/web/` that gives everything the Android app gives. It exists because Apple users cannot easily install a keyboard, but it is not an iPhone app: it is one app that behaves and looks the same in every browser, so testing it on any computer or phone tests it for iPhones too. No browser is detected by name; only the presence of a feature may be checked. This reverses the removal of the browser keyboard (W1) of 23 Dec 2026.
 
@@ -972,7 +972,7 @@ Typing a whole phrase (きょうはいいてんきです) converts to 今日は�
 **Parts**
 
 1. **Core.** `web/wasm` gets one more export, `lp_call`, that reaches everything the Android shell uses (several layouts, all events, dictionaries, compiled lexicons, conversion, emoji, learning data, pack and bundle checks, font information). The builder's exports stay as they are. No typing rule is written in JavaScript: smart backspace, quotes, spaces, diacritics, agreement, spelling, swipe typing and conversion are the core's.
-2. **Shell.** `web/app` is a port of `KeyboardView`, `Hive`, `WheelPopup`, `Theme`, `Look`, `Fonts`, `EmojiPanel`, `MathPanel`, `ClipPanel`, `Prefs`, `Packs` and `LipikaIme`, with the same constants. One Android dp or sp is one CSS pixel.
+2. **Shell.** `web/app` is a port of `KeyboardView`, `Hive`, `WheelPopup`, `Theme`, `Look`, `Fonts`, `EmojiPanel`, `MathPanel`, `ClipPanel`, `Prefs`, `Packs` and `LipikaIme`, with the same constants. One Android dp or sp is one CSS pixel. **The dimensions are Android's (user, 29 Dec 2026):** the grids of `shell/hive.toml` and of each pack's `touch.toml` are read as they are, and their heights are shares of the whole screen, as on Android, so that people used to the Android keyboard keep their muscle memory. The room left above the keyboard holds the text and the copy, paste and share buttons. The look is Material 3 with the Android app's icons, colours and shapes, and the fonts Android uses (Roboto and Noto) come with the site, so that every device draws the same letters.
 3. **Settings.** The same settings with the same defaults, the same themes and swipe trail colours, keyboard height, fonts by script, by language and for mathematics with features and axes, spelling choices, layout order and switching layouts on and off.
 4. **Packs.** "Add a language" lists every pack and installs it inside the app. The site carries the signed `.lipika` files, because a browser may not read GitHub's release files from another page. The core checks signature and content exactly as on Android; packs and bundles from a file, community packs and personal keys work too. Newer versions are offered as updates.
 5. **Offline.** After the first visit everything opens without a connection. New versions of the app wait until the user accepts them.

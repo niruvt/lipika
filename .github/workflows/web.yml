@@ -100,7 +100,7 @@ jobs:
               const bad = imports.filter((i) => i !== "env.lipika_random");
               if (bad.length) { console.error("unexpected imports:", bad.join(", ")); process.exit(1); }
               const names = WebAssembly.Module.exports(m).map((e) => e.name);
-              for (const need of ["memory", "lp_alloc", "lp_free", "lp_engine_new", "lp_words", "lp_event", "lp_state", "lp_layout", "lp_toml", "lp_generate", "lp_build", "lp_public_key", "lp_result_len", "lp_result_copy"]) {
+              for (const need of ["memory", "lp_alloc", "lp_free", "lp_engine_new", "lp_words", "lp_event", "lp_state", "lp_layout", "lp_toml", "lp_generate", "lp_build", "lp_public_key", "lp_call", "lp_result_len", "lp_result_copy"]) {
                 if (!names.includes(need)) { console.error("missing export", need); process.exit(1); }
               }
             ' web/wasm/target/wasm32-unknown-unknown/release/lipika_wasm.wasm
@@ -119,6 +119,8 @@ jobs:
             cmp "$RUNNER_TEMP/grids.json" web/builder/grids.json || { echo "web/builder/grids.json is out of date: run scripts/builder-grids.py"; exit 1; }
             python3 -I scripts/librejs-check.py "$site"
             node scripts/builder-smoke.mjs "$site"
+            python3 -I scripts/web-texts.py check
+            python3 -I scripts/librejs-check.py web/app
           } 2>&1 | tee "$RUNNER_TEMP/site.log"
 
       - name: Failure summary

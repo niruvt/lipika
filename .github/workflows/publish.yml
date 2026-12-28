@@ -32,7 +32,7 @@ name: Publish
 
 on:
   workflow_run:
-    workflows: [Stage core, Stage android, Stage packs, Stage builder, Stage ios]
+    workflows: [Stage core, Stage android, Stage packs, Stage builder, Stage web, Stage ios]
     types: [completed]
 
 permissions:
@@ -73,7 +73,7 @@ jobs:
         run: |
           repo="${RUN_NAME#Stage }"
           case "$repo" in
-            core|android|packs|builder|ios) ;;
+            core|android|packs|builder|web|ios) ;;
             *) echo "Not a lipika repository: $repo"; exit 1 ;;
           esac
           read -r mode_word test_repo < publish/mode 2>/dev/null || mode_word=dry

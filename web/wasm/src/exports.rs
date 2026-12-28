@@ -128,6 +128,11 @@ pub unsafe extern "C" fn lp_event(handle: u32, json: *const u8, len: usize) -> i
 }
 
 #[no_mangle]
+pub unsafe extern "C" fn lp_call(handle: u32, ptr: *const u8, len: usize) -> i32 {
+    super::call(handle, unsafe { bytes(ptr, len) })
+}
+
+#[no_mangle]
 pub extern "C" fn lp_state(handle: u32) -> i32 {
     super::state(handle)
 }

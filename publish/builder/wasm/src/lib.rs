@@ -30,11 +30,14 @@
 
 use std::cell::RefCell;
 
-use lipika_core::engine::{Action, Event, FieldInfo, FieldPurpose, RectPx};
+use lipika_core::engine::{
+    Action, Enter, Event, Feedback, FieldInfo, FieldPurpose, Mods, PhysKey, RectPx,
+};
 use lipika_core::layout::{WordFormat, WordRole};
 use lipika_core::message::Message;
 use lipika_core::pack;
 use lipika_core::Engine;
+mod call;
 #[allow(dead_code)]
 #[path = "../../../core/ffi/src/json.rs"]
 mod json;
@@ -43,6 +46,7 @@ use serde_json::{json, Value};
 thread_local! {
     static ENGINES: RefCell<Vec<Option<Engine>>> = const { RefCell::new(Vec::new()) };
     static RESULT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
+    static SAVED: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
 }
 
 const OK: i32 = 0;
@@ -234,6 +238,10 @@ pub fn build(text: &str) -> i32 {
     }
 }
 
+pub fn call(handle: u32, raw: &[u8]) -> i32 {
+    call::call(handle, raw)
+}
+
 pub fn result() -> Vec<u8> {
     RESULT.with(|r| r.borrow().clone())
 }
@@ -255,6 +263,40 @@ fn rect(v: &Value) -> Option<RectPx> {
         width: n(2)?,
         height: n(3)?,
     })
+}
+
+fn strings(v: Option<&Value>) -> Vec<String> {
+    v.and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|s| s.as_str().map(str::to_string))
+        .collect()
+}
+
+fn flag(v: &Value, name: &str) -> bool {
+    v.get(name).and_then(Value::as_bool).unwrap_or(false)
+}
+
+fn enter(v: &Value) -> Enter {
+    match v.get("enter").and_then(Value::as_str) {
+        Some("go") => Enter::Go,
+        Some("search") => Enter::Search,
+        Some("send") => Enter::Send,
+        Some("next") => Enter::Next,
+        Some("previous") => Enter::Previous,
+        Some("done") => Enter::Done,
+        _ => Enter::Newline,
+    }
+}
+
+fn no_mods() -> Mods {
+    Mods {
+        ctrl: false,
+        alt: false,
+        shift: false,
+        meta: false,
+        altgr: false,
+    }
 }
 
 fn read_event(v: &Value) -> Option<Event> {
@@ -297,19 +339,63 @@ fn read_event(v: &Value) -> Option<Event> {
                     Some("email") => FieldPurpose::Email,
                     Some("url") => FieldPurpose::Url,
                     Some("number") => FieldPurpose::Number,
+                    Some("phone") => FieldPurpose::Phone,
                     _ => FieldPurpose::Normal,
                 },
-                no_learning: v
-                    .get("no_learning")
-                    .and_then(Value::as_bool)
-                    .unwrap_or(false),
-                ..FieldInfo::default()
+                no_learning: flag(v, "no_learning"),
+                enter: enter(v),
+                multi_line: flag(v, "multi_line"),
             },
             before_cursor: v.get("before")?.as_str()?.to_string(),
-            has_selection: v.get("selection").and_then(Value::as_bool).unwrap_or(false),
+            has_selection: flag(v, "selection"),
         },
         "dismiss" => Event::Dismiss { t },
         "agree" => Event::Agree,
+        "wheel" => Event::SetWheel {
+            start_angle: number(v, "start")?,
+            per_key: v
+                .get("per_key")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flatten()
+                .filter_map(|(k, a)| Some((k.clone(), a.as_f64()? as f32)))
+                .collect(),
+            compass: Vec::new(),
+            share_empty: strings(v.get("share_empty")),
+        },
+        "after" => Event::ContextAfter {
+            after_cursor: v.get("after")?.as_str()?.to_string(),
+        },
+        "select_layout" => Event::SelectLayout {
+            id: v.get("layout")?.as_str()?.to_string(),
+        },
+        "conversion_focus" => Event::ConversionFocus {
+            forward: flag(v, "on"),
+        },
+        "conversion_resize" => Event::ConversionResize {
+            grow: flag(v, "on"),
+        },
+        "remove_stray_space" => Event::RemoveStraySpace,
+        "reset_screen" => Event::ResetScreen,
+        "pick_emoji" => Event::PickEmoji {
+            text: v.get("text")?.as_str()?.to_string(),
+            t,
+        },
+        "emoji_search" => Event::EmojiSearch {
+            active: flag(v, "on"),
+        },
+        "close_emoji" => Event::CloseEmoji,
+        "backspace_down" => Event::KeyDown {
+            key: PhysKey::Backspace,
+            mods: no_mods(),
+            repeat: false,
+            t,
+        },
+        "backspace_up" => Event::KeyUp {
+            key: PhysKey::Backspace,
+            mods: no_mods(),
+            t,
+        },
         "day" => Event::SetDay {
             day: whole(v, "day")? as u32,
         },
@@ -326,8 +412,19 @@ fn action(a: &Action) -> Value {
         Action::PassThrough => json!({ "kind": "pass" }),
         Action::StateChanged => json!({ "kind": "state" }),
         Action::RequestTimer { at } => json!({ "kind": "timer", "at": at }),
-        Action::Feedback(_) => json!({ "kind": "feedback" }),
-        Action::SaveUserData(_) => json!({ "kind": "save" }),
+        Action::Feedback(f) => {
+            let code = match f {
+                Feedback::KeyTap => "tap",
+                Feedback::ChakraSelect => "chakra",
+                Feedback::SwipeFailed => "swipe_failed",
+                Feedback::Error => "error",
+            };
+            json!({ "kind": "feedback", "feedback": code })
+        }
+        Action::SaveUserData(blob) => {
+            SAVED.with(|s| *s.borrow_mut() = blob.clone());
+            json!({ "kind": "save" })
+        }
         Action::NextLayout => json!({ "kind": "next_layout" }),
         Action::NextInputMethod => json!({ "kind": "next_input_method" }),
         Action::Hide => json!({ "kind": "hide" }),

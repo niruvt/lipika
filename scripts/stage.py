@@ -97,6 +97,21 @@ TREES = {
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
     ],
+    "web": [
+        ("web/wasm/Cargo.toml", "wasm/Cargo.toml"),
+        ("web/wasm/src", "wasm/src"),
+        ("web/app", "site"),
+        ("android/app/src/main/assets/shell/hive.toml", "data/shell/hive.toml"),
+        ("android/app/src/main/assets/math/MathClassEx.txt.gz", "data/math/MathClassEx.txt.gz"),
+        ("keys", "data/keys"),
+        ("COPYING", "data/COPYING"),
+        ("COPYING", "COPYING"),
+        ("scripts/web-site.py", "scripts/web-site.py"),
+        ("scripts/web-test.py", "scripts/web-test.py"),
+        ("scripts/librejs-check.py", "scripts/librejs-check.py"),
+        ("scripts/licence-header.txt", "scripts/licence-header.txt"),
+        (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
+    ],
     "ios": [
         ("ios/project.yml", "project.yml"),
         ("ios/App", "App"),
@@ -117,6 +132,12 @@ REWRITES = {
     ("builder", "wasm/src/lib.rs"): [
         ('#[path = "../../../ffi/src/json.rs"]', '#[path = "../../../core/ffi/src/json.rs"]'),
     ],
+    ("web", "wasm/Cargo.toml"): [
+        ('lipika-core = { path = "../../core" }', 'lipika-core = { path = "../../core/core" }'),
+    ],
+    ("web", "wasm/src/lib.rs"): [
+        ('#[path = "../../../ffi/src/json.rs"]', '#[path = "../../../core/ffi/src/json.rs"]'),
+    ],
     ("android", "app/build.gradle.kts"): [
         ("val repoRoot = rootProject.projectDir.parentFile", "val repoRoot = rootProject.projectDir"),
         (".getOrElse(repoRoot)", '.getOrElse(File(repoRoot, "../core"))'),
@@ -128,6 +149,7 @@ STAGED_WORKFLOWS = {
     "android": "ci.yml",
     "packs": "packs.yml",
     "builder": "pages.yml",
+    "web": "pages.yml",
     "ios": "ci.yml",
 }
 
@@ -142,7 +164,6 @@ def mapped(files, pairs):
         for source, target in pairs:
             if path == source or path.startswith(source + "/"):
                 yield path, target + path[len(source):]
-                break
 
 
 def copy_tree(repo, files, out):

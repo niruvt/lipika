@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "lipika",
+  "short_name": "lipika",
+  "description": "Type in many scripts in your browser, then copy or send the text.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fef7ff",
+  "theme_color": "#fef7ff",
+  "icons": [
+    { "src": "icon/lipika-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon/lipika-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon/lipika-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
