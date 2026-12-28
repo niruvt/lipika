@@ -34,7 +34,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # lipika
 
-lipika is a free keyboard that can type any script in Unicode. This is its Android app.
+lipika is a smart cross-platform multiscript keyboard. It is free software, and this is its Android app.
 
 Each language gets a keyboard that suits its writing. You can tap letters one by one, slide from a key to open a wheel of related characters, or swipe through a whole word. 日本語 (Japanese) is typed in かな (kana) and converted to 漢字 (kanji). As you type, a strip above the keys offers whole words and the word that often comes next.
 

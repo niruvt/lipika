@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # lipika
 
-lipika is a keyboard system for any script in Unicode, on any platform.
+lipika is a smart cross-platform multiscript keyboard. This is its core. The first app that uses it is for Android.
 
 Most keyboards are programs written for one kind of writing on one kind of device. lipika separates the two. A keyboard for a language is a text file that describes its keys and what they do. A core library, written in Rust, reads that file and works out what each touch or key press means. A small program for each platform, called a *shell*, draws the keyboard and passes the input along.
 
@@ -49,7 +49,7 @@ This repository is the core.
 
 ## What it can do
 
-**Any script.** Keys hold any Unicode text: a letter, a syllable, a combining mark, a word. Layouts can run left to right or right to left. The core follows the Unicode standard for normalisation, letter boundaries, case and script properties, so it has no built-in list of supported languages.
+**Not tied to one script.** Keys hold any Unicode text: a letter, a syllable, a combining mark, a word. Layouts can run left to right or right to left. The core follows the Unicode standard for normalisation, letter boundaries, case and script properties, so it has no built-in list of supported languages.
 
 **Many ways of typing.** A layout combines what suits its script:
 
@@ -68,7 +68,7 @@ This repository is the core.
 
 **Care with the small things.** Backspace can take off part of a conjunct. Quote keys type the opening or closing mark of the language, or an apostrophe. A space added after a picked word gives way to punctuation, and stray spaces are pointed out for the user to remove.
 
-**Any platform.** It uses no files, network, clock or screen of its own. A shell hands it bytes, events and times, and carries out the actions that come back. It has a C interface, so a shell can be written in any language that can call C, and it also runs in the browser as WebAssembly.
+**Not tied to one platform.** It uses no files, network, clock or screen of its own. A shell hands it bytes, events and times, and carries out the actions that come back. It has a C interface, so a shell can be written in any language that can call C, and it also runs in the browser as WebAssembly.
 
 ## The project
 

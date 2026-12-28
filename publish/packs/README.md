@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # Language packs for lipika
 
-These are the languages of [lipika](https://github.com/lipika-keyboard/core), a free keyboard system for any script in Unicode. Each language is a *pack*: a keyboard layout, usually with a word list and emoji names.
+These are the languages of [lipika](https://github.com/lipika-keyboard/core), a smart cross-platform multiscript keyboard. Each language is a *pack*: a keyboard layout, usually with a word list and emoji names.
 
 A pack is data, not code. It can describe an alphabet with one key per letter, syllables on a wheel, or a language typed by its reading, and it isn't tied to one platform.
 
@@ -43,6 +43,8 @@ To use one on Android, install the [lipika app](https://github.com/lipika-keyboa
 [![Number of language packs](https://lipika-keyboard.github.io/packs/packs.svg)](https://lipika-keyboard.github.io/packs/)
 
 The [pack page](https://lipika-keyboard.github.io/packs/) lists every pack with its version and size. Historic scripts, for scholars and students, have a list of their own there. In this repository, each folder in `packs/` is one language.
+
+Not all packs have been checked by people who write the language. If yours needs work, see [Help with a language](#help-with-a-language).
 
 *Bundles* are single downloads with several languages. The files in `bundles/` say what goes into each.
 

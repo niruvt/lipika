@@ -1,1 +1,1 @@
-A free keyboard for any script in Unicode: chakra wheels, swipe and suggestions
+A smart cross-platform multiscript keyboard: wheels, swipe and suggestions

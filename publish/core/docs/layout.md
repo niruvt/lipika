@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # Layout files
 
-A layout file describes one keyboard: its keys, what they type, and the screens they are on. It works for any script in Unicode, and on every platform that lipika runs on. It is a [TOML](https://toml.io) file. It says nothing about where keys go or how they look; in the Android app, a pack's [`touch.toml`](https://github.com/lipika-keyboard/packs/blob/main/docs/pack-files.md#touchtoml) does that.
+A layout file describes one keyboard: its keys, what they type, and the screens they are on. It isn't tied to one script or platform. It is a [TOML](https://toml.io) file. It says nothing about where keys go or how they look; in the Android app, a pack's [`touch.toml`](https://github.com/lipika-keyboard/packs/blob/main/docs/pack-files.md#touchtoml) does that.
 
 The simplest layout is a list of letters. This one has a shifted screen made from the first:
 
