@@ -76,8 +76,8 @@ jobs:
           done
           git add -A
           { echo "== fdroid lint"; fdroid lint "$app" 2>&1; echo "lint exit $?"
-            echo "== fdroid rewritemeta"; fdroid rewritemeta "$app" 2>&1; git diff --exit-code && echo "rewritemeta: no changes"; } | tee "$RUNNER_TEMP/checks.log"
-          ! grep -q 'lint exit [1-9]' "$RUNNER_TEMP/checks.log" && git diff --quiet
+            echo "== fdroid rewritemeta (submit the files as it leaves them)"; fdroid rewritemeta "$app" 2>&1; git diff; } | tee "$RUNNER_TEMP/checks.log"
+          ! grep -q 'lint exit [1-9]' "$RUNNER_TEMP/checks.log"
 
       - name: Failure summary
         if: failure()

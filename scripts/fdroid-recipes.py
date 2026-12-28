@@ -88,11 +88,11 @@ Builds:
       - lipika-packs@{packs}
     rm:
       - gradle/wrapper/gradle-wrapper.jar
-    scanignore:
-      - app/src/main/assets/math/MathClassEx.txt.gz
     prebuild:
       - ln -s $$lipika-core$$ ../core
       - ln -s $$lipika-packs$$ ../packs
+    scanignore:
+      - app/src/main/assets/math/MathClassEx.txt.gz
     build:
       - curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
       - source $HOME/.cargo/env
