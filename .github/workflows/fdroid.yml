@@ -47,6 +47,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  checks:
+    name: fdroiddata checks (lint, rewritemeta)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: registry.gitlab.com/fdroid/fdroidserver:buildserver
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory '*'
+          git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/workshop"
+          git clone --depth 1 https://gitlab.com/fdroid/fdroidserver.git "$RUNNER_TEMP/fdroidserver"
+          echo "$RUNNER_TEMP/fdroidserver" >> "$GITHUB_PATH"
+          git clone --depth 1 https://gitlab.com/fdroid/fdroiddata.git "$RUNNER_TEMP/fdroiddata"
+
+      - name: lint and rewritemeta, as on fdroiddata
+        run: |
+          set -o pipefail
+          cd "$RUNNER_TEMP/fdroiddata"
+          app=io.github.lipika_keyboard.lipika
+          for f in "metadata/$app.yml" srclibs/lipika-core.yml srclibs/lipika-packs.yml; do
+            sed '/^#/d' "$RUNNER_TEMP/workshop/fdroid/$f" | sed '/./,$!d' > "$f"
+          done
+          git add -A
+          { echo "== fdroid lint"; fdroid lint "$app" 2>&1; echo "lint exit $?"
+            echo "== fdroid rewritemeta"; fdroid rewritemeta "$app" 2>&1; git diff --exit-code && echo "rewritemeta: no changes"; } | tee "$RUNNER_TEMP/checks.log"
+          ! grep -q 'lint exit [1-9]' "$RUNNER_TEMP/checks.log" && git diff --quiet
+
+      - name: Failure summary
+        if: failure()
+        run: |
+          s="$(tail -c 3000 "$RUNNER_TEMP/checks.log" 2>/dev/null || echo 'no log')"
+          s="${s//'%'/'%25'}"; s="${s//$'\n'/'%0A'}"
+          echo "::error title=failure-summary::$s"
+
   build:
     name: Build the plain app with fdroidserver
     runs-on: ubuntu-latest
