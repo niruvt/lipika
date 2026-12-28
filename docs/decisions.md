@@ -468,3 +468,7 @@ The core and Android release jobs no longer republish the 0.1.0 placeholder: `v0
 ## iOS versions rise too (28 Dec 2026, user)
 
 iOS loses its exception and follows the same release rule as the core and Android: a release needs a raised version (`MARKETING_VERSION` in `ios/project.yml`), its tag never moves, and nothing is republished in place. This replaces "iOS keeps its placeholder for now" above. One reason: SideStore compares only the version number, so it never offers a new build that is still called 0.1.0. The release job no longer has its `PLACEHOLDER` branch, keeps the last three releases like Android, and 0.1.1 is the first iOS release under this rule.
+
+## lipika on the web (29 Dec 2026, user)
+
+The browser keyboard returns as milestone W2 (this replaces the removal of W1 on 23 Dec 2026): a web app with everything the Android app has, in the new repository `lipika-keyboard/web`. It is written for every platform alike, so that tests on any device hold for iPhones. For this work the user gave the session the permissions it needs; it compiled the core to WebAssembly and ran browser tests in its own workspace, once, as an exception to the build policy.
