@@ -39,14 +39,27 @@ A test build of lipika, the keyboard with the chakra, for iPhone and iPad. Free 
 
 lipika is not on the App Store. You can install the test build yourself with your own Apple ID; no Apple developer membership is needed.
 
-1. Install [SideStore](https://sidestore.io) or [AltStore](https://altstore.io) (Classic) on your iPhone, or use [Sideloadly](https://sideloadly.io) on a computer.
-2. **With SideStore or AltStore:** add this source:
-   `https://github.com/lipika-keyboard/ios/releases/latest/download/source.json`
-   and install lipika from it. New test builds then arrive as updates.
-   **With Sideloadly:** download `lipika.ipa` from the [latest release](https://github.com/lipika-keyboard/ios/releases/latest) and sign it with your Apple ID.
-3. On the iPhone: Settings → General → Keyboard → Keyboards → Add New Keyboard… → lipika.
+**[Try lipika on iPhone](https://lipika-keyboard.github.io/android/iphone.html)** takes you through it step by step. In short:
 
-With a free Apple ID, Apple lets an app you sign yourself run for seven days and allows three such apps at a time; SideStore and AltStore renew the signature for you each week.
+1. On a Windows or Mac computer, install [iloader](https://iloader.app). Windows also needs [iTunes from Apple](https://www.apple.com/itunes/download/win64).
+2. Download [`lipika.ipa`](https://github.com/lipika-keyboard/ios/releases/latest/download/lipika.ipa).
+3. Connect the iPhone with a cable, sign in to iloader with your Apple ID, choose the iPhone, then click **Import IPA** and choose the file.
+4. On the iPhone, trust your Apple ID under Settings → General → VPN & Device Management. On iOS 16 or later, also turn on Settings → Privacy & Security → Developer Mode.
+5. Add the keyboard: Settings → General → Keyboard → Keyboards → Add New Keyboard… → lipika.
+
+With a free Apple ID, Apple lets an app you sign yourself run for seven days and allows three such apps at a time. After seven days, repeat steps 2 and 3.
+
+### Other ways
+
+- [SideStore](https://sidestore.io) renews lipika on the iPhone itself and needs a computer only once. Its setup is longer, and includes a VPN app, [WireGuard](https://docs.sidestore.io/docs/installation/prerequisites), that must be on while it installs or renews apps.
+- [AltStore Classic](https://faq.altstore.io) renews lipika over Wi-Fi while its program, AltServer, runs on your computer.
+- [Sideloadly](https://sideloadly.io) installs `lipika.ipa` with a cable, like iloader. It costs nothing, but it is not free software.
+
+In SideStore or AltStore Classic, add this source; new test builds then arrive as updates:
+
+`https://github.com/lipika-keyboard/ios/releases/latest/download/source.json`
+
+If you are asked about app extensions, keep them: the extension is the keyboard.
 
 lipika's keyboard never asks for "Full Access" and never uses the network.
 
