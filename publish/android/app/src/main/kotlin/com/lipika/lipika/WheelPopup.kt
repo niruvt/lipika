@@ -41,6 +41,7 @@ import android.view.View
 import android.widget.PopupWindow
 import androidx.core.graphics.ColorUtils
 import org.json.JSONObject
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -179,7 +180,8 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
         val h = (text.descent() - text.ascent()) / 2f
         val x = cx + r * at * sin(mid).toFloat()
         val y = cy - r * at * cos(mid).toFloat()
-        return x - w >= 0f && x + w <= width && y - h >= 0f && y + h <= height
+        val reach = r * at + w * abs(sin(mid)).toFloat() + h * abs(cos(mid)).toFloat()
+        return reach <= r * (1f - END_SPACE) && x - w >= 0f && x + w <= width && y - h >= 0f && y + h <= height
     }
 
     private fun draw(canvas: Canvas, label: String, x: Float, y: Float, size: Float, room: Float) {
@@ -205,7 +207,8 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
         private const val LABEL_MARGIN = 0.85f
         private const val LABEL_HALF_BOX = 0.6f
         const val LETTER_REACH = TEXT_RADIUS + ARC_TEXT * LABEL_HALF_BOX
-        const val LABEL_RADIUS = (INNER_RADIUS + 1f) / 2f
+        private const val END_SPACE = 0.1f
+        const val LABEL_RADIUS = 1f - END_SPACE
         private const val PULL_STEP = 0.02f
         private const val PULL_LIMIT = 0.7f
     }
