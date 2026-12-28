@@ -28,7 +28,6 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-import html
 import re
 import sys
 import tomllib
@@ -39,10 +38,8 @@ I18N = ROOT / "i18n"
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 ENGLISH_XML = RES / "values" / "strings.xml"
 ENGLISH_FTL = I18N / "en" / "core.ftl"
-PAGE = ROOT / "stage" / "android" / "docs" / "translations.html"
 LOCALES_CONFIG = RES / "xml" / "locales_config.xml"
 HEADER = (ROOT / "scripts" / "licence-header.txt").read_text(encoding="utf-8").rstrip("\n")
-GUIDE_HEADER = (ROOT / "scripts" / "licence-header-guide.txt").read_text(encoding="utf-8").rstrip("\n")
 LEVELS = {
     1: "Machine translation, unsure",
     2: "Machine translation",
@@ -160,7 +157,6 @@ def build():
         (I18N / locale / "core.ftl").write_text(ftl, encoding="utf-8")
         report.append((locale, name, rows))
     write_locales_config([locale for locale, _, _ in report])
-    write_page(app, core, report)
 
 
 def write_locales_config(locales):
@@ -170,87 +166,6 @@ def write_locales_config(locales):
         xml_header() + '\n<locale-config xmlns:android="http://schemas.android.com/apk/res/android">\n' + items + "</locale-config>\n",
         encoding="utf-8",
     )
-
-
-def write_page(app, core, report):
-    total = len(app) + len(core)
-    summary = []
-    details = []
-    for locale, name, rows in report:
-        done = {**{f"app.{k}": v for k, v in rows["app"].items()}, **{f"core.{k}": v for k, v in rows["core"].items()}}
-        counts = {level: sum(1 for _, l in done.values() if l == level) for level in LEVELS}
-        cells = "".join(f"<td>{counts[level]}</td>" for level in LEVELS)
-        summary.append(
-            f'<tr><td><a href="#{locale}"><span lang="{locale}">{html.escape(name)}</span></a></td><td>{locale}</td>'
-            f"<td>{len(done)} / {total}</td>{cells}<td>{total - len(done)}</td></tr>"
-        )
-        lines = []
-        for kind, english in (("app", app), ("core", core)):
-            for key, source in english.items():
-                text, level = rows[kind].get(key, (None, 0))
-                shown = f'<span lang="{locale}">{html.escape(text)}</span>' if text else "<i>pending</i>"
-                label = LEVELS.get(level, "Pending")
-                lines.append(
-                    f'<tr class="c{level}"><td><code>{kind}.{html.escape(key)}</code></td>'
-                    f"<td>{html.escape(source)}</td><td>{shown}</td><td>{label}</td></tr>"
-                )
-        details.append(
-            f'<h2 id="{locale}"><span lang="{locale}">{html.escape(name)}</span> ({locale})</h2>\n'
-            f"<details><summary>{len(done)} of {total} translated, {total - len(done)} pending</summary>\n"
-            "<table><thead><tr><th>Item</th><th>English</th><th>Translation</th><th>Confidence</th></tr></thead>\n<tbody>\n"
-            + "\n".join(lines)
-            + "\n</tbody></table></details>"
-        )
-    legend = "".join(f"<li><b>{level}. {label}</b></li>" for level, label in LEVELS.items())
-    heads = "".join(f"<th>{html.escape(label)}</th>" for label in LEVELS.values())
-    text = PAGE_TEMPLATE.format(
-        header=GUIDE_HEADER,
-        total=total,
-        legend=legend,
-        heads=heads,
-        summary="\n".join(summary),
-        details="\n".join(details),
-    )
-    PAGE.write_text(text, encoding="utf-8")
-
-
-PAGE_TEMPLATE = """<!DOCTYPE html>
-<!--
-{header}
--->
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>lipika translations</title>
-<link rel="stylesheet" href="style.css">
-<style>
-td, th {{ text-align: left; vertical-align: top; padding: 0.2em 0.6em; }}
-tr.c0 td {{ color: #8a8a8a; }}
-tr.c1 td:last-child {{ color: #b3261e; }}
-tr.c2 td:last-child {{ color: #8a5a00; }}
-tr.c3 td:last-child, tr.c4 td:last-child {{ color: #1b6e2a; }}
-</style>
-</head>
-<body>
-<main>
-<h1>Translations</h1>
-<p>The lipika app follows the phone's language. These are the languages it has been translated into, with how sure each translation is. The app has {total} texts to translate; anything not yet translated is shown in English.</p>
-<p>Confidence, from lowest to highest:</p>
-<ol>{legend}</ol>
-<p>Machine translations were written by Claude and have not been checked by a speaker of the language. Corrections are welcome at <a href="https://github.com/lipika-keyboard">github.com/lipika-keyboard</a>; a correction from a speaker of the language counts as a community translation.</p>
-<table>
-<thead><tr><th>Language</th><th>Code</th><th>Translated</th>{heads}<th>Pending</th></tr></thead>
-<tbody>
-{summary}
-</tbody>
-</table>
-{details}
-</main>
-<footer class="legal"><p>Copyright © 2026 the lipika authors. Unless otherwise mentioned, this page is licensed under <a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0 International</a>.</p></footer>
-</body>
-</html>
-"""
 
 
 if __name__ == "__main__":
