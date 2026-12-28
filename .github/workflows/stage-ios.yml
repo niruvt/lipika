@@ -161,10 +161,17 @@ jobs:
         if: github.repository == 'lipika-keyboard/ios' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
-          PLACEHOLDER: "0.1.0"
         run: |
           version="$(sed -n 's/^ *MARKETING_VERSION: "\(.*\)"/\1/p' project.yml | head -n 1)"
           tag="$version"
+          at="$(git ls-remote origin "refs/tags/$tag" | cut -f1)"
+          if [ -n "$at" ] && [ "$at" != "$GITHUB_SHA" ]; then
+            echo "$tag already exists at another commit; tags never move. Raise MARKETING_VERSION to release."
+            exit 0
+          elif [ -n "$at" ] && gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            echo "$tag is already released at this commit."
+            exit 0
+          fi
           ipa="$RUNNER_TEMP/ipa/lipika.ipa"
           size="$(stat -f %z "$ipa")"
           sha="$(shasum -a 256 "$ipa" | cut -d' ' -f1)"
@@ -200,14 +207,10 @@ jobs:
               "news": [],
           }, indent=2))
           PY
-          at="$(git ls-remote origin "refs/tags/$tag" | cut -f1)"
-          if [ -n "$at" ] && [ "$at" != "$GITHUB_SHA" ] && [ "$version" != "$PLACEHOLDER" ]; then
-            echo "$tag already exists at another commit; tags never move. Raise MARKETING_VERSION to release."
-            exit 0
-          fi
-          if [ "$version" = "$PLACEHOLDER" ]; then
-            gh release delete "$tag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2> /dev/null || true
-          fi
           notes="Test build of lipika for iOS, unsigned, built with lipika-core $CORE_COMMIT and lipika-packs $PACKS_COMMIT. Sign it with SideStore, AltStore or Sideloadly and your own Apple ID; or add the source $source_url to SideStore or AltStore."
           gh release create "$tag" "$RUNNER_TEMP/ipa/lipika.ipa" "$RUNNER_TEMP/ipa/source.json" --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --title "lipika for iOS $tag (test build $GITHUB_RUN_NUMBER)" --notes "$notes" --prerelease=false
+          for old in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt -q 'sort_by(.createdAt) | reverse | .[3:] | .[].tagName'); do
+            gh release delete "$old" --repo "$GITHUB_REPOSITORY" --yes
+            echo "deleted the older release $old (its tag stays); the last three are kept"
+          done
