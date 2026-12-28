@@ -47,7 +47,7 @@ jobs:
     name: Publish
     if: >-
       github.event.workflow_run.conclusion == 'success'
-      && github.event.workflow_run.event == 'push'
+      && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
       && github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     defaults:
@@ -104,7 +104,8 @@ jobs:
           REPO: ${{ steps.which.outputs.repo }}
         run: |
           body="$(git log -1 --format=%B HEAD -- "publish/$REPO")"
-          line="$(printf '%s\n' "$body" | sed -n 's/^Publish: //p' | head -n 1)"
+          line="$(printf '%s\n' "$body" | sed -n "s/^Publish $REPO: //p" | head -n 1)"
+          [ -n "$line" ] || line="$(printf '%s\n' "$body" | sed -n 's/^Publish: //p' | head -n 1)"
           if [ -z "$line" ]; then
             echo "::error title=failure-summary::The last workshop commit that changed publish/$REPO has no 'Publish: <one line>' line."
             exit 1
