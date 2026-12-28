@@ -424,7 +424,7 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         val enter = enterKind(info.imeOptions)
         val multiLine = info.inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_CLASS_TEXT &&
             info.inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0
-        keyboard?.enterLabel = ENTER_LABELS[enter]?.let { getString(it) } ?: ""
+        keyboard?.enterIcon = ENTER_ICONS[enter] ?: 0
         try {
             apply(engine.context(before, purpose(info.inputType), noLearning, selected, enter, multiLine))
             val after = currentInputConnection?.getTextAfterCursor(CONTEXT_CHARS, 0)?.toString() ?: ""
@@ -611,13 +611,13 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         private const val REBUILD_GAP_MS = 10_000L
         private const val DAY_MS = 86_400_000L
         private const val CONTEXT_CHARS = 256
-        private val ENTER_LABELS = mapOf(
-            EnterKind.GO to R.string.enter_go,
-            EnterKind.SEARCH to R.string.enter_search,
-            EnterKind.SEND to R.string.enter_send,
-            EnterKind.NEXT to R.string.enter_next,
-            EnterKind.PREVIOUS to R.string.enter_previous,
-            EnterKind.DONE to R.string.enter_done,
+        private val ENTER_ICONS = mapOf(
+            EnterKind.GO to R.drawable.ic_enter_go,
+            EnterKind.SEARCH to R.drawable.ic_enter_search,
+            EnterKind.SEND to R.drawable.ic_enter_send,
+            EnterKind.NEXT to R.drawable.ic_enter_next,
+            EnterKind.PREVIOUS to R.drawable.ic_enter_previous,
+            EnterKind.DONE to R.drawable.ic_enter_done,
         )
         private const val EMOJI_DIR = "emoji"
         private const val PROMPT_PADDING_DP = 24

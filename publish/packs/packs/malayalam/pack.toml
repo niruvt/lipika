@@ -30,8 +30,9 @@
 
 id = "malayalam"
 name = "മലയാളം"
-version = 17
+version = 18
 licence = "GPL-3.0-or-later"
+font-samples = ["0123456789", "ക്ക ങ്ങ ച്ച ന്ന മ്മ", "1/2"]
 default-font = ["RIT-Rachana-Regular.ttf"]
 
 [[imported]]
@@ -93,3 +94,18 @@ source = "RIT Rachana 1.5.2 (https://gitlab.com/rit-fonts/RIT-Rachana, release 1
 path = "OFL-meera.txt"
 licence = "OFL-1.1"
 source = "RIT Meera New 1.6.2 (https://gitlab.com/rit-fonts/MeeraNew, release 1.6.2): fonts/LICENSE.txt"
+
+[[font-feature]]
+feature = "onum"
+name = "പഴയ ശൈലിയിലുള്ള അക്കങ്ങൾ"
+sample = "0123456789"
+
+[[font-feature]]
+feature = "frac"
+name = "ഭിന്നസംഖ്യകൾ"
+sample = "1/2 3/4"
+
+[[font-feature]]
+feature = "tnum"
+name = "ഒരേ വീതിയുള്ള അക്കങ്ങൾ"
+sample = "1111 0101"

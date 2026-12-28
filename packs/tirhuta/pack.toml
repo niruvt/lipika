@@ -30,8 +30,9 @@
 
 id = "tirhuta"
 name = "𑒞𑒱𑒩𑒯𑒳𑒞𑒰"
-version = 5
+version = 6
 licence = "GPL-3.0-or-later"
+font-samples = ["𑒞𑓂 𑒇 𑒈 𑒩 𑒩𑒳 𑒩 𑒩𑒳 𑒩𑒴"]
 group = "historic"
 
 [[imported]]
@@ -43,3 +44,21 @@ source = "Noto Sans Tirhuta 2.003 by the Noto Project Authors (https://github.co
 path = "OFL.txt"
 licence = "OFL-1.1"
 source = "https://github.com/notofonts/tirhuta, release NotoSansTirhuta-v2.003: OFL.txt"
+
+[[font-feature]]
+font = "Noto Sans Tirhuta"
+feature = "ss01"
+name = "𑒯𑒪𑒢𑓂𑒞 𑒞𑒏𑒰𑒩𑒏 𑒠𑒼𑒮𑒩 𑒩𑒴𑒣"
+sample = "𑒞𑓂"
+
+[[font-feature]]
+font = "Noto Sans Tirhuta"
+feature = "ss02"
+name = "𑒩𑒏𑒰𑒩 𑒂 𑒇𑒏𑒰𑒩𑒏 𑒠𑒼𑒮𑒩 𑒩𑒴𑒣"
+sample = "𑒇 𑒈 𑒩 𑒩𑒳"
+
+[[font-feature]]
+font = "Noto Sans Tirhuta"
+feature = "ss03"
+name = "𑒩𑒏𑒰𑒩𑒏 𑒠𑒼𑒮𑒩 𑒩𑒴𑒣"
+sample = "𑒩 𑒩𑒳 𑒩𑒴"

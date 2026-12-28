@@ -82,8 +82,20 @@ source = "Who made it, and where it can be found"
 | `style` | `nastaliq` or `naskh`, for languages in the Arabic script. The app then shows the language's name in that style. |
 | `default-font` | Font files from `imported/`, best first. The app switches on the first one it can draw when the pack is installed. For scripts that phones draw badly or not at all. |
 | `fallback-font` | Font files from `imported/`, best first. The app uses them for characters that the chosen font lacks. The pack for 日本語 (Japanese) has a small one for rare characters. |
+| `font-samples` | Short texts in the language. For a font feature that no `[[font-feature]]` describes, the app shows the first of these that the feature changes. |
+| `[[font-feature]]` | One switchable OpenType feature, shown in the app's font settings for this language: `feature` (the four-letter tag, such as `ss02` or `onum`), `name` (what it does, in the language), `sample` (a short text the feature changes; the app shows it off and on) and, optionally, `font` (the font's family name). Without `font`, the entry fits every font that has the feature, the user's own fonts too; use that for the registered features whose meaning is fixed (`onum`, `frac`, `smcp`, …) and `font` for stylistic sets and character variants, whose meaning each font chooses. A feature named here is offered even when the app would not offer it by itself (such as `trad` or `jp90` for Japanese). |
 | `group` | `historic` puts the pack under Historic scripts on the pack page |
 | `[[imported]]` | `path`, `licence` and `source` for each file in `imported/`. `notes` is optional. |
+
+For example, the Marathi pack describes the traditional conjuncts of Mukta:
+
+```toml
+[[font-feature]]
+font = "Mukta"
+feature = "ss02"
+name = "अखंड जोडाक्षरे"
+sample = "क्क क्र त्र प्त ल्ल शक्ती"
+```
 
 Two kinds of imported file are recognised by name: emoji names as `names-<language>.tsv.gz`, and fonts as `.ttf` or `.otf`. Word lists, conversion tables, `.aff` files and physical keyboards are recognised because the layout names them.
 

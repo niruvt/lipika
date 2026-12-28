@@ -30,8 +30,9 @@
 
 id = "grantha"
 name = "𑌗𑍍𑌰𑌨𑍍𑌥"
-version = 5
+version = 6
 licence = "GPL-3.0-or-later"
+font-samples = ["𑌗 𑌤 𑌨 𑌭 𑌹 𑌖 𑌖𑌿 𑌕𑍍 𑌗𑍍 𑌙𑍍 𑌚𑍍 𑌶𑍍𑌰 𑌶𑍍𑌰 𑌮𑍍 𑌽 𑌠 𑌕𑍍𑌠"]
 group = "historic"
 
 [[imported]]
@@ -43,3 +44,51 @@ source = "Noto Serif Grantha 2.005 by the Noto Project Authors (https://github.c
 path = "OFL.txt"
 licence = "OFL-1.1"
 source = "https://github.com/notofonts/grantha, release NotoSerifGrantha-v2.005: OFL.txt"
+
+[[font-feature]]
+font = "Noto Serif Grantha"
+feature = "ss01"
+name = "𑌸𑌮𑌪𑍁𑌚𑍍𑌛𑌾𑌨𑌿 𑌅𑌕𑍍𑌷𑌰𑌾𑌣𑌿"
+sample = "𑌗 𑌤 𑌨 𑌭 𑌹"
+
+[[font-feature]]
+font = "Noto Serif Grantha"
+feature = "ss02"
+name = "𑌖𑌕𑌾𑌰𑌸𑍍𑌯 𑌅𑌨𑍍𑌯𑌰𑍂𑌪𑌮𑍍"
+sample = "𑌖 𑌖𑌿"
+
+[[font-feature]]
+font = "Noto Serif Grantha"
+feature = "ss03"
+name = "𑌹𑌲𑌨𑍍𑌤𑌾𑌨𑌿 𑌸𑌂𑌯𑍁𑌕𑍍𑌤𑌰𑍂𑌪𑌾𑌣𑌿"
+sample = "𑌕𑍍 𑌗𑍍 𑌙𑍍 𑌚𑍍"
+
+[[font-feature]]
+font = "Noto Serif Grantha"
+feature = "ss04"
+name = "𑌶𑍍𑌰𑌕𑌾𑌰𑌸𑍍𑌯 𑌅𑌨𑍍𑌯𑌰𑍂𑌪𑌮𑍍"
+sample = "𑌶𑍍𑌰"
+
+[[font-feature]]
+font = "Noto Serif Grantha"
+feature = "ss05"
+name = "𑌶𑍍𑌰𑌕𑌾𑌰𑌸𑍍𑌯 𑌦𑍍𑌵𑌿𑌤𑍀𑌯𑌮𑍍 𑌅𑌨𑍍𑌯𑌰𑍂𑌪𑌮𑍍"
+sample = "𑌶𑍍𑌰"
+
+[[font-feature]]
+font = "Noto Serif Grantha"
+feature = "ss08"
+name = "𑌹𑌲𑌨𑍍𑌤𑌮𑌕𑌾𑌰𑌸𑍍𑌯 𑌸𑌂𑌯𑍁𑌕𑍍𑌤𑌰𑍂𑌪𑌮𑍍"
+sample = "𑌮𑍍"
+
+[[font-feature]]
+font = "Noto Serif Grantha"
+feature = "ss09"
+name = "𑌅𑌵𑌗𑍍𑌰𑌹𑌸𑍍𑌯 𑌅𑌨𑍍𑌯𑌰𑍂𑌪𑌮𑍍"
+sample = "𑌽"
+
+[[font-feature]]
+font = "Noto Serif Grantha"
+feature = "ss10"
+name = "𑌠𑌕𑌾𑌰𑌸𑍍𑌯 𑌅𑌨𑍍𑌯𑌰𑍂𑌪𑌮𑍍"
+sample = "𑌠 𑌕𑍍𑌠"

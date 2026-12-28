@@ -51,7 +51,12 @@ const TOP_FIELDS: &[&str] = &[
     "default_font",
     "style",
     "fallback_font",
+    "font_feature",
+    "font_samples",
 ];
+const FONT_FEATURE_FIELDS: &[&str] = &["font", "feature", "name", "sample"];
+const FONT_TEXT_MAX: usize = 200;
+const FONT_FEATURES_MAX: usize = 400;
 const FILE_FIELDS: &[&str] = &["path", "role", "sha256", "licence"];
 const BUNDLE_FIELDS: &[&str] = &["id", "name", "version", "member"];
 const MEMBER_FIELDS: &[&str] = &["id", "version", "path", "sha256"];
@@ -126,6 +131,16 @@ pub struct Pack {
     pub default_font: Vec<String>,
     pub style: Option<String>,
     pub fallback_font: Vec<String>,
+    pub font_features: Vec<FontFeature>,
+    pub font_samples: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FontFeature {
+    pub font: String,
+    pub feature: String,
+    pub name: String,
+    pub sample: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -560,6 +575,19 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
     {
         d.error(invalid_value("style".to_string(), s));
     }
+    let font_features = font_features(&root, &mut d);
+    let mut font_samples = Vec::new();
+    if let Some(list) = opt_array(&root, "font_samples", "", &mut d) {
+        for (i, entry) in list.iter().enumerate() {
+            match entry.as_str() {
+                Some(text) if font_text(text) => font_samples.push(text.to_string()),
+                _ => d.error(invalid_value(
+                    index("font_samples", i),
+                    entry.as_str().unwrap_or_default(),
+                )),
+            }
+        }
+    }
     if !d.errors.is_empty() {
         return Err(d.errors);
     }
@@ -574,7 +602,53 @@ fn read_manifest(bytes: &[u8]) -> Result<Pack, Vec<Message>> {
         default_font,
         style,
         fallback_font,
+        font_features,
+        font_samples,
     })
+}
+
+fn font_text(text: &str) -> bool {
+    !text.trim().is_empty() && text.chars().count() <= FONT_TEXT_MAX
+}
+
+fn font_features(root: &toml::Table, d: &mut Diag) -> Vec<FontFeature> {
+    let mut out = Vec::new();
+    let Some(list) = opt_array(root, "font_feature", "", d).cloned() else {
+        return out;
+    };
+    if list.len() > FONT_FEATURES_MAX {
+        d.error(invalid_value(
+            "font_feature".to_string(),
+            &list.len().to_string(),
+        ));
+    }
+    for (i, entry) in list.iter().enumerate() {
+        let base = index("font_feature", i);
+        let Value::Table(t) = entry else {
+            d.error(invalid_type(base, "table"));
+            continue;
+        };
+        check_fields(t, &base, &[FONT_FEATURE_FIELDS], d);
+        let font = opt_str(t, "font", &base, d).unwrap_or_default();
+        let feature = require(t, "feature", &base, d, opt_str).unwrap_or_default();
+        if feature.len() != 4 || !feature.bytes().all(|b| (0x20..0x7f).contains(&b)) {
+            d.error(invalid_value(join(&base, "feature"), &feature));
+        }
+        let name = require(t, "name", &base, d, opt_str).unwrap_or_default();
+        let sample = require(t, "sample", &base, d, opt_str).unwrap_or_default();
+        for (field, text) in [("name", &name), ("sample", &sample)] {
+            if !font_text(text) {
+                d.error(invalid_value(join(&base, field), text));
+            }
+        }
+        out.push(FontFeature {
+            font,
+            feature,
+            name,
+            sample,
+        });
+    }
+    out
 }
 
 fn safe_path(path: &str) -> bool {

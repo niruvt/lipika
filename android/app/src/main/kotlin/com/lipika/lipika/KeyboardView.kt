@@ -37,6 +37,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import androidx.core.content.ContextCompat
 import android.os.Build
@@ -91,7 +92,12 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val wheelSent = HashSet<String>()
     private val geometrySent = HashMap<String, String>()
     private var sentTop = Int.MIN_VALUE
-    var enterLabel = ""
+    var enterIcon: Int = 0
+        set(value) {
+            field = value
+            enterDrawable = if (value == 0) null else ContextCompat.getDrawable(context, value)?.mutate()
+        }
+    private var enterDrawable: Drawable? = null
     private var shownPreview = ""
     private var shownParadigm = ""
     private var keyboardSpan = 0f
@@ -359,7 +365,6 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val text = key.str("text")
         val label = key.str("label")
         val shown = when {
-            action == "enter" && enterLabel.isNotEmpty() -> enterLabel
             action.isNotEmpty() -> ACTION_GLYPHS[action] ?: label
             key.optJSONObject("opens")?.optString("screen") == MAIN_SCREEN -> BACK_GLYPH
             id.startsWith(CELL_PREFIX) && paradigmLabel(id).isNotEmpty() -> paradigmLabel(id)
@@ -823,9 +828,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             edge.inset(half, half)
             canvas.drawRect(edge, strokePaint)
             textPaint.color = if (key.action.isNotEmpty()) theme.textOn(theme.neutral) else theme.textOn(fill)
-            val bigIcon = key.action == "emoji" || (key.action == "enter" && enterLabel.isEmpty())
+            val bigIcon = key.action == "emoji" || (key.action == "enter" && enterDrawable == null)
             textPaint.isFakeBoldText = bigIcon
-            val icon = agreeIcon.takeIf { key.id == AGREE_KEY }
+            val icon = agreeIcon.takeIf { key.id == AGREE_KEY } ?: enterDrawable.takeIf { key.action == "enter" }
             if (icon != null) {
                 val side = minOf(edge.width(), edge.height()) * (1f - 2 * ICON_INSET)
                 icon.setTint(textPaint.color)

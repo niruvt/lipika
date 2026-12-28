@@ -30,8 +30,9 @@
 
 id = "nandinagari"
 name = "𑧁𑧁𑧠𑦿𑧒𑧁𑧑𑦰𑧈𑧓"
-version = 5
+version = 6
 licence = "GPL-3.0-or-later"
+font-samples = ["𑦹 𑦻 𑧀 𑧃 𑧎 𑦮𑧠𑦮 𑦮𑧠𑦳 𑧒 𑦠 𑦡 𑦭 𑦵 𑧄 𑧒 𑦮𑧠𑧈 𑧀𑧠𑧈"]
 group = "historic"
 
 [[imported]]
@@ -43,3 +44,27 @@ source = "Noto Sans Nandinagari 1.003 by the Noto Project Authors (https://githu
 path = "OFL.txt"
 licence = "OFL-1.1"
 source = "https://github.com/notofonts/nandinagari, release NotoSansNandinagari-v1.003: OFL.txt"
+
+[[font-feature]]
+font = "Noto Sans Nandinagari"
+feature = "ss01"
+name = "𑦠𑧁𑧠𑧇𑧈𑧕𑧂𑧑𑦼𑧒"
+sample = "𑦹 𑦻 𑧀 𑧃 𑧎"
+
+[[font-feature]]
+font = "Noto Sans Nandinagari"
+feature = "ss02"
+name = "𑦠𑧁𑧠𑧇𑧍𑧞𑧇𑧜𑦰𑧑𑧟"
+sample = "𑦮𑧠𑦮 𑦮𑧠𑦳 𑧒"
+
+[[font-feature]]
+font = "Noto Sans Nandinagari"
+feature = "ss03"
+name = "𑧂𑧠𑧈𑧑𑦳𑧓𑧁𑧈𑧕𑧂𑧑𑦼𑧒"
+sample = "𑦠 𑦡 𑦭 𑦵 𑧄"
+
+[[font-feature]]
+font = "Noto Sans Nandinagari"
+feature = "ss04"
+name = "𑧊𑧒𑧊𑧒𑧀𑧈𑧕𑧂𑧑𑦼𑧒"
+sample = "𑧒 𑦮𑧠𑧈 𑧀𑧠𑧈"

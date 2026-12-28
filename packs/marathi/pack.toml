@@ -30,8 +30,9 @@
 
 id = "marathi"
 name = "मराठी"
-version = 34
+version = 35
 licence = "GPL-3.0-or-later"
+font-samples = ["१२३४५६७८९०", "क्क क्र त्र प्त ल्ल द्ध श्र ह्म", "के ने पे ले", "अ ण झ ल श्री", "0123456789 1/2"]
 
 [[imported]]
 path = "mr-roots.dic.gz"
@@ -123,3 +124,87 @@ path = "mr-stems.tsv.gz"
 licence = "GPL-3.0-only"
 source = "Derived by scripts/mr-stems.py: roots of mr-roots.dic.gz whose final long ी/ू shortens before an inflection, decided by the inflected forms in Shantanu Oak and Omkar Joshi's mr_IN.dic (https://github.com/shantanuo/marathi_spell_check, commit 743c56f), and for nouns without such forms by the rule, except Sanskrit stems of the Digital Corpus of Sanskrit's dictionary (https://github.com/OliverHellwig/sanskrit, commit 8aeed5a, dcs/data/conllu/lookup/dictionary.csv, CC BY 4.0); Apertium Marathi's noun stems as the list of nouns; with the user's review (roots kept long, misspellings left out, three written stems); gzip-compressed"
 notes = "GPL-3.0 (from mr_IN.dic) with CC BY 4.0 material from the DCS"
+
+[[font-feature]]
+font = "Mukta"
+feature = "ss01"
+name = "हिंदी वळणाचे ५ व ८"
+sample = "१२३४५६७८९०"
+
+[[font-feature]]
+font = "Mukta"
+feature = "ss02"
+name = "अखंड जोडाक्षरे"
+sample = "क्क क्र त्र प्त ल्ल शक्ती"
+
+[[font-feature]]
+font = "Mukta"
+feature = "ss03"
+name = "वेगळ्या वळणाची एकार मात्रा"
+sample = "के ने पे ले"
+
+[[font-feature]]
+font = "Mukta"
+feature = "salt"
+name = "सर्व पर्यायी रूपे"
+sample = "५ ८ क्र त्र प्त ल्ल"
+
+[[font-feature]]
+feature = "onum"
+name = "जुन्या वळणाचे रोमन अंक"
+sample = "0123456789"
+
+[[font-feature]]
+feature = "lnum"
+name = "रेषेवर बसणारे रोमन अंक"
+sample = "0123456789"
+
+[[font-feature]]
+feature = "pnum"
+name = "प्रमाणशीर रुंदीचे अंक"
+sample = "1111 0101"
+
+[[font-feature]]
+feature = "tnum"
+name = "समान रुंदीचे अंक"
+sample = "1111 0101"
+
+[[font-feature]]
+feature = "frac"
+name = "अपूर्णांक"
+sample = "1/2 3/4"
+
+[[font-feature]]
+feature = "sups"
+name = "वर लिहिलेले लहान अंक"
+sample = "x2 m3"
+
+[[font-feature]]
+feature = "subs"
+name = "खाली लिहिलेले लहान अंक"
+sample = "H2O"
+
+[[font-feature]]
+feature = "smcp"
+name = "लहान कॅपिटल अक्षरे"
+sample = "Small Caps"
+
+[[font-feature]]
+feature = "c2sc"
+name = "कॅपिटलची लहान कॅपिटल"
+sample = "ABC"
+
+[[font-feature]]
+feature = "zero"
+name = "रेघ असलेले शून्य"
+sample = "0 100"
+
+[[font-feature]]
+feature = "liga"
+name = "रोमन जोडाक्षरे"
+sample = "fi fl ff"
+
+[[font-feature]]
+feature = "dlig"
+name = "क्वचित वापरली जाणारी जोडाक्षरे"
+sample = "ct st"

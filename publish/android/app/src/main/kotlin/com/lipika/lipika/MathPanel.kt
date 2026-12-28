@@ -180,13 +180,13 @@ class MathPanel(private val owner: KeyboardView) {
             y += ((list.size + COLUMNS - 1) / COLUMNS) * rowH
         }
         if (variants.isNotEmpty()) {
-            section(owner.context.getString(R.string.math_variants), variants, emptyList(), -1)
+            section(variants.first() + VARIANTS, variants, emptyList(), -1)
         }
         if (recents.isNotEmpty()) {
-            section(owner.context.getString(R.string.math_recent), recents, emptyList(), -1)
+            section(RECENT_HEAD, recents, emptyList(), -1)
         }
         MathSymbols.tabs.forEachIndexed { index, tab ->
-            val title = owner.context.getString(MathSymbols.headings[index])
+            val title = tab.title
             when (tab.styled) {
                 MathSymbols.Styled.GREEK -> section(title, items(index), MathSymbols.greekStyles.mapIndexed { i, s -> s.first to { greekStyle = i } }, greekStyle)
                 MathSymbols.Styled.LETTERS -> section(title, items(index), MathSymbols.styles.mapIndexed { i, s -> s.label to { letterStyle = i } }, letterStyle)
@@ -309,6 +309,8 @@ class MathPanel(private val owner: KeyboardView) {
         private const val RECENT_MAX = 24
         private const val SEARCH_MAX = 64
         private const val SEARCH = "⌕"
+        private const val RECENT_HEAD = "⟲"
+        private const val VARIANTS = " ⋯"
         private const val BACK = "←"
     }
 }

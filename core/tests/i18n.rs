@@ -35,7 +35,10 @@ use lipika_core::message::ids;
 
 use lipika_core::{Message, Translations};
 
-const ENGLISH: &str = include_str!("../../i18n/en/core.ftl");
+const ENGLISH: &str = concat!(
+    include_str!("../../i18n/en/core.ftl"),
+    include_str!("../../i18n/en/authoring.ftl")
+);
 const MESSAGE_SOURCE: &str = include_str!("../src/message.rs");
 const PSEUDO_LOCALE: &str = "en-XA";
 

@@ -98,6 +98,23 @@ def read_source(folder, problems):
         fonts = source.get(key, [])
         if not isinstance(fonts, list) or not all(isinstance(f, str) and f.lower().endswith((".ttf", ".otf")) and f in listed_paths for f in fonts):
             problems.append(f"{folder.name}/{SOURCE}: {key} must list font files of imported/, in order")
+    samples = source.get("font-samples", [])
+    if not isinstance(samples, list) or not all(isinstance(t, str) and t.strip() and len(t) <= 200 for t in samples):
+        problems.append(f"{folder.name}/{SOURCE}: font-samples must list texts of 1 to 200 characters")
+    for i, entry in enumerate(source.get("font-feature", [])):
+        where = f"{folder.name}/{SOURCE}: font-feature {i + 1}"
+        if not isinstance(entry, dict) or set(entry) - {"font", "feature", "name", "sample"}:
+            problems.append(f"{where}: only font, feature, name and sample are allowed")
+            continue
+        tag = entry.get("feature")
+        if not isinstance(tag, str) or len(tag) != 4 or not all(" " <= c <= "~" for c in tag):
+            problems.append(f"{where}: feature must be a four-letter OpenType tag")
+        for key in ("name", "sample"):
+            text = entry.get(key)
+            if not isinstance(text, str) or not text.strip() or len(text) > 200:
+                problems.append(f"{where}: {key} must be a text of 1 to 200 characters")
+        if "font" in entry and not isinstance(entry["font"], str):
+            problems.append(f"{where}: font must be a family name")
     if "style" in source and source["style"] not in ("nastaliq", "naskh"):
         problems.append(f"{folder.name}/{SOURCE}: style must be nastaliq or naskh")
     if "group" in source and source["group"] not in GROUPS:

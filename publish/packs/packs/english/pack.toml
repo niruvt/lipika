@@ -30,8 +30,9 @@
 
 id = "english"
 name = "English"
-version = 12
+version = 13
 licence = "GPL-3.0-or-later"
+font-samples = ["0123456789", "fi fl ff ffi", "Small Caps ABC", "ct st sp", "1/2 x2 H2O", "area name kick gag", "₹10 « — »"]
 
 [[imported]]
 path = "en-agreement.tsv.gz"
@@ -106,3 +107,180 @@ source = "The LaTeX Project Public License 1.3c, which the GUST Font License ref
 path = "en-bigrams.tsv.gz"
 licence = "CC0-1.0"
 source = "IndicCorp v2 (AI4Bharat, https://huggingface.co/datasets/ai4bharat/IndicCorpV2), data/en.txt, first 2,000,000 lines; adjacent word pairs (ICU word breaks), the 30,000 commonest seen at least 3 times, counted by scripts/ngrams.py"
+
+[[font-feature]]
+font = "NewComputerModern"
+feature = "cv01"
+name = "Alternative k"
+sample = "kick"
+
+[[font-feature]]
+font = "NewComputerModern"
+feature = "cv02"
+name = "Swash endings"
+sample = "area name"
+
+[[font-feature]]
+font = "NewComputerModern"
+feature = "cv07"
+name = "Devanagari-style rupee sign"
+sample = "₹10"
+
+[[font-feature]]
+font = "NewComputerModern"
+feature = "ss05"
+name = "IPA forms"
+sample = "gag"
+
+[[font-feature]]
+font = "NewComputerModern Sans"
+feature = "ss05"
+name = "IPA forms"
+sample = "gag"
+
+[[font-feature]]
+font = "NewComputerModern"
+feature = "cv03"
+name = "Cyrillic quotes and dash"
+sample = "« — »"
+
+[[font-feature]]
+font = "NewComputerModern Sans"
+feature = "cv03"
+name = "Cyrillic quotes and dash"
+sample = "« — »"
+
+[[font-feature]]
+font = "NewComputerModern"
+feature = "cv04"
+name = "Greek punctuation"
+sample = "« · »"
+
+[[font-feature]]
+font = "NewComputerModern Sans"
+feature = "cv04"
+name = "Greek punctuation"
+sample = "« · »"
+
+[[font-feature]]
+font = "NewComputerModern"
+feature = "ss06"
+name = "Open theta"
+sample = "θ"
+
+[[font-feature]]
+font = "NewComputerModern Sans"
+feature = "ss06"
+name = "Open theta"
+sample = "θ"
+
+[[font-feature]]
+font = "NewComputerModern"
+feature = "ss01"
+name = "Greek iota adscript"
+sample = "ᾈ ᾘ ᾨ"
+
+[[font-feature]]
+font = "NewComputerModern Sans"
+feature = "ss01"
+name = "Greek iota adscript"
+sample = "ᾈ ᾘ ᾨ"
+
+[[font-feature]]
+font = "NewComputerModern Sans"
+feature = "ss02"
+name = "Archaic Greek capitals (4th century BCE)"
+sample = "ΑΒΓΕΖΗΘ"
+
+[[font-feature]]
+font = "NewComputerModern Sans"
+feature = "ss03"
+name = "Archaic Greek capitals, second form"
+sample = "ΑΒΓΔΕΖ"
+
+[[font-feature]]
+font = "NewComputerModern Sans"
+feature = "ss04"
+name = "Archaic Greek capitals (6th century BCE)"
+sample = "ΑΒΓΔΕΖ"
+
+[[font-feature]]
+font = "NewComputerModern Sans"
+feature = "salt"
+name = "Greek alternates"
+sample = "ᾼ ῌ ῼ"
+
+[[font-feature]]
+feature = "onum"
+name = "Oldstyle figures"
+sample = "0123456789"
+
+[[font-feature]]
+feature = "lnum"
+name = "Lining figures"
+sample = "0123456789"
+
+[[font-feature]]
+feature = "pnum"
+name = "Proportional figures"
+sample = "1111 0101"
+
+[[font-feature]]
+feature = "tnum"
+name = "Tabular figures"
+sample = "1111 0101"
+
+[[font-feature]]
+feature = "frac"
+name = "Fractions"
+sample = "1/2 3/4"
+
+[[font-feature]]
+feature = "sups"
+name = "Superscript"
+sample = "x2 m3"
+
+[[font-feature]]
+feature = "subs"
+name = "Subscript"
+sample = "H2O"
+
+[[font-feature]]
+feature = "smcp"
+name = "Small capitals"
+sample = "Small Caps"
+
+[[font-feature]]
+feature = "c2sc"
+name = "Small capitals from capitals"
+sample = "ABC"
+
+[[font-feature]]
+feature = "zero"
+name = "Slashed zero"
+sample = "0 100"
+
+[[font-feature]]
+feature = "liga"
+name = "Ligatures"
+sample = "fi fl ff ffi"
+
+[[font-feature]]
+feature = "dlig"
+name = "Rare ligatures"
+sample = "ct st sp"
+
+[[font-feature]]
+feature = "hist"
+name = "Historical forms"
+sample = "dust best"
+
+[[font-feature]]
+feature = "cpsp"
+name = "Capital spacing"
+sample = "CAPITALS"
+
+[[font-feature]]
+feature = "case"
+name = "Case-sensitive forms"
+sample = "(A)-[B]"

@@ -30,8 +30,9 @@
 
 id = "siddham"
 name = "𑖭𑖰𑖟𑖿𑖠𑖦𑖿"
-version = 5
+version = 6
 licence = "GPL-3.0-or-later"
+font-samples = ["𑖨𑖲 𑖎𑖿𑖧𑖲 𑖎𑖲 𑖎𑖳 𑖋 𑖎𑖹 𑖕𑖾 𑖮𑖲 𑖮𑖳 𑖕𑖿𑖗 𑖨𑖿𑖧 𑖨𑖲"]
 group = "historic"
 
 [[imported]]
@@ -43,3 +44,39 @@ source = "Noto Sans Siddham 2.005 by the Noto Project Authors (https://github.co
 path = "OFL.txt"
 licence = "OFL-1.1"
 source = "https://github.com/notofonts/siddham, release NotoSansSiddham-v2.005: OFL.txt"
+
+[[font-feature]]
+font = "Noto Sans Siddham"
+feature = "ss01"
+name = "𑖄𑖎𑖯𑖨𑖭𑖿𑖧 𑖦𑖸𑖑𑖨𑖳𑖢𑖦𑖿"
+sample = "𑖨𑖲 𑖎𑖿𑖧𑖲"
+
+[[font-feature]]
+font = "Noto Sans Siddham"
+feature = "ss02"
+name = "𑖄𑖎𑖯𑖨𑖭𑖿𑖧 𑖢𑖎𑖿𑖬𑖰𑖨𑖳𑖢𑖦𑖿"
+sample = "𑖎𑖲 𑖎𑖳"
+
+[[font-feature]]
+font = "Noto Sans Siddham"
+feature = "ss03"
+name = "𑖋𑖎𑖯𑖨𑖻𑖎𑖯𑖨𑖧𑖺𑖾 𑖤𑖴𑖮𑖟𑖿𑖨𑖳𑖢𑖦𑖿"
+sample = "𑖋 𑖎𑖹"
+
+[[font-feature]]
+font = "Noto Sans Siddham"
+feature = "ss04"
+name = "𑖤𑖱𑖕𑖯𑖎𑖿𑖬𑖨𑖯𑖜𑖰"
+sample = "𑖕𑖾 𑖮𑖲 𑖮𑖳"
+
+[[font-feature]]
+font = "Noto Sans Siddham"
+feature = "ss05"
+name = "𑖨𑖿𑖧𑖎𑖯𑖨𑖕𑖿𑖗𑖎𑖯𑖨𑖧𑖺𑖾 𑖀𑖡𑖿𑖧𑖨𑖳𑖢𑖦𑖿"
+sample = "𑖕𑖿𑖗 𑖨𑖿𑖧"
+
+[[font-feature]]
+font = "Noto Sans Siddham"
+feature = "ss06"
+name = "𑖄𑖡𑖿𑖡𑖝𑖨𑖸𑖣𑖫𑖱𑖨𑖿𑖬𑖦𑖿"
+sample = "𑖨𑖲"

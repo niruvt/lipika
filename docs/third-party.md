@@ -84,7 +84,7 @@ Columns: what it is · authors · source and version · licence · where it live
 
 | Item | Authors | Source | Licence | Where | Attribution |
 |---|---|---|---|---|---|
-| PenNib (bold), recoloured; Clipboard (regular) for the keyboard's clipboard button; Handshake (regular) for the agreement key | Phosphor Icons (Helena Zhang, Tobias Fried) | phosphoricons.com | MIT | `assets/icon/` and every app icon | MIT notice in `assets/icon/phosphor-licence.txt` and `android/licences/phosphor.txt` |
+| PenNib (bold), recoloured; Clipboard (regular) for the keyboard's clipboard button; Handshake (regular) for the agreement key; ArrowRight, MagnifyingGlass, PaperPlaneRight, ArrowLineRight, ArrowLineLeft and Check (regular) for the enter key's actions; Trash (regular) for deleting | Phosphor Icons (Helena Zhang, Tobias Fried) | phosphoricons.com | MIT | `assets/icon/` and every app icon | MIT notice in `assets/icon/phosphor-licence.txt` and `android/licences/phosphor.txt` |
 
 ## Libraries and build tools
 

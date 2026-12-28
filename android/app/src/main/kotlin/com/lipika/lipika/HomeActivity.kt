@@ -176,8 +176,7 @@ class HomeActivity : LipikaActivity() {
                 if (!allOn) {
                     Prefs.setEnabled(this@HomeActivity, all.map { it.id }.toSet())
                 } else {
-                    val keep = order.firstOrNull { it.id in enabled }?.id
-                    Prefs.setEnabled(this@HomeActivity, emptySet(), keep)
+                    Prefs.setEnabled(this@HomeActivity, emptySet())
                 }
                 build()
             }
@@ -227,7 +226,7 @@ class HomeActivity : LipikaActivity() {
         row.addView(handle, LinearLayout.LayoutParams(dp(ROW_DP), dp(ROW_DP)))
         row.addView(box, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         if (pack != null) {
-            row.addView(icon(REMOVE, R.string.pack_remove, text) { confirmRemove(pack) },
+            row.addView(icon(REMOVE, R.string.delete, text) { confirmRemove(pack) },
                 LinearLayout.LayoutParams(dp(ROW_DP), dp(ROW_DP)))
         }
         var startY = 0f
@@ -343,7 +342,7 @@ class HomeActivity : LipikaActivity() {
     private fun confirmRemove(pack: InstalledPack) {
         MaterialAlertDialogBuilder(this)
             .setMessage(getString(R.string.pack_remove_question, pack.name))
-            .setPositiveButton(R.string.pack_remove) { _, _ ->
+            .setPositiveButton(R.string.delete) { _, _ ->
                 runCatching { Packs.remove(this, pack) }
                 build()
             }

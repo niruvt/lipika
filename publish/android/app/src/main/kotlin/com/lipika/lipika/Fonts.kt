@@ -49,6 +49,7 @@ class Face(
     val weight: Int,
     val italic: Boolean,
     val choosable: List<String>,
+    val features: List<String>,
     val onByDefault: Set<String>,
     val names: Map<String, String>,
     val samples: Map<String, String>,
@@ -276,6 +277,14 @@ object Fonts {
     private const val PREFIX = "font."
     private const val MAX_BYTES = 32L * 1024 * 1024
     private val infoCache = HashMap<String, JSONObject?>()
+    private val GENERIC_NAMES = mapOf("serif" to "serif", "sans" to "sans-serif", "mono" to "monospace")
+    private val GENERIC_STYLES = listOf(
+        Triple("Regular", Typeface.NORMAL, Family.REGULAR),
+        Triple("Italic", Typeface.ITALIC, Family.REGULAR),
+        Triple("Bold", Typeface.BOLD, BOLD),
+        Triple("Bold Italic", Typeface.BOLD_ITALIC, BOLD),
+    )
+    private const val BOLD = 700
 
     fun scriptTarget(script: String) = "script:$script"
 
@@ -297,6 +306,7 @@ object Fonts {
             json.getInt("weight"),
             json.getBoolean("italic"),
             strings(json, "choosable"),
+            strings(json, "features"),
             strings(json, "on_by_default").toSet(),
             map(json.optJSONObject("names")),
             map(json.optJSONObject("samples")),
@@ -334,31 +344,18 @@ object Fonts {
         json.getString("family") to face(json, file) { Typeface.createFromFile(file) }
     }
 
-    private fun generic(context: Context): List<Family> = listOf(
-        "default" to Typeface.DEFAULT,
+    private fun generic(): List<Family> = listOf(
         "serif" to Typeface.SERIF,
         "sans" to Typeface.SANS_SERIF,
         "mono" to Typeface.MONOSPACE,
     ).map { (id, base) ->
-        val name = context.getString(
-            when (id) {
-                "serif" -> R.string.font_generic_serif
-                "sans" -> R.string.font_generic_sans
-                "mono" -> R.string.font_generic_mono
-                else -> R.string.font_generic_default
-            },
-        )
-        val styles = listOf(
-            Triple(R.string.font_style_regular, Typeface.NORMAL, 400),
-            Triple(R.string.font_style_italic, Typeface.ITALIC, 400),
-            Triple(R.string.font_style_bold, Typeface.BOLD, 700),
-            Triple(R.string.font_style_bold_italic, Typeface.BOLD_ITALIC, 700),
-        )
-        val faces = styles.map { (label, style, weight) ->
+        val name = GENERIC_NAMES.getValue(id)
+        val faces = GENERIC_STYLES.map { (label, style, weight) ->
             Face(
-                context.getString(label),
+                label,
                 weight,
                 style == Typeface.ITALIC || style == Typeface.BOLD_ITALIC,
+                emptyList(),
                 emptyList(),
                 emptySet(),
                 emptyMap(),
@@ -386,16 +383,22 @@ object Fonts {
         if (target == MATH) {
             return mathFamilies(context) + group("user:$target", true, fileFaces(userFiles(context, target)))
         }
-        val out = ArrayList(generic(context))
+        val out = ArrayList(generic())
         for (pack in Packs.installed(context)) {
-            if (pack.fonts.isEmpty()) continue
-            val own = layouts.filter { it.pack == pack.id }
-            val fits = own.any { scriptTarget(it.script) == target || languageTarget(it.id) == target }
-            if (!fits) continue
+            if (pack.fonts.isEmpty() || !fits(pack, target, layouts)) continue
             out.addAll(group(pack.id, false, fileFaces(pack.fonts.map { File(Packs.dir(context, pack.id), it) })))
         }
         out.addAll(group("user:$target", true, fileFaces(userFiles(context, target))))
         return out
+    }
+
+    private fun fits(pack: InstalledPack, target: String, layouts: List<LayoutInfo>): Boolean =
+        layouts.filter { it.pack == pack.id }.any { scriptTarget(it.script) == target || languageTarget(it.id) == target }
+
+    fun featureTexts(context: Context, target: String, layouts: List<LayoutInfo>): Pair<List<FontFeature>, List<String>> {
+        if (target == MATH) return emptyList<FontFeature>() to emptyList()
+        val packs = Packs.installed(context).filter { fits(it, target, layouts) }
+        return packs.flatMap { it.fontFeatures } to packs.flatMap { it.fontSamples }.distinct()
     }
 
     private fun userFiles(context: Context, target: String): List<File> =
@@ -463,7 +466,7 @@ object Fonts {
     }
 
     private fun pick(face: Face, features: Map<String, Boolean>, axes: Map<String, Float>): FontPick {
-        val chosen = features.filterKeys { it in face.choosable }
+        val chosen = features.filterKeys { it in face.choosable || it in face.features }
         val settings = chosen.entries.sortedBy { it.key }.joinToString(", ") { "'${it.key}' ${if (it.value) 1 else 0}" }
         val known = face.axes.map { it.tag }.toSet()
         val variation = axes.filterKeys { it in known }.entries.joinToString(", ") { "'${it.key}' ${it.value}" }

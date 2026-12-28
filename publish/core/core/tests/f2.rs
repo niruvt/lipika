@@ -116,3 +116,33 @@ fn a_newer_format_asks_for_an_app_update() {
         "{errors:?}"
     );
 }
+
+#[test]
+fn font_features_come_from_the_manifest() {
+    let layout = layout();
+    let base = manifest_with(&layout, "notice", "1")
+        .replace("format = 1", "format = 1\nfont_samples = [\"क्क क्र\"]");
+    let given = [("layout.toml", layout.as_bytes()), ("future.bin", FUTURE)];
+    let good = format!("{base}\n[[font_feature]]\nfont = \"Mukta\"\nfeature = \"ss02\"\nname = \"अखंड जोडाक्षरे\"\nsample = \"क्क त्र\"\n\n[[font_feature]]\nfeature = \"onum\"\nname = \"Oldstyle figures\"\nsample = \"0123\"\n");
+    let pack = check_pack(
+        good.as_bytes(),
+        &sign(&SECRET, good.as_bytes()),
+        &given,
+        &[public_key(&SECRET)],
+    )
+    .expect("pack installs");
+    assert_eq!(pack.font_samples, ["क्क क्र"]);
+    assert_eq!(pack.font_features.len(), 2);
+    assert_eq!(pack.font_features[0].font, "Mukta");
+    assert_eq!(pack.font_features[0].name, "अखंड जोडाक्षरे");
+    assert_eq!(pack.font_features[1].font, "");
+    let bad = format!("{base}\n[[font_feature]]\nfeature = \"stylistic\"\nname = \"\"\nsample = \"x\"\nextra = 1\n");
+    let errors = check_pack(
+        bad.as_bytes(),
+        &sign(&SECRET, bad.as_bytes()),
+        &given,
+        &[public_key(&SECRET)],
+    )
+    .expect_err("refused");
+    assert!(errors.len() >= 3, "{errors:?}");
+}

@@ -53,7 +53,11 @@ class InstalledPack(
     val defaultFonts: List<String> = emptyList(),
     val style: String = "",
     val fallbackFonts: List<String> = emptyList(),
+    val fontFeatures: List<FontFeature> = emptyList(),
+    val fontSamples: List<String> = emptyList(),
 )
+
+class FontFeature(val font: String, val feature: String, val name: String, val sample: String)
 
 sealed class PackCheck {
     class Accepted(val pack: JSONObject, val files: Map<String, ByteArray>, val size: Long) : PackCheck()
@@ -108,6 +112,12 @@ object Packs {
                     root.optJSONArray("default_font")?.let { list -> (0 until list.length()).map { list.getString(it) } }.orEmpty(),
                     root.optString("style"),
                     root.optJSONArray("fallback_font")?.let { list -> (0 until list.length()).map { list.getString(it) } }.orEmpty(),
+                    root.optJSONArray("font_feature")?.let { list ->
+                        (0 until list.length()).map { list.getJSONObject(it) }.map {
+                            FontFeature(it.optString("font"), it.getString("feature"), it.getString("name"), it.getString("sample"))
+                        }
+                    }.orEmpty(),
+                    root.optJSONArray("font_samples")?.let { list -> (0 until list.length()).map { list.getString(it) } }.orEmpty(),
                 )
             }.getOrNull()
         }

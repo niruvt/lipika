@@ -137,6 +137,8 @@ def stage(packs_dir, out_dir, community=False):
             lines.append("fallback_font = [" + ", ".join(quote(n) for n in source["fallback-font"]) + "]")
         if source.get("default-font"):
             lines.append("default_font = [" + ", ".join(quote(n) for n in source["default-font"]) + "]")
+        if source.get("font-samples"):
+            lines.append("font_samples = [" + ", ".join(quote(n) for n in source["font-samples"]) + "]")
         for name in sorted(files):
             path, licence = files[name]
             data = path.read_bytes()
@@ -148,6 +150,15 @@ def stage(packs_dir, out_dir, community=False):
                 f"role = {quote(roles[name])}",
                 f"sha256 = {quote(hashlib.sha256(data).hexdigest())}",
                 f"licence = {quote(licence)}",
+            ]
+        for entry in source.get("font-feature", []):
+            lines += ["", "[[font_feature]]"]
+            if entry.get("font"):
+                lines.append(f"font = {quote(entry['font'])}")
+            lines += [
+                f"feature = {quote(entry['feature'])}",
+                f"name = {quote(entry['name'])}",
+                f"sample = {quote(entry['sample'])}",
             ]
         (target / "pack.toml").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (Path(out_dir) / "groups.json").write_text(json.dumps(groups, sort_keys=True) + "\n", encoding="utf-8")

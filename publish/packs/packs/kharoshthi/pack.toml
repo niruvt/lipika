@@ -30,8 +30,9 @@
 
 id = "kharoshthi"
 name = "𐨑𐨪𐨆𐨮𐨿𐨛𐨁"
-version = 4
+version = 5
 licence = "GPL-3.0-or-later"
+font-samples = ["𐨡𐨅 𐨐𐨿𐨡𐨅"]
 group = "historic"
 
 [[imported]]
@@ -43,3 +44,9 @@ source = "Noto Sans Kharoshthi 2.004 by the Noto Project Authors (https://github
 path = "OFL.txt"
 licence = "OFL-1.1"
 source = "https://github.com/notofonts/kharoshthi, release NotoSansKharoshthi-v2.004: OFL.txt"
+
+[[font-feature]]
+font = "Noto Sans Kharoshthi"
+feature = "ss01"
+name = "𐨡𐨅𐨐𐨌𐨪𐨯𐨿𐨩 𐨯𐨎𐨩𐨂𐨐𐨿𐨟𐨪𐨂𐨌𐨤𐨨𐨿"
+sample = "𐨡𐨅 𐨐𐨿𐨡𐨅"

@@ -31,17 +31,24 @@
 package com.lipika.lipika
 
 import android.graphics.drawable.GradientDrawable
+import android.icu.text.MeasureFormat
+import android.icu.util.Measure
+import android.icu.util.MeasureUnit
+import android.os.Build
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.Button
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.PopupMenu
 import android.widget.PopupWindow
 import android.widget.TextView
+import java.util.Locale
 
 class ClipPanel(private val anchor: View, private val host: KeyboardView.Host) {
 
@@ -57,13 +64,17 @@ class ClipPanel(private val anchor: View, private val host: KeyboardView.Host) {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(pad, 0, 0, 0)
         }
-        header.addView(TextView(themed).apply {
-            setText(R.string.clipboard_title)
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        })
+        val ink = TextView(themed).currentTextColor
+        header.addView(ImageView(themed).apply {
+            setImageResource(R.drawable.ic_bar_clipboard)
+            setColorFilter(ink)
+        }, LinearLayout.LayoutParams((ICON_DP * density).toInt(), (ICON_DP * density).toInt()))
+        header.addView(View(themed), LinearLayout.LayoutParams(0, 1, 1f))
         val list = ListView(themed)
-        header.addView(Button(themed, null, android.R.attr.borderlessButtonStyle).apply {
-            setText(R.string.clipboard_clear_all)
+        header.addView(ImageButton(themed, null, android.R.attr.borderlessButtonStyle).apply {
+            setImageResource(R.drawable.ic_delete)
+            setColorFilter(ink)
+            contentDescription = context.getString(R.string.delete)
             setOnClickListener {
                 Clipboard.clear(context)
                 refill(list, popup)
@@ -107,14 +118,14 @@ class ClipPanel(private val anchor: View, private val host: KeyboardView.Host) {
             val menu = PopupMenu(themed, row)
             val now = System.currentTimeMillis()
             val choices = listOf(
-                R.string.clipboard_pin_day to now + Clipboard.DAY_MS,
-                R.string.clipboard_pin_week to now + 7 * Clipboard.DAY_MS,
-                R.string.clipboard_pin_month to now + 30 * Clipboard.DAY_MS,
-                R.string.clipboard_pin_forever to Clipboard.FOREVER,
+                PIN + span(HOURS, 24) to now + Clipboard.DAY_MS,
+                PIN + span(DAYS, 7) to now + 7 * Clipboard.DAY_MS,
+                PIN + span(DAYS, 30) to now + 30 * Clipboard.DAY_MS,
+                PIN + FOREVER to Clipboard.FOREVER,
             )
             choices.forEachIndexed { i, (label, _) -> menu.menu.add(0, i, i, label) }
             if (clip.pinned) menu.menu.add(0, UNPIN, choices.size, R.string.clipboard_unpin)
-            menu.menu.add(0, DELETE, choices.size + 1, R.string.clipboard_delete)
+            menu.menu.add(0, DELETE, choices.size + 1, R.string.delete)
             menu.setOnMenuItemClickListener { item ->
                 when (item.itemId) {
                     UNPIN -> Clipboard.pin(context, clip, 0L)
@@ -129,7 +140,19 @@ class ClipPanel(private val anchor: View, private val host: KeyboardView.Host) {
         }
     }
 
+    private fun span(unit: Int, count: Int): String {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            val measure = if (unit == HOURS) MeasureUnit.HOUR else MeasureUnit.DAY
+            return MeasureFormat.getInstance(Locale.getDefault(), MeasureFormat.FormatWidth.WIDE).format(Measure(count, measure))
+        }
+        return "$count ${if (unit == HOURS) "h" else "d"}"
+    }
+
     companion object {
+        private const val ICON_DP = 24f
+        private const val HOURS = 0
+        private const val DAYS = 1
+        private const val FOREVER = "∞"
         private const val PAD_DP = 16f
         private const val MAX_LINES = 2
         private const val UNPIN = 100

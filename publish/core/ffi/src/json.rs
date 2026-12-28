@@ -289,6 +289,8 @@ pub fn pack(p: &Pack) -> Value {
         "default_font": p.default_font,
         "style": p.style,
         "fallback_font": p.fallback_font,
+        "font_feature": p.font_features.iter().map(|f| json!({ "font": f.font, "feature": f.feature, "name": f.name, "sample": f.sample })).collect::<Vec<Value>>(),
+        "font_samples": p.font_samples,
     })
 }
 

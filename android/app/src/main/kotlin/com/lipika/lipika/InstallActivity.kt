@@ -177,7 +177,7 @@ class InstallActivity : LipikaActivity() {
         MaterialAlertDialogBuilder(this)
             .setMessage(R.string.pack_delete_download)
             .setView(body)
-            .setPositiveButton(R.string.pack_delete) { _, _ ->
+            .setPositiveButton(R.string.delete) { _, _ ->
                 if (remember.isChecked) {
                     Prefs.setDeleteChoice(this, Prefs.DELETE)
                 }

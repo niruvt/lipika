@@ -41,7 +41,10 @@ use crate::message::Message;
 
 pub const SOURCE_LOCALE: &str = "en";
 
-const ENGLISH: &str = include_str!("../../i18n/en/core.ftl");
+const ENGLISH: &str = concat!(
+    include_str!("../../i18n/en/core.ftl"),
+    include_str!("../../i18n/en/authoring.ftl")
+);
 
 pub struct Translations {
     bundles: BTreeMap<String, FluentBundle<FluentResource>>,
