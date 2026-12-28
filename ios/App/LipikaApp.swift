@@ -29,6 +29,7 @@
 // License, version 3 or (at your option) any later version, as stated above.
 
 import SwiftUI
+import UIKit
 
 @main
 struct LipikaApp: App {
