@@ -80,10 +80,25 @@ jobs:
           app=io.github.lipika_keyboard.lipika
           code="$(sed -n 's/^CurrentVersionCode: //p' "metadata/$app.yml")"
           fdroid build --verbose --no-tarball "$app:$code" 2>&1 | tee "$RUNNER_TEMP/build.log"
+          echo "app=$app" >> "$GITHUB_ENV"
+          echo "code=$code" >> "$GITHUB_ENV"
+
+      - name: Compare with our signed APK
+        run: |
+          set -o pipefail
+          data="$RUNNER_TEMP/fdroiddata"
+          version="$(sed -n 's/^CurrentVersion: //p' "$data/metadata/$app.yml")"
+          url="$(sed -n 's/^Binaries: //p' "$data/metadata/$app.yml" | sed "s/%v/$version/g")"
+          curl -sSfL -o "$RUNNER_TEMP/ours.apk" "$url"
+          built="$data/unsigned/${app}_${code}.apk"
+          ls -l "$built" "$RUNNER_TEMP/ours.apk"
+          command -v apksigcopier > /dev/null || pip3 install --break-system-packages apksigcopier > /dev/null 2>&1 || pip3 install apksigcopier > /dev/null
+          apksigcopier compare "$RUNNER_TEMP/ours.apk" --unsigned "$built" 2>&1 | tee "$RUNNER_TEMP/compare.log"
+          echo "The F-Droid build of $app $version matches our signed APK."
 
       - name: Failure summary
         if: failure()
         run: |
-          s="$( (grep -i 'srclib' "$RUNNER_TEMP/build.log" | head -n 25; echo ----; tail -c 2200 "$RUNNER_TEMP/build.log") 2>/dev/null || echo 'no build log')"
+          s="$( (cat "$RUNNER_TEMP/compare.log" 2>/dev/null; grep -i 'srclib' "$RUNNER_TEMP/build.log" | head -n 25; echo ----; tail -c 2200 "$RUNNER_TEMP/build.log") 2>/dev/null || echo 'no build log')"
           s="${s//'%'/'%25'}"; s="${s//$'\n'/'%0A'}"
           echo "::error title=failure-summary::$s"

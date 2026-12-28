@@ -53,7 +53,7 @@ Builds:
       - lipika
     srclibs:
       - lipika-core@v0.1.0
-      - lipika-packs@02bc1e5016e59909334f1dfef712684af4a42f3c
+      - lipika-packs@b1e65617c868ee1d0823141b685f1fb84d1d1798
     rm:
       - gradle/wrapper/gradle-wrapper.jar
     scanignore:

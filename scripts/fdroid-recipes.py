@@ -112,12 +112,12 @@ CurrentVersionCode: {version_code}
 """
 
 
-def main(out, packs_commit, key):
+def main(out, packs_commit, key, packs=None):
     header = "\n".join(("# " + line).rstrip() for line in (ROOT / "scripts/licence-header.txt").read_text(encoding="utf-8").rstrip("\n").split("\n")) + "\n"
     version = prop("lipika.versionName")
     core = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     core = re.search(r'^version = "([^"]+)"', core, re.M).group(1)
-    bundles = json.loads(subprocess.run([sys.executable, "-I", str(ROOT / "scripts/pack-build.py"), "bundles", str(ROOT / "packs")],
+    bundles = json.loads(subprocess.run([sys.executable, "-I", str(ROOT / "scripts/pack-build.py"), "bundles", packs or str(ROOT / "packs")],
                                         check=True, capture_output=True, text=True).stdout)
     apps = [(PLAIN, "lipika", "lipika", "lipika", code(version))]
     apps += [(b["app_id"], b["app_name"], flavour(b["id"]), f"lipika-{b['id']}", code(version, b["version"])) for b in bundles]
@@ -129,4 +129,4 @@ def main(out, packs_commit, key):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])

@@ -462,4 +462,5 @@ User answers (26 Dec 2026): Sanskrit adjectives (the -शील ones) never shor
 ## Release frozen for F-Droid (28 Dec 2026, user)
 
 The core and Android release jobs no longer republish the 0.1.0 placeholder: `v0.1.0` stays at the commit of its last republish (Android 4641952 with core 46c6923), and any later release needs a raised version. The F-Droid recipes are refreshed against that tag (packs at the Android tag's `packs-commit`). iOS keeps its placeholder for now.
+- Recipes refreshed at the frozen pins: Android `v0.1.0` (4641952), core `v0.1.0` (46c6923), packs b1e65617 (the Android tag's `packs-commit`). `fdroid-recipes.py` takes an optional packs folder, so bundle version codes come from the packs at the pinned commit. The F-Droid CI job now also compares its unsigned build with our signed APK from the release (`apksigcopier compare`).
 
