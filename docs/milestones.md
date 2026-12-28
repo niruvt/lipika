@@ -108,7 +108,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | DG1 | Smart diacritics: no invalid or invisible stacked marks (ं twice, two vowel signs, stray nukta …) in any script, by Unicode's rules with HarfBuzz as the test oracle (see "Milestone DG1") | "Milestone DG1" below; §6 | study report; oracle tests; on device | done |
 | IN1 | Inflection screen for Marathi; back arrows; roots-only dictionary (see "Milestone IN1") | "Milestone IN1" below; §7.1, §9.1a | tests; on device | done |
 | ML1 | Malayalam spelling styles, RIT fonts, IndicCorp word list (see "Milestone ML1") | "Milestone ML1" below; §9.1b | tests; on device | done |
-| MO1 | Morphology in the core, data in the packs (see "Milestone MO1") | "Milestone MO1" below; §9.1c | tests; user's sample review | in progress |
+| MO1 | Morphology in the core, data in the packs (see "Milestone MO1") | "Milestone MO1" below; §9.1c | tests; user's sample review | done |
 | TR1 | Translations of the app's own texts (settings, panels, dialogs) into the languages lipika supports, once every screen is final (see "Milestone TR1") | "Milestone TR1" below; §10 | translations present; native review | todo |
 | R2 | F-Droid ready: plain and bundle apps buildable by F-Droid from source (see "Milestone R2") | "Milestone R2" below | F-Droid recipe builds in CI; user submits | todo |
 | R3 | More ABIs: armeabi-v7a and x86_64 besides arm64-v8a (see "Milestone R3") | "Milestone R3" below | CI | done |
@@ -785,7 +785,7 @@ Status: done
 
 ## Milestone MO1: morphology in the core, data in the packs (user decision, 26 Dec 2026)
 
-Status: in progress (analyser, Marathi data, learning, root-based next words and corpus reduction done; Marathi pairs rebuilt by root; stems reviewed by the user and checked again, 283 entries)
+Status: done (analyser, Marathi data, learning, root-based next words and corpus reduction; Marathi pairs rebuilt by root; stems reviewed by the user and checked again, 283 entries)
 
 Goal: a language-neutral analyser in the core, fed by lists in each pack's TOML, so the work done for Marathi extends to other languages without code.
 1. **Data (TOML, per pack):** paradigm classes, each a list of endings with the stem change they need (strip / add), the obliques and stacking suffixes already in `[inflection]`, a verb class (stem + त, तो, तात, ला, ली, ले, लेला, णार, ायला, ताना, …), and each root's class in the word list. Sources: Apertium Marathi (lexicon from LTRC IIIT Hyderabad, GPL; check its licence files), mr-mtld's lemma table (504 base words, GPL-3.0+) as acceptance tests and for spoken forms.
@@ -864,7 +864,7 @@ Status: done
 
 ## Milestone MW1: Marathi word fixes and noun genders (next; user decision, 26 Dec 2026)
 
-Status: in progress (word fixes in scripts/mr-fixes.py applied to the word list, pairs and agreement data; genders.tsv in the pack; ऍ array removed; tests in mw1.rs and ag1.rs)
+Status: done (word fixes in scripts/mr-fixes.py applied to the word list, pairs and agreement data; genders.tsv in the pack; ऍ array removed; tests in mw1.rs and ag1.rs)
 
 1. **ॲ, never ऍ.** The Marathi keyboard types ॲ (U+0972), but `mr-roots.dic.gz` spells the same vowel three other ways: ऍ (U+090D, 118 entries), अ + ZWJ + ॅ (55) and अ + ॅ (1). None of its entries has ॲ, so these words are not matched as the user types them. Change all three to ॲ and drop the doubles this makes (157 entries stay). Do the same in `mr-bigrams.tsv.gz`, and in the scripts that build both files, so that a rebuild keeps it.
 2. **ऍ leaves the keyboard.** In `packs/marathi/layout.toml` the ॅ key's array holds only ऍ (element 6). Remove it, so the key has no array. This replaces item 2 of the missing-letters step for Marathi; Hindi is not changed.
