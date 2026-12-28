@@ -84,7 +84,7 @@ jobs:
     name: IPA
     needs: check
     if: github.repository == 'lipika-keyboard/ios' || github.event_name == 'workflow_dispatch'
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     permissions:
       contents: write
     defaults:
