@@ -111,7 +111,7 @@ The table is named after the layout's id. Each entry of `main` and `symbols` put
 | `main_slots` | | A different position and width for a slot in portrait: `{ "36" = { x = 0.221, w = 0.116 } }` |
 | `main_rows` | | Which rows of the grid to use, counted from 0. Leave rows out when a script has few letters. |
 | `wheel_scale` | | Makes every wheel of the layout larger or smaller. The default is 1. کٲشُر (Kashur) uses 1.15, because its letters are tall. |
-| `label_radius` | | How far out on its slice each letter of the wheel sits, as a share of the wheel's radius. The default, 0.59, is the middle of the slice, which leaves letters the most room. A letter that would leave the screen moves inward along its slice, only as far as needed. |
+| `label_radius` | | How far out the letters of a wheel may sit, as a share of its radius. The default is 0.9. Each letter moves inward from there until all of it stays clear of the wheel's rim and on the screen. |
 
 `[wheel.<layout id>]` adjusts wheels:
 

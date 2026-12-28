@@ -113,7 +113,9 @@ Geometry belongs to the active layout, so send it again for each layout and scre
 
 The radius is `chakra_scale` times the median height of the keys, so a wheel shrinks and grows with its keyboard. The Android app chooses the scale so that the radius is 0.364 times the height of all the keys together, on every layout and at every size. A language pack can enlarge or shrink that with `wheel_scale`. Its `letter_reach` is 0.44.
 
-A wheel opens at the finger. If one of its letters would fall outside `keyboard_rect`, the engine moves it to the opposite side: from the top edge to the bottom, from the left edge to the right. Each key's wheel therefore always opens in the same place. Draw it at the centre given in the [state](#state). The finger's direction is measured from where it came down, wherever the wheel is.
+A wheel opens at the finger. If one of its letters would fall outside `keyboard_rect`, the engine moves it to the opposite side: from the top edge to the bottom, from the left edge to the right. Each key's wheel therefore always opens in the same place. A layout with `moved_wheel = "centre"` opens such wheels in the middle of the keyboard instead. Draw the wheel at the centre given in the [state](#state).
+
+The finger's direction is measured from where it came down. Once the finger is inside a wheel that has moved, it is measured from the wheel's centre, so the finger picks the letter it is on.
 
 `SetWheel` is optional. It turns the wheel (`start_angle`, in degrees clockwise from the top, with exceptions `per_key`), says which element Ctrl+arrow picks (`compass`), and names keys whose empty elements give their space to their neighbours (`share_empty`).
 

@@ -112,6 +112,7 @@ The parser is strict. An unknown field is an error, and so is a reference to som
 | `backspace` | | A [backspace mode](engine.md#backspace). Left out, it follows from the script. |
 | `virama` | | `"visible"` if the script always shows its virama instead of joining consonants, as in தமிழ் (Tamil) |
 | `swipe_allowed` | | `true` to allow swipe typing. While the user has it on, wheels are off, because both use the same gesture. |
+| `moved_wheel` | | `"centre"` opens the wheels of keys near the edge in the middle of the keyboard. Left out, they open at the opposite side. |
 | `word_sources` | | Word lists, as `{ file, format, role }`. See [Data files](data-files.md#word-lists). |
 | `conversion` | | `{ engine, sources }`, for languages typed by their reading. See [Data files](data-files.md#conversion-tables). |
 
@@ -379,8 +380,9 @@ A word source with the role [`agreement`](data-files.md#grammar) gives the value
 | `split_agents` | Words that act like that only with a perfective verb, such as मी |
 | `postpositions` | Words that take the noun before them out of the running as subject, such as को |
 | `nonfinal` | Pairs of endings: the first becomes the second in every changed word but the last. हिंदी (Hindi) has `["ीं", "ी"]`, for गई थीं. |
+| `fixed_before` | Beginnings of words. An agreeing word right before one of them stays as it is, as in खेळू लागला. |
 | `breaks` | Words that end the clause. Punctuation and line breaks always do. |
-| `order` | `"sov"`, the default, changes the agreeing words after the last noun. `"svo"` changes only the first one after the subject. |
+| `order` | `"sov"`, the default, changes the agreeing words after the last noun. `"svo"` changes only the first one after the word, and only if no other noun comes before it. |
 
 Before the word, up to four agreeing words in a row are changed. After it, the predicate changes only if the word is the subject, or the object when there is an agent.
 
