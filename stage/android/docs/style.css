@@ -124,3 +124,30 @@ html[lang="ja"] h1 { line-height: 1.3; }
 
 .whole { white-space: nowrap; }
 .legal { max-width: 840px; margin: 48px auto 0; padding: 20px 24px 40px; font-size: 0.85em; text-align: center; }
+
+.box { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 1.25rem 1.5rem .5rem; margin-bottom: 1.5rem; }
+.steps { padding-left: 2.1rem; }
+.steps > li { margin-bottom: 1.5rem; }
+.steps > li::marker { font-weight: 600; color: var(--accent); }
+.see { color: var(--soft); }
+.copyline { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.copyline code { overflow-wrap: anywhere; user-select: all; background: var(--paper); border-radius: 6px; padding: .3rem .6rem; }
+.copy { font: inherit; font-weight: 600; background: var(--accent); color: var(--on-accent); border: 0; border-radius: 2rem; padding: .3rem 1.2rem; cursor: pointer; }
+.copy[hidden] { display: none; }
+.copy:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.drawing { margin: 0 0 1rem; }
+.drawing figcaption { color: var(--soft); font-size: .9em; margin-top: .4rem; }
+.screen { max-width: 20rem; background: var(--paper); border: 2px solid var(--line); border-radius: 16px; padding: .75rem; font-size: .95rem; line-height: 1.4; }
+.screen.wide { max-width: 32rem; border-radius: 8px; }
+.screen p { font-weight: 600; text-align: center; margin: 0 0 .5rem; }
+.screen ul { list-style: none; margin: 0; padding: 0; }
+.screen li { background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: .4rem .7rem; margin: 0 0 .3rem; }
+.screen .head { background: none; border-color: transparent; color: var(--soft); padding-bottom: 0; }
+.screen .tap { border: 2px solid var(--accent); font-weight: 600; }
+.screen .tap b { float: right; background: var(--accent); color: var(--on-accent); border-radius: 1rem; padding: 0 .55rem; }
+.screen .panes { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .5rem 1rem; }
+.screen .keys { display: flex; gap: .4rem; margin: .5rem 0 0; }
+.screen .keys span { background: var(--page); border: 1px solid var(--line); border-radius: 6px; padding: .3rem .7rem; }
+.screen .keys .tap { border: 2px solid var(--accent); }
+.screen .keys .space { flex: 1; }
+main .actions { margin-bottom: 1rem; }
