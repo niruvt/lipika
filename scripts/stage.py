@@ -103,6 +103,7 @@ TREES = {
         ("ios/Keyboard", "Keyboard"),
         ("ios/Shared", "Shared"),
         ("ios/scripts", "scripts"),
+        ("assets/icon/lipika-icon.png", "App/Assets.xcassets/AppIcon.appiconset/lipika-icon.png"),
         ("android/app/src/main/assets/shell/hive.toml", "Resources/hive.toml"),
         ("COPYING", "COPYING"),
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
