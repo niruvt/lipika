@@ -97,6 +97,16 @@ TREES = {
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
     ],
+    "ios": [
+        ("ios/project.yml", "project.yml"),
+        ("ios/App", "App"),
+        ("ios/Keyboard", "Keyboard"),
+        ("ios/Shared", "Shared"),
+        ("ios/scripts", "scripts"),
+        ("android/app/src/main/assets/shell/hive.toml", "Resources/hive.toml"),
+        ("COPYING", "COPYING"),
+        ("scripts/licence-header.txt", "scripts/licence-header.txt"),
+    ],
 }
 LEFT_OUT = re.compile(r"(^|/)README\.md$|^app/src/test/|^app/test\.gradle\.kts$")
 REWRITES = {
@@ -117,6 +127,7 @@ STAGED_WORKFLOWS = {
     "android": "ci.yml",
     "packs": "packs.yml",
     "builder": "pages.yml",
+    "ios": "ci.yml",
 }
 
 

@@ -931,6 +931,17 @@ Goal: F-Droid builds each app from source, finds it identical to ours and publis
 10. **Releases kept:** the last three releases stay on the release page (F-Droid downloads our APK to compare, possibly days after a release); tags never move. Version numbering is the other session's decision.
 
 
+## Milestones I0–I5: iOS (user request, 28 Dec 2026; design in `docs/ios.md`)
+
+| # | Milestone | Status |
+| --- | --- | --- |
+| I0 | Pipeline (`ios/`, `stage/ios/`, public `lipika-keyboard/ios` CI, unsigned `.ipa`, AltStore source, weekly rebuild) and a first keyboard that types on each layout's main screen | in progress |
+| I1 | Key geometry and wheel labels into the core (`lp_render`), Android moved onto it | todo |
+| I2 | Keyboard parity with Android | todo |
+| I3 | Containing app parity (packs, settings, fonts, themes, translations) | todo |
+| I4 | Memory per pack in the extension | todo |
+| I5 | Guide page "Try lipika on iPhone" and tester checklist | todo |
+
 ## Milestone R3: more ABIs (user decision, 24 Dec 2026)
 
 1. Build the core for `armeabi-v7a` and `x86_64` besides `arm64-v8a` (cargo-ndk targets, `abiFilters`).

@@ -286,7 +286,7 @@ jobs:
           client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: android
+          repositories: android,ios
 
       - name: Tell the app about changed bundles
         env:
@@ -297,3 +297,5 @@ jobs:
           gh api -X POST "repos/$owner/android/dispatches" \
             -f event_type=packs-release -f "client_payload[commit]=$GITHUB_SHA" -f "client_payload[bundles]=$CHANGED"
           echo "sent packs-release $GITHUB_SHA ($CHANGED) to $owner/android"
+          gh api -X POST "repos/$owner/ios/dispatches" -f event_type=packs-release -f "client_payload[commit]=$GITHUB_SHA" \
+            && echo "sent packs-release $GITHUB_SHA to $owner/ios" || echo "could not tell $owner/ios"
