@@ -49,7 +49,7 @@ Written 28 Dec 2026 at the user's request. The goal: an iOS shell that feels alm
 
 Every Apple-signed route (App Store, TestFlight, EU alternative marketplaces, EU web distribution) needs a member of the Apple Developer Program with a verified legal identity and, outside the App Store, Apple's notarization. That cannot be lipika's anonymous maintainer. So:
 
-1. **The bots build an unsigned `.ipa`** on every passing push (the same republished `0.1.0` rule as Android) and also once a week even without changes, so a new Xcode or iOS SDK that breaks the build is noticed within a week. The weekly run is what keeps lipika "always ready".
+1. **The bots build an unsigned `.ipa`** on every passing push and also once a week even without changes, so a new Xcode or iOS SDK that breaks the build is noticed within a week. The weekly run is what keeps lipika "always ready". A build is released only when `MARKETING_VERSION` has been raised, as for the core and Android (28 Dec 2026).
 2. **Testers sign it themselves** with SideStore, AltStore Classic or Sideloadly and their own free Apple ID. Apple limits such apps to seven days and three apps at once; SideStore and AltStore refresh the signature by themselves every week. The seven-day key belongs to each tester, not to lipika, so no bot can hand out a ready-signed build to strangers; it does not need to.
 3. **An AltStore source** (`source.json`, the format SideStore also reads) is attached to every release. A tester adds its URL once and gets every new build as an update.
 4. **A guide page**, "Try lipika on iPhone", explains the steps, the limits and what to report.

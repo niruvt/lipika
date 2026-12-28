@@ -465,3 +465,6 @@ The core and Android release jobs no longer republish the 0.1.0 placeholder: `v0
 - Recipes refreshed at the frozen pins: Android `v0.1.0` (4641952), core `v0.1.0` (46c6923), packs b1e65617 (the Android tag's `packs-commit`). `fdroid-recipes.py` takes an optional packs folder, so bundle version codes come from the packs at the pinned commit. The F-Droid CI job now also compares its unsigned build with our signed APK from the release (`apksigcopier compare`).
 - F-Droid asks for full commit hashes, not tags: the recipes pin Android 4641952080f19fe3c815ca832dc596d0799e415a and core 46c69232f42d30d75694df2c5cb170e0cb7ea822; `fdroid-recipes.py` now takes both (and the packs folder) as arguments.
 
+## iOS versions rise too (28 Dec 2026, user)
+
+iOS loses its exception and follows the same release rule as the core and Android: a release needs a raised version (`MARKETING_VERSION` in `ios/project.yml`), its tag never moves, and nothing is republished in place. This replaces "iOS keeps its placeholder for now" above. One reason: SideStore compares only the version number, so it never offers a new build that is still called 0.1.0. Open: the iOS release job still has its `PLACEHOLDER` branch, which republishes 0.1.0 until it is removed; the iOS README and the iPhone guide then drop their note that SideStore does not announce new builds.
