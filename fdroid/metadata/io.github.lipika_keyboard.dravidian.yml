@@ -45,14 +45,14 @@ Binaries: https://github.com/lipika-keyboard/android/releases/download/v%v/lipik
 Builds:
   - versionName: 0.1.0
     versionCode: 10003080
-    commit: v0.1.0
+    commit: 4641952080f19fe3c815ca832dc596d0799e415a
     sudo:
       - apt-get update
       - apt-get install -y build-essential cmake python3
     gradle:
       - dravidian
     srclibs:
-      - lipika-core@v0.1.0
+      - lipika-core@46c69232f42d30d75694df2c5cb170e0cb7ea822
       - lipika-packs@b1e65617c868ee1d0823141b685f1fb84d1d1798
     rm:
       - gradle/wrapper/gradle-wrapper.jar

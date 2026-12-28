@@ -58,7 +58,7 @@ def code(app, bundle_version=None):
     return base + file * 1000 + total
 
 
-def recipe(header, app_id, name, gradle_flavour, apk, version, version_code, core, packs, key):
+def recipe(header, app_id, name, gradle_flavour, apk, version, version_code, core, packs, key, commit):
     return f"""{header}
 Categories:
   - Keyboard & IME
@@ -77,14 +77,14 @@ Binaries: https://github.com/lipika-keyboard/android/releases/download/v%v/{apk}
 Builds:
   - versionName: {version}
     versionCode: {version_code}
-    commit: v{version}
+    commit: {commit}
     sudo:
       - apt-get update
       - apt-get install -y build-essential cmake python3
     gradle:
       - {gradle_flavour}
     srclibs:
-      - lipika-core@v{core}
+      - lipika-core@{core}
       - lipika-packs@{packs}
     rm:
       - gradle/wrapper/gradle-wrapper.jar
@@ -112,21 +112,19 @@ CurrentVersionCode: {version_code}
 """
 
 
-def main(out, packs_commit, key, packs=None):
+def main(out, packs_commit, key, packs, android_commit, core_commit):
     header = "\n".join(("# " + line).rstrip() for line in (ROOT / "scripts/licence-header.txt").read_text(encoding="utf-8").rstrip("\n").split("\n")) + "\n"
     version = prop("lipika.versionName")
-    core = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
-    core = re.search(r'^version = "([^"]+)"', core, re.M).group(1)
     bundles = json.loads(subprocess.run([sys.executable, "-I", str(ROOT / "scripts/pack-build.py"), "bundles", packs or str(ROOT / "packs")],
                                         check=True, capture_output=True, text=True).stdout)
     apps = [(PLAIN, "lipika", "lipika", "lipika", code(version))]
     apps += [(b["app_id"], b["app_name"], flavour(b["id"]), f"lipika-{b['id']}", code(version, b["version"])) for b in bundles]
     Path(out).mkdir(parents=True, exist_ok=True)
     for app_id, name, gradle_flavour, apk, version_code in apps:
-        text = recipe(header, app_id, name, gradle_flavour, apk, version, version_code, core, packs_commit, key)
+        text = recipe(header, app_id, name, gradle_flavour, apk, version, version_code, core_commit, packs_commit, key, android_commit)
         (Path(out) / f"{app_id}.yml").write_text(text, encoding="utf-8")
         print(app_id, version_code)
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:7])
