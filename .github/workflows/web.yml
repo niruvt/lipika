@@ -34,6 +34,7 @@ on:
     branches: [main]
     paths:
       - "web/**"
+      - "android/app/src/main/assets/shell/hive.toml"
       - ".github/workflows/web.yml"
   workflow_dispatch:
 

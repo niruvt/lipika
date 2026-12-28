@@ -230,6 +230,20 @@ def settings(t):
     t.until("Ime.ready()")
 
 
+def nastaliq(t):
+    t.js("App.go('packs')")
+    t.page.wait_for_selector("[data-pack=urdu] button")
+    t.page.click("[data-pack=urdu] button")
+    t.page.wait_for_selector("[data-pack=urdu] .done")
+    t.js("App.go('')")
+    t.until("Ime.ready() && Ime.layouts().some((l) => l.id === 'urdu')")
+    wanted = "Awami Nastaliq" if t.name == "firefox" else "Noto Nastaliq Urdu"
+    t.same("the Nastaliq font", t.js("Fonts.family('lang:urdu').split(':')[1]"), wanted)
+    t.fresh("urdu")
+    t.tap("ب")
+    t.same("Urdu", t.text(), "ب")
+
+
 def heights(t):
     out = {}
     for level in range(1, t.js("Hive.levels()") + 1):
@@ -275,7 +289,7 @@ def run(playwright, engine, site):
     page.goto(f"http://127.0.0.1:{server.server_address[1]}/")
     t = Tester(page, engine)
     install(t)
-    for part in (typing, quotes, chakra, backspace, agreement, stray, panels, settings):
+    for part in (typing, quotes, chakra, backspace, agreement, stray, panels, settings, nastaliq):
         part(t)
     keys = heights(t)
     t.same("no errors", problems, [])

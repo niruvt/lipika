@@ -52,7 +52,7 @@ The button at the top left leads to your languages, where you can reorder them, 
 - The clipboard history holds what you copy or paste inside lipika. A web page can't see what you copy elsewhere.
 - Keys vibrate only in browsers that let a page vibrate. Safari doesn't.
 - The theme that takes its colours from Android's wallpaper is missing.
-- Fonts made with Graphite are not used. The language's other font is used instead.
+- Fonts made with Graphite, such as Awami Nastaliq, work only in Firefox (not on iPhone and iPad, where every browser uses Apple's engine). Elsewhere the language's other font is used.
 
 lipika needs a browser from 2023 or later, such as Safari 16.4.
 

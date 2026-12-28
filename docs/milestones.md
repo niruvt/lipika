@@ -981,7 +981,7 @@ Typing a whole phrase (きょうはいいてんきです) converts to 今日は�
 8. **Translations.** The app uses the texts of `i18n/<language>/strings.toml`, so new translations arrive by themselves.
 9. **Publishing.** `stage/web` and `publish/web`, published to `lipika-keyboard/web` like the other repositories; GitHub Pages serves it. It rebuilds when the core or a pack is released.
 
-**Not the same as on Android, because browsers do not allow it:** typing into other apps; vibration on Apple devices; seeing what other apps copy (the history holds what is copied inside lipika or pasted into it); the phone's own dynamic colours; Graphite fonts (the pack's OpenType font is used, as on Android below 12).
+**Not the same as on Android, because browsers do not allow it:** typing into other apps; vibration on Apple devices; seeing what other apps copy (the history holds what is copied inside lipika or pasted into it); the phone's own dynamic colours; Graphite fonts outside Firefox (the pack's OpenType font is used, as on Android below 12).
 
 **Tests.** `scripts/web-smoke.mjs` drives the core adapter in Node; `scripts/web-test.py` drives the built site in Chromium, Firefox and WebKit: installs packs, types, uses the chakra, smart backspace, quotes and spaces, agreement, emoji, mathematics, themes, layouts, and reloads without a connection; it also compares the key positions between the three.
 

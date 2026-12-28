@@ -56,6 +56,7 @@ const Packs = (() => {
     list = (await Promise.all(ids.map((id) => Store.get("packs", id)))).filter(Boolean);
     list.sort((a, b) => Collation.compare(a.sort, b.sort));
     Hive.setPacks(list.map((p) => p.placement).filter(Boolean));
+    await Fonts.probe(list);
   }
 
   const file = (pack, name) => Store.get("files", `${pack}/${name}`);

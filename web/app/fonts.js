@@ -35,6 +35,8 @@ const Fonts = (() => {
   const MATH = "math";
   const DOTTED_CIRCLE = "◌";
   const LATIN = "Latn";
+  const JOINED = "بب";
+  const PROBE_PX = 100;
   const REGULAR = 400;
   const BOLD = 700;
   const ITALIC_PENALTY = 1000;
@@ -57,6 +59,7 @@ const Fonts = (() => {
   let mathFaces = null;
   let serial = 0;
   let shipped = [];
+  let graphite = null;
   const slots = new Map();
 
   const scriptTarget = (script) => `script:${script}`;
@@ -137,8 +140,30 @@ const Fonts = (() => {
     }));
   }
 
+  async function probe(packs) {
+    if (graphite !== null) return;
+    if (!CSS.supports("-moz-appearance", "none")) {
+      graphite = false;
+      return;
+    }
+    const pack = packs.find((p) => p.fonts.some((n) => p.faces[n]?.graphite));
+    if (!pack) return;
+    try {
+      const data = await Packs.file(pack.id, pack.fonts.find((n) => pack.faces[n]?.graphite));
+      const found = await new FontFace("lipika probe", data).load();
+      document.fonts.add(found);
+      const pen = document.createElement("canvas").getContext("2d");
+      pen.font = `${PROBE_PX}px "lipika probe"`;
+      const apart = [...JOINED].reduce((sum, c) => sum + pen.measureText(c).width, 0);
+      graphite = Math.abs(pen.measureText(JOINED).width - apart) > 1;
+      document.fonts.delete(found);
+    } catch {
+      graphite = false;
+    }
+  }
+
   const packFace = (pack, name) =>
-    pack.faces[name] && !pack.faces[name].graphite ? face(pack.faces[name], `pack:${pack.id}/${name}`, () => Packs.file(pack.id, name)) : null;
+    pack.faces[name] && (graphite || !pack.faces[name].graphite) ? face(pack.faces[name], `pack:${pack.id}/${name}`, () => Packs.file(pack.id, name)) : null;
 
   const userList = (target) =>
     [...userFaces].filter(([k]) => k.startsWith(`${target}/`)).map(([k, info]) => face(info, `user:${k}`, async () => (await Store.get("fonts", k)).data));
@@ -348,6 +373,7 @@ const Fonts = (() => {
     MATH,
     LATIN,
     init,
+    probe,
     stack,
     labels,
     families,
