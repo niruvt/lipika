@@ -84,8 +84,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="pack_page_url" translatable="false">https://lipika-keyboard.github.io/packs/</string>
     <string name="swipe_trail_colour">Swipe trail colour</string>
     <string name="trail_theme_default">Theme</string>
-    <string name="select_all">Select all</string>
-    <string name="deselect_all">Deselect all</string>
     <string name="add_layout">Add a layout (opens the pack page in your browser)</string>
     <string name="pack_remove">Remove</string>
     <string name="pack_remove_question">Remove %1$s? Its layouts are switched off first.</string>
@@ -147,7 +145,7 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="font_features">Features: %1$s</string>
     <string name="font_features_none">none</string>
     <string name="font_features_title">OpenType features</string>
-    <string name="font_sample_arrow">→</string>
+    <string name="font_sample_arrow" translatable="false">→</string>
     <string name="font_axes">Variable settings</string>
     <string name="font_axes_title">Variable settings</string>
     <string name="font_switch_digits">Digits 0–9 in this language\'s font</string>

@@ -47,7 +47,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -168,8 +167,11 @@ class HomeActivity : LipikaActivity() {
         }
         val outer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val allOn = order.all { it.id in enabled }
-        outer.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
-            text = getString(if (allOn) R.string.deselect_all else R.string.select_all)
+        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        header.addView(View(this), LinearLayout.LayoutParams(dp(ROW_DP), dp(ROW_DP)))
+        header.addView(MaterialCheckBox(this).apply {
+            isChecked = allOn
+            contentDescription = getString(android.R.string.selectAll)
             setOnClickListener {
                 if (!allOn) {
                     Prefs.setEnabled(this@HomeActivity, all.map { it.id }.toSet())
@@ -179,9 +181,8 @@ class HomeActivity : LipikaActivity() {
                 }
                 build()
             }
-        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-            gravity = Gravity.END
-        })
+        }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+        list.addView(header)
         for (layout in order) {
             list.addView(layoutRow(layout, packs.firstOrNull { it.id == layout.pack }, list, order, enabled, layout.pack in nastaliq))
         }
