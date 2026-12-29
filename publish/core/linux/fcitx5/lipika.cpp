@@ -270,7 +270,11 @@ public:
 
     void deactivate(const fcitx::InputMethodEntry &entry, fcitx::InputContextEvent &event) override {
         static_cast<void>(entry);
-        finish(event.inputContext());
+        auto *ic = event.inputContext();
+        const bool leaving = event.type() == fcitx::EventType::InputContextFocusOut;
+        if (!leaving || !ic->capabilityFlags().test(fcitx::CapabilityFlag::Preedit)) {
+            finish(ic);
+        }
         resetCore();
     }
 
