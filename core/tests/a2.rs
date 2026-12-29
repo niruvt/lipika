@@ -169,9 +169,9 @@ fn sliding_previews_and_lifting_keeps_the_last_preview() {
     let first = slide_to(&mut e, 2, 10);
     assert_eq!(deleted(&first), ["्या"]);
     assert_eq!(e.state().array.map(|a| a.highlighted), Some(Some(2)));
-    let second = slide_to(&mut e, 5, 20);
+    let second = slide_to(&mut e, 3, 20);
     assert_eq!(restored(&second), ["्या"]);
-    assert_eq!(deleted(&second), ["ष्ट्या"]);
+    assert_eq!(deleted(&second), ["ट्या"]);
     let lifted = up(&mut e, 30);
     assert!(deleted(&lifted).is_empty());
     assert!(restored(&lifted).is_empty());

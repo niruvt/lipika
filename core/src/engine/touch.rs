@@ -73,6 +73,7 @@ impl Engine {
                     return actions;
                 }
                 BackspaceStart::List => {
+                    touch.long_pressed = true;
                     self.touches.insert(id, touch);
                     actions.push(Action::Feedback(Feedback::KeyTap));
                     return actions;
