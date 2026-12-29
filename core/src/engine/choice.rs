@@ -78,12 +78,7 @@ impl Engine {
     }
 
     pub(super) fn start_backspace(&mut self, key_ref: KeyRef, down: PointPx) -> BackspaceStart {
-        let plain = self.has_selection
-            || self.backspace_mode() != BackspaceMode::Grapheme
-            || !self.reading.is_empty()
-            || self.searching()
-            || self.provisional_word().is_some();
-        if plain {
+        if self.deletes_plainly() {
             return BackspaceStart::Plain;
         }
         let Some(options) = self.delete_options_now() else {
@@ -118,6 +113,22 @@ impl Engine {
         });
         self.delete_preview = None;
         BackspaceStart::Wheel(touch)
+    }
+
+    fn deletes_plainly(&self) -> bool {
+        self.has_selection
+            || self.backspace_mode() != BackspaceMode::Grapheme
+            || !self.reading.is_empty()
+            || self.searching()
+            || self.provisional_word().is_some()
+    }
+
+    pub(super) fn physical_tap(&mut self) -> Vec<Action> {
+        if !self.deletes_plainly() && self.delete_options_now().is_some() {
+            self.delete_choice = None;
+            return self.delete_unit();
+        }
+        self.backspace_tap()
     }
 
     fn delete_options_now(&self) -> Option<Vec<DeleteOption>> {

@@ -123,3 +123,29 @@ fn dismiss_closes_the_agreement_offer() {
     e.handle_event(Event::Dismiss { t: 0 });
     assert!(!e.state().suggestions.iter().any(|s| s.text.contains('→')));
 }
+
+#[test]
+fn backspace_takes_a_conjunct_apart() {
+    let mut e = engine();
+    let mut text = "नमस्ते".to_string();
+    e.handle_event(Event::Context {
+        field: FieldInfo::default(),
+        before_cursor: text.clone(),
+        has_selection: false,
+    });
+    for left in ["नमस्त", "नमस्", "नम"] {
+        let actions = e.handle_event(Event::KeyDown {
+            key: PhysKey::Backspace,
+            mods: Mods::default(),
+            repeat: false,
+            t: 0,
+        });
+        e.handle_event(Event::KeyUp {
+            key: PhysKey::Backspace,
+            mods: Mods::default(),
+            t: 0,
+        });
+        edit(&mut text, actions);
+        assert_eq!(text, left);
+    }
+}

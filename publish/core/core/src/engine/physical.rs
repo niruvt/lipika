@@ -166,7 +166,7 @@ impl Engine {
             self.delete(self.escalated(self.physical_repeats))
         } else {
             self.physical_repeats = 0;
-            self.backspace_tap()
+            self.physical_tap()
         };
         if actions.is_empty() {
             return vec![Action::PassThrough];
