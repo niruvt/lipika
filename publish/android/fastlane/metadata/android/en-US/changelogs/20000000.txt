@@ -1,0 +1,3 @@
+A wheel on backspace chooses what to remove from a conjunct.
+Swiping shows the word as you go, and can type capitals.
+New key icons, and an icon for each state of shift.
