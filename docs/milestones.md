@@ -115,6 +115,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | R3 | More ABIs: armeabi-v7a and x86_64 besides arm64-v8a (see "Milestone R3") | "Milestone R3" below | CI | done |
 | D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | done |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences; on Linux: IBus engine, Fcitx5 add-on, XKB export | §5, §8, §13 | 10–16, 60 | done |
+| LX1 | Linux: install without sudo, agreement, learning, user guide (user, 30 Dec 2026) | "Linux without sudo" in `docs/decisions.md` | `linux/smoke.py`, `linux/desktop-test.sh`, `core/tests/lx1.rs` | done |
 | E1 | Enhanced InScript (IS 16350) on physical keyboards: physical screens per level (see "Milestone E1") | §8.13 | 84 | done |
 
 ---

@@ -489,3 +489,14 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - One Publish job replaces one run per tree. It found a fault in the old order: when one push changed the core and Android, Android could be published first and be released with the old core. The core now always goes before the apps, and app releases wait for the core's CI at the commit they were built with.
 - Moved into the projects: the full Rust suite and the HarfBuzz check (core), the unit tests, keyboard names and Graphite test (android), font coverage and identical pack builds (packs). A push to packs also runs the core's suite with the new packs; as before, that does not hold back the packs. Two quick checks that generated files match their sources (`web/builder/grids.json`, `web/web-texts.json`) run in Publish, since only the workshop has both sides.
 - Android builds its apps on six machines at once for a release and only the plain arm64 app otherwise. More bundles than that share machines; raise `part` and `parts` together in `stage/android/.github/workflows/ci.yml`.
+
+## Linux without sudo (LX1, 30 Dec 2026, user)
+
+- The user asked for a Linux keyboard that installs and runs without sudo, has the agreement of the Android app, centres on Enhanced InScript, and has a guide page in the style of the Android guide. The session made the choices below.
+- **Place.** `linux/` is published inside `lipika-keyboard/core`, since there is no Linux project; its workflow is `stage/core/.github/workflows/linux.yml`. A passing push replaces the prerelease `linux-latest`, after the core's own CI has passed. This is a rolling test build, not a version, so the rule about raising versions does not apply to it yet.
+- **Install.** `./install marathi hindi` copies everything into `~/.local/share` and tells IBus and Fcitx5 where it is through `~/.config/environment.d/60-lipika.conf`; `--remove` takes it all away. It refuses to run as root. The programs it needs (IBus with Python bindings, or Fcitx5) must already be there.
+- **Agreement** is left Alt + 0: once shows the list, again changes all words, once more takes it back. Left Alt + 1 to 9 picks. Right Alt belongs to InScript.
+- **Learning** (IBus only) is kept encrypted in `~/.local/state/lipika`, with its key beside it in a file only the user can read. This protects a copied data file, not an open account. Fcitx5 has no learning and no menu yet.
+- **Backspace** on a physical keyboard takes a conjunct apart one step at a time, as a short tap does on Android; other text goes as before.
+- **Test.** `linux/desktop-test.sh` installs as an ordinary user, types through a real IBus and a real Fcitx5, and removes everything. It found that Fcitx5 lost Shift on letters and wrote the last letter twice when leaving a field; both are fixed.
+- **Open.** The texts of the Linux front ends are in English only, not translatable message IDs as the spec asks.
