@@ -75,3 +75,15 @@ xcodebuild -project lipika.xcodeproj -target lipika -sdk iphoneos CODE_SIGNING_A
 ```
 
 The CI here builds an unsigned `lipika.ipa` on every change, every week, and whenever lipika-core or lipika-packs is released.
+
+## Why lipika is not on the App Store
+
+In free software, the people who use a computer control it: they decide which programs run on it, and they are free to study, change and share those programs. The iPhone turns this around. Apple decides which programs may run on a device that its owner has bought and paid for. Installing a program from anywhere other than Apple's store is blocked or limited, and even a program you build yourself stops working after a few days unless Apple signs it again.
+
+We do not accept that, and we will not take part in it. lipika is a free software first project, so we will not register with Apple, agree to its conditions or ask its permission to give people a free program. That is why we publish lipika for iOS only as a file that you can install yourself.
+
+We still don't want our friends who use iPhones and iPads to be left without lipika. So the lipika authors allow anyone to publish lipika, or a work based on it, on the App Store or any other store, and we promise not to object, even where the store's terms conflict with the GNU General Public License. We ask only one thing: keep the complete source code of what you publish freely available under the GNU General Public License, version 3 or later, so that lipika stays free wherever it goes.
+
+You are free to fork lipika, as with any free software, but you don't have to fork it to do this. We keep developing and maintaining it here, and you can build each release from this repository as it is. We stay out of distribution only. Everything that publishing on a store involves is yours to handle: its accounts, fees, terms, reviews, privacy and legal requirements, and keeping your listing up to date.
+
+This permission and promise cover only the work of the lipika authors. Some files in the language packs come from other projects under their own licences (see each pack's `pack.toml`). Their authors have made no such promise, so check those licences too, and leave those files out of your build if needed.
