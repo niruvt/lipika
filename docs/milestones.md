@@ -940,7 +940,7 @@ Goal: F-Droid builds each app from source, finds it identical to ours and publis
 | TR2 | Translation corrections from the Marathi sheet | proof of concept done: Marathi sheet applied (confidence 3), English shortened, punctuation rule and native names applied mechanically to the other languages (machine levels only); CI not yet checked |
 | IC1 | One icon weight | todo |
 | WW1 | Web app wheel placement | todo |
-| ML2 | Malayalam labels at their visual centre | todo |
+| ML2 | Malayalam labels at their visual centre | proof of concept done (Android keys and wheel centre Malayalam labels on the ink of കമ); web and iOS not yet; not verified on a device |
 | FX3 | Layout list alignment | proof of concept done (right-to-left names start at the box; select-all box not centred); not verified on a device |
 
 **BS1: backspace wheel.**

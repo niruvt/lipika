@@ -33,6 +33,7 @@ package com.lipika.lipika
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
@@ -191,6 +192,16 @@ class Labels(private val fonts: LabelFonts, private val script: String) {
         fonts.locale?.let { target.textLocale = it }
     }
 
+    fun inkCentre(paint: Paint): Float? {
+        val sample = INK_SAMPLES[script] ?: return null
+        val pick = if (fonts.plain) null else segments(sample, paint).firstOrNull()?.second
+        configure(work, paint, pick)
+        work.getTextBounds(sample, 0, sample.length, box)
+        return if (box.isEmpty) null else (box.top + box.bottom) / 2f
+    }
+
+    private val box = Rect()
+
     fun extent(text: String, paint: Paint): Pair<Float, Float> {
         if (fonts.plain) return paint.ascent() to paint.descent()
         var ascent = 0f
@@ -266,6 +277,19 @@ class Labels(private val fonts: LabelFonts, private val script: String) {
 
     companion object {
         private const val CACHE = 512
+        private val INK_SAMPLES = mapOf("Mlym" to "കമ")
+
+        fun inkCentred(label: String): Boolean {
+            if (label.isEmpty()) return false
+            var i = 0
+            while (i < label.length) {
+                val c = label.codePointAt(i)
+                val script = Character.UnicodeScript.of(c)
+                if (script != Character.UnicodeScript.MALAYALAM && script != Character.UnicodeScript.INHERITED) return false
+                i += Character.charCount(c)
+            }
+            return true
+        }
         val PLAIN = Labels(LabelFonts(null, LabelFonts.LATIN, null, null, emptyMap(), false, true, true), LabelFonts.LATIN)
     }
 }

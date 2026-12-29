@@ -891,7 +891,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             ascent *= shrink
             descent *= shrink
         }
-        return cy - (descent + ascent) / 2f
+        val ink = labels.inkCentre(textPaint)
+        return if (ink != null && Labels.inkCentred(label)) cy - ink else cy - (descent + ascent) / 2f
     }
 
     private fun choices(): List<Pair<Int, String>> {

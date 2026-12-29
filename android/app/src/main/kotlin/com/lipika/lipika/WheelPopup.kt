@@ -196,7 +196,8 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
         if (measured > room && measured > 0f) {
             text.textSize = size * room / measured
         }
-        labels.draw(canvas, label, x, y - (text.descent() + text.ascent()) / 2f, text)
+        val ink = if (Labels.inkCentred(label)) labels.inkCentre(text) else null
+        labels.draw(canvas, label, x, y - (ink ?: ((text.descent() + text.ascent()) / 2f)), text)
     }
 
     companion object {
