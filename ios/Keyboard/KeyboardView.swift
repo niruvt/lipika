@@ -228,7 +228,16 @@ final class KeyboardView: UIView {
         if text.isEmpty { return }
         let attributes: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: size), .foregroundColor: color]
         let measured = (text as NSString).size(withAttributes: attributes)
-        (text as NSString).draw(at: CGPoint(x: center.x - measured.width / 2, y: center.y - measured.height / 2), withAttributes: attributes)
+        var top = center.y - measured.height / 2
+        if KeyboardView.malayalam(text) {
+            let ink = ("കമ" as NSString).boundingRect(with: CGSize(width: 1000, height: 1000), options: [.usesLineFragmentOrigin, .usesDeviceMetrics], attributes: attributes, context: nil)
+            if ink.height > 0 { top = center.y - ink.midY }
+        }
+        (text as NSString).draw(at: CGPoint(x: center.x - measured.width / 2, y: top), withAttributes: attributes)
+    }
+
+    static func malayalam(_ text: String) -> Bool {
+        !text.isEmpty && text.unicodeScalars.allSatisfy { (0x0D00...0x0D7F).contains($0.value) || $0.value == 0x200C || $0.value == 0x200D }
     }
 
     private func drawWheel() {

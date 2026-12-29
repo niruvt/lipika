@@ -111,14 +111,23 @@ impl Engine {
             return Vec::new();
         };
         let at = PointPx { x, y };
+        let mut live = Vec::new();
         if self.swipes.contains_key(&id) {
             let key = self.swipe_key(x, y);
+            let mut grown = None;
             if let Some(path) = self.swipes.get_mut(&id) {
+                let before = path.keys.len();
                 path.add(at, key.as_deref());
                 if path.is_swipe() {
                     touch.long_press_at = None;
                     self.touches.insert(id, touch);
+                    if path.keys.len() != before {
+                        grown = Some(path.clone());
+                    }
                 }
+            }
+            if let Some(path) = grown {
+                live = self.preview_swipe(&path);
             }
         }
         if touch.long_press_at.is_some() && chakra::distance(touch.down, at) > touch.dead_radius {
@@ -126,7 +135,7 @@ impl Engine {
             self.touches.insert(id, touch);
         }
         let Some(mut ring) = touch.chakra else {
-            return Vec::new();
+            return live;
         };
         let before = ring.highlighted;
         self.move_chakra(&mut ring, at);
@@ -151,6 +160,7 @@ impl Engine {
         };
         self.release(touch.key);
         let path = self.swipes.remove(&id);
+        self.swipe_live = None;
         if let Some(path) = path.filter(|p| p.is_swipe() && p.length() > touch.dead_radius) {
             return self.finish_swipe(&path);
         }
@@ -199,6 +209,7 @@ impl Engine {
 
     pub(super) fn touch_cancel(&mut self, id: u32) -> Vec<Action> {
         self.swipes.remove(&id);
+        self.swipe_live = None;
         let Some(touch) = self.touches.remove(&id) else {
             return Vec::new();
         };
@@ -842,7 +853,7 @@ impl Engine {
         self.locked = false;
     }
 
-    fn go_back(&mut self) {
+    pub(super) fn go_back(&mut self) {
         let previous = self.previous.take();
         self.screen = previous.unwrap_or_else(|| MAIN_SCREEN.to_string());
         self.one_shot = false;

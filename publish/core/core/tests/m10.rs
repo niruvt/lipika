@@ -36,9 +36,14 @@ const ROWS: [&str; 3] = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 const WORDS: &str = "the\t100\ntie\t50\ntoe\t20\ncat\t30\ncar\t40\n";
 
 fn layout() -> String {
+    layout_cased(false)
+}
+
+fn layout_cased(upper: bool) -> String {
     let keys: Vec<String> = ROWS
         .iter()
         .flat_map(|r| r.chars())
+        .map(|c| if upper { c.to_ascii_uppercase() } else { c })
         .map(|c| format!("\"{c}\""))
         .collect();
     format!(
@@ -62,7 +67,11 @@ fn centre(c: char) -> (f32, f32) {
 }
 
 fn engine(settings: &str, words: bool) -> Engine {
-    let layout = layout();
+    engine_cased(settings, words, false)
+}
+
+fn engine_cased(settings: &str, words: bool, upper: bool) -> Engine {
+    let layout = layout_cased(upper);
     let mut e = match Engine::new(ONE, &[layout.as_bytes()], settings.as_bytes()) {
         Ok(e) => e,
         Err(errors) => panic!("engine rejected: {errors:?}"),
@@ -80,7 +89,8 @@ fn engine(settings: &str, words: bool) -> Engine {
                 width: 100.0,
                 height: 100.0,
             };
-            keys.push((c.to_string(), rect));
+            let id = if upper { c.to_ascii_uppercase() } else { c };
+            keys.push((id.to_string(), rect));
         }
     }
     e.handle_event(Event::SetGeometry {
@@ -185,4 +195,59 @@ fn swipe_off_keeps_taps_and_chakras() {
         !commits(&actions).contains(&"the ".to_string()),
         "{actions:?}"
     );
+}
+
+#[test]
+fn an_upper_case_screen_capitalises_the_swiped_word() {
+    let mut e = engine_cased(&settings(true), true, true);
+    assert_eq!(commits(&trace(&mut e, "the")), ["The "]);
+}
+
+#[test]
+fn the_word_being_swiped_is_previewed() {
+    let mut e = engine(&settings(true), true);
+    let points: Vec<(f32, f32)> = "the".chars().map(centre).collect();
+    let (x0, y0) = points[0];
+    e.handle_event(Event::TouchDown {
+        id: 1,
+        x: x0,
+        y: y0,
+        t: 0,
+    });
+    let mut changed = false;
+    let mut t = 0;
+    for pair in points.windows(2) {
+        let ((ax, ay), (bx, by)) = (pair[0], pair[1]);
+        for step in 1..=10 {
+            let f = step as f32 / 10.0;
+            t += 5;
+            let out = e.handle_event(Event::TouchMove {
+                id: 1,
+                x: ax + (bx - ax) * f,
+                y: ay + (by - ay) * f,
+                t,
+            });
+            changed |= out.contains(&Action::StateChanged);
+        }
+    }
+    let shown: Vec<String> = e
+        .state()
+        .suggestions
+        .into_iter()
+        .filter(|s| s.kind == lipika_core::state::SuggestionKind::SwipePreview)
+        .map(|s| s.text)
+        .collect();
+    assert!(changed && shown.contains(&"the".to_string()), "{shown:?}");
+    let (xn, yn) = points[2];
+    e.handle_event(Event::TouchUp {
+        id: 1,
+        x: xn,
+        y: yn,
+        t: t + 5,
+    });
+    assert!(e
+        .state()
+        .suggestions
+        .iter()
+        .all(|s| s.kind != lipika_core::state::SuggestionKind::SwipePreview));
 }

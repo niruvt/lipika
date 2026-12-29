@@ -34,6 +34,7 @@ use crate::engine::{KeyId, PointPx};
 pub struct State {
     pub layout: String,
     pub screen: String,
+    pub locked: bool,
     pub pressed: Option<KeyId>,
     pub array: Option<OpenArray>,
     pub preview: Option<Preview>,
@@ -135,4 +136,5 @@ pub enum SuggestionKind {
     Conversion,
     DeleteChoice,
     Agreement,
+    SwipePreview,
 }

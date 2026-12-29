@@ -356,6 +356,7 @@ pub struct Engine {
     swipes: BTreeMap<u32, swipe::Path>,
     has_selection: bool,
     swipe_result: Option<(String, Vec<String>)>,
+    swipe_live: Option<Vec<String>>,
     screen: String,
     previous: Option<String>,
     one_shot: bool,
@@ -477,6 +478,7 @@ impl Engine {
             swipes: BTreeMap::new(),
             has_selection: false,
             swipe_result: None,
+            swipe_live: None,
             screen: MAIN_SCREEN.to_string(),
             previous: None,
             one_shot: false,
@@ -532,6 +534,7 @@ impl Engine {
         State {
             layout: self.layout().id.clone(),
             screen: self.screen.clone(),
+            locked: self.locked,
             pressed: self.pressed.and_then(|k| self.key_id(k)),
             array: self.open_array_state().or_else(|| self.phys_array_state()),
             preview: self.preview_state(),
@@ -1575,6 +1578,17 @@ impl Engine {
     }
 
     fn candidates(&self) -> Vec<suggest::Candidate> {
+        if let Some(words) = &self.swipe_live {
+            return words
+                .iter()
+                .map(|word| suggest::Candidate {
+                    shown: word.clone(),
+                    kind: SuggestionKind::SwipePreview,
+                    delete: String::new(),
+                    commit: String::new(),
+                })
+                .collect();
+        }
         if let Some(list) = self.choice_candidates() {
             return list;
         }
@@ -1700,6 +1714,9 @@ impl Engine {
             self.reading.clear();
             return vec![Action::Commit(chosen.commit), Action::StateChanged];
         }
+        if chosen.kind == SuggestionKind::SwipePreview {
+            return Vec::new();
+        }
         if chosen.kind == SuggestionKind::DeleteChoice {
             return self.pick_choice(chosen);
         }
@@ -1727,7 +1744,7 @@ impl Engine {
                     .filter_map(|(id, rect)| {
                         let key = self.key(self.key_ref(id)?)?;
                         let usable = key.swipeable && key.action.is_none() && key.opens.is_none();
-                        usable.then(|| key.text().map(|t| (t.to_string(), *rect)))?
+                        usable.then(|| key.text().map(|t| (t.to_lowercase(), *rect)))?
                     })
                     .collect()
             })
@@ -1746,7 +1763,11 @@ impl Engine {
         let board = self.swipe_board();
         let empty = Lexicon::default();
         let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
-        let mut words = swipe::decode(&board, lexicon, path).into_iter();
+        let found: Vec<String> = swipe::decode(&board, lexicon, path)
+            .into_iter()
+            .map(|w| self.swipe_case(&w))
+            .collect();
+        let mut words = found.into_iter();
         let Some(top) = words.next() else {
             return vec![
                 Action::StateChanged,
@@ -1756,7 +1777,46 @@ impl Engine {
         let committed = format!("{top} ");
         self.swipe_result = Some((committed.clone(), words.collect()));
         self.picking = true;
-        vec![Action::Commit(committed), Action::StateChanged]
+        let actions = vec![Action::Commit(committed), Action::StateChanged];
+        if self.one_shot {
+            self.go_back();
+        }
+        actions
+    }
+
+    pub(super) fn preview_swipe(&mut self, path: &swipe::Path) -> Vec<Action> {
+        let board = self.swipe_board();
+        let empty = Lexicon::default();
+        let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
+        let words: Vec<String> = swipe::decode(&board, lexicon, path)
+            .into_iter()
+            .map(|w| self.swipe_case(&w))
+            .collect();
+        let live = (!words.is_empty()).then_some(words);
+        if live == self.swipe_live {
+            return Vec::new();
+        }
+        self.swipe_live = live;
+        vec![Action::StateChanged]
+    }
+
+    fn swipe_case(&self, word: &str) -> String {
+        let upper = self.screens().get(&self.screen).is_some_and(|screen| {
+            screen.keys.iter().any(|k| {
+                k.swipeable && k.action.is_none() && k.text().is_some_and(|t| t.to_lowercase() != t)
+            })
+        });
+        if !upper {
+            return word.to_string();
+        }
+        if self.locked {
+            return word.to_uppercase();
+        }
+        let mut chars = word.chars();
+        match chars.next() {
+            Some(first) => first.to_uppercase().chain(chars).collect(),
+            None => String::new(),
+        }
     }
 
     fn swipe_active(&self) -> bool {
@@ -1990,6 +2050,7 @@ impl Engine {
         self.compose.clear();
         self.swipes.clear();
         self.swipe_result = None;
+        self.swipe_live = None;
         self.screen = MAIN_SCREEN.to_string();
         self.previous = None;
         self.one_shot = false;

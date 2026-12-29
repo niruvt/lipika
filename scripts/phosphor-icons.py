@@ -59,6 +59,8 @@ ANDROID = {
     "ic_key_left": "arrow-left",
     "ic_key_right": "arrow-right",
     "ic_key_shift": "arrow-fat-up",
+    "ic_key_shift_on": ("arrow-fat-up", "fill"),
+    "ic_key_shift_lock": ("arrow-fat-line-up", "fill"),
 }
 WEB_ICONS = {
     "bar_clipboard": "clipboard",
@@ -86,11 +88,14 @@ WEB_ICONS = {
     "key_left": "arrow-left",
     "key_right": "arrow-right",
     "key_shift": "arrow-fat-up",
+    "key_shift_on": ("arrow-fat-up", "fill"),
+    "key_shift_lock": ("arrow-fat-line-up", "fill"),
 }
 
 
 def path_of(assets, name):
-    svg = (assets / WEIGHT / f"{name}-{WEIGHT}.svg").read_text(encoding="utf-8")
+    name, weight = name if isinstance(name, tuple) else (name, WEIGHT)
+    svg = (assets / weight / f"{name}-{weight}.svg").read_text(encoding="utf-8")
     return " ".join(re.findall(r' d="([^"]+)"', svg))
 
 

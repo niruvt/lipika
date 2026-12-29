@@ -76,6 +76,8 @@ const Keyboard = (() => {
     "←": "key_left",
     "→": "key_right",
     "⇧": "key_shift",
+    "⬆": "key_shift_on",
+    "⇪": "key_shift_lock",
   };
   const ACTION_GLYPHS = {
     backspace: "⌫",
@@ -397,7 +399,9 @@ const Keyboard = (() => {
     else if (label !== "") face = label;
     else if ((text === "'" || text === '"') && !key.array) face = state.quote_labels?.[text] || text;
     else if (text !== "") face = text;
-    else face = key.opens ? SHIFT_GLYPH : key.id;
+    else if (!key.opens) face = key.id;
+    else if (key.opens.screen !== state.screen) face = SHIFT_GLYPH;
+    else face = state.locked ? "⇪" : "⬆";
     return {
       id: key.id,
       ...rect,
@@ -426,6 +430,7 @@ const Keyboard = (() => {
       if (across > w * LABEL_FILL) scale = (w * LABEL_FILL) / across;
       if (tall * scale > h * LABEL_FILL_HEIGHT) scale = (h * LABEL_FILL_HEIGHT) / tall;
       if (scale < 1) node.style.fontSize = `${size * scale}px`;
+      Wheel.inkShift(node);
     });
   }
 

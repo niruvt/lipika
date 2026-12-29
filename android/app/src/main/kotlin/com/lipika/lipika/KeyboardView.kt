@@ -372,7 +372,11 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             label.isNotEmpty() -> label
             (text == "'" || text == "\"") && key.optJSONObject("array") == null -> state?.optJSONObject("quote_labels")?.optString(text)?.ifEmpty { text } ?: text
             text.isNotEmpty() -> text
-            !key.isNull("opens") -> SHIFT_GLYPH
+            !key.isNull("opens") -> when {
+                key.optJSONObject("opens")?.optString("screen") != state?.str("screen") -> SHIFT_GLYPH
+                state?.optBoolean("locked") == true -> SHIFT_LOCKED_GLYPH
+                else -> SHIFT_ON_GLYPH
+            }
             else -> id
         }
         val combining = key.optBoolean("combining", false)
@@ -1003,6 +1007,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private val CENTER_SLOTS = setOf("n3", "n4", "n5", "n10", "n11", "n12", "n17", "n18", "n19", "n24", "n25", "n26")
         private val PAD_SLOT = Regex("n[0-9]+")
         private const val SHIFT_GLYPH = "⇧"
+        private const val SHIFT_ON_GLYPH = "⬆"
+        private const val SHIFT_LOCKED_GLYPH = "⇪"
         const val BACK_GLYPH = "←"
         const val CELL_PREFIX = "cell-"
         private const val TRAIL_WIDTH_DP = 4.5f
@@ -1020,6 +1026,8 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             "←" to R.drawable.ic_key_left,
             "→" to R.drawable.ic_key_right,
             "⇧" to R.drawable.ic_key_shift,
+            "⬆" to R.drawable.ic_key_shift_on,
+            "⇪" to R.drawable.ic_key_shift_lock,
         )
         private val ACTION_GLYPHS = mapOf(
             "backspace" to "⌫",

@@ -44,10 +44,25 @@ const Wheel = (() => {
   const PULL_STEP = 0.02;
   const PULL_LIMIT = 0.7;
   const DIVIDER_DP = 1.5;
+  const MALAYALAM = /^[\p{Script=Malayalam}\p{Script=Inherited}]+$/u;
+  const INK_SAMPLE = "കമ";
+  let ink = null;
   let layer;
   let theme;
   let shown = "";
   let sectors = [];
+
+  function inkShift(node) {
+    if (!MALAYALAM.test(node.textContent)) return;
+    ink ??= document.createElement("canvas").getContext("2d");
+    const style = getComputedStyle(node);
+    ink.font = `${style.fontSize} ${style.fontFamily}`;
+    const m = ink.measureText(INK_SAMPLE);
+    if (!m.fontBoundingBoxAscent) return;
+    const metric = (m.fontBoundingBoxDescent - m.fontBoundingBoxAscent) / 2;
+    const drawn = (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2;
+    node.style.translate = `0 ${metric - drawn}px`;
+  }
 
   function init(host) {
     layer = host;
@@ -133,6 +148,7 @@ const Wheel = (() => {
       if (across > space && across > 0) s.label.style.fontSize = `${(size * space) / across}px`;
       s.label.style.left = `${x + r * distance * Math.sin(middle)}px`;
       s.label.style.top = `${y - r * distance * Math.cos(middle)}px`;
+      inkShift(s.label);
     });
     if (inner) {
       const space = 2 * r * INNER_RADIUS * LABEL_MARGIN;
@@ -170,6 +186,6 @@ const Wheel = (() => {
     shown = "";
   }
 
-  return { init, setTheme, show, hide };
+  return { init, setTheme, show, hide, inkShift };
 })();
 // @license-end

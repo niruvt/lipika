@@ -104,6 +104,7 @@ pub fn state(s: &State) -> Value {
                 SuggestionKind::Conversion => "conversion",
                 SuggestionKind::DeleteChoice => "delete_choice",
                 SuggestionKind::Agreement => "agreement",
+                SuggestionKind::SwipePreview => "swipe_preview",
             };
             json!({ "text": g.text, "kind": kind })
         })
@@ -111,6 +112,7 @@ pub fn state(s: &State) -> Value {
     json!({
         "layout": s.layout,
         "screen": s.screen,
+        "locked": s.locked,
         "pressed": s.pressed,
         "array": s.array.as_ref().map(open_array),
         "preview": s.preview.as_ref().map(|p| json!({ "prefix": p.prefix, "keys": p.keys })),
