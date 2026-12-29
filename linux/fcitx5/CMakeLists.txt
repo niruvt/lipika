@@ -33,20 +33,12 @@ project(fcitx5-lipika VERSION 0.1 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-include(GNUInstallDirs)
 
 find_package(Fcitx5Core REQUIRED)
 
 set(LIPIKA_LIBRARY "" CACHE FILEPATH "liblipika_ffi.so built from the core")
-set(LIPIKA_DIR "${CMAKE_INSTALL_FULL_DATADIR}/lipika" CACHE PATH "where install.sh puts the core library and the packs")
 if(NOT LIPIKA_LIBRARY)
   message(FATAL_ERROR "set LIPIKA_LIBRARY to liblipika_ffi.so")
-endif()
-if(NOT DEFINED FCITX_INSTALL_PKGDATADIR)
-  set(FCITX_INSTALL_PKGDATADIR "${CMAKE_INSTALL_FULL_DATADIR}/fcitx5")
-endif()
-if(NOT DEFINED FCITX_INSTALL_ADDONDIR)
-  set(FCITX_INSTALL_ADDONDIR "${CMAKE_INSTALL_FULL_LIBDIR}/fcitx5")
 endif()
 
 add_library(lipika_ffi SHARED IMPORTED)
@@ -54,10 +46,6 @@ set_target_properties(lipika_ffi PROPERTIES IMPORTED_LOCATION "${LIPIKA_LIBRARY}
 
 add_library(lipika MODULE lipika.cpp)
 target_include_directories(lipika PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../ffi/include")
-target_compile_definitions(lipika PRIVATE "LIPIKA_DATA=\"${LIPIKA_DIR}/data\"")
 target_compile_options(lipika PRIVATE -Wall -Wextra)
-target_link_libraries(lipika PRIVATE Fcitx5::Core lipika_ffi)
-set_target_properties(lipika PROPERTIES PREFIX "" INSTALL_RPATH "${LIPIKA_DIR}")
-
-install(TARGETS lipika DESTINATION "${FCITX_INSTALL_ADDONDIR}")
-install(FILES lipika-addon.conf DESTINATION "${FCITX_INSTALL_PKGDATADIR}/addon" RENAME lipika.conf)
+target_link_libraries(lipika PRIVATE Fcitx5::Core lipika_ffi ${CMAKE_DL_LIBS})
+set_target_properties(lipika PROPERTIES PREFIX "" BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH "\$ORIGIN")

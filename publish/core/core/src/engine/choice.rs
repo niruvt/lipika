@@ -276,6 +276,8 @@ impl Engine {
         if self.open_list().is_some() {
             self.delete_choice = None;
             vec![Action::StateChanged]
+        } else if std::mem::take(&mut self.agree_open) {
+            vec![Action::StateChanged]
         } else {
             Vec::new()
         }

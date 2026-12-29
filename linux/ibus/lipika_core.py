@@ -32,13 +32,17 @@ import ctypes
 import json
 import os
 import time
-import tomllib
 
 KIND_KEY_DOWN = 7
 KIND_KEY_UP = 8
 KIND_TIMER = 9
 KIND_CONTEXT = 10
 KIND_PICK_SUGGESTION = 11
+KIND_SET_DAY = 16
+KIND_DISMISS = 17
+KIND_CONTEXT_AFTER = 21
+KIND_RESET_SCREEN = 23
+KIND_AGREE = 24
 PHYS_CODE = 0
 PHYS_CHAR = 1
 PHYS_ARROW = 2
@@ -60,6 +64,15 @@ ACTION_DELETE_BEFORE = 3
 ACTION_PASS_THROUGH = 4
 ACTION_STATE_CHANGED = 5
 ACTION_REQUEST_TIMER = 6
+ACTION_SAVE_USER_DATA = 8
+ACTION_DELETE_SELECTION = 12
+ACTION_REPLACE_AFTER = 18
+PURPOSE_NORMAL = 0
+PURPOSE_PASSWORD = 1
+PURPOSE_NUMBER = 2
+PURPOSE_PHONE = 3
+PURPOSE_EMAIL = 4
+PURPOSE_URL = 5
 CONTEXT_CHARS = 256
 MASTER = b"format_version = 1\n"
 
@@ -122,21 +135,60 @@ class CoreError(Exception):
     pass
 
 
+def load(library):
+    lib = ctypes.CDLL(library)
+    for name in (
+        "lp_engine_new",
+        "lp_handle_event",
+        "lp_state",
+        "lp_layout_info",
+        "lp_add_word_source",
+        "lp_add_physical",
+        "lp_load_user_data",
+        "lp_wipe_user_data",
+    ):
+        getattr(lib, name).restype = ctypes.c_int32
+    lib.lp_engine_free.restype = None
+    return lib
+
+
+def lp_text(data, keep):
+    buffer = ctypes.create_string_buffer(data, len(data))
+    keep.append(buffer)
+    return LpStr(ctypes.cast(buffer, ctypes.c_void_p), len(data))
+
+
+def new_engine(lib, layout, settings):
+    keep = []
+    engine = ctypes.c_void_p()
+    layouts = (LpStr * 1)(lp_text(layout, keep))
+    code = lib.lp_engine_new(lp_text(MASTER, keep), layouts, 1, lp_text(settings, keep), ctypes.byref(engine))
+    if code != 0 or not engine:
+        raise CoreError(f"engine refused ({code})")
+    return engine
+
+
 class Pack:
-    def __init__(self, folder):
+    def __init__(self, lib, folder):
         self.folder = folder
         with open(os.path.join(folder, "layout.toml"), "rb") as f:
             self.layout = f.read()
-        parsed = tomllib.loads(self.layout.decode("utf-8"))
-        self.id = parsed["layout"]["id"]
-        self.name = parsed["layout"].get("name", self.id)
-        self.languages = parsed["layout"].get("languages", [])
-        self.source = parsed.get("physical", {}).get("source", "os")
-        self.physical_file = parsed.get("physical", {}).get("file")
-        self.sources = list(parsed["layout"].get("word_sources", []))
-        affixes = parsed.get("inflection", {}).get("affixes")
-        if affixes:
-            self.sources.append({"file": affixes, "format": "hunspell", "role": "affixes"})
+        engine = new_engine(lib, self.layout, MASTER)
+        out = LpStr()
+        code = lib.lp_layout_info(engine, ctypes.byref(out))
+        info = json.loads(ctypes.string_at(out.ptr, out.len).decode("utf-8"))[0] if code == 0 else {}
+        lib.lp_engine_free(engine)
+        if not info:
+            raise CoreError(f"no layout in {folder}")
+        self.id = info["id"]
+        self.name = info["name"]
+        self.short_name = info.get("short_name") or ""
+        self.languages = info.get("languages") or []
+        self.source = info.get("physical_source") or "os"
+        self.physical_file = info.get("physical_file")
+        self.sources = [(w["file"], w["format"], w["role"]) for w in info.get("word_sources") or []]
+        if info.get("affixes"):
+            self.sources.append((info["affixes"], "hunspell", "affixes"))
 
     def read(self, name):
         for path in (os.path.join(self.folder, name), os.path.join(self.folder, "imported", name)):
@@ -146,10 +198,10 @@ class Pack:
         return None
 
     def words(self):
-        for source in self.sources:
-            data = self.read(source["file"])
+        for name, fmt, role in self.sources:
+            data = self.read(name)
             if data is not None:
-                yield source.get("format", "plain"), source.get("role", "words"), data
+                yield fmt, role, data
 
     def screens(self):
         if self.source != "screens" or not self.physical_file:
@@ -158,40 +210,31 @@ class Pack:
 
 
 class Core:
-    def __init__(self, library, pack):
-        self.lib = ctypes.CDLL(library)
-        self.lib.lp_engine_new.restype = ctypes.c_int32
-        self.lib.lp_handle_event.restype = ctypes.c_int32
-        self.lib.lp_state.restype = ctypes.c_int32
-        self.lib.lp_add_word_source.restype = ctypes.c_int32
-        self.lib.lp_engine_free.restype = None
+    def __init__(self, lib, pack, words=True, suggestions=True, learning=False):
+        self.lib = lib
         self.keep = []
         self.pack = pack
-        self.engine = ctypes.c_void_p()
-        settings = f'format_version = 1\n\n[layout."{pack.id}"]\nsuggestions = true\n'.encode()
-        layouts = (LpStr * 1)(self.text(pack.layout))
-        code = self.lib.lp_engine_new(self.text(MASTER), layouts, 1, self.text(settings), ctypes.byref(self.engine))
-        if code != 0 or not self.engine:
-            raise CoreError(f"engine refused ({code})")
-        for fmt, role, data in pack.words():
-            code = self.lib.lp_add_word_source(
+        settings = (
+            f'format_version = 1\n\n[layout."{pack.id}"]\n'
+            f"suggestions = {str(suggestions).lower()}\nlearning = {str(learning).lower()}\n"
+        ).encode()
+        self.engine = new_engine(lib, pack.layout, settings)
+        for fmt, role, data in pack.words() if words else ():
+            code = lib.lp_add_word_source(
                 self.engine, self.text(pack.id.encode()), self.text(fmt.encode()), self.text(role.encode()), self.text(data)
             )
             if code != 0:
                 raise CoreError(f"word list refused ({code})")
         screens = pack.screens()
         if screens is not None:
-            self.lib.lp_add_physical.restype = ctypes.c_int32
-            code = self.lib.lp_add_physical(self.engine, self.text(pack.id.encode()), self.text(screens))
+            code = lib.lp_add_physical(self.engine, self.text(pack.id.encode()), self.text(screens))
             if code != 0:
                 raise CoreError(f"physical screens refused ({code})")
         self.keep.clear()
         self.start = time.monotonic()
 
     def text(self, data):
-        buffer = ctypes.create_string_buffer(data, len(data))
-        self.keep.append(buffer)
-        return LpStr(ctypes.cast(buffer, ctypes.c_void_p), len(data))
+        return lp_text(data, self.keep)
 
     def now(self):
         return int((time.monotonic() - self.start) * 1000)
@@ -208,7 +251,7 @@ class Core:
         for i in range(count.value):
             a = actions[i]
             data = ctypes.string_at(a.text.ptr, a.text.len) if a.text.ptr and a.text.len else b""
-            out.append((a.kind, data.decode("utf-8"), a.at))
+            out.append((a.kind, data if a.kind == ACTION_SAVE_USER_DATA else data.decode("utf-8"), a.at))
         return out
 
     def key(self, down, phys, value=0, code=None, mods=0, repeat=False, t=None):
@@ -221,10 +264,35 @@ class Core:
     def timer(self, t=None):
         return self.send(LpEvent(kind=KIND_TIMER), t)
 
-    def context(self, before):
-        event = LpEvent(kind=KIND_CONTEXT)
+    def context(self, before, after="", purpose=PURPOSE_NORMAL, no_learning=False, selected=False):
+        event = LpEvent(kind=KIND_CONTEXT, purpose=purpose)
+        event.no_learning = 1 if no_learning else 0
+        event.has_selection = 1 if selected else 0
         event.text = self.text(before[-CONTEXT_CHARS:].encode())
-        return self.send(event)
+        out = self.send(event)
+        event = LpEvent(kind=KIND_CONTEXT_AFTER)
+        event.text = self.text(after[:CONTEXT_CHARS].encode())
+        return out + self.send(event)
+
+    def agree(self):
+        return self.send(LpEvent(kind=KIND_AGREE))
+
+    def dismiss(self):
+        return self.send(LpEvent(kind=KIND_DISMISS))
+
+    def reset(self):
+        return self.send(LpEvent(kind=KIND_RESET_SCREEN))
+
+    def set_day(self, day):
+        return self.send(LpEvent(kind=KIND_SET_DAY, value=day))
+
+    def load_user_data(self, blob, key):
+        code = self.lib.lp_load_user_data(self.engine, self.text(blob), key)
+        self.keep.clear()
+        return code == 0
+
+    def wipe_user_data(self):
+        self.lib.lp_wipe_user_data(self.engine)
 
     def pick(self, index):
         return self.send(LpEvent(kind=KIND_PICK_SUGGESTION, index=index))

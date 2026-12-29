@@ -30,28 +30,18 @@
 # License, version 3 or (at your option) any later version, as stated above.
 
 set -euo pipefail
-root="$(cd "$(dirname "$0")/.." && pwd)"
-prefix="${PREFIX:-/usr}"
-library="${1:-$root/target/release/liblipika_ffi.so}"
-dir="$prefix/share/lipika"
-if [ ! -f "$library" ]; then
-  echo "install.sh: build the core first (cargo build --release -p lipika-ffi) or give the library's path" >&2
+commit="$1"
+report() {
+  echo "::error title=failure-summary::$1"
   exit 1
-fi
-install -d "$dir/data" "$prefix/share/ibus/component"
-install -m 644 "$root/linux/ibus/lipika_core.py" "$dir/"
-install -m 755 "$root/linux/ibus/lipika_ibus.py" "$dir/"
-install -m 644 "$library" "$dir/liblipika_ffi.so"
-for pack in english hindi marathi bangla gujarati kannada malayalam odia punjabi tamil telugu; do
-  install -d "$dir/data/$pack"
-  install -m 644 "$root/packs/$pack/layout.toml" "$dir/data/$pack/"
-  for file in "$root/packs/$pack/imported/"*; do
-    [ -e "$file" ] || continue
-    case "$(basename "$file")" in
-      names-*) ;;
-      *) install -m 644 "$file" "$dir/data/$pack/" ;;
-    esac
-  done
+}
+for _ in $(seq 1 90); do
+  state="$(gh api "repos/lipika-keyboard/core/actions/workflows/ci.yml/runs?head_sha=$commit&event=push&per_page=1" \
+    --jq '.workflow_runs[0] // {} | "\(.status) \(.conclusion)"' 2> /tmp/core-passed.log || true)"
+  case "$state" in
+    "completed success") echo "the core's tests passed at $commit"; exit 0 ;;
+    completed*) report "The core's tests did not pass at $commit, so nothing is released with it." ;;
+  esac
+  sleep 10
 done
-sed "s|@DIR@|$dir|" "$root/linux/ibus/lipika.xml" > "$prefix/share/ibus/component/lipika.xml"
-echo "installed into $dir; restart IBus (ibus restart) and add a lipika keyboard in the input settings"
+report "The core's tests at $commit did not finish in 15 minutes, so nothing is released with it. $(head -c 300 /tmp/core-passed.log)"

@@ -30,9 +30,11 @@
 
 import os
 import sys
+import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ibus"))
 import lipika_core as lc  # noqa: E402
+from lipika_session import Session  # noqa: E402
 
 
 def fail(message):
@@ -61,8 +63,8 @@ def typed(core, clock, text):
     return out
 
 
-def english(library, packs):
-    core = lc.Core(library, lc.Pack(os.path.join(packs, "english")))
+def english(lib, packs):
+    core = lc.Core(lib, lc.Pack(lib, os.path.join(packs, "english")))
     clock = Clock()
     core.context("")
     typed(core, clock, "hel")
@@ -86,8 +88,8 @@ def english(library, packs):
     print("english: ok")
 
 
-def marathi(library, packs):
-    core = lc.Core(library, lc.Pack(os.path.join(packs, "marathi")))
+def marathi(lib, packs):
+    core = lc.Core(lib, lc.Pack(lib, os.path.join(packs, "marathi")))
     clock = Clock()
     opened = kinds(core.key(True, lc.PHYS_CODE, code="KeyK", t=clock.next()))
     if (lc.ACTION_SET_COMPOSING, "क") not in opened:
@@ -114,10 +116,125 @@ def marathi(library, packs):
     print("marathi: ok", shown[-1])
 
 
+class App:
+    def __init__(self, sees=True):
+        self.before = ""
+        self.after = ""
+        self.held = ""
+        self.sees = sees
+        self.saved = b""
+
+    def sees_text(self):
+        return self.sees
+
+    def commit(self, text):
+        self.before += text
+
+    def preedit(self, text):
+        self.held = text
+
+    def delete(self, offset, count):
+        if offset == 0:
+            self.after = self.after[count:]
+        else:
+            self.before = self.before[:-count]
+
+    def timer(self, delay):
+        return
+
+    def save(self, data):
+        self.saved = data
+
+    def show(self, words, wheel):
+        return
+
+    @property
+    def text(self):
+        return f"{self.before}|{self.after}"
+
+
+def keys(session, *codes):
+    for code in codes:
+        shift = code.startswith("+")
+        session.key(True, lc.PHYS_CODE, code=code.lstrip("+"), mods=lc.MOD_SHIFT if shift else 0)
+        session.key(False, lc.PHYS_CODE, code=code.lstrip("+"), mods=lc.MOD_SHIFT if shift else 0)
+
+
+def expect(what, found, wanted):
+    if found != wanted:
+        fail(f"{what}: {found!r}, not {wanted!r}")
+
+
+def session(lib, packs):
+    started = time.monotonic()
+    core = lc.Core(lib, lc.Pack(lib, os.path.join(packs, "marathi")), learning=True)
+    print(f"marathi word lists loaded in {time.monotonic() - started:.2f} s")
+    if not core.load_user_data(b"", bytes(32)):
+        fail("learning did not start")
+    app = App()
+    typing = Session(core, app)
+    typing.focus()
+    keys(typing, "KeyH", "KeyA", "KeyN")
+    expect("typed", (app.before, app.held), ("पो", "ल"))
+    wanted = "पोलीस"
+    if wanted not in typing.words:
+        fail(f"{wanted} is not offered: {typing.words}")
+    typing.pick(typing.words.index(wanted))
+    expect("picked", (app.text, app.held), (f"{wanted} |", ""))
+
+    before, after = "माझा मोठा बहीण", " काल आला"
+    app.before, app.after = before, after
+    typing.report(app.before, app.after)
+    if not typing.agree():
+        fail("no agreement offer")
+    if not typing.words or " · " not in typing.words[0]:
+        fail(f"the first offer is not all of them: {typing.words}")
+    typing.agree()
+    done = "माझी मोठी बहीण काल आली"
+    expect("agreement", app.before + app.after, done)
+    if typing.offering:
+        fail(f"offers stay open: {typing.words}")
+    typing.agree()
+    expect("agreement taken back", app.before + app.after, before + after)
+
+    app.before, app.after = before, after
+    typing.report(app.before, app.after)
+    typing.agree()
+    typing.pick(1)
+    expect("one word", app.text, f"माझी{before[4:]}|{after}")
+    typing.pick(0)
+    expect("the rest", app.before + app.after, done)
+
+    app.before, app.after = "", ""
+    typing.report("", "")
+    typing.past.clear()
+    keys(typing, "KeyK")
+    if typing.agree():
+        fail("agreement found something in one letter")
+    expect("a held letter before the handshake", (app.before, app.held), ("क", ""))
+
+    typing.past.clear()
+    typing.report("", "")
+    keys(typing, "KeyE")
+    typing.report("", "")
+    expect("a late report", typing.before, "ा")
+
+    blind = App(sees=False)
+    typing = Session(core, blind)
+    typing.focus()
+    keys(typing, "KeyH", "KeyA", "KeyN")
+    typing.pick(typing.words.index(wanted))
+    expect("picked without seeing the text", blind.text, f"{wanted} |")
+    typing.key(True, lc.PHYS_ARROW, 2)
+    expect("context after an arrow key", typing.before, "")
+    print("session: ok")
+
+
 def main():
-    library, packs = sys.argv[1], sys.argv[2]
-    english(library, packs)
-    marathi(library, packs)
+    lib, packs = lc.load(sys.argv[1]), sys.argv[2]
+    english(lib, packs)
+    marathi(lib, packs)
+    session(lib, packs)
 
 
 if __name__ == "__main__":

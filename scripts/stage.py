@@ -53,6 +53,8 @@ TREES = {
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
         ("scripts/dg1-harfbuzz.py", "scripts/dg1-harfbuzz.py"),
+        (".github/scripts/core-passed.sh", ".github/scripts/core-passed.sh"),
+        ("linux", "linux"),
     ],
     "android": [
         ("android/settings.gradle.kts", "settings.gradle.kts"),

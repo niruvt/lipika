@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright © 2026 the lipika authors
 #
 # lipika is free software: you can redistribute it and/or modify it under
@@ -29,8 +28,12 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
+import json
 import os
 import sys
+import threading
+import time
+import traceback
 from xml.sax.saxutils import escape
 
 import gi
@@ -40,15 +43,18 @@ from gi.repository import GLib, IBus  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lipika_core as lc  # noqa: E402
+from lipika_session import PAGE, Session  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.environ.get("LIPIKA_DATA", os.path.join(HERE, "data"))
 LIBRARY = os.environ.get("LIPIKA_LIBRARY", os.path.join(HERE, "liblipika_ffi.so"))
+CONFIG = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "lipika")
+LEARNED = os.path.join(os.environ.get("XDG_STATE_HOME") or os.path.expanduser("~/.local/state"), "lipika")
 BUS_NAME = "org.freedesktop.IBus.Lipika"
-PAGE = 9
-XKB = {
-    "english": ("us", ""),
-}
+KEY_BYTES = 32
+FORWARD_SECONDS = 0.03
+NOTICE_MS = 2500
+SWAP_MS = 40
 ROWS = {16: "QWERTYUIOP", 30: "ASDFGHJKL", 44: "ZXCVBNM"}
 CODES = {base + i: f"Key{c}" for base, row in ROWS.items() for i, c in enumerate(row)}
 CODES.update({2 + i: f"Digit{(i + 1) % 10}" for i in range(10)})
@@ -87,18 +93,26 @@ MODIFIER_KEYS = {
     IBus.KEY_Super_R,
     IBus.KEY_Meta_L,
     IBus.KEY_Meta_R,
+    IBus.KEY_Caps_Lock,
     IBus.KEY_ISO_Level3_Shift,
 }
 RIGHT_ALT = {IBus.KEY_Alt_R, IBus.KEY_ISO_Level3_Shift}
+PURPOSES = {
+    IBus.InputPurpose.NUMBER: lc.PURPOSE_NUMBER,
+    IBus.InputPurpose.DIGITS: lc.PURPOSE_NUMBER,
+    IBus.InputPurpose.PHONE: lc.PURPOSE_PHONE,
+    IBus.InputPurpose.URL: lc.PURPOSE_URL,
+    IBus.InputPurpose.EMAIL: lc.PURPOSE_EMAIL,
+    IBus.InputPurpose.PASSWORD: lc.PURPOSE_PASSWORD,
+    IBus.InputPurpose.PIN: lc.PURPOSE_PASSWORD,
+}
+PRIVATE = 1 << 11
+AGREE_KEY = 11
+FIRST_PICK_KEY = 2
 
 
-def packs():
-    found = []
-    if os.path.isdir(DATA):
-        for name in sorted(os.listdir(DATA)):
-            if os.path.exists(os.path.join(DATA, name, "layout.toml")):
-                found.append(lc.Pack(os.path.join(DATA, name)))
-    return found
+def ibus_text(text):
+    return IBus.Text.new_from_string(text)
 
 
 def mods_of(state, right_alt):
@@ -131,131 +145,369 @@ def phys_key(source, keyval, keycode):
     return lc.PHYS_OTHER, 0, None
 
 
+def private_write(path, data):
+    os.makedirs(os.path.dirname(path), mode=0o700, exist_ok=True)
+    new = f"{path}.new"
+    with os.fdopen(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "wb") as f:
+        f.write(data)
+    os.replace(new, path)
+
+
+class Settings:
+    def __init__(self):
+        self.path = os.path.join(CONFIG, "settings.json")
+        self.values = {"suggestions": True, "learning": True}
+        try:
+            with open(self.path, encoding="utf-8") as f:
+                stored = json.load(f)
+            self.values.update({k: bool(stored[k]) for k in self.values if k in stored})
+        except (OSError, ValueError, TypeError):
+            pass
+
+    def set(self, name, value):
+        self.values[name] = value
+        private_write(self.path, (json.dumps(self.values, indent=2) + "\n").encode())
+
+
+class Keyboards:
+    def __init__(self):
+        self.lib = lc.load(LIBRARY)
+        self.packs = {}
+        self.settings = Settings()
+        self.cores = {}
+        self.ready = set()
+        self.engines = []
+        self.round = 0
+        if os.path.isdir(DATA):
+            for name in sorted(os.listdir(DATA)):
+                if os.path.exists(os.path.join(DATA, name, "layout.toml")):
+                    pack = lc.Pack(self.lib, os.path.join(DATA, name))
+                    self.packs[pack.id] = pack
+
+    def core(self, pack):
+        if pack.id not in self.cores:
+            self.cores[pack.id] = lc.Core(self.lib, pack, words=False)
+            self.load(pack)
+        return self.cores[pack.id]
+
+    def load(self, pack):
+        values, turn = dict(self.settings.values), self.round
+
+        def work():
+            try:
+                full = lc.Core(self.lib, pack, True, values["suggestions"], values["learning"])
+                if values["learning"]:
+                    self.recall(full, pack)
+                GLib.idle_add(self.swap, pack, full, turn)
+            except Exception:
+                traceback.print_exc()
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def swap(self, pack, full, turn):
+        if turn != self.round:
+            full.close()
+            return False
+        mine = [e for e in self.engines if e.pack is pack]
+        if any(e.session.preedit for e in mine):
+            GLib.timeout_add(SWAP_MS, self.swap, pack, full, turn)
+            return False
+        full.set_day(int((time.time() + time.localtime().tm_gmtoff) // 86400))
+        old, self.cores[pack.id] = self.cores.get(pack.id), full
+        self.ready.add(pack.id)
+        for engine in mine:
+            engine.session.core = full
+            if engine.focused:
+                engine.session.use(full)
+        if old:
+            old.close()
+        return False
+
+    def reload(self):
+        self.round += 1
+        self.ready.clear()
+        for name in self.cores:
+            self.load(self.packs[name])
+
+    def learned_file(self, pack):
+        return os.path.join(LEARNED, f"{pack.id}.bin")
+
+    def recall(self, core, pack):
+        key = self.key()
+        path = self.learned_file(pack)
+        blob = b""
+        if os.path.exists(path):
+            with open(path, "rb") as f:
+                blob = f.read()
+        if not core.load_user_data(blob, key):
+            os.replace(path, f"{path}.unreadable")
+            core.load_user_data(b"", key)
+
+    def key(self):
+        path = os.path.join(LEARNED, "key")
+        try:
+            with open(path, "rb") as f:
+                key = f.read()
+            if len(key) == KEY_BYTES:
+                return key
+        except OSError:
+            pass
+        key = os.urandom(KEY_BYTES)
+        private_write(path, key)
+        return key
+
+    def forget(self):
+        for core in self.cores.values():
+            core.wipe_user_data()
+        if os.path.isdir(LEARNED):
+            for name in os.listdir(LEARNED):
+                os.remove(os.path.join(LEARNED, name))
+        self.reload()
+
+
 class LipikaEngine(IBus.Engine):
     __gtype_name__ = "LipikaEngine"
 
-    def __init__(self, pack, **kwargs):
+    def __init__(self, keyboards, pack, **kwargs):
         super().__init__(**kwargs)
-        self.core = lc.Core(LIBRARY, pack)
-        self.source = pack.source
-        self.table = IBus.LookupTable.new(PAGE, 0, True, False)
+        self.keyboards = keyboards
+        self.pack = pack
+        self.table = IBus.LookupTable.new(PAGE, 0, False, False)
         self.table.set_orientation(IBus.Orientation.HORIZONTAL)
-        self.words = []
-        self.preedit = ""
         self.right_alt = False
+        self.focused = False
+        self.reported = False
+        self.can_tell = False
+        self.passed = set()
+        self.notice_timer = 0
+        self.session = Session(keyboards.core(pack), self)
+        keyboards.engines.append(self)
 
-    def show_preedit(self, text):
-        self.preedit = text
-        shown = IBus.Text.new_from_string(text)
-        shown.append_attribute(IBus.AttrType.UNDERLINE, IBus.AttrUnderline.SINGLE, 0, len(text))
-        self.update_preedit_text(shown, len(text), bool(text))
+    def do_destroy(self):
+        if self in self.keyboards.engines:
+            self.keyboards.engines.remove(self)
+        IBus.Engine.do_destroy(self)
 
-    def apply(self, actions):
-        handled = True
-        for kind, text, at in actions:
-            if kind == lc.ACTION_COMMIT:
-                if self.preedit:
-                    self.show_preedit("")
-                self.commit_text(IBus.Text.new_from_string(text))
-            elif kind == lc.ACTION_SET_COMPOSING:
-                self.show_preedit(text)
-            elif kind == lc.ACTION_FINISH_COMPOSING:
-                held = self.preedit
-                self.show_preedit("")
-                if held:
-                    self.commit_text(IBus.Text.new_from_string(held))
-            elif kind == lc.ACTION_DELETE_BEFORE:
-                for _ in range(len(text)):
-                    self.forward_key_event(IBus.KEY_BackSpace, 14, 0)
-                    self.forward_key_event(IBus.KEY_BackSpace, 14, IBus.ModifierType.RELEASE_MASK)
-            elif kind == lc.ACTION_PASS_THROUGH:
-                handled = False
-            elif kind == lc.ACTION_REQUEST_TIMER:
-                GLib.timeout_add(max(0, at - self.core.now()), self.fire)
-        self.show_words()
-        return handled
+    def sees_text(self):
+        return self.can_tell and self.reported
+
+    def commit(self, text):
+        self.commit_text(ibus_text(text))
+
+    def preedit(self, text):
+        shown = ibus_text(text)
+        if text:
+            shown.append_attribute(IBus.AttrType.UNDERLINE, IBus.AttrUnderline.SINGLE, 0, len(text))
+        self.update_preedit_text_with_mode(shown, len(text), bool(text), IBus.PreeditFocusMode.COMMIT)
+
+    def delete(self, offset, count):
+        if self.sees_text():
+            self.delete_surrounding_text(offset, count)
+            return
+        for _ in range(count):
+            self.forward_key_event(IBus.KEY_BackSpace, 14, 0)
+            self.forward_key_event(IBus.KEY_BackSpace, 14, IBus.ModifierType.RELEASE_MASK)
+        self.get_connection().flush_sync(None)
+        time.sleep(FORWARD_SECONDS)
+
+    def timer(self, delay):
+        GLib.timeout_add(delay, self.fire)
 
     def fire(self):
-        self.apply(self.core.timer())
+        self.session.timer()
         return False
 
-    def show_words(self):
-        self.words = self.core.suggestions()[:PAGE]
+    def save(self, data):
+        if self.keyboards.settings.values["learning"]:
+            private_write(self.keyboards.learned_file(self.pack), data)
+
+    def show(self, words, wheel):
         self.table.clear()
-        for i, word in enumerate(self.words):
-            self.table.append_candidate(IBus.Text.new_from_string(word))
-            self.table.set_label(i, IBus.Text.new_from_string(f"{i + 1}"))
-        if self.words:
+        for i, word in enumerate(words):
+            self.table.append_candidate(ibus_text(word))
+            self.table.set_label(i, ibus_text(f"{i + 1}"))
+        if words:
             self.update_lookup_table(self.table, True)
         else:
             self.hide_lookup_table()
+        if wheel:
+            self.stop_notice()
+            self.show_wheel(wheel)
+        elif not self.notice_timer:
+            self.hide_auxiliary_text()
 
-    def pick(self, index):
-        if 0 <= index < len(self.words):
-            self.apply(self.core.pick(index))
-            return True
+    def show_wheel(self, wheel):
+        line, marked = "", None
+        for text, lit in wheel:
+            if lit:
+                marked = (len(line), len(line) + len(text))
+            line += f"{text}  "
+        shown = ibus_text(line.rstrip())
+        if marked:
+            shown.append_attribute(IBus.AttrType.UNDERLINE, IBus.AttrUnderline.DOUBLE, *marked)
+            shown.append_attribute(IBus.AttrType.FOREGROUND, 0x59438F, *marked)
+        self.update_auxiliary_text(shown, True)
+
+    def notice(self, text):
+        self.stop_notice()
+        self.update_auxiliary_text(ibus_text(text), True)
+        self.notice_timer = GLib.timeout_add(NOTICE_MS, self.end_notice)
+
+    def stop_notice(self):
+        if self.notice_timer:
+            GLib.source_remove(self.notice_timer)
+            self.notice_timer = 0
+
+    def end_notice(self):
+        self.notice_timer = 0
+        self.hide_auxiliary_text()
         return False
 
-    def refresh_context(self):
-        before = ""
-        try:
-            text, cursor, _ = self.get_surrounding_text()
-            if text is not None:
-                before = text.get_text()[:cursor]
-        except (AttributeError, TypeError):
-            pass
-        self.apply(self.core.context(before))
+    def agree(self):
+        if not self.session.agrees():
+            self.notice("This language has no agreement yet.")
+        elif self.pack.id not in self.keyboards.ready:
+            self.notice("The word lists are still loading.")
+        elif not self.session.agree():
+            if self.session.before:
+                self.notice("Nothing to change here.")
+            else:
+                self.notice("lipika cannot see the text before the cursor.")
 
     def do_process_key_event(self, keyval, keycode, state):
+        try:
+            return self.process(keyval, keycode, state)
+        except lc.CoreError:
+            traceback.print_exc()
+            return False
+
+    def process(self, keyval, keycode, state):
         down = not state & IBus.ModifierType.RELEASE_MASK
         if keyval in RIGHT_ALT:
             self.right_alt = down
         if keyval in MODIFIER_KEYS:
             return False
+        if not down and keycode in self.passed:
+            self.passed.discard(keycode)
+            return False
         mods = mods_of(state, self.right_alt)
-        if down and mods == lc.MOD_ALT and IBus.KEY_1 <= keyval <= IBus.KEY_9 and self.words:
-            return self.pick(keyval - IBus.KEY_1)
-        phys, value, code = phys_key(self.source, keyval, keycode)
-        handled = self.apply(self.core.key(down, phys, value, code, mods))
-        if down and not handled and phys != lc.PHYS_BACKSPACE:
-            GLib.idle_add(self.refresh_later)
+        if mods == lc.MOD_ALT and self.shortcut(keycode, down):
+            return True
+        phys, value, code = phys_key(self.pack.source, keyval, keycode)
+        handled = self.session.key(down, phys, value, code, mods)
+        if not handled and code and mods & lc.MOD_ALTGR and not mods & (lc.MOD_CTRL | lc.MOD_META):
+            handled = True
+        if down and not handled:
+            self.passed.add(keycode)
         return handled
 
-    def refresh_later(self):
-        self.refresh_context()
-        return False
+    def shortcut(self, keycode, down):
+        if keycode == AGREE_KEY and self.session.agrees():
+            if down:
+                self.agree()
+            return True
+        index = keycode - FIRST_PICK_KEY
+        if not 0 <= index < PAGE:
+            return False
+        if down:
+            return self.session.pick(index)
+        return True
 
     def do_candidate_clicked(self, index, button, state):
-        self.pick(index)
+        self.session.pick(index)
+
+    def do_set_surrounding_text(self, text, cursor, anchor):
+        IBus.Engine.do_set_surrounding_text(self, text, cursor, anchor)
+        self.reported = True
+        whole = text.get_text() or ""
+        self.session.report(whole[:cursor], whole[cursor:], anchor != cursor)
+
+    def do_set_capabilities(self, caps):
+        self.can_tell = bool(caps & IBus.Capabilite.SURROUNDING_TEXT)
+
+    def do_set_content_type(self, purpose, hints):
+        found = PURPOSES.get(IBus.InputPurpose(purpose), lc.PURPOSE_NORMAL)
+        quiet = bool(hints & PRIVATE) or purpose == IBus.InputPurpose.TERMINAL
+        self.session.field(found, quiet)
+
+    def do_enable(self):
+        self.get_surrounding_text()
 
     def do_focus_in(self):
-        self.refresh_context()
+        self.focused = True
+        self.reported = False
+        self.right_alt = False
+        self.passed.clear()
+        self.register_properties(self.properties())
+        self.session.focus()
+        self.get_surrounding_text()
 
     def do_focus_out(self):
-        if self.preedit:
-            self.apply([(lc.ACTION_FINISH_COMPOSING, "", 0)])
+        self.focused = False
+        self.stop_notice()
+        self.session.leave()
         self.hide_lookup_table()
+        self.hide_auxiliary_text()
+
+    def do_disable(self):
+        self.do_focus_out()
 
     def do_reset(self):
-        self.show_preedit("")
-        self.refresh_context()
+        if self.session.preedit:
+            self.session.focus()
+            self.reported = False
+            self.hide_preedit_text()
+            self.get_surrounding_text()
+
+    def properties(self):
+        found = IBus.PropList()
+        values = self.keyboards.settings.values
+        rows = []
+        if self.session.agrees():
+            rows.append(("agree", "Make the words agree (Alt+0)", IBus.PropType.NORMAL, False))
+        rows += [
+            ("suggestions", "Suggest words", IBus.PropType.TOGGLE, values["suggestions"]),
+            ("learning", "Learn from what I type", IBus.PropType.TOGGLE, values["learning"]),
+            ("forget", "Delete what the keyboard has learned", IBus.PropType.NORMAL, False),
+        ]
+        for key, label, kind, on in rows:
+            found.append(
+                IBus.Property(
+                    key=key,
+                    prop_type=kind,
+                    label=ibus_text(label),
+                    tooltip=ibus_text(""),
+                    sensitive=True,
+                    visible=True,
+                    state=IBus.PropState.CHECKED if on else IBus.PropState.UNCHECKED,
+                )
+            )
+        return found
+
+    def do_property_activate(self, name, state):
+        if name == "agree":
+            self.agree()
+        elif name in ("suggestions", "learning"):
+            self.keyboards.settings.set(name, state == IBus.PropState.CHECKED)
+            self.keyboards.reload()
+        elif name == "forget":
+            self.keyboards.forget()
+            self.notice("Everything it had learned is gone.")
 
 
-def engines_xml():
+def engines_xml(keyboards):
     lines = ["<engines>"]
-    for pack in packs():
-        layout, variant = XKB.get(pack.id, ("us", ""))
-        language = pack.languages[0] if pack.languages else ""
+    for pack in keyboards.packs.values():
         lines += [
             "  <engine>",
             f"    <name>lipika-{escape(pack.id)}</name>",
-            f"    <language>{escape(language)}</language>",
+            f"    <language>{escape(pack.languages[0] if pack.languages else '')}</language>",
             "    <license>GPL-3.0-or-later</license>",
             "    <author>the lipika authors</author>",
-            f"    <layout>{layout}</layout>",
-            f"    <layout_variant>{variant}</layout_variant>",
+            "    <layout>us</layout>",
             f"    <longname>lipika ({escape(pack.name)})</longname>",
             "    <description>lipika keyboard with word suggestions</description>",
+            f"    <symbol>{escape(pack.short_name or pack.name[:2])}</symbol>",
             "    <rank>0</rank>",
             "  </engine>",
         ]
@@ -264,20 +516,21 @@ def engines_xml():
 
 
 def main():
+    keyboards = Keyboards()
     if "--xml" in sys.argv:
-        print(engines_xml())
+        print(engines_xml(keyboards))
         return
     IBus.init()
     bus = IBus.Bus()
     if not bus.is_connected():
         sys.exit("lipika: no IBus daemon")
-    found = {f"lipika-{p.id}": p for p in packs()}
     counter = [0]
 
     def create(factory, name):
         counter[0] += 1
         return LipikaEngine(
-            found[name],
+            keyboards,
+            keyboards.packs[name.removeprefix("lipika-")],
             engine_name=name,
             object_path=f"/org/freedesktop/IBus/Engine/Lipika/{counter[0]}",
             connection=bus.get_connection(),

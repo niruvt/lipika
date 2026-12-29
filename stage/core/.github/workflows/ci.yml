@@ -239,7 +239,7 @@ jobs:
           fi
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "lipika-core $tag" --notes "lipika core $tag. Source only; the app and the packs are built from it."
-          for old in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt -q 'sort_by(.createdAt) | reverse | .[3:] | .[].tagName'); do
+          for old in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 100 --json tagName,createdAt -q 'map(select(.tagName | startswith("v"))) | sort_by(.createdAt) | reverse | .[3:] | .[].tagName'); do
             gh release delete "$old" --repo "$GITHUB_REPOSITORY" --yes
             echo "deleted the older release $old (its tag stays); the last three are kept"
           done

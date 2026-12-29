@@ -1645,18 +1645,23 @@ impl Engine {
         }
         let empty = Lexicon::default();
         let lexicon = self.lexicons.get(&self.layout().id).unwrap_or(&empty);
-        let list = suggest::candidates(
-            lexicon,
-            &self.store,
-            &self.before_cursor,
-            self.provisional_word(),
-        );
+        let typed = self.typed_so_far();
+        let provisional = self.provisional_word().filter(|_| self.phys.is_none());
+        let list = suggest::candidates(lexicon, &self.store, &typed, provisional);
         let choices = self.layout_settings().map(|s| &s.spelling);
         match choices {
             Some(choices) if !choices.is_empty() && !self.layout().spellings.is_empty() => {
-                self.render_spelling(lexicon, choices, list)
+                self.render_spelling(lexicon, choices, &typed, list)
             }
             _ => list,
+        }
+    }
+
+    fn typed_so_far(&self) -> String {
+        if self.phys.is_some() {
+            format!("{}{}", self.before_cursor, self.held_composing())
+        } else {
+            self.before_cursor.clone()
         }
     }
 
@@ -1664,12 +1669,13 @@ impl Engine {
         &self,
         lexicon: &Lexicon,
         choices: &BTreeMap<String, String>,
+        typed: &str,
         list: Vec<suggest::Candidate>,
     ) -> Vec<suggest::Candidate> {
-        let word = if self.before_cursor.ends_with(char::is_whitespace) {
+        let word = if typed.ends_with(char::is_whitespace) {
             ""
         } else {
-            text::current_word(&self.before_cursor).unwrap_or("")
+            text::current_word(typed).unwrap_or("")
         };
         let mut out: Vec<suggest::Candidate> = Vec::with_capacity(list.len());
         for mut c in list {
@@ -1724,10 +1730,23 @@ impl Engine {
             return self.pick_agreement(usize::from(index));
         }
         let mut actions = Vec::new();
-        if !chosen.delete.is_empty() {
-            actions.push(Action::DeleteBefore(chosen.delete));
-        }
+        let mut gone = chosen.delete;
         let mut commit = chosen.commit;
+        if self.phys.is_some() {
+            let held = self.held_composing();
+            self.phys = None;
+            actions.push(Action::SetComposing(String::new()));
+            if let Some(rest) = gone.strip_suffix(held.as_str()) {
+                gone = rest.to_string();
+            } else {
+                let kept = held.strip_suffix(gone.as_str()).unwrap_or(&held);
+                commit = format!("{kept}{commit}");
+                gone.clear();
+            }
+        }
+        if !gone.is_empty() {
+            actions.push(Action::DeleteBefore(gone));
+        }
         commit.push(' ');
         actions.push(Action::Commit(commit));
         self.picking = true;

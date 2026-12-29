@@ -46,8 +46,10 @@
 #include <fcitx/text.h>
 
 #include <dirent.h>
+#include <dlfcn.h>
 
 #include <chrono>
+#include <cstdlib>
 #include <fstream>
 #include <map>
 #include <memory>
@@ -59,14 +61,13 @@
 #include "lipika.h"
 #include "json.h"
 
-#ifndef LIPIKA_DATA
-#define LIPIKA_DATA "/usr/share/lipika/data"
-#endif
-
 namespace {
 
 constexpr int PAGE = 9;
-constexpr size_t CONTEXT_BYTES = 1024;
+constexpr size_t CONTEXT_CHARS = 256;
+constexpr uint64_t SETTLED_MS = 300;
+constexpr int DIGIT_ONE_CODE = 10;
+constexpr int DIGIT_ZERO_CODE = 19;
 
 LpStr str(const std::string &s) {
     return LpStr{reinterpret_cast<const uint8_t *>(s.data()), s.size()};
@@ -103,6 +104,39 @@ struct PackInfo {
     std::string physicalFile;
     std::vector<std::vector<std::string>> sources;
 };
+
+std::string dataDir() {
+    if (const char *set = std::getenv("LIPIKA_DATA")) {
+        return set;
+    }
+    Dl_info info{};
+    if (dladdr(reinterpret_cast<const void *>(&dataDir), &info) == 0 || !info.dli_fname) {
+        return "/usr/share/lipika/data";
+    }
+    const std::string own = info.dli_fname;
+    return own.substr(0, own.find_last_of('/')) + "/data";
+}
+
+std::string lastChars(const std::string &s, size_t keep) {
+    const size_t n = fcitx::utf8::length(s);
+    return n <= keep ? s : s.substr(static_cast<size_t>(fcitx::utf8::ncharByteLength(s.begin(), n - keep)));
+}
+
+std::string firstChars(const std::string &s, size_t keep) {
+    const size_t n = fcitx::utf8::length(s);
+    return n <= keep ? s : s.substr(0, static_cast<size_t>(fcitx::utf8::ncharByteLength(s.begin(), keep)));
+}
+
+size_t bytesOfUnits(const std::string &s, uint64_t units) {
+    size_t at = 0;
+    for (uint64_t seen = 0; at < s.size() && seen < units;) {
+        const auto lead = static_cast<unsigned char>(s[at]);
+        const size_t size = lead < 0x80 ? 1 : lead < 0xe0 ? 2 : lead < 0xf0 ? 3 : 4;
+        seen += size == 4 ? 2 : 1;
+        at += size;
+    }
+    return at < s.size() ? at : s.size();
+}
 
 LpEngine *newEngine(const std::string &layout, const std::string &settings) {
     const std::string master = "format_version = 1\n";
@@ -193,7 +227,8 @@ private:
 class LipikaEngine : public fcitx::InputMethodEngineV2 {
 public:
     explicit LipikaEngine(fcitx::Instance *instance) : instance_(instance), codes_(codes()) {
-        DIR *dir = opendir(LIPIKA_DATA);
+        const std::string data = dataDir();
+        DIR *dir = opendir(data.c_str());
         if (!dir) {
             return;
         }
@@ -203,7 +238,7 @@ public:
                 continue;
             }
             PackInfo pack;
-            if (readPack(std::string(LIPIKA_DATA) + "/" + name, pack)) {
+            if (readPack(data + "/" + name, pack)) {
                 packs_[pack.id] = std::move(pack);
             }
         }
@@ -229,21 +264,23 @@ public:
 
     void activate(const fcitx::InputMethodEntry &entry, fcitx::InputContextEvent &event) override {
         current_ = entry.uniqueName().substr(7);
-        stale_ = true;
+        resetCore();
         refresh(event.inputContext());
     }
 
     void deactivate(const fcitx::InputMethodEntry &entry, fcitx::InputContextEvent &event) override {
         static_cast<void>(entry);
         finish(event.inputContext());
+        resetCore();
     }
 
     void reset(const fcitx::InputMethodEntry &, fcitx::InputContextEvent &event) override {
         auto *ic = event.inputContext();
-        preedit_.clear();
-        showPreedit(ic);
+        if (!preedit_.empty()) {
+            resetCore();
+            showPreedit(ic);
+        }
         stale_ = true;
-        refresh(ic);
     }
 
     void keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEvent &keyEvent) override {
@@ -260,16 +297,27 @@ public:
         if (!engine) {
             return;
         }
-        if (stale_ && !keyEvent.isRelease()) {
+        if (!keyEvent.isRelease() && preedit_.empty() && (stale_ || now() - touched_ > SETTLED_MS)) {
             refresh(ic);
         }
         const bool down = !keyEvent.isRelease();
         const uint32_t mods = modsOf(key.states(), rightAlt_);
-        if (down && mods == LP_MOD_ALT && key.sym() >= FcitxKey_1 && key.sym() <= FcitxKey_9 &&
-            !words_.empty()) {
-            pick(ic, key.sym() - FcitxKey_1);
-            keyEvent.filterAndAccept();
-            return;
+        if (down && mods == LP_MOD_ALT) {
+            const int index = key.code() - DIGIT_ONE_CODE;
+            if (key.code() == DIGIT_ZERO_CODE && agrees_) {
+                agree(ic);
+                keyEvent.filterAndAccept();
+                return;
+            }
+            if (index >= 0 && index < static_cast<int>(words_.size())) {
+                pick(ic, index);
+                keyEvent.filterAndAccept();
+                return;
+            }
+        }
+        if (down) {
+            undoNew_.clear();
+            undoOld_.clear();
         }
         LpEvent event{};
         event.kind = down ? LP_EVENT_KEY_DOWN : LP_EVENT_KEY_UP;
@@ -281,9 +329,37 @@ public:
         }
         if (apply(ic, send(event))) {
             keyEvent.filterAndAccept();
-        } else if (down && event.phys != LP_PHYS_BACKSPACE) {
+        } else if (!code.empty() && (mods & LP_MOD_ALTGR) && !(mods & (LP_MOD_CTRL | LP_MOD_META))) {
+            keyEvent.filterAndAccept();
+        } else if (down) {
             stale_ = true;
         }
+    }
+
+    void agree(fcitx::InputContext *ic) {
+        if (!preedit_.empty()) {
+            LpEvent confirm{};
+            confirm.kind = LP_EVENT_KEY_DOWN;
+            confirm.phys = LP_PHYS_NUMPAD;
+            confirm.value = 5;
+            apply(ic, send(confirm));
+            confirm.kind = LP_EVENT_KEY_UP;
+            send(confirm);
+        }
+        if (!undoOld_.empty() && before_.size() >= undoNew_.size() &&
+            before_.compare(before_.size() - undoNew_.size(), undoNew_.size(), undoNew_) == 0) {
+            const std::string gone = undoNew_;
+            const std::string old = undoOld_;
+            undoNew_.clear();
+            undoOld_.clear();
+            deleteBefore(ic, gone);
+            commit(ic, old);
+            sendContext(ic);
+            return;
+        }
+        LpEvent event{};
+        event.kind = LP_EVENT_AGREE;
+        apply(ic, send(event));
     }
 
     void pick(fcitx::InputContext *ic, int index) {
@@ -297,6 +373,22 @@ public:
     }
 
 private:
+    void resetCore() {
+        LpEvent event{};
+        event.kind = LP_EVENT_RESET_SCREEN;
+        send(event);
+        preedit_.clear();
+        undoNew_.clear();
+        undoOld_.clear();
+        stale_ = true;
+    }
+
+    void commit(fcitx::InputContext *ic, const std::string &s) {
+        before_ += s;
+        touched_ = now();
+        ic->commitString(s);
+    }
+
     LpEngine *core() {
         auto found = engines_.find(current_);
         if (found != engines_.end()) {
@@ -408,6 +500,9 @@ private:
 
     bool apply(fcitx::InputContext *ic, const std::vector<Act> &actions) {
         bool handled = true;
+        const std::string start = before_;
+        std::string goneAfter;
+        bool replaced = false;
         for (const auto &a : actions) {
             switch (a.kind) {
             case LP_ACTION_COMMIT:
@@ -415,8 +510,17 @@ private:
                     preedit_.clear();
                     showPreedit(ic);
                 }
-                ic->commitString(a.text);
+                commit(ic, a.text);
                 break;
+            case LP_ACTION_REPLACE_AFTER: {
+                goneAfter = after_.substr(0, bytesOfUnits(after_, a.at));
+                ic->deleteSurroundingText(0, static_cast<unsigned int>(fcitx::utf8::length(goneAfter)));
+                after_ = after_.substr(goneAfter.size());
+                commit(ic, a.text);
+                replaced = true;
+                break;
+            }
+            case LP_ACTION_DELETE_SELECTION: handled = false; break;
             case LP_ACTION_SET_COMPOSING:
                 preedit_ = a.text;
                 showPreedit(ic);
@@ -430,6 +534,23 @@ private:
             default: break;
             }
         }
+        if (replaced) {
+            const std::string old = start + goneAfter;
+            size_t same = 0;
+            while (same < old.size() && same < before_.size() && old[same] == before_[same]) {
+                ++same;
+            }
+            while (same > 0 && ((same < old.size() && (static_cast<unsigned char>(old[same]) & 0xc0) == 0x80) ||
+                                (same < before_.size() && (static_cast<unsigned char>(before_[same]) & 0xc0) == 0x80))) {
+                --same;
+            }
+            undoNew_ = before_.substr(same);
+            undoOld_ = old.substr(same);
+            LpEvent event{};
+            event.kind = LP_EVENT_DISMISS;
+            send(event);
+            sendContext(ic);
+        }
         showWords(ic);
         return handled;
     }
@@ -441,11 +562,15 @@ private:
         std::string held = std::move(preedit_);
         preedit_.clear();
         showPreedit(ic);
-        ic->commitString(held);
+        commit(ic, held);
     }
 
     void deleteBefore(fcitx::InputContext *ic, const std::string &gone) {
         const auto n = fcitx::utf8::length(gone);
+        touched_ = now();
+        if (before_.size() >= gone.size()) {
+            before_.resize(before_.size() - gone.size());
+        }
         if (ic->capabilityFlags().test(fcitx::CapabilityFlag::SurroundingText) && ic->surroundingText().isValid()) {
             ic->deleteSurroundingText(-static_cast<int>(n), static_cast<unsigned int>(n));
             return;
@@ -492,6 +617,8 @@ private:
         LpStr out{};
         if (engine && lp_state(engine, &out) == 0) {
             lipika::Json state = lipika::Json::parse(text(out));
+            const lipika::Json *agreement = state.get("agreement");
+            agrees_ = agreement && agreement->flag;
             if (const lipika::Json *list = state.get("suggestions")) {
                 for (const auto &s : list->arr) {
                     if (static_cast<int>(words_.size()) < PAGE) {
@@ -518,23 +645,39 @@ private:
     void refresh(fcitx::InputContext *ic) {
         stale_ = false;
         std::string before;
+        std::string after;
         const auto &surrounding = ic->surroundingText();
         if (surrounding.isValid()) {
             const std::string &all = surrounding.text();
             const auto cut = fcitx::utf8::ncharByteLength(all.begin(), surrounding.cursor());
-            before = all.substr(0, cut);
-            if (before.size() > CONTEXT_BYTES) {
-                size_t from = before.size() - CONTEXT_BYTES;
-                while (from < before.size() && (static_cast<unsigned char>(before[from]) & 0xc0) == 0x80) {
-                    ++from;
-                }
-                before = before.substr(from);
-            }
+            before = lastChars(all.substr(0, cut), CONTEXT_CHARS);
+            after = firstChars(all.substr(cut), CONTEXT_CHARS);
         }
+        const bool moved = before != before_;
+        before_ = before;
+        after_ = after;
+        if (moved) {
+            LpEvent close{};
+            close.kind = LP_EVENT_DISMISS;
+            send(close);
+        }
+        sendContext(ic);
+        showWords(ic);
+    }
+
+    void sendContext(fcitx::InputContext *ic) {
+        const auto flags = ic->capabilityFlags();
         LpEvent event{};
         event.kind = LP_EVENT_CONTEXT;
-        event.text = str(before);
-        apply(ic, send(event));
+        event.purpose = flags.test(fcitx::CapabilityFlag::Password) ? 1 : 0;
+        const auto &surrounding = ic->surroundingText();
+        event.has_selection = surrounding.isValid() && surrounding.cursor() != surrounding.anchor() ? 1 : 0;
+        event.text = str(before_);
+        send(event);
+        LpEvent rest{};
+        rest.kind = LP_EVENT_CONTEXT_AFTER;
+        rest.text = str(after_);
+        send(rest);
     }
 
     fcitx::Instance *instance_;
@@ -543,7 +686,13 @@ private:
     std::map<std::string, LpEngine *> engines_;
     std::string current_;
     std::string preedit_;
+    std::string before_;
+    std::string after_;
+    std::string undoNew_;
+    std::string undoOld_;
     std::vector<std::string> words_;
+    uint64_t touched_ = 0;
+    bool agrees_ = false;
     bool stale_ = true;
     bool rightAlt_ = false;
     std::chrono::steady_clock::time_point start_ = std::chrono::steady_clock::now();
