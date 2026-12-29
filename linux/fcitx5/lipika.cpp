@@ -285,7 +285,7 @@ public:
 
     void keyEvent(const fcitx::InputMethodEntry &entry, fcitx::KeyEvent &keyEvent) override {
         current_ = entry.uniqueName().substr(7);
-        const fcitx::Key key = keyEvent.key();
+        const fcitx::Key key = keyEvent.rawKey();
         if (key.sym() == FcitxKey_Alt_R || key.sym() == FcitxKey_ISO_Level3_Shift) {
             rightAlt_ = !keyEvent.isRelease();
         }
