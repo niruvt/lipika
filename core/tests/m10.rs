@@ -39,18 +39,34 @@ fn layout() -> String {
     layout_cased(false)
 }
 
-fn layout_cased(upper: bool) -> String {
-    let keys: Vec<String> = ROWS
-        .iter()
-        .flat_map(|r| r.chars())
-        .map(|c| if upper { c.to_ascii_uppercase() } else { c })
-        .map(|c| format!("\"{c}\""))
-        .collect();
-    format!(
-        "format_version = 1\n[layout]\nid = \"x\"\nname = \"X\"\nscript = \"Latn\"\nswipe_allowed = true\n\
-         [screen.main]\nkeys = [{}]\n",
-        keys.join(", ")
-    )
+fn layout_cased(shifted: bool) -> String {
+    let keys = |upper: bool| -> Vec<String> {
+        ROWS.iter()
+            .flat_map(|r| r.chars())
+            .map(|c| if upper { c.to_ascii_uppercase() } else { c })
+            .map(|c| format!("\"{c}\""))
+            .collect()
+    };
+    let mut text = "format_version = 1\n[layout]\nid = \"x\"\nname = \"X\"\nscript = \"Latn\"\nswipe_allowed = true\n".to_string();
+    if shifted {
+        text.push_str(
+            "[key.shift]\nlabel = \"S\"\nswipeable = false\nopens = { screen = \"shifted\" }\n",
+        );
+        text.push_str(&format!(
+            "[screen.shifted]\nkeys = [{}, \"shift\"]\n",
+            keys(true).join(", ")
+        ));
+        text.push_str(&format!(
+            "[screen.main]\nkeys = [{}, \"shift\"]\n",
+            keys(false).join(", ")
+        ));
+    } else {
+        text.push_str(&format!(
+            "[screen.main]\nkeys = [{}]\n",
+            keys(false).join(", ")
+        ));
+    }
+    text
 }
 
 fn settings(swipe: bool) -> String {
@@ -70,8 +86,8 @@ fn engine(settings: &str, words: bool) -> Engine {
     engine_cased(settings, words, false)
 }
 
-fn engine_cased(settings: &str, words: bool, upper: bool) -> Engine {
-    let layout = layout_cased(upper);
+fn engine_cased(settings: &str, words: bool, shifted: bool) -> Engine {
+    let layout = layout_cased(shifted);
     let mut e = match Engine::new(ONE, &[layout.as_bytes()], settings.as_bytes()) {
         Ok(e) => e,
         Err(errors) => panic!("engine rejected: {errors:?}"),
@@ -80,31 +96,51 @@ fn engine_cased(settings: &str, words: bool, upper: bool) -> Engine {
         e.add_word_source("x", WordFormat::Freq, WordRole::Words, WORDS.as_bytes())
             .expect("words");
     }
-    let mut keys = Vec::new();
-    for (row, chars) in ROWS.iter().enumerate() {
-        for (col, c) in chars.chars().enumerate() {
+    let screens: &[&str] = if shifted {
+        &["main", "shifted"]
+    } else {
+        &["main"]
+    };
+    for &screen in screens {
+        let mut keys = Vec::new();
+        for (row, chars) in ROWS.iter().enumerate() {
+            for (col, c) in chars.chars().enumerate() {
+                let rect = RectPx {
+                    x: col as f32 * 100.0,
+                    y: row as f32 * 100.0,
+                    width: 100.0,
+                    height: 100.0,
+                };
+                let id = if screen == "shifted" {
+                    c.to_ascii_uppercase()
+                } else {
+                    c
+                };
+                keys.push((id.to_string(), rect));
+            }
+        }
+        if shifted {
             let rect = RectPx {
-                x: col as f32 * 100.0,
-                y: row as f32 * 100.0,
+                x: 900.0,
+                y: 200.0,
                 width: 100.0,
                 height: 100.0,
             };
-            let id = if upper { c.to_ascii_uppercase() } else { c };
-            keys.push((id.to_string(), rect));
+            keys.push(("shift".to_string(), rect));
         }
+        e.handle_event(Event::SetGeometry {
+            screen: screen.to_string(),
+            keyboard_rect: RectPx {
+                x: 0.0,
+                y: 0.0,
+                width: 1000.0,
+                height: 300.0,
+            },
+            keys,
+            chakra_scale: 150.0 / 100.0,
+            letter_reach: 1.0,
+        });
     }
-    e.handle_event(Event::SetGeometry {
-        screen: "main".to_string(),
-        keyboard_rect: RectPx {
-            x: 0.0,
-            y: 0.0,
-            width: 1000.0,
-            height: 300.0,
-        },
-        keys,
-        chakra_scale: 150.0 / 100.0,
-        letter_reach: 1.0,
-    });
     e
 }
 
@@ -200,7 +236,27 @@ fn swipe_off_keeps_taps_and_chakras() {
 #[test]
 fn an_upper_case_screen_capitalises_the_swiped_word() {
     let mut e = engine_cased(&settings(true), true, true);
+    for t in [0, 10] {
+        let event = if t == 0 {
+            Event::TouchDown {
+                id: 2,
+                x: 950.0,
+                y: 250.0,
+                t,
+            }
+        } else {
+            Event::TouchUp {
+                id: 2,
+                x: 950.0,
+                y: 250.0,
+                t,
+            }
+        };
+        e.handle_event(event);
+    }
+    assert_eq!(e.state().screen, "shifted");
     assert_eq!(commits(&trace(&mut e, "the")), ["The "]);
+    assert_eq!(e.state().screen, "main");
 }
 
 #[test]
