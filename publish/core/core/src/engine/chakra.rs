@@ -49,6 +49,7 @@ pub(super) struct ChakraTouch {
     pub(super) moved: bool,
     pub(super) shared: bool,
     pub(super) highlighted: Option<u8>,
+    pub(super) deleting: bool,
 }
 
 pub fn element_at(
@@ -260,6 +261,19 @@ impl Engine {
             return None;
         }
         let array = key.array.as_ref()?;
+        let count = u8::try_from(array.elements.len()).ok()?;
+        let mut chakra = self.place_wheel(key_ref, down, count, self.start_angle(&key.id))?;
+        chakra.shared = self.shares_empty(&key.id);
+        Some(chakra)
+    }
+
+    pub(super) fn place_wheel(
+        &self,
+        key_ref: KeyRef,
+        down: PointPx,
+        count: u8,
+        start_angle: f32,
+    ) -> Option<ChakraTouch> {
         let geometry = self.geometry()?;
         let radius = geometry.radius;
         let mut chakra = ChakraTouch {
@@ -268,11 +282,12 @@ impl Engine {
             center: down,
             placement: Placement::AtTouch,
             radius,
-            count: u8::try_from(array.elements.len()).ok()?,
-            start_angle: self.start_angle(&key.id),
+            count,
+            start_angle,
             moved: false,
-            shared: self.shares_empty(&key.id),
+            shared: false,
             highlighted: None,
+            deleting: false,
         };
         let reach = radius * geometry.letter_reach;
         let mut center = place(geometry.keyboard_rect, down, reach, radius * EDGE_MARGIN);

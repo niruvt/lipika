@@ -383,9 +383,8 @@ pub struct Engine {
     physical_screens: BTreeMap<String, PhysicalScreens>,
     swallowed: Vec<PhysKey>,
     compose: String,
-    backspace_tapped: Option<u64>,
-    deferred: Option<u64>,
-    choice: Option<choice::Choice>,
+    delete_choice: Option<choice::DeleteChoice>,
+    delete_preview: Option<u8>,
     picked_choice: Option<String>,
     provisional: Option<(String, String)>,
     entered: bool,
@@ -505,9 +504,8 @@ impl Engine {
             physical_screens: BTreeMap::new(),
             swallowed: Vec::new(),
             compose: String::new(),
-            backspace_tapped: None,
-            deferred: None,
-            choice: None,
+            delete_choice: None,
+            delete_preview: None,
             picked_choice: None,
             provisional: None,
             entered: false,
@@ -749,6 +747,11 @@ impl Engine {
     }
 
     pub fn handle_event(&mut self, event: Event) -> Vec<Action> {
+        if self.on_delete_wheel(&event) {
+            let actions = self.dispatch(event);
+            self.mirror(&actions);
+            return actions;
+        }
         let typed = !matches!(
             event,
             Event::Context { .. }
@@ -860,6 +863,19 @@ impl Engine {
         }
         self.save_if_due(&mut actions);
         actions
+    }
+
+    fn on_delete_wheel(&self, event: &Event) -> bool {
+        let id = match event {
+            Event::TouchMove { id, .. }
+            | Event::TouchUp { id, .. }
+            | Event::TouchCancel { id, .. } => id,
+            _ => return false,
+        };
+        self.touches
+            .get(id)
+            .and_then(|t| t.chakra)
+            .is_some_and(|r| r.deleting)
     }
 
     fn strays(&self) -> (String, Vec<crate::stray::Stray>) {
@@ -1759,6 +1775,16 @@ impl Engine {
     fn open_array_state(&self) -> Option<OpenArray> {
         let chakra = self.touches.values().find_map(|t| t.chakra)?;
         let key = self.key(chakra.key)?;
+        if chakra.deleting {
+            return Some(OpenArray {
+                key: key.id.clone(),
+                highlighted: chakra.highlighted,
+                elements: self.delete_wheel_ranges(chakra.start_angle),
+                center_px: chakra.center,
+                placement: chakra.placement,
+                deleting: true,
+            });
+        }
         let array = key.array.as_ref()?;
         let mut elements = if chakra.shared {
             chakra::shared_ranges(array, chakra.start_angle)
@@ -1777,6 +1803,7 @@ impl Engine {
             elements,
             center_px: chakra.center,
             placement: chakra.placement,
+            deleting: false,
         })
     }
 
@@ -1973,8 +2000,8 @@ impl Engine {
         self.touches.clear();
         self.pressed = None;
         self.touch_hold = None;
-        self.choice = None;
-        self.deferred = None;
+        self.delete_choice = None;
+        self.delete_preview = None;
         if composing {
             vec![Action::FinishComposing]
         } else {

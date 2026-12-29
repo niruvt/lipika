@@ -101,6 +101,7 @@ pub struct OpenArray {
     pub elements: Vec<ElementRange>,
     pub center_px: PointPx,
     pub placement: Placement,
+    pub deleting: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]

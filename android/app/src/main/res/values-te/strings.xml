@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">పిన్ తీసివేయండి</string>
     <string name="delete">తొలగించు</string>
     <string name="swipe">స్వైప్ టైపింగ్ (లేఅవుట్ అనుమతించే చోట)</string>
-    <string name="backspace_quick">వేగమైన బ్యాక్‌స్పేస్ తట్టుల వ్యవధి: %1$d మిల్లీసెకన్లు</string>
-    <string name="backspace_quick_hint">దీనికంటే దగ్గరగా ఉన్న తట్టులు ఒక్కొక్కటి ఒక అక్షరాన్ని తుడుస్తాయి. సంయుక్తాక్షరంపై ఒక నెమ్మది తట్టు ఏది ఉంచాలో చూపిస్తుంది.</string>
     <string name="keep">ఉంచు</string>
     <string name="other_keyboards">ఇతర కీబోర్డ్‌లు…</string>
     <string name="learning">నా టైపింగ్ నుండి నేర్చుకో (ఈ ఫోన్‌లో ఎన్‌క్రిప్ట్ చేసి నిల్వ చేయబడుతుంది)</string>

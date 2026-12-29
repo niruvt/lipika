@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">પિન હટાવો</string>
     <string name="delete">કાઢી નાખો</string>
     <string name="swipe">સ્વાઇપ ટાઇપિંગ (જ્યાં લેઆઉટ મંજૂરી આપે)</string>
-    <string name="backspace_quick">ઝડપી બૅકસ્પેસ ટૅપનો ગાળો: %1$d મિલિસેકન્ડ</string>
-    <string name="backspace_quick_hint">આનાથી નજીકના ટૅપ દરેક વખતે એક અક્ષર ભૂંસે છે. જોડાક્ષર પર એક ધીમો ટૅપ શું રાખવું તે બતાવે છે.</string>
     <string name="keep">રાખો</string>
     <string name="other_keyboards">બીજાં કીબોર્ડ…</string>
     <string name="learning">મારા ટાઇપિંગમાંથી શીખો (આ ફોન પર એન્ક્રિપ્ટ કરીને રખાય છે)</string>

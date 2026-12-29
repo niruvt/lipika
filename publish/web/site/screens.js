@@ -34,9 +34,6 @@
 const Screens = (() => {
   const MAX_DELAY_MS = 300;
   const DELAY_STEP_MS = 10;
-  const MIN_QUICK_MS = 100;
-  const MAX_QUICK_MS = 1000;
-  const QUICK_STEP_MS = 50;
   const BYTES_PER_MB = 1048576;
   const MATH_SAMPLE = "∑ ∫ √ π";
   const LATIN_SAMPLE = "Aa Bb";
@@ -152,7 +149,6 @@ const Screens = (() => {
         Clips.clear();
         b.disabled = true;
       }),
-      slider((v) => t("backspace_quick", v), t("backspace_quick_hint"), MIN_QUICK_MS, MAX_QUICK_MS, QUICK_STEP_MS, Prefs.backspaceQuick(), (v) => Prefs.set("backspace_quick_ms", v)),
       button("outlined", t("forget_learning"), (b) => {
         Ime.forget();
         b.textContent = t("learning_forgotten");

@@ -32,6 +32,8 @@
 "use strict";
 
 const Wheel = (() => {
+  const DELETE_RED = "#d9534f";
+  const DELETE_SHARE = 0.55;
   const SVG = "http://www.w3.org/2000/svg";
   const INNER_RADIUS = 0.18;
   const ARC_TEXT = 0.15;
@@ -149,9 +151,10 @@ const Wheel = (() => {
       build(wheel);
     }
     const lit = array.highlighted;
+    const tint = (c) => (array.deleting ? Theme.mix(c, DELETE_RED, DELETE_SHARE) : c);
     for (const s of sectors) {
       const on = lit !== null && lit >= s.e.first && lit <= s.e.last && s.e.text !== "";
-      const fill = on ? theme.primaryLight : theme.primary;
+      const fill = tint(on ? theme.primaryLight : theme.primary);
       s.node.setAttribute("fill", fill);
       s.node.classList.toggle("lit", on);
       if (s.label) s.label.style.color = Theme.textOn(fill);

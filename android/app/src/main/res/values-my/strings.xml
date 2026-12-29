@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">ပင်ဖြုတ်ရန်</string>
     <string name="delete">ဖျက်ရန်</string>
     <string name="swipe">ပွတ်ဆွဲ စာရိုက်ခြင်း (အပြင်အဆင်က ခွင့်ပြုလျှင်)</string>
-    <string name="backspace_quick">အမြန် နောက်ပြန်ဖျက် တို့ခြင်းကြား အချိန်- %1$d မီလီစက္ကန့်</string>
-    <string name="backspace_quick_hint">ဤထက် နီးကပ်သော တို့ခြင်းတိုင်း စာလုံးတစ်လုံးစီ ဖျက်သည်။ ပေါင်းစာလုံးပေါ်တွင် ဖြည်းဖြည်း တစ်ချက်တို့လျှင် ချန်ထားမည့်အရာကို ပြသည်။</string>
     <string name="keep">ချန်ထားရန်</string>
     <string name="other_keyboards">အခြား ကီးဘုတ်များ…</string>
     <string name="learning">ကျွန်ုပ်၏ စာရိုက်ပုံမှ သင်ယူရန် (ဤဖုန်းတွင် ကုဒ်ဝှက်၍ သိမ်းသည်)</string>

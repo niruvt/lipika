@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">ಪಿನ್ ತೆಗೆಯಿರಿ</string>
     <string name="delete">ಅಳಿಸಿ</string>
     <string name="swipe">ಸ್ವೈಪ್ ಟೈಪಿಂಗ್ (ವಿನ್ಯಾಸ ಅನುಮತಿಸುವಲ್ಲಿ)</string>
-    <string name="backspace_quick">ವೇಗದ ಬ್ಯಾಕ್‌ಸ್ಪೇಸ್ ಟ್ಯಾಪ್‌ಗಳ ಅಂತರ: %1$d ಮಿಲಿಸೆಕೆಂಡ್</string>
-    <string name="backspace_quick_hint">ಇದಕ್ಕಿಂತ ಹತ್ತಿರದ ಟ್ಯಾಪ್‌ಗಳು ಪ್ರತಿ ಬಾರಿ ಒಂದು ಅಕ್ಷರ ಅಳಿಸುತ್ತವೆ. ಒತ್ತಕ್ಷರದ ಮೇಲೆ ಒಂದು ನಿಧಾನ ಟ್ಯಾಪ್ ಏನನ್ನು ಉಳಿಸಬೇಕೆಂದು ತೋರಿಸುತ್ತದೆ.</string>
     <string name="keep">ಉಳಿಸಿ</string>
     <string name="other_keyboards">ಇತರ ಕೀಬೋರ್ಡ್‌ಗಳು…</string>
     <string name="learning">ನನ್ನ ಟೈಪಿಂಗ್‌ನಿಂದ ಕಲಿಯಿರಿ (ಈ ಫೋನ್‌ನಲ್ಲಿ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಮಾಡಿ ಇಡಲಾಗುತ್ತದೆ)</string>

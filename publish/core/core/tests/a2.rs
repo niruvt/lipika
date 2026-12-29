@@ -27,20 +27,47 @@
 // domain or under such terms as applicable law requires.  Wherever
 // copyright does hold, lipika is distributed under the GNU General Public
 // License, version 3 or (at your option) any later version, as stated above.
-
 use lipika_core::engine::*;
-use lipika_core::state::SuggestionKind;
+use lipika_core::state::{OpenArray, SuggestionKind};
 
 const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\"]\n";
 const DEVANAGARI: &[u8] = include_bytes!("../../packs/marathi/layout.toml");
 const DEFAULTS: &str = "format_version = 1\n";
-const QUICK: u64 = 300;
+const ROW: usize = 12;
 
 fn engine(settings: &str) -> Engine {
-    match Engine::new(MASTER, &[DEVANAGARI], settings.as_bytes()) {
+    let mut e = match Engine::new(MASTER, &[DEVANAGARI], settings.as_bytes()) {
         Ok(e) => e,
         Err(errors) => panic!("engine rejected: {errors:?}"),
-    }
+    };
+    let screen = e.state().screen;
+    let keys: Vec<(String, RectPx)> = e.layout().screens[&screen]
+        .keys
+        .iter()
+        .enumerate()
+        .map(|(i, k)| {
+            let rect = RectPx {
+                x: (i % ROW) as f32 * 100.0,
+                y: (i / ROW) as f32 * 100.0,
+                width: 100.0,
+                height: 100.0,
+            };
+            (k.id.clone(), rect)
+        })
+        .collect();
+    e.handle_event(Event::SetGeometry {
+        screen,
+        keyboard_rect: RectPx {
+            x: 0.0,
+            y: 0.0,
+            width: 1200.0,
+            height: 600.0,
+        },
+        keys,
+        chakra_scale: 0.8,
+        letter_reach: 1.0,
+    });
+    e
 }
 
 fn context(e: &mut Engine, before: &str, has_selection: bool) -> Vec<Action> {
@@ -51,27 +78,43 @@ fn context(e: &mut Engine, before: &str, has_selection: bool) -> Vec<Action> {
     })
 }
 
-fn key(e: &mut Engine, repeat: bool, t: u64) -> Vec<Action> {
-    e.handle_event(Event::KeyDown {
-        key: PhysKey::Backspace,
-        mods: Mods::default(),
-        repeat,
-        t,
-    })
+fn backspace_at(e: &Engine) -> (f32, f32) {
+    let screen = e.state().screen;
+    let i = e.layout().screens[&screen]
+        .keys
+        .iter()
+        .position(|k| k.id == "bksp")
+        .unwrap_or_else(|| panic!("no backspace on {screen}"));
+    (
+        (i % ROW) as f32 * 100.0 + 50.0,
+        (i / ROW) as f32 * 100.0 + 50.0,
+    )
 }
 
-fn lift(e: &mut Engine, t: u64) -> Vec<Action> {
-    e.handle_event(Event::KeyUp {
-        key: PhysKey::Backspace,
-        mods: Mods::default(),
-        t,
-    })
+fn down(e: &mut Engine, t: u64) -> Vec<Action> {
+    let (x, y) = backspace_at(e);
+    e.handle_event(Event::TouchDown { id: 1, x, y, t })
 }
 
-fn tap(e: &mut Engine, t: u64) -> Vec<Action> {
-    let mut actions = key(e, false, t);
-    actions.extend(lift(e, t + 1));
-    actions
+fn up(e: &mut Engine, t: u64) -> Vec<Action> {
+    let (x, y) = backspace_at(e);
+    e.handle_event(Event::TouchUp { id: 1, x, y, t })
+}
+
+fn wheel(e: &Engine) -> OpenArray {
+    match e.state().array {
+        Some(a) => a,
+        None => panic!("no wheel"),
+    }
+}
+
+fn slide_to(e: &mut Engine, leaf: usize, t: u64) -> Vec<Action> {
+    let a = wheel(e);
+    let r = &a.elements[leaf];
+    let angle = ((r.from_deg + r.to_deg) / 2.0).to_radians();
+    let x = a.center_px.x + 50.0 * angle.sin();
+    let y = a.center_px.y - 50.0 * angle.cos();
+    e.handle_event(Event::TouchMove { id: 1, x, y, t })
 }
 
 fn deleted(actions: &[Action]) -> Vec<String> {
@@ -79,6 +122,16 @@ fn deleted(actions: &[Action]) -> Vec<String> {
         .iter()
         .filter_map(|a| match a {
             Action::DeleteBefore(text) => Some(text.clone()),
+            _ => None,
+        })
+        .collect()
+}
+
+fn restored(actions: &[Action]) -> Vec<String> {
+    actions
+        .iter()
+        .filter_map(|a| match a {
+            Action::Commit(text) => Some(text.clone()),
             _ => None,
         })
         .collect()
@@ -93,46 +146,64 @@ fn choices(e: &Engine) -> Vec<String> {
         .collect()
 }
 
-fn index_of(e: &Engine, text: &str) -> u8 {
-    let list = choices(e);
-    let at = list.iter().position(|c| c == text);
-    u8::try_from(at.unwrap_or_else(|| panic!("{text} not in {list:?}"))).expect("index")
+#[test]
+fn holding_on_a_conjunct_opens_a_wheel_of_what_remains() {
+    let mut e = engine(DEFAULTS);
+    context(&mut e, "उष्ट्या", false);
+    assert!(deleted(&down(&mut e, 0)).is_empty());
+    let a = wheel(&e);
+    assert!(a.deleting);
+    assert_eq!(a.elements.len(), 6);
+    assert!(a.elements.iter().all(|r| !r.text.is_empty()));
+    assert!(a.elements.iter().all(|r| r.to_deg - r.from_deg == 60.0));
+    let gone = deleted(&up(&mut e, 50));
+    assert_eq!(gone, ["ा"]);
+    assert!(e.state().array.is_none());
 }
 
 #[test]
-fn a_conjunct_cluster_waits_then_offers_partial_deletions() {
+fn sliding_previews_and_lifting_keeps_the_last_preview() {
     let mut e = engine(DEFAULTS);
     context(&mut e, "उष्ट्या", false);
-    assert!(deleted(&tap(&mut e, 0)).is_empty());
-    assert!(choices(&e).is_empty());
-    e.handle_event(Event::Timer { t: QUICK });
-    assert_eq!(choices(&e), ["उ", "उष", "उष्", "उष्ट", "उष्ट्", "उष्ट्य"]);
-    let picked = e.handle_event(Event::PickSuggestion {
-        index: index_of(&e, "उष्"),
-        t: 400,
-    });
-    assert_eq!(deleted(&picked), ["ट्या"]);
+    down(&mut e, 0);
+    let first = slide_to(&mut e, 2, 10);
+    assert_eq!(deleted(&first), ["्या"]);
+    assert_eq!(e.state().array.map(|a| a.highlighted), Some(Some(2)));
+    let second = slide_to(&mut e, 5, 20);
+    assert_eq!(restored(&second), ["्या"]);
+    assert_eq!(deleted(&second), ["ष्ट्या"]);
+    let lifted = up(&mut e, 30);
+    assert!(deleted(&lifted).is_empty());
+    assert!(restored(&lifted).is_empty());
     assert!(e.state().preview.is_some());
-    assert!(choices(&e).is_empty());
+}
 
-    for leave in 0..3 {
-        let mut e = engine(DEFAULTS);
-        context(&mut e, "उष्ट्या", false);
-        tap(&mut e, 0);
-        e.handle_event(Event::Timer { t: QUICK });
-        assert!(!choices(&e).is_empty());
-        let actions = match leave {
-            0 => e.handle_event(Event::Dismiss { t: 500 }),
-            1 => context(&mut e, "उष्ट्या ", false),
-            _ => tap(&mut e, 1000),
-        };
-        assert!(choices(&e).is_empty());
-        if leave == 2 {
-            assert_eq!(deleted(&actions), ["ष्ट्या"]);
-        } else {
-            assert!(deleted(&actions).is_empty());
-        }
-    }
+#[test]
+fn lifting_in_the_centre_after_a_preview_deletes_one_character() {
+    let mut e = engine(DEFAULTS);
+    context(&mut e, "उष्ट्या", false);
+    down(&mut e, 0);
+    slide_to(&mut e, 3, 10);
+    let centre = wheel(&e).center_px;
+    let back = e.handle_event(Event::TouchMove {
+        id: 1,
+        x: centre.x,
+        y: centre.y,
+        t: 20,
+    });
+    assert_eq!(restored(&back), ["ट्या"]);
+    assert_eq!(deleted(&up(&mut e, 30)), ["ा"]);
+}
+
+#[test]
+fn a_cancelled_touch_puts_the_text_back() {
+    let mut e = engine(DEFAULTS);
+    context(&mut e, "उष्ट्या", false);
+    down(&mut e, 0);
+    slide_to(&mut e, 4, 10);
+    let cancelled = e.handle_event(Event::TouchCancel { id: 1, t: 20 });
+    assert_eq!(restored(&cancelled), ["्ट्या"]);
+    assert!(deleted(&cancelled).is_empty());
 }
 
 #[test]
@@ -140,86 +211,52 @@ fn standard_conjuncts_are_one_unit() {
     let mut e = engine(DEFAULTS);
     for (text, t) in [("क्ष", 10_000), ("क्षा", 20_000)] {
         context(&mut e, text, false);
-        assert_eq!(deleted(&tap(&mut e, t)), [text]);
-        e.handle_event(Event::Timer { t: t + QUICK });
-        assert!(choices(&e).is_empty());
+        assert_eq!(deleted(&down(&mut e, t)), [text]);
+        up(&mut e, t + 10);
     }
     context(&mut e, "क्ष्म", false);
-    assert!(deleted(&tap(&mut e, 30_000)).is_empty());
-    e.handle_event(Event::Timer { t: 30_000 + QUICK });
-    assert_eq!(choices(&e), ["क्ष", "क्ष्"]);
-    context(&mut e, "क्रि", false);
-    assert!(deleted(&tap(&mut e, 40_000)).is_empty());
+    assert!(deleted(&down(&mut e, 30_000)).is_empty());
+    assert_eq!(wheel(&e).elements.len(), 2);
+    up(&mut e, 30_010);
 }
 
 #[test]
-fn a_quick_series_deletes_code_points() {
+fn more_than_ten_candidates_open_the_list() {
     let mut e = engine(DEFAULTS);
-    context(&mut e, "उष्ट्यामधून", false);
-    let mut gone = Vec::new();
-    for i in 0..8u64 {
-        gone.extend(deleted(&tap(&mut e, i * 100)));
-    }
-    assert_eq!(gone, ["न", "ू", "ध", "म", "ा", "य", "्", "ट"]);
-
-    let mut z = engine(DEFAULTS);
-    context(&mut z, "उर्\u{200D}य", false);
-    assert!(deleted(&tap(&mut z, 0)).is_empty());
-    let mut gone = deleted(&tap(&mut z, 100));
-    gone.extend(deleted(&tap(&mut z, 200)));
-    assert_eq!(gone, ["्\u{200D}य", "र"]);
-}
-
-#[test]
-fn holding_deletes_whole_clusters_without_a_list() {
-    let mut e = engine(DEFAULTS);
-    context(&mut e, "उष्ट्यामधून", false);
-    let mut gone = deleted(&key(&mut e, false, 0));
-    for i in 1..=4u64 {
-        gone.extend(deleted(&key(&mut e, true, 400 + i * 50)));
-        e.handle_event(Event::Timer { t: 400 + i * 50 });
-    }
-    lift(&mut e, 700);
-    e.handle_event(Event::Timer { t: 2000 });
-    assert_eq!(gone, ["न", "धू", "म", "ष्ट्या", "उ"]);
+    context(&mut e, "उस्प्म्य्ग्ब", false);
+    assert!(deleted(&down(&mut e, 0)).is_empty());
+    assert!(e.state().array.is_none());
+    assert_eq!(choices(&e).len(), 11);
+    assert!(deleted(&up(&mut e, 10)).is_empty());
+    let picked = e.handle_event(Event::PickSuggestion { index: 1, t: 20 });
+    assert_eq!(deleted(&picked).len(), 1);
     assert!(choices(&e).is_empty());
-
-    let mut held = engine(DEFAULTS);
-    context(&mut held, "उष्ट्या", false);
-    key(&mut held, false, 0);
-    held.handle_event(Event::Timer { t: QUICK });
-    assert!(choices(&held).is_empty());
-    assert_eq!(deleted(&key(&mut held, true, 400)), ["ष्ट्या"]);
-    lift(&mut held, 500);
-    held.handle_event(Event::Timer { t: 2000 });
-    assert!(choices(&held).is_empty());
 }
 
 #[test]
-fn a_selection_or_another_mode_never_opens_a_list() {
+fn holding_elsewhere_repeats_through_conjuncts() {
+    let mut e = engine(DEFAULTS);
+    context(&mut e, "उष्ट्यामधून", false);
+    let mut gone = deleted(&down(&mut e, 0));
+    for t in [400, 450, 500, 550] {
+        gone.extend(deleted(&e.handle_event(Event::Timer { t })));
+    }
+    up(&mut e, 600);
+    assert_eq!(gone, ["न", "धू", "म", "ष्ट्या", "उ"]);
+    assert!(e.state().array.is_none());
+}
+
+#[test]
+fn a_selection_or_another_mode_never_opens_a_wheel() {
     let mut e = engine(DEFAULTS);
     context(&mut e, "उष्ट्या", true);
-    assert_eq!(tap(&mut e, 0), [Action::DeleteSelection]);
-    e.handle_event(Event::Timer { t: 1000 });
-    assert!(choices(&e).is_empty());
+    assert!(down(&mut e, 0).contains(&Action::DeleteSelection));
+    assert!(e.state().array.is_none());
     for mode in ["peel", "code_point", "akshara", "word"] {
         let settings = format!("format_version = 1\n[layout.marathi]\nbackspace = \"{mode}\"\n");
         let mut e = engine(&settings);
         context(&mut e, "उष्ट्या", false);
-        assert!(!deleted(&tap(&mut e, 0)).is_empty(), "{mode}");
-        e.handle_event(Event::Timer { t: 1000 });
-        assert!(choices(&e).is_empty(), "{mode}");
-    }
-}
-
-#[test]
-fn the_quick_window_is_a_bounded_setting() {
-    let ok = "format_version = 1\n[global]\nbackspace_quick_ms = 1000\n";
-    assert!(Engine::new(MASTER, &[DEVANAGARI], ok.as_bytes()).is_ok());
-    for bad in ["99", "1001"] {
-        let settings = format!("format_version = 1\n[global]\nbackspace_quick_ms = {bad}\n");
-        let refused = Engine::new(MASTER, &[DEVANAGARI], settings.as_bytes());
-        let warned = refused.as_ref().map_or(true, |e| !e.warnings().is_empty());
-        assert!(warned, "{bad}");
+        assert!(!deleted(&down(&mut e, 0)).is_empty(), "{mode}");
+        assert!(e.state().array.is_none(), "{mode}");
     }
 }

@@ -175,6 +175,7 @@ fn open_array(a: &OpenArray) -> Value {
         "elements": elements,
         "center_px": { "x": a.center_px.x, "y": a.center_px.y },
         "placement": placement,
+        "deleting": a.deleting,
     })
 }
 

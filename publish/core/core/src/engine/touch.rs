@@ -30,6 +30,8 @@
 
 use super::*;
 
+use super::choice::BackspaceStart;
+
 use crate::layout::{Inflect, InflectKind, KeyAction, LongPress, Opens, ScreenReturn};
 
 const DOUBLE_TAP_MS: u64 = 400;
@@ -63,6 +65,20 @@ impl Engine {
         self.pressed = Some(key_ref);
         let mut actions = vec![Action::StateChanged];
         if self.is_backspace(key_ref) {
+            match self.start_backspace(key_ref, down) {
+                BackspaceStart::Wheel(ring) => {
+                    touch.chakra = Some(ring);
+                    self.touches.insert(id, touch);
+                    actions.push(Action::Feedback(Feedback::KeyTap));
+                    return actions;
+                }
+                BackspaceStart::List => {
+                    self.touches.insert(id, touch);
+                    actions.push(Action::Feedback(Feedback::KeyTap));
+                    return actions;
+                }
+                BackspaceStart::Plain => {}
+            }
             self.touches.insert(id, touch);
             let at = t.saturating_add(BACKSPACE_REPEAT_DELAY_MS);
             self.touch_hold = Some(TouchHold {
@@ -71,7 +87,7 @@ impl Engine {
                 next_at: at,
             });
             actions.push(Action::Feedback(Feedback::KeyTap));
-            actions.extend(self.backspace_tap(t));
+            actions.extend(self.backspace_tap());
             actions.push(Action::RequestTimer { at });
             return actions;
         }
@@ -122,6 +138,9 @@ impl Engine {
         if ring.highlighted.is_some() {
             actions.push(Action::Feedback(Feedback::ChakraSelect));
         }
+        if ring.deleting {
+            actions.extend(self.preview_delete(ring.highlighted));
+        }
         actions
     }
 
@@ -136,9 +155,10 @@ impl Engine {
         }
         if self.touch_hold.is_some_and(|h| h.id == id) {
             self.touch_hold = None;
-            let mut actions = vec![Action::StateChanged];
-            actions.extend(self.backspace_released());
-            return actions;
+            return vec![Action::StateChanged];
+        }
+        if let Some(ring) = touch.chakra.filter(|r| r.deleting) {
+            return self.release_delete_wheel(ring.highlighted);
         }
         if touch.long_pressed {
             return vec![Action::StateChanged];
@@ -185,13 +205,16 @@ impl Engine {
         if self.touch_hold.is_some_and(|h| h.id == id) {
             self.touch_hold = None;
         }
-        vec![Action::StateChanged]
+        let mut actions = vec![Action::StateChanged];
+        if touch.chakra.is_some_and(|r| r.deleting) {
+            actions.extend(self.cancel_delete_wheel());
+        }
+        actions
     }
 
     pub(super) fn timer(&mut self, t: u64) -> Vec<Action> {
         let mut actions = self.fire_long_presses(t);
         actions.extend(self.repeat_backspace(t));
-        actions.extend(self.open_due_choice(t));
         actions.extend(self.chord_timer(t));
         actions
     }
@@ -257,7 +280,6 @@ impl Engine {
         hold.repeats = hold.repeats.saturating_add(1);
         hold.next_at = t.saturating_add(BACKSPACE_REPEAT_INTERVAL_MS);
         self.touch_hold = Some(hold);
-        self.backspace_held();
         let mut actions = self.delete(self.escalated(hold.repeats));
         actions.push(Action::RequestTimer { at: hold.next_at });
         actions

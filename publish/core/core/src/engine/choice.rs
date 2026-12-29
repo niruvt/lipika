@@ -30,100 +30,104 @@
 
 use super::*;
 
+use crate::state::ElementRange;
+
+pub const MAX_DELETE_LEAVES: usize = 10;
+
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub(super) struct Choice {
+pub(super) struct DeleteChoice {
     before: String,
-    cluster: String,
-    options: Vec<ChoiceOption>,
+    options: Vec<DeleteOption>,
+    list: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-struct ChoiceOption {
+struct DeleteOption {
+    label: String,
     shown: String,
     removed: String,
     kept: String,
 }
 
+pub(super) enum BackspaceStart {
+    Wheel(chakra::ChakraTouch),
+    List,
+    Plain,
+}
+
 impl Engine {
-    pub(super) fn backspace_tap(&mut self, t: u64) -> Vec<Action> {
-        let plain = self.has_selection
-            || self.backspace_mode() != BackspaceMode::Grapheme
-            || !self.reading.is_empty()
-            || self.searching();
-        if plain {
-            self.deferred = None;
-            self.backspace_tapped = None;
-            return self.delete(false);
+    pub(super) fn backspace_tap(&mut self) -> Vec<Action> {
+        if self.open_list().is_some() {
+            self.delete_choice = None;
+            let mut actions = self.delete_unit();
+            actions.push(Action::StateChanged);
+            return actions;
         }
-        if let Some(choice) = self.open_choice().cloned() {
-            self.choice = None;
-            self.backspace_tapped = Some(t);
-            return vec![Action::DeleteBefore(choice.cluster), Action::StateChanged];
-        }
-        let quick = u64::from(self.settings.global.backspace_quick_ms);
-        let series = self
-            .backspace_tapped
-            .is_some_and(|p| t.saturating_sub(p) <= quick);
-        self.backspace_tapped = Some(t);
-        if series {
-            let count = if self.deferred.take().is_some() { 2 } else { 1 };
-            let mut rest = self.before_cursor.as_str();
-            for _ in 0..count {
-                rest = &rest[..text::last_unit(rest)];
-            }
-            let gone = &self.before_cursor[rest.len()..];
-            if gone.is_empty() {
-                return Vec::new();
-            }
-            return vec![Action::DeleteBefore(gone.to_string())];
-        }
-        self.deferred = None;
-        let cluster = &self.before_cursor[text::last_cluster(&self.before_cursor)..];
-        let standard = &self.layout().standard_conjuncts;
-        if text::is_conjunct(cluster) && !text::is_standard(cluster, standard) {
-            self.deferred = Some(t);
-            return vec![Action::RequestTimer {
-                at: t.saturating_add(quick),
-            }];
-        }
+        self.delete_choice = None;
         self.delete(false)
     }
 
-    pub(super) fn backspace_held(&mut self) {
-        self.deferred = None;
-        self.backspace_tapped = None;
-    }
-
-    pub(super) fn backspace_released(&self) -> Vec<Action> {
-        match self.deferred {
-            Some(at) => {
-                let quick = u64::from(self.settings.global.backspace_quick_ms);
-                vec![Action::RequestTimer {
-                    at: at.saturating_add(quick),
-                }]
-            }
-            None => Vec::new(),
+    fn delete_unit(&self) -> Vec<Action> {
+        let start = text::last_unit(&self.before_cursor);
+        let gone = &self.before_cursor[start..];
+        if gone.is_empty() {
+            Vec::new()
+        } else {
+            vec![Action::DeleteBefore(gone.to_string())]
         }
     }
 
-    pub(super) fn open_due_choice(&mut self, t: u64) -> Vec<Action> {
-        let Some(at) = self.deferred else {
-            return Vec::new();
+    pub(super) fn start_backspace(&mut self, key_ref: KeyRef, down: PointPx) -> BackspaceStart {
+        let plain = self.has_selection
+            || self.backspace_mode() != BackspaceMode::Grapheme
+            || !self.reading.is_empty()
+            || self.searching()
+            || self.provisional_word().is_some();
+        if plain {
+            return BackspaceStart::Plain;
+        }
+        let Some(options) = self.delete_options_now() else {
+            return BackspaceStart::Plain;
         };
-        let quick = u64::from(self.settings.global.backspace_quick_ms);
-        let held = self.touch_hold.is_some() || self.physical_held;
-        if held || t < at.saturating_add(quick) {
-            return Vec::new();
+        let list = options.len() > MAX_DELETE_LEAVES;
+        let before = self.before_cursor.clone();
+        if list {
+            self.delete_choice = Some(DeleteChoice {
+                before,
+                options,
+                list,
+            });
+            return BackspaceStart::List;
         }
-        self.deferred = None;
-        self.choice = self.build_choice();
-        vec![Action::StateChanged]
+        let mut options = options;
+        options.reverse();
+        let Ok(count) = u8::try_from(options.len()) else {
+            return BackspaceStart::Plain;
+        };
+        let Some(start_angle) = self.key(key_ref).map(|k| self.start_angle(&k.id)) else {
+            return BackspaceStart::Plain;
+        };
+        let Some(mut touch) = self.place_wheel(key_ref, down, count, start_angle) else {
+            return BackspaceStart::Plain;
+        };
+        touch.deleting = true;
+        self.delete_choice = Some(DeleteChoice {
+            before,
+            options,
+            list,
+        });
+        self.delete_preview = None;
+        BackspaceStart::Wheel(touch)
     }
 
-    fn build_choice(&self) -> Option<Choice> {
+    fn delete_options_now(&self) -> Option<Vec<DeleteOption>> {
         let before = &self.before_cursor;
         let start = text::last_cluster(before);
         let cluster = &before[start..];
+        let standard = &self.layout().standard_conjuncts;
+        if !text::is_conjunct(cluster) || text::is_standard(cluster, standard) {
+            return None;
+        }
         let prefix = &before[..start];
         let word = prefix
             .char_indices()
@@ -131,14 +135,15 @@ impl Engine {
             .find(|(_, c)| c.is_whitespace())
             .map_or(0, |(i, c)| i + c.len_utf8());
         let base = &prefix[word..];
-        let units = text::choice_units(cluster, &self.layout().standard_conjuncts);
+        let units = text::choice_units(cluster, standard);
         let mut options = Vec::new();
         let mut kept_len = 0;
         for unit in &units {
             let kept = &cluster[..kept_len];
             let shown = format!("{base}{kept}");
             if !shown.is_empty() {
-                options.push(ChoiceOption {
+                options.push(DeleteOption {
+                    label: shown[text::last_cluster(&shown)..].to_string(),
                     shown,
                     removed: cluster[kept_len..].to_string(),
                     kept: kept.to_string(),
@@ -146,21 +151,106 @@ impl Engine {
             }
             kept_len += unit.len();
         }
-        (!options.is_empty()).then(|| Choice {
-            before: before.clone(),
-            cluster: cluster.to_string(),
-            options,
-        })
+        (options.len() > 1).then_some(options)
     }
 
-    pub(super) fn open_choice(&self) -> Option<&Choice> {
-        self.choice
+    fn open_list(&self) -> Option<&DeleteChoice> {
+        self.delete_choice
             .as_ref()
-            .filter(|c| c.before == self.before_cursor)
+            .filter(|c| c.list && c.before == self.before_cursor)
+    }
+
+    fn wheel_options(&self) -> Option<&[DeleteOption]> {
+        self.delete_choice
+            .as_ref()
+            .filter(|c| !c.list)
+            .map(|c| c.options.as_slice())
+    }
+
+    pub(super) fn delete_wheel_ranges(&self, start_angle: f32) -> Vec<ElementRange> {
+        let Some(options) = self.wheel_options() else {
+            return Vec::new();
+        };
+        let step = 360.0 / options.len() as f32;
+        options
+            .iter()
+            .enumerate()
+            .map(|(i, o)| {
+                let from = (start_angle + i as f32 * step - step / 2.0).rem_euclid(360.0);
+                ElementRange {
+                    from_deg: from,
+                    to_deg: from + step,
+                    first: i as u8,
+                    last: i as u8,
+                    combining: text::starts_with_mark(&o.label),
+                    text: o.label.clone(),
+                    spoken: self.spoken_name(&o.shown),
+                }
+            })
+            .collect()
+    }
+
+    fn option(&self, index: Option<u8>) -> Option<DeleteOption> {
+        self.wheel_options()?.get(usize::from(index?)).cloned()
+    }
+
+    fn undo_preview(&mut self) -> Vec<Action> {
+        let previewed = self.delete_preview.take();
+        match self.option(previewed) {
+            Some(shown) => vec![Action::Commit(shown.removed)],
+            None => Vec::new(),
+        }
+    }
+
+    pub(super) fn preview_delete(&mut self, highlighted: Option<u8>) -> Vec<Action> {
+        if highlighted == self.delete_preview {
+            return Vec::new();
+        }
+        let mut actions = self.undo_preview();
+        if let Some(option) = self.option(highlighted) {
+            actions.push(Action::DeleteBefore(option.removed));
+            self.delete_preview = highlighted;
+        }
+        actions
+    }
+
+    pub(super) fn release_delete_wheel(&mut self, highlighted: Option<u8>) -> Vec<Action> {
+        let mut actions = vec![Action::Feedback(Feedback::KeyTap), Action::StateChanged];
+        let chosen = self.option(highlighted);
+        if chosen.is_some() && highlighted == self.delete_preview {
+            self.delete_preview = None;
+        } else {
+            actions.extend(self.undo_preview());
+            if let Some(option) = &chosen {
+                actions.push(Action::DeleteBefore(option.removed.clone()));
+            }
+        }
+        match chosen {
+            Some(option) => self.picked_choice = Some(option.kept),
+            None => {
+                let restored = self
+                    .delete_choice
+                    .as_ref()
+                    .map_or_else(|| self.before_cursor.clone(), |c| c.before.clone());
+                let start = text::last_unit(&restored);
+                let gone = &restored[start..];
+                if !gone.is_empty() {
+                    actions.push(Action::DeleteBefore(gone.to_string()));
+                }
+            }
+        }
+        self.delete_choice = None;
+        actions
+    }
+
+    pub(super) fn cancel_delete_wheel(&mut self) -> Vec<Action> {
+        let actions = self.undo_preview();
+        self.delete_choice = None;
+        actions
     }
 
     pub(super) fn choice_candidates(&self) -> Option<Vec<suggest::Candidate>> {
-        let choice = self.open_choice()?;
+        let choice = self.open_list()?;
         let list = choice
             .options
             .iter()
@@ -175,16 +265,14 @@ impl Engine {
     }
 
     pub(super) fn pick_choice(&mut self, chosen: suggest::Candidate) -> Vec<Action> {
-        self.choice = None;
-        self.deferred = None;
-        self.backspace_tapped = None;
+        self.delete_choice = None;
         self.picked_choice = Some(chosen.commit);
         vec![Action::DeleteBefore(chosen.delete), Action::StateChanged]
     }
 
     pub(super) fn dismiss(&mut self) -> Vec<Action> {
-        self.deferred = None;
-        if self.choice.take().is_some() {
+        if self.open_list().is_some() {
+            self.delete_choice = None;
             vec![Action::StateChanged]
         } else {
             Vec::new()

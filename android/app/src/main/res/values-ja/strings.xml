@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">固定を解除</string>
     <string name="delete">削除</string>
     <string name="swipe">スワイプ入力（レイアウトが対応している場合）</string>
-    <string name="backspace_quick">バックスペースの連打とみなす間隔: %1$d ミリ秒</string>
-    <string name="backspace_quick_hint">これより短い間隔のタップは 1 文字ずつ消します。結合文字をゆっくり 1 回タップすると、残す部分を選べます。</string>
     <string name="keep">残す</string>
     <string name="other_keyboards">ほかのキーボード…</string>
     <string name="learning">入力から学習する（この端末に暗号化して保存）</string>

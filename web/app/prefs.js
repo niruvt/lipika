@@ -114,7 +114,7 @@ const Prefs = (() => {
   function settingsToml(order, full) {
     const listed = order.map(quote).join(", ");
     let text = `${PLAIN}\n[global]\nui_locales = [${quote(Text.language())}]\nenabled = [${listed}]\nlayout_order = [${listed}]\n`;
-    text += `backspace_quick_ms = ${Prefs.backspaceQuick()}\nemoji = ${flag("emoji")}\nsmart_diacritics = ${flag("smart_diacritics")}\n`;
+    text += `emoji = ${flag("emoji")}\nsmart_diacritics = ${flag("smart_diacritics")}\n`;
     const suggest = full && flag("suggestions");
     const learn = full && flag("learning");
     for (const id of order) {
@@ -144,7 +144,6 @@ const Prefs = (() => {
     settingsToml,
     level: () => Math.max(1, Math.min(Hive.levels(), Store.pref("level", Hive.defaultLevel()))),
     chakraDelay: () => Store.pref("chakra_delay", 70),
-    backspaceQuick: () => Store.pref("backspace_quick_ms", 300),
     trail: () => Store.pref("trail_color", ""),
     spelling: (layout, name) => Store.pref(spellingKey(layout, name), ""),
     setSpelling: (layout, name, option) => set(spellingKey(layout, name), option),

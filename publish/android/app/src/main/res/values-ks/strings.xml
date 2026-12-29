@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">پِن کڈِو</string>
     <string name="delete">کاسِو</string>
     <string name="swipe">سوایپ ٹایپنگ (یتہِ لے آؤٹ اجازت دِیہِ)</string>
-    <string name="backspace_quick">تیز بیک سپیس ٹیپن ہُند وقفہ: %1$d ملی سیکنڈ</string>
-    <string name="backspace_quick_hint">امہِ کھوتہٕ نزدیٖک ٹیپ چھِ پرٛتھ لٹہِ اکھ حرف کاسان۔ جُڑِتھ حرفس پیٚٹھ اکھ آہستہ ٹیپ ہاوان کیاہ تھاوُن چھُ۔</string>
     <string name="keep">تھٲوِو</string>
     <string name="other_keyboards">باقی کی بورڈ…</string>
     <string name="learning">میٲنِس ٹایپنگہِ منٛزٕ ہیٚچھِو (یتھ فونس پیٚٹھ خفیہ تھاونہٕ یِوان)</string>

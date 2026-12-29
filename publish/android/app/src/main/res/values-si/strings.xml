@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">ඇමුණුම ඉවත් කරන්න</string>
     <string name="delete">මකන්න</string>
     <string name="swipe">ස්වයිප් ටයිප් කිරීම (පිරිසැලසුම ඉඩ දෙන තැන්වල)</string>
-    <string name="backspace_quick">වේගවත් පසුහිස්තැන් තට්ටු අතර කාලය: මිලිතත්පර %1$d</string>
-    <string name="backspace_quick_hint">මීට වඩා ළඟ තට්ටු එක් වරකට අකුරක් මකයි. බැඳි අකුරක් මත එක් සෙමින් තට්ටුවක් තබාගත යුත්තේ කුමක්දැයි පෙන්වයි.</string>
     <string name="keep">තබාගන්න</string>
     <string name="other_keyboards">වෙනත් යතුරුපුවරු…</string>
     <string name="learning">මගේ ටයිප් කිරීමෙන් ඉගෙන ගන්න (මෙම දුරකථනයේ සංකේතනය කර ගබඩා කෙරේ)</string>

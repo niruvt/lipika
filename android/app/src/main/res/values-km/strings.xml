@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">ឈប់ខ្ទាស់</string>
     <string name="delete">លុប</string>
     <string name="swipe">វាយដោយអូស (កន្លែងដែលប្លង់អនុញ្ញាត)</string>
-    <string name="backspace_quick">ចន្លោះចុចលុបថយក្រោយលឿន៖ %1$d មិល្លីវិនាទី</string>
-    <string name="backspace_quick_hint">ការចុចជិតជាងនេះលុបម្ដងមួយតួអក្សរ។ ការចុចយឺតមួយលើជើងអក្សរ បង្ហាញអ្វីដែលត្រូវរក្សាទុក។</string>
     <string name="keep">រក្សាទុក</string>
     <string name="other_keyboards">ក្ដារចុចផ្សេងទៀត…</string>
     <string name="learning">រៀនពីការវាយរបស់ខ្ញុំ (រក្សាទុកដោយអ៊ិនគ្រីបលើទូរសព្ទនេះ)</string>

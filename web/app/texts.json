@@ -33,8 +33,6 @@
  "clipboard_unpin": "Unpin",
  "delete": "Delete",
  "swipe": "Swipe typing (where the layout allows it)",
- "backspace_quick": "Quick backspace taps within: %1$d ms",
- "backspace_quick_hint": "Taps closer than this delete one character each. One slower tap on a conjunct offers what to keep.",
  "keep": "Keep",
  "other_keyboards": "Other keyboards…",
  "learning": "Learn from my typing (stored encrypted on this phone)",

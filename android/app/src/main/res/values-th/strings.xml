@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">เลิกปักหมุด</string>
     <string name="delete">ลบ</string>
     <string name="swipe">พิมพ์แบบลาก (เมื่อเค้าโครงรองรับ)</string>
-    <string name="backspace_quick">ช่วงแตะลบถอยหลังแบบเร็ว: %1$d มิลลิวินาที</string>
-    <string name="backspace_quick_hint">การแตะที่ถี่กว่านี้จะลบทีละตัวอักษร การแตะช้าหนึ่งครั้งบนพยัญชนะควบจะให้เลือกส่วนที่จะเก็บ</string>
     <string name="keep">เก็บไว้</string>
     <string name="other_keyboards">แป้นพิมพ์อื่น…</string>
     <string name="learning">เรียนรู้จากการพิมพ์ของฉัน (เก็บแบบเข้ารหัสในโทรศัพท์นี้)</string>

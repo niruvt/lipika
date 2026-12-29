@@ -67,7 +67,7 @@ impl Engine {
             self.swallow(key, &actions);
             return actions;
         }
-        let actions = self.idle_key(key, mods, repeat, t);
+        let actions = self.idle_key(key, mods, repeat);
         if *key != PhysKey::Backspace || !self.physical_held {
             self.swallow(key, &actions);
         }
@@ -84,7 +84,7 @@ impl Engine {
         }
         self.physical_repeats = 0;
         self.physical_held = false;
-        self.backspace_released()
+        Vec::new()
     }
 
     pub(super) fn chord_timer(&mut self, t: u64) -> Vec<Action> {
@@ -127,6 +127,7 @@ impl Engine {
             elements,
             center_px: PointPx::default(),
             placement: Placement::AtTouch,
+            deleting: false,
         })
     }
 
@@ -136,7 +137,7 @@ impl Engine {
         }
     }
 
-    fn idle_key(&mut self, key: &PhysKey, mods: Mods, repeat: bool, t: u64) -> Vec<Action> {
+    fn idle_key(&mut self, key: &PhysKey, mods: Mods, repeat: bool) -> Vec<Action> {
         let plain = !mods.ctrl && !mods.alt && !mods.meta;
         match key {
             PhysKey::Backspace if !self.compose.is_empty() => {
@@ -146,7 +147,7 @@ impl Engine {
                     Action::StateChanged,
                 ]
             }
-            PhysKey::Backspace => self.physical_backspace(repeat, t),
+            PhysKey::Backspace => self.physical_backspace(repeat),
             PhysKey::Space if plain => vec![Action::Commit(" ".to_string())],
             PhysKey::Enter if plain && self.provisional_word().is_some() => {
                 vec![Action::DeleteBefore(" ".to_string()), Action::PassThrough]
@@ -158,15 +159,14 @@ impl Engine {
         }
     }
 
-    fn physical_backspace(&mut self, repeat: bool, t: u64) -> Vec<Action> {
+    fn physical_backspace(&mut self, repeat: bool) -> Vec<Action> {
         self.physical_held = true;
         let actions = if repeat {
             self.physical_repeats = self.physical_repeats.saturating_add(1);
-            self.backspace_held();
             self.delete(self.escalated(self.physical_repeats))
         } else {
             self.physical_repeats = 0;
-            self.backspace_tap(t)
+            self.backspace_tap()
         };
         if actions.is_empty() {
             return vec![Action::PassThrough];

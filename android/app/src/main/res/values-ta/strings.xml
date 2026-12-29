@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">பின்னை நீக்கு</string>
     <string name="delete">நீக்கு</string>
     <string name="swipe">தேய்த்துத் தட்டச்சு (தளவமைப்பு அனுமதிக்கும் இடங்களில்)</string>
-    <string name="backspace_quick">விரைவான பின்வெளித் தட்டல் இடைவெளி: %1$d மில்லிவினாடி</string>
-    <string name="backspace_quick_hint">இதைவிட நெருக்கமான தட்டல்கள் ஒவ்வொன்றும் ஒரு எழுத்தை அழிக்கும். கூட்டெழுத்தின் மீது ஒரு மெதுவான தட்டல் எதை வைத்திருப்பது எனக் காட்டும்.</string>
     <string name="keep">வை</string>
     <string name="other_keyboards">பிற விசைப்பலகைகள்…</string>
     <string name="learning">என் தட்டச்சிலிருந்து கற்றுக்கொள் (இந்தத் தொலைபேசியில் மறையாக்கிச் சேமிக்கப்படும்)</string>

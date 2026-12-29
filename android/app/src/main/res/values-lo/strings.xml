@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">ເລີກປັກໝຸດ</string>
     <string name="delete">ລຶບ</string>
     <string name="swipe">ພິມແບບລາກ (ເມື່ອໂຄງຮ່າງຮອງຮັບ)</string>
-    <string name="backspace_quick">ໄລຍະແຕະລຶບຖອຍຫຼັງແບບໄວ: %1$d ມິນລິວິນາທີ</string>
-    <string name="backspace_quick_hint">ການແຕະທີ່ຖີ່ກວ່ານີ້ຈະລຶບເທື່ອລະຕົວອັກສອນ. ການແຕະຊ້າໜຶ່ງເທື່ອເທິງຕົວຄວບຈະໃຫ້ເລືອກສ່ວນທີ່ຈະເກັບ.</string>
     <string name="keep">ເກັບໄວ້</string>
     <string name="other_keyboards">ແປ້ນພິມອື່ນ…</string>
     <string name="learning">ຮຽນຮູ້ຈາກການພິມຂອງຂ້ອຍ (ເກັບແບບເຂົ້າລະຫັດໃນໂທລະສັບນີ້)</string>

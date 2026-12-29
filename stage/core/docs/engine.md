@@ -74,7 +74,6 @@ learning = true
 | `layout_order` | master order | | Order of layouts |
 | `enabled` | all | | Layouts the user can switch to |
 | `long_press_ms` | 400 | 200–1500 | Hold time for a long press |
-| `backspace_quick_ms` | 300 | 100–1000 | Longest gap between quick backspace taps |
 | `chord_window_ms` | 50 | 20–150 | Time in which two arrow keys count as a diagonal |
 | `dead_zone` | 0.25 | 0–0.9 | How far to slide before an element is chosen, as a fraction of the wheel's radius |
 | `hysteresis` | 0.10 | 0–0.5 | Accepted, but has no effect |
@@ -226,11 +225,11 @@ In many scripts one visible letter is several characters, so the layout and the 
 | `word` | The last word |
 | `last_input` | Whatever the last key typed |
 
-With `grapheme`, the time between taps matters too:
+With `grapheme`, a conjunct gets a wheel:
 
-1. A single tap on a conjunct waits for `backspace_quick_ms`. If nothing follows, the engine offers `DeleteChoice` suggestions.
-2. A second tap within that time starts a series. Each tap in it removes one character, without asking.
-3. Another backspace while the choices are open removes the whole conjunct. `Dismiss` keeps it.
+1. Touching backspace over a conjunct deletes nothing yet. The engine opens a wheel (`state.array` with `deleting = true`) with one leaf per way to shorten it, each labelled with what remains.
+2. Sliding onto a leaf previews the deletion in the text; sliding elsewhere puts it back. Lifting on a leaf keeps it; lifting anywhere else removes one character.
+3. With more than ten ways, the engine offers `DeleteChoice` suggestions instead.
 
 A conjunct that is a key of its own is removed at once. A selection is always deleted first, whatever the mode.
 

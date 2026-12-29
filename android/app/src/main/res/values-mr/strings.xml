@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">पिन काढा</string>
     <string name="delete">काढून टाका</string>
     <string name="swipe">सरकवून टंकन (मांडणी परवानगी देते तिथे)</string>
-    <string name="backspace_quick">जलद बॅकस्पेस टॅपमधील अंतर: %1$d मिलिसेकंद</string>
-    <string name="backspace_quick_hint">यापेक्षा जवळचे टॅप प्रत्येकी एक अक्षर पुसतात. जोडाक्षरावर एक सावकाश टॅप काय ठेवायचे ते सुचवतो.</string>
     <string name="keep">ठेवा</string>
     <string name="other_keyboards">इतर कळफलक…</string>
     <string name="learning">माझ्या टंकनातून शिका (या फोनवर कूटबद्ध साठवले जाते)</string>

@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">ਪਿੰਨ ਹਟਾਓ</string>
     <string name="delete">ਮਿਟਾਓ</string>
     <string name="swipe">ਸਵਾਈਪ ਟਾਈਪਿੰਗ (ਜਿੱਥੇ ਲੇਆਉਟ ਇਜਾਜ਼ਤ ਦੇਵੇ)</string>
-    <string name="backspace_quick">ਤੇਜ਼ ਬੈਕਸਪੇਸ ਟੈਪਾਂ ਦਾ ਵਕਫ਼ਾ: %1$d ਮਿਲੀਸਕਿੰਟ</string>
-    <string name="backspace_quick_hint">ਇਸ ਤੋਂ ਨੇੜੇ ਦੀਆਂ ਟੈਪਾਂ ਹਰ ਵਾਰ ਇੱਕ ਅੱਖਰ ਮਿਟਾਉਂਦੀਆਂ ਹਨ। ਸੰਯੁਕਤ ਅੱਖਰ \'ਤੇ ਇੱਕ ਹੌਲੀ ਟੈਪ ਦੱਸਦੀ ਹੈ ਕਿ ਕੀ ਰੱਖਣਾ ਹੈ।</string>
     <string name="keep">ਰੱਖੋ</string>
     <string name="other_keyboards">ਹੋਰ ਕੀਬੋਰਡ…</string>
     <string name="learning">ਮੇਰੀ ਟਾਈਪਿੰਗ ਤੋਂ ਸਿੱਖੋ (ਇਸ ਫ਼ੋਨ \'ਤੇ ਇਨਕ੍ਰਿਪਟ ਕਰਕੇ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ)</string>

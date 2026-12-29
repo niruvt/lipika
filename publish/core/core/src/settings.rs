@@ -47,15 +47,12 @@ pub const HYSTERESIS: RangeInclusive<f64> = 0.0..=0.5;
 
 pub const LONG_PRESS_MS: RangeInclusive<u32> = 200..=1500;
 
-pub const BACKSPACE_QUICK_MS: RangeInclusive<u32> = 100..=1000;
-
 const TOP_FIELDS: &[&str] = &["format_version", "global", "layout"];
 const GLOBAL_FIELDS: &[&str] = &[
     "ui_locales",
     "layout_order",
     "enabled",
     "long_press_ms",
-    "backspace_quick_ms",
     "incognito",
     "chord_window_ms",
     "dead_zone",
@@ -78,7 +75,6 @@ pub struct GlobalSettings {
     pub layout_order: Vec<String>,
     pub enabled: Option<Vec<String>>,
     pub long_press_ms: u32,
-    pub backspace_quick_ms: u32,
     pub incognito: bool,
     pub chord_window_ms: u32,
     pub dead_zone: f64,
@@ -95,7 +91,6 @@ impl Default for GlobalSettings {
             layout_order: Vec::new(),
             enabled: None,
             long_press_ms: 400,
-            backspace_quick_ms: 300,
             incognito: false,
             chord_window_ms: 50,
             dead_zone: 0.25,
@@ -197,9 +192,6 @@ fn global(t: &Table, d: &mut Diag) -> GlobalSettings {
     }
     if let Some(v) = millis_in(t, "long_press_ms", d, LONG_PRESS_MS) {
         g.long_press_ms = v;
-    }
-    if let Some(v) = millis_in(t, "backspace_quick_ms", d, BACKSPACE_QUICK_MS) {
-        g.backspace_quick_ms = v;
     }
     g.incognito = flag(t, "incognito", b, d);
     if let Some(v) = millis_in(t, "chord_window_ms", d, CHORD_WINDOW_MS) {

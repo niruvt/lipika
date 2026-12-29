@@ -163,12 +163,17 @@ def chakra(t):
 
 def backspace(t):
     t.fresh("marathi", "उष्ट्या")
-    t.tap("bksp")
-    t.page.wait_for_timeout(500)
-    t.same("smart backspace choices", t.suggestions("delete_choice"), ["उ", "उष", "उष्", "उष्ट", "उष्ट्", "उष्ट्य"])
-    t.page.locator(".choices .key").nth(2).click()
+    x, y = t.middle("bksp")
+    t.page.mouse.move(x, y)
+    t.page.mouse.down()
+    t.page.wait_for_timeout(300)
+    t.same("the backspace wheel opens", t.js("!document.getElementById('wheel').hidden"), True)
+    t.same("one leaf per candidate", t.js("Ime.state().array.elements.length"), 6)
+    t.same("the wheel deletes", t.js("Ime.state().array.deleting"), True)
+    t.same("nothing deleted yet", t.text(), "उष्ट्या")
+    t.page.mouse.up()
     t.page.wait_for_timeout(50)
-    t.same("the chosen part stays", t.text(), "उष्")
+    t.same("lifting deletes one character", t.text(), "उष्ट्य")
 
 
 def agreement(t):

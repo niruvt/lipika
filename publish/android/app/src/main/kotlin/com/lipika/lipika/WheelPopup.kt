@@ -119,6 +119,9 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
         val r = shown.radius
         val array = shown.array
         val highlighted = if (array.isNull("highlighted")) -1 else array.getInt("highlighted")
+        val deleting = array.optBoolean("deleting")
+        val base = if (deleting) ColorUtils.blendARGB(theme.primary, DELETE_RED, DELETE_SHARE) else theme.primary
+        val light = if (deleting) ColorUtils.blendARGB(theme.primaryLight, DELETE_RED, DELETE_SHARE) else theme.primaryLight
         bounds.set(cx - r, cy - r, cx + r, cy + r)
         val elements = array.getJSONArray("elements")
         for (i in 0 until elements.length()) {
@@ -126,12 +129,12 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
             val from = e.getDouble("from_deg").toFloat()
             val to = e.getDouble("to_deg").toFloat()
             val lit = highlighted in e.getInt("first")..e.getInt("last") && e.getString("text").isNotEmpty()
-            fill.color = if (lit) theme.primaryLight else theme.primary
+            fill.color = if (lit) light else base
             canvas.drawArc(bounds, from - 90f, to - from, true, fill)
         }
         if (elements.length() > 1) {
             divider.strokeWidth = ChakraSize.dividerWidth(resources.displayMetrics.density)
-            divider.color = ColorUtils.blendARGB(theme.primary, theme.textOn(theme.primary), DIVIDER_SHARE)
+            divider.color = ColorUtils.blendARGB(base, theme.textOn(base), DIVIDER_SHARE)
             for (i in 0 until elements.length()) {
                 val angle = Math.toRadians(elements.getJSONObject(i).getDouble("from_deg"))
                 val dx = sin(angle).toFloat()
@@ -158,7 +161,7 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
             }
             val x = cx + r * at * sin(mid).toFloat()
             val y = cy - r * at * cos(mid).toFloat()
-            text.color = theme.textOn(if (lit) theme.primaryLight else theme.primary)
+            text.color = theme.textOn(if (lit) light else base)
             draw(canvas, shownLabel, x, y, r * ARC_TEXT, room(r, at, half))
         }
         fill.color = INNER
@@ -197,6 +200,8 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
     }
 
     companion object {
+        private const val DELETE_RED = 0xFFD9534F.toInt()
+        private const val DELETE_SHARE = 0.55f
         private val INNER = Color.WHITE
         private val INNER_TEXT = Color.BLACK
         private const val DIVIDER_SHARE = 0.45f

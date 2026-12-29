@@ -139,6 +139,7 @@ const Theme = (() => {
     chosenId: () => Store.pref("theme", DEFAULT),
     current: () => named(Store.pref("theme", DEFAULT)),
     pressed: (fill) => shifted(fill, -PRESSED_SHIFT),
+    mix,
     textOn,
     onNight: (f) => night.addEventListener("change", f),
   };

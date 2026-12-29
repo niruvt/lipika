@@ -73,7 +73,6 @@ class SettingsActivity : LipikaActivity() {
                 Clipboard.clear(this)
                 button.isEnabled = false
             },
-            quickChoice(),
             outlined(R.string.forget_learning) { button ->
                 UserKey.forget(this)
                 Prefs.touch(this)
@@ -251,37 +250,6 @@ class SettingsActivity : LipikaActivity() {
         }
     }
 
-    private fun quickChoice(): View {
-        val shown = TextView(this)
-        fun show(ms: Int) {
-            shown.text = getString(R.string.backspace_quick, ms)
-        }
-        val now = Prefs.backspaceQuick(this).coerceIn(MIN_QUICK_MS, MAX_QUICK_MS)
-        show(now)
-        val slider = Slider(this).apply {
-            valueFrom = MIN_QUICK_MS.toFloat()
-            valueTo = MAX_QUICK_MS.toFloat()
-            stepSize = QUICK_STEP_MS.toFloat()
-            value = (MIN_QUICK_MS + (now - MIN_QUICK_MS) / QUICK_STEP_MS * QUICK_STEP_MS).toFloat()
-            addOnChangeListener { _, v, user ->
-                show(v.toInt())
-                if (user) {
-                    Prefs.setBackspaceQuick(this@SettingsActivity, v.toInt())
-                }
-            }
-        }
-        return LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(GAP_DP), 0, 0)
-            addView(shown)
-            addView(TextView(context).apply {
-                setText(R.string.backspace_quick_hint)
-                TextViewCompat.setTextAppearance(this, com.google.android.material.R.style.TextAppearance_Material3_BodySmall)
-            })
-            addView(slider)
-        }
-    }
-
     private fun dp(value: Float): Int = (density * value).toInt()
 
     companion object {
@@ -290,8 +258,5 @@ class SettingsActivity : LipikaActivity() {
         private const val ROW_DP = 48f
         private const val MAX_DELAY_MS = 300
         private const val DELAY_STEP_MS = 10
-        private const val MIN_QUICK_MS = 100
-        private const val MAX_QUICK_MS = 1000
-        private const val QUICK_STEP_MS = 50
     }
 }

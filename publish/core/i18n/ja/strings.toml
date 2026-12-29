@@ -64,8 +64,6 @@ clipboard_empty = "コピーした文字がここに表示されます。"
 clipboard_unpin = "固定を解除"
 delete = "削除"
 swipe = "スワイプ入力（レイアウトが対応している場合）"
-backspace_quick = "バックスペースの連打とみなす間隔: %1$d ミリ秒"
-backspace_quick_hint = { text = "これより短い間隔のタップは 1 文字ずつ消します。結合文字をゆっくり 1 回タップすると、残す部分を選べます。", confidence = 1 }
 keep = "残す"
 other_keyboards = "ほかのキーボード…"
 learning = "入力から学習する（この端末に暗号化して保存）"

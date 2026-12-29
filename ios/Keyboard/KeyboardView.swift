@@ -240,7 +240,8 @@ final class KeyboardView: UIView {
         if r <= 0 { return }
         let highlighted = (array["highlighted"] as? NSNumber)?.intValue ?? -1
         let elements = array["elements"] as? [[String: Any]] ?? []
-        let tint = tintColor ?? .systemBlue
+        let deleting = (array["deleting"] as? Bool) ?? false
+        let tint = deleting ? UIColor(red: 0.85, green: 0.33, blue: 0.31, alpha: 1) : (tintColor ?? .systemBlue)
         for e in elements {
             let from = number(e["from_deg"]) ?? 0
             let to = number(e["to_deg"]) ?? 0

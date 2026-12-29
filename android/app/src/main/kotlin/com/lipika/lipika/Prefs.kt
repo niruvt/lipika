@@ -69,8 +69,6 @@ object Prefs {
     private const val LEVEL = "level"
     private const val VERSION = "version"
     private const val SUGGESTIONS = "suggestions"
-    private const val BACKSPACE_QUICK = "backspace_quick_ms"
-    const val DEFAULT_BACKSPACE_QUICK = 300
     private const val LEARNING = "learning"
     private const val SWIPE = "swipe"
     private const val VIBRATE = "vibrate"
@@ -363,11 +361,6 @@ object Prefs {
 
     fun suggestions(context: Context): Boolean = of(context).getBoolean(SUGGESTIONS, true)
 
-    fun backspaceQuick(context: Context): Int = of(context).getInt(BACKSPACE_QUICK, DEFAULT_BACKSPACE_QUICK)
-
-    fun setBackspaceQuick(context: Context, ms: Int) {
-        of(context).edit().putInt(BACKSPACE_QUICK, ms).putInt(VERSION, version(context) + 1).apply()
-    }
 
     fun setFlag(context: Context, name: String, value: Boolean) {
         of(context).edit().putBoolean(name, value).putInt(VERSION, version(context) + 1).apply()
@@ -431,7 +424,7 @@ object Prefs {
     fun settingsToml(context: Context, order: List<String>, full: Boolean): ByteArray {
         val listed = order.joinToString(", ") { JSONObject.quote(it) }
         val locale = JSONObject.quote(Locale.getDefault().language.ifEmpty { "en" })
-        val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$listed]\nlayout_order = [$listed]\nbackspace_quick_ms = ${backspaceQuick(context)}\nemoji = ${emoji(context)}\nsmart_diacritics = ${smartDiacritics(context)}\n")
+        val text = StringBuilder("format_version = 1\n\n[global]\nui_locales = [$locale]\nenabled = [$listed]\nlayout_order = [$listed]\nemoji = ${emoji(context)}\nsmart_diacritics = ${smartDiacritics(context)}\n")
         val suggest = full && suggestions(context)
         val learn = full && learning(context)
         for (id in order) {

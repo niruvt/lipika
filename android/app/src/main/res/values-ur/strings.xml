@@ -64,8 +64,6 @@ License, version 3 or (at your option) any later version, as stated above.
     <string name="clipboard_unpin">پن ہٹائیں</string>
     <string name="delete">حذف کریں</string>
     <string name="swipe">سوائپ ٹائپنگ (جہاں لے آؤٹ اجازت دے)</string>
-    <string name="backspace_quick">تیز بیک اسپیس ٹیپ کا وقفہ: %1$d ملی سیکنڈ</string>
-    <string name="backspace_quick_hint">اس سے قریب ٹیپ ہر بار ایک حرف مٹاتے ہیں۔ جڑے حروف پر ایک آہستہ ٹیپ بتاتا ہے کہ کیا رکھنا ہے۔</string>
     <string name="keep">رکھیں</string>
     <string name="other_keyboards">دوسرے کی بورڈ…</string>
     <string name="learning">میری ٹائپنگ سے سیکھیں (اس فون پر خفیہ کر کے رکھا جاتا ہے)</string>
