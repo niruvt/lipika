@@ -32,109 +32,109 @@ language = "मराठी"
 confidence = 2
 
 [app]
-settings = "सेटिंग्ज"
-emoji = "इमोजी कळ"
-language_packs = "भाषा संच"
-import_pack = "आयात करा"
-forget_choice = "ही निवड विसरा"
-download_always_deleted = "डाउनलोड केलेले संच इन्स्टॉल झाल्यावर काढून टाकले जातात."
-download_always_kept = "डाउनलोड केलेले संच इन्स्टॉल झाल्यावरही ठेवले जातात."
-dont_ask_again = "पुन्हा विचारू नका"
-change_later = "हे नंतर सेटिंग्जमध्ये बदलता येईल."
-licences = "परवाने"
-no_language = "अजून कोणतीही भाषा इन्स्टॉल केलेली नाही."
-install_language = "भाषा इन्स्टॉल करा"
-engine_failed = "कळफलक सुरू होऊ शकला नाही. सेटिंग्ज तपासण्यासाठी lipika ॲप उघडा."
-enable_keyboard = "कळफलक सुरू करा"
-choose_keyboard = "कळफलक निवडा"
-reorder_layout = "क्रम बदलण्यासाठी ओढा"
-look = "रूप"
-color_theme = "रंगसंगती"
-color_theme_hint = "कळा आणि चक्रासाठी रंग वापरायला त्यावर टॅप करा."
-chakra_delay = "चक्र दिसण्यापूर्वीचा विलंब: %1$d मिलिसेकंद"
-typing = "टंकन"
-suggestions = "शब्द सूचना (ॲपमधील शब्दकोशांतून)"
-vibrate = "कळ दाबल्यावर कंपन"
-stray_spaces = "भरकटलेल्या जागा दाखवा"
-smart_diacritics = "हुशार मात्रा-चिन्हे"
-spelling = "शुद्धलेखन"
-clipboard_history = "क्लिपबोर्ड इतिहास"
-clipboard_clear = "क्लिपबोर्ड इतिहास पुसा"
-clipboard_empty = "कॉपी केलेला मजकूर इथे दिसेल."
-clipboard_unpin = "पिन काढा"
-delete = "काढून टाका"
-swipe = "सरकवून टंकन (मांडणी परवानगी देते तिथे)"
-keep = "ठेवा"
-other_keyboards = "इतर कळफलक…"
-learning = "माझ्या टंकनातून शिका (या फोनवर कूटबद्ध साठवले जाते)"
-forget_learning = "कळफलकाने शिकलेले पुसा"
-learning_forgotten = "शिकलेली माहिती पुसली"
-keyboard_height = "कळफलकाची उंची"
-swipe_trail_colour = "सरकवण्याच्या रेषेचा रंग"
-trail_theme_default = "रंगसंगतीप्रमाणे"
-add_layout = "मांडणी जोडा (ब्राउझरमध्ये संचांचे पान उघडते)"
-pack_remove_question = "%1$s काढून टाकायचा? आधी त्याच्या मांडण्या बंद केल्या जातात."
-pack_install = "इन्स्टॉल करा"
-pack_install_question = "%1$s इन्स्टॉल करायचा (%2$s MB)?"
-pack_update_question = "%1$s आवृत्ती %2$d वरून %3$d वर अद्ययावत करायचा (%4$s MB)?"
-pack_installed = "%1$s इन्स्टॉल झाला"
-pack_install_failed = "संच साठवता आला नाही."
-pack_refused = "हा संच इन्स्टॉल करता येत नाही"
-pack_community = "समुदायाचा संच: आपोआप तपासलेला, पुनरावलोकन न केलेला."
-pack_personal = "तुमचा विश्वास असलेल्या कीने स्वाक्षरी केलेला, lipika प्रकल्पाने नव्हे."
-pack_unknown_signer = "अनोळखी स्वाक्षरीकर्ता"
-pack_unknown_signer_text = { text = "हा संच lipika ला अनोळखी असलेल्या कीने स्वाक्षरी केलेला आहे. त्याची ठसा-ओळख %1$s आहे. तो कोणी बनवला हे तुम्हाला माहीत असेल आणि ही ओळख त्यांनी सांगितलेल्याशी जुळत असेल, तरच इन्स्टॉल करा.", confidence = 1 }
-pack_install_once = "एकदाच इन्स्टॉल करा"
-pack_trust_key = "या कीवर विश्वास ठेवा"
-trusted_keys = "विश्वासाच्या की"
-emoji_loading = "इमोजी आणत आहे…"
-emoji_failed = "इमोजी माहिती आणता आली नाही: %1$s"
-trusted_keys_none = "तुम्ही कोणत्याही वैयक्तिक कीवर विश्वास ठेवलेला नाही."
-trusted_key_remove = "%1$s वरचा विश्वास काढा"
-pack_not_a_pack = "ही फाइल lipika भाषा संच नाही."
-pack_needs_update = "या संचासाठी lipika ची नवी आवृत्ती लागते. ॲप अद्ययावत करा आणि पुन्हा प्रयत्न करा."
-pack_broken = "हा संच बिघडलेला आहे किंवा नीट बनवलेला नाही."
-pack_no_key = "lipika च्या या प्रतीत संचाची की नाही, त्यामुळे ती संच तपासू शकत नाही."
-pack_delete_download = "डाउनलोड केलेली फाइल काढून टाकायची? इन्स्टॉल झालेल्या संचावर परिणाम होत नाही."
-pack_bundle_question = "%1$s, %2$s सह इन्स्टॉल करायचा (%3$s MB)?"
-fonts = "टंक"
-fonts_hint = { text = "टंकात असल्यास कळांवर नेहमी त्या भाषेची स्वतःची अक्षररूपे वापरली जातात. इथे निवडल्यानंतरच टंक वापरला जातो; तोपर्यंत फोनचा टंक वापरला जातो.", confidence = 1 }
-fonts_math = "गणित"
-fonts_math_title = "गणिती चिन्हे"
-fonts_by_script = "एका लिपीतील सर्व भाषांसाठी"
-fonts_by_language = "एका भाषेसाठी"
-font_add = "टंक जोडा…"
-font_added = "%1$s जोडला"
-font_refused = "ही फाइल lipika ला वाचता येईल असा टंक नाही."
-font_phone = "फोनचा टंक"
-font_math_none = "इतर मजकुराप्रमाणे"
-font_same_as_script = "%1$s प्रमाणे"
-font_switch_digits = "0–9 अंक या भाषेच्या टंकात"
-font_switch_punctuation = "विरामचिन्हे या भाषेच्या टंकात"
-font_switch_marks = "सामायिक चिन्हे (उदा. दंड) या भाषेच्या टंकात"
+settings = { text = "प्राधान्ये", confidence = 3 }
+emoji = { text = "भावचिन्ह कळ", confidence = 3 }
+language_packs = { text = "भाषासंच", confidence = 3 }
+import_pack = { text = "आयात करा.", confidence = 3 }
+forget_choice = { text = "ही निवड विसरा.", confidence = 3 }
+download_always_deleted = { text = "उतरवलेले भाषासंच बसवून झाल्यावर काढले जातात.", confidence = 3 }
+download_always_kept = { text = "उतरवलेले भाषासंच बसवून झाल्यावरही ठेवले जातात.", confidence = 3 }
+dont_ask_again = { text = "पुन्हा विचारू नका.", confidence = 3 }
+change_later = { text = "हे नंतर बदलता येईल.", confidence = 3 }
+licences = { text = "परवाने", confidence = 3 }
+no_language = { text = "अजून कोणतीही भाषा बसवलेली नाही.", confidence = 3 }
+install_language = { text = "भाषा बसवा.", confidence = 3 }
+engine_failed = { text = "कळपाट सुरू होऊ शकला नाही. प्राधान्ये तपासण्यासाठी लिपिका उघडा.", confidence = 3 }
+enable_keyboard = { text = "कळपाट सुरू करा.", confidence = 3 }
+choose_keyboard = { text = "कळपाट निवडा.", confidence = 3 }
+reorder_layout = { text = "क्रम बदलण्यासाठी ओढा.", confidence = 3 }
+look = { text = "रुपडे", confidence = 3 }
+color_theme = { text = "रंगसंगती", confidence = 3 }
+color_theme_hint = { text = "कळा आणि चक्रासाठी वापरण्याचा रंग निवडा.", confidence = 3 }
+chakra_delay = { text = "चक्र दिसण्यापूर्वीचा थांबा: %1$d मिलिसेकंद", confidence = 3 }
+typing = { text = "टंकन", confidence = 3 }
+suggestions = { text = "शब्दसूचना", confidence = 3 }
+vibrate = { text = "कळ दाबल्यावर कंपन", confidence = 3 }
+stray_spaces = { text = "विमुक्त मोकळ्या जागा दाखवा.", confidence = 3 }
+smart_diacritics = { text = "हुशार स्वरांशचिन्हे", confidence = 3 }
+spelling = { text = "शुद्धलेखन", confidence = 3 }
+clipboard_history = { text = "चिकटवणीचा इतिहास", confidence = 3 }
+clipboard_clear = { text = "चिकटवणीचा इतिहास पुसा.", confidence = 3 }
+clipboard_empty = { text = "चिकटवणीतला मजकूर इथे दिसेल.", confidence = 3 }
+clipboard_unpin = { text = "खूणगाठ काढा.", confidence = 3 }
+delete = { text = "काढून टाका.", confidence = 3 }
+swipe = { text = "सरपटी टंकन (भाषेनुसार)", confidence = 3 }
+keep = { text = "ठेवा.", confidence = 3 }
+other_keyboards = { text = "इतर कळपाट", confidence = 3 }
+learning = { text = "माझ्या टंकनातून शिका.", confidence = 3 }
+forget_learning = { text = "कळपाटाने आत्तापर्यंत शिकलेले सर्व काही विसरा.", confidence = 3 }
+learning_forgotten = { text = "शिकलेली माहिती पुसली.", confidence = 3 }
+keyboard_height = { text = "कळपाटाची उंची", confidence = 3 }
+swipe_trail_colour = { text = "सरपटणाऱ्या रेषेचा रंग", confidence = 3 }
+trail_theme_default = { text = "रंगसंगती", confidence = 3 }
+add_layout = { text = "भाषासंच जोडा.", confidence = 3 }
+pack_remove_question = { text = "%1$s काढून टाकायची?", confidence = 3 }
+pack_install = { text = "बसवा.", confidence = 3 }
+pack_install_question = { text = "%1$s बसवायची (%2$s MB)?", confidence = 3 }
+pack_update_question = { text = "%1$sची आवृत्ती %2$dवरून %3$dवर अद्ययावत करायची (%4$s MB)?", confidence = 3 }
+pack_installed = { text = "%1$s बसवली.", confidence = 3 }
+pack_install_failed = { text = "भाषासंच साठवता आला नाही.", confidence = 3 }
+pack_refused = { text = "हा भाषासंच बसवता येऊ शकत नाही.", confidence = 3 }
+pack_community = { text = "सामूहिक संच: आपोआप तपासलेला, पुनरावलोकन न केलेला.", confidence = 3 }
+pack_personal = { text = "हा भाषासंच लिपिका अधिकृत नाही, परंतु तुमच्या विश्वस्त स्रोताकडून आहे.", confidence = 3 }
+pack_unknown_signer = { text = "अविश्वस्त स्रोत", confidence = 3 }
+pack_unknown_signer_text = { text = "ह्या भाषासंचाचा स्रोत लिपिका प्रकल्पाकरिता अनोळखी आहे. त्याची ओळख %1$s ही आहे. तो कोणी बनवला हे तुम्हाला माहीत असेल आणि ही ओळख त्यांनी सांगितलेल्या ओळखीशी जुळत असेल, तरच पुढे जा.", confidence = 3 }
+pack_install_once = { text = "एकदाच बसवा.", confidence = 3 }
+pack_trust_key = { text = "ह्या स्रोतावर विश्वास ठेवा.", confidence = 3 }
+trusted_keys = { text = "विश्वस्त स्रोत", confidence = 3 }
+emoji_loading = { text = "भावचिन्हे येत आहेत.", confidence = 3 }
+emoji_failed = { text = "भावचिन्हांची माहिती आणता आली नाही: %1$s", confidence = 3 }
+trusted_keys_none = { text = "तुम्ही कोणत्याही अपरिचित स्रोतावर विश्वास टाकलेला नाही.", confidence = 3 }
+trusted_key_remove = { text = "%1$sवर विश्वास ठेवू नका.", confidence = 3 }
+pack_not_a_pack = { text = "ही धारिका लिपिकाचा भाषासंच नाही.", confidence = 3 }
+pack_needs_update = { text = "ह्या संचासाठी लिपिकाची नवी आवृत्ती लागते. अद्ययावत करा आणि पुन्हा प्रयत्न करा.", confidence = 3 }
+pack_broken = { text = "हा भाषासंच बिघडलेला आहे किंवा नीट बनवलेला नाही.", confidence = 3 }
+pack_no_key = { text = "लिपिकाच्या ह्या प्रतीत भाषासंचाची ओळख नाही, त्यामुळे तो संच तपासला जाऊ शकत नाही.", confidence = 3 }
+pack_delete_download = { text = "उतरवलेली धारिका काढून टाकायची? बसवलेल्या संचावर ह्या कृतीचा परिणाम होत नाही.", confidence = 3 }
+pack_bundle_question = { text = "%1$s, %2$sसह बसवायची (%3$s MB)?", confidence = 3 }
+fonts = { text = "टंक", confidence = 3 }
+fonts_hint = { text = "टंकात असल्यास कळांवर नेहमी विशिष्ट भाषेची स्वतःची अक्षररूपे वापरली जातात. इथे निवडल्यावरच टंक वापरला जातो; तोपर्यंत तुमचा क्रियापूर्व टंकच वापरला जातो.", confidence = 3 }
+fonts_math = { text = "गणित", confidence = 3 }
+fonts_math_title = { text = "गणिती चिन्हे", confidence = 3 }
+fonts_by_script = { text = "एका लिपीतील सर्व भाषांसाठी", confidence = 3 }
+fonts_by_language = { text = "एका भाषेसाठी", confidence = 3 }
+font_add = { text = "टंक जोडा.", confidence = 3 }
+font_added = { text = "%1$s जोडला.", confidence = 3 }
+font_refused = { text = "हा लिपिकाला वाचता येईल असा टंक नाही.", confidence = 3 }
+font_phone = { text = "क्रियापूर्व टंक", confidence = 3 }
+font_math_none = { text = "इतर मजकुराप्रमाणे", confidence = 3 }
+font_same_as_script = { text = "%1$sप्रमाणे", confidence = 3 }
+font_switch_digits = { text = "0–9 अंक ह्या भाषेच्या टंकात", confidence = 3 }
+font_switch_punctuation = { text = "विरामचिन्हे ह्या भाषेच्या टंकात", confidence = 3 }
+font_switch_marks = { text = "सामायिक चिन्हे (उदा. दंड) ह्या भाषेच्या टंकात", confidence = 3 }
 
 [core]
-user-data-invalid = "साठवलेली शिकलेली माहिती ही आवृत्ती वाचू शकत नाही; ती आणली नाही."
-user-data-decrypt = "साठवलेली शिकलेली माहिती उलगडता आली नाही (चुकीची की किंवा बिघडलेली माहिती); ती आणली नाही."
-pack-untrusted-key = "हा भाषा संच या ॲपला विश्वास नसलेल्या कीने स्वाक्षरी केलेला आहे (ठसा-ओळख { $fingerprint })."
-pack-bad-signature = "भाषा संचाची स्वाक्षरी वैध नाही."
-pack-file-missing = "भाषा संचात त्याच्या यादीतील “{ $path }” ही फाइल नाही."
-pack-file-extra = "भाषा संचात “{ $path }” ही फाइल आहे, पण ती त्याच्या यादीत नाही."
-pack-hash-mismatch = "भाषा संचातील “{ $path }” ही फाइल बदललेली आहे."
-pack-layout-id = { text = "“{ $path }” मधील “{ $layout }” मांडणीचे नाव संचाचे नाव “{ $pack }” असावे किंवा “{ $pack }-” ने सुरू व्हावे.", confidence = 1 }
-pack-format-newer = "या भाषा संचाला मांडणी स्वरूप { $format } लागते; हे ॲप जास्तीत जास्त स्वरूप { $supported } वाचते."
-pack-placement-invalid = { text = "भाषा संचातील “{ $path }” ही फाइल वाचता येत नाही किंवा तिची आवृत्ती संचापेक्षा वेगळी आहे.", confidence = 1 }
-font-invalid = "“{ $file }” हा lipika ला वाचता येईल असा TrueType किंवा OpenType टंक नाही."
-bundle-member-differs = { text = "गठ्ठ्यात “{ $member }” हा { $id } आवृत्ती { $version } असा नोंदलेला आहे, पण आतला संच वेगळाच आहे.", confidence = 1 }
-label-backspace = "मागे पुसा"
-label-enter = "एंटर"
-label-space = "जागा"
-label-next-layout = "पुढची मांडणी"
-label-previous-layout = "मागची मांडणी"
-label-next-input-method = "पुढची इनपुट पद्धत"
-label-layouts = "मांडण्या"
-label-hide = "कळफलक लपवा"
-label-emoji = "इमोजी"
-label-cursor-left = "कर्सर डावीकडे"
-label-cursor-right = "कर्सर उजवीकडे"
-label-modify = "शेवटचे अक्षर बदला"
+user-data-invalid = { text = "साठवलेली शिकलेली माहिती लिपिकाच्या ह्या आवृत्तीला वाचता येत नाही; ती आणली नाही.", confidence = 3 }
+user-data-decrypt = { text = "साठवलेली माहिती उकलता आली नाही (चुकीची ओळख किंवा बिघडलेली माहिती); ती आणली नाही.", confidence = 3 }
+pack-untrusted-key = { text = "हा भाषासंच ह्या लिपिकाला अज्ञात स्रोताकडून आला आहे (ठसा-ओळख { $fingerprint }).", confidence = 3 }
+pack-bad-signature = { text = "भाषासंचाची ओळख वैध नाही.", confidence = 3 }
+pack-file-missing = { text = "भाषासंचात त्याच्या यादीतील “{ $path }” ही धारिका आढळली नाही.", confidence = 3 }
+pack-file-extra = { text = "भाषासंचात “{ $path }” ही धारिका आहे, पण ती त्याच्या यादीत नाही.", confidence = 3 }
+pack-hash-mismatch = { text = "भाषासंचातील “{ $path }” ही धारिका बदललेली आहे.", confidence = 3 }
+pack-layout-id = { text = "“{ $path }” मधील “{ $layout }” ह्या मांडणीच्या नावात “{ $pack }” असायला हवे किंवा तिचे नाव “{ $pack }-”ने सुरू व्हावे.", confidence = 3 }
+pack-format-newer = { text = "ह्या भाषासंचाला { $format } स्वरूपातील धारिका आराखड्याकरिता लागते; लिपिका केवळ { $supported } ही स्वरूपे वाचू शकते.", confidence = 3 }
+pack-placement-invalid = { text = "भाषासंचातील “{ $path }” ही धारिका वाचता येत नाही किंवा तिची आवृत्ती संचापेक्षा वेगळी आहे.", confidence = 3 }
+font-invalid = { text = "“{ $file }” हा लिपिकाला वाचता येईल असा TrueType किंवा OpenType टंक नाही.", confidence = 3 }
+bundle-member-differs = { text = "ह्या गठ्ठ्यात “{ $member }”ची { $id } ही आवृत्ती { $version } नोंदवली आहे, पण संच वेगळाच आहे.", confidence = 3 }
+label-backspace = { text = "खोडा.", confidence = 3 }
+label-enter = { text = "एंटर", confidence = 3 }
+label-space = { text = "मोकळी जागा", confidence = 3 }
+label-next-layout = { text = "पुढील भाषा", confidence = 3 }
+label-previous-layout = { text = "मागील भाषा", confidence = 3 }
+label-next-input-method = { text = "पुढील कळपाट", confidence = 3 }
+label-layouts = { text = "मांडण्या", confidence = 3 }
+label-hide = { text = "कळपाट लपवा.", confidence = 3 }
+label-emoji = { text = "भावचिन्हे", confidence = 3 }
+label-cursor-left = { text = "डावीकडे जा.", confidence = 3 }
+label-cursor-right = { text = "उजवीकडे जा.", confidence = 3 }
+label-modify = { text = "शेवटचे अक्षर बदला.", confidence = 3 }

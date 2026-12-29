@@ -937,7 +937,7 @@ Goal: F-Droid builds each app from source, finds it identical to ours and publis
 | # | Milestone | Status |
 | --- | --- | --- |
 | BS1 | Backspace wheel | proof of concept done (228b250: core, Android, web, iOS tint, spec, tests); CI result not yet checked; not verified on a device |
-| TR2 | Translation corrections from the Marathi sheet | todo |
+| TR2 | Translation corrections from the Marathi sheet | proof of concept done: Marathi sheet applied (confidence 3), English shortened, punctuation rule and native names applied mechanically to the other languages (machine levels only); CI not yet checked |
 | IC1 | One icon weight | todo |
 | WW1 | Web app wheel placement | todo |
 | ML2 | Malayalam labels at their visual centre | todo |
