@@ -502,7 +502,7 @@ New input only (backspace, pasting and text already in the field are untouched):
 - A path crossing ≥ 2 swipeable keys is a swipe; on release it is decoded (§9.3).
 - Success: commit the top word followed by a space; alternatives go to suggestions.
 - Failure (no candidates, e.g. empty lexicon): commit nothing, emit `Feedback(SwipeFailed)`. Documented behaviour.
-- **Live preview (SW2, user, 29 Dec 2026):** while the finger moves, each time the path reaches a new key the path so far is decoded and the best words (up to four, one when it is clear) replace the suggestions as kind `SwipePreview`, with `StateChanged`. They may change with every key; picking one does nothing. Lifting or cancelling clears them. Every layout with swipe gets this.
+- **Live preview (SW2, user, 29 Dec 2026):** while the finger moves, each time the path reaches a new key the path so far is decoded and the best words (up to four) replace the suggestions as kind `SwipePreview`, with `StateChanged`. They may change with every key; picking one does nothing. Lifting or cancelling clears them. Every layout with swipe gets this.
 - **Case (SW3):** the board is matched in lower case, so a swipe on an upper-case screen finds the same words; the word is then written with a capital first letter, or all in capitals when the screen is locked (`State.locked`), and a one-shot screen returns after it.
 
 ## 8. Physical keyboard chakra
