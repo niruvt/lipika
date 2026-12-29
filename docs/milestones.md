@@ -940,11 +940,11 @@ Goal: F-Droid builds each app from source, finds it identical to ours and publis
 | TR2 | Translation corrections from the Marathi sheet | done (CI passed; not verified on a device) |
 | IC1 | One icon weight | done (CI passed; not verified on a device) |
 | WW1 | Web app wheel placement | done (CI passed; not verified on a device) |
-| ML2 | Malayalam labels at their visual centre | done on Android (CI passed); web and iOS added later, CI not yet checked; not verified on a device |
+| ML2 | Malayalam labels at their visual centre | done on Android, web and iOS (CI passed; not verified on a device) |
 | FX3 | Layout list alignment | done (CI passed; not verified on a device) |
-| SW2 | Live swipe preview: the words a swipe is heading for, shown while swiping, in every swipe layout | proof of concept done; CI not yet checked |
-| SW3 | Swiping on the capital screen (first letter capital; all capitals when locked) | proof of concept done; CI not yet checked |
-| IC2 | Shift key shows its state: outline (off), filled (once), filled with a bar (locked) | proof of concept done (Android, web); CI not yet checked |
+| SW2 | Live swipe preview: the words a swipe is heading for, shown while swiping, in every swipe layout | done (CI passed; not verified on a device) |
+| SW3 | Swiping on the capital screen (first letter capital; all capitals when locked) | done (CI passed; not verified on a device) |
+| IC2 | Shift key shows its state: outline (off), filled (once), filled with a bar (locked) | done (CI passed; not verified on a device) |
 
 **BS1: backspace wheel.**
 1. A tap on backspace deletes one character. The "keep" screen and the "quick backspace taps" setting go.
