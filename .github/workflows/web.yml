@@ -33,7 +33,13 @@ on:
   push:
     branches: [main]
     paths:
-      - "web/**"
+      - "web/wasm/**"
+      - "web/builder/**"
+      - "assets/icon/**"
+      - "scripts/builder-*"
+      - "scripts/web-texts.py"
+      - "web/web-texts.json"
+      - "web/app/texts.json"
       - "android/app/src/main/assets/shell/hive.toml"
       - ".github/workflows/web.yml"
   workflow_dispatch:

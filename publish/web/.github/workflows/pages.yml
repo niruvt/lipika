@@ -84,7 +84,22 @@ jobs:
             echo "core $ref in $(cd ../core && pwd)"
           } 2>&1 | tee "$RUNNER_TEMP/core.log"
 
+      - name: Cache keys
+        id: keys
+        run: |
+          echo "wasm=core-wasm-1-$(git -C ../core rev-parse HEAD:./)-$(git rev-parse HEAD:./wasm)" >> "$GITHUB_OUTPUT"
+          echo "file=$PWD/wasm/target/wasm32-unknown-unknown/release/lipika_wasm.wasm" >> "$GITHUB_OUTPUT"
+          echo "browsers=playwright-1.63.0-$ImageOS" >> "$GITHUB_OUTPUT"
+
+      - name: Compiled core
+        id: compiled
+        uses: actions/cache@v5
+        with:
+          path: ${{ steps.keys.outputs.file }}
+          key: ${{ steps.keys.outputs.wasm }}
+
       - name: Rust toolchain
+        if: steps.compiled.outputs.cache-hit != 'true'
         id: toolchain
         run: |
           {
@@ -95,6 +110,7 @@ jobs:
           } 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
 
       - name: WebAssembly
+        if: steps.compiled.outputs.cache-hit != 'true'
         id: build
         env:
           RUSTFLAGS: --cfg getrandom_backend="custom"
@@ -109,6 +125,12 @@ jobs:
             python3 -I scripts/web-site.py site data ../core wasm/target/wasm32-unknown-unknown/release/lipika_wasm.wasm "$RUNNER_TEMP/site"
             python3 -I scripts/librejs-check.py "$RUNNER_TEMP/site"
           } 2>&1 | tee "$RUNNER_TEMP/assemble.log"
+
+      - name: Downloaded browsers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.keys.outputs.browsers }}
 
       - name: Browsers
         id: browsers

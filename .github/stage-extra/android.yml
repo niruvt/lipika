@@ -46,16 +46,28 @@
             git checkout -q FETCH_HEAD
           } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
 
+      - name: What changed
+        id: changes
+        working-directory: publish/android
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          ALSO: ^(android/app/src/test/|android/app/test\.gradle\.kts$|scripts/ime-names\.py$|\.github/)
+        run: bash .github/scripts/changes.sh
+
       - name: Java
+        if: steps.changes.outputs.app == 'true' || steps.changes.outputs.also == 'true'
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Gradle
+        if: steps.changes.outputs.app == 'true' || steps.changes.outputs.also == 'true'
         uses: gradle/actions/setup-gradle@v5
 
       - name: Tests
+        if: steps.changes.outputs.app == 'true' || steps.changes.outputs.also == 'true'
         id: tests
         run: |
           cd android
@@ -93,7 +105,17 @@
             git checkout -q FETCH_HEAD
           } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
 
+      - name: What changed
+        id: changes
+        working-directory: publish/android
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          ALSO: ^(android/app/src/test/graphite/|\.github/)
+        run: bash .github/scripts/changes.sh
+
       - name: Shape with graphite2 and compare with HarfBuzz
+        if: steps.changes.outputs.cpp == 'true' || steps.changes.outputs.also == 'true'
         id: shape
         run: |
           {

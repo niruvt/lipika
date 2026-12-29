@@ -55,6 +55,7 @@ jobs:
       contents: write
     outputs:
       sha: ${{ steps.pin.outputs.sha }}
+      app: ${{ steps.changes.outputs.app }}
     defaults:
       run:
         shell: bash
@@ -102,13 +103,45 @@ jobs:
             echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           } 2>&1 | tee "$RUNNER_TEMP/pin.log"
 
+      - name: What changed
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: bash .github/scripts/changes.sh
+
       - name: Core and packs
+        if: steps.changes.outputs.app == 'true'
         id: deps
         env:
           CORE_REF: ${{ github.event.client_payload.tag }}
         run: bash .github/scripts/deps.sh 2>&1 | tee "$RUNNER_TEMP/deps.log"
 
+      - name: Android NDK
+        if: steps.changes.outputs.app == 'true'
+        id: tools
+        env:
+          STAGING: ${{ github.repository != 'lipika-keyboard/android' }}
+        run: |
+          ndk="$(sed -n 's/^lipika.ndk=//p' gradle.properties)"
+          cargo_ndk="$(sed -n 's/^lipika.cargoNdk=//p' gradle.properties)"
+          if [ ! -d "$ANDROID_HOME/ndk/$ndk" ]; then
+            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" > /dev/null
+          fi
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+          echo "CARGO_NDK_VERSION=$cargo_ndk" >> "$GITHUB_ENV"
+          echo "key=core-android-1-$(git -C "$LIPIKA_CORE" rev-parse HEAD:./)-$ndk-$cargo_ndk-$STAGING" >> "$GITHUB_OUTPUT"
+
+      - name: Compiled core
+        if: steps.changes.outputs.app == 'true'
+        id: compiled
+        uses: actions/cache@v5
+        with:
+          path: ${{ env.LIPIKA_CORE }}/target/*/release/liblipika_ffi.a
+          key: ${{ steps.tools.outputs.key }}
+
       - name: Rust toolchain and Android targets
+        if: steps.changes.outputs.app == 'true' && steps.compiled.outputs.cache-hit != 'true'
         id: toolchain
         run: |
           {
@@ -116,33 +149,32 @@ jobs:
             rustup show active-toolchain || rustup toolchain install
             rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
           } 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
-          ndk="$(sed -n 's/^lipika.ndk=//p' gradle.properties)"
-          if [ ! -d "$ANDROID_HOME/ndk/$ndk" ]; then
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" > /dev/null
-          fi
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
-          echo "CARGO_NDK_VERSION=$(sed -n 's/^lipika.cargoNdk=//p' gradle.properties)" >> "$GITHUB_ENV"
 
       - name: Cache Cargo registry and target directory
+        if: steps.changes.outputs.app == 'true' && steps.compiled.outputs.cache-hit != 'true'
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: ${{ env.LIPIKA_CORE }} -> target
 
       - name: Install cargo-ndk
+        if: steps.changes.outputs.app == 'true' && steps.compiled.outputs.cache-hit != 'true'
         uses: taiki-e/install-action@v2
         with:
           tool: cargo-ndk@${{ env.CARGO_NDK_VERSION }}
 
       - name: Java
+        if: steps.changes.outputs.app == 'true'
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Gradle
+        if: steps.changes.outputs.app == 'true'
         uses: gradle/actions/setup-gradle@v5
 
       - name: Core for Android
+        if: steps.changes.outputs.app == 'true' && steps.compiled.outputs.cache-hit != 'true'
         id: ndk
         env:
           STAGING: ${{ github.repository != 'lipika-keyboard/android' }}
@@ -154,6 +186,7 @@ jobs:
           cargo ndk $abis --platform 21 build -p lipika-ffi --release 2>&1 | tee "$RUNNER_TEMP/ndk.log"
 
       - name: APK
+        if: steps.changes.outputs.app == 'true'
         id: gradle
         env:
           STAGING: ${{ github.repository != 'lipika-keyboard/android' }}
@@ -173,6 +206,7 @@ jobs:
           ls -l "$RUNNER_TEMP/apks"
 
       - name: Keep the APKs
+        if: steps.changes.outputs.app == 'true'
         uses: actions/upload-artifact@v6
         with:
           name: lipika-apks
@@ -199,8 +233,9 @@ jobs:
       group: release
       cancel-in-progress: false
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'repository_dispatch' && (github.event.action == 'packs-release' || github.event.action == 'core-release'))
+      needs.apk.outputs.app == 'true' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'repository_dispatch' && (github.event.action == 'packs-release' || github.event.action == 'core-release')))
     runs-on: ubuntu-latest
     permissions:
       contents: write

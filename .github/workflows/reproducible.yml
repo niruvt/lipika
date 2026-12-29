@@ -31,13 +31,6 @@
 name: Reproducible
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "android/gradle.properties"
-      - "Cargo.toml"
-      - "scripts/apk-compare.py"
-      - ".github/workflows/reproducible.yml"
   workflow_dispatch:
 
 permissions:

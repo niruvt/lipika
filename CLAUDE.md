@@ -63,7 +63,8 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
 1. **Never compile, build, test or run code locally.** No builds, tests, `rustup`, toolchain installs or binaries run in the session workspace. **Two exceptions:**
    - **Formatting.** Before every commit, run `bash scripts/format.sh`; it formats all Rust files with the session's already installed rustfmt (no download, no build). The git hook in `.githooks/` refuses commits rustfmt would change.
    - **Clippy.** Before every push that changes Rust code, run `bash scripts/clippy.sh` and fix what it reports. It uses the session's already installed toolchain (which may be older than CI's pinned one, so CI stays authoritative) and may download crates from crates.io. It type-checks only; it never builds or runs tests.
-2. All builds and tests run on **GitHub Actions** on every push.
+2. All builds and tests run on **GitHub Actions**. Each push runs only the checks its files need (user, 30 Dec 2026): the path filters are in `.github/workflows/`, and `stage/android/.github/scripts/changes.sh` picks the Android steps. A skipped step or a workflow that did not start is not a failure. When a check comes to depend on new files, add them there.
+   - **Reproducible is off** until F-Droid's releases start (user, 30 Dec 2026): it runs only by hand. Before the next F-Droid submission, put back its `push` trigger (see `docs/decisions.md`).
 3. **Never wait for a CI run, and never poll CI status.** After pushing, report and stop.
 4. The user reports the result:
    - "proceed" means CI passed;

@@ -118,7 +118,7 @@ The app installs a pack only if it is signed by a key it trusts: the project key
 
 ## Release
 
-The version is `lipika.versionName` in `gradle.properties`, with its version code `lipika.versionCode` beside it (major × 1 000 000 000 + minor × 10 000 000 + patch × 100 000; the build refuses a code that does not match), written out so F-Droid can read it. CI builds every push. A push that raises `lipika.versionName` (and its code) is released as a new tag with signed APKs once it passes; tags never move, and other pushes release nothing. When a bundle changes, the packs repository asks this one to update `packs-commit`.
+The version is `lipika.versionName` in `gradle.properties`, with its version code `lipika.versionCode` beside it (major × 1 000 000 000 + minor × 10 000 000 + patch × 100 000; the build refuses a code that does not match), written out so F-Droid can read it. CI builds every push that changes more than the documentation. A push that raises `lipika.versionName` (and its code) is released as a new tag with signed APKs once it passes; tags never move, and other pushes release nothing. When a bundle changes, the packs repository asks this one to update `packs-commit`.
 
 The user guide in `docs/` is published at <https://lipika-keyboard.github.io/android/> by `.github/workflows/pages.yml` whenever it changes.
 
