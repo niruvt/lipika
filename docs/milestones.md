@@ -941,7 +941,7 @@ Goal: F-Droid builds each app from source, finds it identical to ours and publis
 | IC1 | One icon weight | todo |
 | WW1 | Web app wheel placement | todo |
 | ML2 | Malayalam labels at their visual centre | todo |
-| FX3 | Layout list alignment | todo |
+| FX3 | Layout list alignment | proof of concept done (right-to-left names start at the box; select-all box not centred); not verified on a device |
 
 **BS1: backspace wheel.**
 1. A tap on backspace deletes one character. The "keep" screen and the "quick backspace taps" setting go.

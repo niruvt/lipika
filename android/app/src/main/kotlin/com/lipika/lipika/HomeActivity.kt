@@ -167,10 +167,14 @@ class HomeActivity : LipikaActivity() {
         }
         val outer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val allOn = order.all { it.id in enabled }
-        val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
         header.addView(View(this), LinearLayout.LayoutParams(dp(ROW_DP), dp(ROW_DP)))
         header.addView(MaterialCheckBox(this).apply {
             isChecked = allOn
+            isCenterIfNoTextEnabled = false
             contentDescription = getString(android.R.string.selectAll)
             setOnClickListener {
                 if (!allOn) {
@@ -214,6 +218,8 @@ class HomeActivity : LipikaActivity() {
         val box = MaterialCheckBox(this).apply {
             this.text = layout.name
             textSize = NAME_SP
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+            textDirection = View.TEXT_DIRECTION_FIRST_STRONG
             isChecked = layout.id in enabled
             if (nastaliq) Nastaliq.typeface(this@HomeActivity)?.let { typeface = it }
             setOnCheckedChangeListener { _, checked ->
