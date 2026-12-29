@@ -30,6 +30,7 @@
 
 import os.path
 import time
+import unicodedata
 
 import lipika_core as lc
 
@@ -47,6 +48,7 @@ class Session:
         self.purpose = lc.PURPOSE_NORMAL
         self.no_learning = False
         self.preedit = ""
+        self.base = ""
         self.words = []
         self.offering = False
         self.undo = None
@@ -98,6 +100,8 @@ class Session:
 
     def set_preedit(self, text):
         if text != self.preedit:
+            if not self.preedit:
+                self.base = text
             self.preedit = text
             self.host.preedit(text)
 
@@ -163,8 +167,13 @@ class Session:
         lit = array.get("highlighted")
         wheel = []
         if self.preedit and lit is not None:
-            wheel = [(e["text"], e["first"] <= lit <= e["last"]) for e in array.get("elements", []) if e["text"]]
+            wheel = [
+                (self.whole(e["text"]), e["first"] <= lit <= e["last"]) for e in array.get("elements", []) if e["text"]
+            ]
         self.host.show(self.words, wheel)
+
+    def whole(self, text):
+        return self.base + text if unicodedata.category(text[0]).startswith("M") else text
 
     def settle(self):
         if self.preedit:
