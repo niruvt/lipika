@@ -92,6 +92,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "Generate layouts from profiles" -m "Publish: generated layouts from profiles"
           git push origin "HEAD:${GITHUB_REF_NAME}"
-          for workflow in ci.yml stage-packs.yml stage-core.yml stage-android.yml; do
-            gh workflow run "$workflow" --ref "$GITHUB_REF_NAME" || true
-          done
+          gh workflow run publish.yml --ref "$GITHUB_REF_NAME"

@@ -38,6 +38,8 @@ on:
     branches:
       - "**"
   workflow_dispatch:
+  repository_dispatch:
+    types: [packs-changed]
 
 permissions:
   contents: read
@@ -70,7 +72,6 @@ jobs:
           echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
 
       - name: Language packs for the tests
-        if: github.repository != 'lipika-keyboard/core'
         id: deps
         run: bash .github/scripts/deps.sh 2>&1 | tee "$RUNNER_TEMP/deps.log"
 
@@ -84,12 +85,12 @@ jobs:
         uses: Swatinem/rust-cache@v2
 
       - name: Format
-        if: ${{ github.repository != 'lipika-keyboard/core' && !cancelled() && steps.toolchain.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         id: fmt
         run: cargo fmt --all -- --check 2>&1 | tee "$RUNNER_TEMP/fmt.log"
 
       - name: Clippy
-        if: ${{ github.repository != 'lipika-keyboard/core' && !cancelled() && steps.toolchain.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         id: clippy
         run: >-
           cargo clippy --workspace --all-targets --message-format=short -- -D warnings
@@ -103,11 +104,22 @@ jobs:
           2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Test
-        if: ${{ github.repository != 'lipika-keyboard/core' && !cancelled() && steps.toolchain.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
         id: test
         run: >-
           cargo test --workspace --no-fail-fast --message-format=short
           2>&1 | tee "$RUNNER_TEMP/test.log"
+
+      - name: HarfBuzz check
+        id: harfbuzz
+        if: ${{ !cancelled() && steps.toolchain.outcome == 'success' }}
+        run: |
+          {
+            python3 -m venv "$RUNNER_TEMP/hb"
+            "$RUNNER_TEMP/hb/bin/pip" install -q uharfbuzz
+            DG1_DUMP="$RUNNER_TEMP/dg1.tsv" cargo test -q -p lipika-core --test dg1 -- --ignored --exact dump_sequences
+            "$RUNNER_TEMP/hb/bin/python" -I scripts/dg1-harfbuzz.py check "$RUNNER_TEMP/dg1.tsv" "$RUNNER_TEMP/fonts"
+          } 2>&1 | tee "$RUNNER_TEMP/harfbuzz.log"
 
       - name: C header
         id: c_abi
@@ -118,13 +130,13 @@ jobs:
           2>&1 | tee "$RUNNER_TEMP/c_abi.log" && "$RUNNER_TEMP/smoke" 2>&1 | tee -a "$RUNNER_TEMP/c_abi.log"
 
       - name: Install cargo-deny
-        if: ${{ github.repository != 'lipika-keyboard/core' && !cancelled() && steps.checkout.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         uses: taiki-e/install-action@v2
         with:
           tool: cargo-deny
 
       - name: cargo-deny
-        if: ${{ github.repository != 'lipika-keyboard/core' && !cancelled() && steps.checkout.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.checkout.outcome == 'success' }}
         id: deny
         run: cargo deny --color never check 2>&1 | tee "$RUNNER_TEMP/deny.log"
 
@@ -132,7 +144,7 @@ jobs:
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out deps:Language-packs toolchain:Toolchain fmt:Format clippy:Clippy build:Build test:Test c_abi:C-header deny:cargo-deny"
+          STEPS: "checkout:Check-out deps:Language-packs toolchain:Toolchain fmt:Format clippy:Clippy build:Build test:Test c_abi:C-header deny:cargo-deny harfbuzz:HarfBuzz"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
           OUTCOME_DEPS: ${{ steps.deps.outcome }}
           OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}
@@ -142,6 +154,7 @@ jobs:
           OUTCOME_TEST: ${{ steps.test.outcome }}
           OUTCOME_C_ABI: ${{ steps.c_abi.outcome }}
           OUTCOME_DENY: ${{ steps.deny.outcome }}
+          OUTCOME_HARFBUZZ: ${{ steps.harfbuzz.outcome }}
         run: |
           if [ -f .github/scripts/failure-summary.sh ]; then
             bash .github/scripts/failure-summary.sh

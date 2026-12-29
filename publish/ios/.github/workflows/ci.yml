@@ -101,14 +101,10 @@ jobs:
 
       - name: Core and packs
         run: |
-          if [ -n "${LIPIKA_STAGE:-}" ]; then
-            core="$LIPIKA_STAGE/core"; packs="$LIPIKA_STAGE/packs"
-          else
-            ref="$(tr -d ' \n' < core-ref 2>/dev/null || echo main)"
-            git clone -q --depth 1 --branch "$ref" https://github.com/lipika-keyboard/core "$RUNNER_TEMP/core"
-            git clone -q --depth 1 https://github.com/lipika-keyboard/packs "$RUNNER_TEMP/packs"
-            core="$RUNNER_TEMP/core"; packs="$RUNNER_TEMP/packs"
-          fi
+          ref="$(tr -d ' \n' < core-ref 2>/dev/null || echo main)"
+          core="$RUNNER_TEMP/core"; packs="$RUNNER_TEMP/packs"
+          git clone -q --depth 1 --branch "$ref" https://github.com/lipika-keyboard/core "$core"
+          git clone -q --depth 1 https://github.com/lipika-keyboard/packs "$packs"
           {
             echo "LIPIKA_CORE=$core"
             echo "LIPIKA_PACKS=$packs"
@@ -151,6 +147,12 @@ jobs:
           cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
           (cd "$RUNNER_TEMP/ipa" && zip -qry lipika.ipa Payload)
           ls -l "$RUNNER_TEMP/ipa/lipika.ipa"
+
+      - name: The core has passed its tests
+        if: github.repository == 'lipika-keyboard/ios' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/core-passed.sh "$(git -C "$LIPIKA_CORE" rev-parse HEAD)"
 
       - name: Release
         if: github.repository == 'lipika-keyboard/ios' && github.ref == 'refs/heads/main'

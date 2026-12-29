@@ -53,8 +53,56 @@ env:
   PUBLISH: ${{ github.repository == 'lipika-keyboard/packs' && (github.event_name == 'push' || github.event_name == 'repository_dispatch' || github.event_name == 'workflow_dispatch') }}
 
 jobs:
+  checks:
+    name: Font coverage and same bytes twice
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        id: checkout
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          {
+            git clone -q --depth 1 --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+            git fetch -q --depth 1 origin "$GITHUB_SHA"
+            git checkout -q FETCH_HEAD
+          } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+
+      - name: Japanese font coverage
+        id: coverage
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet fonttools
+          "$RUNNER_TEMP/venv/bin/python" -I scripts/font-coverage.py packs/japanese 2>&1 | tee "$RUNNER_TEMP/coverage.log"
+
+      - name: Same bytes twice
+        id: twice
+        run: |
+          {
+            for run in one two; do
+              python3 -I scripts/pack-build.py stage packs "$RUNNER_TEMP/$run/staged"
+              python3 -I scripts/pack-build.py zip-preload "$RUNNER_TEMP/$run/staged" "$RUNNER_TEMP/$run/dist"
+            done
+            diff -r "$RUNNER_TEMP/one/dist" "$RUNNER_TEMP/two/dist"
+            echo "two builds of every pack are identical"
+          } 2>&1 | tee "$RUNNER_TEMP/twice.log"
+
+      - name: Failure summary
+        if: failure()
+        env:
+          LOG_DIR: ${{ runner.temp }}
+          STEPS: "checkout:Check-out coverage:Coverage twice:Twice"
+          OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
+          OUTCOME_COVERAGE: ${{ steps.coverage.outcome }}
+          OUTCOME_TWICE: ${{ steps.twice.outcome }}
+        run: bash .github/scripts/failure-summary.sh
+
   packs:
     name: Packs
+    needs: checks
     runs-on: ubuntu-latest
     outputs:
       signed: ${{ steps.sign.outputs.signed }}
@@ -301,3 +349,23 @@ jobs:
             && echo "sent packs-release $GITHUB_SHA to $owner/ios" || echo "could not tell $owner/ios"
           gh api -X POST "repos/$owner/web/dispatches" -f event_type=packs-release -f "client_payload[commit]=$GITHUB_SHA" \
             && echo "sent packs-release $GITHUB_SHA to $owner/web" || echo "could not tell $owner/web"
+
+  core:
+    name: Test the core with the packs
+    needs: packs
+    if: github.repository == 'lipika-keyboard/packs' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Token of the release app
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: core
+
+      - name: Tell the core
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: gh api -X POST "repos/${GITHUB_REPOSITORY%%/*}/core/dispatches" -f event_type=packs-changed -f "client_payload[commit]=$GITHUB_SHA"

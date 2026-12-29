@@ -46,16 +46,64 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: never
+  CORE_REF: ${{ github.event.client_payload.tag }}
 
 jobs:
-  apk:
-    name: APK
+  pin:
+    name: Pin the packs
+    if: github.event_name == 'repository_dispatch' && github.event.action == 'packs-release'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     outputs:
       sha: ${{ steps.pin.outputs.sha }}
-      app: ${{ steps.changes.outputs.app }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Pin the packs
+        id: pin
+        env:
+          TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.client_payload.commit }}
+          BUNDLES: ${{ github.event.client_payload.bundles }}
+        run: |
+          {
+            if ! printf '%s' "$COMMIT" | grep -Eq '^[0-9a-f]{40}$'; then
+              echo "packs-release without a full commit id."
+              exit 1
+            fi
+            git clone -q --depth 1 --branch main "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+            if [ "$(tr -d ' \n' < packs-commit)" != "$COMMIT" ]; then
+              echo "$COMMIT" > packs-commit
+              git -c user.name="lipika" -c user.email="lipika@users.noreply.github.com" \
+                commit -q -m "packs ${COMMIT:0:7}" packs-commit
+              git push -q origin HEAD:main
+              echo "pinned lipika-packs $COMMIT (changed bundles: $BUNDLES)"
+            fi
+            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          } 2>&1 | tee "$RUNNER_TEMP/pin.log"
+
+      - name: Failure summary
+        if: failure()
+        env:
+          LOG_DIR: ${{ runner.temp }}
+          STEPS: "pin:Pin-packs"
+          OUTCOME_PIN: ${{ steps.pin.outcome }}
+        run: bash .github/scripts/failure-summary.sh
+
+  apk:
+    name: APK ${{ matrix.part }}
+    needs: pin
+    if: ${{ !cancelled() && needs.pin.result != 'failure' }}
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3, 4, 5]
+        parts: [6]
+    runs-on: ubuntu-latest
+    outputs:
+      release: ${{ steps.changes.outputs.release }}
+      core: ${{ steps.tools.outputs.core }}
     defaults:
       run:
         shell: bash
@@ -64,64 +112,34 @@ jobs:
         id: checkout
         env:
           TOKEN: ${{ github.token }}
+          SHA: ${{ needs.pin.outputs.sha || github.sha }}
         run: |
           url="https://github.com/${GITHUB_REPOSITORY}.git"
           auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           {
             git clone -q --depth 1 --no-checkout "$auth" .
-            git fetch -q --depth 1 origin "$GITHUB_SHA"
+            git fetch -q --depth 1 origin "$SHA"
             git checkout -q FETCH_HEAD
           } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
           git remote set-url origin "$url"
-          echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
-
-      - name: Pin the packs
-        id: pin
-        env:
-          TOKEN: ${{ github.token }}
-          EVENT: ${{ github.event_name }}
-          ACTION: ${{ github.event.action }}
-          COMMIT: ${{ github.event.client_payload.commit }}
-          BUNDLES: ${{ github.event.client_payload.bundles }}
-        run: |
-          {
-            if [ "$EVENT" = repository_dispatch ] && [ "$ACTION" = packs-release ]; then
-              if ! printf '%s' "$COMMIT" | grep -Eq '^[0-9a-f]{40}$'; then
-                echo "packs-release without a full commit id."
-                exit 1
-              fi
-              git fetch -q --depth 1 origin main
-              git checkout -q FETCH_HEAD
-              if [ "$(tr -d ' \n' < packs-commit)" != "$COMMIT" ]; then
-                echo "$COMMIT" > packs-commit
-                git -c user.name="lipika" -c user.email="lipika@users.noreply.github.com" \
-                  commit -q -m "packs ${COMMIT:0:7}" packs-commit
-                git push -q "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:main
-                echo "pinned lipika-packs $COMMIT (changed bundles: $BUNDLES)"
-              fi
-            fi
-            echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          } 2>&1 | tee "$RUNNER_TEMP/pin.log"
+          echo "HEAD $(git rev-parse HEAD), pushed $SHA"
 
       - name: What changed
         id: changes
         env:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
+          PART: ${{ matrix.part }}
         run: bash .github/scripts/changes.sh
 
       - name: Core and packs
-        if: steps.changes.outputs.app == 'true'
+        if: steps.changes.outputs.build == 'true'
         id: deps
-        env:
-          CORE_REF: ${{ github.event.client_payload.tag }}
         run: bash .github/scripts/deps.sh 2>&1 | tee "$RUNNER_TEMP/deps.log"
 
       - name: Android NDK
-        if: steps.changes.outputs.app == 'true'
+        if: steps.changes.outputs.build == 'true'
         id: tools
-        env:
-          STAGING: ${{ github.repository != 'lipika-keyboard/android' }}
         run: |
           ndk="$(sed -n 's/^lipika.ndk=//p' gradle.properties)"
           cargo_ndk="$(sed -n 's/^lipika.cargoNdk=//p' gradle.properties)"
@@ -130,10 +148,11 @@ jobs:
           fi
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
           echo "CARGO_NDK_VERSION=$cargo_ndk" >> "$GITHUB_ENV"
-          echo "key=core-android-1-$(git -C "$LIPIKA_CORE" rev-parse HEAD:./)-$ndk-$cargo_ndk-$STAGING" >> "$GITHUB_OUTPUT"
+          echo "core=$(git -C "$LIPIKA_CORE" rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "key=core-android-2-$(git -C "$LIPIKA_CORE" rev-parse 'HEAD^{tree}')-$ndk-$cargo_ndk" >> "$GITHUB_OUTPUT"
 
       - name: Compiled core
-        if: steps.changes.outputs.app == 'true'
+        if: steps.changes.outputs.build == 'true'
         id: compiled
         uses: actions/cache@v5
         with:
@@ -141,7 +160,7 @@ jobs:
           key: ${{ steps.tools.outputs.key }}
 
       - name: Rust toolchain and Android targets
-        if: steps.changes.outputs.app == 'true' && steps.compiled.outputs.cache-hit != 'true'
+        if: steps.changes.outputs.build == 'true' && steps.compiled.outputs.cache-hit != 'true'
         id: toolchain
         run: |
           {
@@ -151,50 +170,60 @@ jobs:
           } 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
 
       - name: Cache Cargo registry and target directory
-        if: steps.changes.outputs.app == 'true' && steps.compiled.outputs.cache-hit != 'true'
+        if: steps.changes.outputs.build == 'true' && steps.compiled.outputs.cache-hit != 'true'
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: ${{ env.LIPIKA_CORE }} -> target
 
       - name: Install cargo-ndk
-        if: steps.changes.outputs.app == 'true' && steps.compiled.outputs.cache-hit != 'true'
+        if: steps.changes.outputs.build == 'true' && steps.compiled.outputs.cache-hit != 'true'
         uses: taiki-e/install-action@v2
         with:
           tool: cargo-ndk@${{ env.CARGO_NDK_VERSION }}
 
+      - name: Core for Android
+        if: steps.changes.outputs.build == 'true' && steps.compiled.outputs.cache-hit != 'true'
+        id: ndk
+        run: |
+          cd "$LIPIKA_CORE"
+          export RUSTFLAGS="--remap-path-prefix=$PWD=/lipika --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
+          cargo ndk -t arm64-v8a -t armeabi-v7a -t x86_64 --platform 21 build -p lipika-ffi --release 2>&1 | tee "$RUNNER_TEMP/ndk.log"
+
       - name: Java
-        if: steps.changes.outputs.app == 'true'
+        if: steps.changes.outputs.build == 'true'
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Gradle
-        if: steps.changes.outputs.app == 'true'
+        if: steps.changes.outputs.build == 'true'
         uses: gradle/actions/setup-gradle@v5
-
-      - name: Core for Android
-        if: steps.changes.outputs.app == 'true' && steps.compiled.outputs.cache-hit != 'true'
-        id: ndk
-        env:
-          STAGING: ${{ github.repository != 'lipika-keyboard/android' }}
-        run: |
-          cd "$LIPIKA_CORE"
-          export RUSTFLAGS="--remap-path-prefix=$PWD=/lipika --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo"
-          abis="-t arm64-v8a -t armeabi-v7a -t x86_64"
-          [ "$STAGING" = true ] && abis="-t arm64-v8a"
-          cargo ndk $abis --platform 21 build -p lipika-ffi --release 2>&1 | tee "$RUNNER_TEMP/ndk.log"
+        with:
+          cache-read-only: ${{ matrix.part != 0 || github.ref != 'refs/heads/main' }}
 
       - name: APK
-        if: steps.changes.outputs.app == 'true'
+        if: steps.changes.outputs.build == 'true'
         id: gradle
         env:
-          STAGING: ${{ github.repository != 'lipika-keyboard/android' }}
+          RELEASE: ${{ steps.changes.outputs.release }}
+          PART: ${{ matrix.part }}
+          PARTS: ${{ matrix.parts }}
         run: |
-          set -- assembleRelease
-          [ "$STAGING" = true ] && set -- assembleLipikaRelease -Plipika.abis=arm64-v8a
-          ./gradlew --no-daemon --console=plain "$@" 2>&1 | tee "$RUNNER_TEMP/gradle.log"
           mkdir -p "$RUNNER_TEMP/apks"
+          python3 -I "$LIPIKA_PACKS/scripts/pack-build.py" bundles "$LIPIKA_PACKS/packs" > "$RUNNER_TEMP/apks/bundles.json"
+          if [ "$RELEASE" = true ]; then
+            tasks="$(python3 -I -c 'import json, sys
+          names = ["lipika"] + [b["id"].split("-")[0] + "".join(p.title() for p in b["id"].split("-")[1:]) for b in json.load(open(sys.argv[1]))]
+          print(" ".join(f"assemble{n[0].upper()}{n[1:]}Release" for n in names[int(sys.argv[2])::int(sys.argv[3])]))' "$RUNNER_TEMP/apks/bundles.json" "$PART" "$PARTS")"
+          else
+            tasks="assembleLipikaRelease -Plipika.abis=arm64-v8a"
+          fi
+          if [ -z "$tasks" ]; then
+            echo "No app is left for this part."
+            exit 0
+          fi
+          ./gradlew --no-daemon --console=plain $tasks 2>&1 | tee "$RUNNER_TEMP/gradle.log"
           for apk in app/build/outputs/apk/*/release/*.apk; do
             flavour="$(basename "$(dirname "$(dirname "$apk")")" | sed 's/\([A-Z]\)/-\L\1/g')"
             if [ "$flavour" = lipika ]; then name=lipika; else name="lipika-$flavour"; fi
@@ -202,40 +231,180 @@ jobs:
             unzip -Z1 "$apk" > "$RUNNER_TEMP/apk-files.txt"
             grep -Eq '^assets/emoji/emoji-test\.txt(\.gz)?$' "$RUNNER_TEMP/apk-files.txt" || { echo "$apk has no emoji list" | tee -a "$RUNNER_TEMP/gradle.log"; exit 1; }
           done
-          python3 -I "$LIPIKA_PACKS/scripts/pack-build.py" bundles "$LIPIKA_PACKS/packs" > "$RUNNER_TEMP/apks/bundles.json"
+          [ "$PART" = 0 ] || rm "$RUNNER_TEMP/apks/bundles.json"
           ls -l "$RUNNER_TEMP/apks"
 
       - name: Keep the APKs
-        if: steps.changes.outputs.app == 'true'
+        if: steps.changes.outputs.build == 'true'
         uses: actions/upload-artifact@v6
         with:
-          name: lipika-apks
+          name: lipika-apks-${{ matrix.part }}
           path: ${{ runner.temp }}/apks
+          compression-level: 0
           retention-days: 14
 
       - name: Failure summary
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out pin:Pin-packs deps:Core-and-packs toolchain:Toolchain ndk:Core-for-Android gradle:APK"
+          STEPS: "checkout:Check-out deps:Core-and-packs toolchain:Toolchain ndk:Core-for-Android gradle:APK"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
-          OUTCOME_PIN: ${{ steps.pin.outcome }}
           OUTCOME_DEPS: ${{ steps.deps.outcome }}
           OUTCOME_TOOLCHAIN: ${{ steps.toolchain.outcome }}
           OUTCOME_NDK: ${{ steps.ndk.outcome }}
           OUTCOME_GRADLE: ${{ steps.gradle.outcome }}
         run: bash .github/scripts/failure-summary.sh
 
+  tests:
+    name: Unit tests and keyboard names
+    needs: pin
+    if: ${{ !cancelled() && needs.pin.result != 'failure' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        id: checkout
+        env:
+          TOKEN: ${{ github.token }}
+          SHA: ${{ needs.pin.outputs.sha || github.sha }}
+        run: |
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          {
+            git clone -q --depth 1 --no-checkout "$auth" .
+            git fetch -q --depth 1 origin "$SHA"
+            git checkout -q FETCH_HEAD
+          } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+          git remote set-url origin "$url"
+          echo "HEAD $(git rev-parse HEAD), pushed $SHA"
+
+      - name: What changed
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: bash .github/scripts/changes.sh
+
+      - name: Core and packs
+        if: steps.changes.outputs.tests == 'true'
+        id: deps
+        run: bash .github/scripts/deps.sh 2>&1 | tee "$RUNNER_TEMP/deps.log"
+
+      - name: Java
+        if: steps.changes.outputs.tests == 'true'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Gradle
+        if: steps.changes.outputs.tests == 'true'
+        uses: gradle/actions/setup-gradle@v5
+
+      - name: Tests
+        if: steps.changes.outputs.tests == 'true'
+        id: tests
+        run: |
+          tasks="$(python3 -I -c 'import json, subprocess, sys
+          root = sys.argv[1]
+          bundles = json.loads(subprocess.run([sys.executable, "-I", root + "/scripts/pack-build.py", "bundles", root + "/packs"], check=True, capture_output=True, text=True).stdout)
+          names = ["lipika"] + [b["id"].split("-")[0] + "".join(p.title() for p in b["id"].split("-")[1:]) for b in bundles]
+          print(" ".join(f"process{n[0].upper()}{n[1:]}ReleaseMainManifest generate{n[0].upper()}{n[1:]}ReleaseResValues" for n in names))' "$LIPIKA_PACKS")"
+          ./gradlew --no-daemon --console=plain testLipikaReleaseUnitTest $tasks 2>&1 | tee "$RUNNER_TEMP/tests.log"
+          python3 -I scripts/ime-names.py app "$LIPIKA_PACKS" 2>&1 | tee -a "$RUNNER_TEMP/tests.log"
+
+      - name: Failure summary
+        if: failure()
+        env:
+          LOG_DIR: ${{ runner.temp }}
+          STEPS: "checkout:Check-out deps:Core-and-packs tests:Tests"
+          OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
+          OUTCOME_DEPS: ${{ steps.deps.outcome }}
+          OUTCOME_TESTS: ${{ steps.tests.outcome }}
+        run: bash .github/scripts/failure-summary.sh
+
+  graphite:
+    name: Graphite
+    needs: pin
+    if: ${{ !cancelled() && needs.pin.result != 'failure' }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out
+        id: checkout
+        env:
+          TOKEN: ${{ github.token }}
+          SHA: ${{ needs.pin.outputs.sha || github.sha }}
+        run: |
+          url="https://github.com/${GITHUB_REPOSITORY}.git"
+          auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          {
+            git clone -q --depth 1 --no-checkout "$auth" .
+            git fetch -q --depth 1 origin "$SHA"
+            git checkout -q FETCH_HEAD
+          } 2>&1 | tee "$RUNNER_TEMP/checkout.log"
+          git remote set-url origin "$url"
+          echo "HEAD $(git rev-parse HEAD), pushed $SHA"
+
+      - name: What changed
+        id: changes
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: bash .github/scripts/changes.sh
+
+      - name: Core and packs
+        if: steps.changes.outputs.cpp == 'true'
+        id: deps
+        run: bash .github/scripts/deps.sh 2>&1 | tee "$RUNNER_TEMP/deps.log"
+
+      - name: Shape with graphite2 and compare with HarfBuzz
+        if: steps.changes.outputs.cpp == 'true'
+        id: shape
+        run: |
+          {
+            sudo apt-get install -y -qq libharfbuzz-bin cmake > /dev/null
+            hb-shape --list-shapers | grep -qx graphite2 || { echo "hb-shape has no graphite2 shaper"; exit 1; }
+            cmake -S app/src/test/graphite -B "$RUNNER_TEMP/gr" -DCMAKE_BUILD_TYPE=Release > /dev/null
+            cmake --build "$RUNNER_TEMP/gr" -j 4 > /dev/null
+            font=app/src/test/graphite/AwamiNastaliq-Regular.ttf
+            plain="$LIPIKA_PACKS/packs/marathi/imported/Mukta-Regular.ttf"
+            [ "$("$RUNNER_TEMP/gr/shape-test" "$plain" "क" || true)" = "not graphite" ] || { echo "Mukta was taken for a Graphite font"; exit 1; }
+            for word in اردو نستعلیق پاکستان; do
+              ours="$("$RUNNER_TEMP/gr/shape-test" "$font" "$word")"
+              ref="$(hb-shape --shapers=graphite2 --direction=rtl --language=ur --no-glyph-names --no-positions --no-clusters "$font" "$word" | tr -d '[]' | tr '|' ' ')"
+              if [ "$(printf '%s\n' $ours | sort -n | paste -sd ' ')" != "$(printf '%s\n' $ref | sort -n | paste -sd ' ')" ]; then
+                echo "$word: graphite2 gives $ours, HarfBuzz with Graphite gives $ref"
+                exit 1
+              fi
+              echo "$word: $ours"
+            done
+          } 2>&1 | tee "$RUNNER_TEMP/shape.log"
+
+      - name: Failure summary
+        if: failure()
+        env:
+          LOG_DIR: ${{ runner.temp }}
+          STEPS: "checkout:Check-out deps:Core-and-packs shape:Shape"
+          OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
+          OUTCOME_DEPS: ${{ steps.deps.outcome }}
+          OUTCOME_SHAPE: ${{ steps.shape.outcome }}
+        run: bash .github/scripts/failure-summary.sh
+
   release:
     name: Release
-    needs: apk
+    needs: [pin, apk, tests, graphite]
     concurrency:
       group: release
       cancel-in-progress: false
     if: >-
-      needs.apk.outputs.app == 'true' &&
-      ((github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      (github.event_name == 'repository_dispatch' && (github.event.action == 'packs-release' || github.event.action == 'core-release')))
+      !cancelled() && needs.pin.result != 'failure' &&
+      needs.apk.result == 'success' && needs.tests.result == 'success' && needs.graphite.result == 'success' &&
+      needs.apk.outputs.release == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -247,7 +416,7 @@ jobs:
         id: checkout
         env:
           TOKEN: ${{ github.token }}
-          SHA: ${{ needs.apk.outputs.sha }}
+          SHA: ${{ needs.pin.outputs.sha || github.sha }}
         run: |
           url="https://github.com/${GITHUB_REPOSITORY}.git"
           auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
@@ -289,11 +458,19 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           echo "new=$new" >> "$GITHUB_OUTPUT"
 
+      - name: The core has passed its tests
+        if: steps.version.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CORE: ${{ needs.apk.outputs.core }}
+        run: bash .github/scripts/core-passed.sh "$CORE"
+
       - name: The tested APKs
         if: steps.version.outputs.new == 'true'
         uses: actions/download-artifact@v5
         with:
-          name: lipika-apks
+          pattern: lipika-apks-*
+          merge-multiple: true
           path: ${{ runner.temp }}/apks
 
       - name: Sign with the release key
@@ -315,23 +492,38 @@ jobs:
           printf '%s' "$ANDROID_KEYSTORE" | base64 -d > "$RUNNER_TEMP/release.jks" 2> "$RUNNER_TEMP/sign.log" \
             || report "ANDROID_KEYSTORE is not valid base64: $(head -c 500 "$RUNNER_TEMP/sign.log")"
           mkdir -p "$RUNNER_TEMP/signed"
-          for apk in "$RUNNER_TEMP"/apks/*.apk; do
-            out="$RUNNER_TEMP/signed/$(basename "$apk" .apk)-$TAG.apk"
+          want="$(python3 -I -c 'import json, sys; print(len(json.load(open(sys.argv[1]))) + 1)' "$RUNNER_TEMP/apks/bundles.json")"
+          have="$(ls "$RUNNER_TEMP"/apks/*.apk | wc -l)"
+          [ "$have" -eq "$want" ] || report "$have of $want apps were built."
+          sign() {
+            local name out
+            name="$(basename "$1" .apk)"
+            out="$RUNNER_TEMP/signed/$name-$TAG.apk"
             "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-key-alias "$ANDROID_KEY_ALIAS" \
               --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
-              --out "$out" "$apk" > "$RUNNER_TEMP/sign.log" 2>&1 \
-              || { rm -f "$RUNNER_TEMP/release.jks"; report "apksigner failed: $(grep -v '^\s*at ' "$RUNNER_TEMP/sign.log" | head -c 1500)"; }
-            "$tools/apksigner" verify "$out"
+              --out "$out" "$1" > "$RUNNER_TEMP/sign-$name.log" 2>&1 \
+              && "$tools/apksigner" verify "$out" >> "$RUNNER_TEMP/sign-$name.log" 2>&1
+          }
+          running=()
+          for apk in "$RUNNER_TEMP"/apks/*.apk; do
+            sign "$apk" &
+            running+=("$!")
+          done
+          failed=false
+          for job in "${running[@]}"; do
+            wait "$job" || failed=true
           done
           rm -f "$RUNNER_TEMP/release.jks"
+          [ "$failed" = false ] || report "apksigner failed: $(cat "$RUNNER_TEMP"/sign-*.log | grep -v '^\s*at ' | head -c 1500)"
 
       - name: GitHub release
         if: steps.version.outputs.new == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
+          CORE: ${{ needs.apk.outputs.core }}
         run: |
-          notes="lipika for Android $TAG, built with lipika-core v$(tr -d ' \n' < core-version) ($(git ls-remote https://github.com/lipika-keyboard/core "refs/heads/$(tr -d ' \n' < core-ref 2>/dev/null || echo main)" | cut -c1-7)) and lipika-packs $(cut -c1-7 packs-commit)."
+          notes="lipika for Android $TAG, built with lipika-core v$(tr -d ' \n' < core-version) (${CORE:0:7}) and lipika-packs $(cut -c1-7 packs-commit)."
           notes="$notes One APK per flavour: lipika without languages, and one per bundle with its languages preloaded:"
           notes="$notes$(python3 -I -c 'import json, sys
           for b in json.load(open(sys.argv[1])):

@@ -102,9 +102,7 @@ jobs:
             -m "Publish core: translations into $languages; $closes" \
             -m "Publish android: translations into $languages, from $refs"
           git push origin HEAD:main
-          for workflow in ci.yml stage-core.yml stage-android.yml; do
-            gh workflow run "$workflow" --ref main || true
-          done
+          gh workflow run publish.yml --ref main
 
       - name: Token of the publishing app
         id: app

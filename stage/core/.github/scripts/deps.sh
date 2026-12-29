@@ -30,12 +30,8 @@
 # License, version 3 or (at your option) any later version, as stated above.
 
 set -euo pipefail
-if [ -n "${LIPIKA_STAGE:-}" ]; then
-  packs="$LIPIKA_STAGE/packs"
-else
-  packs="${RUNNER_TEMP:-/tmp}/lipika-packs"
-  rm -rf "$packs"
-  git clone -q --depth 1 https://github.com/lipika-keyboard/packs "$packs"
-fi
+packs="${RUNNER_TEMP:-/tmp}/lipika-packs"
+rm -rf "$packs"
+git clone -q --depth 1 https://github.com/lipika-keyboard/packs "$packs"
 ln -sfn "$packs/packs" packs
 echo "packs from $packs ($(git -C "$packs" rev-parse --short HEAD 2>/dev/null || echo staged))"

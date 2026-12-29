@@ -35,7 +35,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HEADER = (ROOT / "scripts/licence-header.txt").read_text(encoding="utf-8").rstrip("\n").split("\n")
 
 TREES = {
     "core": [
@@ -53,6 +52,7 @@ TREES = {
         ("scripts/speech-names.py", "scripts/speech-names.py"),
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
+        ("scripts/dg1-harfbuzz.py", "scripts/dg1-harfbuzz.py"),
     ],
     "android": [
         ("android/settings.gradle.kts", "settings.gradle.kts"),
@@ -70,6 +70,8 @@ TREES = {
         ("scripts/android-hive.py", "scripts/android-hive.py"),
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
+        (".github/scripts/core-passed.sh", ".github/scripts/core-passed.sh"),
+        ("scripts/ime-names.py", "scripts/ime-names.py"),
     ],
     "packs": [
         ("packs", "packs"),
@@ -85,6 +87,7 @@ TREES = {
         ("scripts/naist-dict.py", "scripts/naist-dict.py"),
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
+        ("scripts/font-coverage.py", "scripts/font-coverage.py"),
     ],
     "builder": [
         ("web/wasm/Cargo.toml", "wasm/Cargo.toml"),
@@ -96,6 +99,7 @@ TREES = {
         ("scripts/builder-smoke.mjs", "scripts/builder-smoke.mjs"),
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
+        (".github/scripts/core-passed.sh", ".github/scripts/core-passed.sh"),
     ],
     "web": [
         ("web/wasm/Cargo.toml", "wasm/Cargo.toml"),
@@ -111,6 +115,7 @@ TREES = {
         ("scripts/librejs-check.py", "scripts/librejs-check.py"),
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
         (".github/scripts/failure-summary.sh", ".github/scripts/failure-summary.sh"),
+        (".github/scripts/core-passed.sh", ".github/scripts/core-passed.sh"),
     ],
     "ios": [
         ("ios/project.yml", "project.yml"),
@@ -122,9 +127,10 @@ TREES = {
         ("android/app/src/main/assets/shell/hive.toml", "Resources/hive.toml"),
         ("COPYING", "COPYING"),
         ("scripts/licence-header.txt", "scripts/licence-header.txt"),
+        (".github/scripts/core-passed.sh", ".github/scripts/core-passed.sh"),
     ],
 }
-LEFT_OUT = re.compile(r"(^|/)README\.md$|^app/src/test/|^app/test\.gradle\.kts$")
+LEFT_OUT = re.compile(r"(^|/)README\.md$")
 REWRITES = {
     ("builder", "wasm/Cargo.toml"): [
         ('lipika-core = { path = "../../core" }', 'lipika-core = { path = "../../core/core" }'),
@@ -143,14 +149,6 @@ REWRITES = {
         (".getOrElse(repoRoot)", '.getOrElse(File(repoRoot, "../core"))'),
         (".getOrElse(repoRoot.absoluteFile)", '.getOrElse(File(repoRoot, "../packs"))'),
     ],
-}
-STAGED_WORKFLOWS = {
-    "core": "ci.yml",
-    "android": "ci.yml",
-    "packs": "packs.yml",
-    "builder": "pages.yml",
-    "web": "pages.yml",
-    "ios": "ci.yml",
 }
 
 
@@ -194,52 +192,6 @@ def copy_tree(repo, files, out):
         dest.write_text(text, encoding="utf-8")
 
 
-EXTRA_PATHS = {
-    "android": ["android/app/src/test/**", "android/app/test.gradle.kts", "scripts/ime-names.py", ".github/stage-extra/android.yml"],
-    "packs": ["scripts/font-coverage.py", ".github/stage-extra/packs.yml"],
-}
-
-
-def staged_workflow(repo):
-    text = (ROOT / "stage" / repo / ".github/workflows" / STAGED_WORKFLOWS[repo]).read_text(encoding="utf-8")
-    body = text[text.index("name: "):]
-    body = re.sub(r"^name: .*$", f"name: Stage {repo}", body, count=1, flags=re.M)
-    start = body.index("\non:") + 1
-    end = body.index("\npermissions:") + 1
-    body = body[:start] + (
-        "on:\n"
-        "  push:\n"
-        "    branches: [main]\n"
-        "    paths:\n"
-        f'      - "publish/{repo}/**"\n'
-        f'      - ".github/workflows/stage-{repo}.yml"\n'
-        + "".join(f'      - "{path}"\n' for path in EXTRA_PATHS.get(repo, []))
-        + "  workflow_dispatch:\n\n"
-    ) + body[end:]
-    body = re.sub(r"\npermissions:\n(  .*\n)+", "\npermissions:\n  contents: read\n", body, count=1)
-    body = re.sub(r"(\nconcurrency:\n  group: )", rf"\1stage-{repo}-", body, count=1)
-    body = body.replace("  cancel-in-progress: true\n", "  cancel-in-progress: false\n", 1)
-    body = body.replace(
-        "\nenv:\n", "\nenv:\n  LIPIKA_STAGE: ${{ github.workspace }}/publish\n", 1
-    )
-    body = body.replace(
-        "    defaults:\n      run:\n        shell: bash\n",
-        f"    defaults:\n      run:\n        shell: bash\n        working-directory: publish/{repo}\n",
-    )
-    body = body.replace(
-        "      - name: Check out\n        id: checkout\n",
-        "      - name: Check out\n        id: checkout\n        working-directory: ${{ github.workspace }}\n",
-    )
-    if "\n  page:\n" in body:
-        body = body[: body.index("\n  page:\n") + 1]
-    extra = ROOT / ".github/stage-extra" / f"{repo}.yml"
-    if extra.is_file():
-        jobs = "\n".join(l for l in extra.read_text(encoding="utf-8").split("\n") if not l.startswith("#")).strip("\n")
-        body = body.rstrip("\n") + "\n\n" + jobs + "\n"
-    lines = [f"# {line}".rstrip() for line in HEADER]
-    return "\n".join(lines) + "\n\n" + body
-
-
 def main(args):
     if len(args) != 1:
         sys.exit("usage: stage.py <publish folder>")
@@ -247,8 +199,6 @@ def main(args):
     files = tracked()
     for repo in TREES:
         copy_tree(repo, files, out)
-        workflow = ROOT / ".github/workflows" / f"stage-{repo}.yml"
-        workflow.write_text(staged_workflow(repo), encoding="utf-8")
         print(f"stage: {repo}: {sum(1 for p in (out / repo).rglob('*') if p.is_file())} files")
 
 

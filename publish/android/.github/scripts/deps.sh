@@ -31,24 +31,16 @@
 
 set -euo pipefail
 ref="${CORE_REF:-$(if [ -s core-ref ]; then tr -d ' \n' < core-ref; else echo "v$(tr -d ' \n' < core-version)"; fi)}"
-if [ -n "${LIPIKA_STAGE:-}" ]; then
-  core="$LIPIKA_STAGE/core"
-else
-  core="${RUNNER_TEMP:-/tmp}/lipika-core"
-  rm -rf "$core"
-  git clone -q --depth 1 --branch "$ref" https://github.com/lipika-keyboard/core "$core"
-fi
+core="${RUNNER_TEMP:-/tmp}/lipika-core"
+rm -rf "$core"
+git clone -q --depth 1 --branch "$ref" https://github.com/lipika-keyboard/core "$core"
 echo "LIPIKA_CORE=$core" >> "${GITHUB_ENV:-/dev/null}"
 echo "core $ref from $core"
 packs_ref="$(tr -d ' \n' < packs-commit)"
-if [ -n "${LIPIKA_STAGE:-}" ]; then
-  packs="$LIPIKA_STAGE/packs"
-else
-  packs="${RUNNER_TEMP:-/tmp}/lipika-packs"
-  rm -rf "$packs"
-  git init -q "$packs"
-  git -C "$packs" fetch -q --depth 1 https://github.com/lipika-keyboard/packs "$packs_ref"
-  git -C "$packs" checkout -q FETCH_HEAD
-fi
+packs="${RUNNER_TEMP:-/tmp}/lipika-packs"
+rm -rf "$packs"
+git init -q "$packs"
+git -C "$packs" fetch -q --depth 1 https://github.com/lipika-keyboard/packs "$packs_ref"
+git -C "$packs" checkout -q FETCH_HEAD
 echo "LIPIKA_PACKS=$packs" >> "${GITHUB_ENV:-/dev/null}"
 echo "packs $packs_ref from $packs"

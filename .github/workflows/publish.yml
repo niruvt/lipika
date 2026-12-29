@@ -31,24 +31,24 @@
 name: Publish
 
 on:
-  workflow_run:
-    workflows: [Stage core, Stage android, Stage packs, Stage builder, Stage web, Stage ios]
-    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - "publish/**"
+      - ".github/workflows/publish.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: publish-${{ github.event.workflow_run.name }}
+  group: publish
   cancel-in-progress: false
 
 jobs:
   publish:
     name: Publish
-    if: >-
-      github.event.workflow_run.conclusion == 'success'
-      && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
-      && github.event.workflow_run.head_branch == 'main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -57,124 +57,77 @@ jobs:
       - name: Check out the workshop
         env:
           TOKEN: ${{ github.token }}
-          SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          auth="https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git clone -q --depth 1 --no-checkout "$auth" .
-          git fetch -q --depth 100 origin "$SHA"
+          git clone -q --depth 1 --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git fetch -q --depth 100 origin "$GITHUB_SHA"
           git checkout -q FETCH_HEAD
           git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          echo "HEAD $(git rev-parse HEAD), tested $SHA"
+          echo "HEAD $(git rev-parse HEAD)"
 
-      - name: Which repository
-        id: which
-        env:
-          RUN_NAME: ${{ github.event.workflow_run.name }}
+      - name: Generated files are up to date
         run: |
-          repo="${RUN_NAME#Stage }"
-          case "$repo" in
-            core|android|packs|builder|web|ios) ;;
-            *) echo "Not a lipika repository: $repo"; exit 1 ;;
-          esac
-          read -r mode_word test_repo < publish/mode 2>/dev/null || mode_word=dry
-          TEST_REPO=""; LIVE=""
-          case "$mode_word" in
-            test) TEST_REPO="$test_repo" ;;
-            live) LIVE=true ;;
-          esac
-          if [ -n "$TEST_REPO" ]; then
-            target="$TEST_REPO"; branch="$repo"; mode=test
-          elif [ "$LIVE" = true ]; then
-            target="lipika-keyboard/$repo"; branch=main; mode=live
-          else
-            target="lipika-keyboard/$repo"; branch=main; mode=dry
-          fi
           {
-            echo "repo=$repo"
-            echo "target=$target"
-            echo "name=${target#*/}"
-            echo "branch=$branch"
-            echo "mode=$mode"
-          } >> "$GITHUB_OUTPUT"
-          echo "$repo -> $target ($branch, $mode)"
+            python3 -I scripts/builder-grids.py android/app/src/main/assets/shell/hive.toml "$RUNNER_TEMP/grids.json"
+            cmp "$RUNNER_TEMP/grids.json" web/builder/grids.json || { echo "web/builder/grids.json is out of date: run scripts/builder-grids.py"; exit 1; }
+            python3 -I scripts/web-texts.py check
+          } > "$RUNNER_TEMP/sources.log" 2>&1 || {
+            s="$(tail -c 2000 "$RUNNER_TEMP/sources.log")"; s="${s//'%'/'%25'}"; s="${s//$'\n'/'%0A'}"
+            echo "::error title=failure-summary::$s"; exit 1; }
 
-      - name: Publish line
-        id: line
-        env:
-          REPO: ${{ steps.which.outputs.repo }}
+      - name: What differs from the published projects
+        id: differ
         run: |
-          body="$(git log -1 --format=%B HEAD -- "publish/$REPO")"
-          line="$(printf '%s\n' "$body" | sed -n "s/^Publish $REPO: //p" | head -n 1)"
-          [ -n "$line" ] || line="$(printf '%s\n' "$body" | sed -n 's/^Publish: //p' | head -n 1)"
-          if [ -z "$line" ]; then
-            echo "::error title=failure-summary::The last workshop commit that changed publish/$REPO has no 'Publish: <one line>' line."
-            exit 1
-          fi
-          printf 'line=%s\n' "$line" >> "$GITHUB_OUTPUT"
-          echo "message: $line"
+          changed=""
+          for repo in packs core android web builder ios; do
+            out="$RUNNER_TEMP/target/$repo"
+            git clone -q --depth 1 --branch main "https://github.com/lipika-keyboard/$repo.git" "$out"
+            case "$repo" in
+              packs) keep=community ;;
+              android) keep=packs-commit ;;
+              *) keep="" ;;
+            esac
+            find "$out" -mindepth 1 -maxdepth 1 ! -name .git ! -name "${keep:-.git}" -exec rm -rf {} +
+            if [ -n "$keep" ] && [ -e "$out/$keep" ]; then
+              rm -rf "publish/$repo/$keep"
+            fi
+            cp -a "publish/$repo/." "$out/"
+            git -C "$out" add -A
+            if git -C "$out" diff --cached --quiet; then
+              echo "$repo: nothing to publish"
+              continue
+            fi
+            body="$(git log -1 --format=%B HEAD -- "publish/$repo")"
+            line="$(sed -n "s/^Publish $repo: //p" <<< "$body" | head -n 1)"
+            [ -n "$line" ] || line="$(sed -n 's/^Publish: //p' <<< "$body" | head -n 1)"
+            if [ -z "$line" ]; then
+              echo "::error title=failure-summary::The last workshop commit that changed publish/$repo has no 'Publish $repo: <one line>' line. Nothing was published."
+              exit 1
+            fi
+            echo "$repo: $line ($(git -C "$out" diff --cached --shortstat))"
+            git -C "$out" -c user.name=Claude -c user.email=noreply@anthropic.com -c commit.gpgsign=false commit -q -m "$line"
+            changed="$changed $repo"
+          done
+          read -r mode < publish/mode || mode=dry
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "mode=${mode:-dry}" >> "$GITHUB_OUTPUT"
 
       - name: Token of the publishing app
         id: app
-        if: steps.which.outputs.mode != 'dry'
+        if: steps.differ.outputs.changed != '' && steps.differ.outputs.mode == 'live'
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ secrets.PUBLISH_APP_CLIENT_ID }}
           private-key: ${{ secrets.PUBLISH_APP_PRIVATE_KEY }}
           owner: lipika-keyboard
-          repositories: ${{ steps.which.outputs.name }}
+          repositories: core,android,packs,builder,web,ios
 
-      - name: Push the tree
+      - name: Push, the core before the apps
+        if: steps.app.outcome == 'success'
         env:
-          REPO: ${{ steps.which.outputs.repo }}
-          TARGET: ${{ steps.which.outputs.target }}
-          BRANCH: ${{ steps.which.outputs.branch }}
-          MODE: ${{ steps.which.outputs.mode }}
-          LINE: ${{ steps.line.outputs.line }}
           TOKEN: ${{ steps.app.outputs.token }}
+          CHANGED: ${{ steps.differ.outputs.changed }}
         run: |
-          out="$RUNNER_TEMP/target"
-          if [ "$MODE" = dry ]; then
-            auth="https://github.com/$TARGET.git"
-          else
-            auth="https://x-access-token:${TOKEN}@github.com/$TARGET.git"
-          fi
-          git init -q "$out"
-          git -C "$out" remote add origin "$auth"
-          if git -C "$out" fetch -q --depth 1 origin "$BRANCH" 2>/dev/null; then
-            git -C "$out" checkout -q -B "$BRANCH" FETCH_HEAD
-          else
-            git -C "$out" checkout -q -b "$BRANCH"
-          fi
-          keep=()
-          case "$REPO" in
-            packs) keep=(community) ;;
-            android) keep=(packs-commit) ;;
-          esac
-          skip=(! -name .git)
-          for k in "${keep[@]}"; do
-            skip+=(! -name "$k")
+          for repo in $CHANGED; do
+            git -C "$RUNNER_TEMP/target/$repo" push -q "https://x-access-token:${TOKEN}@github.com/lipika-keyboard/$repo.git" HEAD:main
+            echo "published $repo"
           done
-          find "$out" -mindepth 1 -maxdepth 1 "${skip[@]}" -exec rm -rf {} +
-          for k in "${keep[@]}"; do
-            if [ -e "$out/$k" ]; then
-              rm -rf "publish/$REPO/$k"
-            fi
-          done
-          cp -a "publish/$REPO/." "$out/"
-          if [ "$REPO" = android ] && ! git -C "$out" cat-file -e HEAD:packs-commit 2>/dev/null; then
-            git ls-remote https://github.com/lipika-keyboard/packs HEAD | cut -f1 > "$out/packs-commit"
-          fi
-          git -C "$out" add -A
-          if git -C "$out" diff --cached --quiet; then
-            echo "Nothing to publish for $REPO."
-            exit 0
-          fi
-          git -C "$out" diff --cached --stat | tail -n 1
-          if [ "$MODE" = dry ]; then
-            echo "Dry run: would push this to $TARGET ($BRANCH) as: $LINE"
-            exit 0
-          fi
-          git -C "$out" -c user.name=Claude -c user.email=noreply@anthropic.com -c commit.gpgsign=false \
-            commit -q -m "$LINE"
-          git -C "$out" push -q origin "HEAD:$BRANCH"
-          echo "published $REPO to $TARGET ($BRANCH): $LINE"

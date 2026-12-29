@@ -77,10 +77,8 @@ jobs:
         run: |
           {
             ref="${CORE_REF:-$(if [ -s core-ref ]; then tr -d ' \n' < core-ref; else echo "v$(tr -d ' \n' < core-version)"; fi)}"
-            if [ -z "${LIPIKA_STAGE:-}" ]; then
-              rm -rf ../core
-              git clone -q --depth 1 --branch "$ref" https://github.com/lipika-keyboard/core ../core
-            fi
+            rm -rf ../core
+            git clone -q --depth 1 --branch "$ref" https://github.com/lipika-keyboard/core ../core
             echo "core $ref in $(cd ../core && pwd)"
           } 2>&1 | tee "$RUNNER_TEMP/core.log"
 
@@ -113,6 +111,12 @@ jobs:
             node scripts/builder-smoke.mjs "$RUNNER_TEMP/site"
             ls -l "$RUNNER_TEMP/site"
           } 2>&1 | tee "$RUNNER_TEMP/assemble.log"
+
+      - name: The core has passed its tests
+        if: github.repository == 'lipika-keyboard/builder' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/core-passed.sh "$(git -C ../core rev-parse HEAD)"
 
       - name: Page artifact
         if: github.repository == 'lipika-keyboard/builder' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

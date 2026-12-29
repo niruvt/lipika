@@ -31,12 +31,8 @@
 
 set -euo pipefail
 ref="${CORE_REF:-$(if [ -s core-ref ]; then tr -d ' \n' < core-ref; else echo "v$(tr -d ' \n' < core-version)"; fi)}"
-if [ -n "${LIPIKA_STAGE:-}" ]; then
-  core="$LIPIKA_STAGE/core"
-else
-  core="${RUNNER_TEMP:-/tmp}/lipika-core"
-  rm -rf "$core"
-  git clone -q --depth 1 --branch "$ref" https://github.com/lipika-keyboard/core "$core"
-fi
+core="${RUNNER_TEMP:-/tmp}/lipika-core"
+rm -rf "$core"
+git clone -q --depth 1 --branch "$ref" https://github.com/lipika-keyboard/core "$core"
 echo "LIPIKA_CORE=$core" >> "${GITHUB_ENV:-/dev/null}"
 echo "core $ref from $core"

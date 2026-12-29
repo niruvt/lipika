@@ -32,39 +32,21 @@
 set -euo pipefail
 app=true
 cpp=true
-also=true
+tests=true
+release=false
 docs='^(docs/|fastlane/|README\.md$|DEVELOPMENT\.md$)'
-if [ "${EVENT:-}" = push ]; then
-  known=false
-  pushed=""
-  if git fetch -q --depth 1 origin "${BEFORE:-none}" 2> /dev/null; then
-    pushed="$(git diff --name-only --no-renames FETCH_HEAD HEAD)"
-    known=true
-  fi
-  files="$pushed"
-  compared="$known"
-  released=true
-  if [ -n "${LIPIKA_STAGE:-}" ]; then
-    compared=false
-    published="$(mktemp -d)"
-    if git clone -q --depth 1 https://github.com/lipika-keyboard/android "$published/android" 2> /dev/null; then
-      export GIT_DIR="$published/android/.git" GIT_WORK_TREE="$PWD"
-      git add -A
-      files="$(git diff --cached --name-only --no-renames HEAD)"
-      unset GIT_DIR GIT_WORK_TREE
-      files="$(grep -vx packs-commit <<< "$files" || true)"
-      compared=true
-    fi
-  else
-    version="$(sed -n 's/^lipika.versionName=//p' gradle.properties)"
-    [ -n "$(git ls-remote origin "refs/tags/v$version")" ] || released=false
-  fi
-  if [ "$compared" = true ] && [ "$released" = true ]; then
-    [ -n "$(grep -Ev "$docs" <<< "$files" | grep -v '^$' || true)" ] || app=false
-    grep -q '^app/src/main/cpp/' <<< "$files" || cpp=false
-  fi
-  if [ "$known" = true ] && [ -n "${ALSO:-}" ]; then
-    grep -Eq "$ALSO" <<< "$pushed" || also=false
-  fi
+checks='^(app/src/test/|app/test\.gradle\.kts$|scripts/ime-names\.py$)'
+version="$(sed -n 's/^lipika.versionName=//p' gradle.properties)"
+[ -n "$(git ls-remote origin "refs/tags/v$version")" ] || release=true
+if [ "$release" = false ] && [ "${EVENT:-}" = push ] && git fetch -q --depth 1 origin "${BEFORE:-none}" 2> /dev/null; then
+  files="$(git diff --name-only --no-renames FETCH_HEAD HEAD)"
+  [ -n "$(grep -Ev "$docs|$checks" <<< "$files" | grep -v '^$' || true)" ] || app=false
+  tests="$app"
+  grep -Eq "$checks" <<< "$files" && tests=true
+  grep -Eq '^(app/src/main/cpp/|app/src/test/graphite/|\.github/)' <<< "$files" || cpp=false
 fi
-printf 'app=%s\ncpp=%s\nalso=%s\n' "$app" "$cpp" "$also" | tee -a "$GITHUB_OUTPUT"
+build="$app"
+if [ "$release" = false ] && [ "${PART:-0}" != 0 ]; then
+  build=false
+fi
+printf 'build=%s\nrelease=%s\ntests=%s\ncpp=%s\n' "$build" "$release" "$tests" "$cpp" | tee -a "$GITHUB_OUTPUT"
