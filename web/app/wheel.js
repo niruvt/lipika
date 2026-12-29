@@ -146,6 +146,7 @@ const Wheel = (() => {
   function show(wheel) {
     const { array } = wheel;
     const signature = JSON.stringify([array.key, array.elements, wheel.x, wheel.y, wheel.radius, wheel.prefix, wheel.label, wheel.width, wheel.above]);
+    layer.hidden = false;
     if (signature !== shown) {
       shown = signature;
       build(wheel);
