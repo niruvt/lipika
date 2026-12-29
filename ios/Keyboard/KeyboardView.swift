@@ -60,6 +60,8 @@ final class KeyboardView: UIView {
     private static let ratio: CGFloat = 0.364
     private static let innerRadius: CGFloat = 0.18
     private static let labelRadius: CGFloat = 0.59
+    private static let shiftGlyph = "⇧"
+    private static let shiftSymbols: [String: String] = ["⇧": "shift", "⬆": "shift.fill", "⇪": "capslock.fill"]
     private static let glyphs: [String: String] = [
         "backspace": "⌫", "enter": "↵", "space": "", "next_layout": "▸", "previous_layout": "◂",
         "next_input_method": "🌐", "hide": "▼", "emoji": "☺\u{FE0E}", "cursor_left": "←", "cursor_right": "→",
@@ -193,12 +195,16 @@ final class KeyboardView: UIView {
             shown = KeyboardView.glyphs[action] ?? label
         } else if opens?["screen"] as? String == "main" {
             shown = "←"
-        } else if !label.isEmpty {
+        } else if !label.isEmpty && !(label == KeyboardView.shiftGlyph && opens != nil) {
             shown = label
         } else if !text.isEmpty {
             shown = text
         } else if key["opens"] != nil && !(key["opens"] is NSNull) {
-            shown = "⇧"
+            if opens?["screen"] as? String != state["screen"] as? String {
+                shown = KeyboardView.shiftGlyph
+            } else {
+                shown = (state["locked"] as? Bool) == true ? "⇪" : "⬆"
+            }
         } else {
             shown = id
         }
@@ -219,7 +225,15 @@ final class KeyboardView: UIView {
             let path = UIBezierPath(roundedRect: box, cornerRadius: 6)
             (key.special ? UIColor.systemGray3 : UIColor.systemBackground).setFill()
             path.fill()
-            drawText(key.label, center: CGPoint(x: box.midX, y: box.midY), size: min(box.height * 0.45, 26), color: .label)
+            let center = CGPoint(x: box.midX, y: box.midY)
+            let size = min(box.height * 0.45, 26)
+            if key.special, let name = KeyboardView.shiftSymbols[key.label],
+               let image = UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: size)) {
+                image.withTintColor(.label, renderingMode: .alwaysOriginal)
+                    .draw(at: CGPoint(x: center.x - image.size.width / 2, y: center.y - image.size.height / 2))
+            } else {
+                drawText(key.label, center: center, size: size, color: .label)
+            }
         }
         drawWheel()
     }

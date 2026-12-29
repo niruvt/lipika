@@ -396,7 +396,7 @@ const Keyboard = (() => {
     if (action !== "") face = ACTION_GLYPHS[action] ?? label;
     else if (key.opens?.screen === "main") face = BACK_GLYPH;
     else if (cell !== "") face = cell;
-    else if (label !== "") face = label;
+    else if (label !== "" && !(label === SHIFT_GLYPH && key.opens)) face = label;
     else if ((text === "'" || text === '"') && !key.array) face = state.quote_labels?.[text] || text;
     else if (text !== "") face = text;
     else if (!key.opens) face = key.id;

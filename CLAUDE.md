@@ -56,7 +56,7 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
   3. Stage, and commit as `lipika <version>` with the line `Publish android: lipika <version>`.
   4. In the report to the user, name the version raised, or say plainly that nothing will be released and why. A green Release job is no proof of a release: it also passes when it skips publishing.
 
-  For iOS, raise `MARKETING_VERSION` in `ios/project.yml` in the same way.
+  For iOS, raise `MARKETING_VERSION` in `ios/project.yml` in the same way. For the web app, raise `VERSION` in `web/app/screens.js`, which its settings screen shows; the page goes live with every passing push, without a tag or release.
 
 ## Build policy (strict)
 

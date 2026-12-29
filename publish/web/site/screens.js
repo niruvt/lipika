@@ -32,6 +32,7 @@
 "use strict";
 
 const Screens = (() => {
+  const VERSION = "0.2.1";
   const MAX_DELAY_MS = 300;
   const DELAY_STEP_MS = 10;
   const BYTES_PER_MB = 1048576;
@@ -193,7 +194,7 @@ const Screens = (() => {
       ),
     );
     const version = Core.get(0, "unicode_version").join(".");
-    page(t("settings"), typing, spelling.length > 0 ? card(t("spelling"), ...spelling) : null, look, packs, el("p", "centre soft", `Unicode ${version}`));
+    page(t("settings"), typing, spelling.length > 0 ? card(t("spelling"), ...spelling) : null, look, packs, el("p", "centre soft", `lipika ${VERSION} · Unicode ${version}`));
   }
 
   function theme() {

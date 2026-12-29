@@ -142,6 +142,18 @@ def typing(t):
     t.same("undo", t.text(), "")
 
 
+def shift(t):
+    face = "Keyboard.keys().find((k) => k.id === 'shift').label"
+    t.fresh("english")
+    t.same("shift off", t.js(face), "⇧")
+    t.tap("shift")
+    t.same("shift on once", t.js(face), "⬆")
+    t.tap("shift")
+    t.same("shift locked", t.js(face), "⇪")
+    t.tap("shift")
+    t.same("shift off again", t.js(face), "⇧")
+
+
 def quotes(t):
     t.fresh("marathi")
     t.tap("'", "क", "'")
@@ -294,7 +306,7 @@ def run(playwright, engine, site):
     page.goto(f"http://127.0.0.1:{server.server_address[1]}/")
     t = Tester(page, engine)
     install(t)
-    for part in (typing, quotes, chakra, backspace, agreement, stray, panels, settings, nastaliq):
+    for part in (typing, shift, quotes, chakra, backspace, agreement, stray, panels, settings, nastaliq):
         part(t)
     keys = heights(t)
     t.same("no errors", problems, [])
