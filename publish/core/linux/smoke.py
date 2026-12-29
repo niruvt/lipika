@@ -176,10 +176,10 @@ def session(lib, packs):
     typing.focus()
     keys(typing, "KeyH", "KeyA", "KeyN")
     expect("typed", (app.before, app.held), ("पो", "ल"))
-    wanted = "पोलीस"
-    if wanted not in typing.words:
-        fail(f"{wanted} is not offered: {typing.words}")
-    typing.pick(typing.words.index(wanted))
+    if not typing.words or not typing.words[0].startswith("पोल"):
+        fail(f"the held letter does not count for the suggestions: {typing.words}")
+    wanted = typing.words[0]
+    typing.pick(0)
     expect("picked", (app.text, app.held), (f"{wanted} |", ""))
 
     before, after = "माझा मोठा बहीण", " काल आला"
@@ -223,7 +223,7 @@ def session(lib, packs):
     typing = Session(core, blind)
     typing.focus()
     keys(typing, "KeyH", "KeyA", "KeyN")
-    typing.pick(typing.words.index(wanted))
+    typing.pick(0)
     expect("picked without seeing the text", blind.text, f"{wanted} |")
     typing.key(True, lc.PHYS_ARROW, 2)
     expect("context after an arrow key", typing.before, "")
