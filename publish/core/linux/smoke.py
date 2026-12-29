@@ -198,6 +198,7 @@ def session(lib, packs):
     expect("agreement taken back", app.before + app.after, before + after)
 
     app.before, app.after = before, after
+    typing.past.clear()
     typing.report(app.before, app.after)
     typing.agree()
     typing.pick(1)

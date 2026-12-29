@@ -35,7 +35,7 @@ import unicodedata
 import lipika_core as lc
 
 PAGE = 9
-STALE_SECONDS = 1.0
+STALE_SECONDS = 0.5
 
 
 class Session:
