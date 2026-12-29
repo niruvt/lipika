@@ -943,6 +943,8 @@ Goal: F-Droid builds each app from source, finds it identical to ours and publis
 | ML2 | Malayalam labels at their visual centre | proof of concept done (Android keys and wheel centre Malayalam labels on the ink of കമ); web and iOS not yet; not verified on a device |
 | FX3 | Layout list alignment | proof of concept done (right-to-left names start at the box; select-all box not centred); not verified on a device |
 
+**CI note (29 Dec 2026):** from 228b250 on, the workshop's CI and staging jobs did not start ("recent account payments have failed or your spending limit needs to be increased"), so none of BS1, TR2, IC1, ML2 and FX3 has been built, tested or published yet. Once billing is fixed, re-run CI on the latest commit and fix what it reports.
+
 **BS1: backspace wheel.**
 1. A tap on backspace deletes one character. The "keep" screen and the "quick backspace taps" setting go.
 2. Pressing and holding backspace is decided at the moment the hold starts. If the text before the cursor ends in a conjunct with more than one deletion candidate (कचटतक्प्स्ल), the core opens a dynamic wheel at once, with no delay, as letters do: one leaf per candidate, each showing the text that remains (क्प्स्, क्प्, क्). Sliding to a leaf and lifting deletes back to it; lifting without choosing deletes one character.
