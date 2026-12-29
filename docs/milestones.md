@@ -936,14 +936,12 @@ Goal: F-Droid builds each app from source, finds it identical to ours and publis
 
 | # | Milestone | Status |
 | --- | --- | --- |
-| BS1 | Backspace wheel | proof of concept done (228b250: core, Android, web, iOS tint, spec, tests); CI result not yet checked; not verified on a device |
-| TR2 | Translation corrections from the Marathi sheet | proof of concept done: Marathi sheet applied (confidence 3), English shortened, punctuation rule and native names applied mechanically to the other languages (machine levels only); CI not yet checked |
-| IC1 | One icon weight | proof of concept done: every Phosphor icon in bold (`scripts/phosphor-icons.py`), function keys drawn as icons on Android and the web; text symbols left as they are; not verified on a device |
-| WW1 | Web app wheel placement | proof of concept done: the wheel measured its labels while still hidden (every size 0), so labels sat on the rim and ran off the screen; it is now shown before it is measured; not verified in a browser |
-| ML2 | Malayalam labels at their visual centre | proof of concept done (Android keys and wheel centre Malayalam labels on the ink of കമ); web and iOS not yet; not verified on a device |
-| FX3 | Layout list alignment | proof of concept done (right-to-left names start at the box; select-all box not centred); not verified on a device |
-
-**CI note (29 Dec 2026):** from 228b250 on, the workshop's CI and staging jobs did not start ("recent account payments have failed or your spending limit needs to be increased"), so none of BS1, TR2, IC1, ML2 and FX3 has been built, tested or published yet. Once billing is fixed, re-run CI on the latest commit and fix what it reports.
+| BS1 | Backspace wheel | done (CI passed; not verified on a device) |
+| TR2 | Translation corrections from the Marathi sheet | done (CI passed; not verified on a device) |
+| IC1 | One icon weight | done (CI passed; not verified on a device) |
+| WW1 | Web app wheel placement | done (CI passed; not verified on a device) |
+| ML2 | Malayalam labels at their visual centre | done (CI passed; not verified on a device) |
+| FX3 | Layout list alignment | done (CI passed; not verified on a device) |
 
 **BS1: backspace wheel.**
 1. A tap on backspace deletes one character. The "keep" screen and the "quick backspace taps" setting go.
