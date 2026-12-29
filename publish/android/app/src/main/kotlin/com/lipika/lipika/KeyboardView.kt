@@ -116,6 +116,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
     private val settingsIcon = ContextCompat.getDrawable(context, R.drawable.ic_bar_settings)?.mutate()
     private val clipboardIcon = ContextCompat.getDrawable(context, R.drawable.ic_bar_clipboard)?.mutate()
     private val agreeIcon = ContextCompat.getDrawable(context, R.drawable.ic_key_agree)?.mutate()
+    private val keyIcons = KEY_ICONS.mapValues { ContextCompat.getDrawable(context, it.value)?.mutate() }
     private val emojiPanel = EmojiPanel(this)
     private val mathPanel = MathPanel(this)
     private var mathRect: RectF? = null
@@ -830,7 +831,9 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             textPaint.color = if (key.action.isNotEmpty()) theme.textOn(theme.neutral) else theme.textOn(fill)
             val bigIcon = key.action == "emoji" || (key.action == "enter" && enterDrawable == null)
             textPaint.isFakeBoldText = bigIcon
-            val icon = agreeIcon.takeIf { key.id == AGREE_KEY } ?: enterDrawable.takeIf { key.action == "enter" }
+            val icon = agreeIcon.takeIf { key.id == AGREE_KEY }
+                ?: enterDrawable.takeIf { key.action == "enter" }
+                ?: keyIcons[key.label].takeIf { key.special }
             if (icon != null) {
                 val side = minOf(edge.width(), edge.height()) * (1f - 2 * ICON_INSET)
                 icon.setTint(textPaint.color)
@@ -1006,6 +1009,18 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private const val TRAIL_JITTER_DP = 3f
         private const val TRAIL_FADE_MS = 220L
         private const val HALF_LUMINANCE = 0.5f
+        private val KEY_ICONS = mapOf(
+            "⌫" to R.drawable.ic_key_backspace,
+            "↵" to R.drawable.ic_key_enter,
+            "▸" to R.drawable.ic_key_next,
+            "◂" to R.drawable.ic_key_previous,
+            "⌨" to R.drawable.ic_key_keyboard,
+            "▼" to R.drawable.ic_key_hide,
+            "☺\uFE0E" to R.drawable.ic_key_emoji,
+            "←" to R.drawable.ic_key_left,
+            "→" to R.drawable.ic_key_right,
+            "⇧" to R.drawable.ic_key_shift,
+        )
         private val ACTION_GLYPHS = mapOf(
             "backspace" to "⌫",
             "enter" to "↵",

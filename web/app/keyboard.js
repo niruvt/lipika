@@ -65,6 +65,18 @@ const Keyboard = (() => {
   const AGREE_KEY = "agree";
   const SHIFT_GLYPH = "⇧";
   const BACK_GLYPH = "←";
+  const KEY_ICONS = {
+    "⌫": "key_backspace",
+    "↵": "key_enter",
+    "▸": "key_next",
+    "◂": "key_previous",
+    "⌨": "key_keyboard",
+    "▼": "key_hide",
+    "☺\ufe0e": "key_emoji",
+    "←": "key_left",
+    "→": "key_right",
+    "⇧": "key_shift",
+  };
   const ACTION_GLYPHS = {
     backspace: "⌫",
     enter: "↵",
@@ -439,8 +451,9 @@ const Keyboard = (() => {
       place2(node, key);
       const spoken = Ime.spokenKey(state.screen, key.id);
       node.setAttribute("aria-label", spoken || key.label || key.id);
-      if (key.id === AGREE_KEY) {
-        const icon = Icons.make("agree");
+      const iconName = key.id === AGREE_KEY ? "agree" : key.special ? KEY_ICONS[key.label] : undefined;
+      if (iconName) {
+        const icon = Icons.make(iconName);
         icon.style.width = `${Math.min(key.w, key.h) * (1 - 2 * ICON_INSET)}px`;
         node.append(icon);
       } else if (key.label !== "") {

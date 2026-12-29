@@ -938,8 +938,8 @@ Goal: F-Droid builds each app from source, finds it identical to ours and publis
 | --- | --- | --- |
 | BS1 | Backspace wheel | proof of concept done (228b250: core, Android, web, iOS tint, spec, tests); CI result not yet checked; not verified on a device |
 | TR2 | Translation corrections from the Marathi sheet | proof of concept done: Marathi sheet applied (confidence 3), English shortened, punctuation rule and native names applied mechanically to the other languages (machine levels only); CI not yet checked |
-| IC1 | One icon weight | todo |
-| WW1 | Web app wheel placement | todo |
+| IC1 | One icon weight | proof of concept done: every Phosphor icon in bold (`scripts/phosphor-icons.py`), function keys drawn as icons on Android and the web; text symbols left as they are; not verified on a device |
+| WW1 | Web app wheel placement | todo; read so far: the web app sends the same keyboard rectangle, radius and reach as Android, so the cause is likely in the page layout (keyboard wider than the screen, or the side margin of the grid); needs a look at the page in a browser |
 | ML2 | Malayalam labels at their visual centre | proof of concept done (Android keys and wheel centre Malayalam labels on the ink of കമ); web and iOS not yet; not verified on a device |
 | FX3 | Layout list alignment | proof of concept done (right-to-left names start at the box; select-all box not centred); not verified on a device |
 
