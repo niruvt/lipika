@@ -244,7 +244,7 @@ class HomeActivity : LipikaActivity() {
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     startY = event.rawY
-                    from = order.indexOf(layout).takeIf { it == list.indexOfChild(row) } ?: -1
+                    from = order.indexOf(layout).takeIf { it >= 0 && it + HEADER_ROWS == list.indexOfChild(row) } ?: -1
                     if (from < 0) return@setOnTouchListener true
                     target = from
                     row.alpha = DRAG_ALPHA
@@ -262,8 +262,8 @@ class HomeActivity : LipikaActivity() {
                     val dy = event.rawY - startY + (scroll.scrollY - scrollAtDown)
                     row.translationY = dy
                     target = (from + Math.round(dy / step)).coerceIn(0, order.size - 1)
-                    for (i in 0 until list.childCount) {
-                        val other = list.getChildAt(i)
+                    for (i in order.indices) {
+                        val other = list.getChildAt(i + HEADER_ROWS) ?: continue
                         if (other === row) continue
                         other.translationY = when {
                             i in (from + 1)..target -> -step.toFloat()
@@ -286,7 +286,7 @@ class HomeActivity : LipikaActivity() {
                         list.post {
                             if (row.parent === list) {
                                 list.removeView(row)
-                                list.addView(row, moveTo.coerceIn(0, list.childCount))
+                                list.addView(row, (moveTo + HEADER_ROWS).coerceAtMost(list.childCount))
                             }
                         }
                     }
@@ -399,5 +399,6 @@ class HomeActivity : LipikaActivity() {
         private const val DRAG_ALPHA = 0.6f
         private const val DRAG_ELEVATION = 8f
         private const val SCROLL_STEPS = 4
+        private const val HEADER_ROWS = 1
     }
 }

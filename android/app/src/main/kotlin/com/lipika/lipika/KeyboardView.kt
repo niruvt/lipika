@@ -369,7 +369,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             action.isNotEmpty() -> ACTION_GLYPHS[action] ?: label
             key.optJSONObject("opens")?.optString("screen") == MAIN_SCREEN -> BACK_GLYPH
             id.startsWith(CELL_PREFIX) && paradigmLabel(id).isNotEmpty() -> paradigmLabel(id)
-            label.isNotEmpty() -> label
+            label.isNotEmpty() && (label != SHIFT_GLYPH || key.isNull("opens")) -> label
             (text == "'" || text == "\"") && key.optJSONObject("array") == null -> state?.optJSONObject("quote_labels")?.optString(text)?.ifEmpty { text } ?: text
             text.isNotEmpty() -> text
             !key.isNull("opens") -> when {

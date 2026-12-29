@@ -1,0 +1,2 @@
+Languages can be dragged into a new order again.
+Shift on the English keyboard shows whether it is on once or locked.
