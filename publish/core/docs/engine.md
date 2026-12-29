@@ -218,7 +218,7 @@ In many scripts one visible letter is several characters, so the layout and the 
 
 | Mode | Removes |
 |---|---|
-| `grapheme` | The last letter with its signs. A conjunct built from separate keys brings up choices first. |
+| `grapheme` | The last letter with its signs. A conjunct built from separate keys opens a wheel first. |
 | `akshara` | The last letter with everything joined to it |
 | `peel` | The last character, along with a virama or joiner this would leave hanging |
 | `code_point` | The last character |
