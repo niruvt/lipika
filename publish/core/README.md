@@ -43,7 +43,7 @@ Most keyboards are programs written for one kind of writing on one kind of devic
                           typed
 ```
 
-So a new language needs no programming, and works wherever lipika runs. A new platform needs only a shell, and the languages come with it. Android is the first platform with a released app. Shells for Linux desktops, through IBus and Fcitx5, are in preparation.
+So a new language needs no programming, and works wherever lipika runs. A new platform needs only a shell, and the languages come with it. Android is the first platform with a released app. The shells for Linux desktops, through IBus and Fcitx5, are in `linux/`, with a [test build](https://lipika-keyboard.github.io/android/linux.html) that needs no administrator rights.
 
 This repository is the core.
 
