@@ -217,7 +217,8 @@ impl Engine {
     pub(super) fn release_delete_wheel(&mut self, highlighted: Option<u8>) -> Vec<Action> {
         let mut actions = vec![Action::Feedback(Feedback::KeyTap), Action::StateChanged];
         let chosen = self.option(highlighted);
-        if chosen.is_some() && highlighted == self.delete_preview {
+        let applied = chosen.is_some() && highlighted == self.delete_preview;
+        if applied {
             self.delete_preview = None;
         } else {
             actions.extend(self.undo_preview());
@@ -226,6 +227,7 @@ impl Engine {
             }
         }
         match chosen {
+            Some(option) if applied => self.follow_preview(&option.kept),
             Some(option) => self.picked_choice = Some(option.kept),
             None => {
                 let restored = self
