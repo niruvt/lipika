@@ -932,6 +932,37 @@ Goal: F-Droid builds each app from source, finds it identical to ours and publis
 10. **Releases kept:** the last three releases stay on the release page (F-Droid downloads our APK to compare, possibly days after a release); tags never move. Version numbering is the other session's decision.
 
 
+## Milestones BS1, TR2, IC1, WW1, ML2, FX3 (user decisions, 29 Dec 2026; most complex first)
+
+| # | Milestone | Status |
+| --- | --- | --- |
+| BS1 | Backspace wheel | todo |
+| TR2 | Translation corrections from the Marathi sheet | todo |
+| IC1 | One icon weight | todo |
+| WW1 | Web app wheel placement | todo |
+| ML2 | Malayalam labels at their visual centre | todo |
+| FX3 | Layout list alignment | todo |
+
+**BS1: backspace wheel.**
+1. A tap on backspace deletes one character. The "keep" screen and the "quick backspace taps" setting go.
+2. Pressing and holding backspace is decided at the moment the hold starts. If the text before the cursor ends in a conjunct with more than one deletion candidate (कचटतक्प्स्ल), the core opens a dynamic wheel at once, with no delay, as letters do: one leaf per candidate, each showing the text that remains (क्प्स्, क्प्, क्). Sliding to a leaf and lifting deletes back to it; lifting without choosing deletes one character.
+3. Otherwise (कचटतक्प्स्लकलय, a selection, or nothing to choose), holding repeats the deletion, and it goes on through conjuncts without stopping for the wheel.
+4. The core gains wheels whose leaves it builds at run time; the shells draw them from `state.array` like any wheel. Backspace sits at the edge, so this wheel is always placed fully on the screen.
+
+**TR2: translation corrections.**
+1. The user's Marathi corrections from the sheet (confidence 3), with the meaning kept where a correction changed it, भाषासंच and ह्या throughout and भावचिन्हे for emoji.
+2. English: the shorter texts from the sheet; "Add a language pack."
+3. Punctuation, in every language: full sentences (imperatives included) end with a full stop in the language's own form; other texts do not; no "…" anywhere.
+4. Every language writes lipika's name in its own script (लिपिका in Marathi and Hindi).
+
+**IC1: one icon weight.** Every icon the keyboard draws (shift, enter actions, delete, arrows, clipboard, emoji, layout switch and the rest) comes from Phosphor at one heavier weight (Bold); symbols drawn as text get a matching stroke.
+
+**WW1: web app wheel.** The web app's wheel keeps the 10% blank margin of Android and is pulled fully onto the screen when its keys would leave it, exactly as on Android.
+
+**ML2: Malayalam labels.** Labels of scripts whose letters sit high in their font metrics (Malayalam first) are centred by their drawn outline, so they no longer look raised.
+
+**FX3: layout list alignment.** Right-to-left layout names (Kashur, Urdu) start next to their tick box instead of at the far end; the (de)select-all box stands exactly above the other boxes.
+
 ## Milestones I0–I5: iOS (user request, 28 Dec 2026; design in `docs/ios.md`)
 
 | # | Milestone | Status |
