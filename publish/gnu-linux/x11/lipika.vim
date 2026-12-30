@@ -38,7 +38,8 @@ let s:seen = {}
 let s:pairs = []
 for s:language in s:languages
   for s:line in systemlist('lipika keys ' . shellescape(s:language))
-    let [s:letter, s:key] = split(s:line, "\t")
+    let s:letter = strpart(s:line, 0, 1)
+    let s:key = strpart(s:line, 2)
     if !has_key(s:seen, s:key)
       let s:seen[s:key] = 1
       call add(s:pairs, '\' . s:key . escape(s:letter, ',;\"|'))
