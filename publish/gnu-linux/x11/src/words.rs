@@ -33,7 +33,9 @@ use std::path::Path;
 
 use lipika_core::engine::{Action, Event, FieldInfo};
 use lipika_core::layout::{LayoutInfo, WordFormat, WordRole};
+use lipika_core::settings::BackspaceMode;
 use lipika_core::state::SuggestionKind;
+use lipika_core::text;
 use lipika_core::Engine;
 
 const MASTER: &[u8] = b"format_version = 1\n";
@@ -52,6 +54,10 @@ pub enum Agreement {
     Nothing,
     Offered,
     Changed(String),
+}
+
+pub fn last_word(text: &str) -> &str {
+    text.rsplit(char::is_whitespace).next().unwrap_or("")
 }
 
 pub fn read(folder: &Path, name: &str) -> Result<Vec<u8>, String> {
@@ -163,6 +169,35 @@ impl Words {
             self.text.pop();
         }
         Some(self.text.clone())
+    }
+
+    pub fn erase(&self, typed: &str) -> Vec<String> {
+        let layout = self.engine.layout();
+        let mode = if layout.visible_virama {
+            BackspaceMode::Grapheme
+        } else {
+            BackspaceMode::Akshara
+        };
+        let gone = text::delete_before(typed, mode);
+        if gone.is_empty() {
+            return Vec::new();
+        }
+        let kept = &typed[..typed.len() - gone.len()];
+        let standard = &layout.standard_conjuncts;
+        if !text::is_conjunct(gone) || text::is_standard(gone, standard) {
+            return vec![kept.to_string()];
+        }
+        let units = text::choice_units(gone, standard);
+        (0..units.len())
+            .rev()
+            .map(|n| format!("{kept}{}", units[..n].concat()))
+            .filter(|t| !last_word(t).is_empty())
+            .collect()
+    }
+
+    pub fn dismiss(&mut self) {
+        self.engine.handle_event(Event::Dismiss { t: 0 });
+        self.followed = false;
     }
 
     pub fn agree(&mut self) -> Agreement {

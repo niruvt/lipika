@@ -199,6 +199,29 @@ def body(keys, app):
     agree(keys, "मोठा मुलगी")
     lines["agreement across marks"] = "मोठी मुलगी"
     keys.tap(ENTER)
+    write(keys, "नमस्ते")
+    time.sleep(0.3)
+    keys.tap(BACK, CTRL, CAPS)
+    time.sleep(0.3)
+    keys.tap(11)
+    time.sleep(0.6)
+    write(keys, "२")
+    lines["a number takes a part of a conjunct"] = "नमस्२"
+    keys.tap(ENTER)
+    write(keys, "मराठी कुठे")
+    time.sleep(0.3)
+    for code in (CTRL, CAPS):
+        keys.send(code, True)
+        time.sleep(0.01)
+    keys.tap(BACK)
+    keys.tap(BACK)
+    for code in (CAPS, CTRL):
+        keys.send(code, False)
+        time.sleep(0.01)
+    time.sleep(0.4)
+    write(keys, "ग")
+    lines["whole letters, with the keys held"] = "मराठी ग"
+    keys.tap(ENTER)
     write(keys, "की")
     keys.tap(BACK)
     keys.tap(ENTER)
@@ -221,13 +244,13 @@ def compare(app, lines, text):
             found.append(f"-- {app}: {[r for r in rows if r != lines['on']][:3]}")
             print(found[-1], flush=True)
         return
-    rows = (text.split("\n") + [""] * 7)[:7]
-    for what, got in zip(("typing", "suggestion", "agreement", "agreement across marks"), rows):
+    rows = (text.split("\n") + [""] * 9)[:9]
+    for what, got in zip(("typing", "suggestion", "agreement", "agreement across marks", "a number takes a part of a conjunct", "whole letters, with the keys held"), rows):
         report(app, what, got, lines[what])
     if app == "gtk":
         report(app, "lipika follows what is typed", lines["followed"], lines["typing"])
         report(app, "the list is shown", lines["list"], True)
-    found.append(f"-- {app}: Backspace after की, त्, कु leaves {rows[4:7]}")
+    found.append(f"-- {app}: Backspace after की, त्, कु leaves {rows[6:9]}")
     print(found[-1], flush=True)
 
 
@@ -379,6 +402,48 @@ def emacs_terminal(keys):
     time.sleep(0.5)
 
 
+def commands(keys):
+    path = os.path.join(WORK, "commands")
+    process = start("/usr/bin/python3", "-c", GTK, path)
+    said = [lipika("language", "marathi"), lipika("next"), lipika("english"), lipika("english"), lipika("language", "marathi")]
+    report("commands", "language, next and english", said, ["marathi", "hindi", "english", "hindi", "marathi"])
+    keys.tap(SPACE, CTRL, CAPS)
+    time.sleep(0.5)
+    report("keys", "Ctrl + Caps + Space", lipika("status"), "hindi")
+    lipika("language", "marathi")
+    write(keys, "महारा")
+    time.sleep(0.4)
+    first = lipika("words").split("\n")[0]
+    lipika("pick", "1")
+    time.sleep(0.3)
+    report("commands", "pick", read(path), first)
+    keys.tap(ENTER)
+    write(keys, "माझा मोठा बहीण")
+    time.sleep(0.4)
+    offer = lipika("agree")
+    report("commands", "agree shows a list", offer.split("\n")[0], "माझी · मोठी")
+    keys.tap(10)
+    time.sleep(0.6)
+    report("keys", "a number takes an agreement", read(path).split("\n")[-1], "माझी मोठी बहीण")
+    keys.tap(ENTER)
+    write(keys, "नमस्ते")
+    time.sleep(0.4)
+    report("commands", "erase shows a list", lipika("erase"), "नमस्त\nनमस्\nनमस\nनम")
+    lipika("close")
+    write(keys, "१")
+    time.sleep(0.3)
+    report("commands", "a closed list leaves numbers alone", read(path).split("\n")[-1], "नमस्ते१")
+    lipika("erase")
+    lipika("erase")
+    lipika("pick", "3")
+    time.sleep(0.4)
+    report("commands", "erase and pick", read(path).split("\n")[-1], "नमस")
+    for language, text, wanted in (("marathi", "क्षत्रि", "क्ष"), ("marathi", "नमस्ते", "नमस्त\nनमस्\nनमस\nनम"), ("kannada", "ನಮಸ್ತೆ", "ನಮಸ್ತ\nನಮಸ್\nನಮಸ\nನಮ"), ("english", "cat", "ca")):
+        report("text", f"erase from standard input, {language}", lipika("erase", language, stdin=text + "\n"), wanted)
+    process.kill()
+    time.sleep(0.5)
+
+
 def vim_file(keys):
     path = os.path.join(WORK, "plugin.txt")
     process = start("xterm", "-u8", "-e", "vim", "-u", "NONE", "-N", "--cmd", "set enc=utf-8", "-W", path + ".log", "-S", os.path.join(HERE, "lipika.vim"), path, wait=4)
@@ -506,7 +571,7 @@ def main():
         lambda: simple(keys, "bash", "xterm", "-u8", "-e", "bash", "--norc", "-c", 'while read -e x; do echo "$x" >> FILE; done'),
         lambda: emacs(keys),
         lambda: vim(keys),
-        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_terminal(keys), lambda: vim_file(keys)]),
+        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: vim_file(keys)]),
         lambda: firefox(keys),
         lambda: office(keys),
     ]

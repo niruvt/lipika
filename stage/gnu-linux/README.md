@@ -69,13 +69,35 @@ Hold the first keys in this order: Ctrl, then Caps Lock.
 
 | Keys | What they do |
 |---|---|
-| Ctrl + Caps + Alt + E | English, and back |
-| Ctrl + Caps + Alt + Space | The next language |
-| Ctrl + Caps + Alt + 1 to 9 | Take that word |
-| Ctrl + Caps + Alt + A | Make the words agree. Press it twice to change them all. |
 | Ctrl + Caps + a key | The third level, such as ₹ on 4 |
+| Ctrl + Caps + Space | The next language |
+| Ctrl + Caps + Backspace | Erase the last letter with its signs. After a conjunct, a list shows what can remain. |
+| Ctrl + Caps + Alt + E | English, and back |
+| Ctrl + Caps + Alt + A | Make the words agree. Press it twice to change them all. |
+| Ctrl + Caps + Alt + 1 to 9 | Take that word |
 
-`lipika next`, `english`, `agree`, `pick 1`, `words`, `status` and `stop` do the same from a script or an i3 shortcut.
+While the list for Backspace or for agreement is open, the number alone is enough. Esc closes it, and so does typing on.
+
+If Caps Lock means Esc for you, pressing it before Ctrl sends an Esc.
+
+**From a script.** Each of these does the same as its keys, so you can use it in an i3 shortcut:
+
+```sh
+lipika next
+lipika english
+lipika language marathi
+lipika agree
+lipika erase
+lipika pick 2
+lipika close
+```
+
+`lipika words` prints the list, `status` the language, and `stop` ends lipika. Two commands also work on text of your own and need nothing running:
+
+```sh
+echo "माझा मोठा बहीण" | lipika agree marathi
+echo "नमस्ते" | lipika erase marathi
+```
 
 **Emacs.** Ctrl and Alt combinations work while an Indian language is on. For keys such as `C-x o`, `M-x` and Dired's single letters, add this to your init file:
 

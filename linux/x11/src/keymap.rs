@@ -139,6 +139,7 @@ pub struct Plan<'a> {
     pub keys: &'a [Key],
     pub latin: &'a BTreeMap<String, [u32; 2]>,
     pub spares: &'a [(String, char)],
+    pub eraser: Option<&'a str>,
     pub group: usize,
     pub caps: Option<Caps>,
     pub alt: u16,
@@ -232,6 +233,11 @@ fn types(plan: &Plan) -> String {
         out,
         "    type \"LIPIKA_PAIR\" {{\n        modifiers= Control;\n        map[Control]= Level2;\n        level_name[Level1]= \"L1\";\n        level_name[Level2]= \"L2\";\n    }};"
     );
+    let (one, both) = (mask(plan.third), mask(CONTROL | plan.third));
+    let _ = writeln!(
+        out,
+        "    type \"LIPIKA_ERASE\" {{\n        modifiers= {both};\n        map[Control]= Level2;\n        map[{one}]= Level2;\n        map[{both}]= Level2;\n        level_name[Level1]= \"L1\";\n        level_name[Level2]= \"L2\";\n    }};"
+    );
     out
 }
 
@@ -265,6 +271,13 @@ fn symbols(plan: &Plan) -> String {
         let _ = writeln!(
             out,
             "    override key <{name}> {{\n        type[Group1]= \"LIPIKA_PAIR\",\n        symbols[Group1]= [ {s}, {s} ],\n        actions[Group1]= [ NoAction(), RedirectKey(keycode=<{name}>,clearmods=Control) ]\n    }};"
+        );
+    }
+    if let Some(name) = plan.eraser {
+        let _ = writeln!(
+            out,
+            "    override key <{name}> {{\n        type[Group1]= \"LIPIKA_ERASE\",\n        symbols[Group1]= [ BackSpace, BackSpace ],\n        actions[Group1]= [ NoAction(), RedirectKey(keycode=<{name}>,clearmods={}) ]\n    }};",
+            mask(CONTROL | plan.third)
         );
     }
     if let Some(caps) = &plan.caps {
@@ -320,6 +333,7 @@ mod tests {
                 keys: &keys,
                 latin: &latin,
                 spares: &[("I154".into(), 'क')],
+                eraser: Some("I155"),
                 group: 2,
                 caps: caps(0xffe5),
                 alt: 8,
@@ -334,6 +348,7 @@ mod tests {
         assert!(text.contains("RedirectKey(keycode=<AC01>,clearmods=Control), NoAction()"));
         assert!(text.contains("map[Control+Mod1]= Level5;"));
         assert!(text.contains("SetMods(modifiers=Mod5)"));
+        assert!(text.contains("RedirectKey(keycode=<I155>,clearmods=Control+Mod5)"));
         assert!(text.trim_end().ends_with("};\n};"));
     }
 }

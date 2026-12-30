@@ -47,6 +47,8 @@ pub enum Order {
     English,
     Language(String),
     Agree,
+    Erase,
+    Close,
     Pick(usize),
     Words,
     Status,
@@ -61,9 +63,10 @@ pub struct Request {
 }
 
 const USAGE: &str = "usage: lipika run LANGUAGE...
-       lipika next | english | language NAME | agree | pick NUMBER
+       lipika next | english | language NAME | agree | erase | pick NUMBER | close
        lipika words | status | typed | window | stop
        lipika agree LANGUAGE < text
+       lipika erase LANGUAGE < text
        lipika keys LANGUAGE";
 
 fn order(words: &[&str]) -> Option<Order> {
@@ -72,6 +75,8 @@ fn order(words: &[&str]) -> Option<Order> {
         ["english"] => Order::English,
         ["language", id] => Order::Language((*id).to_string()),
         ["agree"] => Order::Agree,
+        ["erase"] => Order::Erase,
+        ["close"] => Order::Close,
         ["pick", n] => Order::Pick(n.parse::<usize>().ok()?.checked_sub(1)?),
         ["words"] => Order::Words,
         ["status"] => Order::Status,
@@ -154,21 +159,30 @@ fn run(languages: &[String]) -> Result<(), String> {
     done
 }
 
-fn agree(language: &str) -> Result<String, String> {
+fn given() -> Result<String, String> {
     let mut text = String::new();
     std::io::stdin()
         .read_to_string(&mut text)
         .map_err(|e| e.to_string())?;
-    let line = text.trim_end_matches('\n');
+    Ok(text.trim_end_matches('\n').to_string())
+}
+
+fn erase(language: &str) -> Result<String, String> {
+    let words = words::Words::load(&data()?.join(language))?;
+    Ok(words.erase(&given()?).join("\n"))
+}
+
+fn agree(language: &str) -> Result<String, String> {
+    let line = given()?;
     let mut words = words::Words::load(&data()?.join(language))?;
-    words.follow(line);
+    words.follow(&line);
     let mut said = words.agree();
     if said == words::Agreement::Offered {
         said = words.agree();
     }
     Ok(match said {
         words::Agreement::Changed(new) => new,
-        _ => line.to_string(),
+        _ => line,
     })
 }
 
@@ -191,6 +205,7 @@ fn main() -> ExitCode {
     let said = match words.as_slice() {
         ["run", first, ..] if !first.is_empty() => run(&args[1..]).map(|()| String::new()),
         ["agree", language] => agree(language),
+        ["erase", language] => erase(language),
         ["keys", language] => keys(language),
         other if order(other).is_some() => ask(&other.join(" ")),
         _ => Err(USAGE.into()),

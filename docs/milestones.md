@@ -1082,12 +1082,13 @@ One Rust program, `lipika`, for X11 only. It needs neither IBus nor Fcitx5, nor 
    |---|---|
    | Ctrl + Caps + key | third level |
    | Ctrl + Caps + Shift + key | fourth level |
-   | Ctrl + Caps + Alt + Space | next language |
+   | Ctrl + Caps + Space | next language |
+   | Ctrl + Caps + Backspace | smart backspace |
    | Ctrl + Caps + Alt + E | English, and back |
    | Ctrl + Caps + Alt + A | agreement |
    | Ctrl + Caps + Alt + 1 to 9 | take that word |
 
-   The Alt layer belongs to lipika's actions alone, so no language, English included, can ever need the same keys. All of them can be changed or switched off. If XKB options already change a key that lipika wants, it says so and leaves them alone.
+   Alt is used only where a letter or digit could clash with the third level (user, 30 Dec 2026); Space and Backspace need none. Plain numbers pick from a list that the user opened (smart backspace, agreement), Esc closes it. All of them can be changed or switched off. If XKB options already change a key that lipika wants, it says so and leaves them alone.
 6. **The list of words** has a fixed place at the bottom centre of the screen with the focus, above panels, and never takes the focus. It is on in every language and can be switched off for each.
 7. **One rule for all languages.** English gets the same list, agreement and learning as the others. lipika presses keys only when the user asks for a word or for agreement, or types a key that gives several letters.
 8. **Learning** is the frequency of dictionary words only, in every language, on by default; it changes the order of the suggestions. Unknown words, word pairs, times and programs are never saved. A setting turns it off and `lipika forget` deletes it.

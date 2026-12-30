@@ -522,3 +522,9 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - LibreOffice takes letters ahead of waiting Backspaces, so lipika waits 80 ms between the two there.
 - Not in the first step: learning, the settings file, changeable shortcuts, taking agreement back, the space after a taken word, keyboards plugged in later, smart backspace, and the guide.
 - An installer, `lipika.el` and `lipika.vim` followed on the same day; the rolling prerelease is `x11-latest` (`lipika-x11.tar.gz`). In Emacs all 282 combinations of Ctrl, Alt and Shift with the letter, digit and punctuation keys give the same key in Marathi as in English. Keys without a modifier (the second key of `C-x o`, Dired) need `lipika.el`; Vim's Normal mode needs `lipika.vim`.
+
+## Smart backspace on X11 (30 Dec 2026, user)
+
+- No red wheel on GNU/Linux: a numbered list is enough, and the number alone picks from it. The keys are Ctrl + Caps + Backspace; every action has a command too (`lipika erase`).
+- An ordinary letter goes at once with its signs. A conjunct opens the list with the same steps as Android's wheel; pressing the keys again takes the first. It is the same for all languages, also those whose conjuncts Unicode does not keep together yet (Kannada, Punjabi), where Android removes the whole conjunct.
+- The plain Backspace is left to each program (chosen by the session, since the user did not ask for a change). Android's other modes are not built.

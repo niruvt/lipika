@@ -61,6 +61,7 @@ type Res<T> = Result<T, Fail>;
 
 const BACKSPACE: u32 = 0xff08;
 const SPACE: u32 = 0x20;
+const ESCAPE: u32 = 0xff1b;
 const NUM: u16 = 16;
 const MARGIN: i32 = 44;
 const PAUSE: Duration = Duration::from_millis(80);
@@ -72,6 +73,11 @@ struct Place {
     code: u8,
     mods: u16,
     group: u8,
+}
+
+struct Menu {
+    text: String,
+    items: Vec<String>,
 }
 
 struct Language {
@@ -114,7 +120,11 @@ pub struct Screen {
     visible: bool,
     shown: Vec<String>,
     empty: Option<u8>,
-    orders: HashMap<u8, Order>,
+    orders: HashMap<(u8, u16), Order>,
+    trigger: u8,
+    eraser: Option<u8>,
+    menu: Option<Menu>,
+    numbers: bool,
     cells: Vec<String>,
     unit: Unit,
     pause: bool,
@@ -336,6 +346,10 @@ impl Screen {
             shown: Vec::new(),
             empty: None,
             orders: HashMap::new(),
+            trigger: 0,
+            eraser: None,
+            menu: None,
+            numbers: false,
             cells: cells
                 .split(',')
                 .filter(|c| !c.is_empty())
@@ -469,6 +483,8 @@ impl Screen {
             .into());
         }
         self.empty = free.get(wanted.len()).map(|(_, code)| *code);
+        let eraser = free.get(wanted.len() + 1).cloned();
+        self.eraser = eraser.as_ref().map(|(_, code)| *code);
         let spares: Vec<(String, char)> = free
             .iter()
             .zip(&wanted)
@@ -492,6 +508,7 @@ impl Screen {
                 keys: &keys,
                 latin: &latin,
                 spares: &spares,
+                eraser: eraser.as_ref().map(|(name, _)| name.as_str()),
                 group: usize::from(self.group) + 1,
                 caps,
                 alt: self.alt,
@@ -558,23 +575,26 @@ impl Screen {
             .ungrab_key(0u8, self.root, ModMask::ANY)?
             .ignore_error();
         self.orders.clear();
+        self.numbers = false;
+        let plain = CONTROL | self.third;
+        let alt = plain | self.alt;
         let mut wanted = vec![
-            (SPACE, Order::Next),
-            (u32::from(b'e'), Order::English),
-            (u32::from(b'a'), Order::Agree),
+            (SPACE, plain, Order::Next),
+            (BACKSPACE, plain, Order::Erase),
+            (u32::from(b'e'), alt, Order::English),
+            (u32::from(b'a'), alt, Order::Agree),
         ];
-        wanted.extend((0..9u32).map(|i| (u32::from(b'1') + i, Order::Pick(i as usize))));
-        for (sym, order) in wanted {
+        wanted.extend((0..9u32).map(|i| (u32::from(b'1') + i, alt, Order::Pick(i as usize))));
+        for (sym, held, order) in wanted {
             let Some(code) = self.code_of(sym) else {
                 continue;
             };
-            self.orders.insert(code, order);
+            self.orders.insert((code, held), order);
             for lock in [0, LOCK, NUM, LOCK | NUM] {
-                let mods = CONTROL | self.third | self.alt | lock;
                 let cookie = self.conn.grab_key(
                     false,
                     self.root,
-                    ModMask::from(mods),
+                    ModMask::from(held | lock),
                     code,
                     GrabMode::ASYNC,
                     GrabMode::ASYNC,
@@ -653,6 +673,7 @@ impl Screen {
             keys: &[],
             latin: &BTreeMap::new(),
             spares: &[],
+            eraser: None,
             group: usize::from(self.group) + 1,
             caps: None,
             alt: self.alt,
@@ -698,8 +719,13 @@ impl Screen {
                 }
             }
             Event::KeyPress(e) => {
-                if let Some(order) = self.orders.get(&e.detail).cloned() {
-                    self.fill_alt()?;
+                let held = SHIFT | CONTROL | self.third | self.alt | self.superkey;
+                let mods = u16::from(e.state) & held;
+                if let Some(order) = self.orders.get(&(e.detail, mods)).cloned() {
+                    self.trigger = e.detail;
+                    if mods & self.alt != 0 {
+                        self.fill_alt()?;
+                    }
                     let said = self.obey(&order);
                     if let Err(e) = said {
                         eprintln!("lipika: {e}");
@@ -808,6 +834,10 @@ impl Screen {
             return Ok(());
         }
         self.dirty = true;
+        if self.eraser == Some(code) {
+            self.typed.erase(self.unit);
+            return Ok(());
+        }
         if let Some(c) = self.spares.get(&code) {
             self.typed.push(&c.to_string());
             return Ok(());
@@ -815,7 +845,8 @@ impl Screen {
         let shift = usize::from(self.mods & SHIFT != 0);
         let held = self.mods & (CONTROL | self.alt | self.superkey);
         let third = self.mods & self.third != 0;
-        if held == CONTROL | self.alt && third {
+        let all = self.mods & (SHIFT | CONTROL | self.third | self.alt | self.superkey);
+        if self.orders.contains_key(&(code, all)) || held == CONTROL | self.alt && third {
             return Ok(());
         }
         if held != 0 && !(held == CONTROL && third) {
@@ -870,6 +901,15 @@ impl Screen {
     fn refresh(&mut self) -> Res<()> {
         self.dirty = false;
         let text = self.typed.text().to_string();
+        if let Some(menu) = self.menu.as_ref().filter(|m| m.text == text) {
+            let shown: Vec<String> = menu
+                .items
+                .iter()
+                .map(|t| words::last_word(t).to_string())
+                .collect();
+            return self.show(&shown);
+        }
+        self.menu = None;
         let shown = match self.language() {
             Some(l) => {
                 l.words.follow(&text);
@@ -877,7 +917,94 @@ impl Screen {
             }
             None => Vec::new(),
         };
+        let offering = self.language().is_some_and(|l| l.words.offering);
+        self.take_numbers(offering)?;
         self.show(&shown)
+    }
+
+    fn take_numbers(&mut self, on: bool) -> Res<()> {
+        if on == self.numbers {
+            return Ok(());
+        }
+        self.numbers = on;
+        let mut keys: Vec<(u32, Order)> = (0..9u32)
+            .map(|i| (u32::from(b'1') + i, Order::Pick(i as usize)))
+            .collect();
+        keys.push((ESCAPE, Order::Close));
+        for (sym, order) in keys {
+            let Some(code) = self.code_of(sym) else {
+                continue;
+            };
+            if on {
+                self.orders.insert((code, 0), order);
+            } else {
+                self.orders.remove(&(code, 0));
+            }
+            for lock in [0, LOCK, NUM, LOCK | NUM] {
+                let mods = ModMask::from(lock);
+                if on {
+                    self.conn
+                        .grab_key(
+                            false,
+                            self.root,
+                            mods,
+                            code,
+                            GrabMode::ASYNC,
+                            GrabMode::ASYNC,
+                        )?
+                        .ignore_error();
+                } else {
+                    self.conn.ungrab_key(code, self.root, mods)?.ignore_error();
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn erase(&mut self) -> Res<String> {
+        let text = self.typed.text().to_string();
+        if let Some(first) = self.menu.as_ref().and_then(|m| m.items.first().cloned()) {
+            return self.correct(&first);
+        }
+        let items = self
+            .language()
+            .map(|l| l.words.erase(&text))
+            .unwrap_or_default();
+        match items.as_slice() {
+            [] => {
+                self.quick(1)?;
+                Ok(String::new())
+            }
+            [one] => {
+                let one = one.clone();
+                self.unit = self.unit_here();
+                let plan = change(&text, &one, self.unit);
+                if plan.write.is_empty() && self.eraser.is_some() {
+                    self.quick(plan.erase)?;
+                    Ok(one)
+                } else {
+                    self.correct(&one)
+                }
+            }
+            _ => {
+                let lines: Vec<&str> = items.iter().map(|t| words::last_word(t)).collect();
+                let said = lines.join("\n");
+                self.menu = Some(Menu { text, items });
+                self.take_numbers(true)?;
+                self.refresh()?;
+                Ok(said)
+            }
+        }
+    }
+
+    fn quick(&self, times: usize) -> Res<()> {
+        self.conn.ungrab_keyboard(CURRENT_TIME)?;
+        if let Some(code) = self.eraser {
+            for _ in 0..times {
+                self.tap(code)?;
+            }
+        }
+        self.sync()
     }
 
     fn show(&mut self, words: &[String]) -> Res<()> {
@@ -995,7 +1122,26 @@ impl Screen {
                 let to = (!self.languages[at].keys.is_empty()).then_some(at);
                 self.change_language(to)
             }
+            Order::Erase => self.erase(),
+            Order::Close => {
+                self.menu = None;
+                self.take_numbers(false)?;
+                if let Some(l) = self.language() {
+                    l.words.dismiss();
+                }
+                self.dirty = true;
+                Ok(String::new())
+            }
             Order::Pick(i) => {
+                if let Some(menu) = self.menu.take() {
+                    let new = menu.items.get(*i).cloned();
+                    self.take_numbers(false)?;
+                    self.dirty = true;
+                    return match new {
+                        Some(text) => self.correct(&text),
+                        None => Err("there is no such number in the list".into()),
+                    };
+                }
                 let new = self.language().and_then(|l| l.words.pick(*i));
                 match new {
                     Some(text) => self.correct(&text),
@@ -1011,6 +1157,7 @@ impl Screen {
                             .language()
                             .map(|l| l.words.shown.clone())
                             .unwrap_or_default();
+                        self.take_numbers(true)?;
                         self.show(&shown)?;
                         Ok(shown.join("\n"))
                     }
@@ -1070,9 +1217,7 @@ impl Screen {
             while let Some(event) = self.conn.poll_for_event()? {
                 match event {
                     Event::KeyPress(e) => {
-                        if !self.modifiers.contains(&e.detail)
-                            && !self.orders.contains_key(&e.detail)
-                        {
+                        if !self.modifiers.contains(&e.detail) && e.detail != self.trigger {
                             waiting.push(e.detail);
                         }
                     }
