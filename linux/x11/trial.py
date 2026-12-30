@@ -393,6 +393,8 @@ def vim_file(keys):
     keys.tap(LETTERS["w"])
     keys.tap(ENTER)
     time.sleep(1)
+    keys.tap(LETTERS["g"])
+    keys.tap(LETTERS["g"])
     report("vim with lipika.vim", "0, x and :w while Marathi is on", read(path).rstrip("\n"), "राठी कखग")
     report("vim with lipika.vim", "Marathi is on again", lipika("status"), "marathi")
     process.kill()

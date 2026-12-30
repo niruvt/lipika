@@ -39,6 +39,7 @@ use std::time::{Duration, Instant};
 
 use x11rb::connection::Connection;
 use x11rb::protocol::randr::ConnectionExt as _;
+use x11rb::protocol::res::{ClientIdMask, ClientIdSpec, ConnectionExt as _};
 use x11rb::protocol::xinput::{
     self, ConnectionExt as _, Device, DeviceType, GrabOwner, KeyEventFlags, XIEventMask,
 };
@@ -86,7 +87,6 @@ pub struct Screen {
     gc: Gcontext,
     active_atom: Atom,
     wake_atom: Atom,
-    pid_atom: Atom,
     requests: Receiver<Request>,
     original: String,
     folder: PathBuf,
@@ -218,6 +218,7 @@ impl Screen {
         let screen = &conn.setup().roots[number];
         let root = screen.root;
         conn.xkb_use_extension(1, 0)?.reply()?;
+        conn.res_query_version(1, 2)?.reply()?;
         conn.xinput_xi_query_version(2, 2)?.reply()?;
         let mut languages = Vec::new();
         for id in ids {
@@ -257,7 +258,6 @@ impl Screen {
             .intern_atom(false, b"_NET_ACTIVE_WINDOW")?
             .reply()?
             .atom;
-        let pid_atom = conn.intern_atom(false, b"_NET_WM_PID")?.reply()?.atom;
         let wake_atom = conn.intern_atom(false, b"_LIPIKA_WAKE")?.reply()?.atom;
         conn.change_window_attributes(
             root,
@@ -293,7 +293,6 @@ impl Screen {
             gc,
             active_atom,
             wake_atom,
-            pid_atom,
             requests,
             original: dump(&display())?,
             folder: folder.to_path_buf(),
@@ -748,13 +747,12 @@ impl Screen {
 
     fn owner(&self) -> Option<u32> {
         let window = self.active_window()?;
-        self.conn
-            .get_property(false, window, self.pid_atom, AtomEnum::CARDINAL, 0, 1)
-            .ok()?
-            .reply()
-            .ok()?
-            .value32()?
-            .next()
+        let asked = [ClientIdSpec {
+            client: window,
+            mask: ClientIdMask::LOCAL_CLIENT_PID,
+        }];
+        let reply = self.conn.res_query_client_ids(&asked).ok()?.reply().ok()?;
+        reply.ids.first()?.value.first().copied()
     }
 
     fn forget(&mut self) {

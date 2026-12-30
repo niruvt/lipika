@@ -41,7 +41,7 @@ for s:language in s:languages
     let [s:letter, s:key] = split(s:line, "\t")
     if !has_key(s:seen, s:key)
       let s:seen[s:key] = 1
-      call add(s:pairs, s:key . escape(s:letter, ',;\"|'))
+      call add(s:pairs, '\' . s:key . escape(s:letter, ',;\"|'))
     endif
   endfor
 endfor
