@@ -528,3 +528,9 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - No red wheel on GNU/Linux: a numbered list is enough, and the number alone picks from it. The keys are Ctrl + Caps + Backspace; every action has a command too (`lipika erase`).
 - An ordinary letter goes at once with its signs. A conjunct opens the list with the same steps as Android's wheel; pressing the keys again takes the first. It is the same for all languages, also those whose conjuncts Unicode does not keep together yet (Kannada, Punjabi), where Android removes the whole conjunct.
 - The plain Backspace is left to each program (chosen by the session, since the user did not ask for a change). Android's other modes are not built.
+
+## Whole letters in Vim (30 Dec 2026, user)
+
+- Vim counts ् and ु with their letter but ी, ा as characters of their own, and splits conjuncts. With `lipika.vim`, its everyday commands take a letter with its signs, and a whole conjunct, as one. `linux/x11/letters.vim` holds the test cases, run by the job "Letters in Vim" before the long trial.
+- Off with `g:lipika_letters = 0`. It needs Vim 8.2.2617 or later, or Neovim; older ones keep Vim's own way.
+- Not covered: `R`, `~`, blockwise Visual mode, and other plugins' own motions.

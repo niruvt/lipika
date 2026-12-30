@@ -93,5 +93,5 @@ for [s:line, s:column, s:keys, s:wanted] in s:cases
   call add(s:out, (s:good ? 'ok ' : 'FAILED ') . strtrans(s:keys) . ' on ' . s:line . ': ' . s:got
         \ . (s:good ? '' : ' wanted ' . s:wanted . ' ' . v:errmsg))
 endfor
-call writefile(s:out, $LIPIKA_OUT)
-execute s:bad ? 'cquit' : 'qall!'
+call writefile(s:out + (s:bad ? [] : ['all ' . len(s:out) . ' passed']), $LIPIKA_OUT)
+qall!

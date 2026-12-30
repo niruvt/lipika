@@ -114,6 +114,8 @@ let g:lipika_languages = ['marathi', 'hindi']
 source ~/.local/share/lipika-x11/lipika.vim
 ```
 
+Vim then also takes a letter with its signs as one: `x` on की removes all of it, and क्ष and स्ते are one letter each. This holds for `h`, `l`, the arrow keys, `x`, `X`, `s`, `r`, `a`, `i`, `p`, `e`, for `d`, `c` and `y` with these and with `f`, and in Visual mode. To change a single sign, use Backspace in Insert mode, or Ctrl + Caps + Backspace. To keep Vim's own way, put `let g:lipika_letters = 0` before `source`. Your own mappings of these keys are left alone if they come first.
+
 If your keys ever stay wrong, `setxkbmap us` (or your own layout) puts them right. To remove lipika, run `~/.local/share/lipika-x11/install --remove`.
 
 ## What the IBus and Fcitx5 version does

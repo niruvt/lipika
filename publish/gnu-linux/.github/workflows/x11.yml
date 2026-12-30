@@ -64,10 +64,9 @@ jobs:
         run: |
           export LANG=C.UTF-8 LC_ALL=C.UTF-8 LIPIKA_OUT="$RUNNER_TEMP/vim.log"
           command -v vim.basic > /dev/null || { sudo apt-get update -q; sudo apt-get install -q -y vim; } > "$RUNNER_TEMP/apt.log" 2>&1
-          status=0
-          timeout 60 vim.basic -u NONE -N -n -es --cmd "set enc=utf-8" -S x11/lipika.vim -S x11/letters.vim < /dev/null > "$RUNNER_TEMP/screen.log" 2>&1 || status=$?
+          timeout 60 vim.basic -u NONE -N -n -es --cmd "set enc=utf-8" -S x11/lipika.vim -S x11/letters.vim < /dev/null > "$RUNNER_TEMP/screen.log" 2>&1 || true
           cat "$LIPIKA_OUT" || cat "$RUNNER_TEMP/screen.log"
-          if [ "$status" -ne 0 ]; then
+          if ! grep '^all [0-9]* passed' "$LIPIKA_OUT"; then
             s="$({ grep -v '^ok' "$LIPIKA_OUT" || tail -n 30 "$RUNNER_TEMP/screen.log"; } 2>&1 | head -n 50)"
             s="${s//'%'/'%25'}"
             echo "::error title=failure-summary::${s//$'\n'/'%0A'}"
