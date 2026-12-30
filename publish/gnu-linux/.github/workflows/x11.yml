@@ -112,7 +112,7 @@ jobs:
             cargo clippy --locked --all-targets -- -D warnings
             cargo test --locked
             cargo build --locked --release
-            newest="$(objdump -T target/release/lipika | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1)"
+            newest="$(objdump -T target/release/lipika | grep -v ' w ' | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1)"
             echo "needs $newest"
             [ "$(printf 'GLIBC_2.35\n%s\n' "$newest" | sort -V | tail -n 1)" = GLIBC_2.35 ]
             bash package.sh "$PACKS" target/release/lipika "$RUNNER_TEMP/lipika-x11"
