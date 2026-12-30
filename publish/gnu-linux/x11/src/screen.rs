@@ -474,6 +474,7 @@ impl Screen {
             return Err("another program keeps replacing the keyboard map".into());
         }
         self.reloads.push(now);
+        eprintln!("lipika: the keyboard map was replaced, so it is loaded again");
         sleep(Duration::from_millis(150));
         self.learn_map()?;
         self.switch(self.current)
@@ -1292,6 +1293,17 @@ impl Screen {
         self.hold_all()?;
         self.wait_for_release(&mut waiting)?;
         let done = self.switch(to);
+        while let Some(event) = self.conn.poll_for_event()? {
+            match event {
+                Event::KeyPress(e)
+                    if !self.modifiers.contains(&e.detail) && e.detail != self.trigger =>
+                {
+                    waiting.push(e.detail);
+                }
+                Event::KeyPress(_) | Event::XinputRawKeyPress(_) => {}
+                other => self.event(other)?,
+            }
+        }
         self.conn.ungrab_keyboard(CURRENT_TIME)?;
         done?;
         for code in waiting {

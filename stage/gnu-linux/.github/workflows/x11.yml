@@ -178,7 +178,7 @@ jobs:
 
       - name: Type in Xfce, as Xubuntu sets it up
         id: xfce
-        if: success() || steps.trial.outcome == 'failure'
+        if: success() || steps.trial.outcome == 'failure' || steps.real.outcome == 'failure'
         run: |
           {
             sudo apt-get install -q -y --no-install-recommends xfwm4 xfce4-settings xfconf libxfce4ui-common xubuntu-default-settings > /dev/null

@@ -161,6 +161,10 @@ def agree(keys, text, then=0.8):
 
 
 def typing_on(keys):
+    write(keys, "कक")
+    time.sleep(0.5)
+    found.append(f"-- first keys: lipika saw {lipika('typed')!r}")
+    keys.tap(ENTER)
     for _ in range(ROUNDS):
         agree(keys, "माझा मोठा बहीण", 0)
         write(keys, " काल भेटली")
