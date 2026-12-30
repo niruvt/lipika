@@ -40,10 +40,19 @@ stop() {
   exit 1
 }
 
+end() {
+  [ -x "$data/lipika" ] || return 0
+  "$data/lipika" stop > /dev/null 2>&1 || return 0
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    "$data/lipika" status > /dev/null 2>&1 || return 0
+    sleep 1
+  done
+}
+
 [ "$(id -u)" -ne 0 ] || stop "run this as yourself, without sudo."
 
 if [ "${1:-}" = --remove ]; then
-  [ ! -x "$data/lipika" ] || "$data/lipika" stop 2> /dev/null || true
+  end
   rm -rf "$data"
   rm -f "$start"
   [ ! -L "$command" ] || rm -f "$command"
@@ -61,7 +70,7 @@ done
 command -v xkbcomp > /dev/null || stop "the program xkbcomp is missing. It is in the package xorg-xkbcomp or x11-xkb-utils."
 "$here/lipika" keys "$1" > /dev/null || stop "it does not start on this computer. Nothing was changed."
 
-[ ! -x "$data/lipika" ] || "$data/lipika" stop 2> /dev/null || true
+end
 rm -rf "$data"
 mkdir -p "$data" "$(dirname "$start")" "$(dirname "$command")"
 cp -R "$here/." "$data/"

@@ -39,6 +39,7 @@ use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::PathBuf;
 use std::process::ExitCode;
 use std::sync::mpsc::{channel, Sender};
+use std::time::Duration;
 use std::{env, fs, thread};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -115,6 +116,18 @@ fn ask(line: &str) -> Result<String, String> {
         Some((_, text)) => Err(text.to_string()),
         None => Err("lipika gave no answer".into()),
     }
+}
+
+fn stop() -> Result<String, String> {
+    let said = ask("stop")?;
+    let path = socket()?;
+    for _ in 0..100 {
+        if UnixStream::connect(&path).is_err() {
+            return Ok(said);
+        }
+        thread::sleep(Duration::from_millis(50));
+    }
+    Err("lipika is still ending".into())
 }
 
 fn answer(mut stream: UnixStream, requests: &Sender<Request>, wake: &impl Fn()) -> Option<()> {
@@ -207,6 +220,7 @@ fn main() -> ExitCode {
         ["agree", language] => agree(language),
         ["erase", language] => erase(language),
         ["keys", language] => keys(language),
+        ["stop"] => stop(),
         other if order(other).is_some() => ask(&other.join(" ")),
         _ => Err(USAGE.into()),
     };
