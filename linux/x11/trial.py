@@ -349,34 +349,54 @@ def firefox(keys):
     time.sleep(1)
 
 
+def burst(keys, code, times, gap):
+    for _ in range(times):
+        for kind in (X.KeyPress, X.KeyRelease):
+            xtest.fake_input(keys.d, kind, code)
+        if gap:
+            keys.d.sync()
+            time.sleep(gap)
+    keys.d.sync()
+
+
+def probes(keys):
+    def end():
+        time.sleep(0.8)
+        keys.tap(ENTER)
+
+    for gap in (0, 0.002, 0.01):
+        write(keys, "मोठा मुलगी")
+        time.sleep(0.4)
+        burst(keys, BACK, 8, gap)
+        end()
+    root = keys.d.screen().root
+    for wait in (0, 0.05):
+        write(keys, "मोठा मुलगी")
+        time.sleep(0.4)
+        root.grab_keyboard(False, X.GrabModeAsync, X.GrabModeAsync, X.CurrentTime)
+        keys.d.sync()
+        time.sleep(0.02)
+        keys.d.ungrab_keyboard(X.CurrentTime)
+        keys.d.sync()
+        time.sleep(wait)
+        burst(keys, BACK, 8, 0)
+        end()
+    write(keys, "मोठा मुलगी")
+    time.sleep(0.4)
+    lipika("agree")
+    lipika("agree")
+    time.sleep(0.5)
+    write(keys, "ख")
+    end()
+
+
 def office(keys):
     path = os.path.join(WORK, "text.fodt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(FODT)
     process = start("soffice", "--norestore", "--nologo", "--nofirststartwizard", "--writer", path, wait=25)
     lines = body(keys, "libreoffice")
-    if not REAL:
-        write(keys, "मोठा मुलगी")
-        time.sleep(0.4)
-        lipika("agree")
-        lipika("agree")
-        time.sleep(1)
-        keys.tap(ENTER)
-        write(keys, "क")
-        keys.tap(LETTERS["a"], CTRL, CAPS, ALT)
-        time.sleep(0.5)
-        write(keys, "ख")
-        time.sleep(0.5)
-        keys.tap(ENTER)
-        write(keys, "क")
-        keys.tap(LETTERS["a"], CTRL, CAPS, ALT)
-        time.sleep(0.5)
-        keys.tap(LETTERS["a"], CTRL, CAPS, ALT)
-        time.sleep(0.5)
-        write(keys, "खग")
-        time.sleep(0.5)
-        keys.tap(ENTER)
-        time.sleep(0.5)
+    probes(keys)
     keys.tap(LETTERS["s"], CTRL)
     time.sleep(3)
     text = read(path)
@@ -436,6 +456,8 @@ def main():
         lambda: firefox(keys),
         lambda: office(keys),
     ]
+    if os.environ.get("LIPIKA_ONLY") == "office":
+        apps = apps[-1:]
     for app in apps:
         try:
             app()
