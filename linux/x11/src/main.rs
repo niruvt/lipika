@@ -51,6 +51,7 @@ pub enum Order {
     Words,
     Status,
     Typed,
+    Window,
     Stop,
 }
 
@@ -61,7 +62,7 @@ pub struct Request {
 
 const USAGE: &str = "usage: lipika run LANGUAGE...
        lipika next | english | language NAME | agree | pick NUMBER
-       lipika words | status | typed | stop
+       lipika words | status | typed | window | stop
        lipika agree LANGUAGE < text
        lipika keys LANGUAGE";
 
@@ -75,6 +76,7 @@ fn order(words: &[&str]) -> Option<Order> {
         ["words"] => Order::Words,
         ["status"] => Order::Status,
         ["typed"] => Order::Typed,
+        ["window"] => Order::Window,
         ["stop"] => Order::Stop,
         _ => return None,
     })

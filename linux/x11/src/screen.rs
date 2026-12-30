@@ -93,6 +93,7 @@ pub struct Screen {
     languages: Vec<Language>,
     current: Option<usize>,
     last: usize,
+    loaded: Option<usize>,
     group: u8,
     codes: HashMap<String, u8>,
     syms: Vec<Vec<u32>>,
@@ -299,6 +300,7 @@ impl Screen {
             languages,
             current: None,
             last: 0,
+            loaded: None,
             group: groups,
             codes: HashMap::new(),
             syms: Vec::new(),
@@ -406,8 +408,12 @@ impl Screen {
         }
         self.current = to;
         let shown = self.last;
-        self.load(shown)?;
-        self.grab_orders()?;
+        if self.loaded != Some(shown) {
+            self.load(shown)?;
+            self.grab_orders()?;
+            self.loaded = Some(shown);
+        }
+        self.place();
         self.set_state(if to.is_some() { self.group } else { 0 }, None)?;
         self.typed.clear();
         self.dirty = true;
@@ -487,6 +493,10 @@ impl Screen {
             .iter()
             .filter_map(|k| Some((*self.codes.get(&k.name)?, k.texts.clone())))
             .collect();
+        Ok(())
+    }
+
+    fn place(&mut self) {
         self.places.clear();
         for level in [0u16, 1] {
             for (i, syms) in self.syms.iter().enumerate() {
@@ -527,7 +537,6 @@ impl Screen {
                 }
             }
         }
-        Ok(())
     }
 
     fn grab_orders(&mut self) -> Res<()> {
@@ -745,6 +754,26 @@ impl Screen {
         }
     }
 
+    fn describe(&self) -> String {
+        let owner = self.owner();
+        [
+            format!(
+                "class {}",
+                self.class.trim_end_matches('\0').replace('\0', " ")
+            ),
+            format!(
+                "process {}",
+                owner.map_or("unknown".into(), |p| p.to_string())
+            ),
+            format!(
+                "program {}",
+                owner.and_then(foreground).unwrap_or("unknown".into())
+            ),
+            format!("erases by {:?}", self.unit_here()).to_lowercase(),
+        ]
+        .join("\n")
+    }
+
     fn owner(&self) -> Option<u32> {
         let window = self.active_window()?;
         let asked = [ClientIdSpec {
@@ -921,6 +950,7 @@ impl Screen {
                 .unwrap_or_default()),
             Order::Status => Ok(self.status()),
             Order::Typed => Ok(self.typed.text().to_string()),
+            Order::Window => Ok(self.describe()),
             Order::Stop => {
                 self.stop = true;
                 Ok(String::new())

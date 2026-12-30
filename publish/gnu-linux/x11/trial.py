@@ -374,6 +374,7 @@ def emacs_terminal(keys):
     process = start("xterm", "-u8", "-e", "emacs", "-Q", "-nw", "--eval", "(setq make-backup-files nil auto-save-default nil)", path, wait=6)
     lipika("language", "marathi")
     agree(keys, "मोठा मुलगी")
+    found.append("-- emacs in a terminal: " + lipika("window").replace("\n", ", ") + "; " + subprocess.run("ps -eo pid,ppid,pgid,tpgid,tty,comm | grep -i 'emacs\\|xterm'", shell=True, capture_output=True, text=True).stdout.replace("\n", " | "))
     report("emacs in a terminal", "agreement across marks", save(keys, path), "मोठी मुलगी")
     process.kill()
     time.sleep(0.5)
@@ -381,7 +382,7 @@ def emacs_terminal(keys):
 
 def vim_file(keys):
     path = os.path.join(WORK, "plugin.txt")
-    process = start("xterm", "-u8", "-e", "vim", "-u", "NONE", "-N", "--cmd", "set enc=utf-8", "-S", os.path.join(HERE, "lipika.vim"), path, wait=4)
+    process = start("xterm", "-u8", "-e", "vim", "-u", "NONE", "-N", "--cmd", "set enc=utf-8 verbosefile=" + path + ".log", "-S", os.path.join(HERE, "lipika.vim"), path, wait=4)
     lipika("language", "marathi")
     keys.tap(LETTERS["i"])
     write(keys, "मराठी कखग")
@@ -393,9 +394,8 @@ def vim_file(keys):
     keys.tap(LETTERS["w"])
     keys.tap(ENTER)
     time.sleep(1)
-    keys.tap(LETTERS["g"])
-    keys.tap(LETTERS["g"])
     report("vim with lipika.vim", "0, x and :w while Marathi is on", read(path).rstrip("\n"), "राठी कखग")
+    found.append("-- vim: " + read(path + ".log")[-700:].replace("\n", " | "))
     report("vim with lipika.vim", "Marathi is on again", lipika("status"), "marathi")
     process.kill()
     time.sleep(0.5)
