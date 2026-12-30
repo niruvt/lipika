@@ -92,7 +92,8 @@ jobs:
           {
             sudo apt-get update -q
             sudo apt-get install -q -y --no-install-recommends libcairo2-dev libpango1.0-dev xvfb x11-xkb-utils xkb-data i3-wm xterm vim-tiny vim \
-              emacs-gtk python3-xlib python3-gi gir1.2-gtk-3.0 python3-pyqt5 libreoffice-writer libreoffice-gtk3 fonts-noto-core dbus-x11
+              emacs-gtk python3-xlib python3-gi gir1.2-gtk-3.0 python3-pyqt5 libreoffice-writer libreoffice-gtk3 fonts-noto-core dbus-x11 \
+              xserver-xorg-core xserver-xorg-video-dummy xserver-xorg-input-libinput python3-evdev
             command -v firefox emacs vim soffice i3
           } 2>&1 | tail -n 30 | tee "$RUNNER_TEMP/deps.log"
 
@@ -123,14 +124,31 @@ jobs:
             i3 -c "$RUNNER_TEMP/i3" > "$RUNNER_TEMP/i3.log" 2>&1 & sleep 2
             /usr/bin/python3 x11/trial.py "$PWD/x11/target/release/lipika" "$PACKS"' 2>&1 | tee "$RUNNER_TEMP/trial.log"
 
+      - name: Type on during a correction, with a keyboard device
+        id: real
+        if: success() || steps.trial.outcome == 'failure'
+        run: |
+          export LANG=C.UTF-8 LC_ALL=C.UTF-8 XDG_RUNTIME_DIR="$RUNNER_TEMP/run" MOZ_ENABLE_WAYLAND=0 GTK_IM_MODULE=gtk-im-context-simple DISPLAY=:9
+          {
+            sudo modprobe uinput || { sudo apt-get install -q -y "linux-modules-extra-$(uname -r)"; sudo modprobe uinput; }
+            sudo chmod 666 /dev/uinput
+            printf 'Section "Device"\nIdentifier "d"\nDriver "dummy"\nVideoRam 64000\nEndSection\nSection "Screen"\nIdentifier "s"\nDevice "d"\nDefaultDepth 24\nSubSection "Display"\nDepth 24\nModes "1280x800"\nEndSubSection\nEndSection\n' > "$RUNNER_TEMP/dummy.conf"
+            sudo Xorg :9 -config "$RUNNER_TEMP/dummy.conf" -noreset -ac -logfile "$RUNNER_TEMP/Xorg.log" > /dev/null 2>&1 &
+            sleep 4
+            timeout 900 dbus-run-session -- bash -c '
+              i3 -c "$RUNNER_TEMP/i3" > "$RUNNER_TEMP/i3.log" 2>&1 & sleep 2
+              /usr/bin/python3 x11/trial.py "$PWD/x11/target/release/lipika" "$PACKS" --real'
+          } 2>&1 | tee "$RUNNER_TEMP/real.log"
+
       - name: Failure summary
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out packs:Packs deps:Tools build:Build trial:Trial"
+          STEPS: "checkout:Check-out packs:Packs deps:Tools build:Build trial:Trial real:Real"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
           OUTCOME_PACKS: ${{ steps.packs.outcome }}
           OUTCOME_DEPS: ${{ steps.deps.outcome }}
           OUTCOME_BUILD: ${{ steps.build.outcome }}
           OUTCOME_TRIAL: ${{ steps.trial.outcome }}
+          OUTCOME_REAL: ${{ steps.real.outcome }}
         run: bash .github/scripts/failure-summary.sh

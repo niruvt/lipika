@@ -62,6 +62,7 @@ const BACKSPACE: u32 = 0xff08;
 const SPACE: u32 = 0x20;
 const NUM: u16 = 16;
 const MARGIN: i32 = 44;
+const CELLS: &str = "xterm,uxterm,urxvt,rxvt,st,st-256color,alacritty,kitty,konsole,terminator,tilix,sakura,termite,gnome-terminal-server,gnome-terminal,xfce4-terminal,lxterminal,mate-terminal,terminology,org.wezfurlong.wezterm,ghostty,gvim";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Place {
@@ -110,6 +111,9 @@ pub struct Screen {
     orders: HashMap<u8, Order>,
     cells: Vec<String>,
     unit: Unit,
+    active: Window,
+    held: Vec<u16>,
+    owed: HashSet<u8>,
     stop: bool,
 }
 
@@ -215,7 +219,11 @@ impl Screen {
             root,
             &[xinput::EventMask {
                 deviceid: Device::ALL_MASTER.into(),
-                mask: vec![XIEventMask::RAW_KEY_PRESS | XIEventMask::RAW_BUTTON_PRESS],
+                mask: vec![
+                    XIEventMask::RAW_KEY_PRESS
+                        | XIEventMask::RAW_KEY_RELEASE
+                        | XIEventMask::RAW_BUTTON_PRESS,
+                ],
             }],
         )?;
         conn.xkb_select_events(
@@ -230,7 +238,7 @@ impl Screen {
         if groups >= 4 {
             return Err("X11 has room for four keyboard layouts, and all are in use".into());
         }
-        let cells = std::env::var("LIPIKA_CELLS").unwrap_or_default();
+        let cells = std::env::var("LIPIKA_CELLS").unwrap_or_else(|_| CELLS.into());
         let mut this = Self {
             root,
             window,
@@ -268,6 +276,9 @@ impl Screen {
                 .map(str::to_lowercase)
                 .collect(),
             unit: Unit::Letter,
+            active: NONE,
+            held: Vec::new(),
+            owed: HashSet::new(),
             stop: false,
             conn,
         };
@@ -522,11 +533,14 @@ impl Screen {
     }
 
     fn tap(&self, code: u8) -> Res<()> {
-        for kind in [KEY_PRESS_EVENT, KEY_RELEASE_EVENT] {
-            self.conn
-                .xtest_fake_input(kind, code, 0, NONE, 0, 0, 0)?
-                .ignore_error();
-        }
+        self.fake(KEY_PRESS_EVENT, code)?;
+        self.fake(KEY_RELEASE_EVENT, code)
+    }
+
+    fn fake(&self, kind: u8, code: u8) -> Res<()> {
+        self.conn
+            .xtest_fake_input(kind, code, 0, NONE, 0, 0, 0)?
+            .ignore_error();
         Ok(())
     }
 
@@ -577,8 +591,14 @@ impl Screen {
                 self.now_group = u8::from(e.group);
             }
             Event::XinputRawKeyPress(e) => {
-                if let Ok(code) = u8::try_from(e.detail) {
-                    self.key(code)?;
+                if !self.held.contains(&e.sourceid) {
+                    self.key(u8::try_from(e.detail)?)?;
+                }
+            }
+            Event::XinputRawKeyRelease(e) => {
+                let code = u8::try_from(e.detail)?;
+                if !self.held.contains(&e.sourceid) && self.owed.remove(&code) {
+                    self.fake(KEY_RELEASE_EVENT, code)?;
                 }
             }
             Event::XinputRawButtonPress(e) => {
@@ -587,8 +607,12 @@ impl Screen {
                 }
             }
             Event::PropertyNotify(e) if e.atom == self.active_atom => {
-                self.forget();
-                self.unit = self.unit_here().unwrap_or(Unit::Letter);
+                let active = self.active_window().unwrap_or(NONE);
+                if active != self.active {
+                    self.active = active;
+                    self.forget();
+                    self.unit = self.unit_here().unwrap_or(Unit::Letter);
+                }
             }
             Event::KeyPress(e) => {
                 if let Some(order) = self.orders.get(&e.detail).cloned() {
@@ -613,15 +637,18 @@ impl Screen {
         Ok(())
     }
 
-    fn unit_here(&self) -> Option<Unit> {
-        let window = self
-            .conn
+    fn active_window(&self) -> Option<Window> {
+        self.conn
             .get_property(false, self.root, self.active_atom, AtomEnum::WINDOW, 0, 1)
             .ok()?
             .reply()
             .ok()?
             .value32()?
-            .next()?;
+            .next()
+    }
+
+    fn unit_here(&self) -> Option<Unit> {
+        let window = self.active_window()?;
         let class = self
             .conn
             .get_property(false, window, AtomEnum::WM_CLASS, AtomEnum::STRING, 0, 64)
@@ -929,6 +956,31 @@ impl Screen {
             .collect())
     }
 
+    fn pass_on(&mut self) -> Res<bool> {
+        let mut some = false;
+        while let Some(event) = self.conn.poll_for_event()? {
+            match event {
+                Event::XinputKeyPress(e) => {
+                    if u32::from(e.flags & KeyEventFlags::KEY_REPEAT) == 0 {
+                        let code = u8::try_from(e.detail)?;
+                        self.owed.insert(code);
+                        self.fake(KEY_PRESS_EVENT, code)?;
+                        some = true;
+                    }
+                }
+                Event::XinputKeyRelease(e) => {
+                    let code = u8::try_from(e.detail)?;
+                    if self.owed.remove(&code) {
+                        self.fake(KEY_RELEASE_EVENT, code)?;
+                        some = true;
+                    }
+                }
+                other => self.event(other)?,
+            }
+        }
+        Ok(some)
+    }
+
     fn correct(&mut self, new: &str) -> Res<String> {
         let plan = change(self.typed.text(), new, self.unit);
         let mut steps = Vec::new();
@@ -941,7 +993,7 @@ impl Screen {
         self.hold_all()?;
         self.wait_for_release(&mut waiting)?;
         let mask = [u32::from(XIEventMask::KEY_PRESS | XIEventMask::KEY_RELEASE)];
-        let mut held = Vec::new();
+        self.held.clear();
         for id in self.keyboards()? {
             let grab = self
                 .conn
@@ -957,7 +1009,7 @@ impl Screen {
                 )?
                 .reply()?;
             if grab.status == GrabStatus::SUCCESS {
-                held.push(id);
+                self.held.push(id);
             }
         }
         self.conn.ungrab_keyboard(CURRENT_TIME)?;
@@ -976,31 +1028,18 @@ impl Screen {
         }
         self.set_state(group, Some(locked))?;
         self.sync()?;
-        let mut shift = 0;
-        while let Some(event) = self.conn.poll_for_event()? {
-            match event {
-                Event::XinputKeyPress(e) => {
-                    if u32::from(e.flags & KeyEventFlags::KEY_REPEAT) == 0 {
-                        let code = u8::try_from(e.detail)?;
-                        if self.modifiers.contains(&code) {
-                            shift = code;
-                        } else {
-                            waiting.push(code);
-                        }
-                    }
-                }
-                Event::XinputKeyRelease(_) => {}
-                other => self.event(other)?,
-            }
+        for code in &waiting {
+            self.tap(*code)?;
         }
-        if shift == 0 {
-            for code in &waiting {
-                self.tap(*code)?;
-            }
+        while self.pass_on()? {
+            self.sync()?;
         }
-        for id in held {
-            self.conn.xinput_xi_ungrab_device(CURRENT_TIME, id)?;
+        for id in &self.held {
+            self.conn.xinput_xi_ungrab_device(CURRENT_TIME, *id)?;
         }
+        self.sync()?;
+        self.pass_on()?;
+        self.held.clear();
         self.sync()?;
         while let Some(event) = self.conn.poll_for_event()? {
             self.event(event)?;

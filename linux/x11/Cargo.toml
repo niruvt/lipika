@@ -41,6 +41,7 @@ list = ["dep:cairo-rs", "dep:pango", "dep:pangocairo"]
 
 [dependencies]
 cairo-rs = { version = "0.22", optional = true }
+icu_properties = "2"
 lipika-core = { path = "../../core" }
 pango = { version = "0.22", optional = true }
 pangocairo = { version = "0.22", optional = true }

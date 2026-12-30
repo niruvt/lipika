@@ -29,6 +29,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
+import difflib
 import os
 import re
 import subprocess
@@ -41,6 +42,8 @@ from Xlib import X, display
 from Xlib.ext import xtest
 
 LIPIKA, DATA = sys.argv[1], sys.argv[2]
+REAL = "--real" in sys.argv
+ROUNDS = 8
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = tempfile.mkdtemp()
 GAP = 0.03
@@ -59,8 +62,19 @@ found, bad = [], []
 class Keys:
     def __init__(self):
         self.d = display.Display()
+        self.device = None
+        if REAL:
+            from evdev import UInput, ecodes
+
+            self.kind = ecodes.EV_KEY
+            self.device = UInput({ecodes.EV_KEY: list(range(1, 128))}, name="lipika trial keyboard")
+            time.sleep(3)
 
     def send(self, code, down):
+        if self.device:
+            self.device.write(self.kind, code - 8, 1 if down else 0)
+            self.device.syn()
+            return
         xtest.fake_input(self.d, X.KeyPress if down else X.KeyRelease, code)
         self.d.sync()
 
@@ -135,9 +149,30 @@ def list_shown(d):
     return False
 
 
+def agree(keys, text, then=0.8):
+    write(keys, text)
+    time.sleep(0.4)
+    keys.tap(LETTERS["a"], CTRL, CAPS, ALT)
+    time.sleep(0.4)
+    keys.tap(LETTERS["a"], CTRL, CAPS, ALT)
+    time.sleep(then)
+
+
+def typing_on(keys):
+    for _ in range(ROUNDS):
+        agree(keys, "माझा मोठा बहीण", 0)
+        write(keys, " काल भेटली")
+        time.sleep(0.5)
+        keys.tap(ENTER)
+    time.sleep(0.5)
+    return {"on": "माझी मोठी बहीण काल भेटली"}
+
+
 def body(keys, app):
     lines = {}
     lipika("language", "marathi")
+    if REAL:
+        return typing_on(keys)
     write(keys, "मराठी क्षत्रिय ऱ्य ₹")
     lines["typing"] = "मराठी क्षत्रिय ऱ्य ₹"
     time.sleep(0.3)
@@ -151,13 +186,11 @@ def body(keys, app):
     lines["suggestion"] = words[0]
     time.sleep(0.6)
     keys.tap(ENTER)
-    write(keys, "माझा मोठा बहीण")
-    time.sleep(0.4)
-    keys.tap(LETTERS["a"], CTRL, CAPS, ALT)
-    time.sleep(0.4)
-    keys.tap(LETTERS["a"], CTRL, CAPS, ALT)
+    agree(keys, "माझा मोठा बहीण")
     lines["agreement"] = "माझी मोठी बहीण"
-    time.sleep(0.8)
+    keys.tap(ENTER)
+    agree(keys, "मोठा मुलगी")
+    lines["agreement across marks"] = "मोठी मुलगी"
     keys.tap(ENTER)
     write(keys, "की")
     keys.tap(BACK)
@@ -173,13 +206,21 @@ def body(keys, app):
 
 
 def compare(app, lines, text):
+    if REAL:
+        rows = [r for r in text.split("\n") if r]
+        good = rows.count(lines["on"])
+        report(app, f"typing on during a correction, right of {ROUNDS}", good, ROUNDS)
+        if good < ROUNDS:
+            found.append(f"-- {app}: {[r for r in rows if r != lines['on']][:3]}")
+            print(found[-1], flush=True)
+        return
     rows = (text.split("\n") + [""] * 7)[:7]
-    for what, got in zip(("typing", "suggestion", "agreement"), rows):
+    for what, got in zip(("typing", "suggestion", "agreement", "agreement across marks"), rows):
         report(app, what, got, lines[what])
     if app == "gtk":
         report(app, "lipika follows what is typed", lines["followed"], lines["typing"])
         report(app, "the list is shown", lines["list"], True)
-    found.append(f"-- {app}: Backspace after की, त्, कु leaves {rows[3:6]}")
+    found.append(f"-- {app}: Backspace after की, त्, कु leaves {rows[4:7]}")
     print(found[-1], flush=True)
 
 
@@ -240,6 +281,11 @@ def emacs(keys):
     keys.tap(LETTERS["s"], CTRL)
     time.sleep(1)
     text = read(path)
+    if REAL:
+        compare("emacs", lines, text)
+        process.kill()
+        time.sleep(0.5)
+        return
     report("emacs", "C-x C-s while Marathi is on", bool(text), True)
     compare("emacs", lines, text)
     keys.tap(59, ALT, SHIFT)
@@ -342,7 +388,7 @@ def main():
     apps = [
         lambda: simple(keys, "gtk", "/usr/bin/python3", "-c", GTK, "FILE"),
         lambda: simple(keys, "qt", "/usr/bin/python3", "-c", QT, "FILE"),
-        lambda: simple(keys, "terminal", "xterm", "-u8", "-e", "sh", "-c", "stty iutf8; cat > FILE"),
+        lambda: simple(keys, "terminal", "xterm", "-class", "Plain", "-u8", "-e", "sh", "-c", "stty iutf8; cat > FILE"),
         lambda: simple(keys, "bash", "xterm", "-u8", "-e", "bash", "--norc", "-c", 'while read -e x; do echo "$x" >> FILE; done'),
         lambda: emacs(keys),
         lambda: vim(keys),
@@ -358,9 +404,18 @@ def main():
             print(found[-1], flush=True)
     lipika("stop")
     running.wait(10)
-    report("text", "the keyboard map is as it was", map_now() == before, True)
+    after = map_now()
+    report("text", "the keyboard map is as it was", after == before, True)
+    if after != before:
+        found.append("\n".join(list(difflib.unified_diff(before.split("\n"), after.split("\n"), "before", "after", n=0))[:14]))
+    if REAL:
+        finish()
     for option in ("ctrl:nocaps", "caps:escape"):
         shortcuts(keys, option)
+    finish()
+
+
+def finish():
     text = "\n".join(found + ([f"failed: {', '.join(bad)}"] if bad else ["all passed"]))
     kind = "error title=failure-summary" if bad else "notice title=trial"
     print(f"::{kind}::" + text.replace("%", "%25").replace("\n", "%0A"))

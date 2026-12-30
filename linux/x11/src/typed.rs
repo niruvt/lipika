@@ -28,7 +28,8 @@
 // copyright does hold, lipika is distributed under the GNU General Public
 // License, version 3 or (at your option) any later version, as stated above.
 
-use lipika_core::text::is_mark;
+use icu_properties::props::GeneralCategory;
+use icu_properties::CodePointMapData;
 
 const KEPT: usize = 400;
 
@@ -70,6 +71,13 @@ impl Typed {
     pub fn clear(&mut self) {
         self.text.clear();
     }
+}
+
+fn is_mark(c: char) -> bool {
+    matches!(
+        CodePointMapData::<GeneralCategory>::new().get(c),
+        GeneralCategory::NonspacingMark | GeneralCategory::EnclosingMark
+    )
 }
 
 fn last(text: &str, unit: Unit) -> usize {
@@ -125,17 +133,19 @@ mod tests {
 
     #[test]
     fn cells_are_erased_whole() {
-        let c = change("माझा मोठा", "माझी मोठी", Unit::Cell);
-        assert_eq!((c.erase, c.write.as_str()), (4, "झी मोठी"));
+        let c = change("मोठा मुलगी", "मोठी मुलगी", Unit::Cell);
+        assert_eq!((c.erase, c.write.as_str()), (6, "ी मुलगी"));
+        let c = change("कु", "कू", Unit::Cell);
+        assert_eq!((c.erase, c.write.as_str()), (1, "कू"));
     }
 
     #[test]
     fn typing_is_followed() {
         let mut t = Typed::default();
-        t.push("की");
+        t.push("कु");
         t.erase(Unit::Letter);
         assert_eq!(t.text(), "क");
-        t.push("ी");
+        t.push("ु");
         t.erase(Unit::Cell);
         assert_eq!(t.text(), "");
     }
