@@ -61,7 +61,8 @@ type Res<T> = Result<T, Fail>;
 
 const BACKSPACE: u32 = 0xff08;
 const SPACE: u32 = 0x20;
-const ESCAPE: u32 = 0xff1b;
+const LEVEL_FIVE: u32 = 0xfe11;
+const SPARE_MODIFIER: u16 = 32;
 const NUM: u16 = 16;
 const MARGIN: i32 = 44;
 const PAUSE: Duration = Duration::from_millis(80);
@@ -135,6 +136,8 @@ pub struct Screen {
     stop: bool,
     off: bool,
     resume: Option<usize>,
+    replaced: bool,
+    reloads: Vec<Instant>,
 }
 
 fn core_keyboard() -> u16 {
@@ -293,15 +296,13 @@ impl Screen {
         conn.xkb_select_events(
             core_keyboard(),
             0u8.into(),
-            xkb::EventType::STATE_NOTIFY,
+            xkb::EventType::STATE_NOTIFY
+                | xkb::EventType::NEW_KEYBOARD_NOTIFY
+                | xkb::EventType::MAP_NOTIFY,
             0u8.into(),
             0u8.into(),
             &xkb::SelectEventsAux::new(),
         )?;
-        let groups = conn.xkb_get_controls(core_keyboard())?.reply()?.num_groups;
-        if groups >= 4 {
-            return Err("X11 has room for four keyboard layouts, and all are in use".into());
-        }
         let cells = std::env::var("LIPIKA_CELLS").unwrap_or_else(|_| CELLS.into());
         let mut this = Self {
             root,
@@ -310,13 +311,13 @@ impl Screen {
             active_atom,
             wake_atom,
             requests,
-            original: dump(&display())?,
+            original: String::new(),
             folder: folder.to_path_buf(),
             languages,
             current: None,
             last: 0,
             loaded: None,
-            group: groups,
+            group: 0,
             codes: HashMap::new(),
             syms: Vec::new(),
             first: 8,
@@ -355,11 +356,11 @@ impl Screen {
             stop: false,
             off: false,
             resume: None,
+            replaced: false,
+            reloads: Vec::new(),
             conn,
         };
-        this.codes = keymap::keycodes(&this.original).into_iter().collect();
-        this.read_modifiers()?;
-        this.read_syms()?;
+        this.learn_map()?;
         this.watch(true)?;
         this.switch(None)?;
         Ok(this)
@@ -443,14 +444,52 @@ impl Screen {
             .map(|i| i + self.first)
     }
 
+    fn learn_map(&mut self) -> Res<()> {
+        self.original = dump(&display())?;
+        self.codes = keymap::keycodes(&self.original).into_iter().collect();
+        self.group = self
+            .conn
+            .xkb_get_controls(core_keyboard())?
+            .reply()?
+            .num_groups;
+        if self.group >= 4 {
+            return Err("X11 has room for four keyboard layouts, and all are in use".into());
+        }
+        self.loaded = None;
+        self.read_modifiers()
+    }
+
+    fn check_map(&mut self) -> Res<()> {
+        self.replaced = false;
+        let Some(code) = self.eraser else {
+            return Ok(());
+        };
+        let reply = self.conn.get_keyboard_mapping(code, 1)?.reply()?;
+        if reply.keysyms.first() == Some(&BACKSPACE) {
+            return Ok(());
+        }
+        let now = Instant::now();
+        self.reloads.retain(|t| now - *t < Duration::from_secs(20));
+        if self.reloads.len() >= 5 {
+            return Err("another program keeps replacing the keyboard map".into());
+        }
+        self.reloads.push(now);
+        sleep(Duration::from_millis(150));
+        self.learn_map()?;
+        self.switch(self.current)
+    }
+
     fn read_modifiers(&mut self) -> Res<()> {
         self.read_syms()?;
         let reply = self.conn.get_modifier_mapping()?.reply()?;
         let per = usize::from(reply.keycodes_per_modifier()).max(1);
+        self.modifiers.clear();
         let mut find = HashMap::new();
+        let mut spare = true;
         for (i, code) in reply.keycodes.iter().copied().enumerate() {
             if code != 0 {
                 self.modifiers.insert(code);
+                spare &= i / per != 5 || matches!(self.sym(code, 0), 0 | LEVEL_FIVE);
                 find.entry(self.sym(code, 0)).or_insert(1u16 << (i / per));
             }
         }
@@ -459,7 +498,11 @@ impl Screen {
         }
         self.alt = find.get(&0xffe9).copied().unwrap_or(8);
         self.superkey = find.get(&0xffeb).copied().unwrap_or(64);
-        self.third = find.get(&0xfe03).copied().unwrap_or(128);
+        self.third = if spare {
+            SPARE_MODIFIER
+        } else {
+            find.get(&0xfe03).copied().unwrap_or(128)
+        };
         Ok(())
     }
 
@@ -622,10 +665,11 @@ impl Screen {
                 (self.code_of(u32::from(b'e')), alt, Order::English),
                 (self.code_of(u32::from(b'a')), alt, Order::Agree),
             ]);
-            wanted.extend((0..9u32).map(|i| {
-                let code = self.code_of(u32::from(b'1') + i);
-                (code, alt, Order::Pick(i as usize))
-            }));
+            wanted.extend(
+                self.numbers_at()
+                    .into_iter()
+                    .map(|(code, i)| (Some(code), alt, Order::Pick(i))),
+            );
         }
         for (code, held, order) in wanted {
             let Some(code) = code else {
@@ -701,6 +745,9 @@ impl Screen {
                 self.event(event)?;
                 next = self.conn.poll_for_event()?;
             }
+            if self.replaced {
+                self.check_map()?;
+            }
             if self.dirty {
                 self.refresh()?;
             }
@@ -734,6 +781,7 @@ impl Screen {
                 self.locked = u16::from(e.locked_mods);
                 self.now_group = u8::from(e.group);
             }
+            Event::XkbNewKeyboardNotify(_) | Event::XkbMapNotify(_) => self.replaced = true,
             Event::XinputRawKeyPress(e) => {
                 if !self.held.contains(&e.sourceid) {
                     self.key(u8::try_from(e.detail)?)?;
@@ -964,19 +1012,28 @@ impl Screen {
         self.show(&shown)
     }
 
+    fn numbers_at(&self) -> Vec<(u8, usize)> {
+        (0..9)
+            .flat_map(|i| {
+                let row = self.code_of(u32::from(b'1') + i as u32);
+                let pad = self.codes.get(&format!("KP{}", i + 1)).copied();
+                [row, pad].into_iter().flatten().map(move |code| (code, i))
+            })
+            .collect()
+    }
+
     fn take_numbers(&mut self, on: bool) -> Res<()> {
         if on == self.numbers {
             return Ok(());
         }
         self.numbers = on;
-        let mut keys: Vec<(u32, Order)> = (0..9u32)
-            .map(|i| (u32::from(b'1') + i, Order::Pick(i as usize)))
+        let mut keys: Vec<(u8, Order)> = self
+            .numbers_at()
+            .into_iter()
+            .map(|(code, i)| (code, Order::Pick(i)))
             .collect();
-        keys.push((ESCAPE, Order::Close));
-        for (sym, order) in keys {
-            let Some(code) = self.code_of(sym) else {
-                continue;
-            };
+        keys.extend(self.codes.get("ESC").map(|code| (*code, Order::Close)));
+        for (code, order) in keys {
             if on {
                 self.orders.insert((code, 0), order);
             } else {

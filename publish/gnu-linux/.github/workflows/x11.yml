@@ -136,8 +136,14 @@ jobs:
             rustup show active-toolchain || rustup toolchain install
             cargo clippy --locked --all-targets -- -D warnings
             cargo test --locked
-            cargo build --locked --release
-            newest="$(objdump -T target/release/lipika | grep -v ' w ' | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1)"
+            mkdir -p "$RUNNER_TEMP/old"
+            printf 'FROM ubuntu:22.04\nRUN apt-get update -q && apt-get install -q -y --no-install-recommends gcc libc6-dev pkg-config libcairo2-dev libpango1.0-dev ca-certificates\n' | docker build -q -t old -
+            host="$(rustc --print sysroot)"
+            docker run --rm -u "$(id -u):$(id -g)" -v "$PWD/..:/work" -v "$host:/rust:ro" -v "${CARGO_HOME:-$HOME/.cargo}:/cargo" -v "$RUNNER_TEMP/old:/target" \
+              -e CARGO_HOME=/cargo -e CARGO_TARGET_DIR=/target -e PATH=/rust/bin:/usr/bin:/bin -w /work/x11 old cargo build --locked --release
+            mkdir -p target/release
+            cp "$RUNNER_TEMP/old/release/lipika" target/release/lipika
+            newest="$(objdump -T target/release/lipika | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1)"
             echo "needs $newest"
             [ "$(printf 'GLIBC_2.35\n%s\n' "$newest" | sort -V | tail -n 1)" = GLIBC_2.35 ]
             bash package.sh "$PACKS" target/release/lipika "$RUNNER_TEMP/lipika-x11"
@@ -169,6 +175,20 @@ jobs:
               i3 -c "$RUNNER_TEMP/i3" > "$RUNNER_TEMP/i3.log" 2>&1 & sleep 2
               /usr/bin/python3 x11/trial.py "$PWD/x11/target/release/lipika" "$PACKS" --real'
           } 2>&1 | tee "$RUNNER_TEMP/real.log"
+
+      - name: Type in Xfce, as Xubuntu sets it up
+        id: xfce
+        if: success() || steps.trial.outcome == 'failure'
+        run: |
+          {
+            sudo apt-get install -q -y --no-install-recommends xfwm4 xfce4-settings xfconf libxfce4ui-common xubuntu-default-settings > /dev/null
+            export LANG=C.UTF-8 LC_ALL=C.UTF-8 XDG_RUNTIME_DIR="$RUNNER_TEMP/run" GTK_IM_MODULE=gtk-im-context-simple HOME="$(mktemp -d)"
+            export XDG_CURRENT_DESKTOP=XFCE XDG_CONFIG_DIRS=/etc/xdg/xdg-xubuntu:/etc/xdg
+            timeout 600 xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '
+              xfsettingsd > "$RUNNER_TEMP/xfsettingsd.log" 2>&1 & xfwm4 --compositor=off > "$RUNNER_TEMP/xfwm4.log" 2>&1 & sleep 4
+              xfconf-query -c xfce4-keyboard-shortcuts -l | grep -c Primary
+              /usr/bin/python3 x11/trial.py "$PWD/x11/target/release/lipika" "$PACKS" --xfce'
+          } 2>&1 | tee "$RUNNER_TEMP/xfce.log"
 
       - name: Install and remove as an ordinary user
         id: install
@@ -214,13 +234,14 @@ jobs:
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out packs:Packs deps:Tools build:Build trial:Trial real:Real install:Install release:Release"
+          STEPS: "checkout:Check-out packs:Packs deps:Tools build:Build trial:Trial real:Real xfce:Xfce install:Install release:Release"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
           OUTCOME_PACKS: ${{ steps.packs.outcome }}
           OUTCOME_DEPS: ${{ steps.deps.outcome }}
           OUTCOME_BUILD: ${{ steps.build.outcome }}
           OUTCOME_TRIAL: ${{ steps.trial.outcome }}
           OUTCOME_REAL: ${{ steps.real.outcome }}
+          OUTCOME_XFCE: ${{ steps.xfce.outcome }}
           OUTCOME_INSTALL: ${{ steps.install.outcome }}
           OUTCOME_RELEASE: ${{ steps.release.outcome }}
         run: bash .github/scripts/failure-summary.sh

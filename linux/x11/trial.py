@@ -43,6 +43,7 @@ from Xlib.ext import xtest
 
 LIPIKA, DATA = sys.argv[1], sys.argv[2]
 REAL = "--real" in sys.argv
+XFCE = "--xfce" in sys.argv
 ROUNDS = 8
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORK = tempfile.mkdtemp()
@@ -439,6 +440,28 @@ def commands(keys):
     time.sleep(0.4)
     report("commands", "erase and pick", read(path).split("\n")[-1], "नमस")
     keys.tap(ENTER)
+    for code, name in ((10, "1"), (87, "1 on the number pad")):
+        write(keys, "महारा")
+        time.sleep(0.4)
+        first = lipika("words").split("\n")[0]
+        keys.tap(code, CTRL, CAPS, ALT)
+        time.sleep(0.6)
+        report("keys", f"Ctrl + Caps + Alt + {name}", read(path).split("\n")[-1], first)
+        keys.tap(ENTER)
+    write(keys, "नमस्ते")
+    time.sleep(0.4)
+    keys.tap(BACK, CTRL, CAPS)
+    time.sleep(0.3)
+    keys.tap(88)
+    time.sleep(0.6)
+    report("keys", "2 on the number pad takes from the list", read(path).split("\n")[-1], "नमस्")
+    keys.tap(ENTER)
+    subprocess.run(["setxkbmap", "-layout", "us"], check=True)
+    time.sleep(2)
+    write(keys, "क्षकु")
+    time.sleep(0.5)
+    report("keys", "another program replaces the keyboard table", (lipika("status"), read(path).split("\n")[-1]), ("marathi", "क्षकु"))
+    keys.tap(ENTER)
     keys.tap(ESC, CTRL, CAPS)
     time.sleep(0.5)
     off = lipika("status")
@@ -591,6 +614,8 @@ def main():
         lambda: firefox(keys),
         lambda: office(keys),
     ]
+    if XFCE:
+        apps = [lambda: commands(keys), apps[0], apps[3]]
     for app in apps:
         try:
             app()
@@ -605,7 +630,7 @@ def main():
     report("text", "the keys are as they were", after == before, True)
     if after != before:
         found.append("\n".join(list(difflib.unified_diff(before.split("\n"), after.split("\n"), "before", "after", n=0))[:14]))
-    if REAL:
+    if REAL or XFCE:
         finish()
     for option in ("", "ctrl:nocaps", "caps:escape"):
         shortcuts(keys, option)
