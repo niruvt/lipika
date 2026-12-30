@@ -143,16 +143,16 @@ function! s:Select(first, last) abort
 endfunction
 
 function! s:Move(step) abort
-  let count = v:count1
+  let times = v:count1
   let letters = s:Letters(getline('.'))
   if empty(letters)
     return
   endif
   let here = s:Here(letters, col('.'))
-  let there = max([0, min([len(letters) - 1, here + a:step * count])])
+  let there = max([0, min([len(letters) - 1, here + a:step * times])])
   if mode(1)[:1] ==# 'no'
     if a:step > 0
-      call s:Select(letters[here], letters[min([len(letters), here + count]) - 1])
+      call s:Select(letters[here], letters[min([len(letters), here + times]) - 1])
     elseif here > 0
       call s:Select(letters[there], letters[here - 1])
     endif
@@ -193,16 +193,16 @@ function! s:Settle() abort
 endfunction
 
 function! s:WordEnd(key) abort
-  let count = v:count1
+  let times = v:count1
   call s:Edge(2)
-  execute 'normal!' count . a:key
+  execute 'normal!' times . a:key
   call s:Edge(0)
 endfunction
 
 function! s:Find(char) abort
   let from = getpos('.')
-  let count = v:count1
-  execute 'normal!' count . 'f' . nr2char(a:char)
+  let times = v:count1
+  execute 'normal!' times . 'f' . nr2char(a:char)
   if getpos('.') != from
     let letters = s:Letters(getline('.'))
     let last = letters[s:Here(letters, col('.'))]
