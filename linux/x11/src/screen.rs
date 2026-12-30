@@ -203,9 +203,23 @@ fn foreground(terminal: u32) -> Option<String> {
         }
         false
     };
-    let mut found = leaders.into_iter().filter(|(pid, _)| inside(*pid));
+    let nested = |mut pid: u32| {
+        while let Some(parent) = parents.get(&pid) {
+            if *parent == terminal {
+                return false;
+            }
+            if leaders.iter().any(|(p, _)| p == parent) {
+                return true;
+            }
+            pid = *parent;
+        }
+        false
+    };
+    let mut found = leaders
+        .iter()
+        .filter(|(pid, _)| inside(*pid) && !nested(*pid));
     let first = found.next()?;
-    found.next().is_none().then_some(first.1)
+    found.next().is_none().then(|| first.1.clone())
 }
 
 fn display() -> String {
