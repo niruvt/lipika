@@ -449,7 +449,7 @@ def vim_file(keys):
     process = start("xterm", "-u8", "-e", "vim", "-u", "NONE", "-N", "--cmd", "set enc=utf-8", "-W", path + ".log", "-S", os.path.join(HERE, "lipika.vim"), path, wait=4)
     lipika("language", "marathi")
     keys.tap(LETTERS["i"])
-    write(keys, "मराठी कखग")
+    write(keys, "कीराठी कखग")
     keys.tap(ESC)
     keys.tap(19)
     keys.tap(LETTERS["x"])

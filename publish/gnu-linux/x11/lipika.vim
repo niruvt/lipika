@@ -36,12 +36,14 @@ let g:loaded_lipika = 1
 let s:languages = get(g:, 'lipika_languages', ['marathi', 'hindi'])
 let s:seen = {}
 let s:pairs = []
+let s:keys = {}
 for s:language in s:languages
   for s:line in systemlist('lipika keys ' . shellescape(s:language))
     let s:letter = strpart(s:line, 0, 1)
     let s:key = strpart(s:line, 2)
     if !has_key(s:seen, s:key)
       let s:seen[s:key] = 1
+      let s:keys[s:letter] = get(s:keys, s:letter, []) + [s:key]
       call add(s:pairs, '\' . s:key . escape(s:letter, ',;\"|'))
     endif
   endfor
@@ -67,4 +69,215 @@ augroup lipika
   autocmd!
   autocmd CmdlineEnter : call s:Enter()
   autocmd CmdlineLeave : call s:Leave()
+augroup END
+
+if !get(g:, 'lipika_letters', 1) || !exists('*getcharstr') || !exists('*str2list')
+  finish
+endif
+
+function! s:Mark(c) abort
+  let c = a:c
+  if c < 0x300
+    return 0
+  elseif c >= 0x900 && c <= 0xd7f
+    if index([0x980, 0xb83, 0xc80, 0xd3a, 0xd4e, 0xd4f, 0xd54, 0xd55, 0xd56], c) >= 0
+      return 0
+    endif
+    let o = c % 0x80
+    return o <= 3 || (o >= 0x3a && o <= 0x3c) || (o >= 0x3e && o <= 0x4f)
+          \ || (o >= 0x51 && o <= 0x57) || o == 0x62 || o == 0x63
+          \ || index([0x9fe, 0xa70, 0xa71, 0xa75, 0xafa, 0xafb, 0xafc, 0xafd, 0xafe, 0xaff, 0xcf3], c) >= 0
+  endif
+  return c <= 0x36f || c == 0x200c || c == 0x200d || (c >= 0x1cd0 && c <= 0x1ce8)
+        \ || (c >= 0x20d0 && c <= 0x20ff) || (c >= 0xa8e0 && c <= 0xa8f1) || (c >= 0xfe00 && c <= 0xfe0f)
+endfunction
+
+function! s:Joins(before, next) abort
+  let last = a:before[-1]
+  if last == 0x200d && len(a:before) > 1
+    let last = a:before[-2]
+  endif
+  if last < 0x900 || last > 0xd7f || last % 0x80 != 0x4d || (last >= 0xb80 && last <= 0xbff)
+    return 0
+  endif
+  let o = a:next % 0x80
+  return a:next / 0x80 == last / 0x80 && ((o >= 0x15 && o <= 0x39) || (o >= 0x58 && o <= 0x5f)
+        \ || o == 0x70 || o == 0x71 || (o >= 0x78 && a:next < 0x980))
+endfunction
+
+function! s:Letters(line) abort
+  let found = []
+  let at = 0
+  let before = []
+  for char in split(a:line, '\zs')
+    let codes = str2list(char)
+    let size = strlen(char)
+    if !empty(before) && (s:Mark(codes[0]) || s:Joins(before, codes[0]))
+      let found[-1][1] = at + size
+      let found[-1][2] = at
+    else
+      call add(found, [at, at + size, at])
+    endif
+    let at += size
+    let before = codes
+  endfor
+  return found
+endfunction
+
+function! s:Here(letters, column) abort
+  let at = 0
+  while at + 1 < len(a:letters) && a:letters[at][1] < a:column
+    let at += 1
+  endwhile
+  return at
+endfunction
+
+function! s:Go(byte) abort
+  call cursor(line('.'), a:byte + 1)
+endfunction
+
+function! s:Select(first, last) abort
+  call s:Go(a:first[0])
+  normal! v
+  call s:Go(&selection ==# 'exclusive' ? a:last[1] : a:last[2])
+endfunction
+
+function! s:Move(step) abort
+  let count = v:count1
+  let letters = s:Letters(getline('.'))
+  if empty(letters)
+    return
+  endif
+  let here = s:Here(letters, col('.'))
+  let there = max([0, min([len(letters) - 1, here + a:step * count])])
+  if mode(1)[:1] ==# 'no'
+    if a:step > 0
+      call s:Select(letters[here], letters[min([len(letters), here + count]) - 1])
+    elseif here > 0
+      call s:Select(letters[there], letters[here - 1])
+    endif
+  elseif mode() ==# 'v'
+    let anchor = getpos('v')
+    let after = line('.') > anchor[1] || (line('.') == anchor[1] && letters[there][1] >= anchor[2])
+    call s:Go(letters[there][after ? 2 : 0])
+  elseif mode() ==# 'i'
+    if a:step > 0
+      call s:Go(col('.') > letters[-1][1] ? letters[-1][1] : letters[here][1])
+    else
+      call s:Go(col('.') > letters[-1][1] ? letters[-1][0] : letters[max([0, here - 1])][0])
+    endif
+  elseif here == there
+    execute 'normal!' (a:step > 0 ? 'l' : 'h')
+    call s:Settle()
+  else
+    call s:Go(letters[there][0])
+  endif
+endfunction
+
+function! s:Edge(side) abort
+  let letters = s:Letters(getline('.'))
+  if !empty(letters)
+    call s:Go(letters[s:Here(letters, col('.'))][a:side])
+  endif
+endfunction
+
+function! s:Settle() abort
+  if mode() !=# 'n' || getline('.') !~# '[^\x01-\x7f]'
+    return
+  endif
+  let letters = s:Letters(getline('.'))
+  let start = letters[s:Here(letters, col('.'))][0] + 1
+  if start != col('.')
+    call cursor([line('.'), start, 0, getcurpos()[4]])
+  endif
+endfunction
+
+function! s:WordEnd(key) abort
+  let count = v:count1
+  call s:Edge(2)
+  execute 'normal!' count . a:key
+  call s:Edge(0)
+endfunction
+
+function! s:Find(char) abort
+  let from = getpos('.')
+  let count = v:count1
+  execute 'normal!' count . 'f' . nr2char(a:char)
+  if getpos('.') != from
+    let letters = s:Letters(getline('.'))
+    let last = letters[s:Here(letters, col('.'))]
+    call s:Select([from[2] - 1], last)
+  endif
+endfunction
+
+function! s:FindKeys() abort
+  let char = getcharstr()
+  return char ==# "\<Esc>" ? "\<Esc>" : "\<Cmd>call " . s:name . 'Find(' . char2nr(char) . ")\<CR>"
+endfunction
+
+function! s:Widen() abort
+  if mode() !=# 'v'
+    return
+  endif
+  let here = getpos('.')
+  let anchor = getpos('v')
+  let forward = here[1] > anchor[1] || (here[1] == anchor[1] && here[2] >= anchor[2])
+  call s:Edge(forward && &selection !=# 'exclusive' ? 2 : 0)
+  normal! o
+  call s:Edge(forward || &selection ==# 'exclusive' ? 0 : 2)
+  normal! o
+endfunction
+
+function! s:Again(call, key) abort
+  let register = v:register ==# '"' ? '' : '"' . v:register
+  return "\<Cmd>call " . s:name . a:call . "\<CR>" . register . (v:count ? v:count : '') . a:key
+endfunction
+
+function! s:As(key) abort
+  return (v:register ==# '"' ? '' : '"' . v:register) . (v:count ? v:count : '') . a:key
+endfunction
+
+function! s:Replace() abort
+  let char = getcharstr()
+  return char ==# "\<Esc>" ? "\<Esc>" : v:count1 . 'cl' . repeat(char, v:count1) . "\<Esc>"
+endfunction
+
+let s:name = expand('<SID>')
+
+function! s:Map(mode, options, key, to) abort
+  if empty(maparg(a:key, a:mode))
+    execute a:mode . a:options a:key a:to
+  endif
+  for key in get(s:keys, a:key, [])
+    if empty(maparg(key, a:mode))
+      execute a:mode . 'map <silent>' key a:key
+    endif
+  endfor
+endfunction
+
+for s:mode in ['n', 'x', 'o']
+  call s:Map(s:mode, 'noremap <silent>', 'h', '<Cmd>call <SID>Move(-1)<CR>')
+  call s:Map(s:mode, 'noremap <silent>', 'l', '<Cmd>call <SID>Move(1)<CR>')
+  call s:Map(s:mode, 'noremap <silent>', '<Left>', '<Cmd>call <SID>Move(-1)<CR>')
+  call s:Map(s:mode, 'noremap <silent>', '<Right>', '<Cmd>call <SID>Move(1)<CR>')
+endfor
+call s:Map('i', 'noremap <silent>', '<Left>', '<Cmd>call <SID>Move(-1)<CR>')
+call s:Map('i', 'noremap <silent>', '<Right>', '<Cmd>call <SID>Move(1)<CR>')
+call s:Map('n', 'map <silent> <expr>', 'x', "<SID>As('dl')")
+call s:Map('n', 'map <silent> <expr>', 'X', "<SID>As('dh')")
+call s:Map('n', 'map <silent> <expr>', 's', "<SID>As('cl')")
+call s:Map('n', 'map <silent> <expr>', 'r', '<SID>Replace()')
+call s:Map('n', 'noremap <silent> <expr>', 'a', "<SID>Again('Edge(2)', 'a')")
+call s:Map('n', 'noremap <silent> <expr>', 'i', "<SID>Again('Edge(0)', 'i')")
+call s:Map('n', 'noremap <silent> <expr>', 'p', "<SID>Again('Edge(2)', 'p')")
+call s:Map('n', 'noremap <silent> <expr>', 'P', "<SID>Again('Edge(0)', 'P')")
+call s:Map('n', 'noremap <silent>', 'e', "<Cmd>call <SID>WordEnd('e')<CR>")
+call s:Map('n', 'noremap <silent>', 'E', "<Cmd>call <SID>WordEnd('E')<CR>")
+call s:Map('o', 'noremap <silent> <expr>', 'f', '<SID>FindKeys()')
+for s:key in ['d', 'x', 'c', 's', 'y', 'r', 'p']
+  call s:Map('x', 'noremap <silent> <expr>', s:key, "<SID>Again('Widen()', '" . s:key . "')")
+endfor
+
+augroup lipika
+  autocmd CursorMoved,InsertLeave * call s:Settle()
 augroup END
