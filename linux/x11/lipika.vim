@@ -136,12 +136,6 @@ function! s:Go(byte) abort
   call cursor(line('.'), a:byte + 1)
 endfunction
 
-function! s:Select(first, last) abort
-  call s:Go(a:first[0])
-  normal! v
-  call s:Go(&selection ==# 'exclusive' ? a:last[1] : a:last[2])
-endfunction
-
 function! s:Move(step) abort
   let times = v:count1
   let letters = s:Letters(getline('.'))
@@ -151,11 +145,7 @@ function! s:Move(step) abort
   let here = s:Here(letters, col('.'))
   let there = max([0, min([len(letters) - 1, here + a:step * times])])
   if mode(1)[:1] ==# 'no'
-    if a:step > 0
-      call s:Select(letters[here], letters[min([len(letters), here + times]) - 1])
-    elseif here > 0
-      call s:Select(letters[there], letters[here - 1])
-    endif
+    call s:Go(a:step > 0 ? letters[min([len(letters), here + times]) - 1][2] : letters[there][0])
   elseif mode() ==# 'v'
     let anchor = getpos('v')
     let after = line('.') > anchor[1] || (line('.') == anchor[1] && letters[there][1] >= anchor[2])
@@ -201,18 +191,17 @@ endfunction
 
 function! s:Find(char) abort
   let from = getpos('.')
-  let times = v:count1
-  execute 'normal!' times . 'f' . nr2char(a:char)
-  if getpos('.') != from
-    let letters = s:Letters(getline('.'))
-    let last = letters[s:Here(letters, col('.'))]
-    call s:Select([from[2] - 1], last)
+  execute 'normal!' v:count1 . 'f' . nr2char(a:char)
+  if getpos('.') == from
+    call feedkeys("\<Esc>", 'nx')
+  else
+    call s:Edge(2)
   endif
 endfunction
 
 function! s:FindKeys() abort
   let char = getcharstr()
-  return char ==# "\<Esc>" ? "\<Esc>" : "\<Cmd>call " . s:name . 'Find(' . char2nr(char) . ")\<CR>"
+  return char ==# "\<Esc>" ? "\<Esc>" : "v\<Cmd>call " . s:name . 'Find(' . char2nr(char) . ")\<CR>"
 endfunction
 
 function! s:Widen() abort
@@ -231,10 +220,6 @@ endfunction
 function! s:Again(call, key) abort
   let register = v:register ==# '"' ? '' : '"' . v:register
   return "\<Cmd>call " . s:name . a:call . "\<CR>" . register . (v:count ? v:count : '') . a:key
-endfunction
-
-function! s:As(key) abort
-  return (v:register ==# '"' ? '' : '"' . v:register) . (v:count ? v:count : '') . a:key
 endfunction
 
 function! s:Replace() abort
@@ -256,16 +241,16 @@ function! s:Map(mode, options, key, to) abort
 endfunction
 
 for s:mode in ['n', 'x', 'o']
-  call s:Map(s:mode, 'noremap <silent>', 'h', '<Cmd>call <SID>Move(-1)<CR>')
-  call s:Map(s:mode, 'noremap <silent>', 'l', '<Cmd>call <SID>Move(1)<CR>')
-  call s:Map(s:mode, 'noremap <silent>', '<Left>', '<Cmd>call <SID>Move(-1)<CR>')
-  call s:Map(s:mode, 'noremap <silent>', '<Right>', '<Cmd>call <SID>Move(1)<CR>')
+  let s:whole = s:mode ==# 'o' ? 'v' : ''
+  for [s:key, s:step] in [['h', -1], ['<Left>', -1], ['l', 1], ['<Right>', 1]]
+    call s:Map(s:mode, 'noremap <silent>', s:key, (s:step > 0 ? s:whole : '') . '<Cmd>call <SID>Move(' . s:step . ')<CR>')
+  endfor
 endfor
 call s:Map('i', 'noremap <silent>', '<Left>', '<Cmd>call <SID>Move(-1)<CR>')
 call s:Map('i', 'noremap <silent>', '<Right>', '<Cmd>call <SID>Move(1)<CR>')
-call s:Map('n', 'map <silent> <expr>', 'x', "<SID>As('dl')")
-call s:Map('n', 'map <silent> <expr>', 'X', "<SID>As('dh')")
-call s:Map('n', 'map <silent> <expr>', 's', "<SID>As('cl')")
+call s:Map('n', 'map <silent> <expr>', 'x', "<SID>Again('Edge(0)', 'dl')")
+call s:Map('n', 'map <silent> <expr>', 'X', "<SID>Again('Edge(0)', 'dh')")
+call s:Map('n', 'map <silent> <expr>', 's', "<SID>Again('Edge(0)', 'cl')")
 call s:Map('n', 'map <silent> <expr>', 'r', '<SID>Replace()')
 call s:Map('n', 'noremap <silent> <expr>', 'a', "<SID>Again('Edge(2)', 'a')")
 call s:Map('n', 'noremap <silent> <expr>', 'i', "<SID>Again('Edge(0)', 'i')")
