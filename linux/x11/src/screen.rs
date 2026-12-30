@@ -108,6 +108,7 @@ pub struct Screen {
     typed: Typed,
     dirty: bool,
     visible: bool,
+    shown: Vec<String>,
     orders: HashMap<u8, Order>,
     cells: Vec<String>,
     unit: Unit,
@@ -269,6 +270,7 @@ impl Screen {
             typed: Typed::default(),
             dirty: false,
             visible: false,
+            shown: Vec::new(),
             orders: HashMap::new(),
             cells: cells
                 .split(',')
@@ -622,7 +624,10 @@ impl Screen {
                     }
                 }
             }
-            Event::Expose(_) if self.visible => self.dirty = true,
+            Event::Expose(e) if self.visible && e.count == 0 => {
+                let shown = self.shown.clone();
+                self.show(&shown)?;
+            }
             Event::ClientMessage(e) if e.type_ == self.wake_atom => {
                 while let Ok(request) = self.requests.try_recv() {
                     let said = self.obey(&request.order);
@@ -743,6 +748,7 @@ impl Screen {
     }
 
     fn show(&mut self, words: &[String]) -> Res<()> {
+        self.shown = words.to_vec();
         if words.is_empty() || self.typed.text().is_empty() {
             if self.visible {
                 self.conn.unmap_window(self.window)?;

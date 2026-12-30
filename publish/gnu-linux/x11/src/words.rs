@@ -42,6 +42,7 @@ const SHOWN: usize = 9;
 pub struct Words {
     engine: Engine,
     text: String,
+    followed: bool,
     pub shown: Vec<String>,
     pub offering: bool,
 }
@@ -103,12 +104,18 @@ impl Words {
         Ok(Self {
             engine,
             text: String::new(),
+            followed: false,
             shown: Vec::new(),
             offering: false,
         })
     }
 
     pub fn follow(&mut self, text: &str) {
+        if self.followed && self.text == text {
+            self.show();
+            return;
+        }
+        self.followed = true;
         self.text = text.to_string();
         self.engine.handle_event(Event::Context {
             field: FieldInfo::default(),
@@ -137,6 +144,7 @@ impl Words {
                 _ => {}
             }
         }
+        self.followed = self.text == old;
         self.show();
         self.text != old
     }

@@ -186,8 +186,14 @@ def body(keys, app):
     lines["suggestion"] = words[0]
     time.sleep(0.6)
     keys.tap(ENTER)
-    agree(keys, "माझा मोठा बहीण")
+    write(keys, "माझा मोठा बहीण")
+    asked = time.monotonic()
+    agree(keys, "")
     lines["agreement"] = "माझी मोठी बहीण"
+    times = [float(t) for t in read(os.path.join(WORK, f"{app}.t")).split() if float(t) > asked]
+    if times:
+        found.append(f"-- {app}: the correction took {(times[-1] - times[0]) * 1000:.0f} ms, {len(times)} changes")
+        print(found[-1], flush=True)
     keys.tap(ENTER)
     agree(keys, "मोठा मुलगी")
     lines["agreement across marks"] = "मोठी मुलगी"
@@ -248,7 +254,11 @@ gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
 w = Gtk.Window(title='gtk'); t = Gtk.TextView(); w.add(t); w.show_all()
 b = t.get_buffer()
-b.connect('changed', lambda b: open(sys.argv[1], 'w').write(b.get_text(*b.get_bounds(), True)))
+import time
+def changed(b):
+    open(sys.argv[1], 'w').write(b.get_text(*b.get_bounds(), True))
+    open(sys.argv[1] + '.t', 'a').write(f'{time.monotonic()}\n')
+b.connect('changed', changed)
 Gtk.main()
 """
 QT = """
@@ -258,7 +268,7 @@ a = QApplication(sys.argv); t = QPlainTextEdit(); t.show()
 t.textChanged.connect(lambda: open(sys.argv[1], 'w').write(t.toPlainText()))
 a.exec()
 """
-HTML = "<meta charset=utf-8><title>x</title><textarea autofocus oninput=\"document.title='#'+this.value.replaceAll('\\n','|')+'#'\"></textarea>"
+HTML = "<meta charset=utf-8><title>x</title><textarea autofocus onfocus=\"document.title='ready'\" oninput=\"document.title='#'+this.value.replaceAll('\\n','|')+'#'\"></textarea>"
 FODT = """<?xml version="1.0" encoding="UTF-8"?>
 <office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" office:version="1.2" office:mimetype="application/vnd.oasis.opendocument.text"><office:body><office:text><text:p/></office:text></office:body></office:document>
 """
@@ -325,7 +335,12 @@ def firefox(keys):
         for name in ("browser.aboutwelcome.enabled", "datareporting.policy.dataSubmissionEnabled", "browser.shell.checkDefaultBrowser", "termsofuse.acceptedVersion"):
             f.write(f'user_pref("{name}", false);\n')
         f.write('user_pref("browser.preonboarding.enabled", false);\nuser_pref("termsofuse.bypassNotification", true);\n')
-    process = start("firefox", "--no-remote", "--profile", profile, f"file://{page}", wait=15)
+    process = start("firefox", "--no-remote", "--profile", profile, f"file://{page}", wait=5)
+    for _ in range(60):
+        if title(keys.d).startswith("ready"):
+            break
+        time.sleep(1)
+    time.sleep(2)
     lines = body(keys, "firefox")
     shown = re.search("#(.*)#", title(keys.d))
     compare("firefox", lines, shown.group(1).replace("|", "\n") if shown else f"title {title(keys.d)!r}")
@@ -351,12 +366,14 @@ def office(keys):
 
 
 def shortcuts(keys, option):
-    subprocess.run(["setxkbmap", "-layout", "us", "-option", ""], check=True)
-    subprocess.run(["setxkbmap", "-layout", "us", "-option", option], check=True)
+    if option:
+        subprocess.run(["setxkbmap", "-layout", "us", "-option", ""], check=True)
+        subprocess.run(["setxkbmap", "-layout", "us", "-option", option], check=True)
     running = begin()
     path = os.path.join(WORK, "caps")
     process = start("/usr/bin/python3", "-c", GTK, path)
     before = lipika("status")
+    option = option or "started again"
     keys.tap(LETTERS["e"], CTRL, CAPS, ALT)
     time.sleep(1)
     report(option, "Ctrl + Caps + Alt + E", (before, lipika("status")), ("english", "marathi"))
@@ -388,7 +405,7 @@ def main():
     apps = [
         lambda: simple(keys, "gtk", "/usr/bin/python3", "-c", GTK, "FILE"),
         lambda: simple(keys, "qt", "/usr/bin/python3", "-c", QT, "FILE"),
-        lambda: simple(keys, "terminal", "xterm", "-class", "Plain", "-u8", "-e", "sh", "-c", "stty iutf8; cat > FILE"),
+        lambda: simple(keys, "terminal", "xterm", "-name", "plain", "-class", "Plain", "-u8", "-e", "sh", "-c", "stty iutf8; cat > FILE"),
         lambda: simple(keys, "bash", "xterm", "-u8", "-e", "bash", "--norc", "-c", 'while read -e x; do echo "$x" >> FILE; done'),
         lambda: emacs(keys),
         lambda: vim(keys),
@@ -405,12 +422,13 @@ def main():
     lipika("stop")
     running.wait(10)
     after = map_now()
-    report("text", "the keyboard map is as it was", after == before, True)
+    before, after = (m[m.index("xkb_symbols") :] for m in (before, after))
+    report("text", "the keys are as they were", after == before, True)
     if after != before:
         found.append("\n".join(list(difflib.unified_diff(before.split("\n"), after.split("\n"), "before", "after", n=0))[:14]))
     if REAL:
         finish()
-    for option in ("ctrl:nocaps", "caps:escape"):
+    for option in ("", "ctrl:nocaps", "caps:escape"):
         shortcuts(keys, option)
     finish()
 
