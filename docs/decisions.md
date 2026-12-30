@@ -534,3 +534,12 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - Vim counts ् and ु with their letter but ी, ा as characters of their own, and splits conjuncts. With `lipika.vim`, its everyday commands take a letter with its signs, and a whole conjunct, as one. `linux/x11/letters.vim` holds the test cases, run by the job "Letters in Vim" before the long trial.
 - Off with `g:lipika_letters = 0`. It needs Vim 8.2.2617 or later, or Neovim; older ones keep Vim's own way.
 - Not covered: `R`, `~`, blockwise Visual mode, and other plugins' own motions.
+
+## First use on Xubuntu (30 Dec 2026)
+
+- Xfce claims each of its shortcuts together with Mod5 as well, so Ctrl + Caps + Esc opened its menu while Ctrl + Caps set Mod5. Ctrl + Caps now sets Mod3, which is normally unused. The workflow tests Xfce with Xubuntu's own settings.
+- Off and on (user): Ctrl + Caps + Esc and Ctrl + Caps + Enter, `lipika off` and `lipika on`. While off, lipika does not follow the keys.
+- The number pad works wherever the numbers do.
+- If another program replaces the keyboard table (settings, a new keyboard), lipika loads its own again.
+- The program is built on Ubuntu 22.04, since the newer one gave a warning about GLIBC_2.39 there.
+- Open: the very first key after a keyboard is used for the first time in a session can get lost (seen in CI, not every time).
