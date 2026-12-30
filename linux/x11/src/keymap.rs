@@ -80,6 +80,30 @@ pub fn physical(bytes: &[u8]) -> Result<Vec<Key>, String> {
         .collect())
 }
 
+pub fn latin(keys: &[Key]) -> Vec<(char, char)> {
+    const ROWS: [[&str; 2]; 4] = [
+        ["`1234567890-=", "~!@#$%^&*()_+"],
+        ["qwertyuiop[]\\", "QWERTYUIOP{}|"],
+        ["asdfghjkl;'", "ASDFGHJKL:\""],
+        ["zxcvbnm,./", "ZXCVBNM<>?"],
+    ];
+    let mut out = Vec::new();
+    for (names, sides) in key_names().iter().zip(ROWS) {
+        for (side, letters) in sides.iter().enumerate() {
+            for (name, letter) in names.iter().zip(letters.chars()) {
+                let text = keys
+                    .iter()
+                    .find(|k| k.name == *name)
+                    .and_then(|k| single(&k.texts[side]));
+                if let Some(c) = text.filter(|c| !c.is_ascii()) {
+                    out.push((c, letter));
+                }
+            }
+        }
+    }
+    out
+}
+
 pub fn single(text: &str) -> Option<char> {
     let mut chars = text.chars();
     let first = chars.next()?;

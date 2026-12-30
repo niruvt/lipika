@@ -53,7 +53,48 @@ tar -xzf lipika-gnu-linux.tar.gz
 
 **[lipika on GNU/Linux](https://lipika-keyboard.github.io/gnu-linux/)** explains the installation step by step, the keys and how to remove it.
 
-## What it does
+## X11
+
+A new version for X11 needs neither IBus nor Fcitx5. **This is its first trial:** CI types with it in eight programs, but nobody has used it on a real desktop yet. It does not learn your words, and its shortcuts can't be changed yet.
+
+It needs `xkbcomp`, which X11 desktops usually have. Download [`lipika-x11.tar.gz`](https://github.com/lipika-keyboard/gnu-linux/releases/download/x11-latest/lipika-x11.tar.gz), then:
+
+```sh
+cd ~/Downloads
+tar -xzf lipika-x11.tar.gz
+./lipika-x11/install marathi hindi english
+```
+
+Hold the first keys in this order: Ctrl, then Caps Lock.
+
+| Keys | What they do |
+|---|---|
+| Ctrl + Caps + Alt + E | English, and back |
+| Ctrl + Caps + Alt + Space | The next language |
+| Ctrl + Caps + Alt + 1 to 9 | Take that word |
+| Ctrl + Caps + Alt + A | Make the words agree. Press it twice to change them all. |
+| Ctrl + Caps + a key | The third level, such as ₹ on 4 |
+
+`lipika next`, `english`, `agree`, `pick 1`, `words`, `status` and `stop` do the same from a script or an i3 shortcut.
+
+**Emacs.** Ctrl and Alt combinations work while an Indian language is on. For keys such as `C-x o`, `M-x` and Dired's single letters, add this to your init file:
+
+```elisp
+(load "~/.local/share/lipika-x11/lipika.el")
+(setq lipika-languages '("marathi" "hindi"))
+(lipika-setup)
+```
+
+**Vim.** For Normal mode and `:` commands, add this to your `.vimrc`:
+
+```vim
+let g:lipika_languages = ['marathi', 'hindi']
+source ~/.local/share/lipika-x11/lipika.vim
+```
+
+If your keys ever stay wrong, `setxkbmap us` (or your own layout) puts them right. To remove lipika, run `~/.local/share/lipika-x11/install --remove`.
+
+## What the IBus and Fcitx5 version does
 
 - Enhanced InScript with all four layers, including the letters on the right Alt key.
 - Vowel signs with the arrow keys, for those who don't know their keys yet.
@@ -91,6 +132,7 @@ bash package.sh ../packs/packs "$library" build/fcitx5/lipika.so build/lipika-gn
 | `smoke.py` | Tests the typing without a desktop |
 | `desktop-test.sh`, `desktop-test.py` | Install, type through IBus and Fcitx5, and remove |
 | `docs/` | The guide |
+| `x11/` | The version for X11, in Rust |
 | `xkb-export.py` | Writes a layout as a plain XKB symbols file |
 
 CI runs the tests on every change and every week, and replaces the test build when they pass.

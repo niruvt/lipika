@@ -63,6 +63,7 @@ const SPACE: u32 = 0x20;
 const NUM: u16 = 16;
 const MARGIN: i32 = 44;
 const PAUSE: Duration = Duration::from_millis(80);
+const LETTERS: [&str; 4] = ["emacs", "emacs-nox", "emacsclient", "cat"];
 const CELLS: &str = "xterm,uxterm,urxvt,rxvt,st,st-256color,alacritty,kitty,konsole,terminator,tilix,sakura,termite,gnome-terminal-server,gnome-terminal,xfce4-terminal,lxterminal,mate-terminal,terminology,org.wezfurlong.wezterm,ghostty,gvim";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -85,6 +86,7 @@ pub struct Screen {
     gc: Gcontext,
     active_atom: Atom,
     wake_atom: Atom,
+    pid_atom: Atom,
     requests: Receiver<Request>,
     original: String,
     folder: PathBuf,
@@ -115,6 +117,7 @@ pub struct Screen {
     cells: Vec<String>,
     unit: Unit,
     pause: bool,
+    class: String,
     active: Window,
     held: Vec<u16>,
     owed: HashSet<u8>,
@@ -162,6 +165,46 @@ fn upload(display: &str, map: &str) -> Res<()> {
         return Err(format!("xkbcomp refused the keyboard map: {text}").into());
     }
     Ok(())
+}
+
+fn foreground(terminal: u32) -> Option<String> {
+    let mut parents = HashMap::new();
+    let mut leaders = Vec::new();
+    for entry in std::fs::read_dir("/proc").ok()?.flatten() {
+        let Some(pid) = entry.file_name().to_str().and_then(|n| n.parse().ok()) else {
+            continue;
+        };
+        let Ok(stat) = std::fs::read_to_string(entry.path().join("stat")) else {
+            continue;
+        };
+        let (Some(open), Some(close)) = (stat.find('('), stat.rfind(')')) else {
+            continue;
+        };
+        let rest: Vec<i64> = stat[close + 1..]
+            .split_whitespace()
+            .skip(1)
+            .take(5)
+            .filter_map(|n| n.parse().ok())
+            .collect();
+        if let [parent, _, _, tty, leader] = rest[..] {
+            parents.insert(pid, u32::try_from(parent).unwrap_or(0));
+            if tty != 0 && leader == i64::from(pid) {
+                leaders.push((pid, stat[open + 1..close].to_string()));
+            }
+        }
+    }
+    let inside = |mut pid: u32| {
+        while let Some(parent) = parents.get(&pid) {
+            if *parent == terminal {
+                return true;
+            }
+            pid = *parent;
+        }
+        false
+    };
+    let mut found = leaders.into_iter().filter(|(pid, _)| inside(*pid));
+    let first = found.next()?;
+    found.next().is_none().then_some(first.1)
 }
 
 fn display() -> String {
@@ -214,6 +257,7 @@ impl Screen {
             .intern_atom(false, b"_NET_ACTIVE_WINDOW")?
             .reply()?
             .atom;
+        let pid_atom = conn.intern_atom(false, b"_NET_WM_PID")?.reply()?.atom;
         let wake_atom = conn.intern_atom(false, b"_LIPIKA_WAKE")?.reply()?.atom;
         conn.change_window_attributes(
             root,
@@ -249,6 +293,7 @@ impl Screen {
             gc,
             active_atom,
             wake_atom,
+            pid_atom,
             requests,
             original: dump(&display())?,
             folder: folder.to_path_buf(),
@@ -283,6 +328,7 @@ impl Screen {
                 .collect(),
             unit: Unit::Letter,
             pause: false,
+            class: String::new(),
             active: NONE,
             held: Vec::new(),
             owed: HashSet::new(),
@@ -559,6 +605,11 @@ impl Screen {
 
     pub fn run(&mut self) -> Res<()> {
         println!("lipika is ready");
+        let done = self.listen();
+        self.restore().and(done)
+    }
+
+    fn listen(&mut self) -> Res<()> {
         while !self.stop {
             self.conn.flush()?;
             let mut next = Some(self.conn.wait_for_event()?);
@@ -570,7 +621,7 @@ impl Screen {
                 self.refresh()?;
             }
         }
-        self.restore()
+        Ok(())
     }
 
     fn restore(&self) -> Res<()> {
@@ -619,10 +670,9 @@ impl Screen {
                 if active != self.active {
                     self.active = active;
                     self.forget();
-                    let class = self.class_here().unwrap_or_default();
-                    let cell = class.split('\0').any(|c| self.cells.iter().any(|w| w == c));
-                    self.unit = if cell { Unit::Cell } else { Unit::Letter };
-                    self.pause = class.contains("office");
+                    self.class = self.class_here().unwrap_or_default();
+                    self.pause = self.class.contains("office");
+                    self.unit = self.unit_here();
                 }
             }
             Event::KeyPress(e) => {
@@ -682,6 +732,31 @@ impl Screen {
         Some(String::from_utf8_lossy(&class).to_lowercase())
     }
 
+    fn unit_here(&self) -> Unit {
+        let terminal = self
+            .class
+            .split('\0')
+            .any(|c| self.cells.iter().any(|w| w == c));
+        if !terminal {
+            return Unit::Letter;
+        }
+        match self.owner().and_then(foreground) {
+            Some(program) if LETTERS.iter().any(|l| program.starts_with(l)) => Unit::Letter,
+            _ => Unit::Cell,
+        }
+    }
+
+    fn owner(&self) -> Option<u32> {
+        let window = self.active_window()?;
+        self.conn
+            .get_property(false, window, self.pid_atom, AtomEnum::CARDINAL, 0, 1)
+            .ok()?
+            .reply()
+            .ok()?
+            .value32()?
+            .next()
+    }
+
     fn forget(&mut self) {
         self.typed.clear();
         self.dirty = true;
@@ -724,6 +799,7 @@ impl Screen {
         }
         let sym = self.sym(code, level);
         if sym == BACKSPACE || self.sym(code, 0) == BACKSPACE {
+            self.unit = self.unit_here();
             self.typed.erase(self.unit);
         } else if let Some(c) = character(sym) {
             self.typed.push(&c.to_string());
@@ -867,6 +943,7 @@ impl Screen {
                 };
                 self.change_language(to)
             }
+            Order::Language(id) if id == "english" => self.change_language(None),
             Order::Language(id) => {
                 let at = self
                     .languages
@@ -908,10 +985,18 @@ impl Screen {
     }
 
     fn change_language(&mut self, to: Option<usize>) -> Res<String> {
+        if to == self.current {
+            return Ok(self.status());
+        }
+        let mut waiting = Vec::new();
         self.hold_all()?;
-        self.wait_for_release(&mut Vec::new())?;
+        self.wait_for_release(&mut waiting)?;
+        let done = self.switch(to);
         self.conn.ungrab_keyboard(CURRENT_TIME)?;
-        self.switch(to)?;
+        done?;
+        for code in waiting {
+            self.tap(code)?;
+        }
         Ok(self.status())
     }
 
@@ -1004,6 +1089,7 @@ impl Screen {
     }
 
     fn correct(&mut self, new: &str) -> Res<String> {
+        self.unit = self.unit_here();
         let plan = change(self.typed.text(), new, self.unit);
         let mut steps = Vec::new();
         for c in plan.write.chars() {

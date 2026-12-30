@@ -309,6 +309,96 @@ def emacs(keys):
     time.sleep(0.5)
 
 
+CHORDS = "(progn (setq quit-flag nil) (while t (let ((e (let ((inhibit-quit t)) (read-event)))) (setq quit-flag nil) (write-region (concat (single-key-description e) \"\\n\") nil \"FILE\" t 1))))"
+
+
+def chords(keys):
+    seen = []
+    for language in ("english", "marathi"):
+        path = os.path.join(WORK, f"chords-{language}")
+        lipika("language", language)
+        process = start("emacs", "-Q", "--eval", CHORDS.replace("FILE", path), wait=5)
+        for held in ((CTRL,), (ALT,), (CTRL, ALT), (CTRL, SHIFT), (ALT, SHIFT), (CTRL, ALT, SHIFT)):
+            for code in [c for row in ROWS for c in row]:
+                keys.tap(code, *held)
+        time.sleep(1)
+        process.kill()
+        seen.append(read(path).split("\n"))
+        time.sleep(0.5)
+    same = sum(a == b for a, b in zip(*seen))
+    different = [(a, b) for a, b in zip(*seen) if a != b][:8]
+    report("emacs", "every Ctrl and Alt combination is the same in Marathi", (same, different), (6 * 47 + 1, []))
+
+
+def save(keys, path):
+    keys.tap(LETTERS["x"], CTRL)
+    keys.tap(LETTERS["s"], CTRL)
+    time.sleep(1)
+    return read(path).rstrip("\n")
+
+
+def spell(keys, text):
+    for c in text:
+        keys.tap(20 if c == "-" else LETTERS[c])
+
+
+def emacs_file(keys):
+    path = os.path.join(WORK, "lisp.txt")
+    lisp = f'(progn (setq make-backup-files nil auto-save-default nil lipika-program "{LIPIKA}") (lipika-setup))'
+    process = start("emacs", "-Q", "-l", os.path.join(HERE, "lipika.el"), "--eval", lisp, path, wait=6)
+    lipika("language", "marathi")
+    write(keys, "मराठी")
+    keys.tap(LETTERS["x"], ALT)
+    spell(keys, "kill-whole-line")
+    keys.tap(ENTER)
+    write(keys, "कखग")
+    report("emacs with lipika.el", "M-x while Marathi is on", save(keys, path), "कखग")
+    keys.tap(LETTERS["x"], CTRL)
+    keys.tap(LETTERS["h"])
+    keys.tap(LETTERS["w"], CTRL)
+    write(keys, "घ")
+    report("emacs with lipika.el", "C-x h while Marathi is on", save(keys, path), "घ")
+    keys.tap(ENTER)
+    write(keys, "क")
+    keys.tap(LETTERS["s"], CTRL)
+    write(keys, "घ")
+    keys.tap(ENTER)
+    write(keys, "ग")
+    report("emacs with lipika.el", "searching for Marathi", save(keys, path), "घ\nकग")
+    process.kill()
+    time.sleep(0.5)
+
+
+def emacs_terminal(keys):
+    path = os.path.join(WORK, "nw.txt")
+    process = start("xterm", "-u8", "-e", "emacs", "-Q", "-nw", "--eval", "(setq make-backup-files nil auto-save-default nil)", path, wait=6)
+    lipika("language", "marathi")
+    agree(keys, "मोठा मुलगी")
+    report("emacs in a terminal", "agreement across marks", save(keys, path), "मोठी मुलगी")
+    process.kill()
+    time.sleep(0.5)
+
+
+def vim_file(keys):
+    path = os.path.join(WORK, "plugin.txt")
+    process = start("xterm", "-u8", "-e", "vim", "-u", "NONE", "-N", "--cmd", "set enc=utf-8", "-S", os.path.join(HERE, "lipika.vim"), path, wait=4)
+    lipika("language", "marathi")
+    keys.tap(LETTERS["i"])
+    write(keys, "मराठी कखग")
+    keys.tap(ESC)
+    keys.tap(19)
+    keys.tap(LETTERS["x"])
+    keys.tap(LETTERS[";"], SHIFT)
+    time.sleep(0.3)
+    keys.tap(LETTERS["w"])
+    keys.tap(ENTER)
+    time.sleep(1)
+    report("vim with lipika.vim", "0, x and :w while Marathi is on", read(path).rstrip("\n"), "राठी कखग")
+    report("vim with lipika.vim", "Marathi is on again", lipika("status"), "marathi")
+    process.kill()
+    time.sleep(0.5)
+
+
 def vim(keys):
     path = os.path.join(WORK, "vim.txt")
     process = start("xterm", "-u8", "-class", "XTerm", "-e", "vim", "-u", "NONE", "-N", "--cmd", "set enc=utf-8", path, wait=3)
@@ -399,6 +489,7 @@ def begin():
 
 def main():
     os.environ["LIPIKA_DATA"] = DATA
+    os.environ["PATH"] = os.path.dirname(LIPIKA) + ":" + os.environ["PATH"]
     report("text", "agree from standard input", lipika("agree", "marathi", stdin="माझा मोठा बहीण\n"), "माझी मोठी बहीण")
     keys = Keys()
     before = map_now()
@@ -410,6 +501,7 @@ def main():
         lambda: simple(keys, "bash", "xterm", "-u8", "-e", "bash", "--norc", "-c", 'while read -e x; do echo "$x" >> FILE; done'),
         lambda: emacs(keys),
         lambda: vim(keys),
+        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_terminal(keys), lambda: vim_file(keys)]),
         lambda: firefox(keys),
         lambda: office(keys),
     ]

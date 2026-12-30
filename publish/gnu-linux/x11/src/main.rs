@@ -62,7 +62,8 @@ pub struct Request {
 const USAGE: &str = "usage: lipika run LANGUAGE...
        lipika next | english | language NAME | agree | pick NUMBER
        lipika words | status | typed | stop
-       lipika agree LANGUAGE < text";
+       lipika agree LANGUAGE < text
+       lipika keys LANGUAGE";
 
 fn order(words: &[&str]) -> Option<Order> {
     Some(match words {
@@ -88,7 +89,9 @@ fn data() -> Result<PathBuf, String> {
     if let Some(folder) = env::var_os("LIPIKA_DATA") {
         return Ok(folder.into());
     }
-    let program = env::current_exe().map_err(|e| e.to_string())?;
+    let program = env::current_exe()
+        .and_then(fs::canonicalize)
+        .map_err(|e| e.to_string())?;
     Ok(program.with_file_name("data"))
 }
 
@@ -167,12 +170,26 @@ fn agree(language: &str) -> Result<String, String> {
     })
 }
 
+fn keys(language: &str) -> Result<String, String> {
+    let folder = data()?.join(language);
+    let Some(file) = words::info(&folder)?.physical_file else {
+        return Ok(String::new());
+    };
+    let keys = keymap::physical(&words::read(&folder, &file)?)?;
+    let lines: Vec<String> = keymap::latin(&keys)
+        .into_iter()
+        .map(|(c, letter)| format!("{letter}\t{c}"))
+        .collect();
+    Ok(lines.join("\n"))
+}
+
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let said = match words.as_slice() {
         ["run", first, ..] if !first.is_empty() => run(&args[1..]).map(|()| String::new()),
         ["agree", language] => agree(language),
+        ["keys", language] => keys(language),
         other if order(other).is_some() => ask(&other.join(" ")),
         _ => Err(USAGE.into()),
     };

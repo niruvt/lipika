@@ -39,7 +39,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: x11-${{ github.ref }}
@@ -52,7 +52,7 @@ jobs:
   trial:
     name: Trial
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
     defaults:
       run:
         shell: bash
@@ -112,6 +112,11 @@ jobs:
             cargo clippy --locked --all-targets -- -D warnings
             cargo test --locked
             cargo build --locked --release
+            newest="$(objdump -T target/release/lipika | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -n 1)"
+            echo "needs $newest"
+            [ "$(printf 'GLIBC_2.35\n%s\n' "$newest" | sort -V | tail -n 1)" = GLIBC_2.35 ]
+            bash package.sh "$PACKS" target/release/lipika "$RUNNER_TEMP/lipika-x11"
+            tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/lipika-x11.tar.gz" lipika-x11
           } 2>&1 | tee "$RUNNER_TEMP/build.log"
 
       - name: Type in every program
@@ -140,15 +145,57 @@ jobs:
               /usr/bin/python3 x11/trial.py "$PWD/x11/target/release/lipika" "$PACKS" --real'
           } 2>&1 | tee "$RUNNER_TEMP/real.log"
 
+      - name: Install and remove as an ordinary user
+        id: install
+        run: |
+          {
+            export HOME="$(mktemp -d)" XDG_RUNTIME_DIR="$RUNNER_TEMP/run"
+            unset XDG_DATA_HOME XDG_CONFIG_HOME
+            xvfb-run -a -s "-screen 0 1280x800x24" bash -euc '
+              "$RUNNER_TEMP/lipika-x11/install" marathi hindi english
+              [ "$("$HOME/.local/bin/lipika" status)" = english ]
+              [ "$("$HOME/.local/bin/lipika" language marathi)" = marathi ]
+              "$RUNNER_TEMP/lipika-x11/install" marathi
+              "$HOME/.local/share/lipika-x11/install" --remove
+              sleep 2'
+            left="$(find "$HOME" -iname '*lipika*')"
+            [ -z "$left" ] || { echo "left behind: $left"; exit 1; }
+            ! pgrep -x lipika
+            echo "installed, started and removed without sudo"
+          } 2>&1 | tee "$RUNNER_TEMP/install.log"
+
+      - name: The core has passed its tests
+        id: core
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/core-passed.sh "$CORE_COMMIT"
+
+      - name: Release
+        id: release
+        if: github.repository == 'lipika-keyboard/gnu-linux' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            title="lipika for X11, first trial"
+            notes="Built from ${GITHUB_SHA:0:7} with core ${CORE_COMMIT:0:7} for x86_64 computers with GNU/Linux and X11. It needs neither IBus nor Fcitx5, and no administrator rights. How to try it: https://github.com/lipika-keyboard/gnu-linux#x11"
+            gh release view x11-latest > /dev/null 2>&1 \
+              || gh release create x11-latest --title "$title" --notes "$notes" --target "$GITHUB_SHA" --prerelease
+            gh release upload x11-latest "$RUNNER_TEMP/lipika-x11.tar.gz" --clobber
+            gh release edit x11-latest --title "$title" --notes "$notes" --prerelease
+          } 2>&1 | tee "$RUNNER_TEMP/release.log"
+
       - name: Failure summary
         if: failure()
         env:
           LOG_DIR: ${{ runner.temp }}
-          STEPS: "checkout:Check-out packs:Packs deps:Tools build:Build trial:Trial real:Real"
+          STEPS: "checkout:Check-out packs:Packs deps:Tools build:Build trial:Trial real:Real install:Install release:Release"
           OUTCOME_CHECKOUT: ${{ steps.checkout.outcome }}
           OUTCOME_PACKS: ${{ steps.packs.outcome }}
           OUTCOME_DEPS: ${{ steps.deps.outcome }}
           OUTCOME_BUILD: ${{ steps.build.outcome }}
           OUTCOME_TRIAL: ${{ steps.trial.outcome }}
           OUTCOME_REAL: ${{ steps.real.outcome }}
+          OUTCOME_INSTALL: ${{ steps.install.outcome }}
+          OUTCOME_RELEASE: ${{ steps.release.outcome }}
         run: bash .github/scripts/failure-summary.sh

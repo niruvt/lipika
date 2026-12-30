@@ -99,7 +99,7 @@ Until the user says otherwise, Claude finds and fetches everything it can and sh
 
 ## One rule for all languages (user, 30 Dec 2026)
 
-**No language is an exception, English included.** Whatever the user decides applies to every language alike, in every app: defaults, suggestions, agreement, learning, shortcuts. Never add a special case for one language on your own. Where a feature may be unwanted, the user can switch it off for each language separately; that is the only distinction. Data that a language does not have (such as agreement rules) is not an exception.
+**No language is an exception, English included, unless the user explicitly asks for one.** Whatever the user decides applies to every language alike, in every app: defaults, suggestions, agreement, learning, shortcuts. Never add a special case for one language on your own. Where a feature may be unwanted, the user can switch it off for each language separately; that is the only distinction. Data that a language does not have (such as agreement rules) is not an exception.
 
 ## Names users see (user, 30 Dec 2026)
 
