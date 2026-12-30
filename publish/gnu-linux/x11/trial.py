@@ -364,30 +364,24 @@ def probes(keys):
         time.sleep(0.8)
         keys.tap(ENTER)
 
-    for gap in (0, 0.002, 0.01):
+    word = [27, SPACE, 54, 42, 57, 31, 27]
+    for erase, wait, gap in ((8, 0, 0), (8, 0.05, 0), (8, 0, 0.005), (0, 0, 0), (1, 0, 0)):
         write(keys, "मोठा मुलगी")
         time.sleep(0.4)
-        burst(keys, BACK, 8, gap)
-        end()
-    root = keys.d.screen().root
-    for wait in (0, 0.05):
-        write(keys, "मोठा मुलगी")
-        time.sleep(0.4)
-        root.grab_keyboard(False, X.GrabModeAsync, X.GrabModeAsync, X.CurrentTime)
-        keys.d.sync()
-        time.sleep(0.02)
-        keys.d.ungrab_keyboard(X.CurrentTime)
-        keys.d.sync()
+        burst(keys, BACK, erase, gap)
         time.sleep(wait)
-        burst(keys, BACK, 8, 0)
+        for code in word:
+            burst(keys, code, 1, gap)
         end()
-    write(keys, "मोठा मुलगी")
-    time.sleep(0.4)
-    lipika("agree")
-    lipika("agree")
-    time.sleep(0.5)
-    write(keys, "ख")
-    end()
+    for wait in (0.05, 1):
+        write(keys, "मोठा मुलगी")
+        time.sleep(0.4)
+        lipika("agree")
+        time.sleep(wait)
+        said = lipika("agree")
+        time.sleep(0.5)
+        found.append(f"-- agree said {said!r}, typed {lipika('typed')!r}, title {title(keys.d)!r}")
+        end()
 
 
 def office(keys):
