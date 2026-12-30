@@ -74,8 +74,10 @@ let s:cases = [
       \ ['éàz', 1, 'x', 'àz'],
       \ ]
 let s:out = []
+call writefile([], $LIPIKA_OUT)
 let s:bad = 0
 for [s:line, s:column, s:keys, s:wanted] in s:cases
+  call writefile(['FAILED: stopped at ' . strtrans(s:keys) . ' on ' . s:line], $LIPIKA_OUT)
   enew!
   call setline(1, s:line)
   call cursor(1, s:column)

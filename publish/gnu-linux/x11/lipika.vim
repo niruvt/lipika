@@ -193,7 +193,7 @@ function! s:Find(char) abort
   let from = getpos('.')
   execute 'normal!' v:count1 . 'f' . nr2char(a:char)
   if getpos('.') == from
-    call feedkeys("\<Esc>", 'nx')
+    throw 'lipika: ' . nr2char(a:char) . ' is not on this line'
   else
     call s:Edge(2)
   endif
@@ -201,7 +201,11 @@ endfunction
 
 function! s:FindKeys() abort
   let char = getcharstr()
-  return char ==# "\<Esc>" ? "\<Esc>" : "v\<Cmd>call " . s:name . 'Find(' . char2nr(char) . ")\<CR>"
+  let rest = split(strpart(getline('.'), col('.') - 1), '\zs')[1:]
+  if count(rest, char) < v:count1
+    return "\<Esc>"
+  endif
+  return "v\<Cmd>call " . s:name . 'Find(' . char2nr(char) . ")\<CR>"
 endfunction
 
 function! s:Widen() abort
