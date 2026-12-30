@@ -116,7 +116,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | done |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences; on Linux: IBus engine, Fcitx5 add-on, XKB export | §5, §8, §13 | 10–16, 60 | done |
 | LX1 | Linux: install without sudo, agreement, learning, user guide (user, 30 Dec 2026) | "Linux without sudo" in `docs/decisions.md` | `linux/smoke.py`, `linux/desktop-test.sh`, `core/tests/lx1.rs` | done |
-| LX3 | lipika for X11 on its own, without IBus or Fcitx5 (see "Milestone LX3") | "Milestone LX3" below; §5 | listed there | todo |
+| LX3 | lipika for X11 on its own, without IBus or Fcitx5 (see "Milestone LX3") | "Milestone LX3" below; §5 | listed there | first step in progress |
 | E1 | Enhanced InScript (IS 16350) on physical keyboards: physical screens per level (see "Milestone E1") | §8.13 | 84 | done |
 
 ---
@@ -1088,8 +1088,8 @@ One Rust program, `lipika`, for X11 only. It needs neither IBus nor Fcitx5, nor 
    | Ctrl + Caps + Alt + 1 to 9 | take that word |
 
    The Alt layer belongs to lipika's actions alone, so no language, English included, can ever need the same keys. All of them can be changed or switched off. If XKB options already change a key that lipika wants, it says so and leaves them alone.
-6. **The list of words** has a fixed place at the bottom centre of the screen with the focus, above panels, and never takes the focus. In English it is off by default.
-7. **English:** nothing is shown or pressed unless the user asks. Agreement works there on request.
+6. **The list of words** has a fixed place at the bottom centre of the screen with the focus, above panels, and never takes the focus. It is on in every language and can be switched off for each.
+7. **One rule for all languages.** English gets the same list, agreement and learning as the others. lipika presses keys only when the user asks for a word or for agreement, or types a key that gives several letters.
 8. **Learning** is the frequency of dictionary words only, in every language, on by default; it changes the order of the suggestions. Unknown words, word pairs, times and programs are never saved. A setting turns it off and `lipika forget` deletes it.
 9. **Plain text interface.** Every action is a command (`lipika next`, `english`, `agree`, `pick 3`, `words`, `status`, `forget`, `stop`), printing plain lines. `lipika agree` corrects text from standard input to standard output, so Emacs and Vim can correct a buffer directly. The settings are one text file. The socket is open to the user alone.
 10. **Guide:** Emacs, Vim (English when leaving Insert mode, and back), i3, Xfce; Ctrl before Caps; tools such as keyd that change keys before X11 sees them.
@@ -1098,4 +1098,4 @@ One Rust program, `lipika`, for X11 only. It needs neither IBus nor Fcitx5, nor 
 
 **First step:** the XKB table with point 2, the conjunct keys, one suggestion and one agreement, tried in all those programs. It shows whether retyping is fast and reliable enough; if not, stop and report before building the rest.
 
-**New dependencies, need the user's approval:** `x11rb` (MIT or Apache-2.0) to speak to X11; Pango and Cairo (LGPL, system libraries) with their Rust bindings (MIT) to draw the list, since Indian scripts need shaping. `xkbcomp` loads the table; the X server already needs it.
+**New dependencies (approved by the user, 30 Dec 2026):** `x11rb` (MIT or Apache-2.0) to speak to X11; Pango and Cairo (LGPL, system libraries) with their Rust bindings (MIT) to draw the list, since Indian scripts need shaping. `xkbcomp` loads the table; the X server already needs it.

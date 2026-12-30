@@ -97,6 +97,10 @@ Until the user says otherwise, Claude finds and fetches everything it can and sh
 
 **No story docs (user decision, 25 Dec 2026).** `docs/code/` is removed; do not write or update story documentation.
 
+## One rule for all languages (user, 30 Dec 2026)
+
+**No language is an exception, English included.** Whatever the user decides applies to every language alike, in every app: defaults, suggestions, agreement, learning, shortcuts. Never add a special case for one language on your own. Where a feature may be unwanted, the user can switch it off for each language separately; that is the only distinction. Data that a language does not have (such as agreement rules) is not an exception.
+
 ## Names users see (user, 30 Dec 2026)
 
 **Write "GNU/Linux", never "Linux" alone, wherever a user can see it:** apps, the guide, READMEs, release titles and notes, store texts, issue forms. Where capitals or the slash are not allowed (file names, addresses, tags, package names), write `gnu-linux`. This holds in every language. Names of others stay as they are (IndLinux, `aarch64-linux-android`), and so do names inside the workshop, such as the folder `linux/`.

@@ -31,3 +31,6 @@
 /core/
 /build/
 __pycache__/
+
+/x11/target/
+/x11/rust-toolchain.toml

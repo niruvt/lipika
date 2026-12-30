@@ -33,7 +33,7 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**", ".github/workflows/pages.yml"]
+    paths-ignore: ["**.md", "docs/**", "x11/**", ".github/workflows/pages.yml", ".github/workflows/x11.yml"]
   workflow_dispatch:
   schedule:
     - cron: "17 4 * * 1"

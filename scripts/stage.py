@@ -139,6 +139,7 @@ TREES = {
         ("linux/desktop-test.sh", "desktop-test.sh"),
         ("linux/desktop-test.py", "desktop-test.py"),
         ("linux/xkb-export.py", "xkb-export.py"),
+        ("linux/x11", "x11"),
         ("stage/android/docs/style.css", "docs/style.css"),
         ("stage/android/docs/copy.js", "docs/copy.js"),
         ("stage/android/docs/fonts", "docs/fonts"),
@@ -151,6 +152,9 @@ TREES = {
 }
 LEFT_OUT = re.compile(r"(^|/)README\.md$")
 REWRITES = {
+    ("gnu-linux", "x11/Cargo.toml"): [
+        ('lipika-core = { path = "../../core" }', 'lipika-core = { path = "../core/core" }'),
+    ],
     ("builder", "wasm/Cargo.toml"): [
         ('lipika-core = { path = "../../core" }', 'lipika-core = { path = "../../core/core" }'),
     ],
