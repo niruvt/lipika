@@ -513,3 +513,11 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - Third level is Ctrl + Caps, lipika's actions are Ctrl + Caps + Alt.
 - On GNU/Linux lipika learns no new words, because a password field cannot be recognised reliably. It learns how often dictionary words are used, in all languages, on by default.
 - The list of words has a fixed place.
+
+## What the trial of LX3 showed (30 Dec 2026)
+
+- The first step passes in CI (`linux/x11/`, workflow `x11.yml` of gnu-linux): typing, suggestions and agreement in GTK, Qt, xterm, bash, Emacs, Vim, Firefox and LibreOffice under i3, on a virtual screen. With a simulated keyboard device, typing on during a correction was right 64 times out of 64. A correction took 9 ms in GTK. Not verified on a real desktop.
+- The X server refuses a keyboard table with fewer key types than the keys in use need. Each language's table is therefore loaded directly, and the user's own is restored in two steps. Two unused types stay behind until the X server ends.
+- bash and Vim erase a letter together with its nonspacing marks (् ु), but a spacing sign (ी) alone; other programs erase one character at a time. lipika goes by the window's class, so a bare `cat` in a known terminal, or Emacs inside one, may be corrected wrongly.
+- LibreOffice takes letters ahead of waiting Backspaces, so lipika waits 80 ms between the two there.
+- Not in the first step: learning, the settings file, changeable shortcuts, taking agreement back, the space after a taken word, keyboards plugged in later, installing, and the guide.
