@@ -41,11 +41,16 @@ if(NOT LIPIKA_LIBRARY)
   message(FATAL_ERROR "set LIPIKA_LIBRARY to liblipika_ffi.so")
 endif()
 
+set(LIPIKA_INCLUDE "" CACHE PATH "folder of the core's lipika.h")
+if(NOT LIPIKA_INCLUDE)
+  message(FATAL_ERROR "set LIPIKA_INCLUDE to the core's ffi/include")
+endif()
+
 add_library(lipika_ffi SHARED IMPORTED)
 set_target_properties(lipika_ffi PROPERTIES IMPORTED_LOCATION "${LIPIKA_LIBRARY}" IMPORTED_NO_SONAME TRUE)
 
 add_library(lipika MODULE lipika.cpp)
-target_include_directories(lipika PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../ffi/include")
+target_include_directories(lipika PRIVATE "${LIPIKA_INCLUDE}")
 target_compile_options(lipika PRIVATE -Wall -Wextra)
 target_link_libraries(lipika PRIVATE Fcitx5::Core lipika_ffi ${CMAKE_DL_LIBS})
 set_target_properties(lipika PROPERTIES PREFIX "" BUILD_WITH_INSTALL_RPATH TRUE INSTALL_RPATH "\$ORIGIN")

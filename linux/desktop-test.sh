@@ -30,7 +30,7 @@
 # License, version 3 or (at your option) any later version, as stated above.
 set -euo pipefail
 package="$1"
-root="$(cd "$(dirname "$0")/.." && pwd)"
+root="$(cd "$(dirname "$0")" && pwd)"
 physical="$2/marathi/imported/physical.toml"
 export HOME="$(mktemp -d)"
 report() {
@@ -53,7 +53,7 @@ mkdir -m 700 "$XDG_RUNTIME_DIR"
 ibus-daemon --daemonize --replace --panel disable --verbose > "$HOME/ibus.log" 2>&1
 sleep 2
 ibus list-engine | grep lipika
-/usr/bin/python3 "$root/linux/desktop-test.py" ibus "$physical" 2>&1 | tee "$HOME/typed.log" || report "$HOME/ibus.log"
+/usr/bin/python3 "$root/desktop-test.py" ibus "$physical" 2>&1 | tee "$HOME/typed.log" || report "$HOME/ibus.log"
 ls -l "$HOME/.local/state/lipika"
 ibus exit
 sleep 1
@@ -80,7 +80,7 @@ fcitx5 --verbose "default=4" > "$HOME/fcitx5.log" 2>&1 &
 fcitx=$!
 sleep 3
 grep -i lipika "$HOME/fcitx5.log" || true
-/usr/bin/python3 "$root/linux/desktop-test.py" fcitx "$physical" 2>&1 | tee "$HOME/typed.log" || { kill "$fcitx"; report "$HOME/fcitx5.log"; }
+/usr/bin/python3 "$root/desktop-test.py" fcitx "$physical" 2>&1 | tee "$HOME/typed.log" || { kill "$fcitx"; report "$HOME/fcitx5.log"; }
 kill "$fcitx"
 
 "$HOME/.local/share/lipika/install" --remove

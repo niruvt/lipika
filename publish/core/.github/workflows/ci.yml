@@ -210,7 +210,7 @@ jobs:
           client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: android,packs,ios
+          repositories: android,packs,ios,gnu-linux
 
       - name: Release a new version
         env:
@@ -249,5 +249,7 @@ jobs:
               -f event_type=core-release -f "client_payload[tag]=$tag"
             echo "sent core-release $tag to $owner/$repo"
           done
-          GH_TOKEN="$DISPATCH_TOKEN" gh api -X POST "repos/$owner/ios/dispatches" -f event_type=core-release -f "client_payload[tag]=$tag" \
-            && echo "sent core-release $tag to $owner/ios" || echo "could not tell $owner/ios"
+          for repo in ios gnu-linux; do
+            GH_TOKEN="$DISPATCH_TOKEN" gh api -X POST "repos/$owner/$repo/dispatches" -f event_type=core-release -f "client_payload[tag]=$tag" \
+              && echo "sent core-release $tag to $owner/$repo" || echo "could not tell $owner/$repo"
+          done

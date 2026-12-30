@@ -102,7 +102,7 @@ def symbols(layout, folder):
         raise SystemExit(f"xkb-export: layout {ident} has no [physical] table with source \"map\" or \"screens\"")
     name = layout["layout"].get("name", ident).replace('"', "")
     lines = [
-        f"// XKB symbols for the lipika layout {ident}, written by linux/xkb-export.py",
+        f"// XKB symbols for the lipika layout {ident}, written by xkb-export.py",
         "default partial alphanumeric_keys",
         f'xkb_symbols "lipika-{ident}" {{',
         '    include "us(basic)"',

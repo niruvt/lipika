@@ -29,16 +29,16 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 set -euo pipefail
-root="$(cd "$(dirname "$0")/.." && pwd)"
+root="$(cd "$(dirname "$0")" && pwd)"
 packs="$1"
 library="$2"
 fcitx="$3"
 out="$4"
 rm -rf "$out"
 mkdir -p "$out/lipika/data"
-install -m 755 "$root/linux/install" "$out/install"
-install -m 644 "$root/linux/version" "$root/COPYING" "$root/linux/ibus/lipika.xml" "$root/linux/fcitx5/lipika-addon.conf" "$out/"
-install -m 644 "$root"/linux/ibus/*.py "$out/lipika/"
+install -m 755 "$root/install" "$out/install"
+install -m 644 "$root/version" "$root/COPYING" "$root/ibus/lipika.xml" "$root/fcitx5/lipika-addon.conf" "$out/"
+install -m 644 "$root"/ibus/*.py "$out/lipika/"
 install -m 755 "$library" "$out/lipika/liblipika_ffi.so"
 install -m 755 "$fcitx" "$out/lipika/lipika.so"
 for pack in asomiya bangla english gujarati hindi kannada malayalam marathi odia punjabi sanskrit tamil telugu; do

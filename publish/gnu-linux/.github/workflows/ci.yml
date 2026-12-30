@@ -28,19 +28,17 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-name: Linux
+name: CI
 
 on:
   push:
     branches: [main]
-    paths:
-      - "linux/**"
-      - "core/**"
-      - "ffi/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
-      - ".github/workflows/linux.yml"
+    paths-ignore: ["**.md"]
   workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * 1"
+  repository_dispatch:
+    types: [core-release]
 
 permissions:
   contents: write
@@ -76,20 +74,32 @@ jobs:
           git remote set-url origin "$url"
           echo "HEAD $(git rev-parse HEAD), pushed $GITHUB_SHA"
 
-      - name: Language packs
+      - name: Core and packs
         id: packs
-        run: bash .github/scripts/deps.sh 2>&1 | tee "$RUNNER_TEMP/packs.log"
+        run: |
+          {
+            git clone -q --depth 1 --branch "$(tr -d ' \n' < core-ref)" https://github.com/lipika-keyboard/core core
+            git clone -q --depth 1 https://github.com/lipika-keyboard/packs "$RUNNER_TEMP/packs"
+            echo "CORE_COMMIT=$(git -C core rev-parse HEAD)" >> "$GITHUB_ENV"
+            echo "PACKS=$RUNNER_TEMP/packs/packs" >> "$GITHUB_ENV"
+            echo "LIBRARY=$PWD/core/target/release/liblipika_ffi.so" >> "$GITHUB_ENV"
+            echo "core $(git -C core rev-parse --short HEAD), packs $(git -C "$RUNNER_TEMP/packs" rev-parse --short HEAD)"
+          } 2>&1 | tee "$RUNNER_TEMP/packs.log"
 
       - name: Rust toolchain
         id: toolchain
+        working-directory: core
         run: |
           { rustup show active-toolchain || rustup toolchain install; } 2>&1 | tee "$RUNNER_TEMP/toolchain.log"
 
       - name: Cache Cargo registry and target directory
         uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: core
 
       - name: Core library
         id: build
+        working-directory: core
         run: |
           {
             cargo build --release -p lipika-ffi
@@ -100,7 +110,7 @@ jobs:
 
       - name: Session logic
         id: smoke
-        run: /usr/bin/python3 linux/smoke.py "$PWD/target/release/liblipika_ffi.so" packs 2>&1 | tee "$RUNNER_TEMP/smoke.log"
+        run: /usr/bin/python3 smoke.py "$LIBRARY" "$PACKS" 2>&1 | tee "$RUNNER_TEMP/smoke.log"
 
       - name: IBus, Fcitx5 and XKB tools
         id: deps
@@ -115,12 +125,12 @@ jobs:
         id: xkb
         run: |
           {
-            /usr/bin/python3 -I linux/xkb-export.py core/tests/fixtures/mr.toml "$RUNNER_TEMP/xkb.txt"
+            /usr/bin/python3 -I xkb-export.py core/core/tests/fixtures/mr.toml "$RUNNER_TEMP/xkb.txt"
             mkdir -p "$RUNNER_TEMP/xkb/symbols"
             cp "$RUNNER_TEMP/xkb.txt" "$RUNNER_TEMP/xkb/symbols/lipika"
             xkbcli compile-keymap --include "$RUNNER_TEMP/xkb" --include-defaults --layout lipika --variant lipika-mr > "$RUNNER_TEMP/keymap.txt"
             grep -c -i "0915" "$RUNNER_TEMP/keymap.txt"
-            /usr/bin/python3 -I linux/xkb-export.py packs/marathi/layout.toml "$RUNNER_TEMP/xkb/symbols/lipika-marathi"
+            /usr/bin/python3 -I xkb-export.py "$PACKS"/marathi/layout.toml "$RUNNER_TEMP/xkb/symbols/lipika-marathi"
             xkbcli compile-keymap --include "$RUNNER_TEMP/xkb" --include-defaults --layout lipika-marathi --variant lipika-marathi > "$RUNNER_TEMP/keymap-marathi.txt"
             grep -c -i "0916" "$RUNNER_TEMP/keymap-marathi.txt"
             grep -c -i "20b9" "$RUNNER_TEMP/keymap-marathi.txt"
@@ -130,7 +140,7 @@ jobs:
         id: fcitx
         run: |
           {
-            cmake -S linux/fcitx5 -B build/fcitx5 -DCMAKE_BUILD_TYPE=Release -DLIPIKA_LIBRARY="$PWD/target/release/liblipika_ffi.so"
+            cmake -S fcitx5 -B build/fcitx5 -DCMAKE_BUILD_TYPE=Release -DLIPIKA_LIBRARY="$LIBRARY" -DLIPIKA_INCLUDE="$PWD/core/ffi/include"
             cmake --build build/fcitx5
             readelf -d build/fcitx5/lipika.so | grep -E "NEEDED|RUNPATH|RPATH"
           } 2>&1 | tee "$RUNNER_TEMP/fcitx.log"
@@ -139,7 +149,7 @@ jobs:
         id: package
         run: |
           {
-            bash linux/package.sh packs target/release/liblipika_ffi.so build/fcitx5/lipika.so "$RUNNER_TEMP/lipika-linux"
+            bash package.sh "$PACKS" "$LIBRARY" build/fcitx5/lipika.so "$RUNNER_TEMP/lipika-linux"
             tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/lipika-linux.tar.gz" lipika-linux
             ls -l "$RUNNER_TEMP/lipika-linux.tar.gz"
           } 2>&1 | tee "$RUNNER_TEMP/package.log"
@@ -147,24 +157,24 @@ jobs:
       - name: Install, type and remove as an ordinary user
         id: desktop
         run: |
-          timeout 600 xvfb-run -a dbus-run-session -- bash linux/desktop-test.sh "$RUNNER_TEMP/lipika-linux" "$PWD/packs" 2>&1 \
+          timeout 600 xvfb-run -a dbus-run-session -- bash desktop-test.sh "$RUNNER_TEMP/lipika-linux" "$PACKS" 2>&1 \
             | tee "$RUNNER_TEMP/desktop.log"
 
       - name: The core has passed its tests
         id: core
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash .github/scripts/core-passed.sh "$GITHUB_SHA"
+        run: bash .github/scripts/core-passed.sh "$CORE_COMMIT"
 
       - name: Release
         id: release
-        if: github.repository == 'lipika-keyboard/core' && github.ref == 'refs/heads/main'
+        if: github.repository == 'lipika-keyboard/gnu-linux' && github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            title="lipika for Linux $(cat linux/version), test build"
-            notes="Built from ${GITHUB_SHA:0:7} for x86_64 computers with IBus or Fcitx5. How to install it, without administrator rights: https://lipika-keyboard.github.io/android/linux.html"
+            title="lipika for Linux $(cat version), test build"
+            notes="Built from ${GITHUB_SHA:0:7} with core ${CORE_COMMIT:0:7} for x86_64 computers with IBus or Fcitx5. How to install it, without administrator rights: https://lipika-keyboard.github.io/android/linux.html"
             gh release view linux-latest > /dev/null 2>&1 \
               || gh release create linux-latest --title "$title" --notes "$notes" --target "$GITHUB_SHA" --prerelease
             gh release upload linux-latest "$RUNNER_TEMP/lipika-linux.tar.gz" --clobber

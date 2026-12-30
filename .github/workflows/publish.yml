@@ -78,9 +78,15 @@ jobs:
         id: differ
         run: |
           changed=""
-          for repo in packs core android web builder ios; do
+          for repo in packs core android web builder ios gnu-linux; do
             out="$RUNNER_TEMP/target/$repo"
-            git clone -q --depth 1 --branch main "https://github.com/lipika-keyboard/$repo.git" "$out"
+            url="https://github.com/lipika-keyboard/$repo.git"
+            refs="$(git ls-remote --heads "$url")"
+            if [ -n "$refs" ]; then
+              git clone -q --depth 1 --branch main "$url" "$out"
+            else
+              git init -q -b main "$out"
+            fi
             case "$repo" in
               packs) keep=community ;;
               android) keep=packs-commit ;;
@@ -119,7 +125,7 @@ jobs:
           client-id: ${{ secrets.PUBLISH_APP_CLIENT_ID }}
           private-key: ${{ secrets.PUBLISH_APP_PRIVATE_KEY }}
           owner: lipika-keyboard
-          repositories: core,android,packs,builder,web,ios
+          repositories: core,android,packs,builder,web,ios,gnu-linux
 
       - name: Push, the core before the apps
         if: steps.app.outcome == 'success'
