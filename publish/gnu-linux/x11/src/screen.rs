@@ -109,6 +109,7 @@ pub struct Screen {
     dirty: bool,
     visible: bool,
     shown: Vec<String>,
+    empty: Option<u8>,
     orders: HashMap<u8, Order>,
     cells: Vec<String>,
     unit: Unit,
@@ -271,6 +272,7 @@ impl Screen {
             dirty: false,
             visible: false,
             shown: Vec::new(),
+            empty: None,
             orders: HashMap::new(),
             cells: cells
                 .split(',')
@@ -398,6 +400,7 @@ impl Screen {
             )
             .into());
         }
+        self.empty = free.get(wanted.len()).map(|(_, code)| *code);
         let spares: Vec<(String, char)> = free
             .iter()
             .zip(&wanted)
@@ -618,6 +621,7 @@ impl Screen {
             }
             Event::KeyPress(e) => {
                 if let Some(order) = self.orders.get(&e.detail).cloned() {
+                    self.fill_alt()?;
                     let said = self.obey(&order);
                     if let Err(e) = said {
                         eprintln!("lipika: {e}");
@@ -640,6 +644,14 @@ impl Screen {
             _ => {}
         }
         Ok(())
+    }
+
+    fn fill_alt(&self) -> Res<()> {
+        self.conn.ungrab_keyboard(CURRENT_TIME)?;
+        if let Some(code) = self.empty {
+            self.tap(code)?;
+        }
+        self.sync()
     }
 
     fn active_window(&self) -> Option<Window> {

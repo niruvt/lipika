@@ -56,7 +56,7 @@ ROWS = [
 CTRL, SHIFT, ALT, CAPS, ENTER, BACK, ESC, SPACE = 37, 50, 64, 66, 36, 22, 9, 65
 LETTERS = dict(zip("qwertyuiop", range(24, 34))) | dict(zip("asdfghjkl;", range(38, 48))) | dict(zip("zxcvbnm", range(52, 59)))
 EXPECTED = {}
-found, bad = [], []
+found, bad, offers = [], [], []
 
 
 class Keys:
@@ -154,6 +154,7 @@ def agree(keys, text, then=0.8):
     time.sleep(0.4)
     keys.tap(LETTERS["a"], CTRL, CAPS, ALT)
     time.sleep(0.4)
+    offers.append(lipika("words").replace("\n", " / "))
     keys.tap(LETTERS["a"], CTRL, CAPS, ALT)
     time.sleep(then)
 
@@ -197,6 +198,7 @@ def body(keys, app):
     keys.tap(ENTER)
     agree(keys, "मोठा मुलगी")
     lines["agreement across marks"] = "मोठी मुलगी"
+    found.append(f"-- {app}: offers {offers[-2:]}, typed {lipika('typed')!r}")
     keys.tap(ENTER)
     write(keys, "की")
     keys.tap(BACK)
@@ -422,7 +424,7 @@ def main():
     lipika("stop")
     running.wait(10)
     after = map_now()
-    before, after = (m[m.index("xkb_symbols") :] for m in (before, after))
+    before, after = (m[m.index("\n", m.index("xkb_symbols")) :] for m in (before, after))
     report("text", "the keys are as they were", after == before, True)
     if after != before:
         found.append("\n".join(list(difflib.unified_diff(before.split("\n"), after.split("\n"), "before", "after", n=0))[:14]))
