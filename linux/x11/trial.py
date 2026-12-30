@@ -183,6 +183,10 @@ def compare(app, lines, text):
     print(found[-1], flush=True)
 
 
+def map_now():
+    return subprocess.run(["xkbcomp", os.environ["DISPLAY"], "-"], capture_output=True, text=True, check=True).stdout
+
+
 def start(*command, wait=2.0):
     done = subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=os.environ)
     time.sleep(wait)
@@ -333,6 +337,7 @@ def main():
     os.environ["LIPIKA_DATA"] = DATA
     report("text", "agree from standard input", lipika("agree", "marathi", stdin="माझा मोठा बहीण\n"), "माझी मोठी बहीण")
     keys = Keys()
+    before = map_now()
     running = begin()
     apps = [
         lambda: simple(keys, "gtk", "/usr/bin/python3", "-c", GTK, "FILE"),
@@ -353,6 +358,7 @@ def main():
             print(found[-1], flush=True)
     lipika("stop")
     running.wait(10)
+    report("text", "the keyboard map is as it was", map_now() == before, True)
     for option in ("ctrl:nocaps", "caps:escape"):
         shortcuts(keys, option)
     text = "\n".join(found + ([f"failed: {', '.join(bad)}"] if bad else ["all passed"]))

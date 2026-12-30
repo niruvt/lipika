@@ -358,8 +358,6 @@ impl Screen {
             .get(language)
             .map(|l| l.keys.clone())
             .unwrap_or_default();
-        upload(&display(), &self.original)?;
-        self.read_syms()?;
         let latin: BTreeMap<String, [u32; 2]> = keys
             .iter()
             .filter_map(|k| {
@@ -550,8 +548,24 @@ impl Screen {
                 self.refresh()?;
             }
         }
-        upload(&display(), &self.original)?;
-        Ok(())
+        self.restore()
+    }
+
+    fn restore(&self) -> Res<()> {
+        self.set_state(0, None)?;
+        self.sync()?;
+        let plan = Plan {
+            keys: &[],
+            latin: &BTreeMap::new(),
+            spares: &[],
+            group: usize::from(self.group) + 1,
+            caps: None,
+            alt: self.alt,
+            superkey: self.superkey,
+            third: self.third,
+        };
+        upload(&display(), &keymap::build(&self.original, &plan)?)?;
+        upload(&display(), &self.original)
     }
 
     fn event(&mut self, event: Event) -> Res<()> {
