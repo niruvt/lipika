@@ -133,6 +133,8 @@ pub struct Screen {
     held: Vec<u16>,
     owed: HashSet<u8>,
     stop: bool,
+    off: bool,
+    resume: Option<usize>,
 }
 
 fn core_keyboard() -> u16 {
@@ -288,17 +290,6 @@ impl Screen {
             root,
             &ChangeWindowAttributesAux::new().event_mask(EventMask::PROPERTY_CHANGE),
         )?;
-        conn.xinput_xi_select_events(
-            root,
-            &[xinput::EventMask {
-                deviceid: Device::ALL_MASTER.into(),
-                mask: vec![
-                    XIEventMask::RAW_KEY_PRESS
-                        | XIEventMask::RAW_KEY_RELEASE
-                        | XIEventMask::RAW_BUTTON_PRESS,
-                ],
-            }],
-        )?;
         conn.xkb_select_events(
             core_keyboard(),
             0u8.into(),
@@ -362,11 +353,14 @@ impl Screen {
             held: Vec::new(),
             owed: HashSet::new(),
             stop: false,
+            off: false,
+            resume: None,
             conn,
         };
         this.codes = keymap::keycodes(&this.original).into_iter().collect();
         this.read_modifiers()?;
         this.read_syms()?;
+        this.watch(true)?;
         this.switch(None)?;
         Ok(this)
     }
@@ -379,6 +373,45 @@ impl Screen {
             let _ = conn.send_event(false, window, EventMask::NO_EVENT, event);
             let _ = conn.flush();
         }
+    }
+
+    fn watch(&self, on: bool) -> Res<()> {
+        let mask = if on {
+            XIEventMask::RAW_KEY_PRESS
+                | XIEventMask::RAW_KEY_RELEASE
+                | XIEventMask::RAW_BUTTON_PRESS
+        } else {
+            XIEventMask::from(0u32)
+        };
+        self.conn.xinput_xi_select_events(
+            self.root,
+            &[xinput::EventMask {
+                deviceid: Device::ALL_MASTER.into(),
+                mask: vec![mask],
+            }],
+        )?;
+        Ok(())
+    }
+
+    fn turn(&mut self, off: bool) -> Res<String> {
+        if off != self.off {
+            if off {
+                self.resume = self.current;
+                self.change_language(None)?;
+                self.watch(false)?;
+                self.menu = None;
+                self.take_numbers(false)?;
+                self.typed.clear();
+                self.show(&[])?;
+            }
+            self.off = off;
+            self.grab_orders()?;
+            if !off {
+                self.watch(true)?;
+                self.change_language(self.resume)?;
+            }
+        }
+        Ok(self.status())
     }
 
     fn read_syms(&mut self) -> Res<()> {
@@ -579,14 +612,23 @@ impl Screen {
         let plain = CONTROL | self.third;
         let alt = plain | self.alt;
         let mut wanted = vec![
-            (SPACE, plain, Order::Next),
-            (BACKSPACE, plain, Order::Erase),
-            (u32::from(b'e'), alt, Order::English),
-            (u32::from(b'a'), alt, Order::Agree),
+            (self.codes.get("ESC").copied(), plain, Order::Off),
+            (self.codes.get("RTRN").copied(), plain, Order::On),
         ];
-        wanted.extend((0..9u32).map(|i| (u32::from(b'1') + i, alt, Order::Pick(i as usize))));
-        for (sym, held, order) in wanted {
-            let Some(code) = self.code_of(sym) else {
+        if !self.off {
+            wanted.extend([
+                (self.code_of(SPACE), plain, Order::Next),
+                (self.code_of(BACKSPACE), plain, Order::Erase),
+                (self.code_of(u32::from(b'e')), alt, Order::English),
+                (self.code_of(u32::from(b'a')), alt, Order::Agree),
+            ]);
+            wanted.extend((0..9u32).map(|i| {
+                let code = self.code_of(u32::from(b'1') + i);
+                (code, alt, Order::Pick(i as usize))
+            }));
+        }
+        for (code, held, order) in wanted {
+            let Some(code) = code else {
                 continue;
             };
             self.orders.insert((code, held), order);
@@ -1084,7 +1126,16 @@ impl Screen {
         if self.dirty {
             self.refresh()?;
         }
+        let still = matches!(
+            order,
+            Order::On | Order::Off | Order::Status | Order::Typed | Order::Window | Order::Stop
+        );
+        if self.off && !still {
+            return Err("lipika is off; turn it on with: lipika on".into());
+        }
         match order {
+            Order::On => self.turn(false),
+            Order::Off => self.turn(true),
             Order::Words => Ok(self
                 .language()
                 .map(|l| l.words.shown.join("\n"))
@@ -1168,6 +1219,9 @@ impl Screen {
     }
 
     fn status(&self) -> String {
+        if self.off {
+            return "off".into();
+        }
         self.current
             .and_then(|i| self.languages.get(i))
             .map_or_else(|| "english".into(), |l| l.id.clone())

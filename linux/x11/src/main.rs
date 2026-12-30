@@ -44,6 +44,8 @@ use std::{env, fs, thread};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Order {
+    On,
+    Off,
     Next,
     English,
     Language(String),
@@ -64,6 +66,7 @@ pub struct Request {
 }
 
 const USAGE: &str = "usage: lipika run LANGUAGE...
+       lipika on | off
        lipika next | english | language NAME | agree | erase | pick NUMBER | close
        lipika words | status | typed | window | stop
        lipika agree LANGUAGE < text
@@ -72,6 +75,8 @@ const USAGE: &str = "usage: lipika run LANGUAGE...
 
 fn order(words: &[&str]) -> Option<Order> {
     Some(match words {
+        ["on"] => Order::On,
+        ["off"] => Order::Off,
         ["next"] => Order::Next,
         ["english"] => Order::English,
         ["language", id] => Order::Language((*id).to_string()),

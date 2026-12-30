@@ -1082,6 +1082,7 @@ One Rust program, `lipika`, for X11 only. It needs neither IBus nor Fcitx5, nor 
    |---|---|
    | Ctrl + Caps + key | third level |
    | Ctrl + Caps + Shift + key | fourth level |
+   | Ctrl + Caps + Esc, Enter | lipika off, on (user, 30 Dec 2026) |
    | Ctrl + Caps + Space | next language |
    | Ctrl + Caps + Backspace | smart backspace |
    | Ctrl + Caps + Alt + E | English, and back |

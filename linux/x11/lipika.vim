@@ -54,13 +54,13 @@ set nolangremap
 let s:before = 'english'
 function! s:Enter() abort
   let s:before = trim(system('lipika status'))
-  if v:shell_error == 0 && s:before !=# 'english'
+  if v:shell_error == 0 && index(['english', 'off'], s:before) < 0
     call system('lipika language english')
   endif
 endfunction
 
 function! s:Leave() abort
-  if v:shell_error == 0 && s:before !=# 'english'
+  if v:shell_error == 0 && index(['english', 'off'], s:before) < 0
     call system('lipika language ' . shellescape(s:before))
   endif
 endfunction

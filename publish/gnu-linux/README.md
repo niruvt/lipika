@@ -69,12 +69,16 @@ Hold the first keys in this order: Ctrl, then Caps Lock.
 
 | Keys | What they do |
 |---|---|
+| Ctrl + Caps + Esc | Turn lipika off |
+| Ctrl + Caps + Enter | Turn it on again, in the same language |
 | Ctrl + Caps + a key | The third level, such as ₹ on 4 |
 | Ctrl + Caps + Space | The next language |
 | Ctrl + Caps + Backspace | Erase the last letter with its signs. After a conjunct, a list shows what can remain. |
 | Ctrl + Caps + Alt + E | English, and back |
 | Ctrl + Caps + Alt + A | Make the words agree. Press it twice to change them all. |
 | Ctrl + Caps + Alt + 1 to 9 | Take that word |
+
+While lipika is off, you have your own keyboard, there is no list, and lipika doesn't look at what you type. Only the keys for off and on still belong to it.
 
 While the list for Backspace or for agreement is open, the number alone is enough. Esc closes it, and so does typing on.
 
@@ -83,6 +87,8 @@ If Caps Lock means Esc for you, pressing it before Ctrl sends an Esc.
 **From a script.** Each of these does the same as its keys, so you can use it in an i3 shortcut:
 
 ```sh
+lipika off
+lipika on
 lipika next
 lipika english
 lipika language marathi
