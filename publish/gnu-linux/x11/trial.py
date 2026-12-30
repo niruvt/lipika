@@ -126,7 +126,7 @@ def lipika(*args, stdin=None):
 def report(app, what, got, wanted):
     ok = got == wanted
     found.append(f"{'ok' if ok else 'FAILED'} {app}: {what}: {got!r}" + ("" if ok else f" wanted {wanted!r}"))
-    print(found[-1], flush=True)
+    print(f"ok {app}: {what}" if ok else found[-1], flush=True)
     if not ok:
         bad.append(f"{app}: {what}")
 
@@ -198,7 +198,6 @@ def body(keys, app):
     keys.tap(ENTER)
     agree(keys, "मोठा मुलगी")
     lines["agreement across marks"] = "मोठी मुलगी"
-    found.append(f"-- {app}: offers {offers[-2:]}, typed {lipika('typed')!r}")
     keys.tap(ENTER)
     write(keys, "की")
     keys.tap(BACK)
@@ -459,7 +458,8 @@ def main():
 
 
 def finish():
-    text = "\n".join(found + ([f"failed: {', '.join(bad)}"] if bad else ["all passed"]))
+    good = [f for f in found if f.startswith("ok ")]
+    text = "\n".join([f"{len(good)} checks passed"] + [f for f in found if f not in good] + ([f"failed: {', '.join(bad)}"] if bad else ["all passed"]))
     kind = "error title=failure-summary" if bad else "notice title=trial"
     print(f"::{kind}::" + text.replace("%", "%25").replace("\n", "%0A"))
     sys.exit(1 if bad else 0)
