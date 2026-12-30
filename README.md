@@ -32,7 +32,7 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # lipika
 
-A redesign of the Swarachakra keyboard: chakra (directional matra) typing and optional swipe typing for Indian and other scripts. A small portable Rust core holds all logic; thin native shells (libre Android and Linux first; proprietary platforms later and optional) connect it to each operating system.
+A redesign of the Swarachakra keyboard: chakra (directional matra) typing and optional swipe typing for Indian and other scripts. A small portable Rust core holds all logic; thin native shells (libre Android and GNU/Linux first; proprietary platforms later and optional) connect it to each operating system.
 
 Licence: GPL-3.0-or-later.
 

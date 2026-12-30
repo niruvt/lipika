@@ -93,9 +93,13 @@ Until the user says otherwise, Claude finds and fetches everything it can and sh
 
 **Licence header (the one exception).** Every file that can hold comments starts with the text of `scripts/licence-header.txt` as comments in its own syntax (`//`, `#`, `###` in Fluent, `<!-- -->` in XML and Markdown), after a shebang or XML declaration if there is one, followed by one blank line. New files get it too. Files that cannot hold comments (TSV, CSV, gzip, keys, word-list fixtures), imported or third-party files, `COPYING` and `Cargo.lock` do not.
 
-**Exception, the user guide (user, 28 Dec 2026):** the HTML pages in `stage/android/docs/` are licensed under CC BY-SA 4.0 International, unless otherwise mentioned. They start with the text of `scripts/licence-header-guide.txt` instead, and end with the visible notice "Copyright © 2026 the lipika authors" (著作権 on the Japanese page). New guide pages get both. The style sheet and scripts beside them stay under the GPL.
+**Exception, the user guide (user, 28 Dec 2026):** the HTML pages in `stage/android/docs/` and `stage/gnu-linux/docs/` are licensed under CC BY-SA 4.0 International, unless otherwise mentioned. They start with the text of `scripts/licence-header-guide.txt` instead, and end with the visible notice "Copyright © 2026 the lipika authors" (著作権 on the Japanese page). New guide pages get both. The style sheet and scripts beside them stay under the GPL.
 
 **No story docs (user decision, 25 Dec 2026).** `docs/code/` is removed; do not write or update story documentation.
+
+## Names users see (user, 30 Dec 2026)
+
+**Write "GNU/Linux", never "Linux" alone, wherever a user can see it:** apps, the guide, READMEs, release titles and notes, store texts, issue forms. Where capitals or the slash are not allowed (file names, addresses, tags, package names), write `gnu-linux`. This holds in every language. Names of others stay as they are (IndLinux, `aarch64-linux-android`), and so do names inside the workshop, such as the folder `linux/`.
 
 ## Scope and permission
 

@@ -493,10 +493,15 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 ## Linux without sudo (LX1, 30 Dec 2026, user)
 
 - The user asked for a Linux keyboard that installs and runs without sudo, has the agreement of the Android app, centres on Enhanced InScript, and has a guide page in the style of the Android guide. The session made the choices below.
-- **Place.** `linux/` is published to its own project, `lipika-keyboard/gnu-linux` (created by the user, 30 Dec 2026; for one night it was part of the core). Its CI builds with the core's `main` and needs no secrets. A passing push replaces the prerelease `linux-latest`, after the core's own CI has passed. It also runs every week and on core releases, so a core change alone reaches it then. This is a rolling test build, not a version, so the rule about raising versions does not apply to it yet.
+- **Place.** `linux/` is published to its own project, `lipika-keyboard/gnu-linux` (created by the user, 30 Dec 2026; for one night it was part of the core). Its CI builds with the core's `main` and needs no secrets. A passing push replaces the prerelease `gnu-linux-latest`, after the core's own CI has passed. It also runs every week and on core releases, so a core change alone reaches it then. This is a rolling test build, not a version, so the rule about raising versions does not apply to it yet.
 - **Install.** `./install marathi hindi` copies everything into `~/.local/share` and tells IBus and Fcitx5 where it is through `~/.config/environment.d/60-lipika.conf`; `--remove` takes it all away. It refuses to run as root. The programs it needs (IBus with Python bindings, or Fcitx5) must already be there.
 - **Agreement** is left Alt + 0: once shows the list, again changes all words, once more takes it back. Left Alt + 1 to 9 picks. Right Alt belongs to InScript.
 - **Learning** (IBus only) is kept encrypted in `~/.local/state/lipika`, with its key beside it in a file only the user can read. This protects a copied data file, not an open account. Fcitx5 has no learning and no menu yet.
 - **Backspace** on a physical keyboard takes a conjunct apart one step at a time, as a short tap does on Android; other text goes as before.
 - **Test.** `linux/desktop-test.sh` installs as an ordinary user, types through a real IBus and a real Fcitx5, and removes everything. It found that Fcitx5 lost Shift on letters and wrote the last letter twice when leaving a field; both are fixed.
 - **Open.** The texts of the Linux front ends are in English only, not translatable message IDs as the spec asks.
+
+## GNU/Linux by name, with its own guide (GL1, 30 Dec 2026, user)
+
+- Every place a user can see says "GNU/Linux", or `gnu-linux` where capitals are not allowed; the rule is in `CLAUDE.md`. The download is `lipika-gnu-linux.tar.gz` and the test build's tag is `gnu-linux-latest`.
+- The guide moved from the Android guide to its own page, https://lipika-keyboard.github.io/gnu-linux/ (source `stage/gnu-linux/docs/`). The style sheet, copy script, fonts and icon still have one source, `stage/android/docs/`; `scripts/stage.py` copies them. The old address `android/linux.html` only leads to the new one.
