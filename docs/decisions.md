@@ -505,3 +505,11 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 
 - Every place a user can see says "GNU/Linux", or `gnu-linux` where capitals are not allowed; the rule is in `CLAUDE.md`. The download is `lipika-gnu-linux.tar.gz` and the test build's tag is `gnu-linux-latest`.
 - The guide moved from the Android guide to its own page, https://lipika-keyboard.github.io/gnu-linux/ (source `stage/gnu-linux/docs/`). The style sheet, copy script, fonts and icon still have one source, `stage/android/docs/`; `scripts/stage.py` copies them. The old address `android/linux.html` only leads to the new one.
+
+## X11 first, without IBus or Fcitx5 (30 Dec 2026, user)
+
+- lipika for GNU/Linux should not depend on IBus or Fcitx5. The next version speaks to X11 itself (milestone LX3); Wayland is set aside for now.
+- Shortcuts must be safe beside keyboard-driven programs such as Emacs and Vim, unusual ones included, and fit other people's workflows: everything can be changed and scripted.
+- Third level is Ctrl + Caps, lipika's actions are Ctrl + Caps + Alt.
+- On GNU/Linux lipika learns no new words, because a password field cannot be recognised reliably. It learns how often dictionary words are used, in all languages, on by default.
+- The list of words has a fixed place.

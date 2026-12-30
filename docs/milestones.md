@@ -116,6 +116,7 @@ Status values: `todo`, `in progress`, `done`. The implementation session marks i
 | D1 | Linux keyboard: an IBus engine on the C ABI, English QWERTY with suggestions (see "Milestone D1") | "Milestone D1" below; §5 | CI builds the engine; smoke test | done |
 | 6 | Physical keyboard chakra, chords, timers; compose sequences; on Linux: IBus engine, Fcitx5 add-on, XKB export | §5, §8, §13 | 10–16, 60 | done |
 | LX1 | Linux: install without sudo, agreement, learning, user guide (user, 30 Dec 2026) | "Linux without sudo" in `docs/decisions.md` | `linux/smoke.py`, `linux/desktop-test.sh`, `core/tests/lx1.rs` | done |
+| LX3 | lipika for X11 on its own, without IBus or Fcitx5 (see "Milestone LX3") | "Milestone LX3" below; §5 | listed there | todo |
 | E1 | Enhanced InScript (IS 16350) on physical keyboards: physical screens per level (see "Milestone E1") | §8.13 | 84 | done |
 
 ---
@@ -1067,3 +1068,34 @@ Dependency candidates (all permissive): `serde`, `toml`, `thiserror`. Ask before
 4. Linux: IBus and Fcitx5 send key codes with Shift and AltGr and load the file; with screens they run on the US system layout.
 5. Android with a hardware keyboard is not part of E1.
 
+## Milestone LX3: lipika for X11 on its own (planned with the user, 30 Dec 2026)
+
+One Rust program, `lipika`, for X11 only. It needs neither IBus nor Fcitx5, nor sudo. Wayland waits for a later decision. The IBus and Fcitx5 versions stay as they are until this one has proved itself on the user's machines (EndeavourOS with i3, Xubuntu).
+
+1. **Typing is an XKB table.** Every key gives its Enhanced InScript letter in every program, also when `lipika` is not running. The program types the keys that give several letters (ज्ञ, क्ष). Letters appear at once, without an underlined letter, so Enter is an ordinary Enter.
+2. **Ctrl and left Alt give the Latin letter** while an Indian language is on, so `C-x C-s` and `M-x` work in Emacs.
+3. **The program follows the typing** and knows only what was typed since the last click, arrow key, Enter, shortcut or change of window. It keeps that in memory only.
+4. **Corrections** are key presses: Backspace back to the first letter that differs, then the new text, through the XKB table's own keys. The real keyboard is held back meanwhile, and what was pressed is passed on afterwards.
+5. **Keys.** The physical Caps Lock key counts, whatever it means (Ctrl, Esc). Ctrl comes first, then Caps. Right Alt stays free; a setting gives it the third level.
+
+   | Keys | Action |
+   |---|---|
+   | Ctrl + Caps + key | third level |
+   | Ctrl + Caps + Shift + key | fourth level |
+   | Ctrl + Caps + Alt + Space | next language |
+   | Ctrl + Caps + Alt + E | English, and back |
+   | Ctrl + Caps + Alt + A | agreement |
+   | Ctrl + Caps + Alt + 1 to 9 | take that word |
+
+   The Alt layer belongs to lipika's actions alone, so no language, English included, can ever need the same keys. All of them can be changed or switched off. If XKB options already change a key that lipika wants, it says so and leaves them alone.
+6. **The list of words** has a fixed place at the bottom centre of the screen with the focus, above panels, and never takes the focus. In English it is off by default.
+7. **English:** nothing is shown or pressed unless the user asks. Agreement works there on request.
+8. **Learning** is the frequency of dictionary words only, in every language, on by default; it changes the order of the suggestions. Unknown words, word pairs, times and programs are never saved. A setting turns it off and `lipika forget` deletes it.
+9. **Plain text interface.** Every action is a command (`lipika next`, `english`, `agree`, `pick 3`, `words`, `status`, `forget`, `stop`), printing plain lines. `lipika agree` corrects text from standard input to standard output, so Emacs and Vim can correct a buffer directly. The settings are one text file. The socket is open to the user alone.
+10. **Guide:** Emacs, Vim (English when leaving Insert mode, and back), i3, Xfce; Ctrl before Caps; tools such as keyd that change keys before X11 sees them.
+
+**Tests (CI, virtual X11 screen, as an ordinary user):** typing, all four levels, conjunct keys, a suggestion, agreement, and typing on during a correction, in a GTK program, a Qt program, Firefox, LibreOffice and a terminal; `C-x C-s` and `M-x` in Emacs; Insert and Normal mode in Vim; Caps Lock as Ctrl and as Esc; the commands; that an unknown word is never saved; install and removal.
+
+**First step:** the XKB table with point 2, the conjunct keys, one suggestion and one agreement, tried in all those programs. It shows whether retyping is fast and reliable enough; if not, stop and report before building the rest.
+
+**New dependencies, need the user's approval:** `x11rb` (MIT or Apache-2.0) to speak to X11; Pango and Cairo (LGPL, system libraries) with their Rust bindings (MIT) to draw the list, since Indian scripts need shaping. `xkbcomp` loads the table; the X server already needs it.
