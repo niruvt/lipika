@@ -40,18 +40,18 @@ lipika is a free keyboard for Indian and other scripts. This is its shell for GN
 
 You need a 64-bit PC (x86_64) with IBus or Fcitx5, and no administrator rights.
 
-1. Download [`lipika-linux.tar.gz`](https://github.com/lipika-keyboard/gnu-linux/releases/download/linux-latest/lipika-linux.tar.gz).
+1. Download [`lipika-gnu-linux.tar.gz`](https://github.com/lipika-keyboard/gnu-linux/releases/download/gnu-linux-latest/lipika-gnu-linux.tar.gz).
 2. Unpack it and install the languages you want:
 
 ```sh
 cd ~/Downloads
-tar -xzf lipika-linux.tar.gz
-./lipika-linux/install marathi hindi
+tar -xzf lipika-gnu-linux.tar.gz
+./lipika-gnu-linux/install marathi hindi
 ```
 
 3. Log out and in again, then add the keyboard in your desktop's settings.
 
-**[lipika on Linux](https://lipika-keyboard.github.io/android/linux.html)** explains the installation step by step, the keys and how to remove it.
+**[lipika on GNU/Linux](https://lipika-keyboard.github.io/gnu-linux/)** explains the installation step by step, the keys and how to remove it.
 
 ## What it does
 
@@ -77,10 +77,10 @@ git clone https://github.com/lipika-keyboard/packs ../packs
 library="$PWD/core/target/release/liblipika_ffi.so"
 cmake -S fcitx5 -B build/fcitx5 -DCMAKE_BUILD_TYPE=Release -DLIPIKA_LIBRARY="$library" -DLIPIKA_INCLUDE="$PWD/core/ffi/include"
 cmake --build build/fcitx5
-bash package.sh ../packs/packs "$library" build/fcitx5/lipika.so build/lipika-linux
+bash package.sh ../packs/packs "$library" build/fcitx5/lipika.so build/lipika-gnu-linux
 ```
 
-`build/lipika-linux/install` then installs what you built.
+`build/lipika-gnu-linux/install` then installs what you built.
 
 | File | Purpose |
 |---|---|
@@ -90,10 +90,11 @@ bash package.sh ../packs/packs "$library" build/fcitx5/lipika.so build/lipika-li
 | `package.sh` | Puts the download together |
 | `smoke.py` | Tests the typing without a desktop |
 | `desktop-test.sh`, `desktop-test.py` | Install, type through IBus and Fcitx5, and remove |
+| `docs/` | The guide |
 | `xkb-export.py` | Writes a layout as a plain XKB symbols file |
 
 CI runs the tests on every change and every week, and replaces the test build when they pass.
 
 ## Licence
 
-lipika is free software under the [GNU General Public License](COPYING), version 3 or later. The language packs keep their own free licences. The code is written by Claude, an AI model made by Anthropic, under the direction of the maintainer.
+lipika is free software under the [GNU General Public License](COPYING), version 3 or later. The guide in `docs/` is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and the language packs and fonts keep their own free licences. The code is written by Claude, an AI model made by Anthropic, under the direction of the maintainer.

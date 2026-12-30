@@ -33,7 +33,7 @@ name: CI
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md"]
+    paths-ignore: ["**.md", "docs/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
   schedule:
     - cron: "17 4 * * 1"
@@ -44,14 +44,14 @@ permissions:
   contents: write
 
 concurrency:
-  group: linux-${{ github.ref }}
+  group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 env:
   CARGO_TERM_COLOR: never
 
 jobs:
-  linux:
+  test:
     name: IBus and Fcitx5
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -149,15 +149,15 @@ jobs:
         id: package
         run: |
           {
-            bash package.sh "$PACKS" "$LIBRARY" build/fcitx5/lipika.so "$RUNNER_TEMP/lipika-linux"
-            tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/lipika-linux.tar.gz" lipika-linux
-            ls -l "$RUNNER_TEMP/lipika-linux.tar.gz"
+            bash package.sh "$PACKS" "$LIBRARY" build/fcitx5/lipika.so "$RUNNER_TEMP/lipika-gnu-linux"
+            tar -C "$RUNNER_TEMP" -czf "$RUNNER_TEMP/lipika-gnu-linux.tar.gz" lipika-gnu-linux
+            ls -l "$RUNNER_TEMP/lipika-gnu-linux.tar.gz"
           } 2>&1 | tee "$RUNNER_TEMP/package.log"
 
       - name: Install, type and remove as an ordinary user
         id: desktop
         run: |
-          timeout 600 xvfb-run -a dbus-run-session -- bash desktop-test.sh "$RUNNER_TEMP/lipika-linux" "$PACKS" 2>&1 \
+          timeout 600 xvfb-run -a dbus-run-session -- bash desktop-test.sh "$RUNNER_TEMP/lipika-gnu-linux" "$PACKS" 2>&1 \
             | tee "$RUNNER_TEMP/desktop.log"
 
       - name: The core has passed its tests
@@ -173,12 +173,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            title="lipika for Linux $(cat version), test build"
-            notes="Built from ${GITHUB_SHA:0:7} with core ${CORE_COMMIT:0:7} for x86_64 computers with IBus or Fcitx5. How to install it, without administrator rights: https://lipika-keyboard.github.io/android/linux.html"
-            gh release view linux-latest > /dev/null 2>&1 \
-              || gh release create linux-latest --title "$title" --notes "$notes" --target "$GITHUB_SHA" --prerelease
-            gh release upload linux-latest "$RUNNER_TEMP/lipika-linux.tar.gz" --clobber
-            gh release edit linux-latest --title "$title" --notes "$notes" --prerelease
+            title="lipika for GNU/Linux $(cat version), test build"
+            notes="Built from ${GITHUB_SHA:0:7} with core ${CORE_COMMIT:0:7} for x86_64 computers with IBus or Fcitx5. How to install it, without administrator rights: https://lipika-keyboard.github.io/gnu-linux/"
+            if gh release view linux-latest > /dev/null 2>&1; then
+              gh release edit linux-latest --tag gnu-linux-latest --target "$GITHUB_SHA"
+              gh release delete-asset gnu-linux-latest lipika-linux.tar.gz --yes
+            fi
+            gh release view gnu-linux-latest > /dev/null 2>&1 \
+              || gh release create gnu-linux-latest --title "$title" --notes "$notes" --target "$GITHUB_SHA" --prerelease
+            gh release upload gnu-linux-latest "$RUNNER_TEMP/lipika-gnu-linux.tar.gz" --clobber
+            gh release edit gnu-linux-latest --title "$title" --notes "$notes" --prerelease
           } 2>&1 | tee "$RUNNER_TEMP/release.log"
 
       - name: Failure summary
