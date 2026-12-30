@@ -136,7 +136,7 @@ function! s:Go(byte) abort
   call cursor(line('.'), a:byte + 1)
 endfunction
 
-function! s:Move(step) abort
+function! s:Move(step, waiting) abort
   let times = v:count1
   let letters = s:Letters(getline('.'))
   if empty(letters)
@@ -144,7 +144,7 @@ function! s:Move(step) abort
   endif
   let here = s:Here(letters, col('.'))
   let there = max([0, min([len(letters) - 1, here + a:step * times])])
-  if mode(1)[:1] ==# 'no'
+  if a:waiting
     call s:Go(a:step > 0 ? letters[min([len(letters), here + times]) - 1][2] : letters[there][0])
   elseif mode() ==# 'v'
     let anchor = getpos('v')
@@ -243,11 +243,11 @@ endfunction
 for s:mode in ['n', 'x', 'o']
   let s:whole = s:mode ==# 'o' ? 'v' : ''
   for [s:key, s:step] in [['h', -1], ['<Left>', -1], ['l', 1], ['<Right>', 1]]
-    call s:Map(s:mode, 'noremap <silent>', s:key, (s:step > 0 ? s:whole : '') . '<Cmd>call <SID>Move(' . s:step . ')<CR>')
+    call s:Map(s:mode, 'noremap <silent>', s:key, (s:step > 0 ? s:whole : '') . '<Cmd>call <SID>Move(' . s:step . ', ' . (s:mode ==# 'o') . ')<CR>')
   endfor
 endfor
-call s:Map('i', 'noremap <silent>', '<Left>', '<Cmd>call <SID>Move(-1)<CR>')
-call s:Map('i', 'noremap <silent>', '<Right>', '<Cmd>call <SID>Move(1)<CR>')
+call s:Map('i', 'noremap <silent>', '<Left>', '<Cmd>call <SID>Move(-1, 0)<CR>')
+call s:Map('i', 'noremap <silent>', '<Right>', '<Cmd>call <SID>Move(1, 0)<CR>')
 call s:Map('n', 'map <silent> <expr>', 'x', "<SID>Again('Edge(0)', 'dl')")
 call s:Map('n', 'map <silent> <expr>', 'X', "<SID>Again('Edge(0)', 'dh')")
 call s:Map('n', 'map <silent> <expr>', 's', "<SID>Again('Edge(0)', 'cl')")
