@@ -349,54 +349,17 @@ def firefox(keys):
     time.sleep(1)
 
 
-def burst(keys, code, times, gap):
-    for _ in range(times):
-        for kind in (X.KeyPress, X.KeyRelease):
-            xtest.fake_input(keys.d, kind, code)
-        if gap:
-            keys.d.sync()
-            time.sleep(gap)
-    keys.d.sync()
-
-
-def probes(keys):
-    def end():
-        time.sleep(0.8)
-        keys.tap(ENTER)
-
-    word = [27, SPACE, 54, 42, 57, 31, 27]
-    for erase, wait, gap in ((8, 0, 0), (8, 0.05, 0), (8, 0, 0.005), (0, 0, 0), (1, 0, 0)):
-        write(keys, "मोठा मुलगी")
-        time.sleep(0.4)
-        burst(keys, BACK, erase, gap)
-        time.sleep(wait)
-        for code in word:
-            burst(keys, code, 1, gap)
-        end()
-    for wait in (0.05, 1):
-        write(keys, "मोठा मुलगी")
-        time.sleep(0.4)
-        lipika("agree")
-        time.sleep(wait)
-        said = lipika("agree")
-        time.sleep(0.5)
-        found.append(f"-- agree said {said!r}, typed {lipika('typed')!r}, title {title(keys.d)!r}")
-        end()
-
-
 def office(keys):
     path = os.path.join(WORK, "text.fodt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(FODT)
     process = start("soffice", "--norestore", "--nologo", "--nofirststartwizard", "--writer", path, wait=25)
     lines = body(keys, "libreoffice")
-    probes(keys)
     keys.tap(LETTERS["s"], CTRL)
     time.sleep(3)
     text = read(path)
     paragraphs = re.findall(r"<text:p[^>]*?(?:/>|>(.*?)</text:p>)", text[text.find("<office:text") :], re.S)
     plain = [re.sub(r"<text:s/>", " ", p) for p in paragraphs]
-    found.append(f"-- libreoffice probes: {plain[7:]}")
     compare("libreoffice", lines, "\n".join(re.sub("<[^>]*>", "", p) for p in plain))
     process.kill()
     subprocess.run(["pkill", "-f", "soffice"], check=False)
@@ -450,8 +413,6 @@ def main():
         lambda: firefox(keys),
         lambda: office(keys),
     ]
-    if os.environ.get("LIPIKA_ONLY") == "office":
-        apps = apps[-1:]
     for app in apps:
         try:
             app()

@@ -62,6 +62,7 @@ const BACKSPACE: u32 = 0xff08;
 const SPACE: u32 = 0x20;
 const NUM: u16 = 16;
 const MARGIN: i32 = 44;
+const PAUSE: Duration = Duration::from_millis(80);
 const CELLS: &str = "xterm,uxterm,urxvt,rxvt,st,st-256color,alacritty,kitty,konsole,terminator,tilix,sakura,termite,gnome-terminal-server,gnome-terminal,xfce4-terminal,lxterminal,mate-terminal,terminology,org.wezfurlong.wezterm,ghostty,gvim";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -113,6 +114,7 @@ pub struct Screen {
     orders: HashMap<u8, Order>,
     cells: Vec<String>,
     unit: Unit,
+    pause: bool,
     active: Window,
     held: Vec<u16>,
     owed: HashSet<u8>,
@@ -280,6 +282,7 @@ impl Screen {
                 .map(str::to_lowercase)
                 .collect(),
             unit: Unit::Letter,
+            pause: false,
             active: NONE,
             held: Vec::new(),
             owed: HashSet::new(),
@@ -616,7 +619,10 @@ impl Screen {
                 if active != self.active {
                     self.active = active;
                     self.forget();
-                    self.unit = self.unit_here().unwrap_or(Unit::Letter);
+                    let class = self.class_here().unwrap_or_default();
+                    let cell = class.split('\0').any(|c| self.cells.iter().any(|w| w == c));
+                    self.unit = if cell { Unit::Cell } else { Unit::Letter };
+                    self.pause = class.contains("office");
                 }
             }
             Event::KeyPress(e) => {
@@ -664,7 +670,7 @@ impl Screen {
             .next()
     }
 
-    fn unit_here(&self) -> Option<Unit> {
+    fn class_here(&self) -> Option<String> {
         let window = self.active_window()?;
         let class = self
             .conn
@@ -673,9 +679,7 @@ impl Screen {
             .reply()
             .ok()?
             .value;
-        let class = String::from_utf8_lossy(&class).to_lowercase();
-        let cell = class.split('\0').any(|c| self.cells.iter().any(|w| w == c));
-        Some(if cell { Unit::Cell } else { Unit::Letter })
+        Some(String::from_utf8_lossy(&class).to_lowercase())
     }
 
     fn forget(&mut self) {
@@ -1034,6 +1038,10 @@ impl Screen {
         let (group, locked) = (self.now_group, self.locked);
         for _ in 0..plan.erase {
             self.tap(back)?;
+        }
+        if self.pause && plan.erase > 0 {
+            self.sync()?;
+            sleep(PAUSE);
         }
         let mut now = (group, None);
         for step in &steps {

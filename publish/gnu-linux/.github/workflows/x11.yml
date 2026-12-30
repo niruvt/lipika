@@ -47,7 +47,6 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: never
-  LIPIKA_ONLY: office
 
 jobs:
   trial:
