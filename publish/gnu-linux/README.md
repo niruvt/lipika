@@ -95,7 +95,7 @@ exec --no-startup-id ~/.local/bin/lipika run marathi hindi english
 | Caps + a key | The third level, in green on the map |
 | Ctrl + Caps + 1, 2, 4 | ZWJ, ZWNJ and ₹ |
 | Caps + Esc | Turn lipika off |
-| Ctrl + Caps + Enter | Turn it on again, in the same language |
+| Caps + Enter | Turn it on again, in the same language |
 
 **The other mode: Ctrl + Caps.** If Caps Lock is your Ctrl, Caps + A already means Ctrl + A. lipika sees that and uses Ctrl + Caps instead of Caps in all of these, Ctrl first. ZWJ, ZWNJ and ₹ then need Alt as well. You can also choose the mode yourself:
 
@@ -147,7 +147,7 @@ Where Enhanced InScript leaves room on a punctuation key, the key types its Engl
 
 This is for मराठी (Marathi). In the other languages, a sign is missing if the standard uses its place for a letter.
 
-While lipika is off, you have your own keyboard, there is no list, and lipika doesn't look at what you type. Only the keys for off and on still belong to it.
+While lipika is off, you have your own keyboard and there is no list. Only Caps + Esc and Caps + Enter still belong to lipika. A tap of Caps Lock does what you have set. To tell a tap from a combination, lipika goes on noticing that keys are pressed, but it neither keeps nor uses what you type. In the Ctrl + Caps mode it doesn't look at your keys at all while it is off.
 
 While the list for Backspace or for agreement is open, the number alone is enough. Esc closes it, and so does typing on.
 

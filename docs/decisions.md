@@ -600,3 +600,4 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - In the Caps mode, Ctrl + Caps does the same as Caps, except for numbers (ZWJ, ZWNJ, ₹) and quotes.
 - A tap of Caps is seen in the raw events and then done by lipika: Lock is toggled, or a free key that carries the old meaning is pressed. While lipika is off, Caps is the user's again, so only Ctrl + Caps + Enter (or `lipika on`) turns it on.
 - User: an Esc lost through fast typing, and a dead Caps after a crash, are risks worth taking. The README names both.
+- User (later the same day): Caps + Enter turns lipika on, as Caps + Esc turns it off; a combination is used unless it clashes with well-known free programs. So the Caps mode stays loaded while lipika is off, and lipika still watches for a tap of Caps then. C-RET is taken in Org and CUA mode, but only matters where Caps is Ctrl, which has the other mode.

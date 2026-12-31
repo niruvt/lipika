@@ -458,7 +458,7 @@ impl Screen {
             if off {
                 self.resume = self.current;
                 self.change_language(None)?;
-                self.watch(false)?;
+                self.watch(self.solo())?;
                 self.menu = None;
                 self.choice = None;
                 self.take_numbers(false)?;
@@ -467,7 +467,6 @@ impl Screen {
                 self.show(Rows::default())?;
             }
             self.off = off;
-            self.reload()?;
             self.grab_orders()?;
             if !off {
                 self.watch(true)?;
@@ -483,7 +482,7 @@ impl Screen {
 
     fn solo(&self) -> bool {
         let control = matches!(self.caps_sym(), 0xffe3 | 0xffe4);
-        !self.off && self.settings.solo().unwrap_or(!control)
+        self.settings.solo().unwrap_or(!control)
     }
 
     fn reload(&mut self) -> Res<()> {
@@ -1076,7 +1075,9 @@ impl Screen {
                     let code = u8::try_from(e.detail)?;
                     let caps = self.codes.get("CAPS") == Some(&code);
                     self.tapping = caps && self.base == 0 && self.solo();
-                    self.key(code)?;
+                    if !self.off {
+                        self.key(code)?;
+                    }
                 }
             }
             Event::XinputRawKeyRelease(e) => {
@@ -2041,8 +2042,9 @@ impl Screen {
             Order::Set(name, value) => {
                 self.settings.set(name, value)?;
                 self.apply_settings();
-                if name == "key" && !self.off {
+                if name == "key" {
                     self.reload()?;
+                    self.watch(!self.off || self.solo())?;
                 }
                 self.dirty = true;
                 Ok(String::new())
