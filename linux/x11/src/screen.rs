@@ -1206,6 +1206,7 @@ impl Screen {
 
     fn write(&mut self, text: &str) {
         let before = self.typed.text().to_string();
+        self.trigger = 0;
         self.typed.push(text);
         if self.correcting || self.choice.is_some() || self.secret() {
             return;
@@ -1381,6 +1382,14 @@ impl Screen {
     }
 
     fn put(&mut self, new: &str) -> Res<String> {
+        if self.pause {
+            self.correct(new)
+        } else {
+            self.put_held(new)
+        }
+    }
+
+    fn put_held(&mut self, new: &str) -> Res<String> {
         if self.write_through(new, None)? {
             Ok(new.to_string())
         } else {
@@ -1401,16 +1410,25 @@ impl Screen {
         let Some(eraser) = self.eraser.filter(|_| !self.slots.is_empty()) else {
             return Ok(false);
         };
-        self.conn.ungrab_keyboard(CURRENT_TIME)?;
         let codes: Vec<u8> = steps.iter().map(|s| s.0).collect();
-        if !self.wait_until_up(&codes, Duration::from_millis(400))? {
-            return Ok(false);
+        let mut waiting = Vec::new();
+        if self.is_down(&codes)? {
+            self.hold_all()?;
+            let free = self.wait_until_up(&codes, Duration::from_millis(400))?;
+            self.gather(&mut waiting, last)?;
+            if !free {
+                self.correct(new)?;
+                for code in waiting {
+                    self.tap(code)?;
+                }
+                return Ok(last.is_none());
+            }
         }
+        self.conn.ungrab_keyboard(CURRENT_TIME)?;
         self.skip += plan.erase;
         for _ in 0..plan.erase {
             self.tap(eraser)?;
         }
-        let mut waiting = Vec::new();
         if self.pause && plan.erase > 0 || last.is_some() {
             self.hold_all()?;
             if self.pause {
@@ -1419,19 +1437,7 @@ impl Screen {
             if let Some(code) = last {
                 self.wait_until_up(&[code], Duration::from_millis(600))?;
             }
-            self.sync()?;
-            while let Some(event) = self.conn.poll_for_event()? {
-                match event {
-                    Event::KeyPress(e)
-                        if !self.modifiers.contains(&e.detail) && last != Some(e.detail) =>
-                    {
-                        waiting.push(e.detail);
-                    }
-                    Event::XinputRawKeyPress(_) if self.skip == 0 => {}
-                    Event::KeyPress(_) => {}
-                    other => self.event(other)?,
-                }
-            }
+            self.gather(&mut waiting, last)?;
             self.conn.ungrab_keyboard(CURRENT_TIME)?;
         }
         let state = self.conn.xkb_get_state(core_keyboard())?.reply()?;
@@ -1466,6 +1472,23 @@ impl Screen {
         Ok(true)
     }
 
+    fn gather(&mut self, waiting: &mut Vec<u8>, last: Option<u8>) -> Res<()> {
+        self.sync()?;
+        while let Some(event) = self.conn.poll_for_event()? {
+            match event {
+                Event::KeyPress(e) => {
+                    let ours = Some(e.detail) == last || e.detail == self.trigger;
+                    if !ours && !self.modifiers.contains(&e.detail) {
+                        waiting.push(e.detail);
+                    }
+                }
+                Event::XinputRawKeyPress(_) if self.skip == 0 => {}
+                other => self.event(other)?,
+            }
+        }
+        Ok(())
+    }
+
     fn pick(&mut self, i: usize, held: bool) -> Res<String> {
         if self.dirty {
             self.refresh()?;
@@ -1486,7 +1509,7 @@ impl Screen {
                 self.choice = Some(choice);
                 return Err("there is no such word in the list".into());
             };
-            let said = self.put(&new)?;
+            let said = self.put_held(&new)?;
             self.keep(Choice { at: i, ..choice })?;
             return Ok(said);
         }
@@ -1519,7 +1542,11 @@ impl Screen {
         let Some(new) = new else {
             return Err("there is no such word in the list".into());
         };
-        let said = self.put(&new)?;
+        let said = if held {
+            self.put_held(&new)?
+        } else {
+            self.correct(&new)?
+        };
         if held {
             self.keep(Choice {
                 base,
@@ -1576,7 +1603,7 @@ impl Screen {
     fn erase(&mut self) -> Res<String> {
         let text = self.typed.text().to_string();
         if let Some(first) = self.menu.as_ref().and_then(|m| m.items.first().cloned()) {
-            return self.put(&first);
+            return self.correct(&first);
         }
         let items = self
             .language()
@@ -1595,7 +1622,7 @@ impl Screen {
                     self.quick(plan.erase)?;
                     Ok(one)
                 } else {
-                    self.put(&one)
+                    self.correct(&one)
                 }
             }
             _ => {
@@ -1829,7 +1856,7 @@ impl Screen {
             Order::Agree => {
                 let said = self.language().map(|l| l.words.agree());
                 match said {
-                    Some(Agreement::Changed(text)) => self.put(&text),
+                    Some(Agreement::Changed(text)) => self.correct(&text),
                     Some(Agreement::Offered) => {
                         let words = self
                             .language()

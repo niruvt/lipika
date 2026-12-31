@@ -495,6 +495,17 @@ def panel(keys, *command):
     print(found[-1], flush=True)
     report(command[0], "the name of the language is in the panel", held and width > 8 and height > 8, True)
     if XFCE:
+        listed = subprocess.run(["xfconf-query", "-c", "xfce4-panel", "-lv"], capture_output=True, text=True).stdout.split("\n")
+        square = [l.split() for l in listed if "square-icons" in l]
+        trays = [l.split()[0] for l in listed if l.split()[1:] == ["systray"]]
+        found.append(f"-- {command[0]}: tray {trays}, square icons {square}")
+        print(found[-1], flush=True)
+        for plugin in trays:
+            subprocess.run(["xfconf-query", "-c", "xfce4-panel", "-p", f"{plugin}/square-icons", "-n", "-t", "bool", "-s", "false"], check=True)
+        time.sleep(1)
+        _, width, height = tray(keys.d)
+        found.append(f"-- {command[0]}: without square icons, the name is {width} by {height}")
+        print(found[-1], flush=True)
         report(command[0], "the name has room", width > height * 1.3, True)
     lipika("set", "panel", "off")
     time.sleep(0.6)
