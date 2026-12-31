@@ -49,6 +49,21 @@ impl Side {
     }
 }
 
+fn marker(text: &str) -> Option<(Side, Side, Option<u16>)> {
+    let end = text.match_indices(',').nth(1).map(|(at, _)| at);
+    let (across, down) = place(&text[..end.unwrap_or(text.len())])?;
+    let height = match end {
+        Some(at) => Some(
+            text[at + 1..]
+                .parse()
+                .ok()
+                .filter(|h| (12..=200).contains(h))?,
+        ),
+        None => None,
+    };
+    Some((across, down, height))
+}
+
 fn side(text: &str, names: [&str; 3]) -> Option<Side> {
     let end = text.find(['+', '-']).unwrap_or(text.len());
     let half = names.iter().position(|n| *n == &text[..end])?;
@@ -136,9 +151,9 @@ impl Settings {
             .unwrap_or((middle, middle))
     }
 
-    pub fn marker(&self) -> Option<(Side, Side)> {
+    pub fn marker(&self) -> Option<(Side, Side, Option<u16>)> {
         let wanted = self.get("marker").unwrap_or(MARKER);
-        (wanted != "off").then(|| place(wanted).or_else(|| place(MARKER)))?
+        (wanted != "off").then(|| marker(wanted).or_else(|| marker(MARKER)))?
     }
 
     pub fn suggestions(&self, language: &str) -> bool {
@@ -153,7 +168,7 @@ impl Settings {
         } else if name == "place" {
             place(value).is_some()
         } else if name == "marker" {
-            value == "off" || place(value).is_some()
+            value == "off" || marker(value).is_some()
         } else {
             let known =
                 SWITCHES.contains(&name) || name.strip_prefix("suggestions.").is_some_and(is_name);
@@ -161,7 +176,7 @@ impl Settings {
         };
         if !good {
             return Err(format!(
-                "cannot set {name} to {value}; there are: key auto, caps or ctrl+caps; words 1 to 9; place l, hc or r, a comma, and t, vc or b, each with pixels to add, such as r-20,b-60; marker the same, or off; and {} on or off, suggestions also with a LANGUAGE or all at the end",
+                "cannot set {name} to {value}; there are: key auto, caps or ctrl+caps; words 1 to 9; place l, hc or r, a comma, and t, vc or b, each with pixels to add, such as r-20,b-60; marker the same, with a height if you like, such as r,b,30, or off; and {} on or off, suggestions also with a LANGUAGE or all at the end",
                 SWITCHES.join(", ")
             ));
         }
@@ -218,6 +233,9 @@ mod tests {
             ..Settings::default()
         };
         assert!(off.marker().is_none() && Settings::default().marker().is_some());
+        assert_eq!(marker("r,b,30").and_then(|m| m.2), Some(30));
+        assert!(marker("r,b").is_some_and(|m| m.2.is_none()));
+        assert!(marker("r,b,").is_none() && marker("r,b,5").is_none());
         assert!(place("b,l").is_none() && place("l").is_none() && place("l+x,t").is_none());
     }
 

@@ -212,7 +212,7 @@ echo &quot;नमस्ते&quot; | lipika erase marathi</code></pre>
 <h3 id="marker">The marker</h3>
 <p>A pen and the name of the language stand on the screen while lipika types. Turn lipika off, and both are gone. You choose the place like that of <a href="#words">the word list</a>. This puts them at the top, 200 pixels from the right:</p>
 <pre><code>lipika marker r-200,t</code></pre>
-<p>Put them over an empty part of your panel, or over its keyboard plugin. The marker takes the colour of what is beside it, and is as wide as your longest language name. On more than one monitor, it is on the main one. A click changes the language, and it hides while a program is full screen. <code>lipika marker off</code> hides it for good, and <code>lipika window</code> prints its place and size.</p>
+<p>Put them over an empty part of your panel, or over its keyboard plugin. The marker takes the colour of what is beside it, and is as wide as your longest language name. It is also as high as the panel it stands on. For another height, add it in pixels, as in <code>lipika marker r,b,30</code>. On more than one monitor, it is on the main one. A click changes the language, and it hides while a program is full screen. <code>lipika marker off</code> hides it for good, and <code>lipika window</code> prints its place and size.</p>
 <h3>Bars that read a command</h3>
 <p><code>lipika watch</code> prints the name each time it changes. For i3blocks:</p>
 <pre><code>[lipika]

@@ -825,10 +825,23 @@ def marker(keys, *command):
         gone.append(marked())
     report("marker", "it goes away with lipika or with its setting", gone, [None, spot, None, spot])
     lipika("language", "marathi")
+    if not XFCE:
+        bar = start("i3bar", "-b", "bar-0", wait=3)
+        tree = subprocess.run(["xwininfo", "-root", "-tree"], capture_output=True, text=True).stdout
+        size = re.search(r'"i3bar.*?(\d+)x(\d+)\+', tree)
+        lipika("marker", "r,b")
+        time.sleep(1.2)
+        height = int(size[2]) if size else 0
+        report("i3bar", "the marker is as high as the bar", marked()[1::2], (root.get_geometry().height - height, height))
+        bar.kill()
     lipika("marker", "hc,b")
     if process:
-        lipika("marker", "hc,t")
-        time.sleep(1)
+        sizes = []
+        for place in ("hc,t", "hc,t,17", "hc,t,41", "hc,t"):
+            lipika("marker", place)
+            time.sleep(1.2)
+            sizes.append(marked()[1::2])
+        report(command[0], "the marker is as high as the panel, or as told", sizes, [(0, 25), (4, 17), (0, 41), (0, 25)])
         spot = marked()
         colours = pixels(d, spot)
         beside = pixels(d, (spot[0] - 3, spot[1], 3, spot[3]))

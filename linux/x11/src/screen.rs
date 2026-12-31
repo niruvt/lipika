@@ -72,6 +72,7 @@ const LEVEL_FIVE: u32 = 0xfe11;
 const SPARE_MODIFIER: u16 = 32;
 const GAP: i32 = 6;
 const MARKER_HEIGHT: u16 = 24;
+const PANELS: Duration = Duration::from_secs(1);
 const SETTLING: Duration = Duration::from_millis(400);
 const UNDO: usize = 50;
 const NEAR: i32 = 30;
@@ -162,6 +163,9 @@ pub struct Screen {
     marker: Marker,
     marked: Instant,
     stale: bool,
+    panels: Vec<(i32, i32, i32, i32)>,
+    type_atom: Atom,
+    dock_atom: Atom,
     entered: Instant,
     widest: u16,
     state_atom: Atom,
@@ -346,6 +350,14 @@ impl Screen {
             .reply()?
             .atom;
         let wake_atom = conn.intern_atom(false, b"_LIPIKA_WAKE")?.reply()?.atom;
+        let type_atom = conn
+            .intern_atom(false, b"_NET_WM_WINDOW_TYPE")?
+            .reply()?
+            .atom;
+        let dock_atom = conn
+            .intern_atom(false, b"_NET_WM_WINDOW_TYPE_DOCK")?
+            .reply()?
+            .atom;
         let state_atom = conn.intern_atom(false, b"_NET_WM_STATE")?.reply()?.atom;
         let full_atom = conn
             .intern_atom(false, b"_NET_WM_STATE_FULLSCREEN")?
@@ -417,6 +429,9 @@ impl Screen {
             marker: Marker::open(Arc::clone(&conn), number)?,
             marked: Instant::now(),
             stale: false,
+            panels: Vec::new(),
+            type_atom,
+            dock_atom,
             entered: Instant::now(),
             widest: 0,
             state_atom,
@@ -1050,11 +1065,14 @@ impl Screen {
     }
 
     fn mark(&mut self) -> Res<()> {
+        if self.stale || self.panels.is_empty() || self.marked.elapsed() > PANELS {
+            self.panels = self.find_panels().unwrap_or_default();
+        }
         self.marked = Instant::now();
         self.stale = false;
         let place = self.settings.marker();
         let at = self.current.or(self.plain()).filter(|_| !self.off);
-        let (Some((across, down)), Some(at)) = (place, at) else {
+        let (Some((across, down, wanted)), Some(at)) = (place, at) else {
             return self.marker.hide().map_err(Into::into);
         };
         if self.fullscreen() {
@@ -1064,15 +1082,74 @@ impl Screen {
         let main = monitors.monitors.iter().find(|m| m.primary);
         let (px, py) = main.map_or((0, 0), |m| (m.x.into(), m.y.into()));
         let (left, upper, w, h) = self.monitor(px, py)?;
+        let wide = i32::from(self.widest);
+        let mut height = wanted.unwrap_or(MARKER_HEIGHT);
+        let x = across.within(left, w, wide);
+        let mut y = down.within(upper, h, height.into());
+        let under = self.panels.iter().find(|(px, py, pw, ph)| {
+            x < px + pw && x + wide > *px && y < py + ph && y + i32::from(height) > *py
+        });
+        if let Some((_, top, _, tall)) = under.filter(|_| wanted.is_none() || down.push == 0) {
+            height = wanted.unwrap_or(u16::try_from(*tall).unwrap_or(MARKER_HEIGHT));
+            let most = (h - i32::from(height)).max(0);
+            y = (top + (tall - i32::from(height)) / 2).clamp(upper, upper + most);
+        }
         let spot = Spot {
-            x: across.within(left, w, self.widest.into()),
-            y: down.within(upper, h, MARKER_HEIGHT.into()),
+            x,
+            y,
             width: self.widest,
-            height: MARKER_HEIGHT,
+            height,
         };
         let l = &self.languages[at];
         self.marker.show(spot, &l.name, &l.font)?;
         Ok(())
+    }
+
+    fn find_panels(&self) -> Res<Vec<(i32, i32, i32, i32)>> {
+        let tops = self.conn.query_tree(self.root)?.reply()?.children;
+        let below: Vec<_> = tops
+            .iter()
+            .filter_map(|w| self.conn.query_tree(*w).ok())
+            .collect();
+        let mut all = tops;
+        for cookie in below {
+            if let Ok(tree) = cookie.reply() {
+                all.extend(tree.children);
+            }
+        }
+        let kinds: Vec<_> = all
+            .into_iter()
+            .filter(|w| *w != self.marker.window)
+            .filter_map(|w| {
+                let kind = self
+                    .conn
+                    .get_property(false, w, self.type_atom, AtomEnum::ATOM, 0, 8);
+                Some((w, kind.ok()?))
+            })
+            .collect();
+        let mut found = Vec::new();
+        for (window, cookie) in kinds {
+            let dock = cookie
+                .reply()
+                .ok()
+                .and_then(|r| r.value32().map(|mut v| v.any(|a| a == self.dock_atom)));
+            if dock != Some(true) {
+                continue;
+            }
+            let shown = self.conn.get_window_attributes(window)?.reply();
+            let size = self.conn.get_geometry(window)?.reply();
+            let at = self
+                .conn
+                .translate_coordinates(window, self.root, 0, 0)?
+                .reply();
+            if let (Ok(shown), Ok(size), Ok(at)) = (shown, size, at) {
+                let (w, h) = (i32::from(size.width), i32::from(size.height));
+                if shown.map_state == MapState::VIEWABLE && w > h && (12..=200).contains(&h) {
+                    found.push((at.dst_x.into(), at.dst_y.into(), w, h));
+                }
+            }
+        }
+        Ok(found)
     }
 
     fn restacked(&mut self) {

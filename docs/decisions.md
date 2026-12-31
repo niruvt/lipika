@@ -639,3 +639,4 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - Xfce's keyboard plugin keeps a layout for each program unless told otherwise. It locks the first group for every new program, and can't return to lipika's, which it doesn't know. So lipika was off after each change to a new program, without a word. Now a group change within 400 ms after the active window changed is taken for such a program's doing, and lipika locks its own again.
 - The marker is a shaped window, so that compositors draw no shadow, whose grey it took for the panel's. It goes back on top when other windows are reordered.
 - The Xfce tests now run with the compositor and the keyboard plugin, as on Xubuntu.
+- User: the marker is as high as the panel by default, and the height can be changed: `lipika marker r,b,30`. A panel is a wide window of the type dock under the marker's place; the marker is centred on it. Without a panel it is 24 pixels high.

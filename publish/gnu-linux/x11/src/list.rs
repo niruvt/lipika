@@ -150,16 +150,18 @@ pub fn marker(
         let light = 0.299 * r + 0.587 * g + 0.114 * b > 0.55;
         let ink = if light { 0.1 } else { 0.96 };
         cr.set_source_rgb(ink, ink, ink);
-        let layout = lay_name(&cr, name, font, SIZE);
+        let part = (h / 24.0).min(1.0);
+        let (pen, room) = (PEN_SIZE * part, PEN_ROOM * part);
+        let layout = lay_name(&cr, name, font, SIZE * part);
         let (tw, th) = layout.pixel_size();
-        let left = ((w - f64::from(tw) - PEN_ROOM) / 2.0).max(0.0);
+        let left = ((w - f64::from(tw) - room) / 2.0).max(0.0);
         cr.save().map_err(fail)?;
-        cr.translate(left, (h - PEN_SIZE) / 2.0);
-        cr.scale(PEN_SIZE / 256.0, PEN_SIZE / 256.0);
+        cr.translate(left, (h - pen) / 2.0);
+        cr.scale(pen / 256.0, pen / 256.0);
         trace_pen(&cr);
         cr.fill().map_err(fail)?;
         cr.restore().map_err(fail)?;
-        cr.move_to(left + PEN_ROOM, (h - f64::from(th)) / 2.0);
+        cr.move_to(left + room, (h - f64::from(th)) / 2.0);
         pangocairo::functions::show_layout(&cr, &layout);
     }
     surface.flush();
