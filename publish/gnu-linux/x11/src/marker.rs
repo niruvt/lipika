@@ -102,21 +102,6 @@ impl Marker {
             AtomEnum::ATOM,
             &[atom("_NET_WM_WINDOW_TYPE_DOCK")?],
         )?;
-        let whole = Rectangle {
-            x: 0,
-            y: 0,
-            width: 4096,
-            height: 4096,
-        };
-        conn.shape_rectangles(
-            SO::SET,
-            SK::BOUNDING,
-            ClipOrdering::UNSORTED,
-            window,
-            0,
-            0,
-            &[whole],
-        )?;
         let gc = conn.generate_id()?;
         conn.create_gc(gc, window, &CreateGCAux::new())?;
         Ok(Self {
@@ -140,6 +125,23 @@ impl Marker {
                 .height(u32::from(spot.height))
                 .stack_mode(StackMode::ABOVE),
         )?;
+        if self.spot != Some(spot) {
+            let whole = Rectangle {
+                x: 0,
+                y: 0,
+                width: spot.width,
+                height: spot.height,
+            };
+            self.conn.shape_rectangles(
+                SO::SET,
+                SK::BOUNDING,
+                ClipOrdering::UNSORTED,
+                self.window,
+                0,
+                0,
+                &[whole],
+            )?;
+        }
         let wanted = (name.to_string(), font.to_string(), self.beside(spot));
         let same = self.spot == Some(spot) && self.shown == wanted;
         self.shown = wanted;
