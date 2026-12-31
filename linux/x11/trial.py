@@ -766,13 +766,13 @@ def commands(keys):
     time.sleep(0.5)
     off = lipika("status")
     spell(keys, "fk")
-    keys.tap(SPACE, *LIP)
-    keys.tap(ENTER, *LIP)
+    keys.tap(SPACE, CTRL, CAPS)
+    keys.tap(ENTER, CTRL, CAPS)
     time.sleep(0.5)
     again = lipika("status")
     write(keys, "कु")
     time.sleep(0.4)
-    report("keys", "Caps + Esc and Enter turn lipika off and on", (off, again), ("off", "marathi"))
+    report("keys", "Caps + Esc turns lipika off, Ctrl + Caps + Enter on", (off, again), ("off", "marathi"))
     report("keys", "plain letters while lipika is off", read(path).split("\n")[-1].replace(" ", ""), "fkकु")
     report("keys", "lipika does not follow what is typed while off", lipika("typed"), "कु")
     said = [lipika("off"), lipika("next").split(";")[0], lipika("on")]
@@ -985,7 +985,7 @@ def main():
     if XFCE:
         apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "xfce4-panel"), apps[0], apps[3]]
     if ONLY:
-        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches)}
+        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands)}
         apps = [lambda f=named[n]: f(keys) for n in ONLY[0] if n in named]
     for app in apps:
         try:
