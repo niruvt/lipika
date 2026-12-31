@@ -1355,6 +1355,7 @@ impl Screen {
                         self.watchers.push(request.answer);
                         continue;
                     }
+                    self.trigger = 0;
                     let said = self.obey(&request.order);
                     let _ = request.answer.send(match said {
                         Ok(text) => Ok(text),
@@ -2432,8 +2433,12 @@ impl Screen {
         }
         let mut waiting = Vec::new();
         self.hold_all()?;
-        self.wait_for_release(&mut waiting)?;
         let done = self.switch(to);
+        if done.is_ok() {
+            self.announce();
+        }
+        self.conn.flush()?;
+        self.wait_until_up(&[self.trigger], Duration::from_secs(3))?;
         while let Some(event) = self.conn.poll_for_event()? {
             match event {
                 Event::KeyPress(e)

@@ -481,6 +481,51 @@ def tab_takes(keys):
     time.sleep(0.5)
 
 
+def blue(d):
+    where = dict((l.split()[0], l.split()[1:]) for l in lipika("window").split("\n"))["list"]
+    if where == ["hidden"]:
+        return "no list"
+    x, y = (int(n) for n in where)
+    seen_now = pixels(d, (x, y, 60, 110))
+    found.append(f"-- blue pixels in the list: {sum(b > 180 and r < 80 for r, g, b in seen_now)}")
+    return sum(b > 180 and r < 80 for r, g, b in seen_now) > 200
+
+
+def flips(keys):
+    path = os.path.join(WORK, "flips")
+    process = start("/usr/bin/python3", "-c", GTK, path)
+    lipika("language", "marathi")
+    before = marked()
+    held(keys, True)
+    said, times = [], []
+    for wanted in ("hindi", "english", "marathi", "hindi"):
+        began = time.time()
+        keys.tap(SPACE)
+        while lipika("status") != wanted and time.time() - began < 2:
+            time.sleep(0.01)
+        times.append(round((time.time() - began) * 1000))
+        said.append(lipika("status"))
+        time.sleep(0.2)
+    held(keys, False)
+    found.append(f"-- Caps + Space took {times} ms with Caps down")
+    print(found[-1], flush=True)
+    report("keys", "Caps + Space changes at once, with Caps still down", said, ["hindi", "english", "marathi", "hindi"])
+    report("keys", "the marker is there too", marked(), before)
+    time.sleep(0.3)
+    write(keys, "मराठी क")
+    time.sleep(0.4)
+    report("keys", "typing after it", read(path).split("\n")[-1], "मराठी क")
+    keys.tap(ENTER)
+    lipika("language", "english")
+    for _ in range(3):
+        keys.tap(SPACE, *LIP)
+        keys.tap(LETTERS["k"])
+        time.sleep(0.5)
+    report("keys", "a letter right after the change is typed in the new language", read(path).split("\n")[-1], "ककk")
+    process.kill()
+    time.sleep(0.5)
+
+
 def cycle(keys):
     up, down, left, right = 111, 116, 113, 114
     path = os.path.join(WORK, "cycle")
@@ -501,6 +546,8 @@ def cycle(keys):
             time.sleep(0.35)
             got.append(read(path).split("\n")[-1])
         seen_list = list_shown(keys.d)
+        if shown:
+            report("gtk", "the chosen word is blue", blue(keys.d), True)
         held(keys, False)
         report("gtk", f"arrows go round the words, {where}", got, [w + " " for w in (words[0], words[1], words[0], words[-1], words[-2], words[-1])])
         report("gtk", f"arrows, {where}", seen_list, shown)
@@ -636,6 +683,15 @@ def layouts(keys):
     path = os.path.join(WORK, "layouts")
     process = start("/usr/bin/python3", "-c", GTK, path)
     smart(keys, "with three layouts", path)
+    keys.tap(ENTER)
+    lipika("language", "marathi")
+    write(keys, "महारा")
+    time.sleep(0.5)
+    held(keys, True)
+    keys.tap(116)
+    time.sleep(0.4)
+    report("with three layouts", "the chosen word is blue", blue(keys.d), True)
+    held(keys, False)
     process.kill()
     lipika("stop")
     running.wait(10)
@@ -1280,14 +1336,14 @@ def main():
         lambda: simple(keys, "bash", "xterm", "-u8", "-e", "bash", "--norc", "-c", 'while read -e x; do echo "$x" >> FILE; done'),
         lambda: emacs(keys),
         lambda: vim(keys),
-        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_smart(keys), lambda: vim_smart(keys), lambda: shell_smart(keys), lambda: quote_pairs(keys), lambda: tab_takes(keys), lambda: cycle(keys), lambda: signs(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: marker(keys), lambda: vim_file(keys)]),
+        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_smart(keys), lambda: vim_smart(keys), lambda: shell_smart(keys), lambda: quote_pairs(keys), lambda: tab_takes(keys), lambda: cycle(keys), lambda: flips(keys), lambda: signs(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: marker(keys), lambda: vim_file(keys)]),
         lambda: firefox(keys),
         lambda: office(keys),
     ]
     if XFCE:
         apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: marker(keys, "xfce4-panel"), apps[0], apps[3]]
     if ONLY:
-        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle, signs, emacs_file, vim_file, marker)}
+        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle, flips, signs, emacs_file, vim_file, marker)}
         apps = [lambda f=named[n]: f(keys) for n in ONLY[0] if n in named]
     for app in apps:
         try:
