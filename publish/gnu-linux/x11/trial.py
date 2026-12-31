@@ -775,6 +775,19 @@ def pixels(d, spot):
     return [(data[i + 2], data[i + 1], data[i]) for i in range(0, len(data), 4)]
 
 
+def bar_height(window):
+    for w in window.query_tree().children:
+        try:
+            if "i3bar" in str(w.get_wm_class()) and w.get_attributes().map_state == X.IsViewable:
+                return w.get_geometry().height
+            below = bar_height(w)
+        except Exception:
+            continue
+        if below:
+            return below
+    return 0
+
+
 def marker(keys, *command):
     process = start(*command, wait=5) if command else None
     d = keys.d
@@ -827,11 +840,9 @@ def marker(keys, *command):
     lipika("language", "marathi")
     if not XFCE:
         bar = start("i3bar", "-b", "bar-0", wait=3)
-        tree = subprocess.run(["xwininfo", "-root", "-tree"], capture_output=True, text=True).stdout
-        size = re.search(r'"i3bar.*?(\d+)x(\d+)\+', tree)
         lipika("marker", "r,b")
         time.sleep(1.2)
-        height = int(size[2]) if size else 0
+        height = bar_height(root)
         report("i3bar", "the marker is as high as the bar", marked()[1::2], (root.get_geometry().height - height, height))
         bar.kill()
     lipika("marker", "hc,b")
