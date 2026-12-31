@@ -1043,6 +1043,7 @@ impl Screen {
             return;
         }
         let _ = self.mark();
+        self.mark_later(&[500]);
         let said = if now.1 { now.0.clone() } else { String::new() };
         self.watchers.retain(|w| w.send(Ok(said.clone())).is_ok());
         self.told = Some(now);

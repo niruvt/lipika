@@ -766,7 +766,7 @@ def smart(keys, app, path, near=True):
 
 def marked():
     where = dict((l.split()[0], l.split()[1:]) for l in lipika("window").split("\n"))["marker"]
-    return None if where == ["hidden"] else tuple(int(n) for n in where)
+    return None if where[0] == "hidden" else tuple(int(n) for n in where)
 
 
 def pixels(d, spot):
@@ -787,7 +787,7 @@ def marker(keys, *command):
         d.sync()
         lipika("language", "hindi")
         lipika("language", "marathi")
-        time.sleep(0.5)
+        time.sleep(1.2)
         spot = marked()
         seen_now = pixels(d, spot)
         back = (colour >> 16, colour >> 8 & 255, colour & 255)
@@ -873,7 +873,7 @@ def beside_plugin(keys):
     time.sleep(2)
     subprocess.run([*ask, "-n", "-p", "/plugins/plugin-99", "-t", "string", "-s", "xkb"], check=True)
     subprocess.run([*ask, "-p", "/panels/panel-1/plugin-ids", "-a", *[a for i in [*ids, "99"] for a in ("-t", "int", "-s", i)]], check=True)
-    process = start("xfce4-panel", wait=6)
+    process = start("xfce4-panel", wait=8)
     spot = plugin_spot()
     report("xfce", "the keyboard plugin is in the panel", spot is not None, True)
     if not spot:
