@@ -42,6 +42,36 @@
   "Languages whose keys also give Emacs commands."
   :type '(repeat string))
 
+(defvar lipika--told nil
+  "What lipika was told last.")
+
+(defun lipika--kind ()
+  "Return what a letter does here: command or text."
+  (let ((command (key-binding [?a])))
+    (if (and command (symbolp command)
+             (string-match-p "insert\\|printing-char\\|send-raw"
+                             (symbol-name command)))
+        "text"
+      "command")))
+
+(defun lipika--tell ()
+  "Tell lipika where point is and what a letter does there."
+  (let ((place (and (display-graphic-p) (window-absolute-pixel-position)))
+        (folder (getenv "XDG_RUNTIME_DIR")))
+    (when (and place folder)
+      (let* ((top (cdr place))
+             (line (format "cursor %d %d %d %s\n" (car place) top
+                           (+ top (line-pixel-height)) (lipika--kind)))
+             (now (cons (selected-frame) line)))
+        (unless (equal now lipika--told)
+          (ignore-errors
+            (process-send-string
+             (make-network-process :name "lipika" :family 'local :noquery t
+                                   :service (expand-file-name "lipika.sock" folder)
+                                   :sentinel #'ignore)
+             line)
+            (setq lipika--told now)))))))
+
 (defun lipika--command-p (key letter)
   "Return non-nil if KEY is wanted as the command LETTER, not as text."
   (or (and prefix-arg (<= ?0 (aref letter 0) ?9))
@@ -59,8 +89,10 @@
 
 ;;;###autoload
 (defun lipika-setup ()
-  "Let the keys of `lipika-languages' give Emacs commands."
+  "Let the keys of `lipika-languages' give Emacs commands.
+Also tell lipika where point is and whether letters are text there."
   (interactive)
+  (add-hook 'post-command-hook #'lipika--tell)
   (dolist (language lipika-languages)
     (dolist (line (process-lines lipika-program "keys" language))
       (let ((key (vector (aref line 2)))

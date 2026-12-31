@@ -94,11 +94,23 @@ Hold the first keys in this order: Ctrl, then Caps Lock.
 | Ctrl + Caps + 1 to 9 | Take that word. Keep Ctrl and Caps down and press another number to take that one instead. |
 | Ctrl + Caps + S | Show words while you type in this language |
 | Ctrl + Caps + Shift + S | Don't show them |
-| Ctrl + Caps + T | Remove the stray space that the list points out |
+| Ctrl + Caps + T | Remove a stray space, such as one before a comma or a double one |
 
-The words stand in a small list above the text cursor. A program tells lipika where its cursor is through the desktop's accessibility service. Where it doesn't, the list stands at your last click.
+The words stand in a small list above the text cursor, if the program tells where that is. Most do, through the desktop's accessibility service. For the others you choose a place on the screen:
 
-A word you take comes with a space, shown as ␣ at the end of the list. It goes away if a punctuation mark or Enter follows. A second vowel sign replaces the first, and `"` and `'` become the quotation marks of the language, except in terminals and code editors.
+| | Left | Centre | Right |
+|---|---|---|---|
+| **Top** | `l,t` | `hc,t` | `r,t` |
+| **Centre** | `l,vc` | `hc,vc` | `r,vc` |
+| **Bottom** | `l,b` | `hc,b` | `r,b` |
+
+Each half can be pushed by some pixels: + goes right or down, - goes left or up. So `lipika set place hc,b-80` puts the list in the middle, 80 pixels above the bottom. At first it is `r-20,b-60`. With `lipika set cursor off`, the list always stands there.
+
+A program or script can also tell lipika itself: `lipika cursor X TOP BOTTOM`, in pixels of the screen.
+
+**Smart punctuation** works in every program. A word you take comes with a space, which goes away if `.` `,` `?` `!` `:` `;` `।`, a closing bracket or Enter follows. A second vowel sign replaces the first. `"` and `'` become the quotation marks of the language, also in terminals and code editors.
+
+For straight quotes in English, hold Ctrl + Caps while you press the quote key. In the Indian languages that key has a letter, and Ctrl + Caps gives the smart quotes, so there you add Alt. Ctrl + Caps + Alt gives straight quotes in English too. `lipika set quotes off` makes them always straight.
 
 Where Enhanced InScript leaves room on a punctuation key, the key types its English sign too:
 
@@ -144,7 +156,8 @@ lipika suggestions off
 | `spaces` | The space after a word you take |
 | `quotes`, `diacritics` | Whether they correct themselves |
 | `panel` | The name of the language in the system tray |
-| `cursor` | Whether to ask programs for the place of the cursor, from the next start |
+| `cursor` | Whether the list follows the text cursor |
+| `place` | Where the list stands otherwise, such as `r-20,b-60` |
 
 `lipika words` prints the list, `status` the language, and `stop` ends lipika. Two commands also work on text of your own and need nothing running:
 

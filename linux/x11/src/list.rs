@@ -32,13 +32,11 @@
 pub struct Rows {
     pub words: Vec<String>,
     pub chosen: Option<usize>,
-    pub space: bool,
-    pub stray: Option<String>,
 }
 
 impl Rows {
     pub fn is_empty(&self) -> bool {
-        self.words.is_empty() && !self.space && self.stray.is_none()
+        self.words.is_empty()
     }
 }
 
@@ -134,9 +132,7 @@ pub fn draw(rows: &Rows) -> Result<Picture, String> {
     const SIDE: i32 = 8;
     const PLAIN: (f64, f64, f64) = (0.99, 0.985, 1.0);
     const CHOSEN: (f64, f64, f64) = (0.86, 0.80, 0.96);
-    const SPACE: (f64, f64, f64) = (1.0, 0.87, 0.45);
-    const STRAY: (f64, f64, f64) = (0.97, 0.80, 0.78);
-    let mut lines: Vec<(String, (f64, f64, f64))> = rows
+    let lines: Vec<(String, (f64, f64, f64))> = rows
         .words
         .iter()
         .enumerate()
@@ -149,12 +145,6 @@ pub fn draw(rows: &Rows) -> Result<Picture, String> {
             (format!("{}  {w}", i + 1), back)
         })
         .collect();
-    if let Some(stray) = &rows.stray {
-        lines.push((format!("T  {stray}"), STRAY));
-    }
-    if rows.space {
-        lines.push(("␣".into(), SPACE));
-    }
     let font = pango::FontDescription::from_string("Sans 10.5");
     let fail = |e: cairo::Error| e.to_string();
     let lay = |cr: &Context, text: &str| {

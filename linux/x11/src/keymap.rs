@@ -35,6 +35,7 @@ pub const SHIFT: u16 = 1;
 pub const LOCK: u16 = 2;
 pub const CONTROL: u16 = 4;
 pub const FIFTH: u16 = 128;
+pub const NUM: u16 = 16;
 
 pub const LEVELS: [&str; 4] = ["base", "shift", "altgr", "altgr-shift"];
 
@@ -213,6 +214,7 @@ pub struct Plan<'a> {
     pub eraser: Option<&'a str>,
     pub group: usize,
     pub slots: &'a Slots,
+    pub apart: bool,
     pub caps: Option<Caps>,
     pub alt: u16,
     pub superkey: u16,
@@ -303,14 +305,25 @@ fn letters(plan: &Plan, name: &str, numbers: bool) -> String {
     let _ = writeln!(
         out,
         "    type \"{name}\" {{\n        modifiers= {};",
-        mask(held(plan))
+        mask(held(plan) | if plan.apart { 0 } else { FIFTH | LOCK | NUM })
     );
+    let locks: &[u16] = if plan.apart {
+        &[0]
+    } else {
+        &[0, LOCK, NUM, LOCK | NUM]
+    };
     let mut map = |mods: u16, level: u8, kept: u16| {
-        let _ = writeln!(out, "        map[{}]= Level{level};", mask(mods));
-        if kept != 0 {
-            let _ = writeln!(out, "        preserve[{}]= {};", mask(mods), mask(kept));
+        for lock in locks {
+            let (mods, kept) = (mods | lock, kept | lock);
+            if mods != 0 {
+                let _ = writeln!(out, "        map[{}]= Level{level};", mask(mods));
+            }
+            if kept != 0 {
+                let _ = writeln!(out, "        preserve[{}]= {};", mask(mods), mask(kept));
+            }
         }
     };
+    map(0, 1, 0);
     map(SHIFT, 2, 0);
     map(plan.third, 3, 0);
     map(SHIFT | plan.third, 4, 0);
@@ -327,7 +340,20 @@ fn letters(plan: &Plan, name: &str, numbers: bool) -> String {
         }
         map(CONTROL | plan.third | alt | SHIFT, 8, 0);
     }
-    for level in 1..=8 {
+    if !plan.apart {
+        let held = held(plan);
+        for bits in (0..=held).filter(|b| b & !held == 0) {
+            for (at, lock) in (9u8..).zip(locks) {
+                let level = at + if bits == 0 { 0 } else { 4 };
+                let _ = writeln!(
+                    out,
+                    "        map[{}]= Level{level};",
+                    mask(bits | FIFTH | lock)
+                );
+            }
+        }
+    }
+    for level in 1..=if plan.apart { 8 } else { 16 } {
         let _ = writeln!(out, "        level_name[Level{level}]= \"L{level}\";");
     }
     out.push_str("    };\n");
@@ -422,6 +448,22 @@ fn symbols(plan: &Plan) -> String {
         } else {
             "LIPIKA"
         };
+        let chars = plan.slots.get(&key.name).copied();
+        let typing = chars.map(|chars| {
+            let again = format!(
+                "RedirectKey(keycode=<{}>,clearmods={})",
+                key.name,
+                mask(held(plan))
+            );
+            let one = chars.map(|c| c.map_or("NoSymbol".into(), |c| sym(&c.to_string())));
+            let mut does = vec!["NoAction()".to_string(); 4];
+            does.extend(vec![again; 4]);
+            ([one.clone(), one].concat(), does)
+        });
+        if let Some((more, does)) = typing.as_ref().filter(|_| !plan.apart) {
+            syms.extend(more.iter().cloned());
+            actions.extend(does.iter().cloned());
+        }
         let _ = writeln!(
             out,
             "    override key <{}> {{\n        type[Group{g}]= \"{kind}\",\n        symbols[Group{g}]= [ {} ],\n        actions[Group{g}]= [ {} ]\n    }};",
@@ -429,23 +471,14 @@ fn symbols(plan: &Plan) -> String {
             syms.join(", "),
             actions.join(", ")
         );
-        if let Some(chars) = plan.slots.get(&key.name) {
-            let syms: Vec<String> = chars
-                .iter()
-                .map(|c| c.map_or("NoSymbol".into(), |c| sym(&c.to_string())))
-                .collect();
-            let syms = syms.join(", ");
-            let again = format!(
-                "RedirectKey(keycode=<{}>,clearmods={})",
-                key.name,
-                mask(held(plan))
-            );
-            let still = "NoAction(), ".repeat(4);
+        if let Some((syms, does)) = typing.filter(|_| plan.apart) {
             let g = g + 1;
             let _ = writeln!(
                 out,
-                "    override key <{}> {{\n        type[Group{g}]= \"LIPIKA_TYPE\",\n        symbols[Group{g}]= [ {syms}, {syms} ],\n        actions[Group{g}]= [ {still}{again}, {again}, {again}, {again} ]\n    }};",
-                key.name
+                "    override key <{}> {{\n        type[Group{g}]= \"LIPIKA_TYPE\",\n        symbols[Group{g}]= [ {} ],\n        actions[Group{g}]= [ {} ]\n    }};",
+                key.name,
+                syms.join(", "),
+                does.join(", ")
             );
         }
     }
@@ -559,6 +592,7 @@ mod tests {
                 eraser: Some("I155"),
                 group: 2,
                 slots: &slots(&keys),
+                apart: true,
                 caps: caps("", [0xffe5, 0], 8),
                 alt: 8,
                 superkey: 64,

@@ -577,3 +577,12 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - One font of a language comes with the X11 download if its pack has one. lipika makes them known to fontconfig for itself only. The other languages use the system's fonts.
 - User: `lipika reinstall` deletes, fetches and installs again. It fetches first, so a failed download changes nothing, and it keeps the settings. `lipika uninstall` removes those too.
 - Xubuntu sets Xfce's tray to square icons (16 by 16 in the test); without that setting the name is 29 by 16. lipika does not change the setting itself; the README has the command.
+
+## Quotes everywhere, and where the list stands (31 Dec 2026)
+
+- User: smart quotes in every program, terminals and editors included, with no exceptions. Straight ones with Ctrl + Caps + quote. In the Indian languages that combination is the only place of the quotes, so there straight ones need Alt as well (a clash, as with ZWJ, ZWNJ and ₹); with Alt it works in every language.
+- In Emacs and Vim, letters are often commands. `lipika.el` and `lipika.vim` tell lipika when (`lipika typing command`), and it then neither corrects nor offers words.
+- User: no sign for the added space in the list. The mark for stray spaces is gone from it too.
+- User: the list stands at the cursor, or else at one of nine points of the screen (`l`, `hc`, `r` with `t`, `vc`, `b`), pushed by some pixels. The last click no longer counts. `lipika.el` tells the place of point, since Emacs does not report it to AT-SPI.
+- With three layouts of the user's own, X11's four groups are full. The typing characters then live in the language's own group, chosen by Mod5 with Lock and Mod2. Before, a pick waited there until the keys were up.
+- User: a push names the tests it needs; the full run is for significant changes to the typing.

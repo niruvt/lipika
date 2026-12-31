@@ -47,6 +47,12 @@ use std::sync::Arc;
 use std::time::Duration;
 use std::{env, fs, thread};
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Text,
+    Command,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Order {
     On,
@@ -66,6 +72,14 @@ pub enum Order {
     Words,
     Status,
     Watch,
+    Typing(Kind),
+    Straight(char),
+    Cursor {
+        x: i32,
+        top: i32,
+        bottom: i32,
+        kind: Kind,
+    },
     Typed,
     Window,
     Stop,
@@ -84,11 +98,22 @@ const USAGE: &str = "usage: lipika run LANGUAGE...
        lipika tidy | suggestions on | suggestions off
        lipika settings | set NAME VALUE
        lipika watch
+       lipika cursor X TOP BOTTOM [text | command]
+       lipika typing text | command
        lipika reinstall [LANGUAGE...] | uninstall
        lipika words | status | typed | window | stop
        lipika agree LANGUAGE < text
        lipika erase LANGUAGE < text
        lipika keys LANGUAGE";
+
+fn cursor(x: &str, top: &str, bottom: &str, kind: Kind) -> Option<Order> {
+    Some(Order::Cursor {
+        x: x.parse().ok()?,
+        top: top.parse().ok()?,
+        bottom: bottom.parse().ok()?,
+        kind,
+    })
+}
 
 fn order(words: &[&str]) -> Option<Order> {
     Some(match words {
@@ -109,6 +134,11 @@ fn order(words: &[&str]) -> Option<Order> {
         ["words"] => Order::Words,
         ["status"] => Order::Status,
         ["watch"] => Order::Watch,
+        ["typing", "text"] => Order::Typing(Kind::Text),
+        ["typing", "command"] => Order::Typing(Kind::Command),
+        ["cursor", x, top, bottom] => cursor(x, top, bottom, Kind::Text)?,
+        ["cursor", x, top, bottom, "text"] => cursor(x, top, bottom, Kind::Text)?,
+        ["cursor", x, top, bottom, "command"] => cursor(x, top, bottom, Kind::Command)?,
         ["typed"] => Order::Typed,
         ["window"] => Order::Window,
         ["stop"] => Order::Stop,

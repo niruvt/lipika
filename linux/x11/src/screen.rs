@@ -51,13 +51,13 @@ use x11rb::rust_connection::RustConnection;
 use x11rb::{COPY_DEPTH_FROM_PARENT, CURRENT_TIME, NONE};
 
 use crate::caret;
-use crate::keymap::{self, Key, Plan, CONTROL, FIFTH, LOCK, SHIFT};
+use crate::keymap::{self, Key, Plan, CONTROL, FIFTH, LOCK, NUM, SHIFT};
 use crate::list::{self, Rows};
 use crate::panel::Panel;
 use crate::settings::Settings;
 use crate::typed::{change, kept, Typed, Unit};
 use crate::words::{self, Agreement, Words};
-use crate::{Answer, Order, Request};
+use crate::{Answer, Kind, Order, Request};
 
 type Fail = Box<dyn std::error::Error>;
 type Res<T> = Result<T, Fail>;
@@ -66,27 +66,10 @@ const BACKSPACE: u32 = 0xff08;
 const SPACE: u32 = 0x20;
 const LEVEL_FIVE: u32 = 0xfe11;
 const SPARE_MODIFIER: u16 = 32;
-const NUM: u16 = 16;
 const GAP: i32 = 6;
 const NEAR: i32 = 30;
 const PAUSE: Duration = Duration::from_millis(80);
 const LETTERS: [&str; 4] = ["emacs", "emacs-nox", "emacsclient", "cat"];
-const PLAIN: [&str; 14] = [
-    "emacs",
-    "gvim",
-    "code",
-    "codium",
-    "vscodium",
-    "zed",
-    "sublime",
-    "jetbrains",
-    "geany",
-    "kate",
-    "kwrite",
-    "neovide",
-    "eclipse",
-    "arduino",
-];
 const CELLS: &str = "xterm,uxterm,urxvt,rxvt,st,st-256color,alacritty,kitty,konsole,terminator,tilix,sakura,termite,gnome-terminal-server,gnome-terminal,xfce4-terminal,lxterminal,mate-terminal,terminology,org.wezfurlong.wezterm,ghostty,gvim";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -164,7 +147,7 @@ pub struct Screen {
     told: Option<(String, bool)>,
     watchers: Vec<Answer>,
     caret: caret::Shared,
-    click: Option<(i32, i32)>,
+    said: Option<(Window, Option<caret::Caret>, Kind)>,
     corner: (i32, i32),
     empty: Option<u8>,
     orders: HashMap<(u8, u16), Order>,
@@ -400,7 +383,7 @@ impl Screen {
             told: None,
             watchers: Vec::new(),
             caret: caret::Shared::default(),
-            click: None,
+            said: None,
             corner: (0, 0),
             empty: None,
             orders: HashMap::new(),
@@ -611,21 +594,25 @@ impl Screen {
             .unwrap_or_default();
         let mut keys = keymap::fill(&own, &latin);
         keys.retain(|k| self.codes.contains_key(&k.name));
-        let room = self.group < 3
-            && [self.alt, self.superkey, self.third]
-                .iter()
-                .all(|m| *m != FIFTH);
+        let room = [self.alt, self.superkey, self.third]
+            .iter()
+            .all(|m| *m != FIFTH);
+        let apart = self.group < 3;
         let slots = if room {
             keymap::slots(&keys)
         } else {
             keymap::Slots::new()
         };
-        self.typing = self.group + 1;
+        self.typing = self.group + u8::from(apart);
         self.slots.clear();
         for (name, chars) in &slots {
             for (at, c) in chars.iter().enumerate() {
                 if let (Some(c), Some(code)) = (c, self.codes.get(name)) {
-                    let mods = [0, FIFTH, LOCK, LOCK | FIFTH][at];
+                    let mods = if apart {
+                        [0, FIFTH, LOCK, LOCK | FIFTH][at]
+                    } else {
+                        FIFTH | [0, LOCK, NUM, LOCK | NUM][at]
+                    };
                     self.slots.insert(*c, (*code, mods));
                 }
             }
@@ -679,6 +666,7 @@ impl Screen {
                 eraser: eraser.as_ref().map(|(name, _)| name.as_str()),
                 group: usize::from(self.group) + 1,
                 slots: &slots,
+                apart,
                 caps,
                 alt: self.alt,
                 superkey: self.superkey,
@@ -765,6 +753,12 @@ impl Screen {
                     Order::Suggest(false),
                 ),
             ]);
+            for (shift, quote) in [(0, '\''), (SHIFT, '"')] {
+                for alt in [0, self.alt] {
+                    let code = self.code_of(u32::from(b'\''));
+                    wanted.push((code, plain | shift | alt, Order::Straight(quote)));
+                }
+            }
             wanted.extend(
                 self.numbers_at()
                     .into_iter()
@@ -795,7 +789,8 @@ impl Screen {
 
     fn set_state(&self, group: u8, mods: Option<u16>) -> Res<()> {
         let affect = if mods.is_some() {
-            SHIFT | LOCK | FIFTH | self.third
+            let numbers = if self.typing == self.group { NUM } else { 0 };
+            SHIFT | LOCK | numbers | FIFTH | self.third
         } else {
             0
         };
@@ -896,7 +891,7 @@ impl Screen {
         self.moved = false;
         let state = self.conn.xkb_get_state(core_keyboard())?.reply()?;
         let locked = u8::from(state.locked_group);
-        if !self.slots.is_empty() && locked == self.typing {
+        if self.typing != self.group && locked == self.typing {
             let next = if self.current.is_some() {
                 0
             } else {
@@ -934,6 +929,7 @@ impl Screen {
             eraser: None,
             group: usize::from(self.group) + 1,
             slots: &keymap::Slots::new(),
+            apart: self.group < 3,
             caps: None,
             alt: self.alt,
             superkey: self.superkey,
@@ -977,8 +973,6 @@ impl Screen {
             }
             Event::XinputRawButtonPress(e) => {
                 if e.detail <= 3 {
-                    let at = self.conn.query_pointer(self.root)?.reply()?;
-                    self.click = Some((at.root_x.into(), at.root_y.into()));
                     self.forget();
                 }
             }
@@ -1126,15 +1120,18 @@ impl Screen {
             return Ok(());
         }
         if let Some(c) = self.spares.get(&code).copied() {
-            self.write(&c.to_string());
+            self.write(&c.to_string(), false);
             return Ok(());
         }
         let shift = usize::from(self.mods & SHIFT != 0);
         let held = self.mods & (CONTROL | self.alt | self.superkey);
         let third = self.mods & self.third != 0;
         let all = self.mods & (SHIFT | CONTROL | self.third | self.alt | self.superkey);
-        if self.orders.contains_key(&(code, all)) {
-            return Ok(());
+        let ours = self.now_group == self.group && self.texts.contains_key(&code);
+        match self.orders.get(&(code, all)) {
+            Some(Order::Straight(_)) if ours => {}
+            Some(_) => return Ok(()),
+            None => {}
         }
         if held != 0 && !(held & !self.alt == CONTROL && third) {
             self.pending = false;
@@ -1147,7 +1144,8 @@ impl Screen {
                 if text.chars().count() > 1 {
                     self.several(&text)?;
                 } else {
-                    self.write(&text);
+                    let quote = matches!(text.as_str(), "'" | "\"");
+                    self.write(&text, quote && held & self.alt != 0);
                 }
                 return Ok(());
             }
@@ -1163,7 +1161,7 @@ impl Screen {
             self.pending = false;
             self.typed.erase(self.unit);
         } else if let Some(c) = character(sym) {
-            self.write(&c.to_string());
+            self.write(&c.to_string(), false);
         } else {
             self.pending = false;
             self.typed.clear();
@@ -1197,27 +1195,37 @@ impl Screen {
     }
 
     fn secret(&self) -> bool {
-        self.here().is_some_and(|c| c.password)
+        self.kind() == Kind::Command || self.here().is_some_and(|c| c.password)
+    }
+
+    fn kind(&self) -> Kind {
+        self.said
+            .filter(|(window, ..)| *window == self.active)
+            .map_or(Kind::Text, |(.., kind)| kind)
     }
 
     fn here(&self) -> Option<caret::Caret> {
+        if let Some((window, caret, _)) = self.said {
+            if window == self.active && caret.is_some() {
+                return caret;
+            }
+        }
         self.caret.lock().ok().and_then(|c| *c)
     }
 
-    fn write(&mut self, text: &str) {
+    fn write(&mut self, text: &str, straight: bool) {
         let before = self.typed.text().to_string();
         self.trigger = 0;
         self.typed.push(text);
+        if self.kind() == Kind::Command {
+            self.pending = false;
+            self.typed.clear();
+            return;
+        }
         if self.correcting || self.choice.is_some() || self.secret() {
             return;
         }
-        let plain = self.unit != Unit::Letter
-            || self.here().is_some_and(|c| c.terminal)
-            || self
-                .class
-                .split('\0')
-                .any(|c| PLAIN.iter().any(|p| c.starts_with(p)));
-        let quotes = !plain && self.settings.on("quotes");
+        let quotes = !straight && self.settings.on("quotes");
         let (marks, pending) = (self.settings.on("diacritics"), self.pending);
         let naive = self.typed.text().to_string();
         let Some(l) = self.language() else {
@@ -1266,8 +1274,6 @@ impl Screen {
             let rows = Rows {
                 words: choice.shown.clone(),
                 chosen: Some(choice.at),
-                space: self.added_space(),
-                stray: None,
             };
             return self.show(rows);
         }
@@ -1292,10 +1298,6 @@ impl Screen {
                 offering = l.words.offering;
                 if wanted || offering {
                     rows.words.clone_from(&l.words.shown);
-                }
-                if wanted {
-                    rows.stray = l.words.stray();
-                    rows.space = l.words.has_space();
                 }
             }
         }
@@ -1702,14 +1704,15 @@ impl Screen {
             .here()
             .filter(|c| c.placed && inside(c.x, c.top) && self.settings.on("cursor"))
             .map(|c| (c.x, c.top, c.bottom));
-        let click = self
-            .click
-            .filter(|(x, y)| inside(*x, *y))
-            .map(|(x, y)| (x, y - 2 * GAP, y + 2 * GAP));
-        let (x, top, bottom) = caret.or(click).unwrap_or_else(|| {
-            let (l, t, w, _) = frame.unwrap_or((0, 0, width, 0));
-            (l + w - width - 4 * GAP, t + 8 * GAP, t + 8 * GAP)
-        });
+        let Some((x, top, bottom)) = caret else {
+            let (l, t, w, h) = frame.unwrap_or((0, 0, 0, 0));
+            let (left, upper, w, h) = self.monitor(l + w / 2, t + h / 2)?;
+            let (across, down) = self.settings.place();
+            return Ok((
+                across.within(left, w, width + 2),
+                down.within(upper, h, height + 2),
+            ));
+        };
         let (left, upper, w, h) = self.monitor(x, top)?;
         let above = top - GAP - height;
         let y = if above >= upper {
@@ -1786,6 +1789,37 @@ impl Screen {
             Order::Typed => Ok(self.typed.text().to_string()),
             Order::Window => Ok(self.describe()),
             Order::Watch => Ok(self.status()),
+            Order::Typing(kind) => {
+                let window = self.active_window().unwrap_or(NONE);
+                self.said = Some((window, None, *kind));
+                self.dirty = true;
+                Ok(String::new())
+            }
+            Order::Straight(quote) => {
+                let new = format!("{}{quote}", self.typed.text());
+                self.put_held(&new)
+            }
+            Order::Cursor {
+                x,
+                top,
+                bottom,
+                kind,
+            } => {
+                let caret = caret::Caret {
+                    x: *x,
+                    top: *top,
+                    bottom: *bottom,
+                    placed: true,
+                    ..caret::Caret::default()
+                };
+                let window = self.active_window().unwrap_or(NONE);
+                self.said = Some((window, Some(caret), *kind));
+                if self.visible {
+                    let shown = self.shown.clone();
+                    self.show(shown)?;
+                }
+                Ok(String::new())
+            }
             Order::Stop => {
                 self.stop = true;
                 Ok(String::new())

@@ -40,6 +40,50 @@ const SWITCHES: [&str; 6] = [
     "suggestions",
 ];
 
+const PLACE: &str = "r-20,b-60";
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Side {
+    pub half: i32,
+    pub push: i32,
+}
+
+impl Side {
+    pub fn within(self, start: i32, room: i32, size: i32) -> i32 {
+        let most = (room - size).max(0);
+        start + (most * self.half / 2 + self.push).clamp(0, most)
+    }
+}
+
+fn side(text: &str, names: [&str; 3]) -> Option<Side> {
+    let end = text.find(['+', '-']).unwrap_or(text.len());
+    let half = names.iter().position(|n| *n == &text[..end])?;
+    let push = &text[end..];
+    Some(Side {
+        half: i32::try_from(half).ok()?,
+        push: if push.is_empty() {
+            0
+        } else {
+            push.parse().ok()?
+        },
+    })
+}
+
+fn place(text: &str) -> Option<(Side, Side)> {
+    let (across, down) = text.split_once(',')?;
+    Some((
+        side(across, ["l", "hc", "r"])?,
+        side(down, ["t", "vc", "b"])?,
+    ))
+}
+
+fn is_name(text: &str) -> bool {
+    !text.is_empty()
+        && text
+            .chars()
+            .all(|c| c.is_alphanumeric() || "-_.".contains(c))
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Settings {
     path: PathBuf,
@@ -79,6 +123,14 @@ impl Settings {
             .unwrap_or(5)
     }
 
+    pub fn place(&self) -> (Side, Side) {
+        let middle = Side { half: 1, push: 0 };
+        self.get("place")
+            .and_then(place)
+            .or_else(|| place(PLACE))
+            .unwrap_or((middle, middle))
+    }
+
     pub fn suggestions(&self, language: &str) -> bool {
         self.on("suggestions") && self.on(&format!("suggestions.{language}"))
     }
@@ -86,16 +138,16 @@ impl Settings {
     pub fn set(&mut self, name: &str, value: &str) -> Result<(), String> {
         let good = if name == "words" {
             value.parse().is_ok_and(|n: usize| (1..=9).contains(&n))
+        } else if name == "place" {
+            place(value).is_some()
         } else {
-            let known = SWITCHES.contains(&name)
-                || name
-                    .strip_prefix("suggestions.")
-                    .is_some_and(|l| !l.is_empty() && l.chars().all(char::is_alphanumeric));
+            let known =
+                SWITCHES.contains(&name) || name.strip_prefix("suggestions.").is_some_and(is_name);
             known && matches!(value, "on" | "off")
         };
         if !good {
             return Err(format!(
-                "cannot set {name} to {value}; there are: words 1 to 9, and {}, suggestions.LANGUAGE on or off",
+                "cannot set {name} to {value}; there are: words 1 to 9; place l, hc or r, a comma, and t, vc or b, each with pixels to add, such as r-20,b-60; and {}, suggestions.LANGUAGE on or off",
                 SWITCHES.join(", ")
             ));
         }
@@ -113,7 +165,10 @@ impl Settings {
     }
 
     pub fn list(&self) -> String {
-        let mut out = vec![format!("words = {}", self.words())];
+        let mut out = vec![
+            format!("words = {}", self.words()),
+            format!("place = {}", self.get("place").unwrap_or(PLACE)),
+        ];
         for name in SWITCHES {
             out.push(format!(
                 "{name} = {}",
@@ -133,6 +188,17 @@ impl Settings {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn nine_places_can_be_pushed() {
+        let (x, y) = place("r-20,b-60").unwrap();
+        assert_eq!((x.within(0, 1000, 100), y.within(0, 800, 200)), (880, 540));
+        let (x, y) = place("hc,vc+10").unwrap();
+        assert_eq!((x.within(50, 1000, 100), y.within(0, 800, 200)), (500, 310));
+        let (x, y) = place("l-5,t").unwrap();
+        assert_eq!((x.within(7, 1000, 100), y.within(3, 800, 200)), (7, 3));
+        assert!(place("b,l").is_none() && place("l").is_none() && place("l+x,t").is_none());
+    }
 
     #[test]
     fn settings_are_plain_lines() {

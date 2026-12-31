@@ -231,11 +231,6 @@ impl Words {
         self.engine.has_added_space()
     }
 
-    pub fn stray(&self) -> Option<String> {
-        let stray = self.engine.state().stray?;
-        Some(format!("␣ {}", stray.count_label).trim_end().to_string())
-    }
-
     pub fn tidy(&mut self) -> Option<String> {
         let actions = self.engine.handle_event(Event::RemoveStraySpace);
         let between = actions.into_iter().find_map(|a| match a {

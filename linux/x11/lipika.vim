@@ -267,6 +267,35 @@ for s:key in ['d', 'x', 'c', 's', 'y', 'r', 'p']
   call s:Map('x', 'noremap <silent> <expr>', s:key, "<SID>Again('Widen()', '" . s:key . "')")
 endfor
 
+let s:told = ''
+
+function! s:Tell(kind) abort
+  if a:kind ==# s:told
+    return
+  endif
+  let s:told = a:kind
+  let command = ['lipika', 'typing', a:kind]
+  if exists('*job_start')
+    call job_start(command, {'in_io': 'null', 'out_io': 'null', 'err_io': 'null'})
+  elseif exists('*jobstart')
+    silent! call jobstart(command)
+  endif
+endfunction
+
 augroup lipika
   autocmd CursorMoved,InsertLeave * call s:Settle()
+  autocmd InsertEnter * call s:Tell('text')
+  autocmd InsertLeave,VimEnter * call s:Tell('command')
+  autocmd CmdlineEnter /,\? call s:Tell('text')
+  autocmd CmdlineLeave /,\? call s:Tell('command')
+  autocmd VimLeavePre * call system('lipika typing text')
 augroup END
+if exists('##TerminalOpen')
+  autocmd lipika TerminalOpen * call s:Tell('text')
+endif
+if exists('##FocusGained')
+  autocmd lipika FocusGained * let s:told = '' | call s:Tell(mode() ==# 'i' ? 'text' : 'command')
+endif
+if v:vim_did_enter
+  call s:Tell('command')
+endif
