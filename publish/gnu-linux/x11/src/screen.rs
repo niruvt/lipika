@@ -116,6 +116,7 @@ pub struct Screen {
     base: u16,
     locked: u16,
     now_group: u8,
+    moved: bool,
     typed: Typed,
     dirty: bool,
     visible: bool,
@@ -332,6 +333,7 @@ impl Screen {
             base: 0,
             locked: 0,
             now_group: 0,
+            moved: false,
             typed: Typed::default(),
             dirty: false,
             visible: false,
@@ -572,10 +574,10 @@ impl Screen {
             .zip(&wanted)
             .map(|((_, code), c)| (*code, *c))
             .collect();
-        let caps = self
-            .codes
-            .get("CAPS")
-            .and_then(|code| keymap::caps(self.sym(*code, 0)));
+        let caps = self.codes.get("CAPS").and_then(|code| {
+            let syms = [self.sym(*code, 0), self.sym(*code, 1)];
+            keymap::caps(&self.original, syms, self.alt)
+        });
         if caps.is_none() {
             eprintln!("lipika: the Caps Lock key has another use here, so its shortcuts are off");
         }
@@ -749,10 +751,34 @@ impl Screen {
             if self.replaced {
                 self.check_map()?;
             }
+            if self.moved {
+                self.follow_group()?;
+            }
             if self.dirty {
                 self.refresh()?;
             }
         }
+        Ok(())
+    }
+
+    fn follow_group(&mut self) -> Res<()> {
+        self.moved = false;
+        let state = self.conn.xkb_get_state(core_keyboard())?.reply()?;
+        let ours = u8::from(state.locked_group) == self.group;
+        if ours == self.current.is_some() {
+            return Ok(());
+        }
+        let has_keys = self
+            .languages
+            .get(self.last)
+            .is_some_and(|l| !l.keys.is_empty());
+        if ours && (self.off || !has_keys) {
+            return self.set_state(0, None);
+        }
+        self.current = ours.then_some(self.last);
+        self.place();
+        self.menu = None;
+        self.forget();
         Ok(())
     }
 
@@ -781,6 +807,7 @@ impl Screen {
                 self.base = u16::from(e.base_mods);
                 self.locked = u16::from(e.locked_mods);
                 self.now_group = u8::from(e.group);
+                self.moved = true;
             }
             Event::XkbNewKeyboardNotify(_) | Event::XkbMapNotify(_) => self.replaced = true,
             Event::XinputRawKeyPress(e) => {

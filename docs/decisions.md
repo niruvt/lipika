@@ -549,3 +549,8 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - User: the picture of all keys belongs in the documentation, the READMEs and everywhere, since only it shows what lipika offers. Every language with Enhanced InScript has one, drawn alike.
 - `scripts/key-maps.py FONTS` draws `stage/gnu-linux/docs/images/keys-<language>.svg` from `packs/<language>/imported/physical.toml`. FONTS holds the Noto Sans files of `@fontsource/noto-sans-<script>` (OFL) as `<script>.woff2`. Run it again whenever a key changes, in the same commit.
 - Open: Tamil types a Latin y on the key Y. It comes from the source, `ta-inscript2.mim` in m17n-db 1.8.5.
+
+## The Caps key keeps its other uses (31 Dec 2026)
+
+- User: Alt + Caps changed his layout before lipika, and lipika took it away, also while off, since its key table stays loaded. lipika now adds only Ctrl to the key and keeps the rest.
+- Changing the layout by such a key can reach lipika's group. lipika then follows: its last language is on, or off again. While lipika is off, its group is passed over.

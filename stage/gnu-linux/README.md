@@ -90,6 +90,8 @@ While lipika is off, you have your own keyboard, there is no list, and lipika do
 
 While the list for Backspace or for agreement is open, the number alone is enough. Esc closes it, and so does typing on.
 
+If a key such as Alt + Caps changes your keyboard layout, it goes on doing so. lipika's language is then one more stop on its round.
+
 If Caps Lock means Esc for you, pressing it before Ctrl sends an Esc.
 
 **From a script.** Each of these does the same as its keys, so you can use it in an i3 shortcut:

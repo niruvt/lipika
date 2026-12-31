@@ -584,6 +584,23 @@ def shortcuts(keys, option):
     write(keys, "₹क")
     time.sleep(0.4)
     report(option, "third level", read(path), "₹क")
+    if option.startswith("grp:"):
+        said = []
+        for _ in range(3):
+            keys.tap(CAPS, ALT)
+            time.sleep(0.6)
+            said.append(lipika("status"))
+            keys.tap(LETTERS["k"])
+        time.sleep(0.4)
+        report(option, "Alt + Caps changes the language", said, ["english", "marathi", "english"])
+        report(option, "typing after Alt + Caps", read(path), "₹कkकk")
+        lipika("off")
+        keys.tap(CAPS, ALT)
+        time.sleep(0.6)
+        keys.tap(LETTERS["k"])
+        time.sleep(0.4)
+        report(option, "Alt + Caps while lipika is off", (lipika("status"), read(path)), ("off", "₹कkकkk"))
+        lipika("on")
     process.kill()
     lipika("stop")
     running.wait(10)
@@ -636,7 +653,7 @@ def main():
         found.append("\n".join(list(difflib.unified_diff(before.split("\n"), after.split("\n"), "before", "after", n=0))[:14]))
     if REAL or XFCE:
         finish()
-    for option in ("", "ctrl:nocaps", "caps:escape"):
+    for option in ("", "ctrl:nocaps", "caps:escape", "grp:alt_caps_toggle"):
         shortcuts(keys, option)
     finish()
 

@@ -149,23 +149,46 @@ pub struct Plan<'a> {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Caps {
-    pub sym: String,
-    pub action: String,
+    pub syms: Vec<String>,
+    pub actions: Vec<String>,
+    pub second: u16,
 }
 
-pub fn caps(sym: u32) -> Option<Caps> {
-    let (sym, action) = match sym {
+pub fn caps(dump: &str, syms: [u32; 2], alt: u16) -> Option<Caps> {
+    let (sym, action) = use_of(syms[0])?;
+    let mut caps = Caps {
+        syms: vec![sym.into()],
+        actions: vec![action.into()],
+        second: 0,
+    };
+    if syms[1] != 0 && syms[1] != syms[0] {
+        let (sym, action) = use_of(syms[1])?;
+        caps.syms.push(sym.into());
+        caps.actions.push(action.into());
+        let own = dump
+            .split_once("key <CAPS> {")
+            .and_then(|(_, rest)| rest.split_once("};"))
+            .map_or("", |(own, _)| own);
+        caps.second = if own.contains("ALT_LEVEL2") {
+            alt
+        } else {
+            SHIFT
+        };
+    }
+    Some(caps)
+}
+
+fn use_of(sym: u32) -> Option<(&'static str, &'static str)> {
+    Some(match sym {
         0xffe5 => ("Caps_Lock", "LockMods(modifiers=Lock)"),
         0xffe3 => ("Control_L", "SetMods(modifiers=Control,clearLocks)"),
         0xffe4 => ("Control_R", "SetMods(modifiers=Control,clearLocks)"),
         0xff1b => ("Escape", "NoAction()"),
         0xff08 => ("BackSpace", "NoAction()"),
+        0xfe08 => ("ISO_Next_Group", "LockGroup(group=+1)"),
+        0xfe0a => ("ISO_Prev_Group", "LockGroup(group=-1)"),
         0 | 0xff_ffff => ("NoSymbol", "NoAction()"),
         _ => return None,
-    };
-    Some(Caps {
-        sym: sym.into(),
-        action: action.into(),
     })
 }
 
@@ -238,6 +261,26 @@ fn types(plan: &Plan) -> String {
         out,
         "    type \"LIPIKA_ERASE\" {{\n        modifiers= {both};\n        map[Control]= Level2;\n        map[{one}]= Level2;\n        map[{both}]= Level2;\n        level_name[Level1]= \"L1\";\n        level_name[Level2]= \"L2\";\n    }};"
     );
+    if let Some(caps) = &plan.caps {
+        let last = caps.syms.len() + 1;
+        let _ = writeln!(
+            out,
+            "    type \"LIPIKA_CAPS\" {{\n        modifiers= {};\n        map[Control]= Level{last};",
+            mask(CONTROL | caps.second)
+        );
+        if caps.second != 0 {
+            let _ = writeln!(
+                out,
+                "        map[{}]= Level2;\n        map[{}]= Level{last};",
+                mask(caps.second),
+                mask(CONTROL | caps.second)
+            );
+        }
+        for level in 1..=last {
+            let _ = writeln!(out, "        level_name[Level{level}]= \"L{level}\";");
+        }
+        out.push_str("    };\n");
+    }
     out
 }
 
@@ -283,9 +326,9 @@ fn symbols(plan: &Plan) -> String {
     if let Some(caps) = &plan.caps {
         let _ = writeln!(
             out,
-            "    replace key <CAPS> {{\n        type[Group1]= \"LIPIKA_PAIR\",\n        symbols[Group1]= [ {}, NoSymbol ],\n        actions[Group1]= [ {}, SetMods(modifiers={}) ]\n    }};",
-            caps.sym,
-            caps.action,
+            "    replace key <CAPS> {{\n        type[Group1]= \"LIPIKA_CAPS\",\n        symbols[Group1]= [ {}, NoSymbol ],\n        actions[Group1]= [ {}, SetMods(modifiers={}) ]\n    }};",
+            caps.syms.join(", "),
+            caps.actions.join(", "),
             mask(plan.third)
         );
     }
@@ -319,6 +362,18 @@ mod tests {
     }
 
     #[test]
+    fn the_caps_key_keeps_its_own_uses() {
+        let dump = "key <CAPS> {\n type= \"PC_ALT_LEVEL2\",\n symbols[Group1]= [ Caps_Lock, ISO_Next_Group ]\n };";
+        let kept = caps(dump, [0xffe5, 0xfe08], 8).unwrap();
+        assert_eq!(kept.syms, ["Caps_Lock", "ISO_Next_Group"]);
+        assert_eq!(kept.actions[1], "LockGroup(group=+1)");
+        assert_eq!(kept.second, 8);
+        assert_eq!(caps("", [0xffe5, 0xfe08], 8).unwrap().second, SHIFT);
+        assert_eq!(caps("", [0xffe5, 0], 8).unwrap().second, 0);
+        assert!(caps("", [0x61, 0x41], 8).is_none());
+    }
+
+    #[test]
     fn the_table_has_four_levels_latin_and_redirects() {
         let keys = physical(
             "[screen.base]\nrows = [[], [], [\"ो\"]]\n[screen.shift]\nrows = [[], [], [\"क्ष\"]]\n[screen.altgr]\nrows = [[], [], [\"₹\"]]\n"
@@ -335,7 +390,7 @@ mod tests {
                 spares: &[("I154".into(), 'क')],
                 eraser: Some("I155"),
                 group: 2,
-                caps: caps(0xffe5),
+                caps: caps("", [0xffe5, 0], 8),
                 alt: 8,
                 superkey: 64,
                 third: 128,
