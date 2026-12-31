@@ -39,12 +39,14 @@ use lipika_core::text;
 use lipika_core::Engine;
 
 const MASTER: &[u8] = b"format_version = 1\n";
-const SHOWN: usize = 9;
+const MOST: usize = 9;
 
 pub struct Words {
     engine: Engine,
     text: String,
     followed: bool,
+    limit: usize,
+    pub spaces: bool,
     pub shown: Vec<String>,
     pub offering: bool,
 }
@@ -111,6 +113,8 @@ impl Words {
             engine,
             text: String::new(),
             followed: false,
+            limit: MOST,
+            spaces: true,
             shown: Vec::new(),
             offering: false,
         })
@@ -134,7 +138,8 @@ impl Words {
     fn show(&mut self) {
         let found = self.engine.state().suggestions;
         self.offering = found.iter().any(|s| s.kind == SuggestionKind::Agreement);
-        self.shown = found.into_iter().take(SHOWN).map(|s| s.text).collect();
+        let limit = if self.offering { MOST } else { self.limit };
+        self.shown = found.into_iter().take(limit).map(|s| s.text).collect();
     }
 
     fn apply(&mut self, actions: Vec<Action>) -> bool {
@@ -165,7 +170,8 @@ impl Words {
             .engine
             .handle_event(Event::PickSuggestion { index: at, t: 0 });
         self.apply(actions);
-        if !agreement && self.text.ends_with(' ') {
+        self.followed = !agreement && self.spaces;
+        if !agreement && !self.spaces && self.text.ends_with(' ') {
             self.text.pop();
         }
         Some(self.text.clone())
@@ -193,6 +199,58 @@ impl Words {
             .map(|n| format!("{kept}{}", units[..n].concat()))
             .filter(|t| !last_word(t).is_empty())
             .collect()
+    }
+
+    pub fn limit(&mut self, limit: usize) {
+        self.limit = limit;
+    }
+
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
+    pub fn write(&mut self, typed: &str, quotes: bool) {
+        let actions = self.engine.handle_event(Event::TypeText {
+            text: typed.to_string(),
+            quotes,
+        });
+        self.apply(actions);
+        self.followed = true;
+    }
+
+    pub fn again(&mut self, base: &str, offering: bool, index: usize) -> Option<String> {
+        self.followed = false;
+        self.follow(base);
+        if offering {
+            self.agree();
+        }
+        self.pick(index)
+    }
+
+    pub fn has_space(&self) -> bool {
+        self.engine.has_added_space()
+    }
+
+    pub fn stray(&self) -> Option<String> {
+        let stray = self.engine.state().stray?;
+        Some(format!("␣ {}", stray.count_label).trim_end().to_string())
+    }
+
+    pub fn tidy(&mut self) -> Option<String> {
+        let actions = self.engine.handle_event(Event::RemoveStraySpace);
+        let between = actions.into_iter().find_map(|a| match a {
+            Action::DeleteSpace {
+                between,
+                after: false,
+            } => Some(between),
+            _ => None,
+        })?;
+        let kept = self
+            .text
+            .strip_suffix(between.as_str())?
+            .strip_suffix(' ')?;
+        self.text = format!("{kept}{between}");
+        Some(self.text.clone())
     }
 
     pub fn dismiss(&mut self) {

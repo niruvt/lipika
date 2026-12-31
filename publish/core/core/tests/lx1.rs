@@ -149,3 +149,41 @@ fn backspace_takes_a_conjunct_apart() {
         assert_eq!(text, left);
     }
 }
+
+fn typed(e: &mut Engine, text: &mut String, keys: &[&str], quotes: bool) {
+    for key in keys {
+        let actions = e.handle_event(Event::TypeText {
+            text: (*key).to_string(),
+            quotes,
+        });
+        edit(text, actions);
+    }
+}
+
+#[test]
+fn text_typed_elsewhere_gets_the_same_smart_rules() {
+    let mut e = engine();
+    let mut text = String::new();
+    typed(&mut e, &mut text, &["क", "ा", "ि"], true);
+    assert_eq!(text, "कि");
+    typed(&mut e, &mut text, &[" ", "\"", "क", "\""], true);
+    assert_eq!(text, "कि “क”");
+    e.handle_event(Event::Context {
+        field: FieldInfo::default(),
+        before_cursor: "पोल".to_string(),
+        has_selection: false,
+    });
+    text = "पोल".to_string();
+    edit(
+        &mut text,
+        e.handle_event(Event::PickSuggestion { index: 0, t: 0 }),
+    );
+    assert_eq!(text, "पोलीस ");
+    assert!(e.has_added_space());
+    typed(&mut e, &mut text, &["।"], true);
+    assert_eq!(text, "पोलीस।");
+    assert!(!e.has_added_space());
+    text = "कि “क”".to_string();
+    typed(&mut e, &mut text, &[" ", "'"], false);
+    assert_eq!(text, "कि “क” '");
+}

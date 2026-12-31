@@ -34,6 +34,7 @@ use std::fmt::Write as _;
 pub const SHIFT: u16 = 1;
 pub const LOCK: u16 = 2;
 pub const CONTROL: u16 = 4;
+pub const FIFTH: u16 = 128;
 
 pub const LEVELS: [&str; 4] = ["base", "shift", "altgr", "altgr-shift"];
 
@@ -80,13 +81,83 @@ pub fn physical(bytes: &[u8]) -> Result<Vec<Key>, String> {
         .collect())
 }
 
-pub fn latin(keys: &[Key]) -> Vec<(char, char)> {
-    const ROWS: [[&str; 2]; 4] = [
-        ["`1234567890-=", "~!@#$%^&*()_+"],
-        ["qwertyuiop[]\\", "QWERTYUIOP{}|"],
-        ["asdfghjkl;'", "ASDFGHJKL:\""],
-        ["zxcvbnm,./", "ZXCVBNM<>?"],
+const ROWS: [[&str; 2]; 4] = [
+    ["`1234567890-=", "~!@#$%^&*()_+"],
+    ["qwertyuiop[]\\", "QWERTYUIOP{}|"],
+    ["asdfghjkl;'", "ASDFGHJKL:\""],
+    ["zxcvbnm,./", "ZXCVBNM<>?"],
+];
+
+pub fn fill(keys: &[Key], latin: &BTreeMap<String, [u32; 2]>) -> Vec<Key> {
+    let known: Vec<&str> = keys
+        .iter()
+        .flat_map(|k| k.texts.iter().map(String::as_str))
+        .collect();
+    let sign = |sym: u32| {
+        char::from_u32(sym)
+            .filter(char::is_ascii_graphic)
+            .map(|c| c.to_string())
+            .unwrap_or_default()
+    };
+    let mut out = Vec::new();
+    for name in key_names().into_iter().flatten() {
+        let own = latin.get(&name).copied().unwrap_or([0, 0]).map(sign);
+        let Some(key) = keys.iter().find(|k| k.name == name) else {
+            let [small, large] = own;
+            out.push(Key {
+                name,
+                texts: [small, large, String::new(), String::new()],
+            });
+            continue;
+        };
+        let mut texts = key.texts.clone();
+        for (side, text) in own.iter().enumerate() {
+            let punctuation = text.chars().all(|c| c.is_ascii_punctuation());
+            if text.is_empty() || !punctuation || known.contains(&text.as_str()) {
+                continue;
+            }
+            if let Some(level) = [side, side + 2].into_iter().find(|l| texts[*l].is_empty()) {
+                texts[level].clone_from(text);
+            }
+        }
+        out.push(Key { name, texts });
+    }
+    out
+}
+
+pub type Slots = BTreeMap<String, [Option<char>; 4]>;
+
+pub fn slots(keys: &[Key]) -> Slots {
+    const BUSY: [&str; 14] = [
+        "AE01", "AE02", "AE03", "AE04", "AE05", "AE06", "AE07", "AE08", "AE09", "AB08", "AB09",
+        "AB10", "AC10", "AC11",
     ];
+    let mut wanted: Vec<char> = " .,?!;:'\"()-‘’“”।॥".chars().collect();
+    wanted.extend(
+        keys.iter()
+            .flat_map(|k| k.texts.iter())
+            .flat_map(|t| t.chars()),
+    );
+    wanted.extend('a'..='z');
+    wanted.extend('A'..='Z');
+    let mut names: Vec<String> = key_names().into_iter().flatten().collect();
+    names.sort_by_key(|n| BUSY.contains(&n.as_str()));
+    let mut seen = Vec::new();
+    let mut out = Slots::new();
+    for c in wanted {
+        if seen.contains(&c) {
+            continue;
+        }
+        let Some(name) = names.get(seen.len() / 4) else {
+            break;
+        };
+        out.entry(name.clone()).or_default()[seen.len() % 4] = Some(c);
+        seen.push(c);
+    }
+    out
+}
+
+pub fn latin(keys: &[Key]) -> Vec<(char, char)> {
     let mut out = Vec::new();
     for (names, sides) in key_names().iter().zip(ROWS) {
         for (side, letters) in sides.iter().enumerate() {
@@ -141,6 +212,7 @@ pub struct Plan<'a> {
     pub spares: &'a [(String, char)],
     pub eraser: Option<&'a str>,
     pub group: usize,
+    pub slots: &'a Slots,
     pub caps: Option<Caps>,
     pub alt: u16,
     pub superkey: u16,
@@ -221,6 +293,10 @@ fn number(sym: u32) -> String {
     }
 }
 
+fn held(plan: &Plan) -> u16 {
+    SHIFT | CONTROL | plan.alt | plan.superkey | plan.third
+}
+
 fn types(plan: &Plan) -> String {
     let mut out = String::new();
     let shortcuts = [CONTROL, plan.alt, plan.superkey];
@@ -246,8 +322,10 @@ fn types(plan: &Plan) -> String {
         map(held, 5, held);
         map(held | SHIFT, 6, held);
     }
-    map(CONTROL | plan.third, 7, 0);
-    map(CONTROL | plan.third | SHIFT, 8, 0);
+    for alt in [0, plan.alt] {
+        map(CONTROL | plan.third | alt, 7, 0);
+        map(CONTROL | plan.third | alt | SHIFT, 8, 0);
+    }
     for level in 1..=8 {
         let _ = writeln!(out, "        level_name[Level{level}]= \"L{level}\";");
     }
@@ -256,11 +334,37 @@ fn types(plan: &Plan) -> String {
         out,
         "    type \"LIPIKA_PAIR\" {{\n        modifiers= Control;\n        map[Control]= Level2;\n        level_name[Level1]= \"L1\";\n        level_name[Level2]= \"L2\";\n    }};"
     );
-    let (one, both) = (mask(plan.third), mask(CONTROL | plan.third));
+    let held = held(plan);
     let _ = writeln!(
         out,
-        "    type \"LIPIKA_ERASE\" {{\n        modifiers= {both};\n        map[Control]= Level2;\n        map[{one}]= Level2;\n        map[{both}]= Level2;\n        level_name[Level1]= \"L1\";\n        level_name[Level2]= \"L2\";\n    }};"
+        "    type \"LIPIKA_ERASE\" {{\n        modifiers= {};",
+        mask(held)
     );
+    for bits in (1..=held).filter(|b| b & !held == 0) {
+        let _ = writeln!(out, "        map[{}]= Level2;", mask(bits));
+    }
+    out.push_str(
+        "        level_name[Level1]= \"L1\";\n        level_name[Level2]= \"L2\";\n    };\n",
+    );
+    let _ = writeln!(
+        out,
+        "    type \"LIPIKA_TYPE\" {{\n        modifiers= {};",
+        mask(held | LOCK | FIFTH)
+    );
+    let choosing = held & FIFTH == 0;
+    for bits in (0..=held).filter(|b| choosing && b & !held == 0) {
+        for at in 0..4u16 {
+            let chosen = [0, FIFTH, LOCK, LOCK | FIFTH][usize::from(at)];
+            let level = at + 1 + if bits == 0 { 0 } else { 4 };
+            if bits | chosen != 0 {
+                let _ = writeln!(out, "        map[{}]= Level{level};", mask(bits | chosen));
+            }
+        }
+    }
+    for level in 1..=8 {
+        let _ = writeln!(out, "        level_name[Level{level}]= \"L{level}\";");
+    }
+    out.push_str("    };\n");
     let (last, second) = plan
         .caps
         .as_ref()
@@ -297,7 +401,11 @@ fn symbols(plan: &Plan) -> String {
         let mut actions = vec!["NoAction()".to_string(); 6];
         for text in &key.texts[2..] {
             actions.push(if single(text).is_some() {
-                format!("RedirectKey(keycode=<{}>,clearmods=Control)", key.name)
+                format!(
+                    "RedirectKey(keycode=<{}>,clearmods={})",
+                    key.name,
+                    mask(CONTROL | plan.alt)
+                )
             } else {
                 "NoAction()".into()
             });
@@ -309,6 +417,25 @@ fn symbols(plan: &Plan) -> String {
             syms.join(", "),
             actions.join(", ")
         );
+        if let Some(chars) = plan.slots.get(&key.name) {
+            let syms: Vec<String> = chars
+                .iter()
+                .map(|c| c.map_or("NoSymbol".into(), |c| sym(&c.to_string())))
+                .collect();
+            let syms = syms.join(", ");
+            let again = format!(
+                "RedirectKey(keycode=<{}>,clearmods={})",
+                key.name,
+                mask(held(plan))
+            );
+            let still = "NoAction(), ".repeat(4);
+            let g = g + 1;
+            let _ = writeln!(
+                out,
+                "    override key <{}> {{\n        type[Group{g}]= \"LIPIKA_TYPE\",\n        symbols[Group{g}]= [ {syms}, {syms} ],\n        actions[Group{g}]= [ {still}{again}, {again}, {again}, {again} ]\n    }};",
+                key.name
+            );
+        }
     }
     for (name, c) in plan.spares {
         let s = sym(&c.to_string());
@@ -321,7 +448,7 @@ fn symbols(plan: &Plan) -> String {
         let _ = writeln!(
             out,
             "    override key <{name}> {{\n        type[Group1]= \"LIPIKA_ERASE\",\n        symbols[Group1]= [ BackSpace, BackSpace ],\n        actions[Group1]= [ NoAction(), RedirectKey(keycode=<{name}>,clearmods={}) ]\n    }};",
-            mask(CONTROL | plan.third)
+            mask(held(plan))
         );
     }
     if let Some(caps) = &plan.caps {
@@ -363,6 +490,34 @@ mod tests {
     }
 
     #[test]
+    fn empty_levels_get_the_english_signs() {
+        let keys = [
+            Key {
+                name: "AB10".into(),
+                texts: ["य".into(), String::new(), String::new(), String::new()],
+            },
+            Key {
+                name: "AC11".into(),
+                texts: ["ट".into(), "ठ".into(), String::new(), String::new()],
+            },
+        ];
+        let latin = BTreeMap::from([
+            ("AB10".to_string(), [0x2f, 0x3f]),
+            ("AC11".to_string(), [0x27, 0x22]),
+            ("AB01".to_string(), [0x7a, 0x5a]),
+        ]);
+        let all = fill(&keys, &latin);
+        let of = |n: &str| all.iter().find(|k| k.name == n).unwrap().texts.clone();
+        assert_eq!(of("AB10"), ["य", "?", "/", ""]);
+        assert_eq!(of("AC11"), ["ट", "ठ", "'", "\""]);
+        assert_eq!(of("AB01"), ["z", "Z", "", ""]);
+        let slots = slots(&all);
+        for c in "यठ?“ zZ".chars() {
+            assert!(slots.values().flatten().any(|s| *s == Some(c)), "{c}");
+        }
+    }
+
+    #[test]
     fn the_caps_key_keeps_its_own_uses() {
         let dump = "key <CAPS> {\n type= \"PC_ALT_LEVEL2\",\n symbols[Group1]= [ Caps_Lock, ISO_Next_Group ]\n };";
         let kept = caps(dump, [0xffe5, 0xfe08], 8).unwrap();
@@ -391,20 +546,21 @@ mod tests {
                 spares: &[("I154".into(), 'क')],
                 eraser: Some("I155"),
                 group: 2,
+                slots: &slots(&keys),
                 caps: caps("", [0xffe5, 0], 8),
                 alt: 8,
                 superkey: 64,
-                third: 128,
+                third: 32,
             },
         )
         .unwrap();
         assert!(text.contains(
             "symbols[Group2]= [ U094B, NoSymbol, U20B9, NoSymbol, 0x61, 0x41, U20B9, NoSymbol ]"
         ));
-        assert!(text.contains("RedirectKey(keycode=<AC01>,clearmods=Control), NoAction()"));
+        assert!(text.contains("RedirectKey(keycode=<AC01>,clearmods=Control+Mod1), NoAction()"));
         assert!(text.contains("map[Control+Mod1]= Level5;"));
-        assert!(text.contains("SetMods(modifiers=Mod5)"));
-        assert!(text.contains("RedirectKey(keycode=<I155>,clearmods=Control+Mod5)"));
+        assert!(text.contains("SetMods(modifiers=Mod3)"));
+        assert!(text.contains("RedirectKey(keycode=<I155>,clearmods=Shift+Control+Mod1+Mod3+Mod4)"));
         assert!(text.trim_end().ends_with("};\n};"));
     }
 }

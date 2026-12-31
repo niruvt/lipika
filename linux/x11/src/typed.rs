@@ -57,10 +57,11 @@ impl Typed {
 
     pub fn push(&mut self, text: &str) {
         self.text.push_str(text);
-        let extra = self.text.chars().count().saturating_sub(KEPT);
-        if extra > 0 {
-            self.text = self.text.chars().skip(extra).collect();
-        }
+        self.text = kept(&self.text).to_string();
+    }
+
+    pub fn set(&mut self, text: &str) {
+        self.text = kept(text).to_string();
     }
 
     pub fn erase(&mut self, unit: Unit) {
@@ -71,6 +72,15 @@ impl Typed {
     pub fn clear(&mut self) {
         self.text.clear();
     }
+}
+
+pub fn kept(text: &str) -> &str {
+    let extra = text.chars().count().saturating_sub(KEPT);
+    let start = text
+        .char_indices()
+        .nth(extra)
+        .map_or(text.len(), |(at, _)| at);
+    &text[start..]
 }
 
 fn is_mark(c: char) -> bool {

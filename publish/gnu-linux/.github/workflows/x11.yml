@@ -117,7 +117,7 @@ jobs:
           {
             sudo apt-get update -q
             sudo apt-get install -q -y --no-install-recommends libcairo2-dev libpango1.0-dev xvfb x11-xkb-utils xkb-data i3-wm xterm vim-tiny vim \
-              emacs-gtk python3-xlib python3-gi gir1.2-gtk-3.0 python3-pyqt5 libreoffice-writer libreoffice-gtk3 fonts-noto-core dbus-x11 \
+              emacs-gtk python3-xlib python3-gi gir1.2-gtk-3.0 python3-pyqt5 libreoffice-writer libreoffice-gtk3 fonts-noto-core dbus-x11 at-spi2-core \
               xserver-xorg-core xserver-xorg-video-dummy xserver-xorg-input-libinput python3-evdev
             command -v firefox emacs vim soffice i3
           } 2>&1 | tail -n 30 | tee "$RUNNER_TEMP/deps.log"

@@ -50,9 +50,11 @@ use x11rb::protocol::Event;
 use x11rb::rust_connection::RustConnection;
 use x11rb::{COPY_DEPTH_FROM_PARENT, CURRENT_TIME, NONE};
 
-use crate::keymap::{self, Key, Plan, CONTROL, LOCK, SHIFT};
-use crate::list;
-use crate::typed::{change, Typed, Unit};
+use crate::caret;
+use crate::keymap::{self, Key, Plan, CONTROL, FIFTH, LOCK, SHIFT};
+use crate::list::{self, Rows};
+use crate::settings::Settings;
+use crate::typed::{change, kept, Typed, Unit};
 use crate::words::{self, Agreement, Words};
 use crate::{Order, Request};
 
@@ -64,9 +66,25 @@ const SPACE: u32 = 0x20;
 const LEVEL_FIVE: u32 = 0xfe11;
 const SPARE_MODIFIER: u16 = 32;
 const NUM: u16 = 16;
-const MARGIN: i32 = 44;
+const GAP: i32 = 6;
 const PAUSE: Duration = Duration::from_millis(80);
 const LETTERS: [&str; 4] = ["emacs", "emacs-nox", "emacsclient", "cat"];
+const PLAIN: [&str; 14] = [
+    "emacs",
+    "gvim",
+    "code",
+    "codium",
+    "vscodium",
+    "zed",
+    "sublime",
+    "jetbrains",
+    "geany",
+    "kate",
+    "kwrite",
+    "neovide",
+    "eclipse",
+    "arduino",
+];
 const CELLS: &str = "xterm,uxterm,urxvt,rxvt,st,st-256color,alacritty,kitty,konsole,terminator,tilix,sakura,termite,gnome-terminal-server,gnome-terminal,xfce4-terminal,lxterminal,mate-terminal,terminology,org.wezfurlong.wezterm,ghostty,gvim";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -79,6 +97,14 @@ struct Place {
 struct Menu {
     text: String,
     items: Vec<String>,
+}
+
+struct Choice {
+    base: String,
+    offering: bool,
+    items: Option<Vec<String>>,
+    shown: Vec<String>,
+    at: usize,
 }
 
 struct Language {
@@ -120,7 +146,18 @@ pub struct Screen {
     typed: Typed,
     dirty: bool,
     visible: bool,
-    shown: Vec<String>,
+    shown: Rows,
+    slots: HashMap<char, (u8, u16)>,
+    typing: u8,
+    skip: usize,
+    pending: bool,
+    correcting: bool,
+    choice: Option<Choice>,
+    enter: bool,
+    settings: Settings,
+    caret: caret::Shared,
+    click: Option<(i32, i32)>,
+    corner: (i32, i32),
     empty: Option<u8>,
     orders: HashMap<(u8, u16), Order>,
     trigger: u8,
@@ -337,7 +374,18 @@ impl Screen {
             typed: Typed::default(),
             dirty: false,
             visible: false,
-            shown: Vec::new(),
+            shown: Rows::default(),
+            slots: HashMap::new(),
+            typing: 0,
+            skip: 0,
+            pending: false,
+            correcting: false,
+            choice: None,
+            enter: false,
+            settings: Settings::load(),
+            caret: caret::Shared::default(),
+            click: None,
+            corner: (0, 0),
             empty: None,
             orders: HashMap::new(),
             trigger: 0,
@@ -362,6 +410,7 @@ impl Screen {
             reloads: Vec::new(),
             conn,
         };
+        this.apply_settings();
         this.learn_map()?;
         this.watch(true)?;
         this.switch(None)?;
@@ -403,9 +452,11 @@ impl Screen {
                 self.change_language(None)?;
                 self.watch(false)?;
                 self.menu = None;
+                self.choice = None;
                 self.take_numbers(false)?;
+                self.take_enter(false)?;
                 self.typed.clear();
-                self.show(&[])?;
+                self.show(Rows::default())?;
             }
             self.off = off;
             self.grab_orders()?;
@@ -529,18 +580,40 @@ impl Screen {
     }
 
     fn load(&mut self, language: usize) -> Res<()> {
-        let keys = self
+        let latin: BTreeMap<String, [u32; 2]> = keymap::key_names()
+            .into_iter()
+            .flatten()
+            .filter_map(|name| {
+                let code = *self.codes.get(&name)?;
+                Some((name, [self.sym(code, 0), self.sym(code, 1)]))
+            })
+            .collect();
+        let own = self
             .languages
             .get(language)
             .map(|l| l.keys.clone())
             .unwrap_or_default();
-        let latin: BTreeMap<String, [u32; 2]> = keys
-            .iter()
-            .filter_map(|k| {
-                let code = *self.codes.get(&k.name)?;
-                Some((k.name.clone(), [self.sym(code, 0), self.sym(code, 1)]))
-            })
-            .collect();
+        let mut keys = keymap::fill(&own, &latin);
+        keys.retain(|k| self.codes.contains_key(&k.name));
+        let room = self.group < 3
+            && [self.alt, self.superkey, self.third]
+                .iter()
+                .all(|m| *m != FIFTH);
+        let slots = if room {
+            keymap::slots(&keys)
+        } else {
+            keymap::Slots::new()
+        };
+        self.typing = self.group + 1;
+        self.slots.clear();
+        for (name, chars) in &slots {
+            for (at, c) in chars.iter().enumerate() {
+                if let (Some(c), Some(code)) = (c, self.codes.get(name)) {
+                    let mods = [0, FIFTH, LOCK, LOCK | FIFTH][at];
+                    self.slots.insert(*c, (*code, mods));
+                }
+            }
+        }
         let mut free: Vec<(String, u8)> = self
             .codes
             .iter()
@@ -589,6 +662,7 @@ impl Screen {
                 spares: &spares,
                 eraser: eraser.as_ref().map(|(name, _)| name.as_str()),
                 group: usize::from(self.group) + 1,
+                slots: &slots,
                 caps,
                 alt: self.alt,
                 superkey: self.superkey,
@@ -655,8 +729,8 @@ impl Screen {
             .ignore_error();
         self.orders.clear();
         self.numbers = false;
+        self.enter = false;
         let plain = CONTROL | self.third;
-        let alt = plain | self.alt;
         let mut wanted = vec![
             (self.codes.get("ESC").copied(), plain, Order::Off),
             (self.codes.get("RTRN").copied(), plain, Order::On),
@@ -665,13 +739,20 @@ impl Screen {
             wanted.extend([
                 (self.code_of(SPACE), plain, Order::Next),
                 (self.code_of(BACKSPACE), plain, Order::Erase),
-                (self.code_of(u32::from(b'e')), alt, Order::English),
-                (self.code_of(u32::from(b'a')), alt, Order::Agree),
+                (self.code_of(u32::from(b'e')), plain, Order::English),
+                (self.code_of(u32::from(b'a')), plain, Order::Agree),
+                (self.code_of(u32::from(b't')), plain, Order::Tidy),
+                (self.code_of(u32::from(b's')), plain, Order::Suggest(true)),
+                (
+                    self.code_of(u32::from(b's')),
+                    plain | SHIFT,
+                    Order::Suggest(false),
+                ),
             ]);
             wanted.extend(
                 self.numbers_at()
                     .into_iter()
-                    .map(|(code, i)| (Some(code), alt, Order::Pick(i))),
+                    .map(|(code, i)| (Some(code), plain, Order::Pick(i))),
             );
         }
         for (code, held, order) in wanted {
@@ -698,7 +779,7 @@ impl Screen {
 
     fn set_state(&self, group: u8, mods: Option<u16>) -> Res<()> {
         let affect = if mods.is_some() {
-            SHIFT | LOCK | self.third
+            SHIFT | LOCK | FIFTH | self.third
         } else {
             0
         };
@@ -735,6 +816,9 @@ impl Screen {
     }
 
     pub fn run(&mut self) -> Res<()> {
+        if self.settings.on("cursor") {
+            self.caret = caret::watch(true, self.waker());
+        }
         println!("lipika is ready");
         let done = self.listen();
         self.restore().and(done)
@@ -764,7 +848,18 @@ impl Screen {
     fn follow_group(&mut self) -> Res<()> {
         self.moved = false;
         let state = self.conn.xkb_get_state(core_keyboard())?.reply()?;
-        let ours = u8::from(state.locked_group) == self.group;
+        let locked = u8::from(state.locked_group);
+        if !self.slots.is_empty() && locked == self.typing {
+            let next = if self.current.is_some() {
+                0
+            } else {
+                self.group
+            };
+            self.set_state(next, None)?;
+            self.moved = true;
+            return self.sync();
+        }
+        let ours = locked == self.group;
         if ours == self.current.is_some() {
             return Ok(());
         }
@@ -791,6 +886,7 @@ impl Screen {
             spares: &[],
             eraser: None,
             group: usize::from(self.group) + 1,
+            slots: &keymap::Slots::new(),
             caps: None,
             alt: self.alt,
             superkey: self.superkey,
@@ -808,8 +904,12 @@ impl Screen {
                 self.locked = u16::from(e.locked_mods);
                 self.now_group = u8::from(e.group);
                 self.moved = true;
+                if self.base == 0 && self.choice.take().is_some() {
+                    self.dirty = true;
+                }
             }
             Event::XkbNewKeyboardNotify(_) | Event::XkbMapNotify(_) => self.replaced = true,
+            Event::XinputRawKeyPress(_) if self.skip > 0 => self.skip -= 1,
             Event::XinputRawKeyPress(e) => {
                 if !self.held.contains(&e.sourceid) {
                     self.key(u8::try_from(e.detail)?)?;
@@ -823,6 +923,8 @@ impl Screen {
             }
             Event::XinputRawButtonPress(e) => {
                 if e.detail <= 3 {
+                    let at = self.conn.query_pointer(self.root)?.reply()?;
+                    self.click = Some((at.root_x.into(), at.root_y.into()));
                     self.forget();
                 }
             }
@@ -841,10 +943,10 @@ impl Screen {
                 let mods = u16::from(e.state) & held;
                 if let Some(order) = self.orders.get(&(e.detail, mods)).cloned() {
                     self.trigger = e.detail;
-                    if mods & self.alt != 0 {
-                        self.fill_alt()?;
-                    }
-                    let said = self.obey(&order);
+                    let said = match order {
+                        Order::Pick(i) if mods & CONTROL != 0 => self.pick(i, true),
+                        _ => self.obey(&order),
+                    };
                     if let Err(e) = said {
                         eprintln!("lipika: {e}");
                     }
@@ -852,9 +954,13 @@ impl Screen {
             }
             Event::Expose(e) if self.visible && e.count == 0 => {
                 let shown = self.shown.clone();
-                self.show(&shown)?;
+                self.show(shown)?;
             }
             Event::ClientMessage(e) if e.type_ == self.wake_atom => {
+                if self.visible {
+                    let shown = self.shown.clone();
+                    self.show(shown)?;
+                }
                 while let Ok(request) = self.requests.try_recv() {
                     let said = self.obey(&request.order);
                     let _ = request.answer.send(match said {
@@ -866,14 +972,6 @@ impl Screen {
             _ => {}
         }
         Ok(())
-    }
-
-    fn fill_alt(&self) -> Res<()> {
-        self.conn.ungrab_keyboard(CURRENT_TIME)?;
-        if let Some(code) = self.empty {
-            self.tap(code)?;
-        }
-        self.sync()
     }
 
     fn active_window(&self) -> Option<Window> {
@@ -928,6 +1026,15 @@ impl Screen {
                 owner.and_then(foreground).unwrap_or("unknown".into())
             ),
             format!("erases by {:?}", self.unit_here()).to_lowercase(),
+            self.here().filter(|c| c.placed).map_or_else(
+                || "cursor unknown".into(),
+                |c| format!("cursor {} {} {}", c.x, c.top, c.bottom),
+            ),
+            if self.visible {
+                format!("list {} {}", self.corner.0, self.corner.1)
+            } else {
+                "list hidden".into()
+            },
         ]
         .join("\n")
     }
@@ -944,6 +1051,8 @@ impl Screen {
 
     fn forget(&mut self) {
         self.typed.clear();
+        self.pending = false;
+        self.choice = None;
         self.dirty = true;
     }
 
@@ -953,21 +1062,23 @@ impl Screen {
         }
         self.dirty = true;
         if self.eraser == Some(code) {
+            self.pending = false;
             self.typed.erase(self.unit);
             return Ok(());
         }
-        if let Some(c) = self.spares.get(&code) {
-            self.typed.push(&c.to_string());
+        if let Some(c) = self.spares.get(&code).copied() {
+            self.write(&c.to_string());
             return Ok(());
         }
         let shift = usize::from(self.mods & SHIFT != 0);
         let held = self.mods & (CONTROL | self.alt | self.superkey);
         let third = self.mods & self.third != 0;
         let all = self.mods & (SHIFT | CONTROL | self.third | self.alt | self.superkey);
-        if self.orders.contains_key(&(code, all)) || held == CONTROL | self.alt && third {
+        if self.orders.contains_key(&(code, all)) {
             return Ok(());
         }
-        if held != 0 && !(held == CONTROL && third) {
+        if held != 0 && !(held & !self.alt == CONTROL && third) {
+            self.pending = false;
             self.typed.clear();
             return Ok(());
         }
@@ -977,7 +1088,7 @@ impl Screen {
                 if text.chars().count() > 1 {
                     self.several(&text)?;
                 } else {
-                    self.typed.push(&text);
+                    self.write(&text);
                 }
                 return Ok(());
             }
@@ -990,10 +1101,12 @@ impl Screen {
         let sym = self.sym(code, level);
         if sym == BACKSPACE || self.sym(code, 0) == BACKSPACE {
             self.unit = self.unit_here();
+            self.pending = false;
             self.typed.erase(self.unit);
         } else if let Some(c) = character(sym) {
-            self.typed.push(&c.to_string());
+            self.write(&c.to_string());
         } else {
+            self.pending = false;
             self.typed.clear();
         }
         Ok(())
@@ -1016,28 +1129,342 @@ impl Screen {
         self.languages.get_mut(at?)
     }
 
+    fn apply_settings(&mut self) {
+        let (words, spaces) = (self.settings.words(), self.settings.on("spaces"));
+        for l in &mut self.languages {
+            l.words.limit(words);
+            l.words.spaces = spaces;
+        }
+    }
+
+    fn secret(&self) -> bool {
+        self.here().is_some_and(|c| c.password)
+    }
+
+    fn here(&self) -> Option<caret::Caret> {
+        self.caret.lock().ok().and_then(|c| *c)
+    }
+
+    fn write(&mut self, text: &str) {
+        let before = self.typed.text().to_string();
+        self.typed.push(text);
+        if self.correcting || self.choice.is_some() || self.secret() {
+            return;
+        }
+        let plain = self.unit != Unit::Letter
+            || self.here().is_some_and(|c| c.terminal)
+            || self
+                .class
+                .split('\0')
+                .any(|c| PLAIN.iter().any(|p| c.starts_with(p)));
+        let quotes = !plain && self.settings.on("quotes");
+        let (marks, pending) = (self.settings.on("diacritics"), self.pending);
+        let naive = self.typed.text().to_string();
+        let Some(l) = self.language() else {
+            return;
+        };
+        if !pending {
+            l.words.follow(&before);
+        }
+        if text == " " && l.words.has_space() {
+            self.pending = true;
+            return;
+        }
+        if !marks && !l.words.has_space() && !matches!(text, "'" | "\"") {
+            l.words.follow(&naive);
+            return;
+        }
+        l.words.write(text, quotes);
+        self.pending = kept(l.words.text()) != naive;
+    }
+
+    fn settle(&mut self) -> Res<()> {
+        for _ in 0..4 {
+            if !self.pending {
+                break;
+            }
+            self.sync()?;
+            while let Some(event) = self.conn.poll_for_event()? {
+                self.event(event)?;
+            }
+            if !std::mem::take(&mut self.pending) {
+                break;
+            }
+            let new = self.language().map(|l| kept(l.words.text()).to_string());
+            if let Some(new) = new.filter(|n| n != self.typed.text()) {
+                self.put(&new)?;
+            }
+        }
+        Ok(())
+    }
+
     fn refresh(&mut self) -> Res<()> {
         self.dirty = false;
+        self.settle()?;
         let text = self.typed.text().to_string();
+        if let Some(choice) = &self.choice {
+            let rows = Rows {
+                words: choice.shown.clone(),
+                chosen: Some(choice.at),
+                space: self.added_space(),
+                stray: None,
+            };
+            return self.show(rows);
+        }
         if let Some(menu) = self.menu.as_ref().filter(|m| m.text == text) {
-            let shown: Vec<String> = menu
+            let words = menu
                 .items
                 .iter()
                 .map(|t| words::last_word(t).to_string())
                 .collect();
-            return self.show(&shown);
+            return self.show(Rows {
+                words,
+                ..Rows::default()
+            });
         }
         self.menu = None;
-        let shown = match self.language() {
-            Some(l) => {
+        let mut rows = Rows::default();
+        let mut offering = false;
+        if !self.secret() {
+            let wanted = self.suggesting();
+            if let Some(l) = self.language() {
                 l.words.follow(&text);
-                l.words.shown.clone()
+                offering = l.words.offering;
+                if wanted || offering {
+                    rows.words.clone_from(&l.words.shown);
+                }
+                if wanted {
+                    rows.stray = l.words.stray();
+                    rows.space = l.words.has_space();
+                }
             }
-            None => Vec::new(),
-        };
-        let offering = self.language().is_some_and(|l| l.words.offering);
+        }
         self.take_numbers(offering)?;
-        self.show(&shown)
+        let space = self.added_space();
+        self.take_enter(space)?;
+        self.show(rows)
+    }
+
+    fn suggesting(&mut self) -> bool {
+        let id = self.language().map(|l| l.id.clone());
+        id.is_some_and(|id| self.settings.suggestions(&id))
+    }
+
+    fn added_space(&mut self) -> bool {
+        self.language().is_some_and(|l| l.words.has_space()) && self.typed.text().ends_with(' ')
+    }
+
+    fn take_enter(&mut self, on: bool) -> Res<()> {
+        if on == self.enter {
+            return Ok(());
+        }
+        self.enter = on;
+        let codes: Vec<u8> = ["RTRN", "KPEN"]
+            .iter()
+            .filter_map(|n| self.codes.get(*n).copied())
+            .collect();
+        for code in codes {
+            if on {
+                self.orders.insert((code, 0), Order::Enter);
+            } else {
+                self.orders.remove(&(code, 0));
+            }
+            self.grab(code, on)?;
+        }
+        Ok(())
+    }
+
+    fn grab(&self, code: u8, on: bool) -> Res<()> {
+        for lock in [0, LOCK, NUM, LOCK | NUM] {
+            let mods = ModMask::from(lock);
+            let (root, asynchronous) = (self.root, GrabMode::ASYNC);
+            if on {
+                self.conn
+                    .grab_key(false, root, mods, code, asynchronous, asynchronous)?
+                    .ignore_error();
+            } else {
+                self.conn.ungrab_key(code, root, mods)?.ignore_error();
+            }
+        }
+        Ok(())
+    }
+
+    fn press_enter(&mut self) -> Res<String> {
+        self.take_enter(false)?;
+        let text = self.typed.text().trim_end_matches(' ').to_string();
+        self.put(&text)?;
+        let code = self.trigger;
+        self.wait_until_up(&[code], Duration::from_millis(600))?;
+        self.tap(code)?;
+        self.sync()?;
+        self.forget();
+        Ok(String::new())
+    }
+
+    fn is_down(&self, codes: &[u8]) -> Res<bool> {
+        let down = self.conn.query_keymap()?.reply()?.keys;
+        Ok(codes
+            .iter()
+            .any(|c| down[usize::from(c / 8)] & (1 << (c % 8)) != 0))
+    }
+
+    fn wait_until_up(&self, codes: &[u8], patience: Duration) -> Res<bool> {
+        let end = Instant::now() + patience;
+        while self.is_down(codes)? {
+            if Instant::now() > end {
+                return Ok(false);
+            }
+            sleep(Duration::from_millis(3));
+        }
+        Ok(true)
+    }
+
+    fn put(&mut self, new: &str) -> Res<String> {
+        if self.write_through(new)? {
+            Ok(new.to_string())
+        } else {
+            self.correct(new)
+        }
+    }
+
+    fn write_through(&mut self, new: &str) -> Res<bool> {
+        self.unit = self.unit_here();
+        let plan = change(self.typed.text(), new, self.unit);
+        let mut steps = Vec::new();
+        for c in plan.write.chars() {
+            match self.slots.get(&c) {
+                Some(step) => steps.push(*step),
+                None => return Ok(false),
+            }
+        }
+        let Some(eraser) = self.eraser.filter(|_| !self.slots.is_empty()) else {
+            return Ok(false);
+        };
+        self.conn.ungrab_keyboard(CURRENT_TIME)?;
+        let codes: Vec<u8> = steps.iter().map(|s| s.0).collect();
+        if !self.wait_until_up(&codes, Duration::from_millis(400))? {
+            return Ok(false);
+        }
+        self.skip += plan.erase;
+        for _ in 0..plan.erase {
+            self.tap(eraser)?;
+        }
+        let mut waiting = Vec::new();
+        if self.pause && plan.erase > 0 && !steps.is_empty() {
+            self.hold_all()?;
+            sleep(PAUSE);
+            self.sync()?;
+            while let Some(event) = self.conn.poll_for_event()? {
+                match event {
+                    Event::KeyPress(e) if !self.modifiers.contains(&e.detail) => {
+                        waiting.push(e.detail);
+                    }
+                    Event::XinputRawKeyPress(_) if self.skip == 0 => {}
+                    Event::KeyPress(_) => {}
+                    other => self.event(other)?,
+                }
+            }
+            self.conn.ungrab_keyboard(CURRENT_TIME)?;
+        }
+        let state = self.conn.xkb_get_state(core_keyboard())?.reply()?;
+        let (group, locked) = (u8::from(state.locked_group), u16::from(state.locked_mods));
+        self.skip += steps.len();
+        let mut now = None;
+        for (code, mods) in steps {
+            if now != Some(mods) {
+                self.set_state(self.typing, Some(mods))?;
+                now = Some(mods);
+            }
+            self.tap(code)?;
+        }
+        if now.is_some() {
+            self.set_state(group, Some(locked))?;
+        }
+        self.typed.set(new);
+        self.sync()?;
+        for code in waiting {
+            self.tap(code)?;
+        }
+        while let Some(event) = self.conn.poll_for_event()? {
+            self.event(event)?;
+        }
+        self.dirty = true;
+        Ok(true)
+    }
+
+    fn pick(&mut self, i: usize, held: bool) -> Res<String> {
+        if self.dirty {
+            self.refresh()?;
+        }
+        if let Some(choice) = self.choice.take_if(|_| held) {
+            if choice.at == i {
+                self.choice = Some(choice);
+                return Ok(String::new());
+            }
+            let new = match &choice.items {
+                Some(items) => items.get(i).cloned(),
+                None => self
+                    .language()
+                    .and_then(|l| l.words.again(&choice.base, choice.offering, i)),
+            };
+            self.dirty = true;
+            let Some(new) = new else {
+                self.choice = Some(choice);
+                return Err("there is no such word in the list".into());
+            };
+            let said = self.put(&new)?;
+            self.keep(Choice { at: i, ..choice })?;
+            return Ok(said);
+        }
+        self.choice = None;
+        let base = self.typed.text().to_string();
+        let (items, shown, offering) = if let Some(menu) = self.menu.take() {
+            let shown = menu
+                .items
+                .iter()
+                .map(|t| words::last_word(t).to_string())
+                .collect();
+            (Some(menu.items), shown, false)
+        } else {
+            let wanted = self.suggesting();
+            let l = self.language();
+            let (shown, offering) = l.map_or((Vec::new(), false), |l| {
+                (l.words.shown.clone(), l.words.offering)
+            });
+            if !wanted && !offering {
+                return Err("suggestions are off for this language".into());
+            }
+            (None, shown, offering)
+        };
+        self.dirty = true;
+        let new = match &items {
+            Some(items) => items.get(i).cloned(),
+            None => self.language().and_then(|l| l.words.pick(i)),
+        };
+        self.take_numbers(false)?;
+        let Some(new) = new else {
+            return Err("there is no such word in the list".into());
+        };
+        let said = self.put(&new)?;
+        if held {
+            self.keep(Choice {
+                base,
+                offering,
+                items,
+                shown,
+                at: i,
+            })?;
+        }
+        Ok(said)
+    }
+
+    fn keep(&mut self, choice: Choice) -> Res<()> {
+        let state = self.conn.xkb_get_state(core_keyboard())?.reply()?;
+        if u16::from(state.base_mods) != 0 {
+            self.choice = Some(choice);
+        }
+        self.dirty = true;
+        Ok(())
     }
 
     fn numbers_at(&self) -> Vec<(u8, usize)> {
@@ -1067,23 +1494,7 @@ impl Screen {
             } else {
                 self.orders.remove(&(code, 0));
             }
-            for lock in [0, LOCK, NUM, LOCK | NUM] {
-                let mods = ModMask::from(lock);
-                if on {
-                    self.conn
-                        .grab_key(
-                            false,
-                            self.root,
-                            mods,
-                            code,
-                            GrabMode::ASYNC,
-                            GrabMode::ASYNC,
-                        )?
-                        .ignore_error();
-                } else {
-                    self.conn.ungrab_key(code, self.root, mods)?.ignore_error();
-                }
-            }
+            self.grab(code, on)?;
         }
         Ok(())
     }
@@ -1091,7 +1502,7 @@ impl Screen {
     fn erase(&mut self) -> Res<String> {
         let text = self.typed.text().to_string();
         if let Some(first) = self.menu.as_ref().and_then(|m| m.items.first().cloned()) {
-            return self.correct(&first);
+            return self.put(&first);
         }
         let items = self
             .language()
@@ -1110,7 +1521,7 @@ impl Screen {
                     self.quick(plan.erase)?;
                     Ok(one)
                 } else {
-                    self.correct(&one)
+                    self.put(&one)
                 }
             }
             _ => {
@@ -1124,7 +1535,7 @@ impl Screen {
         }
     }
 
-    fn quick(&self, times: usize) -> Res<()> {
+    fn quick(&mut self, times: usize) -> Res<()> {
         self.conn.ungrab_keyboard(CURRENT_TIME)?;
         if let Some(code) = self.eraser {
             for _ in 0..times {
@@ -1134,26 +1545,25 @@ impl Screen {
         self.sync()
     }
 
-    fn show(&mut self, words: &[String]) -> Res<()> {
-        self.shown = words.to_vec();
-        if words.is_empty() || self.typed.text().is_empty() {
+    fn show(&mut self, rows: Rows) -> Res<()> {
+        self.shown = rows;
+        if self.shown.is_empty() || self.typed.text().is_empty() || self.secret() {
             if self.visible {
                 self.conn.unmap_window(self.window)?;
                 self.visible = false;
             }
             return Ok(());
         }
-        let Ok(picture) = list::draw(words) else {
+        let Ok(picture) = list::draw(&self.shown) else {
             return Ok(());
         };
-        let (x, y, w, h) = self.monitor()?;
-        let left = x + (w - i32::from(picture.width)) / 2;
-        let top = y + h - i32::from(picture.height) - MARGIN;
+        let (width, height) = (i32::from(picture.width), i32::from(picture.height));
+        self.corner = self.corner_for(width, height)?;
         self.conn.configure_window(
             self.window,
             &ConfigureWindowAux::new()
-                .x(left.max(x))
-                .y(top)
+                .x(self.corner.0)
+                .y(self.corner.1)
                 .width(u32::from(picture.width))
                 .height(u32::from(picture.height))
                 .stack_mode(StackMode::ABOVE),
@@ -1180,26 +1590,63 @@ impl Screen {
         Ok(())
     }
 
-    fn monitor(&self) -> Res<(i32, i32, i32, i32)> {
-        let focus = self.conn.get_input_focus()?.reply()?.focus;
+    fn corner_for(&self, width: i32, height: i32) -> Res<(i32, i32)> {
+        let frame = self.frame();
+        let inside = |x: i32, y: i32| {
+            frame.is_none_or(|(l, t, w, h)| x >= l && x <= l + w && y >= t && y <= t + h)
+        };
+        let caret = self
+            .here()
+            .filter(|c| c.placed && inside(c.x, c.top) && self.settings.on("cursor"))
+            .map(|c| (c.x, c.top, c.bottom));
+        let click = self
+            .click
+            .filter(|(x, y)| inside(*x, *y))
+            .map(|(x, y)| (x, y - 2 * GAP, y + 2 * GAP));
+        let (x, top, bottom) = caret.or(click).unwrap_or_else(|| {
+            let (l, t, w, _) = frame.unwrap_or((0, 0, width, 0));
+            (l + w - width - 4 * GAP, t + 8 * GAP, t + 8 * GAP)
+        });
+        let (left, upper, w, h) = self.monitor(x, top)?;
+        let above = top - GAP - height;
+        let y = if above >= upper {
+            above
+        } else {
+            (bottom + GAP).min(upper + h - height)
+        };
+        Ok((x.min(left + w - width - 2).max(left), y.max(upper)))
+    }
+
+    fn frame(&self) -> Option<(i32, i32, i32, i32)> {
+        let window = Some(self.active)
+            .filter(|w| *w != NONE)
+            .or_else(|| self.active_window())?;
+        let size = self.conn.get_geometry(window).ok()?.reply().ok()?;
         let at = self
             .conn
-            .translate_coordinates(focus, self.root, 0, 0)?
+            .translate_coordinates(window, self.root, 0, 0)
+            .ok()?
             .reply()
-            .ok();
+            .ok()?;
+        Some((
+            at.dst_x.into(),
+            at.dst_y.into(),
+            size.width.into(),
+            size.height.into(),
+        ))
+    }
+
+    fn monitor(&self, px: i32, py: i32) -> Res<(i32, i32, i32, i32)> {
         let all = self.conn.randr_get_monitors(self.root, true)?.reply()?;
         let sides: Vec<(i32, i32, i32, i32)> = all
             .monitors
             .iter()
             .map(|m| (m.x.into(), m.y.into(), m.width.into(), m.height.into()))
             .collect();
-        let here = at.and_then(|p| {
-            let (px, py) = (i32::from(p.dst_x), i32::from(p.dst_y));
-            sides
-                .iter()
-                .find(|(x, y, w, h)| px >= *x && px < x + w && py >= *y && py < y + h)
-                .copied()
-        });
+        let here = sides
+            .iter()
+            .find(|(x, y, w, h)| px >= *x && px < x + w && py >= *y && py < y + h)
+            .copied();
         if let Some(found) = here.or_else(|| sides.first().copied()) {
             return Ok(found);
         }
@@ -1213,7 +1660,14 @@ impl Screen {
         }
         let still = matches!(
             order,
-            Order::On | Order::Off | Order::Status | Order::Typed | Order::Window | Order::Stop
+            Order::On
+                | Order::Off
+                | Order::Status
+                | Order::Typed
+                | Order::Window
+                | Order::Set(..)
+                | Order::Settings
+                | Order::Stop
         );
         if self.off && !still {
             return Err("lipika is off; turn it on with: lipika on".into());
@@ -1268,34 +1722,49 @@ impl Screen {
                 self.dirty = true;
                 Ok(String::new())
             }
-            Order::Pick(i) => {
-                if let Some(menu) = self.menu.take() {
-                    let new = menu.items.get(*i).cloned();
-                    self.take_numbers(false)?;
-                    self.dirty = true;
-                    return match new {
-                        Some(text) => self.correct(&text),
-                        None => Err("there is no such number in the list".into()),
-                    };
-                }
-                let new = self.language().and_then(|l| l.words.pick(*i));
+            Order::Pick(i) => self.pick(*i, false),
+            Order::Enter => self.press_enter(),
+            Order::Tidy => {
+                let new = self.language().and_then(|l| l.words.tidy());
                 match new {
-                    Some(text) => self.correct(&text),
-                    None => Err("there is no such word in the list".into()),
+                    Some(text) => self.put(&text),
+                    None => Ok(String::new()),
                 }
             }
+            Order::Suggest(on) => {
+                let id = self.language().map(|l| l.id.clone());
+                let id = id.ok_or("there is no language to do this for")?;
+                let value = if *on { "on" } else { "off" };
+                if *on {
+                    self.settings.set("suggestions", "on")?;
+                }
+                self.settings.set(&format!("suggestions.{id}"), value)?;
+                self.dirty = true;
+                Ok(String::new())
+            }
+            Order::Set(name, value) => {
+                self.settings.set(name, value)?;
+                self.apply_settings();
+                self.dirty = true;
+                Ok(String::new())
+            }
+            Order::Settings => Ok(self.settings.list()),
             Order::Agree => {
                 let said = self.language().map(|l| l.words.agree());
                 match said {
-                    Some(Agreement::Changed(text)) => self.correct(&text),
+                    Some(Agreement::Changed(text)) => self.put(&text),
                     Some(Agreement::Offered) => {
-                        let shown = self
+                        let words = self
                             .language()
                             .map(|l| l.words.shown.clone())
                             .unwrap_or_default();
+                        let said = words.join("\n");
                         self.take_numbers(true)?;
-                        self.show(&shown)?;
-                        Ok(shown.join("\n"))
+                        self.show(Rows {
+                            words,
+                            ..Rows::default()
+                        })?;
+                        Ok(said)
                     }
                     _ => Ok(String::new()),
                 }
@@ -1437,6 +1906,9 @@ impl Screen {
         let mut waiting = Vec::new();
         self.hold_all()?;
         self.wait_for_release(&mut waiting)?;
+        let codes: Vec<u8> = steps.iter().map(|s| s.code).collect();
+        self.wait_until_up(&codes, Duration::from_millis(600))?;
+        self.correcting = true;
         let mask = [u32::from(XIEventMask::KEY_PRESS | XIEventMask::KEY_RELEASE)];
         self.held.clear();
         for id in self.keyboards()? {
@@ -1493,6 +1965,7 @@ impl Screen {
         while let Some(event) = self.conn.poll_for_event()? {
             self.event(event)?;
         }
+        self.correcting = false;
         self.dirty = true;
         Ok(new.to_string())
     }

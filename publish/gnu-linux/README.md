@@ -86,12 +86,30 @@ Hold the first keys in this order: Ctrl, then Caps Lock.
 |---|---|
 | Ctrl + Caps + Esc | Turn lipika off |
 | Ctrl + Caps + Enter | Turn it on again, in the same language |
-| Ctrl + Caps + a key | The third level, such as ₹ on 4 |
+| Ctrl + Caps + a key | The third level, in green on the map. For ZWJ, ZWNJ and ₹, on 1, 2 and 4, add Alt. |
 | Ctrl + Caps + Space | The next language |
 | Ctrl + Caps + Backspace | Erase the last letter with its signs. After a conjunct, a list shows what can remain. |
-| Ctrl + Caps + Alt + E | English, and back |
-| Ctrl + Caps + Alt + A | Make the words agree. Press it twice to change them all. |
-| Ctrl + Caps + Alt + 1 to 9 | Take that word |
+| Ctrl + Caps + E | English, and back |
+| Ctrl + Caps + A | Make the words agree. Press it twice to change them all. |
+| Ctrl + Caps + 1 to 9 | Take that word. Keep Ctrl and Caps down and press another number to take that one instead. |
+| Ctrl + Caps + S | Show words while you type in this language |
+| Ctrl + Caps + Shift + S | Don't show them |
+| Ctrl + Caps + T | Remove the stray space that the list points out |
+
+The words stand in a small list above the text cursor. A program tells lipika where its cursor is through the desktop's accessibility service. Where it doesn't, the list stands at your last click.
+
+A word you take comes with a space, shown as ␣ at the end of the list. It goes away if a punctuation mark or Enter follows. A second vowel sign replaces the first, and `"` and `'` become the quotation marks of the language, except in terminals and code editors.
+
+Where Enhanced InScript leaves room on a punctuation key, the key types its English sign too:
+
+| Keys | Sign |
+|---|---|
+| Shift + / | ? |
+| Ctrl + Caps + Shift + 1 | ! |
+| Ctrl + Caps + ' and Ctrl + Caps + Shift + ' | ' and " |
+| Ctrl + Caps + ; and Ctrl + Caps + Shift + ; | ; and : |
+
+This is for मराठी (Marathi). In the other languages, a sign is missing if the standard uses its place for a letter.
 
 While lipika is off, you have your own keyboard, there is no list, and lipika doesn't look at what you type. Only the keys for off and on still belong to it.
 
@@ -113,7 +131,19 @@ lipika agree
 lipika erase
 lipika pick 2
 lipika close
+lipika tidy
+lipika suggestions off
 ```
+
+**Settings** are plain lines in `~/.config/lipika/settings`. `lipika settings` prints them, and `lipika set words 7` changes one at once.
+
+| Setting | Values |
+|---|---|
+| `words` | How many words to show, 1 to 9 |
+| `suggestions`, `suggestions.marathi` | `on` or `off`, for all languages or for one |
+| `spaces` | The space after a word you take |
+| `quotes`, `diacritics` | Whether they correct themselves |
+| `cursor` | Whether to ask programs for the place of the cursor, from the next start |
 
 `lipika words` prints the list, `status` the language, and `stop` ends lipika. Two commands also work on text of your own and need nothing running:
 

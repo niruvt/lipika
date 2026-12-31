@@ -231,6 +231,10 @@ pub enum Event {
     ContextAfter {
         after_cursor: String,
     },
+    TypeText {
+        text: String,
+        quotes: bool,
+    },
     RemoveStraySpace,
     Agree,
     ResetScreen,
@@ -796,10 +800,11 @@ impl Engine {
         let on_page = self
             .screen
             .starts_with(crate::layout::LONG_PRESS_SCREEN_PREFIX);
+        let quoting = !matches!(event, Event::TypeText { quotes: false, .. });
         self.quote_key = false;
         let mut actions = self.dispatch(event);
         let mut closed_quote = false;
-        if typed && !picked && !searching && !converting && self.quotes_allowed() {
+        if quoting && typed && !picked && !searching && !converting && self.quotes_allowed() {
             (actions, closed_quote) = self.smart_quotes(actions, on_page);
         }
         if !picked && !searching && !converting {
@@ -1223,6 +1228,10 @@ impl Engine {
         out
     }
 
+    pub fn has_added_space(&self) -> bool {
+        self.provisional_word().is_some() && self.before_cursor.ends_with(' ')
+    }
+
     fn provisional_word(&self) -> Option<&str> {
         self.provisional
             .as_ref()
@@ -1562,6 +1571,10 @@ impl Engine {
             Event::SetDay { day } => {
                 self.day = day;
                 Vec::new()
+            }
+            Event::TypeText { text, quotes } => {
+                self.quote_key = quotes && (text == "'" || text == "\"");
+                vec![Action::Commit(text), Action::StateChanged]
             }
             Event::Dismiss { .. } => self.dismiss(),
             Event::SelectLayout { id } => self.select_layout(&id),

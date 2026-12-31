@@ -28,6 +28,20 @@
 // copyright does hold, lipika is distributed under the GNU General Public
 // License, version 3 or (at your option) any later version, as stated above.
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Rows {
+    pub words: Vec<String>,
+    pub chosen: Option<usize>,
+    pub space: bool,
+    pub stray: Option<String>,
+}
+
+impl Rows {
+    pub fn is_empty(&self) -> bool {
+        self.words.is_empty() && !self.space && self.stray.is_none()
+    }
+}
+
 pub struct Picture {
     pub width: u16,
     pub height: u16,
@@ -35,39 +49,76 @@ pub struct Picture {
 }
 
 #[cfg(not(feature = "list"))]
-pub fn draw(_words: &[String]) -> Result<Picture, String> {
+pub fn draw(_rows: &Rows) -> Result<Picture, String> {
     Err("built without the list of words".into())
 }
 
 #[cfg(feature = "list")]
-pub fn draw(words: &[String]) -> Result<Picture, String> {
+pub fn draw(rows: &Rows) -> Result<Picture, String> {
     use cairo::{Context, Format, ImageSurface};
-    const EDGE: i32 = 10;
-    let text: Vec<String> = words
+    const EDGE: i32 = 4;
+    const SIDE: i32 = 8;
+    const PLAIN: (f64, f64, f64) = (0.99, 0.985, 1.0);
+    const CHOSEN: (f64, f64, f64) = (0.86, 0.80, 0.96);
+    const SPACE: (f64, f64, f64) = (1.0, 0.87, 0.45);
+    const STRAY: (f64, f64, f64) = (0.97, 0.80, 0.78);
+    let mut lines: Vec<(String, (f64, f64, f64))> = rows
+        .words
         .iter()
         .enumerate()
-        .map(|(i, w)| format!("{} {w}", i + 1))
+        .map(|(i, w)| {
+            let back = if rows.chosen == Some(i) {
+                CHOSEN
+            } else {
+                PLAIN
+            };
+            (format!("{}  {w}", i + 1), back)
+        })
         .collect();
-    let text = text.join("    ");
-    let font = pango::FontDescription::from_string("Sans 14");
+    if let Some(stray) = &rows.stray {
+        lines.push((format!("T  {stray}"), STRAY));
+    }
+    if rows.space {
+        lines.push(("␣".into(), SPACE));
+    }
+    let font = pango::FontDescription::from_string("Sans 10.5");
     let fail = |e: cairo::Error| e.to_string();
-    let lay = |cr: &Context| {
+    let lay = |cr: &Context, text: &str| {
         let layout = pangocairo::functions::create_layout(cr);
         layout.set_font_description(Some(&font));
-        layout.set_text(&text);
+        layout.set_text(text);
         layout
     };
     let probe = ImageSurface::create(Format::Rgb24, 1, 1).map_err(fail)?;
-    let (w, h) = lay(&Context::new(&probe).map_err(fail)?).pixel_size();
-    let (width, height) = (w + 2 * EDGE, h + 2 * EDGE);
+    let cr = Context::new(&probe).map_err(fail)?;
+    let sizes: Vec<(i32, i32)> = lines
+        .iter()
+        .map(|(t, _)| lay(&cr, t).pixel_size())
+        .collect();
+    let width = sizes.iter().map(|s| s.0).max().unwrap_or(0) + 2 * (SIDE + EDGE);
+    let height = sizes.iter().map(|s| s.1 + 2).sum::<i32>() + 2 * EDGE;
     let mut surface = ImageSurface::create(Format::Rgb24, width, height).map_err(fail)?;
     {
         let cr = Context::new(&surface).map_err(fail)?;
-        cr.set_source_rgb(0.98, 0.97, 0.95);
+        cr.set_source_rgb(PLAIN.0, PLAIN.1, PLAIN.2);
         cr.paint().map_err(fail)?;
-        cr.set_source_rgb(0.15, 0.15, 0.14);
-        cr.move_to(f64::from(EDGE), f64::from(EDGE));
-        pangocairo::functions::show_layout(&cr, &lay(&cr));
+        let mut y = EDGE;
+        for ((text, back), (_, h)) in lines.iter().zip(&sizes) {
+            if *back != PLAIN {
+                cr.set_source_rgb(back.0, back.1, back.2);
+                cr.rectangle(
+                    f64::from(EDGE),
+                    f64::from(y),
+                    f64::from(width - 2 * EDGE),
+                    f64::from(h + 2),
+                );
+                cr.fill().map_err(fail)?;
+            }
+            cr.set_source_rgb(0.12, 0.11, 0.14);
+            cr.move_to(f64::from(EDGE + SIDE), f64::from(y + 1));
+            pangocairo::functions::show_layout(&cr, &lay(&cr, text));
+            y += h + 2;
+        }
     }
     surface.flush();
     let pixels = surface.data().map_err(|e| e.to_string())?.to_vec();

@@ -101,7 +101,8 @@ def table(language):
         for codes, row in zip(ROWS, screens.get(level, {}).get("rows", [])):
             for code, text in zip(codes, row):
                 if text:
-                    out[text] = (code, mods)
+                    pick = CAPS in mods and SHIFT not in mods and 10 <= code <= 18
+                    out[text] = (code, (*mods, ALT) if pick else mods)
     return out
 
 
@@ -145,7 +146,7 @@ def list_shown(d):
     for w in d.screen().root.query_tree().children:
         a = w.get_attributes()
         g = w.get_geometry()
-        if a.override_redirect and a.map_state == X.IsViewable and 40 < g.width < 1200 and 20 < g.height < 90:
+        if a.override_redirect and a.map_state == X.IsViewable and 30 < g.width < 600 and 20 < g.height < 400:
             return True
     return False
 
@@ -153,10 +154,10 @@ def list_shown(d):
 def agree(keys, text, then=0.8):
     write(keys, text)
     time.sleep(0.4)
-    keys.tap(LETTERS["a"], CTRL, CAPS, ALT)
+    keys.tap(LETTERS["a"], CTRL, CAPS)
     time.sleep(0.4)
     offers.append(lipika("words").replace("\n", " / "))
-    keys.tap(LETTERS["a"], CTRL, CAPS, ALT)
+    keys.tap(LETTERS["a"], CTRL, CAPS)
     time.sleep(then)
 
 
@@ -188,7 +189,7 @@ def body(keys, app):
     time.sleep(0.4)
     words = lipika("words").split("\n")
     lines["list"] = list_shown(keys.d)
-    keys.tap(10, CTRL, CAPS, ALT)
+    keys.tap(10, CTRL, CAPS)
     lines["suggestion"] = words[0]
     time.sleep(0.6)
     keys.tap(ENTER)
@@ -308,6 +309,8 @@ def simple(keys, app, *command, wait=2.0):
     process = start(*[c.replace("FILE", path) for c in command], wait=wait)
     lines = body(keys, app)
     compare(app, lines, read(path))
+    if app in ("gtk", "qt") and not REAL:
+        smart(keys, app, path)
     process.kill()
     time.sleep(0.5)
 
@@ -407,6 +410,100 @@ def emacs_terminal(keys):
     time.sleep(0.5)
 
 
+def held(keys, down):
+    for code in (CTRL, CAPS) if down else (CAPS, CTRL):
+        keys.send(code, down)
+        time.sleep(0.01)
+
+
+def seen(app, path):
+    if path:
+        return read(path).split("\n")[-1]
+    return title(display.Display()).split("#")[1].split("|")[-1]
+
+
+def smart(keys, app, path):
+    lipika("language", "marathi")
+    write(keys, "महारा")
+    time.sleep(0.5)
+    words = lipika("words").split("\n")
+    where = dict((l.split()[0], l.split()[1:]) for l in lipika("window").split("\n"))
+    found.append(f"-- {app}: cursor {where.get('cursor')}, list {where.get('list')}")
+    print(found[-1], flush=True)
+    if app == "gtk":
+        cursor, place = where["cursor"], where["list"]
+        near = len(cursor) == 3 and len(place) == 2 and abs(int(place[0]) - int(cursor[0])) < 60
+        report(app, "the list stands at the cursor", near, True)
+    held(keys, True)
+    steps = []
+    for code in (11, 12, 10):
+        keys.tap(code)
+        time.sleep(0.4)
+        steps.append(seen(app, path))
+    held(keys, False)
+    report(app, "another number replaces the word", steps, [words[1] + " ", words[2] + " ", words[0] + " "])
+    time.sleep(0.3)
+    write(keys, "।")
+    time.sleep(0.4)
+    report(app, "a sign takes the place of the added space", seen(app, path), words[0] + "।")
+    write(keys, " महारा")
+    time.sleep(0.5)
+    first = lipika("words").split("\n")[0]
+    keys.tap(10, CTRL, CAPS)
+    time.sleep(0.4)
+    write(keys, " क")
+    time.sleep(0.4)
+    report(app, "a typed space is not added to it", seen(app, path), f"{words[0]}। {first} क")
+    keys.tap(ENTER)
+    write(keys, "काि")
+    time.sleep(0.4)
+    report(app, "a second vowel sign replaces the first", seen(app, path), "कि")
+    keys.tap(ENTER)
+    keys.tap(48, CTRL, CAPS, SHIFT)
+    time.sleep(0.2)
+    write(keys, "क")
+    keys.tap(48, CTRL, CAPS, SHIFT)
+    time.sleep(0.4)
+    report(app, "quotes open and close", seen(app, path), "“क”")
+    keys.tap(ENTER)
+    write(keys, "क")
+    keys.tap(61, SHIFT)
+    keys.tap(10, CTRL, CAPS, SHIFT)
+    time.sleep(0.4)
+    report(app, "the question and exclamation marks", seen(app, path), "क?!")
+    keys.tap(ENTER)
+
+
+def switches(keys):
+    path = os.path.join(WORK, "switches")
+    process = start("/usr/bin/python3", "-c", GTK, path)
+    lipika("language", "marathi")
+    shown = []
+    for mods in ((CTRL, CAPS, SHIFT), (CTRL, CAPS)):
+        keys.tap(LETTERS["s"], *mods)
+        time.sleep(0.3)
+        write(keys, "महारा")
+        time.sleep(0.5)
+        shown.append(list_shown(keys.d))
+        keys.tap(ENTER)
+    report("keys", "Ctrl + Caps + Shift + S hides the words, without Shift they return", shown, [False, True])
+    lipika("suggestions", "off")
+    agree(keys, "माझा मोठा बहीण")
+    report("keys", "agreement while the words are hidden", read(path).split("\n")[-1], "माझी मोठी बहीण")
+    lipika("suggestions", "on")
+    keys.tap(ENTER)
+    write(keys, "क  क")
+    time.sleep(0.4)
+    keys.tap(LETTERS["t"], CTRL, CAPS)
+    time.sleep(0.4)
+    report("keys", "Ctrl + Caps + T removes a stray space", read(path).split("\n")[-1], "क क")
+    said = [lipika("set", "words", "3"), lipika("set", "words", "12").startswith("error"), lipika("settings").split("\n")[0]]
+    report("commands", "settings", said, ["", True, "words = 3"])
+    lipika("set", "words", "5")
+    process.kill()
+    time.sleep(0.5)
+
+
 def commands(keys):
     path = os.path.join(WORK, "commands")
     process = start("/usr/bin/python3", "-c", GTK, path)
@@ -421,7 +518,7 @@ def commands(keys):
     first = lipika("words").split("\n")[0]
     lipika("pick", "1")
     time.sleep(0.3)
-    report("commands", "pick", read(path), first)
+    report("commands", "pick", read(path), first + " ")
     keys.tap(ENTER)
     write(keys, "माझा मोठा बहीण")
     time.sleep(0.4)
@@ -448,9 +545,9 @@ def commands(keys):
         write(keys, "महारा")
         time.sleep(0.4)
         first = lipika("words").split("\n")[0]
-        keys.tap(code, CTRL, CAPS, ALT)
+        keys.tap(code, CTRL, CAPS)
         time.sleep(0.6)
-        report("keys", f"Ctrl + Caps + Alt + {name}", read(path).split("\n")[-1], first)
+        report("keys", f"Ctrl + Caps + {name}", read(path).split("\n")[-1], first)
         keys.tap(ENTER)
     write(keys, "नमस्ते")
     time.sleep(0.4)
@@ -548,6 +645,8 @@ def firefox(keys):
     lines = body(keys, "firefox")
     shown = re.search("#(.*)#", title(keys.d))
     compare("firefox", lines, shown.group(1).replace("|", "\n") if shown else f"title {title(keys.d)!r}")
+    if not REAL:
+        smart(keys, "firefox", None)
     process.kill()
     time.sleep(1)
 
@@ -578,9 +677,9 @@ def shortcuts(keys, option):
     process = start("/usr/bin/python3", "-c", GTK, path)
     before = lipika("status")
     option = option or "started again"
-    keys.tap(LETTERS["e"], CTRL, CAPS, ALT)
+    keys.tap(LETTERS["e"], CTRL, CAPS)
     time.sleep(1)
-    report(option, "Ctrl + Caps + Alt + E", (before, lipika("status")), ("english", "marathi"))
+    report(option, "Ctrl + Caps + E", (before, lipika("status")), ("english", "marathi"))
     write(keys, "₹क")
     time.sleep(0.4)
     report(option, "third level", read(path), "₹क")
@@ -631,12 +730,12 @@ def main():
         lambda: simple(keys, "bash", "xterm", "-u8", "-e", "bash", "--norc", "-c", 'while read -e x; do echo "$x" >> FILE; done'),
         lambda: emacs(keys),
         lambda: vim(keys),
-        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: vim_file(keys)]),
+        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), lambda: vim_file(keys)]),
         lambda: firefox(keys),
         lambda: office(keys),
     ]
     if XFCE:
-        apps = [lambda: commands(keys), apps[0], apps[3]]
+        apps = [lambda: commands(keys), lambda: switches(keys), apps[0], apps[3]]
     for app in apps:
         try:
             app()

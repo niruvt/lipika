@@ -28,9 +28,11 @@
 // copyright does hold, lipika is distributed under the GNU General Public
 // License, version 3 or (at your option) any later version, as stated above.
 
+mod caret;
 mod keymap;
 mod list;
 mod screen;
+mod settings;
 mod typed;
 mod words;
 
@@ -53,6 +55,11 @@ pub enum Order {
     Erase,
     Close,
     Pick(usize),
+    Enter,
+    Tidy,
+    Suggest(bool),
+    Set(String, String),
+    Settings,
     Words,
     Status,
     Typed,
@@ -68,6 +75,8 @@ pub struct Request {
 const USAGE: &str = "usage: lipika run LANGUAGE...
        lipika on | off
        lipika next | english | language NAME | agree | erase | pick NUMBER | close
+       lipika tidy | suggestions on | suggestions off
+       lipika settings | set NAME VALUE
        lipika words | status | typed | window | stop
        lipika agree LANGUAGE < text
        lipika erase LANGUAGE < text
@@ -84,6 +93,11 @@ fn order(words: &[&str]) -> Option<Order> {
         ["erase"] => Order::Erase,
         ["close"] => Order::Close,
         ["pick", n] => Order::Pick(n.parse::<usize>().ok()?.checked_sub(1)?),
+        ["tidy"] => Order::Tidy,
+        ["suggestions", "on"] => Order::Suggest(true),
+        ["suggestions", "off"] => Order::Suggest(false),
+        ["set", name, value] => Order::Set((*name).to_string(), (*value).to_string()),
+        ["settings"] => Order::Settings,
         ["words"] => Order::Words,
         ["status"] => Order::Status,
         ["typed"] => Order::Typed,
@@ -121,6 +135,10 @@ fn ask(line: &str) -> Result<String, String> {
         Some((_, text)) => Err(text.to_string()),
         None => Err("lipika gave no answer".into()),
     }
+}
+
+fn running() -> bool {
+    socket().is_ok_and(|path| UnixStream::connect(path).is_ok())
 }
 
 fn stop() -> Result<String, String> {
@@ -226,6 +244,10 @@ fn main() -> ExitCode {
         ["erase", language] => erase(language),
         ["keys", language] => keys(language),
         ["stop"] => stop(),
+        ["set", name, value] if !running() => settings::Settings::load()
+            .set(name, value)
+            .map(|()| String::new()),
+        ["settings"] if !running() => Ok(settings::Settings::load().list()),
         other if order(other).is_some() => ask(&other.join(" ")),
         _ => Err(USAGE.into()),
     };
@@ -252,6 +274,7 @@ mod tests {
         assert_eq!(order(&["pick", "1"]), Some(Order::Pick(0)));
         assert_eq!(order(&["pick", "0"]), None);
         assert_eq!(order(&["agree"]), Some(Order::Agree));
+        assert_eq!(order(&["suggestions", "off"]), Some(Order::Suggest(false)));
         assert_eq!(order(&[]), None);
     }
 }

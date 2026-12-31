@@ -559,3 +559,13 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 
 - User: no `~/Downloads` and no guides in the manner of Windows. Instructions work in `~/lipika`, with commands. The rule is in `CLAUDE.md`. The iPhone guide keeps its Downloads folder, since it is for Windows and Mac.
 - Every table lipika loads defines the same key types, also the one between its own and yours at the end: X11 refuses a table with fewer types than the keys in use need.
+
+## Picks, spaces, smart rules and the list at the cursor (31 Dec 2026)
+
+- User: Alt only where a combination clashes. Ctrl + Caps + E, A, T, S and 1 to 9 are free third levels, except 1, 2 and 4 (ZWJ, ZWNJ, ₹), which moved to Ctrl + Caps + Alt.
+- A pick is written while Ctrl and Caps are still down, and another number replaces it until they are up. For this, each letter key has one more group, "typing", whose characters are chosen by Mod5 and Lock and come out without the held modifiers (`RedirectKey`). With three or more layouts of the user's own there is no room for it, and lipika waits until the keys are up.
+- X11 drops a key press while the same key is held, so lipika waits for that key first.
+- The core has `Event::TypeText` for text typed outside it: the same rules as on Android for quotes, signs and the added space. Quotes stay as typed in terminals and code editors.
+- The added space can't be highlighted inside other programs without an input method, so it is a row in the list.
+- Empty levels of punctuation keys type the key's English sign, in every language.
+- The place of the cursor comes from AT-SPI, read with a small D-Bus client of our own; else the last click; else the corner of the window.
