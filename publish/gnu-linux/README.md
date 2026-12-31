@@ -86,6 +86,7 @@ exec --no-startup-id ~/.local/bin/lipika run marathi hindi english
 |---|---|
 | Caps + E | English, and back |
 | Caps + Space | The next language |
+| Caps + Tab | Take the first word |
 | Caps + 1 to 9 | Take that word. Keep Caps down and press another number to take that one instead. |
 | Caps + A | Make the words agree. Press it twice to change them all. |
 | Caps + Backspace | Erase the last letter with its signs. After a conjunct, a list shows what can remain. |

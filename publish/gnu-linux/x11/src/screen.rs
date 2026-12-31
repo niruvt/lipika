@@ -847,6 +847,7 @@ impl Screen {
             wanted.extend([
                 (self.code_of(SPACE), plain, Order::Next),
                 (self.code_of(BACKSPACE), plain, Order::Erase),
+                (self.codes.get("TAB").copied(), plain, Order::Pick(0)),
                 (letter(b'e'), plain, Order::English),
                 (letter(b'a'), plain, Order::Agree),
                 (letter(b't'), plain, Order::Tidy),

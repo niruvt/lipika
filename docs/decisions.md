@@ -605,3 +605,7 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 ## The same quote key twice (31 Dec 2026)
 
 - User: `''` gives ‘’ and `""` gives “” (they gave ‘‘ and “‘). The core remembers which key opened the quote, so the other key still opens a nested one. For all languages and apps.
+
+## Caps + Tab (31 Dec 2026)
+
+- User: Caps + Tab takes the first word of the list. Caps + 1 stays.

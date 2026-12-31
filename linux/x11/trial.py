@@ -452,6 +452,39 @@ def quote_pairs(keys):
     time.sleep(0.5)
 
 
+def tab_takes(keys):
+    path = os.path.join(WORK, "tab")
+    process = start("/usr/bin/python3", "-c", GTK, path)
+    got, wanted = [], []
+    for language in ("marathi", "english"):
+        lipika("language", language)
+        if language == "marathi":
+            write(keys, "महारा")
+        else:
+            spell(keys, "keyb")
+        time.sleep(0.5)
+        words = lipika("words").split("\n")
+        keys.tap(23, *LIP)
+        time.sleep(0.4)
+        got.append(read(path).split("\n")[-1])
+        wanted.append(words[0] + " ")
+        keys.tap(ENTER)
+    report("gtk", "Caps + Tab takes the first word", got, wanted)
+    lipika("language", "marathi")
+    write(keys, "महारा")
+    time.sleep(0.5)
+    words = lipika("words").split("\n")
+    held(keys, True)
+    keys.tap(23)
+    time.sleep(0.3)
+    keys.tap(11)
+    time.sleep(0.4)
+    held(keys, False)
+    report("gtk", "a number after Caps + Tab replaces the word", read(path).split("\n")[-1], words[1] + " ")
+    process.kill()
+    time.sleep(0.5)
+
+
 def shell_smart(keys):
     path = os.path.join(WORK, "shell")
     process = start("xterm", "-u8", "-e", "bash", "--norc", "-c", f'while read -e x; do printf "%s\\n" "$x" >> {path}; done', wait=2)
@@ -996,14 +1029,14 @@ def main():
         lambda: simple(keys, "bash", "xterm", "-u8", "-e", "bash", "--norc", "-c", 'while read -e x; do echo "$x" >> FILE; done'),
         lambda: emacs(keys),
         lambda: vim(keys),
-        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_smart(keys), lambda: vim_smart(keys), lambda: shell_smart(keys), lambda: quote_pairs(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "i3bar", "-b", "bar-0"), lambda: vim_file(keys)]),
+        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_smart(keys), lambda: vim_smart(keys), lambda: shell_smart(keys), lambda: quote_pairs(keys), lambda: tab_takes(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "i3bar", "-b", "bar-0"), lambda: vim_file(keys)]),
         lambda: firefox(keys),
         lambda: office(keys),
     ]
     if XFCE:
         apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "xfce4-panel"), apps[0], apps[3]]
     if ONLY:
-        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs)}
+        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes)}
         apps = [lambda f=named[n]: f(keys) for n in ONLY[0] if n in named]
     for app in apps:
         try:
