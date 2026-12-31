@@ -554,3 +554,7 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 
 - User: Alt + Caps changed his layout before lipika, and lipika took it away, also while off, since its key table stays loaded. lipika now adds only Ctrl to the key and keeps the rest.
 - Changing the layout by such a key can reach lipika's group. lipika then follows: its last language is on, or off again. While lipika is off, its group is passed over.
+
+## Guides for GNU/Linux users (31 Dec 2026)
+
+- User: no `~/Downloads` and no guides in the manner of Windows. Instructions work in `~/lipika`, with commands. The rule is in `CLAUDE.md`. The iPhone guide keeps its Downloads folder, since it is for Windows and Mac.

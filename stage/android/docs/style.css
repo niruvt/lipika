@@ -103,6 +103,8 @@ code { font: .92em ui-monospace, monospace; }
 .split { display: grid; gap: 1rem 2.25rem; margin-bottom: 1rem; }
 .split img { width: 17rem; justify-self: center; }
 @media (min-width: 44rem) { .split { grid-template-columns: minmax(0, 1fr) 17rem; align-items: start; } }
+pre { overflow-x: auto; margin: 0 0 .75rem; padding: .75rem 1rem; border-radius: 6px; background: var(--paper); font-size: .9rem; line-height: 1.6; }
+pre code { padding: 0; background: none; }
 .scroll { overflow-x: auto; margin-bottom: 1rem; }
 table { border-collapse: collapse; width: 100%; font-size: 1.05rem; line-height: 1.45; }
 th, td { text-align: left; vertical-align: top; padding: .5rem 1rem .5rem 0; border-bottom: 1px solid var(--line); }

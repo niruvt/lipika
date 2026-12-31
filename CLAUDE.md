@@ -105,6 +105,16 @@ Until the user says otherwise, Claude finds and fetches everything it can and sh
 
 **Write "GNU/Linux", never "Linux" alone, wherever a user can see it:** apps, the guide, READMEs, release titles and notes, store texts, issue forms. Where capitals or the slash are not allowed (file names, addresses, tags, package names), write `gnu-linux`. This holds in every language. Names of others stay as they are (IndLinux, `aarch64-linux-android`), and so do names inside the workshop, such as the folder `linux/`.
 
+## Guides for GNU/Linux (user, 31 Dec 2026)
+
+Its users customise their systems, so never write for them as for a newcomer to Windows.
+
+- **Assume no standard folder.** `~/Downloads` may not exist. Every instruction starts with `mkdir -p ~/lipika && cd ~/lipika`, and downloads, unpacks and installs there.
+- Give commands, not clicks. Fetch files with `curl` in the terminal and name `wget` as the other way.
+- Assume no desktop, window manager, shortcut, display manager or package manager. Name the variable, file or command that matters, say where a default is only a default, and follow the XDG variables.
+- Say what is written where, and how to undo it.
+- This holds for the guide, READMEs, release notes, and what the installers and programs print.
+
 ## Scope and permission
 
 - Do only the named milestone. Ask the user before anything beyond it: web searches, dependencies not named in the spec, spec changes, or extra tools.

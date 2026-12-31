@@ -38,7 +38,7 @@ copyright does hold, this page is licensed as stated above.
     <p class="mark"><img src="images/icon.png" alt="" width="44" height="44"> <a href="https://lipika-keyboard.github.io/android/">lipika</a></p>
     <h1>lipika on GNU/Linux</h1>
     <p class="lead">Type Indian languages on the keyboard you already have, in Enhanced InScript. lipika offers words as you type, and puts a sentence right when you change a word in it. You can install it without administrator rights.</p>
-    <p class="actions"><a class="button" href="https://github.com/lipika-keyboard/gnu-linux/releases/download/gnu-linux-latest/lipika-gnu-linux.tar.gz">Download for GNU/Linux</a> <a href="#install">How to install</a></p>
+    <p class="actions"><a class="button" href="#install">Install</a> <a href="https://github.com/lipika-keyboard/gnu-linux/releases/download/gnu-linux-latest/lipika-gnu-linux.tar.gz">lipika-gnu-linux.tar.gz</a></p>
   </div>
 </header>
 
@@ -69,9 +69,9 @@ copyright does hold, this page is licensed as stated above.
 <p>You need:</p>
 <ul>
   <li><b>A computer with a 64-bit Intel or AMD processor</b> and a GNU/Linux desktop from 2022 or later.</li>
-  <li><b>IBus or Fcitx5.</b> These programs let you switch between keyboards, and most desktops come with one of them. GNOME uses IBus.</li>
+  <li><b>IBus or Fcitx5.</b> For X11 there is also a version that needs neither; see the <a href="https://github.com/lipika-keyboard/gnu-linux#x11">README</a>.</li>
 </ul>
-<p>You do not need <code>sudo</code> or the administrator's password. lipika goes into your own home folder, and only you get it.</p>
+<p>You do not need <code>sudo</code>. Everything goes into your home folder and follows <code>XDG_DATA_HOME</code>, <code>XDG_CONFIG_HOME</code>, <code>XDG_STATE_HOME</code> and <code>XDG_CACHE_HOME</code> if you set them.</p>
 <p><b>This is an early test build.</b> Our test computer installs it, types with it and removes it again, but nobody has confirmed these steps on their own desktop yet. You may be the first, so please <a href="#report">tell us what you saw</a>.</p>
 </div>
 </section>
@@ -79,10 +79,13 @@ copyright does hold, this page is licensed as stated above.
 <section id="install">
 <h2>Install</h2>
 <ol class="steps">
-  <li><p>Download <a href="https://github.com/lipika-keyboard/gnu-linux/releases/download/gnu-linux-latest/lipika-gnu-linux.tar.gz">lipika-gnu-linux.tar.gz</a>.</p>
-  <p class="see">You will see it in your Downloads folder.</p></li>
-  <li><p>Open a terminal and type this, with your own languages at the end:</p>
-  <p class="copyline"><code id="command">cd ~/Downloads &amp;&amp; tar -xzf lipika-gnu-linux.tar.gz &amp;&amp; ./lipika-gnu-linux/install marathi hindi</code> <button type="button" class="copy" data-copy="command" data-done="Copied" hidden>Copy</button></p>
+  <li><p>Get lipika into a folder of its own, and install it with your own languages at the end:</p>
+  <pre><code id="command">mkdir -p ~/lipika &amp;&amp; cd ~/lipika
+curl -LO https://github.com/lipika-keyboard/gnu-linux/releases/download/gnu-linux-latest/lipika-gnu-linux.tar.gz
+tar -xzf lipika-gnu-linux.tar.gz
+./lipika-gnu-linux/install marathi hindi</code></pre>
+  <p class="copyline"><button type="button" class="copy" data-copy="command" data-done="Copied" hidden>Copy</button></p>
+  <p class="see">Without <code>curl</code>, use <code>wget -O lipika-gnu-linux.tar.gz</code> and the same address. The installer copies what it needs to <code>$XDG_DATA_HOME</code>, normally <code>~/.local/share</code>, so you can delete <code>~/lipika</code> afterwards.</p>
   <p class="see">You will see where lipika went, and which languages were added.</p>
   <p class="see">All languages are installed. The ones you name are also put on your list of keyboards if you use GNOME. These are the names to use:</p>
   <div class="scroll"><table>
@@ -101,14 +104,15 @@ copyright does hold, this page is licensed as stated above.
     <tr><td><code>tamil</code></td><td><span lang="ta">தமிழ்</span> (Tamil)</td></tr>
     <tr><td><code>telugu</code></td><td><span lang="te">తెలుగు</span> (Telugu)</td></tr>
   </table></div></li>
-  <li><p>Log out, and log in again.</p>
-  <p class="see">Your desktop looks for new keyboards only when it starts.</p></li>
-  <li><p>Hold <b>Super</b> (the key with the Windows logo) and press <b>Space</b> to change to lipika. Press it again to change back.</p>
-  <p class="see">The top bar shows which keyboard is on.</p></li>
+  <li><p>For IBus, start a new login session. For Fcitx5, restart it.</p>
+  <p class="see">IBus finds lipika through <code>IBUS_COMPONENT_PATH</code>, which the installer sets for the session in <code>~/.config/environment.d/60-lipika.conf</code>.</p></li>
+  <li><p>Add lipika to your input methods, and switch to it:</p>
+  <ul>
+    <li><b>GNOME:</b> it is already there. <b>Super</b> + <b>Space</b> switches, unless you have changed that shortcut.</li>
+    <li><b>IBus elsewhere:</b> run <code>ibus-setup</code> and add your language, with the entry that begins with “lipika”. The shortcut is set there too.</li>
+    <li><b>Fcitx5:</b> run <code>fcitx5-configtool</code> and add the entry that begins with “lipika”. lipika doesn't learn from you there yet, and it has no <a href="#menu">menu</a>.</li>
+  </ul></li>
 </ol>
-<h3>If your desktop isn't GNOME</h3>
-<p>With IBus, open <b>IBus Preferences</b>, go to <b>Input Method</b> and click <b>Add</b>. Choose your language, then the entry that begins with “lipika”.</p>
-<p>With Fcitx5, restart it, open its settings and add the entry that begins with “lipika”. You can type, use suggestions and make words agree there too, but lipika doesn't learn from you yet, and it has no <a href="#menu">menu</a>.</p>
 </section>
 
 <section id="inscript">
@@ -156,7 +160,7 @@ copyright does hold, this page is licensed as stated above.
 
 <h3>Numbers and punctuation</h3>
 <p>The top row types the digits of your script, such as <span lang="mr">१२३</span>. The full stop, comma, hyphen and round brackets are there too.</p>
-<p>The standard has no key for the question mark, the exclamation mark or quotation marks. Change to English for those with <b>Super</b> + <b>Space</b>.</p>
+<p>The standard has no key for the question mark, the exclamation mark or quotation marks. Switch to English for those.</p>
 </section>
 
 <section id="held">
@@ -207,7 +211,7 @@ copyright does hold, this page is licensed as stated above.
 <h2>All the keys</h2>
 <div class="scroll"><table>
   <tr><th>Keys</th><th>What they do</th></tr>
-  <tr><td><b>Super</b> + <b>Space</b></td><td>Change to the next keyboard, in GNOME</td></tr>
+  <tr><td><b>Super</b> + <b>Space</b></td><td>Change to the next keyboard in GNOME, unless you have changed the shortcut</td></tr>
   <tr><td><b>left Alt</b> + <b>1</b> to <b>9</b></td><td>Take that word from the list</td></tr>
   <tr><td><b>left Alt</b> + <b>0</b></td><td>Make the words agree. Again: change them all. Once more: take it back.</td></tr>
   <tr><td><b>→</b> and <b>←</b></td><td>Choose a vowel sign for the underlined letter</td></tr>
@@ -220,7 +224,7 @@ copyright does hold, this page is licensed as stated above.
 
 <section id="menu">
 <h2>The menu</h2>
-<p>While lipika is on, the keyboard menu in the top bar has some entries of its own:</p>
+<p>While lipika is on, the IBus menu has some entries of its own. GNOME shows it in the top bar, and other desktops in the system tray:</p>
 <div class="scroll"><table>
   <tr><th>Entry</th><th>What it does</th></tr>
   <tr><td>Make the words agree</td><td>The same as <b>left Alt</b> + <b>0</b></td></tr>
@@ -244,8 +248,8 @@ copyright does hold, this page is licensed as stated above.
 
 <section id="update">
 <h2>Update or remove</h2>
-<p>To get a newer test build, download it and install it as before. Your learned words stay.</p>
-<p>To remove lipika, with everything it has learned, type this in a terminal, and then log out and log in again:</p>
+<p>For a newer test build, repeat the first step of <a href="#install">Install</a>. Your learned words stay.</p>
+<p>To remove lipika, with everything it has learned, run this and start a new login session:</p>
 <p class="copyline"><code id="remove">~/.local/share/lipika/install --remove</code> <button type="button" class="copy" data-copy="remove" data-done="Copied" hidden>Copy</button></p>
 </section>
 
@@ -253,21 +257,18 @@ copyright does hold, this page is licensed as stated above.
 <h2>When something goes wrong</h2>
 
 <h3>lipika isn't in the list of keyboards</h3>
-<p>Restart the computer once. Some desktops keep running in the background after you log out.</p>
-<p>If that doesn't help, your desktop may not read the setting that lipika makes. Open the file <code>.profile</code> in your home folder, add this line at the end, and log in again:</p>
+<p>An IBus that was started before may still be running with the old environment. Check with <code>tr '\0' '\n' &lt; /proc/$(pgrep -o ibus-daemon)/environ | grep IBUS_COMPONENT_PATH</code>. If it prints nothing, end the whole session or restart the computer.</p>
+<p>If it is still missing, your session doesn't read <code>environment.d</code>. Set the variable wherever your session sets its environment, such as <code>~/.profile</code> or <code>~/.xprofile</code>:</p>
 <p class="copyline"><code id="profile">export IBUS_COMPONENT_PATH="$HOME/.local/share/ibus/component:/usr/share/ibus/component"</code> <button type="button" class="copy" data-copy="profile" data-done="Copied" hidden>Copy</button></p>
 
-<h3>The terminal says “No such file or directory”</h3>
-<p>Your browser may save files somewhere else. Open the folder with the downloaded file in your file manager, open a terminal there, and leave out <code>cd ~/Downloads &amp;&amp;</code>.</p>
-
 <h3>The terminal says that neither IBus nor Fcitx5 is there</h3>
-<p>Your desktop came without them. They have to be installed with your system's own software manager, and that usually does need the administrator.</p>
+<p>Install one of them with your package manager. That is the one step that usually needs <code>sudo</code>. On X11, the <a href="https://github.com/lipika-keyboard/gnu-linux#x11">version without them</a> is another way.</p>
 
 <h3>No words are offered</h3>
 <p>Just after you log in, the word lists take a moment to load. Also check that <b>Suggest words</b> is on in <a href="#menu">the menu</a>. In a password field, lipika never offers words.</p>
 
 <h3>The keys give English letters</h3>
-<p>Another keyboard is on. Press <b>Super</b> + <b>Space</b> until the top bar shows your language.</p>
+<p>Another input method is on. Switch to lipika with the shortcut you have set for that; in GNOME it is normally <b>Super</b> + <b>Space</b>.</p>
 </section>
 
 <section id="report">

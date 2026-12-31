@@ -48,29 +48,36 @@ The same map for each language: [অসমীয়া](https://lipika-keyboard.
 
 You need a 64-bit PC (x86_64) with IBus or Fcitx5, and no administrator rights.
 
-1. Download [`lipika-gnu-linux.tar.gz`](https://github.com/lipika-keyboard/gnu-linux/releases/download/gnu-linux-latest/lipika-gnu-linux.tar.gz).
-2. Unpack it and install the languages you want:
-
 ```sh
-cd ~/Downloads
+mkdir -p ~/lipika && cd ~/lipika
+curl -LO https://github.com/lipika-keyboard/gnu-linux/releases/download/gnu-linux-latest/lipika-gnu-linux.tar.gz
 tar -xzf lipika-gnu-linux.tar.gz
 ./lipika-gnu-linux/install marathi hindi
 ```
 
-3. Log out and in again, then add the keyboard in your desktop's settings.
+Name the languages you want. Without `curl`, use `wget -O lipika-gnu-linux.tar.gz` and the same address. The installer copies what it needs to `$XDG_DATA_HOME`, normally `~/.local/share`, so you can delete `~/lipika` afterwards.
+
+For IBus, start a new login session, since `IBUS_COMPONENT_PATH` is set there. For Fcitx5, restart it. Then add lipika in the settings of either.
 
 **[lipika on GNU/Linux](https://lipika-keyboard.github.io/gnu-linux/)** explains the installation step by step, the keys and how to remove it.
 
 ## X11
 
-A new version for X11 needs neither IBus nor Fcitx5. **This is its first trial:** CI types with it in eight programs, but nobody has used it on a real desktop yet. It does not learn your words, and its shortcuts can't be changed yet.
+A new version for X11 needs neither IBus nor Fcitx5. **This is its first trial:** CI types with it in eight programs, but it has hardly been used on real desktops yet. It does not learn your words, and its shortcuts can't be changed yet.
 
-It needs `xkbcomp`, which X11 desktops usually have. Download [`lipika-x11.tar.gz`](https://github.com/lipika-keyboard/gnu-linux/releases/download/x11-latest/lipika-x11.tar.gz), then:
+It needs `xkbcomp`, which X11 desktops usually have.
 
 ```sh
-cd ~/Downloads
+mkdir -p ~/lipika && cd ~/lipika
+curl -LO https://github.com/lipika-keyboard/gnu-linux/releases/download/x11-latest/lipika-x11.tar.gz
 tar -xzf lipika-x11.tar.gz
 ./lipika-x11/install marathi hindi english
+```
+
+The files go to `~/.local/share/lipika-x11`, the command to `~/.local/bin/lipika`, and `~/lipika` can be deleted. lipika starts at login through an XDG autostart entry. If your window manager doesn't read those, start it from its own configuration. In i3:
+
+```
+exec --no-startup-id ~/.local/bin/lipika run marathi hindi english
 ```
 
 Hold the first keys in this order: Ctrl, then Caps Lock.
