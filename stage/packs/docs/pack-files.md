@@ -41,6 +41,7 @@ packs/marathi/
   pack.toml        what the pack is, and where its data came from
   layout.toml      keys and screens
   touch.toml       where keys go on a touchscreen
+  shortcuts.toml   optional: letters that need Ctrl as well in the X11 version
   profile.toml     optional: the description the layout was generated from
   imported/        files from other projects, unchanged or converted
 ```
@@ -190,6 +191,17 @@ slots = [
 ```
 
 Its name in `main_grid` is then `konkani_main`. `x` and `w` are fractions of the screen's width; `height`, `y` and `h` are fractions of its height. One table is enough: the app scales it to the user's keyboard height. With five tables of the same name, each is used for one height setting, from the lowest to the highest. `_port_tablet`, `_land_phone` and `_land_tablet` give other arrangements for those screens.
+
+## shortcuts.toml
+
+```toml
+version = 17
+format_version = 1
+
+with_ctrl = ["y"]
+```
+
+Only the X11 version for GNU/Linux reads this file. It uses Caps Lock with some letter keys as shortcuts. If the language has a character on the third level of such a key, name the key in `with_ctrl`; Ctrl + Caps Lock + the key then types that character. The file is left out of the built pack.
 
 ## Bundles
 
