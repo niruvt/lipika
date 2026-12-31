@@ -261,26 +261,27 @@ fn types(plan: &Plan) -> String {
         out,
         "    type \"LIPIKA_ERASE\" {{\n        modifiers= {both};\n        map[Control]= Level2;\n        map[{one}]= Level2;\n        map[{both}]= Level2;\n        level_name[Level1]= \"L1\";\n        level_name[Level2]= \"L2\";\n    }};"
     );
-    if let Some(caps) = &plan.caps {
-        let last = caps.syms.len() + 1;
+    let (last, second) = plan
+        .caps
+        .as_ref()
+        .map_or((2, 0), |c| (c.syms.len() + 1, c.second));
+    let _ = writeln!(
+        out,
+        "    type \"LIPIKA_CAPS\" {{\n        modifiers= {};\n        map[Control]= Level{last};",
+        mask(CONTROL | second)
+    );
+    if second != 0 {
         let _ = writeln!(
             out,
-            "    type \"LIPIKA_CAPS\" {{\n        modifiers= {};\n        map[Control]= Level{last};",
-            mask(CONTROL | caps.second)
+            "        map[{}]= Level2;\n        map[{}]= Level{last};",
+            mask(second),
+            mask(CONTROL | second)
         );
-        if caps.second != 0 {
-            let _ = writeln!(
-                out,
-                "        map[{}]= Level2;\n        map[{}]= Level{last};",
-                mask(caps.second),
-                mask(CONTROL | caps.second)
-            );
-        }
-        for level in 1..=last {
-            let _ = writeln!(out, "        level_name[Level{level}]= \"L{level}\";");
-        }
-        out.push_str("    };\n");
     }
+    for level in 1..=last {
+        let _ = writeln!(out, "        level_name[Level{level}]= \"L{level}\";");
+    }
+    out.push_str("    };\n");
     out
 }
 

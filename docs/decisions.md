@@ -558,3 +558,4 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 ## Guides for GNU/Linux users (31 Dec 2026)
 
 - User: no `~/Downloads` and no guides in the manner of Windows. Instructions work in `~/lipika`, with commands. The rule is in `CLAUDE.md`. The iPhone guide keeps its Downloads folder, since it is for Windows and Mac.
+- Every table lipika loads defines the same key types, also the one between its own and yours at the end: X11 refuses a table with fewer types than the keys in use need.
