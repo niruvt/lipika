@@ -576,3 +576,4 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - User: the panel shows the language's own name, in its script and font, not two letters. It is an XEmbed tray icon, which needs no new dependency. i3bar makes every icon square, so `lipika watch` prints the name for i3blocks and other bars.
 - One font of a language comes with the X11 download if its pack has one. lipika makes them known to fontconfig for itself only. The other languages use the system's fonts.
 - User: `lipika reinstall` deletes, fetches and installs again. It fetches first, so a failed download changes nothing, and it keeps the settings. `lipika uninstall` removes those too.
+- Xubuntu sets Xfce's tray to square icons (16 by 16 in the test); without that setting the name is 29 by 16. lipika does not change the setting itself; the README has the command.

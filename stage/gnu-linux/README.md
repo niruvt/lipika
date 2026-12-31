@@ -170,7 +170,17 @@ source ~/.local/share/lipika-x11/lipika.vim
 
 Vim then also takes a letter with its signs as one: `x` on की removes all of it, and क्ष and स्ते are one letter each. This holds for `h`, `l`, the arrow keys, `x`, `X`, `s`, `r`, `a`, `i`, `p`, `e`, for `d`, `c` and `y` with these and with `f`, and in Visual mode. To change a single sign, use Backspace in Insert mode, or Ctrl + Caps + Backspace. To keep Vim's own way, put `let g:lipika_letters = 0` before `source`. Your own mappings of these keys are left alone if they come first.
 
-**The language in your panel.** lipika puts the name of the language in the system tray, in its own script: मराठी, தமிழ், English. A click changes to the next language, and the name is grey while lipika is off. Xfce's panel gives the name the room it needs. i3bar squeezes every tray icon into a small square, so there you can show the name as text instead. For i3blocks, add this to its configuration:
+**The language in your panel.** lipika puts the name of the language in the system tray, in its own script: मराठी, தமிழ், English. A click changes to the next language, and the name is grey while lipika is off.
+
+Xfce's panel gives the name the room it needs, unless its tray is set to square icons, as Xubuntu does. This turns that off for the whole tray, and `true` instead of `false` brings it back:
+
+```sh
+for p in $(xfconf-query -c xfce4-panel -l | grep square-icons); do
+  xfconf-query -c xfce4-panel -p "$p" -s false
+done
+```
+
+i3bar squeezes every tray icon into a small square, so there you can show the name as text instead. For i3blocks, add this to its configuration:
 
 ```ini
 [lipika]
