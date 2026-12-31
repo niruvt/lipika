@@ -63,6 +63,8 @@ pub const BACKSPACE_REPEAT_INTERVAL_MS: u64 = 50;
 pub const ESCALATION_THRESHOLD: u32 = 10;
 pub const SAVE_EVERY: u32 = 20;
 
+const TAIL: usize = 24;
+
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
 pub struct PointPx {
     pub x: f32,
@@ -347,6 +349,7 @@ pub struct Engine {
     after_cursor: String,
     opened_at: Option<(String, u64)>,
     quote_key: bool,
+    opened: Option<(String, String)>,
     reading: String,
     converting: Option<convert::Converting>,
     master_emoji: bool,
@@ -469,6 +472,7 @@ impl Engine {
             after_cursor: String::new(),
             opened_at: None,
             quote_key: false,
+            opened: None,
             reading: String::new(),
             converting: None,
             master_emoji,
@@ -1009,6 +1013,13 @@ impl Engine {
 
     fn quote_for(&self, before: &str, key: &str) -> (String, bool) {
         let quotes = &self.layout().quotes;
+        let again = self
+            .opened
+            .as_ref()
+            .is_some_and(|(pressed, tail)| pressed == key && before.ends_with(tail.as_str()));
+        if let Some(close) = again.then(|| quotes.partner(before)).flatten() {
+            return (close, false);
+        }
         if before == self.before_cursor && self.after_auto_space() {
             let trimmed = &before[..before.len() - 1];
             let chosen = quotes.choose(trimmed, key);
@@ -1019,9 +1030,10 @@ impl Engine {
         (quotes.choose(before, key), false)
     }
 
-    fn smart_quotes(&self, actions: Vec<Action>, on_page: bool) -> (Vec<Action>, bool) {
+    fn smart_quotes(&mut self, actions: Vec<Action>, on_page: bool) -> (Vec<Action>, bool) {
         let quotes = &self.layout().quotes;
         let mut closed = false;
+        let mut opened = self.opened.clone();
         let mut before = self.before_cursor.clone();
         let mut out = Vec::with_capacity(actions.len());
         for action in actions {
@@ -1033,7 +1045,9 @@ impl Engine {
                     out.push(Action::DeleteBefore(text));
                 }
                 Action::Commit(text) if !on_page => {
-                    let text = if self.quote_key && (text == "'" || text == "\"") {
+                    let key = text.clone();
+                    let quote = self.quote_key && (text == "'" || text == "\"");
+                    let text = if quote {
                         let (chosen, closes) = self.quote_for(&before, &text);
                         if closes {
                             before.pop();
@@ -1052,11 +1066,24 @@ impl Engine {
                         }
                     }
                     before.push_str(&text);
+                    let answered = opened.as_ref().is_some_and(|(pressed, tail)| {
+                        *pressed == key && before[..before.len() - text.len()].ends_with(tail)
+                    });
+                    opened = None;
+                    if quote && !answered && quotes.partner(&before).is_some() {
+                        let start = before
+                            .char_indices()
+                            .rev()
+                            .nth(TAIL)
+                            .map_or(0, |(at, _)| at);
+                        opened = Some((key, before[start..].to_string()));
+                    }
                     out.push(Action::Commit(text));
                 }
                 other => out.push(other),
             }
         }
+        self.opened = opened;
         (out, closed)
     }
 

@@ -133,6 +133,14 @@ impl Quotes {
         }
     }
 
+    pub fn partner(&self, before: &str) -> Option<String> {
+        [(&self.open, &self.close), (&self.alt_open, &self.alt_close)]
+            .into_iter()
+            .filter(|(open, close)| !open.is_empty() && !close.is_empty() && open != close)
+            .find(|(open, _)| before.ends_with(open.as_str()))
+            .map(|(_, close)| close.clone())
+    }
+
     pub fn closes_open(&self, before: &str, chosen: &str) -> bool {
         let para = before.rsplit('\n').next().unwrap_or("");
         (!self.close.is_empty() && chosen == self.close && depth(para, &self.open, &self.close))

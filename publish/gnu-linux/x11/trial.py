@@ -434,6 +434,24 @@ def vim_smart(keys):
     time.sleep(0.5)
 
 
+def quote_pairs(keys):
+    path = os.path.join(WORK, "pairs")
+    process = start("/usr/bin/python3", "-c", GTK, path)
+    lipika("language", "english")
+    for code, mods in ((48, ()), (48, ()), (SPACE, ()), (48, (SHIFT,)), (48, (SHIFT,)), (SPACE, ()), (48, (SHIFT,)), (48, ())):
+        keys.tap(code, *mods)
+    time.sleep(0.5)
+    report("gtk", "the same quote key twice", read(path), "‘’ “” “‘")
+    keys.tap(ENTER)
+    lipika("language", "marathi")
+    for code in (55, 55, 56, 56):
+        keys.tap(code, SHIFT)
+    time.sleep(0.5)
+    report("gtk", "the same quote key twice, in Marathi", read(path).split("\n")[-1], "‘’“”")
+    process.kill()
+    time.sleep(0.5)
+
+
 def shell_smart(keys):
     path = os.path.join(WORK, "shell")
     process = start("xterm", "-u8", "-e", "bash", "--norc", "-c", f'while read -e x; do printf "%s\\n" "$x" >> {path}; done', wait=2)
@@ -978,14 +996,14 @@ def main():
         lambda: simple(keys, "bash", "xterm", "-u8", "-e", "bash", "--norc", "-c", 'while read -e x; do echo "$x" >> FILE; done'),
         lambda: emacs(keys),
         lambda: vim(keys),
-        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_smart(keys), lambda: vim_smart(keys), lambda: shell_smart(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "i3bar", "-b", "bar-0"), lambda: vim_file(keys)]),
+        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_smart(keys), lambda: vim_smart(keys), lambda: shell_smart(keys), lambda: quote_pairs(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "i3bar", "-b", "bar-0"), lambda: vim_file(keys)]),
         lambda: firefox(keys),
         lambda: office(keys),
     ]
     if XFCE:
         apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "xfce4-panel"), apps[0], apps[3]]
     if ONLY:
-        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands)}
+        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs)}
         apps = [lambda f=named[n]: f(keys) for n in ONLY[0] if n in named]
     for app in apps:
         try:

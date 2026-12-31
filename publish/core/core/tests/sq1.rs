@@ -160,6 +160,32 @@ fn quotes_nest_with_the_alternate_pair() {
 }
 
 #[test]
+fn the_same_key_again_closes_an_empty_pair() {
+    assert_eq!(typed("en", "''"), "\u{2018}\u{2019}");
+    assert_eq!(typed("en", "\"\""), "\u{201C}\u{201D}");
+    assert_eq!(typed("en", "a '' b"), "a \u{2018}\u{2019} b");
+    assert_eq!(typed("en", "\"a \"\""), "\u{201C}a \u{2018}\u{2019}");
+    assert_eq!(typed("en", "\"'"), "\u{201C}\u{2018}");
+    assert_eq!(typed("en", "'\""), "\u{2018}\u{201C}");
+    assert_eq!(typed("de", "\"\""), "\u{201E}\u{201C}");
+    assert_eq!(typed("de", "''"), "\u{201A}\u{2018}");
+    assert_eq!(typed("mr", "''"), "\u{2018}\u{2019}");
+    assert_eq!(typed("fr", "\"\""), "\u{AB}\u{202F}\u{202F}\u{BB}");
+}
+
+#[test]
+fn the_label_shows_the_closing_quote() {
+    let mut e = engine("en");
+    type_keys(&mut e, "'");
+    let labels = e.state().quote_labels;
+    let label = labels
+        .iter()
+        .find(|(k, _)| *k == "'")
+        .map(|(_, v)| v.as_str());
+    assert_eq!(label, Some("\u{2019}"));
+}
+
+#[test]
 fn the_known_exceptions() {
     assert_eq!(typed("en", "'90s"), "\u{2019}90s");
     assert_eq!(typed("en", "'tis "), "\u{2019}tis ");
