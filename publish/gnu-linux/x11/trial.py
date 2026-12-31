@@ -837,6 +837,91 @@ def marker(keys, *command):
         time.sleep(1)
 
 
+def drawing(d, spot, name):
+    x, y, width, height = spot
+    seen_now = pixels(d, spot)
+    back = max(set(seen_now), key=seen_now.count)
+    rows = []
+    for row in range(0, height, 2):
+        line = seen_now[row * width:(row + 1) * width]
+        rows.append("".join("#" if sum(abs(a - b) for a, b in zip(p, back)) > 150 else "." for p in line))
+    found.append(f"-- {name} {spot} {back}\n" + "\n".join(rows))
+    print(found[-1], flush=True)
+    return sum(row.count("#") for row in rows)
+
+
+def plugin_spot(d, window=None):
+    for w in (window or d.screen().root).query_tree().children:
+        try:
+            said = f"{w.get_wm_class()} {w.get_wm_name()}".lower()
+            g = w.get_geometry()
+            if "xkb" in said and g.width > 8 and w.get_attributes().map_state == X.IsViewable:
+                at = d.screen().root.translate_coords(w, 0, 0)
+                return (at.x, at.y, g.width, g.height)
+            below = plugin_spot(d, w)
+        except Exception:
+            continue
+        if below:
+            return below
+    return None
+
+
+def beside_plugin(keys):
+    d = keys.d
+    lipika("stop")
+    time.sleep(1)
+    subprocess.run(["setxkbmap", "-layout", "us,in,ru"], check=True)
+    ask = ["xfconf-query", "-c", "xfce4-panel"]
+    old = subprocess.run([*ask, "-p", "/panels/panel-1/plugin-ids"], capture_output=True, text=True).stdout.split("\n")
+    ids = [n for n in old if n.strip().isdigit()]
+    print("-- plugins", ids, flush=True)
+    process = start("xfce4-panel", wait=5)
+    old = subprocess.run([*ask, "-p", "/panels/panel-1/plugin-ids"], capture_output=True, text=True).stdout.split("\n")
+    ids = [n.strip() for n in old if n.strip().isdigit()]
+    process.terminate()
+    time.sleep(2)
+    subprocess.run([*ask, "-n", "-p", "/plugins/plugin-99", "-t", "string", "-s", "xkb"], check=True)
+    subprocess.run([*ask, "-p", "/panels/panel-1/plugin-ids", "-a", *[a for i in [*ids, "99"] for a in ("-t", "int", "-s", i)]], check=True)
+    process = start("xfce4-panel", wait=6)
+    spot = plugin_spot(d)
+    report("xfce", "the keyboard plugin is in the panel", spot is not None, True)
+    if not spot:
+        tree = subprocess.run(["xwininfo", "-root", "-tree"], capture_output=True, text=True).stdout.split("\n")
+        found.append("\n".join(line for line in tree if "x" in line and "has no name" not in line)[:1500])
+    running = begin()
+    lipika("language", "own")
+    lipika("marker", "off")
+    time.sleep(1)
+    if spot:
+        drawing(d, spot, "plugin with the own keyboard")
+        lipika("language", "marathi")
+        time.sleep(1)
+        drawing(d, spot, "plugin while lipika types")
+    lipika("language", "marathi")
+    lipika("marker", "hc,t")
+    time.sleep(0.6)
+    now = marked()
+    report("xfce", "the marker is seen on the panel", drawing(d, now, "marker") > 40, True)
+    path = os.path.join(WORK, "over")
+    first = start("/usr/bin/python3", "-c", GTK, path)
+    second = start("/usr/bin/python3", "-c", GTK, path + "2")
+    time.sleep(1)
+    report("xfce", "it is still seen after windows opened", drawing(d, now, "marker after two windows") > 40, True)
+    write(keys, "महारा")
+    time.sleep(1)
+    report("xfce", "it is still seen while typing", (lipika("status"), drawing(d, now, "marker while typing") > 40), ("marathi", True))
+    second.kill()
+    time.sleep(1.5)
+    report("xfce", "it is still seen after a window closed", drawing(d, now, "marker after closing") > 40, True)
+    first.kill()
+    lipika("marker", "hc,b")
+    lipika("stop")
+    running.wait(10)
+    process.terminate()
+    time.sleep(1)
+    subprocess.run(["setxkbmap", "-layout", "us"], check=True)
+
+
 def names():
     lipika("language", "english")
     process = subprocess.Popen([LIPIKA, "watch"], stdout=subprocess.PIPE, text=True)
@@ -1213,6 +1298,11 @@ def main():
             layouts(keys)
         except Exception as e:
             report("with three layouts", "started", repr(e), "")
+    if XFCE:
+        try:
+            beside_plugin(keys)
+        except Exception as e:
+            report("xfce", "beside the keyboard plugin", repr(e), "")
     if REAL or XFCE or ONLY:
         finish()
     for option in ("", "ctrl:nocaps", "caps:escape", "grp:alt_caps_toggle"):

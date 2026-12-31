@@ -187,11 +187,11 @@ jobs:
         if: (success() || steps.trial.outcome == 'failure' || steps.real.outcome == 'failure') && (env.TESTS == 'all' || contains(env.TESTS, 'xfce'))
         run: |
           {
-            sudo apt-get install -q -y --no-install-recommends xfwm4 xfce4-panel xfce4-settings xfconf libxfce4ui-common xubuntu-default-settings > /dev/null
+            sudo apt-get install -q -y --no-install-recommends xfwm4 xfce4-panel xfce4-xkb-plugin x11-utils xfce4-settings xfconf libxfce4ui-common xubuntu-default-settings > /dev/null
             export LANG=C.UTF-8 LC_ALL=C.UTF-8 XDG_RUNTIME_DIR="$RUNNER_TEMP/run" GTK_IM_MODULE=gtk-im-context-simple HOME="$(mktemp -d)"
             export XDG_CURRENT_DESKTOP=XFCE XDG_CONFIG_DIRS=/etc/xdg/xdg-xubuntu:/etc/xdg
             timeout 600 xvfb-run -a -s "-screen 0 1280x800x24" dbus-run-session -- bash -c '
-              xfsettingsd > "$RUNNER_TEMP/xfsettingsd.log" 2>&1 & xfwm4 --compositor=off > "$RUNNER_TEMP/xfwm4.log" 2>&1 & sleep 4
+              xfsettingsd > "$RUNNER_TEMP/xfsettingsd.log" 2>&1 & xfwm4 --compositor=on > "$RUNNER_TEMP/xfwm4.log" 2>&1 & sleep 4
               xfconf-query -c xfce4-keyboard-shortcuts -l | grep -c Primary
               /usr/bin/python3 x11/trial.py "$PWD/x11/target/release/lipika" "$PACKS" --xfce'
           } 2>&1 | tee "$RUNNER_TEMP/xfce.log"
