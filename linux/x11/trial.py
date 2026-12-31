@@ -1234,6 +1234,8 @@ def firefox_places(keys):
         time.sleep(1)
     time.sleep(2)
 
+    first = title(keys.d).split()[2:4]
+
     def look_at(when):
         lipika("language", "marathi")
         for field in "abcd":
@@ -1256,8 +1258,12 @@ def firefox_places(keys):
     lipika("stop")
     time.sleep(1.5)
     begin()
-    keys.tap(71)
-    time.sleep(3)
+    field = [int(n) for n in first]
+    for kind, code in ((X.ButtonPress, 1), (X.ButtonRelease, 1)):
+        xtest.fake_input(keys.d, X.MotionNotify, x=field[0] + 200, y=field[1] + 12)
+        xtest.fake_input(keys.d, kind, code)
+    keys.d.sync()
+    time.sleep(1)
     look_at("after a restart")
     process.kill()
     time.sleep(1)
