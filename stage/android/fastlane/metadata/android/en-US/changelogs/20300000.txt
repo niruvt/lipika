@@ -1,0 +1,1 @@
+Pressing the same quote key twice now gives an empty pair: ‘’ or “”.

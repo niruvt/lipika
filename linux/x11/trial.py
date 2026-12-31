@@ -444,10 +444,10 @@ def quote_pairs(keys):
     report("gtk", "the same quote key twice", read(path), "‘’ “” “‘")
     keys.tap(ENTER)
     lipika("language", "marathi")
-    for code in (55, 55, 56, 56):
-        keys.tap(code, SHIFT)
+    for code in (55, 55, SPACE, 56, 56):
+        keys.tap(code, *([] if code == SPACE else [SHIFT]))
     time.sleep(0.5)
-    report("gtk", "the same quote key twice, in Marathi", read(path).split("\n")[-1], "‘’“”")
+    report("gtk", "the same quote key twice, in Marathi", read(path).split("\n")[-1], "‘’ “”")
     process.kill()
     time.sleep(0.5)
 
