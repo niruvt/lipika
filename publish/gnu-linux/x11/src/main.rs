@@ -73,7 +73,7 @@ pub enum Order {
     Status,
     Watch,
     Typing(Kind),
-    Straight(char),
+    Quote(char, bool),
     Cursor {
         x: i32,
         top: i32,

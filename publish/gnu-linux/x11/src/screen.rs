@@ -575,7 +575,7 @@ impl Screen {
         }
         self.place();
         self.set_state(if to.is_some() { self.group } else { 0 }, None)?;
-        self.typed.clear();
+        self.pending = false;
         self.dirty = true;
         self.conn.get_input_focus()?.reply()?;
         Ok(())
@@ -759,7 +759,7 @@ impl Screen {
             for (shift, quote) in [(0, '\''), (SHIFT, '"')] {
                 for alt in [0, self.alt] {
                     let code = self.code_of(u32::from(b'\''));
-                    wanted.push((code, plain | shift | alt, Order::Straight(quote)));
+                    wanted.push((code, plain | shift | alt, Order::Quote(quote, alt != 0)));
                 }
             }
             wanted.extend(
@@ -918,7 +918,9 @@ impl Screen {
         self.current = ours.then_some(self.last);
         self.place();
         self.menu = None;
-        self.forget();
+        self.choice = None;
+        self.pending = false;
+        self.dirty = true;
         Ok(())
     }
 
@@ -1138,7 +1140,7 @@ impl Screen {
         let all = self.mods & (SHIFT | CONTROL | self.third | self.alt | self.superkey);
         let ours = self.now_group == self.group && self.texts.contains_key(&code);
         match self.orders.get(&(code, all)) {
-            Some(Order::Straight(_)) if ours => {}
+            Some(Order::Quote(..)) if ours => {}
             Some(_) => return Ok(()),
             None => {}
         }
@@ -1154,7 +1156,7 @@ impl Screen {
                     self.several(&text)?;
                 } else {
                     let quote = matches!(text.as_str(), "'" | "\"");
-                    self.write(&text, quote && held & self.alt != 0);
+                    self.write(&text, quote && third && held & self.alt == 0);
                 }
                 return Ok(());
             }
@@ -1806,8 +1808,14 @@ impl Screen {
                 self.dirty = true;
                 Ok(String::new())
             }
-            Order::Straight(quote) => {
-                let new = format!("{}{quote}", self.typed.text());
+            Order::Quote(quote, smart) => {
+                let typed = self.typed.text().to_string();
+                let mut new = format!("{typed}{quote}");
+                if let Some(l) = self.language().filter(|_| *smart) {
+                    l.words.follow(&typed);
+                    l.words.write(&quote.to_string(), true);
+                    new = kept(l.words.text()).to_string();
+                }
                 self.put_held(&new)
             }
             Order::Cursor {

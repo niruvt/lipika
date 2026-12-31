@@ -587,3 +587,8 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - With three layouts of the user's own, X11's four groups are full. The typing characters then live in the language's own group, chosen by Mod5 with Lock and Mod2. Before, a pick waited there until the keys were up.
 - User: a push names the tests it needs; the full run is for significant changes to the typing.
 - libX11 writes a table's actions into a buffer of 16 KB without checking its size, and `xkbcomp` crashes if they need more. lipika runs it with `XLIBBUFFERSIZE` set to 256 KB.
+
+## Quotes on V and B (31 Dec 2026)
+
+- User: smart quotes on Shift + V (single) and Shift + B (double), which are empty in the Indian languages. Tamil and Malayalam have letters there and keep them. This replaces the earlier rule: Ctrl + Caps + quote is now straight in every language, and smart with Alt.
+- lipika keeps what was typed when the language changes. It used to forget it, so a quote after a change was taken for the start of a text (व‘s instead of व’s).

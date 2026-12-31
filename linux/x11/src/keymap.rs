@@ -123,6 +123,13 @@ pub fn fill(keys: &[Key], latin: &BTreeMap<String, [u32; 2]>) -> Vec<Key> {
         }
         out.push(Key { name, texts });
     }
+    for (name, quote) in [("AB04", "'"), ("AB05", "\"")] {
+        for key in out.iter_mut().filter(|k| k.name == name) {
+            if !keys.is_empty() && key.texts[1].is_ascii() {
+                key.texts[1] = quote.into();
+            }
+        }
+    }
     out
 }
 
@@ -552,6 +559,10 @@ mod tests {
         assert_eq!(of("AB10"), ["य", "?", "/", ""]);
         assert_eq!(of("AC11"), ["ट", "ठ", "'", "\""]);
         assert_eq!(of("AB01"), ["z", "Z", "", ""]);
+        assert_eq!(
+            (of("AB04")[1].as_str(), of("AB05")[1].as_str()),
+            ("'", "\"")
+        );
         let slots = slots(&all);
         for c in "यठ?“ zZ".chars() {
             assert!(slots.values().flatten().any(|s| *s == Some(c)), "{c}");

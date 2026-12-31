@@ -110,7 +110,16 @@ A program or script can also tell lipika itself: `lipika cursor X TOP BOTTOM`, i
 
 **Smart punctuation** works in every program. A word you take comes with a space, which goes away if `.` `,` `?` `!` `:` `;` `।`, a closing bracket or Enter follows. A second vowel sign replaces the first. `"` and `'` become the quotation marks of the language, also in terminals and code editors.
 
-For straight quotes in English, hold Ctrl + Caps while you press the quote key. In the Indian languages that key has a letter, and Ctrl + Caps gives the smart quotes, so there you add Alt. Ctrl + Caps + Alt gives straight quotes in English too. `lipika set quotes off` makes them always straight.
+
+
+| Keys | Quotes |
+|---|---|
+| The quote key, in English | Smart |
+| Shift + V, Shift + B, in the Indian languages | Smart ‘ ’ and “ ” |
+| Ctrl + Caps + the quote key, with Shift for the double one | Straight, in every language |
+| Ctrl + Caps + Alt + the quote key | Smart, in every language |
+
+In தமிழ் (Tamil) and മലയാളം (Malayalam), Shift + V and Shift + B are letters, so there the last row is the way to smart quotes. `lipika set quotes off` makes them always straight.
 
 Where Enhanced InScript leaves room on a punctuation key, the key types its English sign too:
 
@@ -118,7 +127,6 @@ Where Enhanced InScript leaves room on a punctuation key, the key types its Engl
 |---|---|
 | Shift + / | ? |
 | Ctrl + Caps + Shift + 1 | ! |
-| Ctrl + Caps + ' and Ctrl + Caps + Shift + ' | ' and " |
 | Ctrl + Caps + ; and Ctrl + Caps + Shift + ; | ; and : |
 
 This is for मराठी (Marathi). In the other languages, a sign is missing if the standard uses its place for a letter.
