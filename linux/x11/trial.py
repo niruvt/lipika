@@ -794,6 +794,8 @@ def marker(keys, *command):
         ink = max(seen_now, key=lambda p: sum(abs(a - b) for a, b in zip(p, back)))
         near = pixels(d, (spot[0] - 3, spot[1], 3, spot[3]))
         looks.append((all(abs(a - b) < 4 for a, b in zip(seen_now[0], near[0])), sum(ink) > 380, 40 < sum(p != back for p in seen_now)))
+        found.append(f"-- window {back}, inside {sorted(set(seen_now), key=seen_now.count)[-3:]}, left {sorted(set(near))[:4]}, right {sorted(set(pixels(d, (spot[0] + spot[2], spot[1], 3, spot[3]))))[:4]}")
+        print(found[-1], flush=True)
         under.destroy()
         d.sync()
     found.append(f"-- marker {spot}")
