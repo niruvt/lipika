@@ -486,7 +486,7 @@ def blue(d):
     if where == ["hidden"]:
         return "no list"
     x, y = (int(n) for n in where)
-    seen_now = pixels(d, (x, y, 60, 110))
+    seen_now = pixels(d, (x, y, 60, 160))
     found.append(f"-- blue pixels in the list: {sum(b > 180 and r < 80 for r, g, b in seen_now)}")
     return sum(b > 180 and r < 80 for r, g, b in seen_now) > 200
 
