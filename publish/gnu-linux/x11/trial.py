@@ -601,6 +601,10 @@ def gtk_smart(keys):
 def layouts(keys):
     subprocess.run(["setxkbmap", "-layout", "us,de,fr"], check=True)
     before = map_now()
+    for _ in range(2):
+        running = begin()
+        lipika("stop")
+        running.wait(10)
     running = begin()
     path = os.path.join(WORK, "layouts")
     process = start("/usr/bin/python3", "-c", GTK, path)

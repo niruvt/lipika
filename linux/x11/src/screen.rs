@@ -206,7 +206,7 @@ fn dump(display: &str) -> Res<String> {
     if !out.status.success() {
         return Err("xkbcomp could not read the keyboard map".into());
     }
-    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    Ok(keymap::readable(&String::from_utf8_lossy(&out.stdout)))
 }
 
 fn upload(display: &str, map: &str) -> Res<()> {

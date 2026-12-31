@@ -548,6 +548,24 @@ fn insert(text: &str, section: &str, added: &str) -> Result<String, String> {
     Ok(format!("{}{added}{}", &text[..end], &text[end..]))
 }
 
+pub fn readable(dump: &str) -> String {
+    let mut out = String::with_capacity(dump.len());
+    let mut rest = dump;
+    while let Some(at) = rest.find("Level") {
+        let after = &rest[at + 5..];
+        let digits = after.bytes().take_while(u8::is_ascii_digit).count();
+        let alone = !rest[..at].ends_with(|c: char| c.is_alphanumeric() || c == '_');
+        let high = after[..digits].parse::<u8>().is_ok_and(|n| n > 8);
+        out.push_str(&rest[..at]);
+        if !(alone && high) {
+            out.push_str("Level");
+        }
+        out.push_str(&after[..digits]);
+        rest = &after[digits..];
+    }
+    out + rest
+}
+
 pub fn build(dump: &str, plan: &Plan) -> Result<String, String> {
     let with_types = insert(dump, "xkb_types", &types(plan))?;
     insert(&with_types, "xkb_symbols", &symbols(plan))
@@ -597,6 +615,14 @@ mod tests {
         for c in "यठ?“ zZ".chars() {
             assert!(slots.values().flatten().any(|s| *s == Some(c)), "{c}");
         }
+    }
+
+    #[test]
+    fn levels_above_eight_are_numbers() {
+        assert_eq!(
+            readable("map[Mod5]= Level9; level_name[Level16]= \"L16\"; Level8 ISO_Level5_Shift"),
+            "map[Mod5]= 9; level_name[16]= \"L16\"; Level8 ISO_Level5_Shift"
+        );
     }
 
     #[test]
