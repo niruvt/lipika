@@ -36,6 +36,14 @@ lipika is a free keyboard for Indian and other scripts. This is its shell for GN
 
 **This is an early test build.** CI installs it and types with it on a virtual screen. It has hardly been used on real desktops yet, so reports are very welcome.
 
+## Every key
+
+This is मराठी (Marathi), with all four levels of each key. The third level, in green, is Ctrl + Caps in the version for X11, and right Alt with IBus and Fcitx5.
+
+[![The keyboard for मराठी (Marathi). Each key shows what it types alone, with Shift, on the third level, and on the third level with Shift.](docs/images/keys-marathi.svg)](https://lipika-keyboard.github.io/gnu-linux/keys.html)
+
+The same map for each language: [অসমীয়া](https://lipika-keyboard.github.io/gnu-linux/keys.html#asomiya) (Assamese), [বাংলা](https://lipika-keyboard.github.io/gnu-linux/keys.html#bangla) (Bangla), [ગુજરાતી](https://lipika-keyboard.github.io/gnu-linux/keys.html#gujarati) (Gujarati), [हिंदी](https://lipika-keyboard.github.io/gnu-linux/keys.html#hindi) (Hindi), [ಕನ್ನಡ](https://lipika-keyboard.github.io/gnu-linux/keys.html#kannada) (Kannada), [മലയാളം](https://lipika-keyboard.github.io/gnu-linux/keys.html#malayalam) (Malayalam), [मराठी](https://lipika-keyboard.github.io/gnu-linux/keys.html#marathi) (Marathi), [ଓଡ଼ିଆ](https://lipika-keyboard.github.io/gnu-linux/keys.html#odia) (Odia), [ਪੰਜਾਬੀ](https://lipika-keyboard.github.io/gnu-linux/keys.html#punjabi) (Punjabi), [संस्कृतम्](https://lipika-keyboard.github.io/gnu-linux/keys.html#sanskrit) (Sanskrit), [தமிழ்](https://lipika-keyboard.github.io/gnu-linux/keys.html#tamil) (Tamil) and [తెలుగు](https://lipika-keyboard.github.io/gnu-linux/keys.html#telugu) (Telugu).
+
 ## Try it
 
 You need a 64-bit PC (x86_64) with IBus or Fcitx5, and no administrator rights.

@@ -48,6 +48,12 @@ Not all packs have been checked by people who write the language. If yours needs
 
 *Bundles* are single downloads with several languages. The files in `bundles/` say what goes into each.
 
+## On a computer keyboard
+
+Twelve Indian languages also have Enhanced InScript keys for a computer. This is मराठी (Marathi); the [key maps](https://lipika-keyboard.github.io/gnu-linux/keys.html) show all twelve.
+
+[![The keyboard for मराठी (Marathi). Each key shows what it types alone, with Shift, on the third level, and on the third level with Shift.](https://lipika-keyboard.github.io/gnu-linux/images/keys-marathi.svg)](https://lipika-keyboard.github.io/gnu-linux/keys.html)
+
 ## Help with a language
 
 You don't have to be a programmer. The packs are plain text files.

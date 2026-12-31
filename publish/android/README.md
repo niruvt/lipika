@@ -72,6 +72,12 @@ You can add or remove languages later, whichever file you start with.
 
 The [user guide](https://lipika-keyboard.github.io/android/) covers typing, smart backspace, spaces and quotes, numbers and mathematics, suggestions, settings and language packs. There are short guides for [संस्कृतम्](https://lipika-keyboard.github.io/android/sanskrit.html) (Sanskrit), [endings in मराठी and हिंदी](https://lipika-keyboard.github.io/android/endings.html) (Marathi and Hindi), [agreement](https://lipika-keyboard.github.io/android/agreement.html), [کٲشُر](https://lipika-keyboard.github.io/android/kashur.html) (Kashur) and [日本語](https://lipika-keyboard.github.io/android/ja.html) (Japanese), which you can also read [in English](https://lipika-keyboard.github.io/android/japanese.html).
 
+## On a computer
+
+lipika also has early test builds for [GNU/Linux](https://lipika-keyboard.github.io/gnu-linux/). There you type Indian languages on the computer's own keyboard. This is मराठी (Marathi); the [key maps](https://lipika-keyboard.github.io/gnu-linux/keys.html) show all twelve languages.
+
+[![The keyboard for मराठी (Marathi). Each key shows what it types alone, with Shift, on the third level, and on the third level with Shift.](https://lipika-keyboard.github.io/gnu-linux/images/keys-marathi.svg)](https://lipika-keyboard.github.io/gnu-linux/keys.html)
+
 ## Reporting a problem
 
 [Open an issue](https://github.com/lipika-keyboard/android/issues) with your phone model, Android version, the language you were typing, and what you expected to see. If a letter is wrong or missing from a language, report it in [packs](https://github.com/lipika-keyboard/packs/issues).

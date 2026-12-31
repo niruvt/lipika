@@ -36,6 +36,10 @@ A redesign of the Swarachakra keyboard: chakra (directional matra) typing and op
 
 Licence: GPL-3.0-or-later.
 
+The Enhanced InScript keys of मराठी (Marathi) on GNU/Linux ([all twelve languages](https://lipika-keyboard.github.io/gnu-linux/keys.html)):
+
+[![The keyboard for मराठी (Marathi). Each key shows what it types alone, with Shift, on the third level, and on the third level with Shift.](stage/gnu-linux/docs/images/keys-marathi.svg)](https://lipika-keyboard.github.io/gnu-linux/keys.html)
+
 Inspired by Swarachakra, created by the Industrial Design Centre (IDC), IIT Bombay, and by the author's earlier rework of it. This project is written fresh; no code or data is copied from them.
 
 Privacy: the keyboard never has network permission. Languages are added as pack files, which you download in your browser and open with the app.

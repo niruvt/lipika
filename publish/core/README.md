@@ -64,6 +64,10 @@ This repository is the core.
 | Hardware keyboards, with levels for Shift and AltGr | InScript for Indian languages |
 | Sequences that compose into other text | Dead keys, romanised input |
 
+This is what the layout file for मराठी (Marathi) gives a computer keyboard. The [key maps](https://lipika-keyboard.github.io/gnu-linux/keys.html) show all twelve languages that have one.
+
+[![The keyboard for मराठी (Marathi). Each key shows what it types alone, with Shift, on the third level, and on the third level with Shift.](https://lipika-keyboard.github.io/gnu-linux/images/keys-marathi.svg)](https://lipika-keyboard.github.io/gnu-linux/keys.html)
+
 **Help with words.** It completes words, suggests the next one, attaches grammatical endings, and learns from the user, keeping what it learns encrypted.
 
 **Care with the small things.** Backspace can take off part of a conjunct. Quote keys type the opening or closing mark of the language, or an apostrophe. A space added after a picked word gives way to punctuation, and stray spaces are pointed out for the user to remove.

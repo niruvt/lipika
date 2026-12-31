@@ -543,3 +543,9 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - If another program replaces the keyboard table (settings, a new keyboard), lipika loads its own again.
 - The program is built on Ubuntu 22.04, since the newer one gave a warning about GLIBC_2.39 there.
 - Open: the very first key after a keyboard is used for the first time in a session can get lost (seen in CI, not every time).
+
+## Key maps in the documentation (31 Dec 2026)
+
+- User: the picture of all keys belongs in the documentation, the READMEs and everywhere, since only it shows what lipika offers. Every language with Enhanced InScript has one, drawn alike.
+- `scripts/key-maps.py FONTS` draws `stage/gnu-linux/docs/images/keys-<language>.svg` from `packs/<language>/imported/physical.toml`. FONTS holds the Noto Sans files of `@fontsource/noto-sans-<script>` (OFL) as `<script>.woff2`. Run it again whenever a key changes, in the same commit.
+- Open: Tamil types a Latin y on the key Y. It comes from the source, `ta-inscript2.mim` in m17n-db 1.8.5.
