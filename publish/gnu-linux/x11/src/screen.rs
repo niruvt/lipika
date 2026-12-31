@@ -1086,11 +1086,19 @@ impl Screen {
         let mut height = wanted.unwrap_or(MARKER_HEIGHT);
         let x = across.within(left, w, wide);
         let mut y = down.within(upper, h, height.into());
-        let under = self.panels.iter().find(|(px, py, pw, ph)| {
-            x < px + pw && x + wide > *px && y < py + ph && y + i32::from(height) > *py
-        });
+        let covered = |(px, py, pw, ph): &(i32, i32, i32, i32)| {
+            let side = (px + pw).min(x + wide) - (*px).max(x);
+            let rise = (py + ph).min(y + i32::from(height)) - (*py).max(y);
+            side.max(0) * rise.max(0)
+        };
+        let under = self
+            .panels
+            .iter()
+            .filter(|p| covered(p) > 0)
+            .max_by_key(|p| covered(p))
+            .copied();
         if let Some((_, top, _, tall)) = under.filter(|_| wanted.is_none() || down.push == 0) {
-            height = wanted.unwrap_or(u16::try_from(*tall).unwrap_or(MARKER_HEIGHT));
+            height = wanted.unwrap_or(u16::try_from(tall).unwrap_or(MARKER_HEIGHT));
             let most = (h - i32::from(height)).max(0);
             y = (top + (tall - i32::from(height)) / 2).clamp(upper, upper + most);
         }
