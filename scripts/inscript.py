@@ -38,6 +38,13 @@ ROWS = [
     ("zxcvbnm,./", "ZXCVBNM<>?"),
 ]
 LEVELS = ["base", "shift", "altgr", "altgr-shift"]
+ADDED = {
+    "ta-inscript2.mim": {
+        ("base", "y"): "\u0bb8\u0bcd\u0bb0\u0bc0",
+        ("shift", "y"): "\u0bb6\u0bcd\u0bb0\u0bc0",
+        ("altgr-shift", "y"): "\u0bd7",
+    },
+}
 
 
 def place_of(char):
@@ -128,7 +135,8 @@ def convert(text):
         row, column, shifted = place
         level = ("altgr" if found[1] else "base") + ("-shift" if shifted else "")
         level = "shift" if level == "base-shift" else level
-        screens[level][row][column] = output
+        output = output.strip(" ")
+        screens[level][row][column] = "" if output.isascii() and output.isalpha() else output
     return screens, skipped
 
 
@@ -156,6 +164,11 @@ def main():
         raise SystemExit("usage: inscript.py keymap.mim source-description physical.toml")
     with open(sys.argv[1], encoding="utf-8") as f:
         screens, skipped = convert(f.read())
+    for name, added in ADDED.items():
+        if name in sys.argv[2]:
+            for (level, char), output in added.items():
+                row, column, _ = place_of(char)
+                screens[level][row][column] = output
     for key in skipped:
         if not (isinstance(key, list) and key and key[0][1].startswith("KP_")):
             print(f"inscript.py: left out {key}", file=sys.stderr)

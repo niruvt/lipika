@@ -49,6 +49,80 @@ pub struct Picture {
 }
 
 #[cfg(not(feature = "list"))]
+pub fn name_width(_name: &str, _font: &str) -> u16 {
+    1
+}
+
+#[cfg(not(feature = "list"))]
+pub fn name(
+    _name: &str,
+    _font: &str,
+    _on: bool,
+    _width: u16,
+    _height: u16,
+) -> Result<Picture, String> {
+    Err("built without pictures".into())
+}
+
+#[cfg(feature = "list")]
+fn lay_name(cr: &cairo::Context, name: &str, font: &str, size: f64) -> pango::Layout {
+    let families = if font.is_empty() {
+        "Sans".to_string()
+    } else {
+        format!("{font},Sans")
+    };
+    let mut wanted = pango::FontDescription::new();
+    wanted.set_family(&families);
+    wanted.set_absolute_size(size * f64::from(pango::SCALE));
+    let layout = pangocairo::functions::create_layout(cr);
+    layout.set_font_description(Some(&wanted));
+    layout.set_text(name);
+    layout
+}
+
+#[cfg(feature = "list")]
+pub fn name_width(name: &str, font: &str) -> u16 {
+    let width = cairo::ImageSurface::create(cairo::Format::Rgb24, 1, 1)
+        .and_then(|probe| cairo::Context::new(&probe))
+        .map_or(0, |cr| lay_name(&cr, name, font, 15.0).pixel_size().0);
+    u16::try_from(width + 10).unwrap_or(60)
+}
+
+#[cfg(feature = "list")]
+pub fn name(name: &str, font: &str, on: bool, width: u16, height: u16) -> Result<Picture, String> {
+    use cairo::{Context, Format, ImageSurface};
+    let fail = |e: cairo::Error| e.to_string();
+    let mut surface =
+        ImageSurface::create(Format::Rgb24, width.into(), height.into()).map_err(fail)?;
+    {
+        let cr = Context::new(&surface).map_err(fail)?;
+        let (w, h) = (f64::from(width), f64::from(height));
+        let layout = lay_name(&cr, name, font, 15.0);
+        let (tw, th) = layout.pixel_size();
+        let (tw, th) = (f64::from(tw.max(1)), f64::from(th.max(1)));
+        let scale = ((w - 2.0) / tw).min(h / th).min(2.0);
+        let (back, ink) = if on {
+            ((0.35, 0.26, 0.56), 1.0)
+        } else {
+            ((0.45, 0.44, 0.47), 0.8)
+        };
+        cr.set_source_rgb(back.0, back.1, back.2);
+        cr.paint().map_err(fail)?;
+        cr.translate((w - tw * scale) / 2.0, (h - th * scale) / 2.0);
+        cr.scale(scale, scale);
+        cr.set_source_rgb(ink, ink, ink);
+        pangocairo::functions::show_layout(&cr, &layout);
+    }
+    surface.flush();
+    let pixels = surface.data().map_err(|e| e.to_string())?.to_vec();
+    Ok(Picture {
+        width,
+        height,
+        pixels,
+    })
+}
+
+#[cfg(not(feature = "list"))]
 pub fn draw(_rows: &Rows) -> Result<Picture, String> {
     Err("built without the list of words".into())
 }

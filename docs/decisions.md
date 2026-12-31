@@ -569,3 +569,10 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - The added space can't be highlighted inside other programs without an input method, so it is a row in the list.
 - Empty levels of punctuation keys type the key's English sign, in every language.
 - The place of the cursor comes from AT-SPI, read with a small D-Bus client of our own; else the last click; else the corner of the window.
+
+## Tamil's Y, the panel and reinstalling (31 Dec 2026)
+
+- User: Tamil should get what InScript leaves out. `ta-inscript2.mim` had a Latin y on Y and a stray space after ோ. Y now types ஸ்ரீ, with Shift ஶ்ரீ (the form that Unicode names), and with the third level and Shift ௗ, the one character of the Tamil block that had no key. `scripts/inscript.py` does this on every conversion, and drops Latin letters and spaces in any keymap.
+- User: the panel shows the language's own name, in its script and font, not two letters. It is an XEmbed tray icon, which needs no new dependency. i3bar makes every icon square, so `lipika watch` prints the name for i3blocks and other bars.
+- One font of a language comes with the X11 download if its pack has one. lipika makes them known to fontconfig for itself only. The other languages use the system's fonts.
+- User: `lipika reinstall` deletes, fetches and installs again. It fetches first, so a failed download changes nothing, and it keeps the settings. `lipika uninstall` removes those too.

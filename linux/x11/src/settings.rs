@@ -31,7 +31,14 @@
 use std::path::PathBuf;
 use std::{env, fs};
 
-const SWITCHES: [&str; 5] = ["quotes", "diacritics", "spaces", "cursor", "suggestions"];
+const SWITCHES: [&str; 6] = [
+    "quotes",
+    "diacritics",
+    "spaces",
+    "cursor",
+    "panel",
+    "suggestions",
+];
 
 #[derive(Debug, Clone, Default)]
 pub struct Settings {

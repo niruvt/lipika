@@ -473,6 +473,52 @@ def smart(keys, app, path):
     keys.tap(ENTER)
 
 
+def tray(d):
+    owner = d.get_selection_owner(d.intern_atom("_NET_SYSTEM_TRAY_S0"))
+    stack = [d.screen().root] if owner else []
+    while stack:
+        for w in stack.pop().query_tree().children:
+            if w.get_wm_class() == ("lipika", "Lipika"):
+                g = w.get_geometry()
+                parent = w.query_tree().parent
+                return parent.id != d.screen().root.id and w.get_attributes().map_state == X.IsViewable, g.width, g.height
+            stack.append(w)
+    return False, 0, 0
+
+
+def panel(keys, *command):
+    process = start(*command, wait=6)
+    lipika("language", "marathi")
+    time.sleep(1)
+    held, width, height = tray(keys.d)
+    found.append(f"-- {command[0]}: the name is {width} by {height}")
+    print(found[-1], flush=True)
+    report(command[0], "the name of the language is in the panel", held and width > 8 and height > 8, True)
+    if XFCE:
+        report(command[0], "the name has room", width > height * 1.3, True)
+    lipika("set", "panel", "off")
+    time.sleep(0.6)
+    report(command[0], "the name goes away with its setting", tray(keys.d)[0], False)
+    lipika("set", "panel", "on")
+    time.sleep(1)
+    report(command[0], "and comes back", tray(keys.d)[0], True)
+    process.terminate()
+    time.sleep(1.5)
+    report(command[0], "lipika goes on without the panel", lipika("status"), "marathi")
+
+
+def names():
+    lipika("language", "english")
+    process = subprocess.Popen([LIPIKA, "watch"], stdout=subprocess.PIPE, text=True)
+    time.sleep(0.4)
+    for order in (("language", "marathi"), ("language", "hindi"), ("off",), ("on",)):
+        lipika(*order)
+        time.sleep(0.2)
+    process.kill()
+    said = [n for i, n in enumerate(process.stdout.read().split("\n")[:-1])]
+    report("commands", "watch prints the names", [n for i, n in enumerate(said) if i == 0 or n != said[i - 1]], ["English", "मराठी", "हिंदी", "", "हिंदी"])
+
+
 def switches(keys):
     path = os.path.join(WORK, "switches")
     process = start("/usr/bin/python3", "-c", GTK, path)
@@ -729,12 +775,12 @@ def main():
         lambda: simple(keys, "bash", "xterm", "-u8", "-e", "bash", "--norc", "-c", 'while read -e x; do echo "$x" >> FILE; done'),
         lambda: emacs(keys),
         lambda: vim(keys),
-        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), lambda: vim_file(keys)]),
+        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "i3bar", "-b", "bar-0"), lambda: vim_file(keys)]),
         lambda: firefox(keys),
         lambda: office(keys),
     ]
     if XFCE:
-        apps = [lambda: commands(keys), lambda: switches(keys), apps[0], apps[3]]
+        apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "xfce4-panel"), apps[0], apps[3]]
     for app in apps:
         try:
             app()

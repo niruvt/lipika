@@ -34,6 +34,8 @@ here="$(cd "$(dirname "$0")" && pwd)"
 data="${XDG_DATA_HOME:-$HOME/.local/share}/lipika-x11"
 start="${XDG_CONFIG_HOME:-$HOME/.config}/autostart/lipika.desktop"
 command="$HOME/.local/bin/lipika"
+settings="${XDG_CONFIG_HOME:-$HOME/.config}/lipika"
+address="${LIPIKA_ADDRESS:-https://github.com/lipika-keyboard/gnu-linux/releases/download/x11-latest/lipika-x11.tar.gz}"
 
 stop() {
   echo "lipika: $1" >&2
@@ -56,8 +58,31 @@ if [ "${1:-}" = --remove ]; then
   rm -rf "$data"
   rm -f "$start"
   [ ! -L "$command" ] || rm -f "$command"
+  rm -f "$settings/settings"
+  [ ! -d "$settings" ] || rmdir "$settings" 2> /dev/null || true
   echo "lipika is gone."
   exit 0
+fi
+
+if [ "${1:-}" = --reinstall ]; then
+  shift
+  if [ "$#" -eq 0 ]; then
+    [ -s "$here/languages" ] || stop "name your languages, for example: lipika reinstall marathi hindi english"
+    set -- $(cat "$here/languages")
+  fi
+  new="$(mktemp -d)"
+  trap 'rm -rf "$new"' EXIT
+  echo "Fetching $address"
+  if command -v curl > /dev/null; then
+    curl -fsSL -o "$new/lipika-x11.tar.gz" "$address" || stop "the download failed. Nothing was changed."
+  elif command -v wget > /dev/null; then
+    wget -q -O "$new/lipika-x11.tar.gz" "$address" || stop "the download failed. Nothing was changed."
+  else
+    stop "curl or wget is needed for this."
+  fi
+  tar -xzf "$new/lipika-x11.tar.gz" -C "$new" || stop "the download is damaged. Nothing was changed."
+  "$new/lipika-x11/install" "$@"
+  exit
 fi
 
 [ -d "$here/data" ] || stop "run this from the folder you unpacked."
@@ -74,6 +99,7 @@ end
 rm -rf "$data"
 mkdir -p "$data" "$(dirname "$start")" "$(dirname "$command")"
 cp -R "$here/." "$data/"
+echo "$*" > "$data/languages"
 if [ -L "$command" ] || [ ! -e "$command" ]; then
   ln -sfn "$data/lipika" "$command"
 else

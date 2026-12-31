@@ -53,10 +53,11 @@ use x11rb::{COPY_DEPTH_FROM_PARENT, CURRENT_TIME, NONE};
 use crate::caret;
 use crate::keymap::{self, Key, Plan, CONTROL, FIFTH, LOCK, SHIFT};
 use crate::list::{self, Rows};
+use crate::panel::Panel;
 use crate::settings::Settings;
 use crate::typed::{change, kept, Typed, Unit};
 use crate::words::{self, Agreement, Words};
-use crate::{Order, Request};
+use crate::{Answer, Order, Request};
 
 type Fail = Box<dyn std::error::Error>;
 type Res<T> = Result<T, Fail>;
@@ -110,6 +111,8 @@ struct Choice {
 
 struct Language {
     id: String,
+    name: String,
+    font: String,
     words: Words,
     keys: Vec<Key>,
 }
@@ -156,6 +159,10 @@ pub struct Screen {
     choice: Option<Choice>,
     enter: bool,
     settings: Settings,
+    number: usize,
+    panel: Option<Panel>,
+    told: Option<(String, bool)>,
+    watchers: Vec<Answer>,
     caret: caret::Shared,
     click: Option<(i32, i32)>,
     corner: (i32, i32),
@@ -297,8 +304,11 @@ impl Screen {
                 Some(file) => keymap::physical(&words::read(&at, file)?)?,
                 None => Vec::new(),
             };
+            let font = words::read(&at, "font").unwrap_or_default();
             languages.push(Language {
                 id: id.clone(),
+                name: info.name.clone(),
+                font: String::from_utf8_lossy(&font).trim().to_string(),
                 words: Words::load(&at)?,
                 keys,
             });
@@ -330,7 +340,8 @@ impl Screen {
         let wake_atom = conn.intern_atom(false, b"_LIPIKA_WAKE")?.reply()?.atom;
         conn.change_window_attributes(
             root,
-            &ChangeWindowAttributesAux::new().event_mask(EventMask::PROPERTY_CHANGE),
+            &ChangeWindowAttributesAux::new()
+                .event_mask(EventMask::PROPERTY_CHANGE | EventMask::STRUCTURE_NOTIFY),
         )?;
         conn.xkb_select_events(
             core_keyboard(),
@@ -384,6 +395,10 @@ impl Screen {
             choice: None,
             enter: false,
             settings: Settings::load(),
+            number,
+            panel: None,
+            told: None,
+            watchers: Vec::new(),
             caret: caret::Shared::default(),
             click: None,
             corner: (0, 0),
@@ -820,6 +835,7 @@ impl Screen {
         if self.settings.on("cursor") {
             self.caret = caret::watch(true, self.waker());
         }
+        self.announce();
         println!("lipika is ready");
         let done = self.listen();
         self.restore().and(done)
@@ -842,8 +858,38 @@ impl Screen {
             if self.dirty {
                 self.refresh()?;
             }
+            self.announce();
         }
         Ok(())
+    }
+
+    fn announce(&mut self) {
+        let spoken = self
+            .current
+            .map_or_else(
+                || self.languages.iter().find(|l| l.keys.is_empty()),
+                |i| self.languages.get(i),
+            )
+            .map_or(("English", ""), |l| (l.name.as_str(), l.font.as_str()));
+        let now = (spoken.0.to_string(), !self.off);
+        let font = spoken.1.to_string();
+        if self.settings.on("panel") != self.panel.is_some() {
+            self.told = None;
+            if let Some(panel) = self.panel.take() {
+                let _ = panel.close();
+            } else {
+                self.panel = Panel::open(Arc::clone(&self.conn), self.number).ok();
+            }
+        }
+        if self.told.as_ref() == Some(&now) {
+            return;
+        }
+        if let Some(panel) = &mut self.panel {
+            let _ = panel.show(&now.0, &font, now.1);
+        }
+        let said = if now.1 { now.0.clone() } else { String::new() };
+        self.watchers.retain(|w| w.send(Ok(said.clone())).is_ok());
+        self.told = Some(now);
     }
 
     fn follow_group(&mut self) -> Res<()> {
@@ -898,6 +944,13 @@ impl Screen {
     }
 
     fn event(&mut self, event: Event) -> Res<()> {
+        if let Some(panel) = &mut self.panel {
+            if panel.event(&event)? {
+                self.trigger = 0;
+                self.obey(&Order::Next)?;
+                return Ok(());
+            }
+        }
         match event {
             Event::XkbStateNotify(e) => {
                 self.mods = u16::from(e.mods);
@@ -953,7 +1006,7 @@ impl Screen {
                     }
                 }
             }
-            Event::Expose(e) if self.visible && e.count == 0 => {
+            Event::Expose(e) if self.visible && e.window == self.window && e.count == 0 => {
                 let shown = self.shown.clone();
                 self.show(shown)?;
             }
@@ -963,6 +1016,11 @@ impl Screen {
                     self.show(shown)?;
                 }
                 while let Ok(request) = self.requests.try_recv() {
+                    if request.order == Order::Watch {
+                        self.told = None;
+                        self.watchers.push(request.answer);
+                        continue;
+                    }
                     let said = self.obey(&request.order);
                     let _ = request.answer.send(match said {
                         Ok(text) => Ok(text),
@@ -1700,6 +1758,7 @@ impl Screen {
             Order::Status => Ok(self.status()),
             Order::Typed => Ok(self.typed.text().to_string()),
             Order::Window => Ok(self.describe()),
+            Order::Watch => Ok(self.status()),
             Order::Stop => {
                 self.stop = true;
                 Ok(String::new())

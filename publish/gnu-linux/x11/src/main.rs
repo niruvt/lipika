@@ -31,6 +31,7 @@
 mod caret;
 mod keymap;
 mod list;
+mod panel;
 mod screen;
 mod settings;
 mod typed;
@@ -38,9 +39,11 @@ mod words;
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
-use std::path::PathBuf;
-use std::process::ExitCode;
+use std::os::unix::process::CommandExt;
+use std::path::{Path, PathBuf};
+use std::process::{Command, ExitCode};
 use std::sync::mpsc::{channel, Sender};
+use std::sync::Arc;
 use std::time::Duration;
 use std::{env, fs, thread};
 
@@ -62,14 +65,17 @@ pub enum Order {
     Settings,
     Words,
     Status,
+    Watch,
     Typed,
     Window,
     Stop,
 }
 
+pub type Answer = Sender<Result<String, String>>;
+
 pub struct Request {
     pub order: Order,
-    pub answer: Sender<Result<String, String>>,
+    pub answer: Answer,
 }
 
 const USAGE: &str = "usage: lipika run LANGUAGE...
@@ -77,6 +83,8 @@ const USAGE: &str = "usage: lipika run LANGUAGE...
        lipika next | english | language NAME | agree | erase | pick NUMBER | close
        lipika tidy | suggestions on | suggestions off
        lipika settings | set NAME VALUE
+       lipika watch
+       lipika reinstall [LANGUAGE...] | uninstall
        lipika words | status | typed | window | stop
        lipika agree LANGUAGE < text
        lipika erase LANGUAGE < text
@@ -100,6 +108,7 @@ fn order(words: &[&str]) -> Option<Order> {
         ["settings"] => Order::Settings,
         ["words"] => Order::Words,
         ["status"] => Order::Status,
+        ["watch"] => Order::Watch,
         ["typed"] => Order::Typed,
         ["window"] => Order::Window,
         ["stop"] => Order::Stop,
@@ -160,6 +169,16 @@ fn answer(mut stream: UnixStream, requests: &Sender<Request>, wake: &impl Fn()) 
         .ok()?;
     let words: Vec<&str> = line.split_whitespace().collect();
     let said = match order(&words) {
+        Some(Order::Watch) => {
+            let (answer, heard) = channel();
+            let order = Order::Watch;
+            requests.send(Request { order, answer }).ok()?;
+            wake();
+            for name in heard {
+                writeln!(stream, "{}", name.unwrap_or_default()).ok()?;
+            }
+            return Some(());
+        }
         Some(order) => {
             let (answer, heard) = channel();
             requests.send(Request { order, answer }).ok()?;
@@ -174,6 +193,57 @@ fn answer(mut stream: UnixStream, requests: &Sender<Request>, wake: &impl Fn()) 
     }
 }
 
+fn watch() -> Result<String, String> {
+    let mut out = std::io::stdout();
+    loop {
+        if let Ok(mut stream) = UnixStream::connect(socket()?) {
+            writeln!(stream, "watch").map_err(|e| e.to_string())?;
+            for name in BufReader::new(stream).lines().map_while(Result::ok) {
+                if writeln!(out, "{name}").and_then(|()| out.flush()).is_err() {
+                    return Ok(String::new());
+                }
+            }
+            if writeln!(out).and_then(|()| out.flush()).is_err() {
+                return Ok(String::new());
+            }
+        }
+        thread::sleep(Duration::from_secs(2));
+    }
+}
+
+fn installer(option: &str, languages: &[String]) -> Result<String, String> {
+    let program = env::current_exe()
+        .and_then(fs::canonicalize)
+        .map_err(|e| e.to_string())?;
+    let script = program.with_file_name("install");
+    if !script.exists() {
+        return Err(format!("{} is missing", script.display()));
+    }
+    let failed = Command::new("sh")
+        .arg(script)
+        .arg(option)
+        .args(languages)
+        .exec();
+    Err(failed.to_string())
+}
+
+fn know_fonts(folder: &Path) -> Result<(), String> {
+    let own = socket()?.with_file_name("lipika-fonts.conf");
+    let before = env::var("FONTCONFIG_FILE").unwrap_or_else(|_| "/etc/fonts/fonts.conf".into());
+    if Path::new(&before) == own {
+        return Ok(());
+    }
+    let safe = |t: &str| t.replace('&', "&amp;").replace('<', "&lt;");
+    let text = format!(
+        "<?xml version=\"1.0\"?>\n<!DOCTYPE fontconfig SYSTEM \"fonts.dtd\">\n<fontconfig>\n<include ignore_missing=\"yes\">{}</include>\n<dir>{}</dir>\n</fontconfig>\n",
+        safe(&before),
+        safe(&folder.to_string_lossy())
+    );
+    fs::write(&own, text).map_err(|e| e.to_string())?;
+    env::set_var("FONTCONFIG_FILE", own);
+    Ok(())
+}
+
 fn run(languages: &[String]) -> Result<(), String> {
     let path = socket()?;
     if UnixStream::connect(&path).is_ok() {
@@ -181,16 +251,19 @@ fn run(languages: &[String]) -> Result<(), String> {
     }
     let _ = fs::remove_file(&path);
     let listener = UnixListener::bind(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    know_fonts(&data()?)?;
     let (send, requests) = channel();
     let mut screen =
         screen::Screen::open(&data()?, languages, requests).map_err(|e| e.to_string())?;
-    let wake = screen.waker();
+    let wake = Arc::new(screen.waker());
     thread::spawn(move || {
         for stream in listener.incoming().flatten() {
-            answer(stream, &send, &wake);
+            let (send, wake) = (send.clone(), Arc::clone(&wake));
+            thread::spawn(move || answer(stream, &send, &*wake));
         }
     });
     let done = screen.run().map_err(|e| e.to_string());
+    let _ = fs::remove_file(path.with_file_name("lipika-fonts.conf"));
     let _ = fs::remove_file(&path);
     done
 }
@@ -244,6 +317,9 @@ fn main() -> ExitCode {
         ["erase", language] => erase(language),
         ["keys", language] => keys(language),
         ["stop"] => stop(),
+        ["watch"] => watch(),
+        ["reinstall", ..] => installer("--reinstall", &args[1..]),
+        ["uninstall"] => installer("--remove", &[]),
         ["set", name, value] if !running() => settings::Settings::load()
             .set(name, value)
             .map(|()| String::new()),

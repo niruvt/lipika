@@ -143,6 +143,7 @@ lipika suggestions off
 | `suggestions`, `suggestions.marathi` | `on` or `off`, for all languages or for one |
 | `spaces` | The space after a word you take |
 | `quotes`, `diacritics` | Whether they correct themselves |
+| `panel` | The name of the language in the system tray |
 | `cursor` | Whether to ask programs for the place of the cursor, from the next start |
 
 `lipika words` prints the list, `status` the language, and `stop` ends lipika. Two commands also work on text of your own and need nothing running:
@@ -169,7 +170,21 @@ source ~/.local/share/lipika-x11/lipika.vim
 
 Vim then also takes a letter with its signs as one: `x` on की removes all of it, and क्ष and स्ते are one letter each. This holds for `h`, `l`, the arrow keys, `x`, `X`, `s`, `r`, `a`, `i`, `p`, `e`, for `d`, `c` and `y` with these and with `f`, and in Visual mode. To change a single sign, use Backspace in Insert mode, or Ctrl + Caps + Backspace. To keep Vim's own way, put `let g:lipika_letters = 0` before `source`. Your own mappings of these keys are left alone if they come first.
 
-If your keys ever stay wrong, `setxkbmap us` (or your own layout) puts them right. To remove lipika, run `~/.local/share/lipika-x11/install --remove`.
+**The language in your panel.** lipika puts the name of the language in the system tray, in its own script: मराठी, தமிழ், English. A click changes to the next language, and the name is grey while lipika is off. Xfce's panel gives the name the room it needs. i3bar squeezes every tray icon into a small square, so there you can show the name as text instead. For i3blocks, add this to its configuration:
+
+```ini
+[lipika]
+command=~/.local/bin/lipika watch
+interval=persist
+```
+
+`lipika watch` prints the name each time it changes, so it also works with other bars that read a command. `lipika set panel off` takes the name out of the tray.
+
+If your keys ever stay wrong, `setxkbmap us` (or your own layout) puts them right.
+
+**Update or remove.** `lipika reinstall` fetches the newest version with `curl` or `wget`, removes the old one and installs the new one with the same languages. Your settings stay. If the download fails, nothing changes. `lipika reinstall marathi tamil` changes the languages at the same time. Only this command uses the network.
+
+`lipika uninstall` removes the program, its autostart entry, the `lipika` command and your settings.
 
 ## What the IBus and Fcitx5 version does
 
