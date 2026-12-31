@@ -1217,7 +1217,46 @@ document.addEventListener('selectionchange',()=>setTimeout(tell,60));document.ad
 document.addEventListener('focusin',()=>setTimeout(tell,60));onload=()=>a.focus()</script>"""
 
 
+def on_the_bus(keys, what):
+    said = subprocess.run(["dbus-send", "--session", "--print-reply=literal", "--dest=org.a11y.Bus", "/org/a11y/bus", "org.a11y.Bus.GetAddress"], capture_output=True, text=True).stdout.strip()
+    listed = subprocess.run(["dbus-send", f"--bus={said}", "--print-reply", "--dest=org.a11y.atspi.Registry", "/org/a11y/atspi/registry", "org.a11y.atspi.Registry.GetRegisteredEvents"], capture_output=True, text=True).stdout
+    log = os.path.join(WORK, "bus")
+    with open(log, "w") as f:
+        watching = subprocess.Popen(["dbus-monitor", "--address", said], stdout=f, stderr=subprocess.DEVNULL)
+        time.sleep(1)
+        write(keys, "मम")
+        time.sleep(1.5)
+        watching.terminate()
+    heads = [line for line in read(log).split("\n") if "member=" in line]
+    counts = {}
+    for line in heads:
+        name = re.search("member=(\\w+)", line)[1] + " " + re.search("sender=(\\S+)", line)[1]
+        counts[name] = counts.get(name, 0) + 1
+    listeners = re.findall('string "([^"]*)"', listed)
+    found.append(f"-- bus, {what}: listeners {listeners}; {dict(list(counts.items())[:14])}")
+    print(found[-1], flush=True)
+
+
+def gtk_restart(keys):
+    process = start("/usr/bin/python3", "-c", GTK, os.path.join(WORK, "again"))
+    for when in ("before", "after"):
+        lipika("language", "marathi")
+        on_the_bus(keys, f"gtk {when} a restart")
+        write(keys, "हारा")
+        time.sleep(0.6)
+        where = lipika("window").split("\n")
+        cursor = next(line for line in where if line.startswith("cursor"))
+        report("gtk", f"the cursor is known {when} a restart: {cursor}", "unknown" in cursor, False)
+        if when == "before":
+            lipika("stop")
+            time.sleep(1.5)
+            begin()
+    process.kill()
+    time.sleep(0.5)
+
+
 def firefox_places(keys):
+    gtk_restart(keys)
     page = os.path.join(WORK, "places.html")
     with open(page, "w", encoding="utf-8") as f:
         f.write(PLACES)
@@ -1255,6 +1294,7 @@ def firefox_places(keys):
             time.sleep(0.6)
 
     look_at("at first")
+    on_the_bus(keys, "firefox before a restart")
     lipika("stop")
     time.sleep(1.5)
     begin()
@@ -1264,6 +1304,9 @@ def firefox_places(keys):
         xtest.fake_input(keys.d, kind, code)
     keys.d.sync()
     time.sleep(1)
+    lipika("language", "marathi")
+    on_the_bus(keys, "firefox after a restart")
+    keys.tap(ENTER)
     look_at("after a restart")
     process.kill()
     time.sleep(1)
