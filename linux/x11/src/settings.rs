@@ -84,6 +84,10 @@ fn is_name(text: &str) -> bool {
             .all(|c| c.is_alphanumeric() || "-_.".contains(c))
 }
 
+pub fn known(name: &str) -> bool {
+    ["key", "words", "place"].contains(&name) || (name != "suggestions" && SWITCHES.contains(&name))
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct Settings {
     path: PathBuf,
@@ -155,7 +159,7 @@ impl Settings {
         };
         if !good {
             return Err(format!(
-                "cannot set {name} to {value}; there are: key auto, caps or ctrl+caps; words 1 to 9; place l, hc or r, a comma, and t, vc or b, each with pixels to add, such as r-20,b-60; and {}, suggestions.LANGUAGE on or off",
+                "cannot set {name} to {value}; there are: key auto, caps or ctrl+caps; words 1 to 9; place l, hc or r, a comma, and t, vc or b, each with pixels to add, such as r-20,b-60; and {} on or off, suggestions also with a LANGUAGE or all at the end",
                 SWITCHES.join(", ")
             ));
         }

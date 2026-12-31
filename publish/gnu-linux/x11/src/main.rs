@@ -58,7 +58,6 @@ pub enum Order {
     On,
     Off,
     Next,
-    English,
     Language(String),
     Agree,
     Erase,
@@ -99,9 +98,10 @@ pub struct Request {
 
 const USAGE: &str = "usage: lipika run LANGUAGE...
        lipika on | off
-       lipika next | english | language NAME | agree | erase | pick NUMBER | close
+       lipika next | language NAME | agree | erase | pick NUMBER | close
        lipika undo | redo | tidy | suggestions on | suggestions off
-       lipika settings | set NAME VALUE
+       lipika suggestions on | off LANGUAGE or all
+       lipika settings | key, words, place, quotes, diacritics, spaces, cursor or panel VALUE
        lipika watch
        lipika cursor X TOP BOTTOM [text | command]
        lipika typing text | command
@@ -125,7 +125,6 @@ fn order(words: &[&str]) -> Option<Order> {
         ["on"] => Order::On,
         ["off"] => Order::Off,
         ["next"] => Order::Next,
-        ["english"] => Order::English,
         ["language", id] => Order::Language((*id).to_string()),
         ["agree"] => Order::Agree,
         ["erase"] => Order::Erase,
@@ -136,7 +135,13 @@ fn order(words: &[&str]) -> Option<Order> {
         ["redo"] => Order::Redo,
         ["suggestions", "on"] => Order::Suggest(true),
         ["suggestions", "off"] => Order::Suggest(false),
-        ["set", name, value] => Order::Set((*name).to_string(), (*value).to_string()),
+        ["suggestions", value, "all"] => Order::Set("suggestions".into(), (*value).to_string()),
+        ["suggestions", value, language] => {
+            Order::Set(format!("suggestions.{language}"), (*value).to_string())
+        }
+        [name, value] if settings::known(name) => {
+            Order::Set((*name).to_string(), (*value).to_string())
+        }
         ["settings"] => Order::Settings,
         ["words"] => Order::Words,
         ["status"] => Order::Status,
@@ -357,15 +362,17 @@ fn main() -> ExitCode {
         ["watch"] => watch(),
         ["reinstall", ..] => installer("--reinstall", &args[1..]),
         ["uninstall"] => installer("--remove", &[]),
-        ["set", name, value] if !running() => settings::Settings::load()
-            .set(name, value)
-            .map(|()| String::new()),
         ["settings"] if !running() => {
             let settings = settings::Settings::load();
             Ok(settings.list(settings.solo() != Some(false)))
         }
-        other if order(other).is_some() => ask(&other.join(" ")),
-        _ => Err(USAGE.into()),
+        other => match order(other) {
+            Some(Order::Set(name, value)) if !running() => settings::Settings::load()
+                .set(&name, &value)
+                .map(|()| String::new()),
+            Some(_) => ask(&other.join(" ")),
+            None => Err(USAGE.into()),
+        },
     };
     match said {
         Ok(text) => {

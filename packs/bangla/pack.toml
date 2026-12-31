@@ -31,7 +31,7 @@
 id = "bangla"
 name = "বাংলা"
 sort = "बांला"
-version = 18
+version = 19
 licence = "GPL-3.0-or-later"
 
 [[imported]]
@@ -47,7 +47,7 @@ source = "CLDR 49 common/annotations/bn.xml and common/annotationsDerived/bn.xml
 [[imported]]
 path = "physical.toml"
 licence = "LGPL-2.1-or-later"
-source = "Enhanced InScript keyboard layout (IS 16350:2016) as the inscript2 keymap bn-inscript2.mim by Parag Nemade, Red Hat (https://pagure.io/inscript2), from m17n-db 1.8.5 (Debian package m17n-db_1.8.5-1), converted by scripts/inscript.py"
+source = "Enhanced InScript keyboard layout (IS 16350:2016) as the inscript2 keymap bn-inscript2.mim by Parag Nemade, Red Hat (https://pagure.io/inscript2), from m17n-db 1.8.5 (Debian package m17n-db_1.8.5-1), converted by scripts/inscript.py, which adds a second ব on the empty B key"
 
 [[imported]]
 path = "bn-bigrams.tsv.gz"

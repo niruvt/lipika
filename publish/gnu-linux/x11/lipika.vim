@@ -33,7 +33,9 @@ if exists('g:loaded_lipika') || !has('langmap')
 endif
 let g:loaded_lipika = 1
 
-let s:languages = get(g:, 'lipika_languages', ['marathi', 'hindi'])
+let s:file = expand('<sfile>:p:h') . '/languages'
+let s:own = filereadable(s:file) ? split(join(readfile(s:file))) : []
+let s:languages = get(g:, 'lipika_languages', s:own)
 let s:seen = {}
 let s:pairs = []
 let s:keys = {}
@@ -51,16 +53,16 @@ endfor
 let &langmap = join(s:pairs, ',')
 set nolangremap
 
-let s:before = 'english'
+let s:before = 'own'
 function! s:Enter() abort
   let s:before = trim(system('lipika status'))
-  if v:shell_error == 0 && index(['english', 'off'], s:before) < 0
-    call system('lipika language english')
+  if v:shell_error == 0 && index(['english', 'own', 'off'], s:before) < 0
+    call system('lipika language own')
   endif
 endfunction
 
 function! s:Leave() abort
-  if v:shell_error == 0 && index(['english', 'off'], s:before) < 0
+  if v:shell_error == 0 && index(['english', 'own', 'off'], s:before) < 0
     call system('lipika language ' . shellescape(s:before))
   endif
 endfunction

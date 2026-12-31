@@ -38,8 +38,15 @@
   "The lipika program."
   :type 'string)
 
-(defcustom lipika-languages '("marathi" "hindi")
-  "Languages whose keys also give Emacs commands."
+(defcustom lipika-languages
+  (let ((file (expand-file-name "languages" (file-name-directory
+                                             (or load-file-name buffer-file-name "")))))
+    (when (file-readable-p file)
+      (with-temp-buffer
+        (insert-file-contents file)
+        (split-string (buffer-string)))))
+  "Languages whose keys also give Emacs commands.
+At first, those that lipika was installed with."
   :type '(repeat string))
 
 (defvar lipika--told nil

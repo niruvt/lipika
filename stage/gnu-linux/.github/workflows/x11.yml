@@ -205,12 +205,12 @@ jobs:
             unset XDG_DATA_HOME XDG_CONFIG_HOME
             xvfb-run -a -s "-screen 0 1280x800x24" bash -euc '
               "$RUNNER_TEMP/lipika-x11/install" marathi hindi english
-              [ "$("$HOME/.local/bin/lipika" status)" = english ]
+              [ "$("$HOME/.local/bin/lipika" status)" = marathi ]
               [ "$("$HOME/.local/bin/lipika" language marathi)" = marathi ]
               "$RUNNER_TEMP/lipika-x11/install" marathi
-              "$HOME/.local/bin/lipika" set words 7
+              "$HOME/.local/bin/lipika" words 7
               LIPIKA_ADDRESS="file://$RUNNER_TEMP/none" "$HOME/.local/bin/lipika" reinstall && exit 1
-              [ "$("$HOME/.local/bin/lipika" status)" = english ]
+              [ "$("$HOME/.local/bin/lipika" status)" = marathi ]
               LIPIKA_ADDRESS="file://$RUNNER_TEMP/lipika-x11.tar.gz" "$HOME/.local/bin/lipika" reinstall
               [ "$("$HOME/.local/bin/lipika" language marathi)" = marathi ]
               "$HOME/.local/bin/lipika" settings | grep -qx "words = 7"

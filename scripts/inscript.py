@@ -39,6 +39,9 @@ ROWS = [
 ]
 LEVELS = ["base", "shift", "altgr", "altgr-shift"]
 ADDED = {
+    "bn-inscript2.mim": {
+        ("base", "b"): "\u09ac",
+    },
     "ta-inscript2.mim": {
         ("base", "y"): "\u0bb8\u0bcd\u0bb0\u0bc0",
         ("shift", "y"): "\u0bb6\u0bcd\u0bb0\u0bc0",

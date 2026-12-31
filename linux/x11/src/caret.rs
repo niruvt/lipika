@@ -40,6 +40,7 @@ use std::{env, fs, thread};
 const PASSWORD: u32 = 40;
 const TERMINAL: u32 = 60;
 const FIELDS: [u32; 4] = [PASSWORD, TERMINAL, 61, 79];
+const NEAR: usize = 12;
 const PATIENCE: Duration = Duration::from_millis(400);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -51,6 +52,13 @@ pub struct Caret {
     pub terminal: bool,
     pub role: u32,
     pub count: u64,
+    pub before: [char; NEAR],
+}
+
+impl Caret {
+    pub fn text(&self) -> String {
+        self.before.iter().take_while(|c| **c != '\0').collect()
+    }
 }
 
 pub type Shared = Arc<Mutex<Option<Caret>>>;
@@ -450,6 +458,28 @@ fn look(bus: &mut Bus, roles: &mut HashMap<(String, String), u32>, m: &Message) 
     let Some(at) = at else {
         return caret.terminal.then_some(caret);
     };
+    let near = i32::try_from(NEAR).unwrap_or(0);
+    let start = (at - near).max(0);
+    let said = (at > 0)
+        .then(|| {
+            let range = [Value::Int(start), Value::Int(at)];
+            bus.call(to, path, text, "GetText", &range)
+        })
+        .flatten()
+        .and_then(|m| {
+            let mut r = Reader {
+                bytes: &m.body,
+                at: 0,
+            };
+            r.text()
+        });
+    for (slot, c) in caret
+        .before
+        .iter_mut()
+        .zip(said.iter().flat_map(|t| t.chars()))
+    {
+        *slot = c;
+    }
     let ask = |offset| {
         Ask(
             "GetCharacterExtents",

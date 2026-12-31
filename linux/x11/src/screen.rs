@@ -434,7 +434,11 @@ impl Screen {
         this.apply_settings();
         this.learn_map()?;
         this.watch(true)?;
+        this.last = (0..this.languages.len())
+            .find(|i| this.typed_by(*i).is_some())
+            .unwrap_or(0);
         this.switch(None)?;
+        this.switch(this.typed_by(0))?;
         Ok(this)
     }
 
@@ -878,7 +882,6 @@ impl Screen {
                 (self.codes.get("LEFT").copied(), plain, Order::Step(-1)),
                 (letter(b'z'), plain, Order::Undo),
                 (letter(b'y'), plain, Order::Redo),
-                (letter(b'e'), plain, Order::English),
                 (letter(b'a'), plain, Order::Agree),
                 (letter(b't'), plain, Order::Tidy),
                 (letter(b's'), plain, Order::Suggest(true)),
@@ -1003,14 +1006,12 @@ impl Screen {
     }
 
     fn announce(&mut self) {
+        let at = self.current.or(self.plain());
         let spoken = self
-            .current
-            .map_or_else(
-                || self.languages.iter().find(|l| l.keys.is_empty()),
-                |i| self.languages.get(i),
-            )
-            .map_or(("English", ""), |l| (l.name.as_str(), l.font.as_str()));
-        let now = (spoken.0.to_string(), !self.off);
+            .languages
+            .get(at.unwrap_or(self.last))
+            .map_or(("", ""), |l| (l.name.as_str(), l.font.as_str()));
+        let now = (spoken.0.to_string(), !self.off && at.is_some());
         let font = spoken.1.to_string();
         if self.settings.on("panel") != self.panel.is_some() {
             self.told = None;
@@ -1169,6 +1170,7 @@ impl Screen {
                 if let Some(new) = new {
                     if self.heard.is_none_or(|(_, old)| old.count != new.count) {
                         self.heard = Some((self.active_window().unwrap_or(NONE), new));
+                        self.look_back(&new.text());
                     }
                 }
                 if self.visible {
@@ -1356,10 +1358,46 @@ impl Screen {
     }
 
     fn language(&mut self) -> Option<&mut Language> {
-        let at = self
-            .current
-            .or_else(|| self.languages.iter().position(|l| l.keys.is_empty()));
+        let at = self.current.or(self.plain());
         self.languages.get_mut(at?)
+    }
+
+    fn plain(&self) -> Option<usize> {
+        self.languages.iter().position(|l| l.keys.is_empty())
+    }
+
+    fn typed_by(&self, at: usize) -> Option<usize> {
+        let l = self.languages.get(at)?;
+        (!l.keys.is_empty()).then_some(at)
+    }
+
+    fn look_back(&mut self, before: &str) {
+        let typed = self.typed.text().to_string();
+        let sign = !typed.is_empty() && typed.chars().all(lipika_core::marks::is_mark);
+        if !sign
+            || self.pending
+            || self.correcting
+            || self.choice.is_some()
+            || self.secret()
+            || !self.settings.on("diacritics")
+        {
+            return;
+        }
+        let Some(base) = before.strip_suffix(&typed).filter(|b| !b.is_empty()) else {
+            return;
+        };
+        let Some(l) = self.language() else {
+            return;
+        };
+        l.words.follow(base);
+        for c in typed.chars() {
+            l.words.write(&c.to_string(), false);
+        }
+        if l.words.text() != before {
+            self.typed.set(before);
+            self.pending = true;
+            self.dirty = true;
+        }
     }
 
     fn apply_settings(&mut self) {
@@ -2102,30 +2140,20 @@ impl Screen {
                 Ok(String::new())
             }
             Order::Next => {
-                let shift = match self.current {
-                    None => Some(0),
-                    Some(i) if i + 1 < self.languages.len() => Some(i + 1),
-                    Some(_) => None,
-                };
-                let to = shift.filter(|i| !self.languages[*i].keys.is_empty());
-                self.change_language(to)
+                let to = self
+                    .current
+                    .or(self.plain())
+                    .map_or(self.last, |i| (i + 1) % self.languages.len());
+                self.change_language(self.typed_by(to))
             }
-            Order::English => {
-                let to = match self.current {
-                    Some(_) => None,
-                    None => Some(self.last),
-                };
-                self.change_language(to)
-            }
-            Order::Language(id) if id == "english" => self.change_language(None),
+            Order::Language(id) if id == "own" => self.change_language(None),
             Order::Language(id) => {
                 let at = self
                     .languages
                     .iter()
                     .position(|l| l.id == *id)
                     .ok_or_else(|| format!("{id} is not running; see {}", self.folder.display()))?;
-                let to = (!self.languages[at].keys.is_empty()).then_some(at);
-                self.change_language(to)
+                self.change_language(self.typed_by(at))
             }
             Order::Erase => self.erase(),
             Order::Close => {
@@ -2203,8 +2231,9 @@ impl Screen {
             return "off".into();
         }
         self.current
+            .or(self.plain())
             .and_then(|i| self.languages.get(i))
-            .map_or_else(|| "english".into(), |l| l.id.clone())
+            .map_or_else(|| "own".into(), |l| l.id.clone())
     }
 
     fn change_language(&mut self, to: Option<usize>) -> Res<String> {

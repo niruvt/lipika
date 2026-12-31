@@ -546,23 +546,54 @@ def moved_letters(keys):
         with open(screens, "rb") as f:
             rows = tomllib.load(f)["screen"].get("altgr", {}).get("rows", [])
         used = {code for codes, row in zip(ROWS, rows) for code, text in zip(codes, row) if text}
-        hidden[language] = [c for c in "aestyz" if LETTERS[c] in used]
+        hidden[language] = [c for c in "astyz" if LETTERS[c] in used]
         own = os.path.join(folder, "shortcuts.toml")
         if os.path.exists(own):
             with open(own, "rb") as f:
                 listed[language] = tomllib.load(f)["with_ctrl"]
     report("packs", "every hidden letter is listed", {k: v for k, v in hidden.items() if v}, listed)
-    running = begin("tamil", "telugu", "english")
+    running = begin("bangla", "tamil", "telugu", "english")
     path = os.path.join(WORK, "moved")
     process = start("/usr/bin/python3", "-c", GTK, path)
     for language, letter in (("tamil", "y"), ("telugu", "z")):
         lipika("language", language)
         keys.tap(LETTERS[letter], CTRL, CAPS)
         time.sleep(0.4)
-    report("packs", "Ctrl + Caps types the letters of Tamil and Telugu", read(path), "௷ౕ")
+    lipika("language", "bangla")
+    keys.tap(LETTERS["b"])
+    keys.tap(LETTERS["y"])
+    time.sleep(0.4)
+    report("packs", "Ctrl + Caps types the letters of Tamil and Telugu, and Bangla has ব twice", read(path), "௷ౕবব")
     process.kill()
     lipika("stop")
     running.wait(10)
+    running = begin("marathi")
+    said = [lipika("next"), lipika("language", "own"), lipika("next"), lipika("language", "english").split(":")[0]]
+    report("packs", "English is there only if it is named", said, ["marathi", "own", "marathi", "error"])
+    lipika("stop")
+    running.wait(10)
+
+
+def signs(keys):
+    path = os.path.join(WORK, "signs")
+    process = start("/usr/bin/python3", "-c", GTK, path)
+    lipika("language", "marathi")
+    got = []
+    for moved in (False, True):
+        for text in ("किि", "कंं", "काि", "क््", "कंा", "अा", "कँँ"):
+            write(keys, text[:-1])
+            if moved:
+                time.sleep(0.4)
+                keys.tap(110)
+                keys.tap(115)
+                time.sleep(0.4)
+            write(keys, text[-1])
+            time.sleep(0.6)
+            got.append(read(path).split("\n")[-1])
+            keys.tap(ENTER)
+    report("gtk", "a sign is never typed twice, also after the cursor moved", got, ["कि", "कं", "कि", "क्", "कां", "आ", "कँ"] * 2)
+    process.kill()
+    time.sleep(0.5)
 
 
 def shell_smart(keys):
@@ -771,10 +802,10 @@ def panel(keys, *command):
         found.append(f"-- {command[0]}: without square icons, the name is {width} by {height}")
         print(found[-1], flush=True)
         report(command[0], "the name has room", width > height * 1.3, True)
-    lipika("set", "panel", "off")
+    lipika("panel", "off")
     time.sleep(0.6)
     report(command[0], "the name goes away with its setting", tray(keys.d)[0], False)
-    lipika("set", "panel", "on")
+    lipika("panel", "on")
     time.sleep(1)
     report(command[0], "and comes back", tray(keys.d)[0], True)
     process.terminate()
@@ -818,10 +849,10 @@ def switches(keys):
     time.sleep(0.4)
     report("keys", "Caps + T removes a stray space", read(path).split("\n")[-1], "क क")
     keys.tap(ENTER)
-    lipika("set", "cursor", "off")
+    lipika("cursor", "off")
     places = []
     for place in ("l+10,t+20", "r,b", "hc,vc"):
-        lipika("set", "place", place)
+        lipika("place", place)
         write(keys, "महारा")
         time.sleep(0.4)
         where = dict((l.split()[0], l.split()[1:]) for l in lipika("window").split("\n"))
@@ -829,11 +860,11 @@ def switches(keys):
         keys.tap(ENTER)
     first, corner, middle = places
     report("commands", f"the list stands where it is put {places}", (first == (10, 20), corner[0] > 1000, corner[1] > 500, 500 < middle[0] < 640, 250 < middle[1] < 400), (True,) * 5)
-    lipika("set", "place", "r-20,b-60")
-    lipika("set", "cursor", "on")
-    said = [lipika("set", "words", "3"), lipika("set", "words", "12").startswith("error"), lipika("settings").split("\n")[1]]
+    lipika("place", "r-20,b-60")
+    lipika("cursor", "on")
+    said = [lipika("words", "3"), lipika("words", "12").startswith("error"), lipika("settings").split("\n")[1]]
     report("commands", "settings", said, ["", True, "words = 3"])
-    lipika("set", "words", "5")
+    lipika("words", "5")
     process.kill()
     time.sleep(0.5)
 
@@ -841,8 +872,9 @@ def switches(keys):
 def commands(keys):
     path = os.path.join(WORK, "commands")
     process = start("/usr/bin/python3", "-c", GTK, path)
-    said = [lipika("language", "marathi"), lipika("next"), lipika("english"), lipika("english"), lipika("language", "marathi")]
-    report("commands", "language, next and english", said, ["marathi", "hindi", "english", "hindi", "marathi"])
+    said = [lipika("language", "marathi"), lipika("next"), lipika("next"), lipika("next"), lipika("next"), lipika("language", "own")]
+    report("commands", "language and next", said, ["marathi", "hindi", "english", "marathi", "hindi", "english"])
+    lipika("language", "marathi")
     keys.tap(SPACE, *LIP)
     time.sleep(0.5)
     report("keys", "Caps + Space", lipika("status"), "hindi")
@@ -946,11 +978,11 @@ def vim_file(keys):
 def vim(keys):
     path = os.path.join(WORK, "vim.txt")
     process = start("xterm", "-u8", "-class", "XTerm", "-e", "vim", "-u", "NONE", "-N", "--cmd", "set enc=utf-8", path, wait=3)
-    lipika("english")
+    lipika("language", "english")
     keys.tap(LETTERS["i"])
     lines = body(keys, "vim")
     keys.tap(ESC)
-    lipika("english")
+    lipika("language", "english")
     keys.tap(LETTERS[";"], SHIFT)
     keys.tap(LETTERS["w"])
     keys.tap(ENTER)
@@ -1051,18 +1083,18 @@ def shortcuts(keys, option):
         report("plain", "Caps + Enter turns it on", lipika("status"), "english")
         for _ in range(4):
             keys.tap(BACK)
-        lipika("set", "key", "ctrl+caps")
-        keys.tap(LETTERS["e"], CTRL, CAPS)
+        lipika("key", "ctrl+caps")
+        keys.tap(SPACE, CTRL, CAPS)
         time.sleep(0.6)
         report("plain", "the other mode by setting", (lipika("status"), lipika("settings").split("\n")[0]), ("marathi", "key = ctrl+caps"))
         lipika("language", "english")
-        lipika("set", "key", "auto")
+        lipika("key", "auto")
     if option == "caps:escape":
         escape(keys)
     option = option or "started again"
-    keys.tap(LETTERS["e"], *LIP)
+    keys.tap(SPACE, *LIP)
     time.sleep(1)
-    report(option, "Caps + E", (before, lipika("status")), ("english", "marathi"))
+    report(option, "Caps + Space", (before, lipika("status")), ("english", "marathi"))
     write(keys, "₹क")
     time.sleep(0.4)
     report(option, "third level", read(path), "₹क")
@@ -1091,7 +1123,11 @@ def shortcuts(keys, option):
 def begin(*languages):
     running = subprocess.Popen([LIPIKA, "run", *(languages or ("marathi", "hindi", "english"))], env=os.environ | {"LIPIKA_DATA": DATA})
     for _ in range(100):
-        if lipika("status") == "english":
+        said = lipika("status")
+        if said and not said.startswith("error"):
+            if said != (languages or ("marathi",))[0]:
+                raise RuntimeError(f"lipika started in {said}")
+            lipika("language", "english" if "english" in languages or not languages else said)
             return running
         if running.poll() is not None:
             break
@@ -1101,6 +1137,8 @@ def begin(*languages):
 
 def main():
     os.environ["LIPIKA_DATA"] = DATA
+    with open(os.path.join(HERE, "languages"), "w", encoding="utf-8") as f:
+        f.write("marathi hindi english\n")
     os.environ["PATH"] = os.path.dirname(LIPIKA) + ":" + os.environ["PATH"]
     report("text", "agree from standard input", lipika("agree", "marathi", stdin="माझा मोठा बहीण\n"), "माझी मोठी बहीण")
     keys = Keys()
@@ -1113,14 +1151,14 @@ def main():
         lambda: simple(keys, "bash", "xterm", "-u8", "-e", "bash", "--norc", "-c", 'while read -e x; do echo "$x" >> FILE; done'),
         lambda: emacs(keys),
         lambda: vim(keys),
-        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_smart(keys), lambda: vim_smart(keys), lambda: shell_smart(keys), lambda: quote_pairs(keys), lambda: tab_takes(keys), lambda: cycle(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "i3bar", "-b", "bar-0"), lambda: vim_file(keys)]),
+        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_smart(keys), lambda: vim_smart(keys), lambda: shell_smart(keys), lambda: quote_pairs(keys), lambda: tab_takes(keys), lambda: cycle(keys), lambda: signs(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "i3bar", "-b", "bar-0"), lambda: vim_file(keys)]),
         lambda: firefox(keys),
         lambda: office(keys),
     ]
     if XFCE:
         apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "xfce4-panel"), apps[0], apps[3]]
     if ONLY:
-        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle)}
+        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle, signs)}
         apps = [lambda f=named[n]: f(keys) for n in ONLY[0] if n in named]
     for app in apps:
         try:
