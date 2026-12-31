@@ -173,8 +173,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            title="lipika for GNU/Linux $(cat version), test build"
-            notes="Built from ${GITHUB_SHA:0:7} with core ${CORE_COMMIT:0:7} for x86_64 computers with IBus or Fcitx5. How to install it, without administrator rights: https://lipika-keyboard.github.io/gnu-linux/"
+            title="lipika for GNU/Linux $(cat version), with IBus and Fcitx5"
+            notes="Built from ${GITHUB_SHA:0:7} with core ${CORE_COMMIT:0:7} for x86_64 computers with IBus or Fcitx5. How to install it, without administrator rights: https://lipika-keyboard.github.io/gnu-linux/input-methods.html"
             gh release view gnu-linux-latest > /dev/null 2>&1 \
               || gh release create gnu-linux-latest --title "$title" --notes "$notes" --target "$GITHUB_SHA" --prerelease
             gh release upload gnu-linux-latest "$RUNNER_TEMP/lipika-gnu-linux.tar.gz" --clobber

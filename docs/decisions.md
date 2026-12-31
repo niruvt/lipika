@@ -616,3 +616,12 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - User: Caps + Z and Caps + Y undo and redo the taking of a word and nothing else. They never pass on Ctrl + Z or Ctrl + Y, which mean other things in terminals, Vim and Emacs. Where Caps is Ctrl, the other mode keeps both apart.
 - User: a letter hidden by a shortcut in one language only is named in that language's own file, `shortcuts.toml`: ௷ in Tamil (Y), ౕ in Telugu (Z). A test compares the files with the key tables. The common ones (1, 2, 4) stay in the program.
 - User: no special treatment of password fields. lipika offers and corrects there as anywhere; whoever types a password looks out for it.
+
+## English like any language, signs, Bangla's second ব, a shorter guide (31 Dec 2026)
+
+- User: no key of its own for English (Caps + E is gone). On X11, English is now in the round only if it is named, and lipika starts in the first language named, whichever it is. `lipika language own` gives the user's own keyboard, which Vim's command line uses.
+- User: `lipika key caps`, without `set`. All settings work so; `lipika suggestions off LANG1` or `all` sets one language or all.
+- User: doubled signs must not happen on PCs either, as on Android. The rule was on already, but after a move of the cursor the X11 version didn't know the letter before it. It now asks the accessibility service for the last characters when a sign is the first thing typed. A program that doesn't answer keeps what was typed.
+- User: ব also on the B key of Bangla, which Enhanced InScript leaves empty. **Deliberate:** Bengali textbooks have the letter twice in the alphabet, once for ba and once for va. X11's `in(ben)` has it there too. `scripts/inscript.py` adds it.
+- User: the guide is for X11; IBus and Fcitx5 have one page, `input-methods.html`. It assumes InScript as in X11's `in` layout and explains only the differences, which `keys.html` lists for each language. They were computed from `symbols/in` of xkeyboard-config 2.41.
+- The files for Emacs and Vim take the installed languages instead of Marathi and Hindi.

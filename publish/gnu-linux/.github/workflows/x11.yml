@@ -237,8 +237,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           {
-            title="lipika for X11, first trial"
-            notes="Built from ${GITHUB_SHA:0:7} with core ${CORE_COMMIT:0:7} for x86_64 computers with GNU/Linux and X11. It needs neither IBus nor Fcitx5, and no administrator rights. How to try it: https://github.com/lipika-keyboard/gnu-linux#x11"
+            title="lipika for GNU/Linux, with X11"
+            notes="Built from ${GITHUB_SHA:0:7} with core ${CORE_COMMIT:0:7} for x86_64 computers with GNU/Linux and X11. It needs neither IBus nor Fcitx5, and no administrator rights. How to install it: https://lipika-keyboard.github.io/gnu-linux/"
             gh release view x11-latest > /dev/null 2>&1 \
               || gh release create x11-latest --title "$title" --notes "$notes" --target "$GITHUB_SHA" --prerelease
             gh release upload x11-latest "$RUNNER_TEMP/lipika-x11.tar.gz" --clobber

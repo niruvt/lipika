@@ -32,224 +32,36 @@ License, version 3 or (at your option) any later version, as stated above.
 
 # lipika for GNU/Linux
 
-lipika is a free keyboard for Indian and other scripts. This is its shell for GNU/Linux desktops: it joins the [core](https://github.com/lipika-keyboard/core), which does the typing, to IBus and Fcitx5. The Indian languages use Enhanced InScript (IS 16350).
+lipika is a free keyboard for Indian and other scripts. This one works in every program on X11, with suggestions, agreement and smart punctuation, and needs no input method and no administrator rights. The Indian languages use Enhanced InScript (IS 16350).
 
-**This is an early test build.** CI installs it and types with it on a virtual screen. It has hardly been used on real desktops yet, so reports are very welcome.
+**[The guide](https://lipika-keyboard.github.io/gnu-linux/)** has the shortcuts, the settings and what differs from X11's own `in` layout.
 
-## Every key
+## Install
 
-This is मराठी (Marathi), with all four levels of each key. The third level, in green, is Caps Lock in the version for X11, and right Alt with IBus and Fcitx5.
-
-[![The keyboard for मराठी (Marathi). Each key shows what it types alone, with Shift, on the third level, and on the third level with Shift.](docs/images/keys-marathi.svg)](https://lipika-keyboard.github.io/gnu-linux/keys.html)
-
-The same map for each language: [অসমীয়া](https://lipika-keyboard.github.io/gnu-linux/keys.html#asomiya) (Assamese), [বাংলা](https://lipika-keyboard.github.io/gnu-linux/keys.html#bangla) (Bangla), [ગુજરાતી](https://lipika-keyboard.github.io/gnu-linux/keys.html#gujarati) (Gujarati), [हिंदी](https://lipika-keyboard.github.io/gnu-linux/keys.html#hindi) (Hindi), [ಕನ್ನಡ](https://lipika-keyboard.github.io/gnu-linux/keys.html#kannada) (Kannada), [മലയാളം](https://lipika-keyboard.github.io/gnu-linux/keys.html#malayalam) (Malayalam), [मराठी](https://lipika-keyboard.github.io/gnu-linux/keys.html#marathi) (Marathi), [ଓଡ଼ିଆ](https://lipika-keyboard.github.io/gnu-linux/keys.html#odia) (Odia), [ਪੰਜਾਬੀ](https://lipika-keyboard.github.io/gnu-linux/keys.html#punjabi) (Punjabi), [संस्कृतम्](https://lipika-keyboard.github.io/gnu-linux/keys.html#sanskrit) (Sanskrit), [தமிழ்](https://lipika-keyboard.github.io/gnu-linux/keys.html#tamil) (Tamil) and [తెలుగు](https://lipika-keyboard.github.io/gnu-linux/keys.html#telugu) (Telugu).
-
-## Try it
-
-You need a 64-bit PC (x86_64) with IBus or Fcitx5, and no administrator rights.
-
-```sh
-mkdir -p ~/lipika && cd ~/lipika
-curl -LO https://github.com/lipika-keyboard/gnu-linux/releases/download/gnu-linux-latest/lipika-gnu-linux.tar.gz
-tar -xzf lipika-gnu-linux.tar.gz
-./lipika-gnu-linux/install marathi hindi
-```
-
-Name the languages you want. Without `curl`, use `wget -O lipika-gnu-linux.tar.gz` and the same address. The installer copies what it needs to `$XDG_DATA_HOME`, normally `~/.local/share`, so you can delete `~/lipika` afterwards.
-
-For IBus, start a new login session, since `IBUS_COMPONENT_PATH` is set there. For Fcitx5, restart it. Then add lipika in the settings of either.
-
-**[lipika on GNU/Linux](https://lipika-keyboard.github.io/gnu-linux/)** explains the installation step by step, the keys and how to remove it.
-
-## X11
-
-A new version for X11 needs neither IBus nor Fcitx5. **This is its first trial:** CI types with it in eight programs, but it has hardly been used on real desktops yet. It does not learn your words, and its shortcuts can't be changed yet.
-
-It needs `xkbcomp`, which X11 desktops usually have.
+You need an X11 session on x86_64, and `xkbcomp`.
 
 ```sh
 mkdir -p ~/lipika && cd ~/lipika
 curl -LO https://github.com/lipika-keyboard/gnu-linux/releases/download/x11-latest/lipika-x11.tar.gz
 tar -xzf lipika-x11.tar.gz
-./lipika-x11/install marathi hindi english
+./lipika-x11/install LANG1 LANG2
 ```
 
-The files go to `~/.local/share/lipika-x11`, the command to `~/.local/bin/lipika`, and `~/lipika` can be deleted. lipika starts at login through an XDG autostart entry. If your window manager doesn't read those, start it from its own configuration. In i3:
+Put your own languages in place of `LANG1 LANG2`: `asomiya`, `bangla`, `english`, `gujarati`, `hindi`, `kannada`, `malayalam`, `marathi`, `odia`, `punjabi`, `sanskrit`, `tamil`, `telugu`. lipika starts in the first. Without `curl`, use `wget` with the same address.
 
-```
-exec --no-startup-id ~/.local/bin/lipika run marathi hindi english
-```
+Hold **Caps Lock** for lipika's shortcuts: with Space for the next language, Tab for the first word, Esc and Enter for off and on. [All of them](https://lipika-keyboard.github.io/gnu-linux/#shortcuts) are in the guide.
 
-**Caps Lock is lipika's key.** Hold it and press another key. A tap of Caps Lock alone still does what it did: Caps Lock, Esc or whatever you have set.
+`lipika reinstall` updates it, and `lipika uninstall` removes it.
 
-| Keys | What they do |
-|---|---|
-| Caps + E | English, and back |
-| Caps + Space | The next language |
-| Caps + Tab | Take the first word |
-| Caps + ↓ or → | Take the next word. Keep Caps down and go on, round and round. |
-| Caps + ↑ or ← | The same, backwards. The first press takes the last word. |
-| Caps + Z, Caps + Y | Undo and redo the taking of a word, until you type on |
-| Caps + 1 to 9 | Take that word. Keep Caps down and press another number to take that one instead. |
-| Caps + A | Make the words agree. Press it twice to change them all. |
-| Caps + Backspace | Erase the last letter with its signs. After a conjunct, a list shows what can remain. |
-| Caps + S | Show words while you type in this language |
-| Caps + Shift + S | Don't show them |
-| Caps + T | Remove a stray space, such as one before a comma or a double one |
-| Caps + a key | The third level, in green on the map |
-| Ctrl + Caps + 1, 2, 4 | ZWJ, ZWNJ and ₹ |
-| Ctrl + Caps + Y in தமிழ் (Tamil), Z in తెలుగు (Telugu) | ௷ and ౕ, whose keys are taken by redo and undo |
-| Caps + Esc | Turn lipika off |
-| Caps + Enter | Turn it on again, in the same language |
+On a Wayland session, use [lipika with IBus or Fcitx5](https://lipika-keyboard.github.io/gnu-linux/input-methods.html).
 
-**The other mode: Ctrl + Caps.** If Caps Lock is your Ctrl, Caps + A already means Ctrl + A. lipika sees that and uses Ctrl + Caps instead of Caps in all of these, Ctrl first. ZWJ, ZWNJ, ₹, ௷ and ౕ then need Alt as well. You can also choose the mode yourself:
+## Every key
 
-```sh
-lipika set key ctrl+caps
-lipika set key caps
-lipika set key auto
-```
+This is मराठी (Marathi), with all four levels of each key. The third level, in green, is on Caps Lock.
 
-**Good to know about the Caps mode**
+[![The keyboard for मराठी (Marathi). Each key shows what it types alone, with Shift, on the third level, and on the third level with Shift.](docs/images/keys-marathi.svg)](https://lipika-keyboard.github.io/gnu-linux/keys.html)
 
-- A tap counts when you let go of the key, not when you press it.
-- If Caps Lock is your Esc and you type fast, the next key may go down before Caps Lock is up. lipika then takes the two for a combination, and no Esc is sent. Let go first, or use the other mode.
-- If lipika should ever crash, Caps Lock does nothing until you start lipika again or run `setxkbmap` with your layout and options.
-- A program that changes keys below X11, such as keyd, may hide Caps Lock from lipika. Let it pass Caps Lock through.
-
-The arrows and Caps + Tab also work while the words are hidden. lipika offers words in every field, also for passwords, so don't take a word there. Smart quotes work there too; Ctrl + Caps + the quote key types straight ones.
-
-The words stand in a small list above the text cursor, if the program tells where that is. Most do, through the desktop's accessibility service. For the others you choose a place on the screen:
-
-| | Left | Centre | Right |
-|---|---|---|---|
-| **Top** | `l,t` | `hc,t` | `r,t` |
-| **Centre** | `l,vc` | `hc,vc` | `r,vc` |
-| **Bottom** | `l,b` | `hc,b` | `r,b` |
-
-Each half can be pushed by some pixels: + goes right or down, - goes left or up. So `lipika set place hc,b-80` puts the list in the middle, 80 pixels above the bottom. At first it is `r-20,b-60`. With `lipika set cursor off`, the list always stands there.
-
-A program or script can also tell lipika itself: `lipika cursor X TOP BOTTOM`, in pixels of the screen.
-
-**Smart punctuation** works in every program. A word you take comes with a space, which goes away if `.` `,` `?` `!` `:` `;` `।`, a closing bracket or Enter follows. A second vowel sign replaces the first. `"` and `'` become the quotation marks of the language, also in terminals and code editors.
-
-
-
-| Keys | Quotes |
-|---|---|
-| The quote key, in English | Smart |
-| Shift + V, Shift + B, in the Indian languages | Smart ‘ ’ and “ ” |
-| Caps + the quote key, with Shift for the double one | Smart, in every language |
-| Ctrl + Caps + the quote key, with Shift for the double one | Straight, in every language |
-
-In தமிழ் (Tamil) and മലയാളം (Malayalam), Shift + V and Shift + B are letters, so there Caps + the quote key is the way to smart quotes. In the Ctrl + Caps mode, smart quotes are on Ctrl + Caps + Alt + the quote key. `lipika set quotes off` makes them always straight.
-
-Where Enhanced InScript leaves room on a punctuation key, the key types its English sign too:
-
-| Keys | Sign |
-|---|---|
-| Shift + / | ? |
-| Caps + Shift + 1 | ! |
-| Caps + ; and Caps + Shift + ; | ; and : |
-
-This is for मराठी (Marathi). In the other languages, a sign is missing if the standard uses its place for a letter.
-
-While lipika is off, you have your own keyboard and there is no list. Only Caps + Esc and Caps + Enter still belong to lipika. A tap of Caps Lock does what you have set. To tell a tap from a combination, lipika goes on noticing that keys are pressed, but it neither keeps nor uses what you type. In the Ctrl + Caps mode it doesn't look at your keys at all while it is off.
-
-While the list for Backspace or for agreement is open, the number alone is enough. Esc closes it, and so does typing on.
-
-If a key such as Alt + Caps changes your keyboard layout, it goes on doing so. lipika's language is then one more stop on its round.
-
-**From a script.** Each of these does the same as its keys, so you can use it in an i3 shortcut:
-
-```sh
-lipika off
-lipika on
-lipika next
-lipika english
-lipika language marathi
-lipika agree
-lipika erase
-lipika pick 2
-lipika close
-lipika undo
-lipika redo
-lipika tidy
-lipika suggestions off
-```
-
-**Settings** are plain lines in `~/.config/lipika/settings`. `lipika settings` prints them, and `lipika set words 7` changes one at once.
-
-| Setting | Values |
-|---|---|
-| `key` | `caps`, `ctrl+caps`, or `auto`, which chooses by what Caps Lock is |
-| `words` | How many words to show, 1 to 9 |
-| `suggestions`, `suggestions.marathi` | `on` or `off`, for all languages or for one |
-| `spaces` | The space after a word you take |
-| `quotes`, `diacritics` | Whether they correct themselves |
-| `panel` | The name of the language in the system tray |
-| `cursor` | Whether the list follows the text cursor |
-| `place` | Where the list stands otherwise, such as `r-20,b-60` |
-
-`lipika words` prints the list, `status` the language, and `stop` ends lipika. Two commands also work on text of your own and need nothing running:
-
-```sh
-echo "माझा मोठा बहीण" | lipika agree marathi
-echo "नमस्ते" | lipika erase marathi
-```
-
-**Emacs.** Ctrl and Alt combinations work while an Indian language is on. For keys such as `C-x o`, `M-x` and Dired's single letters, add this to your init file:
-
-```elisp
-(load "~/.local/share/lipika-x11/lipika.el")
-(setq lipika-languages '("marathi" "hindi"))
-(lipika-setup)
-```
-
-**Vim.** For Normal mode and `:` commands, add this to your `.vimrc`:
-
-```vim
-let g:lipika_languages = ['marathi', 'hindi']
-source ~/.local/share/lipika-x11/lipika.vim
-```
-
-Vim then also takes a letter with its signs as one: `x` on की removes all of it, and क्ष and स्ते are one letter each. This holds for `h`, `l`, the arrow keys, `x`, `X`, `s`, `r`, `a`, `i`, `p`, `e`, for `d`, `c` and `y` with these and with `f`, and in Visual mode. To change a single sign, use Backspace in Insert mode, or Caps + Backspace. To keep Vim's own way, put `let g:lipika_letters = 0` before `source`. Your own mappings of these keys are left alone if they come first.
-
-**The language in your panel.** lipika puts the name of the language in the system tray, in its own script: मराठी, தமிழ், English. A click changes to the next language, and the name is grey while lipika is off.
-
-Xfce's panel gives the name the room it needs, unless its tray is set to square icons, as Xubuntu does. This turns that off for the whole tray, and `true` instead of `false` brings it back:
-
-```sh
-for p in $(xfconf-query -c xfce4-panel -l | grep square-icons); do
-  xfconf-query -c xfce4-panel -p "$p" -s false
-done
-```
-
-i3bar squeezes every tray icon into a small square, so there you can show the name as text instead. For i3blocks, add this to its configuration:
-
-```ini
-[lipika]
-command=~/.local/bin/lipika watch
-interval=persist
-```
-
-`lipika watch` prints the name each time it changes, so it also works with other bars that read a command. `lipika set panel off` takes the name out of the tray.
-
-If your keys ever stay wrong, `setxkbmap us` (or your own layout) puts them right.
-
-**Update or remove.** `lipika reinstall` fetches the newest version with `curl` or `wget`, removes the old one and installs the new one with the same languages. Your settings stay. If the download fails, nothing changes. `lipika reinstall marathi tamil` changes the languages at the same time. Only this command uses the network.
-
-`lipika uninstall` removes the program, its autostart entry, the `lipika` command and your settings.
-
-## What the IBus and Fcitx5 version does
-
-- Enhanced InScript with all four layers, including the letters on the right Alt key.
-- Vowel signs with the arrow keys, for those who don't know their keys yet.
-- Suggestions: left Alt + 1 to 9 takes a word.
-- Agreement: change one word, press left Alt + 0, and the others follow. This works in मराठी (Marathi), हिंदी (Hindi), संस्कृतम् (Sanskrit) and English.
-- With IBus, it learns the words you use. They stay on your computer, encrypted. Fcitx5 has no learning and no menu yet.
-
-lipika never uses the network.
+The same map for each language: [অসমীয়া](https://lipika-keyboard.github.io/gnu-linux/keys.html#asomiya) (Assamese), [বাংলা](https://lipika-keyboard.github.io/gnu-linux/keys.html#bangla) (Bangla), [ગુજરાતી](https://lipika-keyboard.github.io/gnu-linux/keys.html#gujarati) (Gujarati), [हिंदी](https://lipika-keyboard.github.io/gnu-linux/keys.html#hindi) (Hindi), [ಕನ್ನಡ](https://lipika-keyboard.github.io/gnu-linux/keys.html#kannada) (Kannada), [മലയാളം](https://lipika-keyboard.github.io/gnu-linux/keys.html#malayalam) (Malayalam), [मराठी](https://lipika-keyboard.github.io/gnu-linux/keys.html#marathi) (Marathi), [ଓଡ଼ିଆ](https://lipika-keyboard.github.io/gnu-linux/keys.html#odia) (Odia), [ਪੰਜਾਬੀ](https://lipika-keyboard.github.io/gnu-linux/keys.html#punjabi) (Punjabi), [संस्कृतम्](https://lipika-keyboard.github.io/gnu-linux/keys.html#sanskrit) (Sanskrit), [தமிழ்](https://lipika-keyboard.github.io/gnu-linux/keys.html#tamil) (Tamil) and [తెలుగు](https://lipika-keyboard.github.io/gnu-linux/keys.html#telugu) (Telugu).
 
 ## Build
 
@@ -282,7 +94,7 @@ bash package.sh ../packs/packs "$library" build/fcitx5/lipika.so build/lipika-gn
 | `x11/` | The version for X11, in Rust |
 | `xkb-export.py` | Writes a layout as a plain XKB symbols file |
 
-CI runs the tests on every change and every week, and replaces the test build when they pass.
+CI runs the tests on every change, and replaces the download when they pass.
 
 ## Licence
 

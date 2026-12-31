@@ -28,7 +28,7 @@ copyright does hold, this page is licensed as stated above.
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>lipika on GNU/Linux</title>
-<meta name="description" content="How to install lipika on GNU/Linux without administrator rights, and how to type Indian languages in Enhanced InScript with suggestions and agreement.">
+<meta name="description" content="How to install and use lipika on GNU/Linux with X11: Enhanced InScript, suggestions, agreement and smart punctuation in every program.">
 <link rel="icon" href="images/icon.png">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -37,59 +37,42 @@ copyright does hold, this page is licensed as stated above.
   <div class="intro">
     <p class="mark"><img src="images/icon.png" alt="" width="44" height="44"> <a href="https://lipika-keyboard.github.io/android/">lipika</a></p>
     <h1>lipika on GNU/Linux</h1>
-    <p class="lead">Type Indian languages on the keyboard you already have, in Enhanced InScript. lipika offers words as you type, and puts a sentence right when you change a word in it. You can install it without administrator rights.</p>
-    <p class="actions"><a class="button" href="#install">Install</a> <a href="https://github.com/lipika-keyboard/gnu-linux/releases/download/gnu-linux-latest/lipika-gnu-linux.tar.gz">lipika-gnu-linux.tar.gz</a></p>
+    <p class="lead">Enhanced InScript with suggestions, agreement and smart punctuation, in every program that runs on X11. It needs no input method and no administrator rights.</p>
+    <p class="actions"><a class="button" href="#install">Install</a> <a href="keys.html">See every key</a></p>
   </div>
 </header>
 
 <div class="body">
 <nav aria-label="Contents">
   <ul>
-    <li><a href="#before">Before you begin</a></li>
     <li><a href="#install">Install</a></li>
-    <li><a href="#inscript">Enhanced InScript</a></li>
-    <li><a href="#held">The underlined letter</a></li>
-    <li><a href="#suggestions">Suggestions</a></li>
+    <li><a href="#shortcuts">Shortcuts</a></li>
+    <li><a href="#layout">What differs from X11's layout</a></li>
+    <li><a href="#words">Words</a></li>
     <li><a href="#agreement">Agreement</a></li>
-    <li><a href="#backspace">Backspace and signs</a></li>
-    <li><a href="#keys">All the keys</a></li>
-    <li><a href="#menu">The menu</a></li>
-    <li><a href="#privacy">Privacy</a></li>
-    <li><a href="#later">What is still missing</a></li>
+    <li><a href="#smart">Smart punctuation and signs</a></li>
+    <li><a href="#settings">Settings</a></li>
+    <li><a href="#scripts">Scripts and panels</a></li>
+    <li><a href="#editors">Emacs and Vim</a></li>
     <li><a href="#update">Update or remove</a></li>
     <li><a href="#wrong">When something goes wrong</a></li>
-    <li><a href="#report">Tell us what you saw</a></li>
+    <li><a href="#report">Report a problem</a></li>
+    <li><a href="#wayland">Without X11</a></li>
   </ul>
 </nav>
 
 <main>
-<section id="before">
-<div class="box">
-<h2>Before you begin</h2>
-<p>You need:</p>
-<ul>
-  <li><b>A computer with a 64-bit Intel or AMD processor</b> and a GNU/Linux desktop from 2022 or later.</li>
-  <li><b>IBus or Fcitx5.</b> For X11 there is also a version that needs neither; see the <a href="https://github.com/lipika-keyboard/gnu-linux#x11">README</a>.</li>
-</ul>
-<p>You do not need <code>sudo</code>. Everything goes into your home folder and follows <code>XDG_DATA_HOME</code>, <code>XDG_CONFIG_HOME</code>, <code>XDG_STATE_HOME</code> and <code>XDG_CACHE_HOME</code> if you set them.</p>
-<p><b>This is an early test build.</b> Our test computer installs it, types with it and removes it again, but nobody has confirmed these steps on their own desktop yet. You may be the first, so please <a href="#report">tell us what you saw</a>.</p>
-</div>
-</section>
-
 <section id="install">
 <h2>Install</h2>
-<ol class="steps">
-  <li><p>Get lipika into a folder of its own, and install it with your own languages at the end:</p>
-  <pre><code id="command">mkdir -p ~/lipika &amp;&amp; cd ~/lipika
-curl -LO https://github.com/lipika-keyboard/gnu-linux/releases/download/gnu-linux-latest/lipika-gnu-linux.tar.gz
-tar -xzf lipika-gnu-linux.tar.gz
-./lipika-gnu-linux/install marathi hindi</code></pre>
-  <p class="copyline"><button type="button" class="copy" data-copy="command" data-done="Copied" hidden>Copy</button></p>
-  <p class="see">Without <code>curl</code>, use <code>wget -O lipika-gnu-linux.tar.gz</code> and the same address. The installer copies what it needs to <code>$XDG_DATA_HOME</code>, normally <code>~/.local/share</code>, so you can delete <code>~/lipika</code> afterwards.</p>
-  <p class="see">You will see where lipika went, and which languages were added.</p>
-  <p class="see">All languages are installed. The ones you name are also put on your list of keyboards if you use GNOME. These are the names to use:</p>
-  <div class="scroll"><table>
-    <tr><th>Type this</th><th>For</th></tr>
+<p>You need an X11 session on a 64-bit Intel or AMD processor, and <code>xkbcomp</code>. <code>echo $XDG_SESSION_TYPE</code> tells you which session you have. If it says <code>wayland</code>, go to <a href="#wayland">Without X11</a>.</p>
+<pre><code id="command">mkdir -p ~/lipika &amp;&amp; cd ~/lipika
+curl -LO https://github.com/lipika-keyboard/gnu-linux/releases/download/x11-latest/lipika-x11.tar.gz
+tar -xzf lipika-x11.tar.gz
+./lipika-x11/install LANG1 LANG2</code></pre>
+<p class="copyline"><button type="button" class="copy" data-copy="command" data-done="Copied" hidden>Copy</button></p>
+<p>Put your own languages in place of <code>LANG1 LANG2</code>, as many as you like. lipika starts in the first one and goes through them in your order. Name <code>english</code> too if you want it among them.</p>
+<div class="scroll"><table>
+    <tr><th>Name</th><th>Language</th></tr>
     <tr><td><code>asomiya</code></td><td><span lang="as">অসমীয়া</span> (Assamese)</td></tr>
     <tr><td><code>bangla</code></td><td><span lang="bn">বাংলা</span> (Bangla)</td></tr>
     <tr><td><code>english</code></td><td>English</td></tr>
@@ -103,181 +86,177 @@ tar -xzf lipika-gnu-linux.tar.gz
     <tr><td><code>sanskrit</code></td><td><span lang="sa">संस्कृतम्</span> (Sanskrit)</td></tr>
     <tr><td><code>tamil</code></td><td><span lang="ta">தமிழ்</span> (Tamil)</td></tr>
     <tr><td><code>telugu</code></td><td><span lang="te">తెలుగు</span> (Telugu)</td></tr>
-  </table></div></li>
-  <li><p>For IBus, start a new login session. For Fcitx5, restart it.</p>
-  <p class="see">IBus finds lipika through <code>IBUS_COMPONENT_PATH</code>, which the installer sets for the session in <code>~/.config/environment.d/60-lipika.conf</code>.</p></li>
-  <li><p>Add lipika to your input methods, and switch to it:</p>
-  <ul>
-    <li><b>GNOME:</b> it is already there. <b>Super</b> + <b>Space</b> switches, unless you have changed that shortcut.</li>
-    <li><b>IBus elsewhere:</b> run <code>ibus-setup</code> and add your language, with the entry that begins with “lipika”. The shortcut is set there too.</li>
-    <li><b>Fcitx5:</b> run <code>fcitx5-configtool</code> and add the entry that begins with “lipika”. lipika doesn't learn from you there yet, and it has no <a href="#menu">menu</a>.</li>
-  </ul></li>
-</ol>
+  </table></div>
+<p>Without <code>curl</code>, use <code>wget</code> with the same address. You can delete <code>~/lipika</code> afterwards. The installer writes:</p>
+<div class="scroll"><table>
+  <tr><th>Where</th><th>What</th></tr>
+  <tr><td><code>${XDG_DATA_HOME:-~/.local/share}/lipika-x11</code></td><td>The program and the languages</td></tr>
+  <tr><td><code>~/.local/bin/lipika</code></td><td>A link to the program</td></tr>
+  <tr><td><code>${XDG_CONFIG_HOME:-~/.config}/autostart/lipika.desktop</code></td><td>Starts lipika when you log in</td></tr>
+</table></div>
+<p>If your window manager doesn't read autostart entries, start lipika from its own configuration. In i3:</p>
+<pre><code>exec --no-startup-id ~/.local/bin/lipika run LANG1 LANG2</code></pre>
 </section>
 
-<section id="inscript">
-<h2>Enhanced InScript</h2>
-<p>InScript is the Indian standard for typing on a computer. If you know it, you can start right away: every key is where the standard (IS 16350) puts it. English has its usual QWERTY keys.</p>
-<p>The vowel signs are under your left hand and the consonants under your right. This is <span lang="mr">मराठी</span> (Marathi):</p>
-<p><a href="keys.html#marathi"><img src="images/keys-marathi.svg" width="1324" height="537" alt="The Enhanced InScript keys for मराठी (Marathi), with four levels on each key. The vowel signs ो े ् ि ु are on A S D F G, and the consonants प र क त च ट on H J K L and the two keys after them."></a></p>
-<p><a href="keys.html"><b>See every key of all twelve languages</b></a></p>
-<p>The black letter is what the key types. The purple one comes with <b>Shift</b>, the green one with <b>right Alt</b>, and the orange one with both. Many pairs belong together:</p>
+<section id="shortcuts">
+<h2>Shortcuts</h2>
+<p>Hold <b>Caps Lock</b> and press another key. A tap of Caps Lock alone still does what it did before: Caps Lock, Esc or whatever you have set.</p>
+<div class="scroll"><table>
+  <tr><th>Keys</th><th>What they do</th></tr>
+  <tr><td><b>Caps</b> + <b>Space</b></td><td>The next language</td></tr>
+  <tr><td><b>Caps</b> + <b>Esc</b>, <b>Caps</b> + <b>Enter</b></td><td>Turn lipika off, and on again</td></tr>
+  <tr><td><b>Caps</b> + <b>Tab</b></td><td>Take the first word</td></tr>
+  <tr><td><b>Caps</b> + <b>↓</b> or <b>→</b></td><td>Take the next word. Keep Caps down and go on, round and round.</td></tr>
+  <tr><td><b>Caps</b> + <b>↑</b> or <b>←</b></td><td>The same, backwards. The first press takes the last word.</td></tr>
+  <tr><td><b>Caps</b> + <b>1</b> to <b>9</b></td><td>Take that word. Another number, with Caps still down, takes that one instead.</td></tr>
+  <tr><td><b>Caps</b> + <b>Z</b>, <b>Caps</b> + <b>Y</b></td><td>Undo and redo the taking of a word, until you type on</td></tr>
+  <tr><td><b>Caps</b> + <b>A</b></td><td>Make the words agree. Press it twice to change them all.</td></tr>
+  <tr><td><b>Caps</b> + <b>Backspace</b></td><td>Erase the last letter with its signs. After a conjunct, a list shows what can remain.</td></tr>
+  <tr><td><b>Caps</b> + <b>S</b>, <b>Caps</b> + <b>Shift</b> + <b>S</b></td><td>Show words in this language, or don't</td></tr>
+  <tr><td><b>Caps</b> + <b>T</b></td><td>Remove a stray space, such as one before a comma</td></tr>
+  <tr><td><b>Caps</b> + the quote key</td><td>Smart quotes. With <b>Shift</b>, the double ones.</td></tr>
+  <tr><td><b>Ctrl</b> + <b>Caps</b> + the quote key</td><td>Straight quotes. With <b>Shift</b>, the double ones.</td></tr>
+  <tr><td><b>Caps</b> + any other key</td><td>The third level of that key</td></tr>
+  <tr><td><b>Ctrl</b> + <b>Caps</b> + <b>1</b>, <b>2</b>, <b>4</b></td><td>ZWJ, ZWNJ and ₹, the third level of these keys</td></tr>
+</table></div>
+<p><b>If Caps Lock is your Ctrl,</b> lipika uses <b>Ctrl</b> + <b>Caps</b> in place of <b>Caps</b> in all of these. What has Ctrl in the table then needs <b>Alt</b> as well, and it is the smart quotes that need Alt, not the straight ones. You can also choose: <code>lipika key caps</code>, <code>lipika key ctrl+caps</code> or <code>lipika key auto</code>.</p>
+<p>While a list for agreement or Backspace is open, the number alone is enough. Esc closes it.</p>
+<p>While lipika is off, you have your own keyboard, and only <b>Caps</b> + <b>Esc</b> and <b>Caps</b> + <b>Enter</b> belong to lipika.</p>
+<h3>Good to know about Caps Lock</h3>
 <ul>
-  <li>A vowel sign becomes the vowel itself: <span lang="mr">ा</span> and <span lang="mr">आ</span>, <span lang="mr">ि</span> and <span lang="mr">इ</span>.</li>
-  <li>A consonant gets its breath: <span lang="mr">क</span> and <span lang="mr">ख</span>, <span lang="mr">ग</span> and <span lang="mr">घ</span>, <span lang="mr">त</span> and <span lang="mr">थ</span>.</li>
+  <li>A tap counts when you let go of the key, not when you press it.</li>
+  <li>If Caps Lock is your Esc and you type fast, the next key may go down before Caps Lock is up. lipika takes the two for a combination, and no Esc is sent. Let go first, or use <code>lipika key ctrl+caps</code>.</li>
+  <li>If a key such as <b>Alt</b> + <b>Caps</b> changes your keyboard layout, it goes on doing so. lipika is then one more stop on its round.</li>
+  <li>A program that changes keys below X11, such as keyd, must let Caps Lock through.</li>
 </ul>
-<p>So for <span lang="mr">मराठी</span>, press <b>C</b>, <b>J</b>, <b>E</b>, <b>Shift</b> + <b>'</b> and <b>R</b>.</p>
-<p>In <span lang="hi">हिंदी</span> (Hindi), <span lang="sa">संस्कृतम्</span> (Sanskrit) and the other languages, the same sounds are on the same keys. Once you know one, your fingers know the rest.</p>
-
-<h3>Join consonants</h3>
-<p>Press <b>D</b> for the <span lang="mr">हलन्त</span> between the two. <span lang="mr">स्त</span> is <span lang="mr">स</span>, <span lang="mr">्</span>, <span lang="mr">त</span>: <b>M</b>, <b>D</b>, <b>L</b>.</p>
-<p>The most common conjuncts have keys of their own in the top row, with <b>Shift</b>:</p>
-<div class="scroll"><table>
-  <tr><th>Keys</th><th>You get</th><th>As in</th></tr>
-  <tr><td><b>Shift</b> + <b>3</b></td><td><span lang="mr">्र</span>, after a consonant</td><td><span lang="mr">क्र</span></td></tr>
-  <tr><td><b>Shift</b> + <b>4</b></td><td><span lang="mr">र्</span>, before a consonant</td><td><span lang="mr">र्म</span></td></tr>
-  <tr><td><b>Shift</b> + <b>5</b></td><td><span lang="mr">ज्ञ</span></td><td><span lang="mr">ज्ञान</span></td></tr>
-  <tr><td><b>Shift</b> + <b>6</b></td><td><span lang="mr">त्र</span></td><td><span lang="mr">मित्र</span></td></tr>
-  <tr><td><b>Shift</b> + <b>7</b></td><td><span lang="mr">क्ष</span></td><td><span lang="mr">पक्षी</span></td></tr>
-  <tr><td><b>Shift</b> + <b>8</b></td><td><span lang="mr">श्र</span></td><td><span lang="mr">श्रम</span></td></tr>
-</table></div>
-<p>For the eyelash <span lang="mr">र</span> of <span lang="mr">मराठी</span> (Marathi), as in <span lang="mr">सुऱ्या</span>, press <b>Shift</b> + <b>J</b>, then <b>D</b>, then the consonant.</p>
-
-<h3>The right Alt key</h3>
-<p>Enhanced InScript has two more layers. Hold the <b>right Alt</b> key for the green letters, or right Alt and Shift together for the orange ones:</p>
-<div class="scroll"><table>
-  <tr><th>Keys</th><th>You get</th></tr>
-  <tr><td><b>right Alt</b> + <b>4</b></td><td>₹</td></tr>
-  <tr><td><b>right Alt</b> + <b>.</b></td><td><span lang="mr">॥</span> (<b>Shift</b> + <b>.</b> gives <span lang="mr">।</span>)</td></tr>
-  <tr><td><b>right Alt</b> + <b>,</b></td><td><span lang="mr">॰</span>, for short forms such as <span lang="mr">डॉ॰</span></td></tr>
-  <tr><td><b>right Alt</b> + <b>Shift</b> + <b>.</b></td><td><span lang="mr">ऽ</span></td></tr>
-  <tr><td><b>right Alt</b> + <b>Shift</b> + <b>X</b></td><td><span lang="mr">ॐ</span></td></tr>
-  <tr><td><b>right Alt</b> + <b>1</b></td><td>The joiner (ZWJ), which keeps a half letter: <span lang="mr">क्‍ष</span></td></tr>
-  <tr><td><b>right Alt</b> + <b>2</b></td><td>The non-joiner (ZWNJ), which keeps the <span lang="mr">हलन्त</span> in sight: <span lang="mr">क्‌ष</span></td></tr>
-</table></div>
-<p>These are for <span lang="mr">मराठी</span> (Marathi) and <span lang="hi">हिंदी</span> (Hindi). The other scripts keep their own rare letters there: <span lang="bn">ৎ</span> in <span lang="bn">বাংলা</span> (Bangla) is right Alt + <b>L</b>, and the old number signs of <span lang="ta">தமிழ்</span> (Tamil) are there too.</p>
-<p>In <span lang="hi">हिंदी</span> (Hindi), right Alt also gives the dotted letters: <span lang="hi">क़</span> on <b>K</b>, <span lang="hi">ग़</span> on <b>I</b>, <span lang="hi">ज़</span> on <b>P</b> and <span lang="hi">ड़</span> on <b>[</b>. With Shift as well, <span lang="hi">ख़</span> is on <b>K</b>, <span lang="hi">फ़</span> on <b>H</b> and <span lang="hi">ढ़</span> on <b>[</b>. Or type the letter and add the dot with <b>]</b>.</p>
-
-<h3>Numbers and punctuation</h3>
-<p>The top row types the digits of your script, such as <span lang="mr">१२३</span>. The full stop, comma, hyphen and round brackets are there too.</p>
-<p>The standard has no key for the question mark, the exclamation mark or quotation marks. Switch to English for those.</p>
 </section>
 
-<section id="held">
-<h2>The underlined letter</h2>
-<p>After a consonant you will see a line under it. The letter is waiting, because a vowel sign may follow. Go on typing and the line goes away. You don't have to do anything about it, and if you change to another window, the letter stays.</p>
-<p>While the line is there, you can also choose the vowel sign with the arrow keys:</p>
-<div class="split">
-<div>
-<p>Press <b>→</b> to go through the signs from the first, or <b>←</b> from the last. The letter changes as you go. When it is right, type on.</p>
-<p>That helps if you don't know yet where a sign is. Once you do, the sign's own key is quicker.</p>
-<p><b>Enter</b> takes the letter and nothing else, so press it a second time for a new line. <b>Esc</b> takes the bare consonant. After either of them, the arrow keys move the cursor again.</p>
-</div>
-<img src="images/arrows.svg" alt="The text shows an underlined क. After pressing the right arrow four times, the row क् का कि की कु कू के कै को कौ has की marked, and the text shows an underlined की.">
-</div>
+<section id="layout">
+<h2>What differs from X11's layout</h2>
+<p>If you type with X11's <code>in</code> layout, the letters are where you know them. The rest follows Enhanced InScript (IS 16350):</p>
+<p><a href="keys.html#marathi"><img src="images/keys-marathi.svg" width="1324" height="537" alt="The keys for मराठी (Marathi), with four levels on each key."></a></p>
+<ul>
+  <li><b>The third level is on Caps Lock,</b> not on right Alt, and it holds the letters of the standard. ZWJ and ZWNJ are on <b>1</b> and <b>2</b>, not on the space bar.</li>
+  <li><b>Shift with the numbers</b> types conjuncts such as <span lang="mr">्र र् ज्ञ त्र क्ष श्र</span>, not # $ % ^ &amp; *.</li>
+  <li><b>Where the standard leaves a corner of a punctuation or number key empty,</b> the key types its English sign: in <span lang="mr">मराठी</span> (Marathi), <b>Shift</b> + <b>/</b> is ? and <b>Caps</b> + <b>;</b> is a semicolon.</li>
+  <li><b>Shift + V and Shift + B</b> type smart quotes, single and double, except in <span lang="ta">தமிழ்</span> (Tamil) and <span lang="ml">മലയാളം</span> (Malayalam), which have letters there.</li>
+  <li><b><span lang="bn">বাংলা</span> (Bangla) has <span lang="bn">ব</span> twice,</b> on <b>Y</b> and on <b>B</b>. The standard leaves B empty. We fill it on purpose: the alphabet in the textbooks has <span lang="bn">ব</span> twice too, and so does X11's own layout.</li>
+</ul>
+<p><b><a href="keys.html">Every key of every language</a></b> has a picture of each layout and the exact differences.</p>
 </section>
 
-<section id="suggestions">
-<h2>Suggestions</h2>
-<p>A small list below the text offers words as you type. Each has a number. Hold the <b>left Alt</b> key and press that number, or click the word.</p>
-<p>lipika adds a space after the word. If you type a full stop or a comma next, the space goes away again.</p>
-<p>After a space, the list offers words that often come next. The keyboard also learns the words you use, and offers those first.</p>
-<p>You never have to take a suggestion. Go on typing and the list follows you.</p>
+<section id="words">
+<h2>Words</h2>
+<p>A small list offers words as you type. Each word you take is only lent to you while Caps is down: another number or arrow puts a different one in its place, and letting go keeps it. A space follows the word, and goes away if a full stop, a comma or another sign comes next.</p>
+<p>With <b>Caps</b> + <b>Shift</b> + <b>S</b> the list stays hidden in this language. The arrows and <b>Caps</b> + <b>Tab</b> still take words then; the numbers don't.</p>
+<p>The list stands at the text cursor if the program tells where that is. For the others you choose a place, across and down:</p>
+<div class="scroll"><table>
+  <tr><th></th><th>Left</th><th>Centre</th><th>Right</th></tr>
+  <tr><th>Top</th><td><code>l,t</code></td><td><code>hc,t</code></td><td><code>r,t</code></td></tr>
+  <tr><th>Centre</th><td><code>l,vc</code></td><td><code>hc,vc</code></td><td><code>r,vc</code></td></tr>
+  <tr><th>Bottom</th><td><code>l,b</code></td><td><code>hc,b</code></td><td><code>r,b</code></td></tr>
+</table></div>
+<p>Each half can be pushed by pixels: <code>lipika place hc,b-80</code> is 80 pixels above the bottom, in the middle.</p>
+<p>lipika doesn't learn your words, keeps nothing you type and never uses the network. Only <code>lipika reinstall</code> does. It offers words in every field, also for passwords, so don't take one there.</p>
 </section>
 
 <section id="agreement">
 <h2>Agreement</h2>
-<p>Change one word of a sentence, and others may have to change with it. In <span lang="mr">मराठी</span> (Marathi), <span lang="hi">हिंदी</span> (Hindi), <span lang="sa">संस्कृतम्</span> (Sanskrit) and English, lipika can do that for you.</p>
-<p>You have written <span lang="mr">माझा मोठा भाऊ काल आला</span>, and it should be your sister who came.</p>
-<ol>
-  <li><p>Change <span lang="mr">भाऊ</span> to <span lang="mr">बहीण</span>, and leave the cursor right after it.</p></li>
-  <li><p>Press <b>left Alt</b> + <b>0</b>. The list offers the words that should change: first all of them together, then each one alone.</p></li>
-  <li><p>Press <b>left Alt</b> + <b>1</b> to change them all, or the number of a single word to change only that one.</p></li>
-</ol>
-<p><img src="images/agree.svg" alt="The text reads माझा मोठा बहीण काल आला, with the cursor after बहीण. After Alt and 0, a list offers 1 माझी · मोठी · आली, 2 माझा→माझी, 3 मोठा→मोठी and 4 आला→आली. After Alt and 1, the text reads माझी मोठी बहीण काल आली."></p>
-<p>Instead of the number, you can press <b>left Alt</b> + <b>0</b> a second time to change them all. Press it once more, and the old words return.</p>
-<p>If a word after the cursor changed, the cursor moves to the end of that word.</p>
-<p>In your browser and your office program this needs their help: they must let lipika read the words around the cursor. If one doesn't, lipika tells you that it cannot see the text.</p>
-<p><a href="https://lipika-keyboard.github.io/android/agreement.html">Change one word, and the others follow</a> has examples in all four languages. It shows the handshake of the Android app; on GNU/Linux, <b>left Alt</b> + <b>0</b> is that handshake.</p>
+<p>Change one word of a sentence, and others may have to change with it. In <span lang="mr">मराठी</span> (Marathi), <span lang="hi">हिंदी</span> (Hindi), <span lang="sa">संस्कृतम्</span> (Sanskrit) and English, lipika does that for you.</p>
+<p>Type <span lang="mr">माझा मोठा बहीण</span> and press <b>Caps</b> + <b>A</b>. The list offers <span lang="mr">माझी · मोठी</span> together, then each alone. Take a number, or press <b>Caps</b> + <b>A</b> again for all of them. The text becomes <span lang="mr">माझी मोठी बहीण</span>.</p>
+<p><a href="https://lipika-keyboard.github.io/android/agreement.html">Change one word, and the others follow</a> has examples in all four languages. It shows the Android app, where the handshake does what <b>Caps</b> + <b>A</b> does here.</p>
 </section>
 
-<section id="backspace">
-<h2>Backspace and signs</h2>
-<p><b>Backspace</b> removes the last letter with its signs. It takes a conjunct apart, one step at a time: <span lang="mr">नमस्ते</span> becomes <span lang="mr">नमस्त</span>, then <span lang="mr">नमस्</span>. Right after a word you picked, it removes only the space that lipika added.</p>
-<p>lipika also <a href="https://lipika-keyboard.github.io/android/#marks">puts signs right</a> as you type. If you press <span lang="mr">ा</span> and then <span lang="mr">ि</span>, the second takes the place of the first, because a consonant has only one vowel sign.</p>
+<section id="smart">
+<h2>Smart punctuation and signs</h2>
+<p>These work in every program, also in terminals:</p>
+<ul>
+  <li><b>Quotes</b> become those of the language, opening or closing as needed.</li>
+  <li><b>A sign is never there twice.</b> <span lang="mr">कं</span> and another <span lang="mr">ं</span> stay <span lang="mr">कं</span>. A second vowel sign takes the place of the first: <span lang="mr">का</span> and <span lang="mr">ि</span> give <span lang="mr">कि</span>. <span lang="mr">अ</span> and <span lang="mr">ा</span> become the letter <span lang="mr">आ</span>.</li>
+  <li><b>The space after a word you took</b> goes away before a full stop, a comma or a closing bracket.</li>
+</ul>
+<p>After you move the cursor, lipika finds the sign before it only if the program lets it read the text there, through the accessibility service. The rules are the same as <a href="https://lipika-keyboard.github.io/android/#marks">on Android</a>.</p>
 </section>
 
-<section id="keys">
-<h2>All the keys</h2>
+<section id="settings">
+<h2>Settings</h2>
+<p><code>lipika settings</code> shows them, and a name with a value changes one at once, such as <code>lipika words 7</code>. They are plain lines in <code>${XDG_CONFIG_HOME:-~/.config}/lipika/settings</code>.</p>
 <div class="scroll"><table>
-  <tr><th>Keys</th><th>What they do</th></tr>
-  <tr><td><b>Super</b> + <b>Space</b></td><td>Change to the next keyboard in GNOME, unless you have changed the shortcut</td></tr>
-  <tr><td><b>left Alt</b> + <b>1</b> to <b>9</b></td><td>Take that word from the list</td></tr>
-  <tr><td><b>left Alt</b> + <b>0</b></td><td>Make the words agree. Again: change them all. Once more: take it back.</td></tr>
-  <tr><td><b>→</b> and <b>←</b></td><td>Choose a vowel sign for the underlined letter</td></tr>
-  <tr><td><b>Enter</b></td><td>Take the underlined letter</td></tr>
-  <tr><td><b>Esc</b></td><td>Take the underlined letter without a vowel sign</td></tr>
-  <tr><td><b>right Alt</b></td><td>The extra letters of Enhanced InScript</td></tr>
-</table></div>
-<p>When there is no list, <b>left Alt</b> with a number does what it always did in your program.</p>
-</section>
-
-<section id="menu">
-<h2>The menu</h2>
-<p>While lipika is on, the IBus menu has some entries of its own. GNOME shows it in the top bar, and other desktops in the system tray:</p>
-<div class="scroll"><table>
-  <tr><th>Entry</th><th>What it does</th></tr>
-  <tr><td>Make the words agree</td><td>The same as <b>left Alt</b> + <b>0</b></td></tr>
-  <tr><td>Suggest words</td><td>Shows or hides the list of words</td></tr>
-  <tr><td>Learn from what I type</td><td>Lets the keyboard remember your words</td></tr>
-  <tr><td>Delete what the keyboard has learned</td><td>Forgets them all, at once</td></tr>
+  <tr><th>Setting</th><th>What it does</th></tr>
+  <tr><td><code>key caps</code>, <code>ctrl+caps</code> or <code>auto</code></td><td>The key for the shortcuts. <code>auto</code> goes by what your Caps Lock is.</td></tr>
+  <tr><td><code>words 1</code> to <code>9</code></td><td>How many words to show</td></tr>
+  <tr><td><code>suggestions off LANG1</code></td><td>Hides or shows (<code>on</code>) the words of one language, or of <code>all</code></td></tr>
+  <tr><td><code>quotes off</code></td><td>Quotes stay straight</td></tr>
+  <tr><td><code>diacritics off</code></td><td>Signs stay as you type them</td></tr>
+  <tr><td><code>spaces off</code></td><td>No space after a word you take</td></tr>
+  <tr><td><code>cursor off</code></td><td>The list always stands at its place, never at the cursor</td></tr>
+  <tr><td><code>place r-20,b-60</code></td><td>That place</td></tr>
+  <tr><td><code>panel off</code></td><td>Takes the name of the language out of the system tray</td></tr>
 </table></div>
 </section>
 
-<section id="privacy">
-<h2>Privacy</h2>
-<p>lipika never uses the network. What you type stays on your computer.</p>
-<p>The words it learns are encrypted and kept in your home folder, under <code>~/.local/state/lipika</code>. The key lies next to them, and only your account can read it. So anyone who can use your account could also read those words. If you share your account, turn off <b>Learn from what I type</b>.</p>
-<p>It doesn't learn in a terminal, in fields that a program marks as a password, a number, or an email or web address, or in private windows if the browser says that they are private.</p>
+<section id="scripts">
+<h2>Scripts and panels</h2>
+<p>Each of these does the same as its keys:</p>
+<pre><code>lipika on | off
+lipika next
+lipika language LANG1
+lipika agree | erase | tidy
+lipika pick 2
+lipika undo | redo
+lipika suggestions on | off</code></pre>
+<p><code>lipika language own</code> gives you your own keyboard and keeps lipika's shortcuts. <code>lipika words</code> prints the list, <code>status</code> the language, and <code>stop</code> ends lipika. A program can tell where its cursor is with <code>lipika cursor X TOP BOTTOM</code>, in pixels of the screen. These two need nothing running:</p>
+<pre><code>echo &quot;माझा मोठा बहीण&quot; | lipika agree marathi
+echo &quot;नमस्ते&quot; | lipika erase marathi</code></pre>
+<h3>The language in your panel</h3>
+<p>The system tray shows the language by its own name. A click changes to the next one, and the name is grey while lipika is off.</p>
+<p><code>lipika watch</code> prints the name each time it changes, for any bar that reads a command. i3bar squeezes tray icons, so there this is the better way. For i3blocks:</p>
+<pre><code>[lipika]
+command=~/.local/bin/lipika watch
+interval=persist</code></pre>
+<p>Xfce gives the name enough room unless the tray is set to square icons. This turns that off for the whole tray, and <code>true</code> brings it back:</p>
+<pre><code>for p in $(xfconf-query -c xfce4-panel -l | grep square-icons); do
+  xfconf-query -c xfce4-panel -p &quot;$p&quot; -s false
+done</code></pre>
 </section>
 
-<section id="later">
-<h2>What is still missing</h2>
-<p>The Android app can do a few things that lipika on GNU/Linux can't do yet: the screens of <a href="https://lipika-keyboard.github.io/android/endings.html">endings</a> and of <a href="https://lipika-keyboard.github.io/android/sanskrit.html">forms in <span lang="sa">संस्कृतम्</span> (Sanskrit)</a>, <a href="https://lipika-keyboard.github.io/android/#quotes">smart quotes</a>, the mark for <a href="https://lipika-keyboard.github.io/android/#spaces">stray spaces</a>, emoji, and adding more languages yourself.</p>
+<section id="editors">
+<h2>Emacs and Vim</h2>
+<p>Combinations with Ctrl and Alt work while any language is on. For single letters, such as in <code>C-x o</code>, Dired or Vim's Normal mode, load a file. It takes the languages you installed.</p>
+<p>In your Emacs init file:</p>
+<pre><code>(load &quot;~/.local/share/lipika-x11/lipika.el&quot;)
+(lipika-setup)</code></pre>
+<p>In your <code>.vimrc</code>:</p>
+<pre><code>source ~/.local/share/lipika-x11/lipika.vim</code></pre>
+<p>Vim then also takes a letter with its signs as one: <b>x</b> on <span lang="mr">की</span> removes all of it, and <span lang="mr">क्ष</span> is one letter. To keep Vim's own way, put <code>let g:lipika_letters = 0</code> before that line. Mappings of your own that come first are left alone.</p>
 </section>
 
 <section id="update">
 <h2>Update or remove</h2>
-<p>For a newer test build, repeat the first step of <a href="#install">Install</a>. Your learned words stay.</p>
-<p>To remove lipika, with everything it has learned, run this and start a new login session:</p>
-<p class="copyline"><code id="remove">~/.local/share/lipika/install --remove</code> <button type="button" class="copy" data-copy="remove" data-done="Copied" hidden>Copy</button></p>
+<p><code>lipika reinstall</code> fetches the newest version and installs it with the same languages and settings. If the download fails, nothing changes. <code>lipika reinstall LANG1 LANG2</code> changes the languages as well.</p>
+<p><code>lipika uninstall</code> removes the program, its autostart entry, the command and your settings.</p>
 </section>
 
 <section id="wrong">
 <h2>When something goes wrong</h2>
-
-<h3>lipika isn't in the list of keyboards</h3>
-<p>An IBus that was started before may still be running with the old environment. Check with <code>tr '\0' '\n' &lt; /proc/$(pgrep -o ibus-daemon)/environ | grep IBUS_COMPONENT_PATH</code>. If it prints nothing, end the whole session or restart the computer.</p>
-<p>If it is still missing, your session doesn't read <code>environment.d</code>. Set the variable wherever your session sets its environment, such as <code>~/.profile</code> or <code>~/.xprofile</code>:</p>
-<p class="copyline"><code id="profile">export IBUS_COMPONENT_PATH="$HOME/.local/share/ibus/component:/usr/share/ibus/component"</code> <button type="button" class="copy" data-copy="profile" data-done="Copied" hidden>Copy</button></p>
-
-<h3>The terminal says that neither IBus nor Fcitx5 is there</h3>
-<p>Install one of them with your package manager. That is the one step that usually needs <code>sudo</code>. On X11, the <a href="https://github.com/lipika-keyboard/gnu-linux#x11">version without them</a> is another way.</p>
-
-<h3>No words are offered</h3>
-<p>Just after you log in, the word lists take a moment to load. Also check that <b>Suggest words</b> is on in <a href="#menu">the menu</a>. In a password field, lipika never offers words.</p>
-
-<h3>The keys give English letters</h3>
-<p>Another input method is on. Switch to lipika with the shortcut you have set for that; in GNOME it is normally <b>Super</b> + <b>Space</b>.</p>
+<ul>
+  <li><b>The keys stay wrong, or Caps Lock is dead,</b> after a crash: start lipika again, or run <code>setxkbmap</code> with your own layout and options.</li>
+  <li><b>The command <code>lipika</code> isn't found:</b> <code>~/.local/bin</code> is not in your <code>PATH</code>.</li>
+  <li><b><code>xkbcomp</code> is missing:</b> it is in the package <code>xorg-xkbcomp</code> or <code>x11-xkb-utils</code>.</li>
+  <li><b>It doesn't start:</b> the reason is in <code>${XDG_DATA_HOME:-~/.local/share}/lipika-x11/log</code>.</li>
+</ul>
 </section>
 
 <section id="report">
-<h2>Tell us what you saw</h2>
-<p>Every report helps, also a short one, and also when everything worked.</p>
-<p class="actions"><a class="button" href="https://github.com/lipika-keyboard/gnu-linux/issues/new?title=Test%20on%20GNU%2FLinux&amp;body=GNU%2FLinux%20system%20and%20its%20version%3A%20%0ADesktop%20%28GNOME%2C%20KDE%2C%20other%29%3A%20%0AIBus%20or%20Fcitx5%3A%20%0ALanguage%20I%20typed%3A%20%0AProgram%20I%20typed%20in%3A%20%0AWhat%20I%20did%3A%20%0AWhat%20I%20saw%3A%20%0A">Write a report</a></p>
-<p>The button opens a form on GitHub. You need a free GitHub account. Please write which GNU/Linux system and which desktop you use, the program you typed in, what you did and what you saw.</p>
-<p>Everybody can read these reports. Leave out passwords and private messages.</p>
-<p>The InScript keys come from the <a href="https://pagure.io/inscript2">Enhanced InScript</a> keymaps by Parag Nemade and Red Hat. <a href="https://lipika-keyboard.github.io/android/thanks.html">With thanks</a> tells who else made lipika possible.</p>
+<h2>Report a problem</h2>
+<p class="actions"><a class="button" href="https://github.com/lipika-keyboard/gnu-linux/issues/new?title=Problem%20on%20GNU%2FLinux&amp;body=GNU%2FLinux%20system%3A%20%0ADesktop%20or%20window%20manager%3A%20%0ALanguage%3A%20%0AProgram%20I%20typed%20in%3A%20%0AWhat%20I%20did%3A%20%0AWhat%20I%20saw%3A%20%0A">Write a report</a></p>
+<p>This opens a form on GitHub, which needs an account. Everybody can read it. The output of <code>lipika window</code> helps if the list stands in the wrong place.</p>
+<p>The keys come from the <a href="https://pagure.io/inscript2">Enhanced InScript</a> keymaps by Parag Nemade and Red Hat. <a href="https://lipika-keyboard.github.io/android/thanks.html">With thanks</a> tells who else made lipika possible.</p>
+</section>
+
+<section id="wayland">
+<h2>Without X11</h2>
+<p>On a Wayland session, lipika works through an input method, IBus or Fcitx5. It has other shortcuts and fewer features. <a href="input-methods.html"><b>lipika with IBus and Fcitx5</b></a> tells you more.</p>
 </section>
 </main>
 </div>

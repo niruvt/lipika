@@ -66,7 +66,7 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
    - **Clippy.** Before every push that changes Rust code, run `bash scripts/clippy.sh` and fix what it reports. It uses the session's already installed toolchain (which may be older than CI's pinned one, so CI stays authoritative) and may download crates from crates.io. It type-checks only; it never builds or runs tests.
 2. All builds and tests run on **GitHub Actions**, in the `lipika-keyboard` projects; their workflows are in `stage/<repo>/.github/`. Each push runs only the checks its files need (user, 30 Dec 2026): `stage/android/.github/scripts/changes.sh` picks the Android steps, and a version without a tag runs everything. A skipped step is not a failure. When a check comes to depend on new files, add them there.
    - **Reproducible is off** until F-Droid's releases start (user, 30 Dec 2026): it runs only by hand. Before the next F-Droid submission, put back its `push` trigger (see `docs/decisions.md`).
-   - **X11 on GNU/Linux: name the tests a push needs** (user, 31 Dec 2026) in `linux/x11/tests`: functions of `trial.py` (`gtk_smart`, `emacs_smart`, `vim_smart`, `shell_smart`, `switches`, `commands`, `quote_pairs`, `tab_takes`, `cycle`, `signs`), `moved` (letters that need Ctrl), `caps` (the two modes and Caps Lock options), `layouts`, `real`, `xfce`, `install`, or `all`. Write `all` only after a significant change to how lipika types (`keymap.rs`, how `screen.rs` writes and corrects, the core's rules); the full run is long.
+   - **X11 on GNU/Linux: name the tests a push needs** (user, 31 Dec 2026) in `linux/x11/tests`: functions of `trial.py` (`gtk_smart`, `emacs_smart`, `vim_smart`, `shell_smart`, `switches`, `commands`, `quote_pairs`, `tab_takes`, `cycle`, `signs`, `emacs_file`, `vim_file`), `moved` (letters that need Ctrl), `caps` (the two modes and Caps Lock options), `layouts`, `real`, `xfce`, `install`, or `all`. Write `all` only after a significant change to how lipika types (`keymap.rs`, how `screen.rs` writes and corrects, the core's rules); the full run is long.
 3. **Never wait for a CI run, and never poll CI status.** After pushing, report and stop.
 4. The user reports the result:
    - "proceed" means CI passed;
@@ -114,6 +114,9 @@ Its users customise their systems, so never write for them as for a newcomer to 
 - Give commands, not clicks. Fetch files with `curl` in the terminal and name `wget` as the other way.
 - Assume no desktop, window manager, shortcut, display manager or package manager. Name the variable, file or command that matters, say where a default is only a default, and follow the XDG variables.
 - Say what is written where, and how to undo it.
+- **Don't teach InScript.** Readers know it from X11's `in` layout; explain only what differs from that.
+- **X11 is the guide.** All that concerns IBus and Fcitx5 is on `input-methods.html`; the guide names it only for those without X11.
+- **Name no language in commands.** Write `LANG1 LANG2`, not two languages that happen to be ours, and call nothing a default unless it is one.
 - This holds for the guide, READMEs, release notes, and what the installers and programs print.
 
 ## Scope and permission
