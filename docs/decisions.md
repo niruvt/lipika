@@ -640,3 +640,8 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - The marker is a shaped window, so that compositors draw no shadow, whose grey it took for the panel's. It goes back on top when other windows are reordered.
 - The Xfce tests now run with the compositor and the keyboard plugin, as on Xubuntu.
 - User: the marker is as high as the panel by default, and the height can be changed: `lipika marker r,b,30`. A panel is a wide window of the type dock under the marker's place; the marker is centred on it. Without a panel it is 24 pixels high.
+
+## A pale blue first row, and Caps + Space at once (31 Dec 2026)
+
+- User: the first row of the list is pale blue while no word is taken: it is the one that Caps + Tab takes. Full blue stays for the word that is in the text now. The arrows stay as they are. Grey text after the cursor was considered and left out: vowel signs and conjuncts don't split, the program's font isn't known, and few programs tell the place exactly.
+- User: Caps + Space changes the language while Caps is still down. lipika waits only for the space key to come up.

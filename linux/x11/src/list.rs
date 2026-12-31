@@ -185,6 +185,7 @@ pub fn draw(rows: &Rows) -> Result<Picture, String> {
     const SIDE: i32 = 8;
     const PLAIN: (f64, f64, f64) = (0.99, 0.985, 1.0);
     const CHOSEN: (f64, f64, f64) = (0.10, 0.42, 0.88);
+    const NEXT: (f64, f64, f64) = (0.80, 0.89, 1.0);
     let lines: Vec<(String, (f64, f64, f64))> = rows
         .words
         .iter()
@@ -192,6 +193,8 @@ pub fn draw(rows: &Rows) -> Result<Picture, String> {
         .map(|(i, w)| {
             let back = if rows.chosen == Some(i) {
                 CHOSEN
+            } else if rows.chosen.is_none() && i == 0 {
+                NEXT
             } else {
                 PLAIN
             };
@@ -231,10 +234,10 @@ pub fn draw(rows: &Rows) -> Result<Picture, String> {
                 );
                 cr.fill().map_err(fail)?;
             }
-            let ink = if *back == PLAIN {
-                (0.12, 0.11, 0.14)
-            } else {
+            let ink = if *back == CHOSEN {
                 (1.0, 1.0, 1.0)
+            } else {
+                (0.12, 0.11, 0.14)
             };
             cr.set_source_rgb(ink.0, ink.1, ink.2);
             cr.move_to(f64::from(EDGE + SIDE), f64::from(y + 1));

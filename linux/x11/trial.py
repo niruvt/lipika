@@ -481,14 +481,16 @@ def tab_takes(keys):
     time.sleep(0.5)
 
 
-def blue(d):
+def tints(d):
     where = dict((l.split()[0], l.split()[1:]) for l in lipika("window").split("\n"))["list"]
     if where == ["hidden"]:
         return "no list"
     x, y = (int(n) for n in where)
     seen_now = pixels(d, (x, y, 60, 160))
-    found.append(f"-- blue pixels in the list: {sum(b > 180 and r < 80 for r, g, b in seen_now)}")
-    return sum(b > 180 and r < 80 for r, g, b in seen_now) > 200
+    pale = sum(p == (204, 227, 255) for p in seen_now)
+    full = sum(b > 180 and r < 80 for r, g, b in seen_now)
+    found.append(f"-- blue pixels in the list: {pale} pale, {full} full")
+    return pale > 200, full > 200
 
 
 def flips(keys):
@@ -540,6 +542,9 @@ def cycle(keys):
         words = lipika("words").split("\n")
         lipika("suggestions", "on" if shown else "off")
         got = []
+        if shown:
+            time.sleep(0.4)
+            report("gtk", "the word that Caps + Tab takes is pale blue", tints(keys.d), (True, False))
         held(keys, True)
         for code in (down, right, up, left, up, down):
             keys.tap(code)
@@ -547,7 +552,7 @@ def cycle(keys):
             got.append(read(path).split("\n")[-1])
         seen_list = list_shown(keys.d)
         if shown:
-            report("gtk", "the chosen word is blue", blue(keys.d), True)
+            report("gtk", "only the chosen word is blue", tints(keys.d), (False, True))
         held(keys, False)
         report("gtk", f"arrows go round the words, {where}", got, [w + " " for w in (words[0], words[1], words[0], words[-1], words[-2], words[-1])])
         report("gtk", f"arrows, {where}", seen_list, shown)
@@ -690,7 +695,7 @@ def layouts(keys):
     held(keys, True)
     keys.tap(116)
     time.sleep(0.4)
-    report("with three layouts", "the chosen word is blue", blue(keys.d), True)
+    report("with three layouts", "only the chosen word is blue", tints(keys.d), (False, True))
     held(keys, False)
     process.kill()
     lipika("stop")
