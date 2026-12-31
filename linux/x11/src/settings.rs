@@ -123,6 +123,10 @@ impl Settings {
             .unwrap_or(5)
     }
 
+    pub fn solo(&self) -> Option<bool> {
+        self.get("key").map(|k| k == "caps")
+    }
+
     pub fn place(&self) -> (Side, Side) {
         let middle = Side { half: 1, push: 0 };
         self.get("place")
@@ -138,6 +142,8 @@ impl Settings {
     pub fn set(&mut self, name: &str, value: &str) -> Result<(), String> {
         let good = if name == "words" {
             value.parse().is_ok_and(|n: usize| (1..=9).contains(&n))
+        } else if name == "key" {
+            matches!(value, "caps" | "ctrl+caps")
         } else if name == "place" {
             place(value).is_some()
         } else {
@@ -147,7 +153,7 @@ impl Settings {
         };
         if !good {
             return Err(format!(
-                "cannot set {name} to {value}; there are: words 1 to 9; place l, hc or r, a comma, and t, vc or b, each with pixels to add, such as r-20,b-60; and {}, suggestions.LANGUAGE on or off",
+                "cannot set {name} to {value}; there are: key caps or ctrl+caps; words 1 to 9; place l, hc or r, a comma, and t, vc or b, each with pixels to add, such as r-20,b-60; and {}, suggestions.LANGUAGE on or off",
                 SWITCHES.join(", ")
             ));
         }
@@ -164,8 +170,9 @@ impl Settings {
         fs::write(&self.path, self.lines.join("\n") + "\n").map_err(|e| e.to_string())
     }
 
-    pub fn list(&self) -> String {
+    pub fn list(&self, solo: bool) -> String {
         let mut out = vec![
+            format!("key = {}", if solo { "caps" } else { "ctrl+caps" }),
             format!("words = {}", self.words()),
             format!("place = {}", self.get("place").unwrap_or(PLACE)),
         ];

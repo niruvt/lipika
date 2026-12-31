@@ -353,7 +353,10 @@ fn main() -> ExitCode {
         ["set", name, value] if !running() => settings::Settings::load()
             .set(name, value)
             .map(|()| String::new()),
-        ["settings"] if !running() => Ok(settings::Settings::load().list()),
+        ["settings"] if !running() => {
+            let settings = settings::Settings::load();
+            Ok(settings.list(settings.solo() != Some(false)))
+        }
         other if order(other).is_some() => ask(&other.join(" ")),
         _ => Err(USAGE.into()),
     };

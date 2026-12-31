@@ -119,7 +119,7 @@ if [ -n "${DISPLAY:-}" ]; then
   for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
     sleep 1
     if "$data/lipika" status > /dev/null 2>&1; then
-      echo "It is running now. Press Ctrl + Caps Lock + E to start typing."
+      echo "It is running now. Press Caps Lock + E to start typing, or Ctrl + Caps Lock + E if Caps Lock is your Ctrl."
       exit 0
     fi
   done

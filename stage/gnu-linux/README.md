@@ -38,7 +38,7 @@ lipika is a free keyboard for Indian and other scripts. This is its shell for GN
 
 ## Every key
 
-This is मराठी (Marathi), with all four levels of each key. The third level, in green, is Ctrl + Caps in the version for X11, and right Alt with IBus and Fcitx5.
+This is मराठी (Marathi), with all four levels of each key. The third level, in green, is Caps Lock in the version for X11, and right Alt with IBus and Fcitx5.
 
 [![The keyboard for मराठी (Marathi). Each key shows what it types alone, with Shift, on the third level, and on the third level with Shift.](docs/images/keys-marathi.svg)](https://lipika-keyboard.github.io/gnu-linux/keys.html)
 
@@ -80,21 +80,36 @@ The files go to `~/.local/share/lipika-x11`, the command to `~/.local/bin/lipika
 exec --no-startup-id ~/.local/bin/lipika run marathi hindi english
 ```
 
-Hold the first keys in this order: Ctrl, then Caps Lock.
+**Caps Lock is lipika's key.** Hold it and press another key. A tap of Caps Lock alone still does what it did: Caps Lock, Esc or whatever you have set.
 
 | Keys | What they do |
 |---|---|
-| Ctrl + Caps + Esc | Turn lipika off |
+| Caps + E | English, and back |
+| Caps + Space | The next language |
+| Caps + 1 to 9 | Take that word. Keep Caps down and press another number to take that one instead. |
+| Caps + A | Make the words agree. Press it twice to change them all. |
+| Caps + Backspace | Erase the last letter with its signs. After a conjunct, a list shows what can remain. |
+| Caps + S | Show words while you type in this language |
+| Caps + Shift + S | Don't show them |
+| Caps + T | Remove a stray space, such as one before a comma or a double one |
+| Caps + a key | The third level, in green on the map |
+| Ctrl + Caps + 1, 2, 4 | ZWJ, ZWNJ and ₹ |
+| Caps + Esc | Turn lipika off |
 | Ctrl + Caps + Enter | Turn it on again, in the same language |
-| Ctrl + Caps + a key | The third level, in green on the map. For ZWJ, ZWNJ and ₹, on 1, 2 and 4, add Alt. |
-| Ctrl + Caps + Space | The next language |
-| Ctrl + Caps + Backspace | Erase the last letter with its signs. After a conjunct, a list shows what can remain. |
-| Ctrl + Caps + E | English, and back |
-| Ctrl + Caps + A | Make the words agree. Press it twice to change them all. |
-| Ctrl + Caps + 1 to 9 | Take that word. Keep Ctrl and Caps down and press another number to take that one instead. |
-| Ctrl + Caps + S | Show words while you type in this language |
-| Ctrl + Caps + Shift + S | Don't show them |
-| Ctrl + Caps + T | Remove a stray space, such as one before a comma or a double one |
+
+**The other mode: Ctrl + Caps.** If Caps Lock is your Ctrl, Caps + A already means Ctrl + A. lipika sees that and uses Ctrl + Caps instead of Caps in all of these, Ctrl first. ZWJ, ZWNJ and ₹ then need Alt as well. You can also choose the mode yourself:
+
+```sh
+lipika set key ctrl+caps
+lipika set key caps
+```
+
+**Good to know about the Caps mode**
+
+- A tap counts when you let go of the key, not when you press it.
+- If Caps Lock is your Esc and you type fast, the next key may go down before Caps Lock is up. lipika then takes the two for a combination, and no Esc is sent. Let go first, or use the other mode.
+- If lipika should ever crash, Caps Lock does nothing until you start lipika again or run `setxkbmap` with your layout and options.
+- A program that changes keys below X11, such as keyd, may hide Caps Lock from lipika. Let it pass Caps Lock through.
 
 The words stand in a small list above the text cursor, if the program tells where that is. Most do, through the desktop's accessibility service. For the others you choose a place on the screen:
 
@@ -116,18 +131,18 @@ A program or script can also tell lipika itself: `lipika cursor X TOP BOTTOM`, i
 |---|---|
 | The quote key, in English | Smart |
 | Shift + V, Shift + B, in the Indian languages | Smart ‘ ’ and “ ” |
+| Caps + the quote key, with Shift for the double one | Smart, in every language |
 | Ctrl + Caps + the quote key, with Shift for the double one | Straight, in every language |
-| Ctrl + Caps + Alt + the quote key | Smart, in every language |
 
-In தமிழ் (Tamil) and മലയാളം (Malayalam), Shift + V and Shift + B are letters, so there the last row is the way to smart quotes. `lipika set quotes off` makes them always straight.
+In தமிழ் (Tamil) and മലയാളം (Malayalam), Shift + V and Shift + B are letters, so there Caps + the quote key is the way to smart quotes. In the Ctrl + Caps mode, smart quotes are on Ctrl + Caps + Alt + the quote key. `lipika set quotes off` makes them always straight.
 
 Where Enhanced InScript leaves room on a punctuation key, the key types its English sign too:
 
 | Keys | Sign |
 |---|---|
 | Shift + / | ? |
-| Ctrl + Caps + Shift + 1 | ! |
-| Ctrl + Caps + ; and Ctrl + Caps + Shift + ; | ; and : |
+| Caps + Shift + 1 | ! |
+| Caps + ; and Caps + Shift + ; | ; and : |
 
 This is for मराठी (Marathi). In the other languages, a sign is missing if the standard uses its place for a letter.
 
@@ -136,8 +151,6 @@ While lipika is off, you have your own keyboard, there is no list, and lipika do
 While the list for Backspace or for agreement is open, the number alone is enough. Esc closes it, and so does typing on.
 
 If a key such as Alt + Caps changes your keyboard layout, it goes on doing so. lipika's language is then one more stop on its round.
-
-If Caps Lock means Esc for you, pressing it before Ctrl sends an Esc.
 
 **From a script.** Each of these does the same as its keys, so you can use it in an i3 shortcut:
 
@@ -159,6 +172,7 @@ lipika suggestions off
 
 | Setting | Values |
 |---|---|
+| `key` | `caps` or `ctrl+caps` |
 | `words` | How many words to show, 1 to 9 |
 | `suggestions`, `suggestions.marathi` | `on` or `off`, for all languages or for one |
 | `spaces` | The space after a word you take |
@@ -189,7 +203,7 @@ let g:lipika_languages = ['marathi', 'hindi']
 source ~/.local/share/lipika-x11/lipika.vim
 ```
 
-Vim then also takes a letter with its signs as one: `x` on की removes all of it, and क्ष and स्ते are one letter each. This holds for `h`, `l`, the arrow keys, `x`, `X`, `s`, `r`, `a`, `i`, `p`, `e`, for `d`, `c` and `y` with these and with `f`, and in Visual mode. To change a single sign, use Backspace in Insert mode, or Ctrl + Caps + Backspace. To keep Vim's own way, put `let g:lipika_letters = 0` before `source`. Your own mappings of these keys are left alone if they come first.
+Vim then also takes a letter with its signs as one: `x` on की removes all of it, and क्ष and स्ते are one letter each. This holds for `h`, `l`, the arrow keys, `x`, `X`, `s`, `r`, `a`, `i`, `p`, `e`, for `d`, `c` and `y` with these and with `f`, and in Visual mode. To change a single sign, use Backspace in Insert mode, or Caps + Backspace. To keep Vim's own way, put `let g:lipika_letters = 0` before `source`. Your own mappings of these keys are left alone if they come first.
 
 **The language in your panel.** lipika puts the name of the language in the system tray, in its own script: मराठी, தமிழ், English. A click changes to the next language, and the name is grey while lipika is off.
 

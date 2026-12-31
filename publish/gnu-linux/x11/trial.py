@@ -56,6 +56,7 @@ ROWS = [
     list(range(52, 62)),
 ]
 CTRL, SHIFT, ALT, CAPS, ENTER, BACK, ESC, SPACE = 37, 50, 64, 66, 36, 22, 9, 65
+LIP = [CAPS]
 LETTERS = dict(zip("qwertyuiop", range(24, 34))) | dict(zip("asdfghjkl;", range(38, 48))) | dict(zip("zxcvbnm", range(52, 59)))
 EXPECTED = {}
 found, bad, offers = [], [], []
@@ -97,13 +98,13 @@ def table(language):
     with open(os.path.join(DATA, language, "imported/physical.toml"), "rb") as f:
         screens = tomllib.load(f)["screen"]
     out = {" ": (SPACE, ())}
-    held = {"altgr-shift": (CTRL, CAPS, SHIFT), "altgr": (CTRL, CAPS), "shift": (SHIFT,), "base": ()}
+    held = {"altgr-shift": (*LIP, SHIFT), "altgr": (*LIP,), "shift": (SHIFT,), "base": ()}
     for level, mods in held.items():
         for codes, row in zip(ROWS, screens.get(level, {}).get("rows", [])):
             for code, text in zip(codes, row):
                 if text:
                     pick = CAPS in mods and SHIFT not in mods and 10 <= code <= 18
-                    out[text] = (code, (*mods, ALT) if pick else mods)
+                    out[text] = (code, ((CTRL, CAPS) if LIP == [CAPS] else (*mods, ALT)) if pick else mods)
     return out
 
 
@@ -155,10 +156,10 @@ def list_shown(d):
 def agree(keys, text, then=0.8):
     write(keys, text)
     time.sleep(0.4)
-    keys.tap(LETTERS["a"], CTRL, CAPS)
+    keys.tap(LETTERS["a"], *LIP)
     time.sleep(0.4)
     offers.append(lipika("words").replace("\n", " / "))
-    keys.tap(LETTERS["a"], CTRL, CAPS)
+    keys.tap(LETTERS["a"], *LIP)
     time.sleep(then)
 
 
@@ -190,7 +191,7 @@ def body(keys, app):
     time.sleep(0.4)
     words = lipika("words").split("\n")
     lines["list"] = list_shown(keys.d)
-    keys.tap(10, CTRL, CAPS)
+    keys.tap(10, *LIP)
     lines["suggestion"] = words[0]
     time.sleep(0.6)
     keys.tap(ENTER)
@@ -208,7 +209,7 @@ def body(keys, app):
     keys.tap(ENTER)
     write(keys, "नमस्ते")
     time.sleep(0.3)
-    keys.tap(BACK, CTRL, CAPS)
+    keys.tap(BACK, *LIP)
     time.sleep(0.3)
     keys.tap(11)
     time.sleep(0.6)
@@ -217,12 +218,12 @@ def body(keys, app):
     keys.tap(ENTER)
     write(keys, "मराठी कुठे")
     time.sleep(0.3)
-    for code in (CTRL, CAPS):
+    for code in LIP:
         keys.send(code, True)
         time.sleep(0.01)
     keys.tap(BACK)
     keys.tap(BACK)
-    for code in (CAPS, CTRL):
+    for code in reversed(LIP):
         keys.send(code, False)
         time.sleep(0.01)
     time.sleep(0.4)
@@ -440,7 +441,7 @@ def shell_smart(keys):
     write(keys, "महारा")
     time.sleep(0.5)
     word = lipika("words").split("\n")[1]
-    keys.tap(10, CTRL, CAPS)
+    keys.tap(10, *LIP)
     time.sleep(0.3)
     held(keys, True)
     keys.tap(10)
@@ -493,7 +494,7 @@ def emacs_terminal(keys):
 
 
 def held(keys, down):
-    for code in (CTRL, CAPS) if down else (CAPS, CTRL):
+    for code in LIP if down else reversed(LIP):
         keys.send(code, down)
         time.sleep(0.01)
 
@@ -531,7 +532,7 @@ def smart(keys, app, path, near=True):
     write(keys, " महारा")
     time.sleep(0.5)
     first = lipika("words").split("\n")[0]
-    keys.tap(10, CTRL, CAPS)
+    keys.tap(10, *LIP)
     time.sleep(0.4)
     write(keys, " क")
     time.sleep(0.4)
@@ -557,11 +558,11 @@ def smart(keys, app, path, near=True):
     time.sleep(0.4)
     report(app, "Ctrl + Caps gives straight quotes", seen(app, path), "\"क'")
     keys.tap(ENTER)
-    keys.tap(48, CTRL, CAPS, ALT, SHIFT)
+    keys.tap(48, CAPS, SHIFT)
     write(keys, "क")
-    keys.tap(48, CTRL, CAPS, ALT, SHIFT)
+    keys.tap(48, CAPS, SHIFT)
     time.sleep(0.4)
-    report(app, "with Alt, smart quotes", seen(app, path), "“क”")
+    report(app, "Caps gives smart quotes", seen(app, path), "“क”")
     keys.tap(ENTER)
     write(keys, "व")
     lipika("language", "english")
@@ -572,10 +573,10 @@ def smart(keys, app, path, near=True):
     keys.tap(ENTER)
     lipika("language", "marathi")
     got = []
-    for code, mods in ((60, ()), (59, ()), (61, (SHIFT,)), (10, (CTRL, CAPS, SHIFT)), (47, (CTRL, CAPS)), (47, (CTRL, CAPS, SHIFT)), (19, (SHIFT,))):
+    for code, mods in ((60, ()), (59, ()), (61, (SHIFT,)), (10, (*LIP, SHIFT)), (47, (*LIP,)), (47, (*LIP, SHIFT)), (19, (SHIFT,))):
         write(keys, "महारा")
         time.sleep(0.4)
-        keys.tap(10, CTRL, CAPS)
+        keys.tap(10, *LIP)
         time.sleep(0.4)
         keys.tap(code, *mods)
         time.sleep(0.4)
@@ -595,7 +596,7 @@ def smart(keys, app, path, near=True):
     lipika("language", "marathi")
     write(keys, "क")
     keys.tap(61, SHIFT)
-    keys.tap(10, CTRL, CAPS, SHIFT)
+    keys.tap(10, *LIP, SHIFT)
     time.sleep(0.4)
     report(app, "the question and exclamation marks", seen(app, path), "क?!")
     keys.tap(ENTER)
@@ -663,14 +664,14 @@ def switches(keys):
     process = start("/usr/bin/python3", "-c", GTK, path)
     lipika("language", "marathi")
     shown = []
-    for mods in ((CTRL, CAPS, SHIFT), (CTRL, CAPS)):
+    for mods in ((*LIP, SHIFT), (*LIP,)):
         keys.tap(LETTERS["s"], *mods)
         time.sleep(0.3)
         write(keys, "महारा")
         time.sleep(0.5)
         shown.append(list_shown(keys.d))
         keys.tap(ENTER)
-    report("keys", "Ctrl + Caps + Shift + S hides the words, without Shift they return", shown, [False, True])
+    report("keys", "Caps + Shift + S hides the words, without Shift they return", shown, [False, True])
     lipika("suggestions", "off")
     agree(keys, "माझा मोठा बहीण")
     report("keys", "agreement while the words are hidden", read(path).split("\n")[-1], "माझी मोठी बहीण")
@@ -678,9 +679,9 @@ def switches(keys):
     keys.tap(ENTER)
     write(keys, "क  क")
     time.sleep(0.4)
-    keys.tap(LETTERS["t"], CTRL, CAPS)
+    keys.tap(LETTERS["t"], *LIP)
     time.sleep(0.4)
-    report("keys", "Ctrl + Caps + T removes a stray space", read(path).split("\n")[-1], "क क")
+    report("keys", "Caps + T removes a stray space", read(path).split("\n")[-1], "क क")
     keys.tap(ENTER)
     lipika("set", "cursor", "off")
     places = []
@@ -695,7 +696,7 @@ def switches(keys):
     report("commands", f"the list stands where it is put {places}", (first == (10, 20), corner[0] > 1000, corner[1] > 500, 500 < middle[0] < 640, 250 < middle[1] < 400), (True,) * 5)
     lipika("set", "place", "r-20,b-60")
     lipika("set", "cursor", "on")
-    said = [lipika("set", "words", "3"), lipika("set", "words", "12").startswith("error"), lipika("settings").split("\n")[0]]
+    said = [lipika("set", "words", "3"), lipika("set", "words", "12").startswith("error"), lipika("settings").split("\n")[1]]
     report("commands", "settings", said, ["", True, "words = 3"])
     lipika("set", "words", "5")
     process.kill()
@@ -707,9 +708,9 @@ def commands(keys):
     process = start("/usr/bin/python3", "-c", GTK, path)
     said = [lipika("language", "marathi"), lipika("next"), lipika("english"), lipika("english"), lipika("language", "marathi")]
     report("commands", "language, next and english", said, ["marathi", "hindi", "english", "hindi", "marathi"])
-    keys.tap(SPACE, CTRL, CAPS)
+    keys.tap(SPACE, *LIP)
     time.sleep(0.5)
-    report("keys", "Ctrl + Caps + Space", lipika("status"), "hindi")
+    report("keys", "Caps + Space", lipika("status"), "hindi")
     lipika("language", "marathi")
     write(keys, "महारा")
     time.sleep(0.4)
@@ -743,13 +744,13 @@ def commands(keys):
         write(keys, "महारा")
         time.sleep(0.4)
         first = lipika("words").split("\n")[0]
-        keys.tap(code, CTRL, CAPS)
+        keys.tap(code, *LIP)
         time.sleep(0.6)
-        report("keys", f"Ctrl + Caps + {name}", read(path).split("\n")[-1], first + " ")
+        report("keys", f"Caps + {name}", read(path).split("\n")[-1], first + " ")
         keys.tap(ENTER)
     write(keys, "नमस्ते")
     time.sleep(0.4)
-    keys.tap(BACK, CTRL, CAPS)
+    keys.tap(BACK, *LIP)
     time.sleep(0.3)
     keys.tap(88)
     time.sleep(0.6)
@@ -761,17 +762,17 @@ def commands(keys):
     time.sleep(0.5)
     report("keys", "another program replaces the keyboard table", (lipika("status"), read(path).split("\n")[-1]), ("marathi", "क्षकु"))
     keys.tap(ENTER)
-    keys.tap(ESC, CTRL, CAPS)
+    keys.tap(ESC, *LIP)
     time.sleep(0.5)
     off = lipika("status")
     spell(keys, "fk")
-    keys.tap(SPACE, CTRL, CAPS)
-    keys.tap(ENTER, CTRL, CAPS)
+    keys.tap(SPACE, *LIP)
+    keys.tap(ENTER, *LIP)
     time.sleep(0.5)
     again = lipika("status")
     write(keys, "कु")
     time.sleep(0.4)
-    report("keys", "Ctrl + Caps + Esc and Enter turn lipika off and on", (off, again), ("off", "marathi"))
+    report("keys", "Caps + Esc and Enter turn lipika off and on", (off, again), ("off", "marathi"))
     report("keys", "plain letters while lipika is off", read(path).split("\n")[-1].replace(" ", ""), "fkकु")
     report("keys", "lipika does not follow what is typed while off", lipika("typed"), "कु")
     said = [lipika("off"), lipika("next").split(";")[0], lipika("on")]
@@ -866,6 +867,25 @@ def office(keys):
     time.sleep(1)
 
 
+def escape(keys):
+    path = os.path.join(WORK, "escape")
+    process = start("xterm", "-u8", "-e", "sh", "-c", f"cat -v > {path}", wait=2)
+    keys.tap(CAPS)
+    time.sleep(0.2)
+    keys.tap(LETTERS["k"])
+    keys.tap(ENTER)
+    time.sleep(0.4)
+    report("caps:escape", "a tap of Caps is still Escape", read(path), "^[k\n")
+    process.kill()
+    time.sleep(0.5)
+
+
+def mode(*lip):
+    global MARATHI
+    LIP[:] = lip
+    MARATHI = table("marathi")
+
+
 def shortcuts(keys, option):
     if option:
         subprocess.run(["setxkbmap", "-layout", "us", "-option", ""], check=True)
@@ -874,10 +894,40 @@ def shortcuts(keys, option):
     path = os.path.join(WORK, "caps")
     process = start("/usr/bin/python3", "-c", GTK, path)
     before = lipika("status")
+    apart = option == "ctrl:nocaps"
+    mode(*((CTRL, CAPS) if apart else (CAPS,)))
+    report(option or "plain", "the key is chosen by what Caps is", lipika("settings").split("\n")[0], "key = ctrl+caps" if apart else "key = caps")
+    if not option:
+        for expected in ("K", "Kk"):
+            keys.tap(CAPS)
+            time.sleep(0.3)
+            keys.tap(LETTERS["k"])
+            time.sleep(0.4)
+            report("plain", "a tap of Caps is still Caps Lock", read(path), expected)
+        lipika("off")
+        keys.tap(CAPS)
+        keys.tap(LETTERS["k"])
+        keys.tap(CAPS)
+        keys.tap(LETTERS["k"])
+        time.sleep(0.4)
+        report("plain", "Caps Lock while lipika is off", read(path), "KkKk")
+        keys.tap(ENTER, CTRL, CAPS)
+        time.sleep(0.6)
+        report("plain", "Ctrl + Caps + Enter turns it on", lipika("status"), "english")
+        for _ in range(4):
+            keys.tap(BACK)
+        lipika("set", "key", "ctrl+caps")
+        keys.tap(LETTERS["e"], CTRL, CAPS)
+        time.sleep(0.6)
+        report("plain", "the other mode by setting", (lipika("status"), lipika("settings").split("\n")[0]), ("marathi", "key = ctrl+caps"))
+        lipika("language", "english")
+        lipika("set", "key", "caps")
+    if option == "caps:escape":
+        escape(keys)
     option = option or "started again"
-    keys.tap(LETTERS["e"], CTRL, CAPS)
+    keys.tap(LETTERS["e"], *LIP)
     time.sleep(1)
-    report(option, "Ctrl + Caps + E", (before, lipika("status")), ("english", "marathi"))
+    report(option, "Caps + E", (before, lipika("status")), ("english", "marathi"))
     write(keys, "₹क")
     time.sleep(0.4)
     report(option, "third level", read(path), "₹क")
@@ -951,6 +1001,14 @@ def main():
     report("text", "the keys are as they were", after == before, True)
     if after != before:
         found.append("\n".join(list(difflib.unified_diff(before.split("\n"), after.split("\n"), "before", "after", n=0))[:14]))
+    if ONLY and "caps" in ONLY[0]:
+        for option in ("", "ctrl:nocaps", "caps:escape", "grp:alt_caps_toggle"):
+            try:
+                shortcuts(keys, option)
+            except Exception as e:
+                report(option, "ran", repr(e), "")
+        subprocess.run(["setxkbmap", "-layout", "us", "-option", ""], check=True)
+        mode(CAPS)
     if ONLY and "layouts" in ONLY[0]:
         try:
             layouts(keys)
@@ -960,6 +1018,8 @@ def main():
         finish()
     for option in ("", "ctrl:nocaps", "caps:escape", "grp:alt_caps_toggle"):
         shortcuts(keys, option)
+    subprocess.run(["setxkbmap", "-layout", "us", "-option", ""], check=True)
+    mode(CAPS)
     layouts(keys)
     finish()
 

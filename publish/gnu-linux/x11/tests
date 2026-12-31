@@ -28,4 +28,4 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-gtk_smart emacs_smart shell_smart
+gtk_smart shell_smart switches caps

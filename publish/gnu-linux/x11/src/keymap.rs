@@ -223,6 +223,8 @@ pub struct Plan<'a> {
     pub slots: &'a Slots,
     pub apart: bool,
     pub caps: Option<Caps>,
+    pub solo: bool,
+    pub lone: Option<(&'a str, u32)>,
     pub alt: u16,
     pub superkey: u16,
     pub third: u16,
@@ -233,6 +235,15 @@ pub struct Caps {
     pub syms: Vec<String>,
     pub actions: Vec<String>,
     pub second: u16,
+}
+
+impl Caps {
+    pub fn alone(self, third: u16) -> Self {
+        let mut caps = self;
+        caps.syms[0] = "ISO_Level5_Shift".into();
+        caps.actions[0] = format!("SetMods(modifiers={})", mask(third));
+        caps
+    }
 }
 
 pub fn caps(dump: &str, syms: [u32; 2], alt: u16) -> Option<Caps> {
@@ -342,7 +353,7 @@ fn letters(plan: &Plan, name: &str, numbers: bool) -> String {
         map(held | SHIFT, 6, held);
     }
     for alt in [0, plan.alt] {
-        if alt != 0 || !numbers {
+        if alt != 0 || !numbers || plan.solo {
             map(CONTROL | plan.third | alt, 7, 0);
         }
         map(CONTROL | plan.third | alt | SHIFT, 8, 0);
@@ -499,6 +510,9 @@ fn symbols(plan: &Plan) -> String {
             mask(held(plan))
         );
     }
+    if let Some((name, sym)) = plan.lone {
+        let _ = writeln!(out, "    override key <{name}> {{ [ {} ] }};", number(sym));
+    }
     if let Some(caps) = &plan.caps {
         let _ = writeln!(
             out,
@@ -579,6 +593,9 @@ mod tests {
         assert_eq!(caps("", [0xffe5, 0xfe08], 8).unwrap().second, SHIFT);
         assert_eq!(caps("", [0xffe5, 0], 8).unwrap().second, 0);
         assert!(caps("", [0x61, 0x41], 8).is_none());
+        let alone = kept.alone(32);
+        assert_eq!(alone.actions[0], "SetMods(modifiers=Mod3)");
+        assert_eq!(alone.syms, ["ISO_Level5_Shift", "ISO_Next_Group"]);
     }
 
     #[test]
@@ -601,6 +618,8 @@ mod tests {
                 slots: &slots(&keys),
                 apart: true,
                 caps: caps("", [0xffe5, 0], 8),
+                solo: false,
+                lone: Some(("I156", 0xff1b)),
                 alt: 8,
                 superkey: 64,
                 third: 32,

@@ -592,3 +592,11 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 
 - User: smart quotes on Shift + V (single) and Shift + B (double), which are empty in the Indian languages. Tamil and Malayalam have letters there and keep them. This replaces the earlier rule: Ctrl + Caps + quote is now straight in every language, and smart with Alt.
 - lipika keeps what was typed when the language changes. It used to forget it, so a quote after a change was taken for the start of a text (व‘s instead of व’s).
+
+## Caps alone, or Ctrl + Caps (31 Dec 2026)
+
+- User: two modes from now on, with Caps alone as the default. Checked against the sources of Emacs and Vim and the shortcuts of Chrome and Firefox: Caps alone clashes only where Caps is Ctrl (C-1 to C-9, C-a, C-e, C-s, C-t, C-SPC and C-backspace are taken in Emacs). lipika starts in the Ctrl + Caps mode there, unless `key` is set.
+- User: smart quotes are the cheaper ones, on Caps + quote; straight ones on Ctrl + Caps + quote. This replaces the rule of the morning.
+- In the Caps mode, Ctrl + Caps does the same as Caps, except for numbers (ZWJ, ZWNJ, ₹) and quotes.
+- A tap of Caps is seen in the raw events and then done by lipika: Lock is toggled, or a free key that carries the old meaning is pressed. While lipika is off, Caps is the user's again, so only Ctrl + Caps + Enter (or `lipika on`) turns it on.
+- User: an Esc lost through fast typing, and a dead Caps after a crash, are risks worth taking. The README names both.
