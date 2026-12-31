@@ -345,16 +345,12 @@ fn letters(plan: &Plan, name: &str, numbers: bool) -> String {
         for bits in (0..=held).filter(|b| b & !held == 0) {
             for (at, lock) in (9u8..).zip(locks) {
                 let level = at + if bits == 0 { 0 } else { 4 };
-                let _ = writeln!(
-                    out,
-                    "        map[{}]= Level{level};",
-                    mask(bits | FIFTH | lock)
-                );
+                let _ = writeln!(out, "        map[{}]= {level};", mask(bits | FIFTH | lock));
             }
         }
     }
     for level in 1..=if plan.apart { 8 } else { 16 } {
-        let _ = writeln!(out, "        level_name[Level{level}]= \"L{level}\";");
+        let _ = writeln!(out, "        level_name[{level}]= \"L{level}\";");
     }
     out.push_str("    };\n");
     out

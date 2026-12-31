@@ -893,7 +893,7 @@ def begin():
         if running.poll() is not None:
             break
         time.sleep(0.2)
-    sys.exit("FAILED: lipika did not start")
+    raise RuntimeError("lipika did not start")
 
 
 def main():
@@ -934,7 +934,10 @@ def main():
     if after != before:
         found.append("\n".join(list(difflib.unified_diff(before.split("\n"), after.split("\n"), "before", "after", n=0))[:14]))
     if ONLY and "layouts" in ONLY[0]:
-        layouts(keys)
+        try:
+            layouts(keys)
+        except Exception as e:
+            report("with three layouts", "started", repr(e), "")
     if REAL or XFCE or ONLY:
         finish()
     for option in ("", "ctrl:nocaps", "caps:escape", "grp:alt_caps_toggle"):
