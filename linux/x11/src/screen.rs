@@ -67,6 +67,7 @@ const LEVEL_FIVE: u32 = 0xfe11;
 const SPARE_MODIFIER: u16 = 32;
 const NUM: u16 = 16;
 const GAP: i32 = 6;
+const NEAR: i32 = 30;
 const PAUSE: Duration = Duration::from_millis(80);
 const LETTERS: [&str; 4] = ["emacs", "emacs-nox", "emacsclient", "cat"];
 const PLAIN: [&str; 14] = [
@@ -1350,7 +1351,7 @@ impl Screen {
             self.tap(eraser)?;
         }
         let mut waiting = Vec::new();
-        if self.pause && plan.erase > 0 && !steps.is_empty() {
+        if self.pause && plan.erase > 0 {
             self.hold_all()?;
             sleep(PAUSE);
             self.sync()?;
@@ -1593,7 +1594,9 @@ impl Screen {
     fn corner_for(&self, width: i32, height: i32) -> Res<(i32, i32)> {
         let frame = self.frame();
         let inside = |x: i32, y: i32| {
-            frame.is_none_or(|(l, t, w, h)| x >= l && x <= l + w && y >= t && y <= t + h)
+            frame.is_none_or(|(l, t, w, h)| {
+                x >= l - NEAR && x <= l + w + NEAR && y >= t - NEAR && y <= t + h + NEAR
+            })
         };
         let caret = self
             .here()

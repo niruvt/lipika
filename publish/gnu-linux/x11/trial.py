@@ -430,10 +430,9 @@ def smart(keys, app, path):
     where = dict((l.split()[0], l.split()[1:]) for l in lipika("window").split("\n"))
     found.append(f"-- {app}: cursor {where.get('cursor')}, list {where.get('list')}")
     print(found[-1], flush=True)
-    if app == "gtk":
-        cursor, place = where["cursor"], where["list"]
-        near = len(cursor) == 3 and len(place) == 2 and abs(int(place[0]) - int(cursor[0])) < 60
-        report(app, "the list stands at the cursor", near, True)
+    cursor, place = where["cursor"], where["list"]
+    near = len(cursor) == 3 and len(place) == 2 and abs(int(place[0]) - int(cursor[0])) < 60
+    report(app, "the list stands at the cursor", near, True)
     held(keys, True)
     steps = []
     for code in (11, 12, 10):
