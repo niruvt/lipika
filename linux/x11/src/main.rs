@@ -74,6 +74,7 @@ pub enum Order {
     Watch,
     Typing(Kind),
     Quote(char, bool),
+    Third,
     Cursor {
         x: i32,
         top: i32,

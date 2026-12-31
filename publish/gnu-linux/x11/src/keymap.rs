@@ -317,7 +317,14 @@ fn held(plan: &Plan) -> u16 {
     SHIFT | CONTROL | plan.alt | plan.superkey | plan.third
 }
 
-fn letters(plan: &Plan, name: &str, numbers: bool) -> String {
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kept {
+    All,
+    Number,
+    Quote,
+}
+
+fn letters(plan: &Plan, name: &str, kept_back: Kept) -> String {
     let mut out = String::new();
     let shortcuts = [CONTROL, plan.alt, plan.superkey];
     let _ = writeln!(
@@ -353,7 +360,10 @@ fn letters(plan: &Plan, name: &str, numbers: bool) -> String {
         map(held | SHIFT, 6, held);
     }
     for alt in [0, plan.alt] {
-        if alt != 0 || !numbers || plan.solo {
+        if kept_back == Kept::Quote && plan.solo {
+            continue;
+        }
+        if alt != 0 || kept_back != Kept::Number {
             map(CONTROL | plan.third | alt, 7, 0);
         }
         map(CONTROL | plan.third | alt | SHIFT, 8, 0);
@@ -375,8 +385,9 @@ fn letters(plan: &Plan, name: &str, numbers: bool) -> String {
 }
 
 fn types(plan: &Plan) -> String {
-    let mut out = letters(plan, "LIPIKA", false);
-    out.push_str(&letters(plan, "LIPIKA_NUMBER", true));
+    let mut out = letters(plan, "LIPIKA", Kept::All);
+    out.push_str(&letters(plan, "LIPIKA_NUMBER", Kept::Number));
+    out.push_str(&letters(plan, "LIPIKA_QUOTE", Kept::Quote));
     let _ = writeln!(
         out,
         "    type \"LIPIKA_PAIR\" {{\n        modifiers= Control;\n        map[Control]= Level2;\n        level_name[Level1]= \"L1\";\n        level_name[Level2]= \"L2\";\n    }};"
@@ -459,6 +470,8 @@ fn symbols(plan: &Plan) -> String {
         }
         let kind = if ("AE01"..="AE09").contains(&key.name.as_str()) {
             "LIPIKA_NUMBER"
+        } else if key.name == "AC11" {
+            "LIPIKA_QUOTE"
         } else {
             "LIPIKA"
         };

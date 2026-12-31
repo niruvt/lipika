@@ -805,18 +805,22 @@ impl Screen {
                 for (level, text) in (0u16..).zip(texts) {
                     if let Some(c) = keymap::single(text) {
                         let third = if level >= 2 { self.third } else { 0 };
-                        let mut mods = ((level % 2) * SHIFT) | third;
+                        let mods = ((level % 2) * SHIFT) | third;
+                        let mut place = Place {
+                            code: *code,
+                            mods,
+                            group: self.group,
+                        };
                         if self.orders.contains_key(&(*code, mods)) {
-                            mods |= CONTROL;
+                            if let Some((code, mods)) = self.slots.get(&c).copied() {
+                                place = Place {
+                                    code,
+                                    mods,
+                                    group: self.typing,
+                                };
+                            }
                         }
-                        self.places.insert(
-                            c,
-                            Place {
-                                code: *code,
-                                mods,
-                                group: self.group,
-                            },
-                        );
+                        self.places.insert(c, place);
                     }
                 }
             }
@@ -858,7 +862,9 @@ impl Screen {
                     wanted.push((code, plain | shift | self.alt, Order::Quote(quote, true)));
                 }
             }
-            if plain == self.third || !solo {
+            if solo && plain == both {
+                wanted.extend((0..9u8).map(|i| (letter(b'1' + i), plain, Order::Third)));
+            } else {
                 wanted.extend(
                     self.numbers_at()
                         .into_iter()
@@ -1257,7 +1263,7 @@ impl Screen {
         let all = self.mods & (SHIFT | CONTROL | self.third | self.alt | self.superkey);
         let ours = self.now_group == self.group && self.texts.contains_key(&code);
         match self.orders.get(&(code, all)) {
-            Some(Order::Quote(..)) if ours && held & CONTROL != 0 => {}
+            Some(Order::Quote(..)) if ours && !self.solo() => {}
             Some(_) => return Ok(()),
             None => {}
         }
@@ -1927,6 +1933,19 @@ impl Screen {
                 self.said = Some((window, None, *kind));
                 self.dirty = true;
                 Ok(String::new())
+            }
+            Order::Third => {
+                let here = self
+                    .texts
+                    .get(&self.trigger)
+                    .filter(|_| self.current.is_some());
+                match here.map(|t| t[2].clone()).filter(|t| !t.is_empty()) {
+                    Some(text) => {
+                        let new = format!("{}{text}", self.typed.text());
+                        self.put_held(&new)
+                    }
+                    None => Ok(String::new()),
+                }
             }
             Order::Quote(quote, smart) => {
                 let typed = self.typed.text().to_string();

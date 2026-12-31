@@ -102,6 +102,7 @@ exec --no-startup-id ~/.local/bin/lipika run marathi hindi english
 ```sh
 lipika set key ctrl+caps
 lipika set key caps
+lipika set key auto
 ```
 
 **Good to know about the Caps mode**
@@ -172,7 +173,7 @@ lipika suggestions off
 
 | Setting | Values |
 |---|---|
-| `key` | `caps` or `ctrl+caps` |
+| `key` | `caps`, `ctrl+caps`, or `auto`, which chooses by what Caps Lock is |
 | `words` | How many words to show, 1 to 9 |
 | `suggestions`, `suggestions.marathi` | `on` or `off`, for all languages or for one |
 | `spaces` | The space after a word you take |

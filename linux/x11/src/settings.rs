@@ -124,7 +124,9 @@ impl Settings {
     }
 
     pub fn solo(&self) -> Option<bool> {
-        self.get("key").map(|k| k == "caps")
+        self.get("key")
+            .filter(|k| *k != "auto")
+            .map(|k| k == "caps")
     }
 
     pub fn place(&self) -> (Side, Side) {
@@ -143,7 +145,7 @@ impl Settings {
         let good = if name == "words" {
             value.parse().is_ok_and(|n: usize| (1..=9).contains(&n))
         } else if name == "key" {
-            matches!(value, "caps" | "ctrl+caps")
+            matches!(value, "auto" | "caps" | "ctrl+caps")
         } else if name == "place" {
             place(value).is_some()
         } else {
@@ -153,7 +155,7 @@ impl Settings {
         };
         if !good {
             return Err(format!(
-                "cannot set {name} to {value}; there are: key caps or ctrl+caps; words 1 to 9; place l, hc or r, a comma, and t, vc or b, each with pixels to add, such as r-20,b-60; and {}, suggestions.LANGUAGE on or off",
+                "cannot set {name} to {value}; there are: key auto, caps or ctrl+caps; words 1 to 9; place l, hc or r, a comma, and t, vc or b, each with pixels to add, such as r-20,b-60; and {}, suggestions.LANGUAGE on or off",
                 SWITCHES.join(", ")
             ));
         }

@@ -921,7 +921,7 @@ def shortcuts(keys, option):
         time.sleep(0.6)
         report("plain", "the other mode by setting", (lipika("status"), lipika("settings").split("\n")[0]), ("marathi", "key = ctrl+caps"))
         lipika("language", "english")
-        lipika("set", "key", "caps")
+        lipika("set", "key", "auto")
     if option == "caps:escape":
         escape(keys)
     option = option or "started again"
