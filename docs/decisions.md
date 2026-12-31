@@ -625,3 +625,11 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - User: ব also on the B key of Bangla, which Enhanced InScript leaves empty. **Deliberate:** Bengali textbooks have the letter twice in the alphabet, once for ba and once for va. X11's `in(ben)` has it there too. `scripts/inscript.py` adds it.
 - User: the guide is for X11; IBus and Fcitx5 have one page, `input-methods.html`. It assumes InScript as in X11's `in` layout and explains only the differences, which `keys.html` lists for each language. They were computed from `symbols/in` of xkeyboard-config 2.41.
 - The files for Emacs and Vim take the installed languages instead of Marathi and Hindi.
+
+## A marker of its own in place of the tray item (31 Dec 2026)
+
+- User: the panel should show Phosphor's pen and the language's name, in the panel's colours and the pack's font. Xfce's keyboard plugin can't (it draws a flag or three English letters, and only for layouts in the X11 settings). A plugin of our own would serve one desktop, and before Xfce 4.20 needs `sudo`. The tray squeezes its items.
+- User: so lipika draws a small window of its own, on every desktop alike, with no new dependency. `lipika marker r-200,t` places it like the word list, on the main monitor; `off` hides it. It has one width for all languages, so that it can cover the same part of a panel.
+- User: pen and name disappear when lipika is off, and also on the user's own keyboard.
+- The background is the commonest colour in the three pixels on both sides; the writing is black or white. It hides while the active window is full screen.
+- The tray item and the setting `panel` are gone.

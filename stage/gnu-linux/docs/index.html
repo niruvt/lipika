@@ -52,7 +52,7 @@ copyright does hold, this page is licensed as stated above.
     <li><a href="#agreement">Agreement</a></li>
     <li><a href="#smart">Smart punctuation and signs</a></li>
     <li><a href="#settings">Settings</a></li>
-    <li><a href="#scripts">Scripts and panels</a></li>
+    <li><a href="#scripts">Scripts and the marker</a></li>
     <li><a href="#editors">Emacs and Vim</a></li>
     <li><a href="#update">Update or remove</a></li>
     <li><a href="#wrong">When something goes wrong</a></li>
@@ -191,12 +191,12 @@ tar -xzf lipika-x11.tar.gz
   <tr><td><code>spaces off</code></td><td>No space after a word you take</td></tr>
   <tr><td><code>cursor off</code></td><td>The list always stands at its place, never at the cursor</td></tr>
   <tr><td><code>place r-20,b-60</code></td><td>That place</td></tr>
-  <tr><td><code>panel off</code></td><td>Takes the name of the language out of the system tray</td></tr>
+  <tr><td><code>marker r-200,t</code> or <code>off</code></td><td>Where <a href="#marker">the marker</a> stands</td></tr>
 </table></div>
 </section>
 
 <section id="scripts">
-<h2>Scripts and panels</h2>
+<h2>Scripts and the marker</h2>
 <p>Each of these does the same as its keys:</p>
 <pre><code>lipika on | off
 lipika next
@@ -208,16 +208,15 @@ lipika suggestions on | off</code></pre>
 <p><code>lipika language own</code> gives you your own keyboard and keeps lipika's shortcuts. <code>lipika words</code> prints the list, <code>status</code> the language, and <code>stop</code> ends lipika. A program can tell where its cursor is with <code>lipika cursor X TOP BOTTOM</code>, in pixels of the screen. These two need nothing running:</p>
 <pre><code>echo &quot;माझा मोठा बहीण&quot; | lipika agree marathi
 echo &quot;नमस्ते&quot; | lipika erase marathi</code></pre>
-<h3>The language in your panel</h3>
-<p>The system tray shows the language by its own name. A click changes to the next one, and the name is grey while lipika is off.</p>
-<p><code>lipika watch</code> prints the name each time it changes, for any bar that reads a command. i3bar squeezes tray icons, so there this is the better way. For i3blocks:</p>
+<h3 id="marker">The marker</h3>
+<p>A pen and the name of the language stand on the screen while lipika types. Turn lipika off, and both are gone. You choose the place like that of <a href="#words">the word list</a>. This puts them at the top, 200 pixels from the right:</p>
+<pre><code>lipika marker r-200,t</code></pre>
+<p>Put them over an empty part of your panel, or over its keyboard plugin. The marker takes the colour of what is beside it, and is as wide as your longest language name. On more than one monitor, it is on the main one. A click changes the language, and it hides while a program is full screen. <code>lipika marker off</code> hides it for good, and <code>lipika window</code> prints its place and size.</p>
+<h3>Bars that read a command</h3>
+<p><code>lipika watch</code> prints the name each time it changes. For i3blocks:</p>
 <pre><code>[lipika]
 command=~/.local/bin/lipika watch
 interval=persist</code></pre>
-<p>Xfce gives the name enough room unless the tray is set to square icons. This turns that off for the whole tray, and <code>true</code> brings it back:</p>
-<pre><code>for p in $(xfconf-query -c xfce4-panel -l | grep square-icons); do
-  xfconf-query -c xfce4-panel -p &quot;$p&quot; -s false
-done</code></pre>
 </section>
 
 <section id="editors">

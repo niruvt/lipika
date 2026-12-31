@@ -768,49 +768,77 @@ def smart(keys, app, path, near=True):
     keys.tap(ENTER)
 
 
-def tray(d):
-    owner = d.get_selection_owner(d.intern_atom("_NET_SYSTEM_TRAY_S0"))
-    stack = [d.screen().root] if owner else []
-    while stack:
-        for w in stack.pop().query_tree().children:
-            if w.get_wm_class() == ("lipika", "Lipika"):
-                g = w.get_geometry()
-                parent = w.query_tree().parent
-                return parent.id != d.screen().root.id and w.get_attributes().map_state == X.IsViewable, g.width, g.height
-            stack.append(w)
-    return False, 0, 0
+def marked():
+    where = dict((l.split()[0], l.split()[1:]) for l in lipika("window").split("\n"))["marker"]
+    return None if where == ["hidden"] else tuple(int(n) for n in where)
 
 
-def panel(keys, *command):
-    process = start(*command, wait=6)
-    lipika("language", "marathi")
-    time.sleep(1)
-    held, width, height = tray(keys.d)
-    found.append(f"-- {command[0]}: the name is {width} by {height}")
+def pixels(d, spot):
+    x, y, width, height = spot
+    data = d.screen().root.get_image(x, y, width, height, X.ZPixmap, 0xFFFFFFFF).data
+    return [(data[i + 2], data[i + 1], data[i]) for i in range(0, len(data), 4)]
+
+
+def marker(keys, *command):
+    process = start(*command, wait=5) if command else None
+    d = keys.d
+    root = d.screen().root
+    lipika("marker", "r-300,t+300")
+    looks = []
+    for colour in (0x204060, 0xF0E8D8):
+        under = root.create_window(700, 280, 400, 80, 0, d.screen().root_depth, X.InputOutput, background_pixel=colour, override_redirect=True)
+        under.map()
+        d.sync()
+        lipika("language", "hindi")
+        lipika("language", "marathi")
+        time.sleep(0.5)
+        spot = marked()
+        seen_now = pixels(d, spot)
+        back = (colour >> 16, colour >> 8 & 255, colour & 255)
+        ink = max(seen_now, key=lambda p: sum(abs(a - b) for a, b in zip(p, back)))
+        looks.append((seen_now[0] == back, sum(ink) > 380, 40 < sum(p != back for p in seen_now)))
+        under.destroy()
+        d.sync()
+    found.append(f"-- marker {spot}")
     print(found[-1], flush=True)
-    report(command[0], "the name of the language is in the panel", held and width > 8 and height > 8, True)
-    if XFCE:
-        listed = subprocess.run(["xfconf-query", "-c", "xfce4-panel", "-lv"], capture_output=True, text=True).stdout.split("\n")
-        square = [l.split() for l in listed if "square-icons" in l]
-        trays = [l.split()[0] for l in listed if l.split()[1:] == ["systray"]]
-        found.append(f"-- {command[0]}: tray {trays}, square icons {square}")
-        print(found[-1], flush=True)
-        for plugin in trays:
-            subprocess.run(["xfconf-query", "-c", "xfce4-panel", "-p", f"{plugin}/square-icons", "-n", "-t", "bool", "-s", "false"], check=True)
+    report("marker", "it takes the colour beside it and writes light on dark, dark on light", looks, [(True, True, True), (True, False, True)])
+    report("marker", "it stands where it is put", (spot[0] + spot[2], spot[1]), (root.get_geometry().width - 300, 300))
+    wide = []
+    for language in ("hindi", "english"):
+        lipika("language", language)
+        time.sleep(0.3)
+        wide.append(marked())
+    report("marker", "it keeps its size in every language", wide, [spot, spot])
+    lipika("language", "marathi")
+    xtest.fake_input(d, X.MotionNotify, x=spot[0] + 5, y=spot[1] + 5)
+    xtest.fake_input(d, X.ButtonPress, 1)
+    xtest.fake_input(d, X.ButtonRelease, 1)
+    d.sync()
+    time.sleep(0.8)
+    report("marker", "a click changes the language", lipika("status"), "hindi")
+    gone = []
+    for order, back in ((("off",), ("on",)), (("marker", "off"), ("marker", "r-300,t+300"))):
+        lipika(*order)
+        time.sleep(0.4)
+        gone.append(marked())
+        lipika(*back)
+        time.sleep(0.4)
+        gone.append(marked())
+    report("marker", "it goes away with lipika or with its setting", gone, [None, spot, None, spot])
+    lipika("language", "marathi")
+    lipika("marker", "hc,b")
+    if process:
+        lipika("marker", "hc,t")
         time.sleep(1)
-        _, width, height = tray(keys.d)
-        found.append(f"-- {command[0]}: without square icons, the name is {width} by {height}")
+        spot = marked()
+        colours = pixels(d, spot)
+        beside = pixels(d, (spot[0] - 3, spot[1], 3, spot[3]))
+        found.append(f"-- {command[0]}: marker {spot} {colours[0]}, beside it {sorted(set(beside))[:4]}")
         print(found[-1], flush=True)
-        report(command[0], "the name has room", width > height * 1.3, True)
-    lipika("panel", "off")
-    time.sleep(0.6)
-    report(command[0], "the name goes away with its setting", tray(keys.d)[0], False)
-    lipika("panel", "on")
-    time.sleep(1)
-    report(command[0], "and comes back", tray(keys.d)[0], True)
-    process.terminate()
-    time.sleep(1.5)
-    report(command[0], "lipika goes on without the panel", lipika("status"), "marathi")
+        report(command[0], "the marker stands on the panel in its colour", (len(set(colours)) > 4, colours[0] in beside), (True, True))
+        lipika("marker", "hc,b")
+        process.terminate()
+        time.sleep(1)
 
 
 def names():
@@ -1151,14 +1179,14 @@ def main():
         lambda: simple(keys, "bash", "xterm", "-u8", "-e", "bash", "--norc", "-c", 'while read -e x; do echo "$x" >> FILE; done'),
         lambda: emacs(keys),
         lambda: vim(keys),
-        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_smart(keys), lambda: vim_smart(keys), lambda: shell_smart(keys), lambda: quote_pairs(keys), lambda: tab_takes(keys), lambda: cycle(keys), lambda: signs(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "i3bar", "-b", "bar-0"), lambda: vim_file(keys)]),
+        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_smart(keys), lambda: vim_smart(keys), lambda: shell_smart(keys), lambda: quote_pairs(keys), lambda: tab_takes(keys), lambda: cycle(keys), lambda: signs(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: marker(keys), lambda: vim_file(keys)]),
         lambda: firefox(keys),
         lambda: office(keys),
     ]
     if XFCE:
-        apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "xfce4-panel"), apps[0], apps[3]]
+        apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: marker(keys, "xfce4-panel"), apps[0], apps[3]]
     if ONLY:
-        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle, signs, emacs_file, vim_file)}
+        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle, signs, emacs_file, vim_file, marker)}
         apps = [lambda f=named[n]: f(keys) for n in ONLY[0] if n in named]
     for app in apps:
         try:

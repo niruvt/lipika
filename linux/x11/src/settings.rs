@@ -31,16 +31,10 @@
 use std::path::PathBuf;
 use std::{env, fs};
 
-const SWITCHES: [&str; 6] = [
-    "quotes",
-    "diacritics",
-    "spaces",
-    "cursor",
-    "panel",
-    "suggestions",
-];
+const SWITCHES: [&str; 5] = ["quotes", "diacritics", "spaces", "cursor", "suggestions"];
 
 const PLACE: &str = "r-20,b-60";
+const MARKER: &str = "hc,b";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Side {
@@ -85,7 +79,8 @@ fn is_name(text: &str) -> bool {
 }
 
 pub fn known(name: &str) -> bool {
-    ["key", "words", "place"].contains(&name) || (name != "suggestions" && SWITCHES.contains(&name))
+    ["key", "words", "place", "marker"].contains(&name)
+        || (name != "suggestions" && SWITCHES.contains(&name))
 }
 
 #[derive(Debug, Clone, Default)]
@@ -141,6 +136,11 @@ impl Settings {
             .unwrap_or((middle, middle))
     }
 
+    pub fn marker(&self) -> Option<(Side, Side)> {
+        let wanted = self.get("marker").unwrap_or(MARKER);
+        (wanted != "off").then(|| place(wanted).or_else(|| place(MARKER)))?
+    }
+
     pub fn suggestions(&self, language: &str) -> bool {
         self.on("suggestions") && self.on(&format!("suggestions.{language}"))
     }
@@ -152,6 +152,8 @@ impl Settings {
             matches!(value, "auto" | "caps" | "ctrl+caps")
         } else if name == "place" {
             place(value).is_some()
+        } else if name == "marker" {
+            value == "off" || place(value).is_some()
         } else {
             let known =
                 SWITCHES.contains(&name) || name.strip_prefix("suggestions.").is_some_and(is_name);
@@ -159,7 +161,7 @@ impl Settings {
         };
         if !good {
             return Err(format!(
-                "cannot set {name} to {value}; there are: key auto, caps or ctrl+caps; words 1 to 9; place l, hc or r, a comma, and t, vc or b, each with pixels to add, such as r-20,b-60; and {} on or off, suggestions also with a LANGUAGE or all at the end",
+                "cannot set {name} to {value}; there are: key auto, caps or ctrl+caps; words 1 to 9; place l, hc or r, a comma, and t, vc or b, each with pixels to add, such as r-20,b-60; marker the same, or off; and {} on or off, suggestions also with a LANGUAGE or all at the end",
                 SWITCHES.join(", ")
             ));
         }
@@ -181,6 +183,7 @@ impl Settings {
             format!("key = {}", if solo { "caps" } else { "ctrl+caps" }),
             format!("words = {}", self.words()),
             format!("place = {}", self.get("place").unwrap_or(PLACE)),
+            format!("marker = {}", self.get("marker").unwrap_or(MARKER)),
         ];
         for name in SWITCHES {
             out.push(format!(
@@ -210,6 +213,11 @@ mod tests {
         assert_eq!((x.within(50, 1000, 100), y.within(0, 800, 200)), (500, 310));
         let (x, y) = place("l-5,t").unwrap();
         assert_eq!((x.within(7, 1000, 100), y.within(3, 800, 200)), (7, 3));
+        let off = Settings {
+            lines: vec!["marker = off".into()],
+            ..Settings::default()
+        };
+        assert!(off.marker().is_none() && Settings::default().marker().is_some());
         assert!(place("b,l").is_none() && place("l").is_none() && place("l+x,t").is_none());
     }
 

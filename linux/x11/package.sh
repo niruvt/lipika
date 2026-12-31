@@ -37,7 +37,7 @@ out="$3"
 rm -rf "$out"
 mkdir -p "$out/data"
 install -m 755 "$here/install" "$program" "$out/"
-install -m 644 "$here/lipika.el" "$here/lipika.vim" "$here/../COPYING" "$out/"
+install -m 644 "$here/lipika.el" "$here/lipika.vim" "$here/../COPYING" "$here/phosphor-licence.txt" "$out/"
 for pack in asomiya bangla english gujarati hindi kannada malayalam marathi odia punjabi sanskrit tamil telugu; do
   mkdir -p "$out/data/$pack"
   for file in "$packs/$pack/"* "$packs/$pack/imported/"*; do

@@ -31,7 +31,7 @@
 mod caret;
 mod keymap;
 mod list;
-mod panel;
+mod marker;
 mod screen;
 mod settings;
 mod typed;
@@ -101,7 +101,7 @@ const USAGE: &str = "usage: lipika run LANGUAGE...
        lipika next | language NAME | agree | erase | pick NUMBER | close
        lipika undo | redo | tidy | suggestions on | suggestions off
        lipika suggestions on | off LANGUAGE or all
-       lipika settings | key, words, place, quotes, diacritics, spaces, cursor or panel VALUE
+       lipika settings | key, words, place, quotes, diacritics, spaces, cursor or marker VALUE
        lipika watch
        lipika cursor X TOP BOTTOM [text | command]
        lipika typing text | command

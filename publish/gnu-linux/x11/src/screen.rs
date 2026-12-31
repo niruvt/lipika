@@ -53,7 +53,7 @@ use x11rb::{COPY_DEPTH_FROM_PARENT, CURRENT_TIME, NONE};
 use crate::caret;
 use crate::keymap::{self, Key, Plan, CONTROL, FIFTH, LOCK, NUM, SHIFT};
 use crate::list::{self, Rows};
-use crate::panel::Panel;
+use crate::marker::{Marker, Spot};
 use crate::settings::Settings;
 use crate::typed::{change, kept, Typed, Unit};
 use crate::words::{self, Agreement, Words};
@@ -71,6 +71,7 @@ const PREVIOUS_GROUP: u32 = 0xfe0a;
 const LEVEL_FIVE: u32 = 0xfe11;
 const SPARE_MODIFIER: u16 = 32;
 const GAP: i32 = 6;
+const MARKER_HEIGHT: u16 = 24;
 const UNDO: usize = 50;
 const NEAR: i32 = 30;
 const PAUSE: Duration = Duration::from_millis(80);
@@ -157,8 +158,11 @@ pub struct Screen {
     undone: Vec<Taken>,
     enter: bool,
     settings: Settings,
-    number: usize,
-    panel: Option<Panel>,
+    marker: Marker,
+    marked: Instant,
+    widest: u16,
+    state_atom: Atom,
+    full_atom: Atom,
     told: Option<(String, bool)>,
     watchers: Vec<Answer>,
     caret: caret::Shared,
@@ -339,6 +343,11 @@ impl Screen {
             .reply()?
             .atom;
         let wake_atom = conn.intern_atom(false, b"_LIPIKA_WAKE")?.reply()?.atom;
+        let state_atom = conn.intern_atom(false, b"_NET_WM_STATE")?.reply()?.atom;
+        let full_atom = conn
+            .intern_atom(false, b"_NET_WM_STATE_FULLSCREEN")?
+            .reply()?
+            .atom;
         conn.change_window_attributes(
             root,
             &ChangeWindowAttributesAux::new()
@@ -399,8 +408,11 @@ impl Screen {
             undone: Vec::new(),
             enter: false,
             settings: Settings::load(),
-            number,
-            panel: None,
+            marker: Marker::open(Arc::clone(&conn), number)?,
+            marked: Instant::now(),
+            widest: 0,
+            state_atom,
+            full_atom,
             told: None,
             watchers: Vec::new(),
             caret: caret::Shared::default(),
@@ -432,6 +444,12 @@ impl Screen {
             conn,
         };
         this.apply_settings();
+        this.widest = this
+            .languages
+            .iter()
+            .map(|l| list::name_width(&l.name, &l.font))
+            .max()
+            .unwrap_or(1);
         this.learn_map()?;
         this.watch(true)?;
         this.last = (0..this.languages.len())
@@ -978,6 +996,7 @@ impl Screen {
             self.caret = caret::watch(true, self.waker());
         }
         self.announce();
+        self.mark_later(&[1000, 2000, 5000]);
         println!("lipika is ready");
         let done = self.listen();
         self.restore().and(done)
@@ -1012,24 +1031,57 @@ impl Screen {
             .get(at.unwrap_or(self.last))
             .map_or(("", ""), |l| (l.name.as_str(), l.font.as_str()));
         let now = (spoken.0.to_string(), !self.off && at.is_some());
-        let font = spoken.1.to_string();
-        if self.settings.on("panel") != self.panel.is_some() {
-            self.told = None;
-            if let Some(panel) = self.panel.take() {
-                let _ = panel.close();
-            } else {
-                self.panel = Panel::open(Arc::clone(&self.conn), self.number).ok();
-            }
-        }
         if self.told.as_ref() == Some(&now) {
             return;
         }
-        if let Some(panel) = &mut self.panel {
-            let _ = panel.show(&now.0, &font, now.1);
-        }
+        let _ = self.mark();
         let said = if now.1 { now.0.clone() } else { String::new() };
         self.watchers.retain(|w| w.send(Ok(said.clone())).is_ok());
         self.told = Some(now);
+    }
+
+    fn mark(&mut self) -> Res<()> {
+        self.marked = Instant::now();
+        let place = self.settings.marker();
+        let at = self.current.or(self.plain()).filter(|_| !self.off);
+        let (Some((across, down)), Some(at)) = (place, at) else {
+            return self.marker.hide().map_err(Into::into);
+        };
+        if self.fullscreen() {
+            return self.marker.hide().map_err(Into::into);
+        }
+        let monitors = self.conn.randr_get_monitors(self.root, true)?.reply()?;
+        let main = monitors.monitors.iter().find(|m| m.primary);
+        let (px, py) = main.map_or((0, 0), |m| (m.x.into(), m.y.into()));
+        let (left, upper, w, h) = self.monitor(px, py)?;
+        let spot = Spot {
+            x: across.within(left, w, self.widest.into()),
+            y: down.within(upper, h, MARKER_HEIGHT.into()),
+            width: self.widest,
+            height: MARKER_HEIGHT,
+        };
+        let l = &self.languages[at];
+        self.marker.show(spot, &l.name, &l.font)?;
+        Ok(())
+    }
+
+    fn mark_later(&self, waits: &'static [u64]) {
+        let wake = self.waker();
+        std::thread::spawn(move || {
+            for wait in waits {
+                sleep(Duration::from_millis(*wait));
+                wake();
+            }
+        });
+    }
+
+    fn fullscreen(&self) -> bool {
+        self.conn
+            .get_property(false, self.active, self.state_atom, AtomEnum::ATOM, 0, 32)
+            .ok()
+            .and_then(|c| c.reply().ok())
+            .and_then(|r| r.value32().map(|mut v| v.any(|a| a == self.full_atom)))
+            .unwrap_or(false)
     }
 
     fn follow_group(&mut self) -> Res<()> {
@@ -1090,12 +1142,10 @@ impl Screen {
     }
 
     fn event(&mut self, event: Event) -> Res<()> {
-        if let Some(panel) = &mut self.panel {
-            if panel.event(&event)? {
-                self.trigger = 0;
-                self.obey(&Order::Next)?;
-                return Ok(());
-            }
+        if self.marker.event(&event)? {
+            self.trigger = 0;
+            self.obey(&Order::Next)?;
+            return Ok(());
         }
         match event {
             Event::XkbStateNotify(e) => {
@@ -1143,8 +1193,17 @@ impl Screen {
                     self.class = self.class_here().unwrap_or_default();
                     self.pause = self.class.contains("office");
                     self.unit = self.unit_here();
+                    if active != NONE && active != self.root {
+                        let mask =
+                            ChangeWindowAttributesAux::new().event_mask(EventMask::PROPERTY_CHANGE);
+                        self.conn
+                            .change_window_attributes(active, &mask)?
+                            .ignore_error();
+                    }
+                    self.mark_later(&[300]);
                 }
             }
+            Event::PropertyNotify(e) if e.atom == self.state_atom => self.mark_later(&[300]),
             Event::KeyPress(e) => {
                 let held = SHIFT | CONTROL | self.third | self.alt | self.superkey;
                 let mods = u16::from(e.state) & held;
@@ -1166,6 +1225,9 @@ impl Screen {
                 self.show(shown)?;
             }
             Event::ClientMessage(e) if e.type_ == self.wake_atom => {
+                if self.marked.elapsed() > Duration::from_millis(250) {
+                    let _ = self.mark();
+                }
                 let new = self.caret.lock().ok().and_then(|c| *c);
                 if let Some(new) = new {
                     if self.heard.is_none_or(|(_, old)| old.count != new.count) {
@@ -1256,6 +1318,10 @@ impl Screen {
             } else {
                 "list hidden".into()
             },
+            self.marker.spot.map_or_else(
+                || "marker hidden".into(),
+                |s| format!("marker {} {} {} {}", s.x, s.y, s.width, s.height),
+            ),
         ]
         .join("\n")
     }
@@ -2195,6 +2261,9 @@ impl Screen {
                 if name == "key" {
                     self.reload()?;
                     self.watch(!self.off || self.solo())?;
+                }
+                if name == "marker" {
+                    self.mark()?;
                 }
                 self.dirty = true;
                 Ok(String::new())

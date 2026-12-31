@@ -52,15 +52,22 @@ pub fn name_width(_name: &str, _font: &str) -> u16 {
 }
 
 #[cfg(not(feature = "list"))]
-pub fn name(
+pub fn marker(
     _name: &str,
     _font: &str,
-    _on: bool,
+    _back: [u8; 3],
     _width: u16,
     _height: u16,
 ) -> Result<Picture, String> {
     Err("built without pictures".into())
 }
+
+#[cfg(feature = "list")]
+const SIZE: f64 = 15.0;
+#[cfg(feature = "list")]
+const PEN_SIZE: f64 = 16.0;
+#[cfg(feature = "list")]
+const PEN_ROOM: f64 = 22.0;
 
 #[cfg(feature = "list")]
 fn lay_name(cr: &cairo::Context, name: &str, font: &str, size: f64) -> pango::Layout {
@@ -82,12 +89,54 @@ fn lay_name(cr: &cairo::Context, name: &str, font: &str, size: f64) -> pango::La
 pub fn name_width(name: &str, font: &str) -> u16 {
     let width = cairo::ImageSurface::create(cairo::Format::Rgb24, 1, 1)
         .and_then(|probe| cairo::Context::new(&probe))
-        .map_or(0, |cr| lay_name(&cr, name, font, 15.0).pixel_size().0);
-    u16::try_from(width + 10).unwrap_or(60)
+        .map_or(0, |cr| lay_name(&cr, name, font, SIZE).pixel_size().0);
+    u16::try_from(width + 38).unwrap_or(90)
 }
 
 #[cfg(feature = "list")]
-pub fn name(name: &str, font: &str, on: bool, width: u16, height: u16) -> Result<Picture, String> {
+const PEN: &str = "\
+    M 252 92.7 C 252 87.4 249.9 82.3 246.1 78.5 L 177.5 9.8 C 173.7 6.1 168.6 4 163.3 4 \
+    C 158 4 152.9 6.1 149.2 9.8 L 121.3 37.7 L 64.1 59.1 C 57.4 61.6 52.6 67.5 51.4 74.6 \
+    L 28.2 214 C 27.6 217.5 28.5 221.1 30.8 223.7 C 33.1 226.4 36.5 228 40 228 \
+    C 40.7 228 41.3 227.9 42 227.8 L 181.4 204.6 C 188.5 203.4 194.4 198.6 196.9 191.9 \
+    L 218.3 134.6 L 246.2 106.8 C 249.9 103.1 252 98 252 92.7 Z M 175.2 181.3 L 75 198 \
+    L 108 165 C 123 171.8 140.6 166.9 150 153.3 C 159.3 139.8 157.6 121.6 146 110 \
+    C 134.4 98.4 116.2 96.7 102.7 106 C 89.1 115.4 84.2 133 91 148 L 58 181 L 74.7 80.8 \
+    L 125 61.9 L 194.1 131 Z M 112 134 C 112 128.5 116.5 124 122 124 \
+    C 127.5 124 132 128.5 132 134 C 132 139.5 127.5 144 122 144 C 116.5 144 112 139.5 112 134 \
+    Z M 208 111 L 145 48 L 163.3 29.7 L 226.3 92.7 Z";
+
+#[cfg(feature = "list")]
+fn trace_pen(cr: &cairo::Context) {
+    let mut words = PEN.split_whitespace();
+    while let Some(word) = words.next() {
+        let count = match word {
+            "C" => 6,
+            "Z" => 0,
+            _ => 2,
+        };
+        let n: Vec<f64> = words
+            .by_ref()
+            .take(count)
+            .filter_map(|v| v.parse().ok())
+            .collect();
+        match (word, n.as_slice()) {
+            ("M", [x, y]) => cr.move_to(*x, *y),
+            ("L", [x, y]) => cr.line_to(*x, *y),
+            ("C", [a, b, c, d, x, y]) => cr.curve_to(*a, *b, *c, *d, *x, *y),
+            _ => cr.close_path(),
+        }
+    }
+}
+
+#[cfg(feature = "list")]
+pub fn marker(
+    name: &str,
+    font: &str,
+    back: [u8; 3],
+    width: u16,
+    height: u16,
+) -> Result<Picture, String> {
     use cairo::{Context, Format, ImageSurface};
     let fail = |e: cairo::Error| e.to_string();
     let mut surface =
@@ -95,20 +144,22 @@ pub fn name(name: &str, font: &str, on: bool, width: u16, height: u16) -> Result
     {
         let cr = Context::new(&surface).map_err(fail)?;
         let (w, h) = (f64::from(width), f64::from(height));
-        let layout = lay_name(&cr, name, font, 15.0);
-        let (tw, th) = layout.pixel_size();
-        let (tw, th) = (f64::from(tw.max(1)), f64::from(th.max(1)));
-        let scale = ((w - 2.0) / tw).min(h / th).min(2.0);
-        let (back, ink) = if on {
-            ((0.35, 0.26, 0.56), 1.0)
-        } else {
-            ((0.45, 0.44, 0.47), 0.8)
-        };
-        cr.set_source_rgb(back.0, back.1, back.2);
+        let [r, g, b] = back.map(|c| f64::from(c) / 255.0);
+        cr.set_source_rgb(r, g, b);
         cr.paint().map_err(fail)?;
-        cr.translate((w - tw * scale) / 2.0, (h - th * scale) / 2.0);
-        cr.scale(scale, scale);
+        let light = 0.299 * r + 0.587 * g + 0.114 * b > 0.55;
+        let ink = if light { 0.1 } else { 0.96 };
         cr.set_source_rgb(ink, ink, ink);
+        let layout = lay_name(&cr, name, font, SIZE);
+        let (tw, th) = layout.pixel_size();
+        let left = ((w - f64::from(tw) - PEN_ROOM) / 2.0).max(0.0);
+        cr.save().map_err(fail)?;
+        cr.translate(left, (h - PEN_SIZE) / 2.0);
+        cr.scale(PEN_SIZE / 256.0, PEN_SIZE / 256.0);
+        trace_pen(&cr);
+        cr.fill().map_err(fail)?;
+        cr.restore().map_err(fail)?;
+        cr.move_to(left + PEN_ROOM, (h - f64::from(th)) / 2.0);
         pangocairo::functions::show_layout(&cr, &layout);
     }
     surface.flush();
