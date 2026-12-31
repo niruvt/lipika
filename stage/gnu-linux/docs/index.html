@@ -122,6 +122,7 @@ tar -xzf lipika-x11.tar.gz
 <p><b>If Caps Lock is your Ctrl,</b> lipika uses <b>Ctrl</b> + <b>Caps</b> in place of <b>Caps</b> in all of these. What has Ctrl in the table then needs <b>Alt</b> as well, and it is the smart quotes that need Alt, not the straight ones. You can also choose: <code>lipika key caps</code>, <code>lipika key ctrl+caps</code> or <code>lipika key auto</code>.</p>
 <p>While a list for agreement or Backspace is open, the number alone is enough. Esc closes it.</p>
 <p>While lipika is off, you have your own keyboard, and only <b>Caps</b> + <b>Esc</b> and <b>Caps</b> + <b>Enter</b> belong to lipika.</p>
+<p>lipika has one language for all programs. Some panels, such as Xfce's keyboard plugin, remember a layout for each program and set it when you change windows. lipika then takes its language back. To leave lipika, use its own keys or change the layout yourself.</p>
 <h3>Good to know about Caps Lock</h3>
 <ul>
   <li>A tap counts when you let go of the key, not when you press it.</li>
@@ -242,6 +243,7 @@ interval=persist</code></pre>
   <li><b>The keys stay wrong, or Caps Lock is dead,</b> after a crash: start lipika again, or run <code>setxkbmap</code> with your own layout and options.</li>
   <li><b>The command <code>lipika</code> isn't found:</b> <code>~/.local/bin</code> is not in your <code>PATH</code>.</li>
   <li><b><code>xkbcomp</code> is missing:</b> it is in the package <code>xorg-xkbcomp</code> or <code>x11-xkb-utils</code>.</li>
+  <li><b>You can't see the marker:</b> <code>lipika window</code> prints where it stands, or why it is hidden.</li>
   <li><b>It doesn't start:</b> the reason is in <code>${XDG_DATA_HOME:-~/.local/share}/lipika-x11/log</code>.</li>
 </ul>
 </section>

@@ -32,6 +32,7 @@ use std::sync::Arc;
 
 use x11rb::connection::Connection;
 use x11rb::errors::ReplyOrIdError;
+use x11rb::protocol::shape::{ConnectionExt as _, SK, SO};
 use x11rb::protocol::xproto::*;
 use x11rb::protocol::Event;
 use x11rb::rust_connection::RustConnection;
@@ -58,7 +59,7 @@ pub struct Marker {
     conn: Arc<RustConnection>,
     root: Window,
     depth: u8,
-    window: Window,
+    pub window: Window,
     gc: Gcontext,
     pub spot: Option<Spot>,
     shown: (String, String, Colour),
@@ -100,6 +101,21 @@ impl Marker {
             atom("_NET_WM_WINDOW_TYPE")?,
             AtomEnum::ATOM,
             &[atom("_NET_WM_WINDOW_TYPE_DOCK")?],
+        )?;
+        let whole = Rectangle {
+            x: 0,
+            y: 0,
+            width: 4096,
+            height: 4096,
+        };
+        conn.shape_rectangles(
+            SO::SET,
+            SK::BOUNDING,
+            ClipOrdering::UNSORTED,
+            window,
+            0,
+            0,
+            &[whole],
         )?;
         let gc = conn.generate_id()?;
         conn.create_gc(gc, window, &CreateGCAux::new())?;

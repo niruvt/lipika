@@ -46,7 +46,7 @@ lipika-core = { path = "../core/core" }
 pango = { version = "0.22", optional = true }
 pangocairo = { version = "0.22", optional = true }
 toml = "0.8"
-x11rb = { version = "0.14", features = ["randr", "res", "xinput", "xkb", "xtest"] }
+x11rb = { version = "0.14", features = ["randr", "res", "shape", "xinput", "xkb", "xtest"] }
 
 [workspace]
 

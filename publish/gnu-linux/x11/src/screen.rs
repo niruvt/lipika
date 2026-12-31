@@ -72,6 +72,7 @@ const LEVEL_FIVE: u32 = 0xfe11;
 const SPARE_MODIFIER: u16 = 32;
 const GAP: i32 = 6;
 const MARKER_HEIGHT: u16 = 24;
+const SETTLING: Duration = Duration::from_millis(400);
 const UNDO: usize = 50;
 const NEAR: i32 = 30;
 const PAUSE: Duration = Duration::from_millis(80);
@@ -160,6 +161,8 @@ pub struct Screen {
     settings: Settings,
     marker: Marker,
     marked: Instant,
+    stale: bool,
+    entered: Instant,
     widest: u16,
     state_atom: Atom,
     full_atom: Atom,
@@ -350,8 +353,11 @@ impl Screen {
             .atom;
         conn.change_window_attributes(
             root,
-            &ChangeWindowAttributesAux::new()
-                .event_mask(EventMask::PROPERTY_CHANGE | EventMask::STRUCTURE_NOTIFY),
+            &ChangeWindowAttributesAux::new().event_mask(
+                EventMask::PROPERTY_CHANGE
+                    | EventMask::STRUCTURE_NOTIFY
+                    | EventMask::SUBSTRUCTURE_NOTIFY,
+            ),
         )?;
         conn.xkb_select_events(
             core_keyboard(),
@@ -410,6 +416,8 @@ impl Screen {
             settings: Settings::load(),
             marker: Marker::open(Arc::clone(&conn), number)?,
             marked: Instant::now(),
+            stale: false,
+            entered: Instant::now(),
             widest: 0,
             state_atom,
             full_atom,
@@ -1042,6 +1050,7 @@ impl Screen {
 
     fn mark(&mut self) -> Res<()> {
         self.marked = Instant::now();
+        self.stale = false;
         let place = self.settings.marker();
         let at = self.current.or(self.plain()).filter(|_| !self.off);
         let (Some((across, down)), Some(at)) = (place, at) else {
@@ -1063,6 +1072,13 @@ impl Screen {
         let l = &self.languages[at];
         self.marker.show(spot, &l.name, &l.font)?;
         Ok(())
+    }
+
+    fn restacked(&mut self) {
+        if !self.stale && self.marker.spot.is_some() {
+            self.stale = true;
+            self.mark_later(&[100]);
+        }
     }
 
     fn mark_later(&self, waits: &'static [u64]) {
@@ -1101,6 +1117,11 @@ impl Screen {
         let ours = locked == self.group;
         if ours == self.current.is_some() {
             return Ok(());
+        }
+        if !ours && !self.off && self.entered.elapsed() < SETTLING {
+            self.set_state(self.group, None)?;
+            self.moved = true;
+            return self.sync();
         }
         let has_keys = self
             .languages
@@ -1189,6 +1210,7 @@ impl Screen {
                 let active = self.active_window().unwrap_or(NONE);
                 if active != self.active {
                     self.active = active;
+                    self.entered = Instant::now();
                     self.forget();
                     self.class = self.class_here().unwrap_or_default();
                     self.pause = self.class.contains("office");
@@ -1204,6 +1226,8 @@ impl Screen {
                 }
             }
             Event::PropertyNotify(e) if e.atom == self.state_atom => self.mark_later(&[300]),
+            Event::ConfigureNotify(e) if !e.override_redirect => self.restacked(),
+            Event::MapNotify(e) if !e.override_redirect => self.restacked(),
             Event::KeyPress(e) => {
                 let held = SHIFT | CONTROL | self.third | self.alt | self.superkey;
                 let mods = u16::from(e.state) & held;
@@ -1225,7 +1249,7 @@ impl Screen {
                 self.show(shown)?;
             }
             Event::ClientMessage(e) if e.type_ == self.wake_atom => {
-                if self.marked.elapsed() > Duration::from_millis(250) {
+                if self.stale || self.marked.elapsed() > Duration::from_millis(250) {
                     let _ = self.mark();
                 }
                 let new = self.caret.lock().ok().and_then(|c| *c);
@@ -1319,7 +1343,18 @@ impl Screen {
                 "list hidden".into()
             },
             self.marker.spot.map_or_else(
-                || "marker hidden".into(),
+                || {
+                    let why = if self.settings.marker().is_none() {
+                        "marker is off"
+                    } else if self.off {
+                        "lipika is off"
+                    } else if self.current.or(self.plain()).is_none() {
+                        "own keyboard"
+                    } else {
+                        "full screen"
+                    };
+                    format!("marker hidden {why}")
+                },
                 |s| format!("marker {} {} {} {}", s.x, s.y, s.width, s.height),
             ),
         ]

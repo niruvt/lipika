@@ -850,20 +850,11 @@ def drawing(d, spot, name):
     return sum(row.count("#") for row in rows)
 
 
-def plugin_spot(d, window=None):
-    for w in (window or d.screen().root).query_tree().children:
-        try:
-            said = f"{w.get_wm_class()} {w.get_wm_name()}".lower()
-            g = w.get_geometry()
-            if "xkb" in said and g.width > 8 and w.get_attributes().map_state == X.IsViewable:
-                at = d.screen().root.translate_coords(w, 0, 0)
-                return (at.x, at.y, g.width, g.height)
-            below = plugin_spot(d, w)
-        except Exception:
-            continue
-        if below:
-            return below
-    return None
+def plugin_spot():
+    tree = subprocess.run(["xwininfo", "-root", "-tree"], capture_output=True, text=True).stdout
+    all_of = re.findall(r'"wrapper-2.0": \("wrapper-2.0".*?(\d+)x(\d+)\+-?\d+\+-?\d+ +\+(\d+)\+(\d+)', tree)
+    shown = [(int(x), int(y), int(w), int(h)) for w, h, x, y in all_of if int(w) > 12 and int(h) > 12]
+    return max(shown, default=None)
 
 
 def beside_plugin(keys):
@@ -883,7 +874,7 @@ def beside_plugin(keys):
     subprocess.run([*ask, "-n", "-p", "/plugins/plugin-99", "-t", "string", "-s", "xkb"], check=True)
     subprocess.run([*ask, "-p", "/panels/panel-1/plugin-ids", "-a", *[a for i in [*ids, "99"] for a in ("-t", "int", "-s", i)]], check=True)
     process = start("xfce4-panel", wait=6)
-    spot = plugin_spot(d)
+    spot = plugin_spot()
     report("xfce", "the keyboard plugin is in the panel", spot is not None, True)
     if not spot:
         tree = subprocess.run(["xwininfo", "-root", "-tree"], capture_output=True, text=True).stdout.split("\n")
@@ -906,6 +897,7 @@ def beside_plugin(keys):
     first = start("/usr/bin/python3", "-c", GTK, path)
     second = start("/usr/bin/python3", "-c", GTK, path + "2")
     time.sleep(1)
+    report("xfce", "lipika stays on when the program changes", lipika("status"), "marathi")
     report("xfce", "it is still seen after windows opened", drawing(d, now, "marker after two windows") > 40, True)
     write(keys, "महारा")
     time.sleep(1)
@@ -913,6 +905,7 @@ def beside_plugin(keys):
     second.kill()
     time.sleep(1.5)
     report("xfce", "it is still seen after a window closed", drawing(d, now, "marker after closing") > 40, True)
+    report("xfce", "lipika is still on back in the first program", lipika("status"), "marathi")
     first.kill()
     lipika("marker", "hc,b")
     lipika("stop")

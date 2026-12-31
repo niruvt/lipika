@@ -633,3 +633,9 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - User: pen and name disappear when lipika is off, and also on the user's own keyboard.
 - The background is the commonest colour in the three pixels on both sides; the writing is black or white. It hides while the active window is full screen.
 - The tray item and the setting `panel` are gone.
+
+## Xfce's keyboard plugin and the marker (31 Dec 2026)
+
+- Xfce's keyboard plugin keeps a layout for each program unless told otherwise. It locks the first group for every new program, and can't return to lipika's, which it doesn't know. So lipika was off after each change to a new program, without a word. Now a group change within 400 ms after the active window changed is taken for such a program's doing, and lipika locks its own again.
+- The marker is a shaped window, so that compositors draw no shadow, whose grey it took for the panel's. It goes back on top when other windows are reordered.
+- The Xfce tests now run with the compositor and the keyboard plugin, as on Xubuntu.
