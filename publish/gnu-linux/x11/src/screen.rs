@@ -1018,6 +1018,7 @@ impl Screen {
         if self.settings.on("cursor") {
             self.caret = caret::watch(true, self.waker());
         }
+        self.enter_window()?;
         self.announce();
         self.mark_later(&[1000, 2000, 5000]);
         println!("lipika is ready");
@@ -1160,6 +1161,27 @@ impl Screen {
         Ok(found)
     }
 
+    fn enter_window(&mut self) -> Res<()> {
+        let active = self.active_window().unwrap_or(NONE);
+        if active == self.active {
+            return Ok(());
+        }
+        self.active = active;
+        self.entered = Instant::now();
+        self.forget();
+        self.class = self.class_here().unwrap_or_default();
+        self.pause = self.class.contains("office");
+        self.unit = self.unit_here();
+        if active != NONE && active != self.root {
+            let mask = ChangeWindowAttributesAux::new().event_mask(EventMask::PROPERTY_CHANGE);
+            self.conn
+                .change_window_attributes(active, &mask)?
+                .ignore_error();
+        }
+        self.mark_later(&[300]);
+        Ok(())
+    }
+
     fn restacked(&mut self) {
         if !self.stale && self.marker.spot.is_some() {
             self.stale = true;
@@ -1292,25 +1314,7 @@ impl Screen {
                     self.forget();
                 }
             }
-            Event::PropertyNotify(e) if e.atom == self.active_atom => {
-                let active = self.active_window().unwrap_or(NONE);
-                if active != self.active {
-                    self.active = active;
-                    self.entered = Instant::now();
-                    self.forget();
-                    self.class = self.class_here().unwrap_or_default();
-                    self.pause = self.class.contains("office");
-                    self.unit = self.unit_here();
-                    if active != NONE && active != self.root {
-                        let mask =
-                            ChangeWindowAttributesAux::new().event_mask(EventMask::PROPERTY_CHANGE);
-                        self.conn
-                            .change_window_attributes(active, &mask)?
-                            .ignore_error();
-                    }
-                    self.mark_later(&[300]);
-                }
-            }
+            Event::PropertyNotify(e) if e.atom == self.active_atom => self.enter_window()?,
             Event::PropertyNotify(e) if e.atom == self.state_atom => self.mark_later(&[300]),
             Event::ConfigureNotify(e) if !e.override_redirect => self.restacked(),
             Event::MapNotify(e) if !e.override_redirect => self.restacked(),

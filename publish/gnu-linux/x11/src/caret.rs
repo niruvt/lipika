@@ -303,42 +303,6 @@ impl Bus {
         }
     }
 
-    fn send(
-        &mut self,
-        to: &str,
-        path: &str,
-        interface: &str,
-        member: &str,
-        values: &[Value],
-    ) -> Option<u32> {
-        self.serial += 1;
-        let fields = [
-            (1, 'o', path),
-            (2, 's', interface),
-            (3, 's', member),
-            (6, 's', to),
-        ];
-        self.stream
-            .write_all(&encode(self.serial, &fields, values))
-            .ok()?;
-        Some(self.serial)
-    }
-
-    fn greet(&mut self) -> Option<()> {
-        let accessible = "org.a11y.atspi.Accessible";
-        let said = self.call(
-            "org.a11y.atspi.Registry",
-            "/org/a11y/atspi/accessible/root",
-            accessible,
-            "GetChildren",
-            &[],
-        )?;
-        for (name, path) in programs(&said.body)? {
-            self.send(&name, &path, accessible, "GetRole", &[])?;
-        }
-        Some(())
-    }
-
     fn call(
         &mut self,
         to: &str,
@@ -347,7 +311,17 @@ impl Bus {
         member: &str,
         values: &[Value],
     ) -> Option<Message> {
-        let serial = self.send(to, path, interface, member, values)?;
+        self.serial += 1;
+        let serial = self.serial;
+        let fields = [
+            (1, 'o', path),
+            (2, 's', interface),
+            (3, 's', member),
+            (6, 's', to),
+        ];
+        self.stream
+            .write_all(&encode(serial, &fields, values))
+            .ok()?;
         let end = Instant::now() + PATIENCE;
         while Instant::now() < end {
             let message = self.next().ok()??;
@@ -369,19 +343,6 @@ impl Bus {
         };
         Some([r.int()?, r.int()?, r.int()?, r.int()?])
     }
-}
-
-fn programs(body: &[u8]) -> Option<Vec<(String, String)>> {
-    let mut r = Reader { bytes: body, at: 0 };
-    let size = usize::try_from(r.number()?).ok()?;
-    r.align(8);
-    let end = r.at + size;
-    let mut found = Vec::new();
-    while r.at < end {
-        r.align(8);
-        found.push((r.text()?, r.text()?));
-    }
-    Some(found)
 }
 
 struct Ask(&'static str, Vec<Value<'static>>);
@@ -435,7 +396,6 @@ fn connect(wanted: bool) -> Option<Bus> {
             &[Value::Text(&rule)],
         )?;
     }
-    bus.greet();
     Some(bus)
 }
 
@@ -621,16 +581,6 @@ mod tests {
         put(&mut out, Value::Text("a"));
         put(&mut out, Value::Yes(true));
         assert_eq!(out, [1, 0, 0, 0, b'a', 0, 1, b'b', 0, 0, 0, 0, 1, 0, 0, 0]);
-    }
-
-    #[test]
-    fn programs_are_read_from_a_list() {
-        assert_eq!(programs(&[0; 8]), Some(Vec::new()));
-        let one = [
-            19, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, b':', b'1', b'.', b'2', 0, 0, 0, 0, 2, 0, 0, 0,
-            b'/', b'a', 0,
-        ];
-        assert_eq!(programs(&one), Some(vec![(":1.2".into(), "/a".into())]));
     }
 
     #[test]

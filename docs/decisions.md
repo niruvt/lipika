@@ -645,4 +645,4 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 
 - User: the first row of the list is pale blue while no word is taken: it is the one that Caps + Tab takes. Full blue stays for the word that is in the text now. The arrows stay as they are. Grey text after the cursor was considered and left out: vowel signs and conjuncts don't split, the program's font isn't known, and few programs tell the place exactly.
 - User: Caps + Space changes the language while Caps is still down. lipika waits only for the space key to come up.
-- Programs that use at-spi2-atk (GTK 3, Firefox) stop telling the cursor's place when the last listener leaves, and start again only when they are sent a message, not when a listener registers. After `lipika reinstall`, open programs therefore had no cursor, and the list went to its fixed place. lipika now greets every open program when it starts.
+- lipika looks up the active window when it starts. Before, it waited for a change of windows, and until then it dropped the cursor's place that the program told, so the list went to its fixed place after `lipika reinstall`.
