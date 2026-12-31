@@ -197,6 +197,7 @@ fn dump(display: &str) -> Res<String> {
 fn upload(display: &str, map: &str) -> Res<()> {
     let mut child = Command::new("xkbcomp")
         .args(["-w", "0", "-", display])
+        .env("XLIBBUFFERSIZE", "262144")
         .stdin(Stdio::piped())
         .stdout(Stdio::null())
         .stderr(Stdio::piped())

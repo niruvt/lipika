@@ -586,3 +586,4 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - User: the list stands at the cursor, or else at one of nine points of the screen (`l`, `hc`, `r` with `t`, `vc`, `b`), pushed by some pixels. The last click no longer counts. `lipika.el` tells the place of point, since Emacs does not report it to AT-SPI.
 - With three layouts of the user's own, X11's four groups are full. The typing characters then live in the language's own group, chosen by Mod5 with Lock and Mod2. Before, a pick waited there until the keys were up.
 - User: a push names the tests it needs; the full run is for significant changes to the typing.
+- libX11 writes a table's actions into a buffer of 16 KB without checking its size, and `xkbcomp` crashes if they need more. lipika runs it with `XLIBBUFFERSIZE` set to 256 KB.

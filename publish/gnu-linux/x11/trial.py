@@ -466,27 +466,8 @@ def gtk_smart(keys):
     time.sleep(0.5)
 
 
-def variants(path):
-    text = read(path)
-    tries = {
-        "whole": text,
-        "no names over 8": re.sub(r"\n *level_name\[\d+\][^\n]*", "", text),
-        "no preserve": re.sub(r"\n *preserve\[[^\n]*", "", text),
-        "no actions": re.sub(r",\n *actions\[Group4\]=[^\n]*", "", text),
-        "no names, no preserve": re.sub(r"\n *(preserve\[|level_name\[\d)[^\n]*", "", text),
-    }
-    for name, one in tries.items():
-        with open(path + ".xkb", "w", encoding="utf-8") as f:
-            f.write(one)
-        done = subprocess.run(["xkbcomp", "-w", "1", "-xkm", path + ".xkb", path + ".xkm"], capture_output=True, text=True)
-        live = subprocess.run(["xkbcomp", "-w", "1", path + ".xkb", os.environ["DISPLAY"]], capture_output=True, text=True)
-        found.append(f"-- xkbcomp, {name}: file {done.returncode}, screen {live.returncode}, {(done.stderr or live.stderr)[-200:]!r}")
-        print(found[-1], flush=True)
-
-
 def layouts(keys):
     subprocess.run(["setxkbmap", "-layout", "us,de,fr"], check=True)
-    os.environ["LIPIKA_MAP"] = os.path.join(WORK, "map")
     before = map_now()
     running = begin()
     path = os.path.join(WORK, "layouts")
@@ -958,7 +939,6 @@ def main():
             layouts(keys)
         except Exception as e:
             report("with three layouts", "started", repr(e), "")
-            variants(os.path.join(WORK, "map"))
     if REAL or XFCE or ONLY:
         finish()
     for option in ("", "ctrl:nocaps", "caps:escape", "grp:alt_caps_toggle"):
