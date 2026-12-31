@@ -39,6 +39,7 @@ use std::{env, fs, thread};
 
 const PASSWORD: u32 = 40;
 const TERMINAL: u32 = 60;
+const FIELDS: [u32; 4] = [PASSWORD, TERMINAL, 61, 79];
 const PATIENCE: Duration = Duration::from_millis(400);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -49,6 +50,8 @@ pub struct Caret {
     pub placed: bool,
     pub password: bool,
     pub terminal: bool,
+    pub role: u32,
+    pub count: u64,
 }
 
 pub type Shared = Arc<Mutex<Option<Caret>>>;
@@ -423,6 +426,7 @@ fn look(bus: &mut Bus, roles: &mut HashMap<(String, String), u32>, m: &Message) 
     let mut caret = Caret {
         password: role == PASSWORD,
         terminal: role == TERMINAL,
+        role,
         ..Caret::default()
     };
     let text = "org.a11y.atspi.Text";
@@ -474,7 +478,7 @@ fn look(bus: &mut Bus, roles: &mut HashMap<(String, String), u32>, m: &Message) 
             caret.placed = true;
         }
     }
-    if !caret.placed {
+    if !caret.placed && FIELDS.contains(&role) {
         let whole = Ask("GetExtents", vec![Value::Number(0)]);
         if let Some([x, y, _, h]) = bus
             .numbers(to, path, "org.a11y.atspi.Component", &whole)
@@ -519,7 +523,8 @@ fn follow(bus: &mut Bus, shared: &Shared, wake: &impl Fn()) {
         }
         if let Some(caret) = look(bus, &mut roles, &last) {
             if let Ok(mut now) = shared.lock() {
-                *now = Some(caret);
+                let count = now.map_or(0, |c| c.count) + 1;
+                *now = Some(Caret { count, ..caret });
             }
             wake();
         }

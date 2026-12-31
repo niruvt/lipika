@@ -466,8 +466,27 @@ def gtk_smart(keys):
     time.sleep(0.5)
 
 
+def variants(path):
+    text = read(path)
+    tries = {
+        "whole": text,
+        "no names over 8": re.sub(r"\n *level_name\[\d+\][^\n]*", "", text),
+        "no preserve": re.sub(r"\n *preserve\[[^\n]*", "", text),
+        "no actions": re.sub(r",\n *actions\[Group4\]=[^\n]*", "", text),
+        "no names, no preserve": re.sub(r"\n *(preserve\[|level_name\[\d)[^\n]*", "", text),
+    }
+    for name, one in tries.items():
+        with open(path + ".xkb", "w", encoding="utf-8") as f:
+            f.write(one)
+        done = subprocess.run(["xkbcomp", "-w", "1", "-xkm", path + ".xkb", path + ".xkm"], capture_output=True, text=True)
+        live = subprocess.run(["xkbcomp", "-w", "1", path + ".xkb", os.environ["DISPLAY"]], capture_output=True, text=True)
+        found.append(f"-- xkbcomp, {name}: file {done.returncode}, screen {live.returncode}, {(done.stderr or live.stderr)[-200:]!r}")
+        print(found[-1], flush=True)
+
+
 def layouts(keys):
     subprocess.run(["setxkbmap", "-layout", "us,de,fr"], check=True)
+    os.environ["LIPIKA_MAP"] = os.path.join(WORK, "map")
     before = map_now()
     running = begin()
     path = os.path.join(WORK, "layouts")
@@ -513,7 +532,7 @@ def smart(keys, app, path, near=True):
     found.append(f"-- {app}: cursor {where.get('cursor')}, list {where.get('list')}")
     print(found[-1], flush=True)
     cursor, place = where["cursor"], where["list"]
-    close = len(cursor) == 3 and len(place) == 2 and abs(int(place[0]) - int(cursor[0])) < 60
+    close = len(cursor) == 5 and len(place) == 2 and abs(int(place[0]) - int(cursor[0])) < 60
     if near:
         report(app, "the list stands at the cursor", close, True)
     held(keys, True)
@@ -664,6 +683,7 @@ def switches(keys):
     keys.tap(LETTERS["t"], CTRL, CAPS)
     time.sleep(0.4)
     report("keys", "Ctrl + Caps + T removes a stray space", read(path).split("\n")[-1], "क क")
+    keys.tap(ENTER)
     lipika("set", "cursor", "off")
     places = []
     for place in ("l+10,t+20", "r,b", "hc,vc"):
@@ -674,7 +694,7 @@ def switches(keys):
         places.append(tuple(int(n) for n in where["list"]) if where["list"] != ["hidden"] else (0, 0))
         keys.tap(ENTER)
     first, corner, middle = places
-    report("commands", "the list stands where it is put", (first == (10, 20), corner[0] > 1000, corner[1] > 500, 500 < middle[0] < 640, 250 < middle[1] < 400), (True,) * 5)
+    report("commands", f"the list stands where it is put {places}", (first == (10, 20), corner[0] > 1000, corner[1] > 500, 500 < middle[0] < 640, 250 < middle[1] < 400), (True,) * 5)
     lipika("set", "place", "r-20,b-60")
     lipika("set", "cursor", "on")
     said = [lipika("set", "words", "3"), lipika("set", "words", "12").startswith("error"), lipika("settings").split("\n")[0]]
@@ -938,6 +958,7 @@ def main():
             layouts(keys)
         except Exception as e:
             report("with three layouts", "started", repr(e), "")
+            variants(os.path.join(WORK, "map"))
     if REAL or XFCE or ONLY:
         finish()
     for option in ("", "ctrl:nocaps", "caps:escape", "grp:alt_caps_toggle"):

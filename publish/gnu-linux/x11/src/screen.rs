@@ -147,6 +147,7 @@ pub struct Screen {
     told: Option<(String, bool)>,
     watchers: Vec<Answer>,
     caret: caret::Shared,
+    heard: Option<(Window, caret::Caret)>,
     said: Option<(Window, Option<caret::Caret>, Kind)>,
     corner: (i32, i32),
     empty: Option<u8>,
@@ -207,7 +208,7 @@ fn upload(display: &str, map: &str) -> Res<()> {
     let out = child.wait_with_output()?;
     if !out.status.success() {
         let text = String::from_utf8_lossy(&out.stderr).into_owned();
-        return Err(format!("xkbcomp refused the keyboard map: {text}").into());
+        return Err(format!("xkbcomp refused the keyboard map: {}: {text}", out.status).into());
     }
     Ok(())
 }
@@ -383,6 +384,7 @@ impl Screen {
             told: None,
             watchers: Vec::new(),
             caret: caret::Shared::default(),
+            heard: None,
             said: None,
             corner: (0, 0),
             empty: None,
@@ -1005,6 +1007,12 @@ impl Screen {
                 self.show(shown)?;
             }
             Event::ClientMessage(e) if e.type_ == self.wake_atom => {
+                let new = self.caret.lock().ok().and_then(|c| *c);
+                if let Some(new) = new {
+                    if self.heard.is_none_or(|(_, old)| old.count != new.count) {
+                        self.heard = Some((self.active_window().unwrap_or(NONE), new));
+                    }
+                }
                 if self.visible {
                     let shown = self.shown.clone();
                     self.show(shown)?;
@@ -1081,7 +1089,7 @@ impl Screen {
             format!("erases by {:?}", self.unit_here()).to_lowercase(),
             self.here().filter(|c| c.placed).map_or_else(
                 || "cursor unknown".into(),
-                |c| format!("cursor {} {} {}", c.x, c.top, c.bottom),
+                |c| format!("cursor {} {} {} role {}", c.x, c.top, c.bottom, c.role),
             ),
             if self.visible {
                 format!("list {} {}", self.corner.0, self.corner.1)
@@ -1210,7 +1218,9 @@ impl Screen {
                 return caret;
             }
         }
-        self.caret.lock().ok().and_then(|c| *c)
+        self.heard
+            .filter(|(window, _)| *window == self.active)
+            .map(|(_, caret)| caret)
     }
 
     fn write(&mut self, text: &str, straight: bool) {
