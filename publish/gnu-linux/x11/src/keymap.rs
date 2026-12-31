@@ -297,14 +297,13 @@ fn held(plan: &Plan) -> u16 {
     SHIFT | CONTROL | plan.alt | plan.superkey | plan.third
 }
 
-fn types(plan: &Plan) -> String {
+fn letters(plan: &Plan, name: &str, numbers: bool) -> String {
     let mut out = String::new();
     let shortcuts = [CONTROL, plan.alt, plan.superkey];
-    let all = shortcuts.iter().fold(SHIFT | plan.third, |a, b| a | b);
     let _ = writeln!(
         out,
-        "    type \"LIPIKA\" {{\n        modifiers= {};",
-        mask(all)
+        "    type \"{name}\" {{\n        modifiers= {};",
+        mask(held(plan))
     );
     let mut map = |mods: u16, level: u8, kept: u16| {
         let _ = writeln!(out, "        map[{}]= Level{level};", mask(mods));
@@ -323,13 +322,21 @@ fn types(plan: &Plan) -> String {
         map(held | SHIFT, 6, held);
     }
     for alt in [0, plan.alt] {
-        map(CONTROL | plan.third | alt, 7, 0);
+        if alt != 0 || !numbers {
+            map(CONTROL | plan.third | alt, 7, 0);
+        }
         map(CONTROL | plan.third | alt | SHIFT, 8, 0);
     }
     for level in 1..=8 {
         let _ = writeln!(out, "        level_name[Level{level}]= \"L{level}\";");
     }
     out.push_str("    };\n");
+    out
+}
+
+fn types(plan: &Plan) -> String {
+    let mut out = letters(plan, "LIPIKA", false);
+    out.push_str(&letters(plan, "LIPIKA_NUMBER", true));
     let _ = writeln!(
         out,
         "    type \"LIPIKA_PAIR\" {{\n        modifiers= Control;\n        map[Control]= Level2;\n        level_name[Level1]= \"L1\";\n        level_name[Level2]= \"L2\";\n    }};"
@@ -410,9 +417,14 @@ fn symbols(plan: &Plan) -> String {
                 "NoAction()".into()
             });
         }
+        let kind = if ("AE01"..="AE09").contains(&key.name.as_str()) {
+            "LIPIKA_NUMBER"
+        } else {
+            "LIPIKA"
+        };
         let _ = writeln!(
             out,
-            "    override key <{}> {{\n        type[Group{g}]= \"LIPIKA\",\n        symbols[Group{g}]= [ {} ],\n        actions[Group{g}]= [ {} ]\n    }};",
+            "    override key <{}> {{\n        type[Group{g}]= \"{kind}\",\n        symbols[Group{g}]= [ {} ],\n        actions[Group{g}]= [ {} ]\n    }};",
             key.name,
             syms.join(", "),
             actions.join(", ")

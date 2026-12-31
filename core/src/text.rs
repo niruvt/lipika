@@ -37,7 +37,7 @@ use icu_locale_core::langid;
 
 use icu_properties::props::GeneralCategory;
 use icu_properties::props::IndicSyllabicCategory as Insc;
-use icu_properties::props::{DefaultIgnorableCodePoint, LineBreak, Script};
+use icu_properties::props::{DefaultIgnorableCodePoint, LineBreak, Script, SentenceBreak};
 
 use icu_properties::{CodePointMapData, CodePointSetData};
 
@@ -232,6 +232,15 @@ pub fn attaches_to_previous(text: &str) -> bool {
         LineBreak::CL | LineBreak::CP | LineBreak::EX | LineBreak::IS
     ) || (class == LineBreak::QU && category == GeneralCategory::FinalPunctuation);
     mark || closing
+}
+
+pub fn ends_sentence(text: &str) -> bool {
+    text.chars().next().is_some_and(|c| {
+        matches!(
+            CodePointMapData::<SentenceBreak>::new().get(c),
+            SentenceBreak::STerm | SentenceBreak::ATerm
+        )
+    })
 }
 
 pub fn ends_word(text: &str) -> bool {

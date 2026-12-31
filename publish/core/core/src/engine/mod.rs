@@ -818,7 +818,10 @@ impl Engine {
         {
             if let Some(at) = actions.iter().position(|a| matches!(a, Action::Commit(_))) {
                 if let Action::Commit(text) = &actions[at] {
-                    if text::attaches_to_previous(text) || text.starts_with('\n') {
+                    if text::attaches_to_previous(text)
+                        || text::ends_sentence(text)
+                        || text.starts_with('\n')
+                    {
                         actions.insert(at, Action::DeleteBefore(" ".to_string()));
                     }
                 }

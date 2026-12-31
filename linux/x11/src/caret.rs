@@ -87,7 +87,9 @@ fn put_text(out: &mut Vec<u8>, text: &str) {
 }
 
 fn put(out: &mut Vec<u8>, value: Value) {
-    pad(out, 4);
+    if !matches!(value, Value::Yes(_)) {
+        pad(out, 4);
+    }
     match value {
         Value::Text(t) => put_text(out, t),
         Value::Int(i) => out.extend(i.to_le_bytes()),
@@ -539,6 +541,14 @@ pub fn watch(enable: bool, wake: impl Fn() + Send + 'static) -> Shared {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_variant_starts_without_padding() {
+        let mut out = Vec::new();
+        put(&mut out, Value::Text("a"));
+        put(&mut out, Value::Yes(true));
+        assert_eq!(out, [1, 0, 0, 0, b'a', 0, 1, b'b', 0, 0, 0, 0, 1, 0, 0, 0]);
+    }
 
     #[test]
     fn a_message_survives_the_wire() {

@@ -547,7 +547,7 @@ def commands(keys):
         first = lipika("words").split("\n")[0]
         keys.tap(code, CTRL, CAPS)
         time.sleep(0.6)
-        report("keys", f"Ctrl + Caps + {name}", read(path).split("\n")[-1], first)
+        report("keys", f"Ctrl + Caps + {name}", read(path).split("\n")[-1], first + " ")
         keys.tap(ENTER)
     write(keys, "नमस्ते")
     time.sleep(0.4)
