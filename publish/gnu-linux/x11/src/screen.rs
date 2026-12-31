@@ -1293,12 +1293,14 @@ impl Screen {
     fn press_enter(&mut self) -> Res<String> {
         self.take_enter(false)?;
         let text = self.typed.text().trim_end_matches(' ').to_string();
-        self.put(&text)?;
         let code = self.trigger;
-        self.wait_until_up(&[code], Duration::from_millis(600))?;
-        self.tap(code)?;
-        self.sync()?;
-        self.forget();
+        if !self.write_through(&text, Some(code))? {
+            self.correct(&text)?;
+            self.wait_until_up(&[code], Duration::from_millis(600))?;
+            self.tap(code)?;
+            self.sync()?;
+        }
+        self.dirty = true;
         Ok(String::new())
     }
 
@@ -1321,14 +1323,14 @@ impl Screen {
     }
 
     fn put(&mut self, new: &str) -> Res<String> {
-        if self.write_through(new)? {
+        if self.write_through(new, None)? {
             Ok(new.to_string())
         } else {
             self.correct(new)
         }
     }
 
-    fn write_through(&mut self, new: &str) -> Res<bool> {
+    fn write_through(&mut self, new: &str, last: Option<u8>) -> Res<bool> {
         self.unit = self.unit_here();
         let plan = change(self.typed.text(), new, self.unit);
         let mut steps = Vec::new();
@@ -1351,13 +1353,20 @@ impl Screen {
             self.tap(eraser)?;
         }
         let mut waiting = Vec::new();
-        if self.pause && plan.erase > 0 {
+        if self.pause && plan.erase > 0 || last.is_some() {
             self.hold_all()?;
-            sleep(PAUSE);
+            if self.pause {
+                sleep(PAUSE);
+            }
+            if let Some(code) = last {
+                self.wait_until_up(&[code], Duration::from_millis(600))?;
+            }
             self.sync()?;
             while let Some(event) = self.conn.poll_for_event()? {
                 match event {
-                    Event::KeyPress(e) if !self.modifiers.contains(&e.detail) => {
+                    Event::KeyPress(e)
+                        if !self.modifiers.contains(&e.detail) && last != Some(e.detail) =>
+                    {
                         waiting.push(e.detail);
                     }
                     Event::XinputRawKeyPress(_) if self.skip == 0 => {}
@@ -1381,7 +1390,13 @@ impl Screen {
         if now.is_some() {
             self.set_state(group, Some(locked))?;
         }
-        self.typed.set(new);
+        if let Some(code) = last {
+            self.skip += 1;
+            self.tap(code)?;
+            self.typed.clear();
+        } else {
+            self.typed.set(new);
+        }
         self.sync()?;
         for code in waiting {
             self.tap(code)?;
