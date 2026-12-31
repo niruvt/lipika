@@ -145,12 +145,8 @@ def title(d):
 
 
 def list_shown(d):
-    for w in d.screen().root.query_tree().children:
-        a = w.get_attributes()
-        g = w.get_geometry()
-        if a.override_redirect and a.map_state == X.IsViewable and 30 < g.width < 600 and 20 < g.height < 400:
-            return True
-    return False
+    where = dict((l.split()[0], l.split()[1:]) for l in lipika("window").split("\n"))
+    return where["list"] != ["hidden"]
 
 
 def agree(keys, text, then=0.8):
