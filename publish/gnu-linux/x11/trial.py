@@ -1207,6 +1207,62 @@ def firefox(keys):
     time.sleep(1)
 
 
+PLACES = """<meta charset=utf-8><title>x</title><style>*{font:20px sans-serif}textarea,input,div{display:block;width:600px;margin:20px;border:1px solid;padding:3px}#m{position:absolute;visibility:hidden;white-space:pre;width:auto;margin:0;border:0;padding:0}</style>
+<textarea id=a></textarea><input id=b><div id=c contenteditable><p><br></p></div><div id=d contenteditable></div><span id=m></span><script>
+function tell(){let e=document.activeElement,x,y;
+if(e.value!==undefined){m.textContent=e.value.slice(0,e.selectionStart).split('\\n').pop();let r=e.getBoundingClientRect();x=r.left+4+m.getBoundingClientRect().width;y=r.top}
+else{let g=getSelection().getRangeAt(0),q=g.getClientRects(),r=q.length?q[q.length-1]:e.getBoundingClientRect();x=r.right;y=r.top;if(!q.length)x=r.left+4}
+document.title='at '+e.id+' '+Math.round(mozInnerScreenX+x)+' '+Math.round(mozInnerScreenY+y)+' '+(e.value??e.textContent)}
+document.addEventListener('selectionchange',()=>setTimeout(tell,60));document.addEventListener('input',()=>setTimeout(tell,60));
+document.addEventListener('focusin',()=>setTimeout(tell,60));onload=()=>a.focus()</script>"""
+
+
+def firefox_places(keys):
+    page = os.path.join(WORK, "places.html")
+    with open(page, "w", encoding="utf-8") as f:
+        f.write(PLACES)
+    profile = os.path.join(WORK, "places")
+    os.mkdir(profile)
+    with open(os.path.join(profile, "user.js"), "w", encoding="utf-8") as f:
+        for name in ("browser.aboutwelcome.enabled", "datareporting.policy.dataSubmissionEnabled", "browser.shell.checkDefaultBrowser", "browser.preonboarding.enabled"):
+            f.write(f'user_pref("{name}", false);\n')
+        f.write('user_pref("termsofuse.bypassNotification", true);\n')
+    process = start("firefox", "--no-remote", "--profile", profile, f"file://{page}", wait=5)
+    for _ in range(60):
+        if title(keys.d).startswith("at "):
+            break
+        time.sleep(1)
+    time.sleep(2)
+
+    def look_at(when):
+        lipika("language", "marathi")
+        for field in "abcd":
+            for step, text in (("a word", "महारा"), ("the next word", " महारा"), ("a new line", "\n")):
+                if text == "\n":
+                    if field == "b":
+                        continue
+                    keys.tap(ENTER)
+                    text = "महारा"
+                write(keys, text)
+                time.sleep(0.7)
+                where = dict((l.split()[0], l.split()[1:]) for l in lipika("window").split("\n"))
+                real = title(keys.d).split()[:4]
+                off = [int(where["list"][0]) - int(real[2])] if len(where["list"]) == 2 and len(real) == 4 else ["?"]
+                report("firefox", f"{when}, field {field}, {step}: cursor {where['cursor']} list {where['list']} really {real} off by {off}", abs(off[0]) < 25 if off != ["?"] else "?", True)
+            keys.tap(23)
+            time.sleep(0.6)
+
+    look_at("at first")
+    lipika("stop")
+    time.sleep(1.5)
+    begin()
+    keys.tap(71)
+    time.sleep(3)
+    look_at("after a restart")
+    process.kill()
+    time.sleep(1)
+
+
 def office(keys):
     path = os.path.join(WORK, "text.fodt")
     with open(path, "w", encoding="utf-8") as f:
@@ -1348,7 +1404,7 @@ def main():
     if XFCE:
         apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: marker(keys, "xfce4-panel"), apps[0], apps[3]]
     if ONLY:
-        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle, flips, signs, emacs_file, vim_file, marker)}
+        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle, flips, signs, emacs_file, vim_file, marker, firefox_places)}
         apps = [lambda f=named[n]: f(keys) for n in ONLY[0] if n in named]
     for app in apps:
         try:
