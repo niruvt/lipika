@@ -485,6 +485,86 @@ def tab_takes(keys):
     time.sleep(0.5)
 
 
+def cycle(keys):
+    up, down, left, right = 111, 116, 113, 114
+    path = os.path.join(WORK, "cycle")
+    process = start("/usr/bin/python3", "-c", GTK, path)
+    lipika("language", "marathi")
+    for shown in (True, False):
+        where = "with the list" if shown else "without the list"
+        lipika("suggestions", "on" if shown else "off")
+        write(keys, "महारा")
+        time.sleep(0.5)
+        lipika("suggestions", "on")
+        words = lipika("words").split("\n")
+        lipika("suggestions", "on" if shown else "off")
+        got = []
+        held(keys, True)
+        for code in (down, right, up, left, up, down):
+            keys.tap(code)
+            time.sleep(0.35)
+            got.append(read(path).split("\n")[-1])
+        seen_list = list_shown(keys.d)
+        held(keys, False)
+        report("gtk", f"arrows go round the words, {where}", got, [w + " " for w in (words[0], words[1], words[0], words[-1], words[-2], words[-1])])
+        report("gtk", f"arrows, {where}", seen_list, shown)
+        time.sleep(0.3)
+        texts = []
+        for letter in ("z", "y", "z", "z"):
+            keys.tap(LETTERS[letter], *LIP)
+            time.sleep(0.4)
+            texts.append(read(path).split("\n")[-1])
+        report("gtk", f"undo and redo, {where}", texts, ["महारा", words[-1] + " ", "महारा", "महारा"])
+        keys.tap(LETTERS["y"], *LIP)
+        time.sleep(0.4)
+        write(keys, "।")
+        time.sleep(0.4)
+        report("gtk", f"a sign after redo, {where}", read(path).split("\n")[-1], words[-1] + "।")
+        keys.tap(LETTERS["z"], *LIP)
+        time.sleep(0.4)
+        report("gtk", f"undo leaves other text alone, {where}", read(path).split("\n")[-1], words[-1] + "।")
+        keys.tap(ENTER)
+    lipika("suggestions", "off")
+    write(keys, "महारा")
+    time.sleep(0.5)
+    keys.tap(up, *LIP)
+    time.sleep(0.4)
+    report("gtk", "Up first takes the last word", read(path).split("\n")[-1], words[-1] + " ")
+    lipika("suggestions", "on")
+    process.kill()
+    time.sleep(0.5)
+
+
+def moved_letters(keys):
+    hidden = {}
+    listed = {}
+    for language in sorted(os.listdir(DATA)):
+        folder = os.path.join(DATA, language)
+        screens = os.path.join(folder, "imported/physical.toml")
+        if not os.path.exists(screens):
+            continue
+        with open(screens, "rb") as f:
+            rows = tomllib.load(f)["screen"].get("altgr", {}).get("rows", [])
+        used = {code for codes, row in zip(ROWS, rows) for code, text in zip(codes, row) if text}
+        hidden[language] = [c for c in "aestyz" if LETTERS[c] in used]
+        own = os.path.join(folder, "shortcuts.toml")
+        if os.path.exists(own):
+            with open(own, "rb") as f:
+                listed[language] = tomllib.load(f)["with_ctrl"]
+    report("packs", "every hidden letter is listed", {k: v for k, v in hidden.items() if v}, listed)
+    running = begin("tamil", "telugu", "english")
+    path = os.path.join(WORK, "moved")
+    process = start("/usr/bin/python3", "-c", GTK, path)
+    for language, letter in (("tamil", "y"), ("telugu", "z")):
+        lipika("language", language)
+        keys.tap(LETTERS[letter], CTRL, CAPS)
+        time.sleep(0.4)
+    report("packs", "Ctrl + Caps types the letters of Tamil and Telugu", read(path), "௷ౕ")
+    process.kill()
+    lipika("stop")
+    running.wait(10)
+
+
 def shell_smart(keys):
     path = os.path.join(WORK, "shell")
     process = start("xterm", "-u8", "-e", "bash", "--norc", "-c", f'while read -e x; do printf "%s\\n" "$x" >> {path}; done', wait=2)
@@ -1004,8 +1084,8 @@ def shortcuts(keys, option):
     running.wait(10)
 
 
-def begin():
-    running = subprocess.Popen([LIPIKA, "run", "marathi", "hindi", "english"], env=os.environ | {"LIPIKA_DATA": DATA})
+def begin(*languages):
+    running = subprocess.Popen([LIPIKA, "run", *(languages or ("marathi", "hindi", "english"))], env=os.environ | {"LIPIKA_DATA": DATA})
     for _ in range(100):
         if lipika("status") == "english":
             return running
@@ -1029,14 +1109,14 @@ def main():
         lambda: simple(keys, "bash", "xterm", "-u8", "-e", "bash", "--norc", "-c", 'while read -e x; do echo "$x" >> FILE; done'),
         lambda: emacs(keys),
         lambda: vim(keys),
-        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_smart(keys), lambda: vim_smart(keys), lambda: shell_smart(keys), lambda: quote_pairs(keys), lambda: tab_takes(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "i3bar", "-b", "bar-0"), lambda: vim_file(keys)]),
+        *([] if REAL else [lambda: chords(keys), lambda: emacs_file(keys), lambda: emacs_smart(keys), lambda: vim_smart(keys), lambda: shell_smart(keys), lambda: quote_pairs(keys), lambda: tab_takes(keys), lambda: cycle(keys), lambda: emacs_terminal(keys), lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "i3bar", "-b", "bar-0"), lambda: vim_file(keys)]),
         lambda: firefox(keys),
         lambda: office(keys),
     ]
     if XFCE:
         apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: panel(keys, "xfce4-panel"), apps[0], apps[3]]
     if ONLY:
-        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes)}
+        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle)}
         apps = [lambda f=named[n]: f(keys) for n in ONLY[0] if n in named]
     for app in apps:
         try:
@@ -1060,6 +1140,8 @@ def main():
                 report(option, "ran", repr(e), "")
         subprocess.run(["setxkbmap", "-layout", "us", "-option", ""], check=True)
         mode(CAPS)
+    if ONLY and "moved" in ONLY[0]:
+        moved_letters(keys)
     if ONLY and "layouts" in ONLY[0]:
         try:
             layouts(keys)
@@ -1071,6 +1153,7 @@ def main():
         shortcuts(keys, option)
     subprocess.run(["setxkbmap", "-layout", "us", "-option", ""], check=True)
     mode(CAPS)
+    moved_letters(keys)
     layouts(keys)
     finish()
 

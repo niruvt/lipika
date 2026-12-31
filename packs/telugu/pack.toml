@@ -31,7 +31,7 @@
 id = "telugu"
 name = "తెలుగు"
 sort = "तेलुगु"
-version = 15
+version = 16
 licence = "GPL-3.0-or-later"
 
 [[imported]]

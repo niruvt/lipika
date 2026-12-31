@@ -131,7 +131,7 @@ pub fn draw(rows: &Rows) -> Result<Picture, String> {
     const EDGE: i32 = 4;
     const SIDE: i32 = 8;
     const PLAIN: (f64, f64, f64) = (0.99, 0.985, 1.0);
-    const CHOSEN: (f64, f64, f64) = (0.86, 0.80, 0.96);
+    const CHOSEN: (f64, f64, f64) = (0.10, 0.42, 0.88);
     let lines: Vec<(String, (f64, f64, f64))> = rows
         .words
         .iter()
@@ -178,7 +178,12 @@ pub fn draw(rows: &Rows) -> Result<Picture, String> {
                 );
                 cr.fill().map_err(fail)?;
             }
-            cr.set_source_rgb(0.12, 0.11, 0.14);
+            let ink = if *back == PLAIN {
+                (0.12, 0.11, 0.14)
+            } else {
+                (1.0, 1.0, 1.0)
+            };
+            cr.set_source_rgb(ink.0, ink.1, ink.2);
             cr.move_to(f64::from(EDGE + SIDE), f64::from(y + 1));
             pangocairo::functions::show_layout(&cr, &lay(&cr, text));
             y += h + 2;

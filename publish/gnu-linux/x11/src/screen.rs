@@ -71,6 +71,7 @@ const PREVIOUS_GROUP: u32 = 0xfe0a;
 const LEVEL_FIVE: u32 = 0xfe11;
 const SPARE_MODIFIER: u16 = 32;
 const GAP: i32 = 6;
+const UNDO: usize = 50;
 const NEAR: i32 = 30;
 const PAUSE: Duration = Duration::from_millis(80);
 const LETTERS: [&str; 4] = ["emacs", "emacs-nox", "emacsclient", "cat"];
@@ -96,7 +97,14 @@ struct Choice {
     at: usize,
 }
 
+struct Taken {
+    before: String,
+    after: String,
+    at: usize,
+}
+
 struct Language {
+    with_ctrl: Vec<u8>,
     id: String,
     name: String,
     font: String,
@@ -145,6 +153,8 @@ pub struct Screen {
     pending: bool,
     correcting: bool,
     choice: Option<Choice>,
+    taken: Vec<Taken>,
+    undone: Vec<Taken>,
     enter: bool,
     settings: Settings,
     number: usize,
@@ -296,6 +306,7 @@ impl Screen {
             };
             let font = words::read(&at, "font").unwrap_or_default();
             languages.push(Language {
+                with_ctrl: words::with_ctrl(&at)?,
                 id: id.clone(),
                 name: info.name.clone(),
                 font: String::from_utf8_lossy(&font).trim().to_string(),
@@ -384,6 +395,8 @@ impl Screen {
             pending: false,
             correcting: false,
             choice: None,
+            taken: Vec::new(),
+            undone: Vec::new(),
             enter: false,
             settings: Settings::load(),
             number,
@@ -663,6 +676,16 @@ impl Screen {
             .get(language)
             .map(|l| l.keys.clone())
             .unwrap_or_default();
+        let moved = self.languages.get(language).map(|l| l.with_ctrl.clone());
+        let with_ctrl: Vec<String> = moved
+            .into_iter()
+            .flatten()
+            .filter_map(|key| {
+                let mut all = latin.iter();
+                all.find(|(_, syms)| syms[0] == u32::from(key))
+                    .map(|(name, _)| name.clone())
+            })
+            .collect();
         let mut keys = keymap::fill(&own, &latin);
         keys.retain(|k| self.codes.contains_key(&k.name));
         let room = [self.alt, self.superkey, self.third]
@@ -756,6 +779,7 @@ impl Screen {
                 group: usize::from(self.group) + 1,
                 slots: &slots,
                 apart,
+                with_ctrl: &with_ctrl,
                 caps,
                 solo,
                 lone,
@@ -847,7 +871,13 @@ impl Screen {
             wanted.extend([
                 (self.code_of(SPACE), plain, Order::Next),
                 (self.code_of(BACKSPACE), plain, Order::Erase),
-                (self.codes.get("TAB").copied(), plain, Order::Pick(0)),
+                (self.codes.get("TAB").copied(), plain, Order::First),
+                (self.codes.get("DOWN").copied(), plain, Order::Step(1)),
+                (self.codes.get("RGHT").copied(), plain, Order::Step(1)),
+                (self.codes.get("UP").copied(), plain, Order::Step(-1)),
+                (self.codes.get("LEFT").copied(), plain, Order::Step(-1)),
+                (letter(b'z'), plain, Order::Undo),
+                (letter(b'y'), plain, Order::Redo),
                 (letter(b'e'), plain, Order::English),
                 (letter(b'a'), plain, Order::Agree),
                 (letter(b't'), plain, Order::Tidy),
@@ -864,6 +894,13 @@ impl Screen {
             }
             if solo && plain == both {
                 wanted.extend((0..9u8).map(|i| (letter(b'1' + i), plain, Order::Third)));
+                let moved = self.languages.get(self.last).map(|l| &l.with_ctrl);
+                wanted.extend(
+                    moved
+                        .into_iter()
+                        .flatten()
+                        .map(|key| (letter(*key), plain, Order::Third)),
+                );
             } else {
                 wanted.extend(
                     self.numbers_at()
@@ -1039,6 +1076,7 @@ impl Screen {
             group: usize::from(self.group) + 1,
             slots: &keymap::Slots::new(),
             apart: self.group < 3,
+            with_ctrl: &[],
             caps: None,
             solo: false,
             lone: None,
@@ -1112,7 +1150,9 @@ impl Screen {
                 if let Some(order) = self.orders.get(&(e.detail, mods)).cloned() {
                     self.trigger = e.detail;
                     let said = match order {
-                        Order::Pick(i) if mods & self.third != 0 => self.pick(i, true),
+                        Order::Pick(i) if mods & self.third != 0 => self.pick(i, true, false),
+                        Order::First => self.pick(0, true, true),
+                        Order::Step(by) => self.step(by),
                         _ => self.obey(&order),
                     };
                     if let Err(e) = said {
@@ -1331,7 +1371,7 @@ impl Screen {
     }
 
     fn secret(&self) -> bool {
-        self.kind() == Kind::Command || self.here().is_some_and(|c| c.password)
+        self.kind() == Kind::Command
     }
 
     fn kind(&self) -> Kind {
@@ -1411,10 +1451,15 @@ impl Screen {
         self.dirty = false;
         self.settle()?;
         let text = self.typed.text().to_string();
+        let wanted = self.suggesting();
         if let Some(choice) = &self.choice {
-            let rows = Rows {
-                words: choice.shown.clone(),
-                chosen: Some(choice.at),
+            let rows = if wanted || choice.offering || choice.items.is_some() {
+                Rows {
+                    words: choice.shown.clone(),
+                    chosen: Some(choice.at),
+                }
+            } else {
+                Rows::default()
             };
             return self.show(rows);
         }
@@ -1433,7 +1478,6 @@ impl Screen {
         let mut rows = Rows::default();
         let mut offering = false;
         if !self.secret() {
-            let wanted = self.suggesting();
             if let Some(l) = self.language() {
                 l.words.follow(&text);
                 offering = l.words.offering;
@@ -1632,7 +1676,60 @@ impl Screen {
         Ok(())
     }
 
-    fn pick(&mut self, i: usize, held: bool) -> Res<String> {
+    fn step(&mut self, by: i8) -> Res<String> {
+        if self.dirty {
+            self.refresh()?;
+        }
+        let (count, at) = if let Some(choice) = &self.choice {
+            (choice.shown.len(), Some(choice.at))
+        } else if let Some(menu) = &self.menu {
+            (menu.items.len(), None)
+        } else {
+            (self.language().map_or(0, |l| l.words.shown.len()), None)
+        };
+        if count == 0 {
+            return Ok(String::new());
+        }
+        let to = match (at, by > 0) {
+            (None, true) => 0,
+            (None, false) => count - 1,
+            (Some(at), true) => (at + 1) % count,
+            (Some(at), false) => (at + count - 1) % count,
+        };
+        self.pick(to, true, true)
+    }
+
+    fn undo(&mut self) -> Res<String> {
+        self.choice = None;
+        let text = self.typed.text().to_string();
+        let Some(last) = self.taken.pop_if(|t| t.after == text) else {
+            return Ok(String::new());
+        };
+        let said = self.put_held(&last.before)?;
+        self.undone.push(last);
+        self.dirty = true;
+        Ok(said)
+    }
+
+    fn redo(&mut self) -> Res<String> {
+        self.choice = None;
+        let text = self.typed.text().to_string();
+        let Some(next) = self.undone.pop_if(|t| t.before == text) else {
+            return Ok(String::new());
+        };
+        let new = self
+            .language()
+            .and_then(|l| l.words.again(&next.before, false, next.at))
+            .map(|t| kept(&t).to_string())
+            .filter(|t| *t == next.after)
+            .unwrap_or_else(|| next.after.clone());
+        let said = self.put_held(&new)?;
+        self.taken.push(next);
+        self.dirty = true;
+        Ok(said)
+    }
+
+    fn pick(&mut self, i: usize, held: bool, unseen: bool) -> Res<String> {
         if self.dirty {
             self.refresh()?;
         }
@@ -1653,6 +1750,15 @@ impl Screen {
                 return Err("there is no such word in the list".into());
             };
             let said = self.put_held(&new)?;
+            let word = choice.items.is_none() && !choice.offering;
+            if let Some(last) = self
+                .taken
+                .last_mut()
+                .filter(|t| word && t.before == choice.base)
+            {
+                last.after = kept(&new).to_string();
+                last.at = i;
+            }
             self.keep(Choice { at: i, ..choice })?;
             return Ok(said);
         }
@@ -1671,7 +1777,7 @@ impl Screen {
             let (shown, offering) = l.map_or((Vec::new(), false), |l| {
                 (l.words.shown.clone(), l.words.offering)
             });
-            if !wanted && !offering {
+            if !wanted && !offering && !unseen {
                 return Err("suggestions are off for this language".into());
             }
             (None, shown, offering)
@@ -1690,6 +1796,17 @@ impl Screen {
         } else {
             self.correct(&new)?
         };
+        if items.is_none() && !offering {
+            if self.taken.len() >= UNDO {
+                self.taken.remove(0);
+            }
+            self.undone.clear();
+            self.taken.push(Taken {
+                before: base.clone(),
+                after: kept(&new).to_string(),
+                at: i,
+            });
+        }
         if held {
             self.keep(Choice {
                 base,
@@ -2020,7 +2137,11 @@ impl Screen {
                 self.dirty = true;
                 Ok(String::new())
             }
-            Order::Pick(i) => self.pick(*i, false),
+            Order::Pick(i) => self.pick(*i, false, false),
+            Order::First => self.pick(0, false, true),
+            Order::Step(by) => self.step(*by),
+            Order::Undo => self.undo(),
+            Order::Redo => self.redo(),
             Order::Enter => self.press_enter(),
             Order::Tidy => {
                 let new = self.language().and_then(|l| l.words.tidy());

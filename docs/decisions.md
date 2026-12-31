@@ -609,3 +609,10 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 ## Caps + Tab (31 Dec 2026)
 
 - User: Caps + Tab takes the first word of the list. Caps + 1 stays.
+
+## Arrows, undo and letters that need Ctrl (31 Dec 2026)
+
+- User: Caps + Down or Right takes the next word, Up or Left the previous one, round both ends, also while the list is hidden (as Caps + Tab does). The chosen word is blue.
+- User: Caps + Z and Caps + Y undo and redo the taking of a word and nothing else. They never pass on Ctrl + Z or Ctrl + Y, which mean other things in terminals, Vim and Emacs. Where Caps is Ctrl, the other mode keeps both apart.
+- User: a letter hidden by a shortcut in one language only is named in that language's own file, `shortcuts.toml`: ௷ in Tamil (Y), ౕ in Telugu (Z). A test compares the files with the key tables. The common ones (1, 2, 4) stay in the program.
+- User: no special treatment of password fields. lipika offers and corrects there as anywhere; whoever types a password looks out for it.

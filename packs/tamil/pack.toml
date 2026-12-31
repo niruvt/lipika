@@ -31,7 +31,7 @@
 id = "tamil"
 name = "தமிழ்"
 sort = "तमिऴ्"
-version = 16
+version = 17
 licence = "GPL-3.0-or-later"
 
 [[imported]]

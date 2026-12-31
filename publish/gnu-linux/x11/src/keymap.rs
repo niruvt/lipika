@@ -222,6 +222,7 @@ pub struct Plan<'a> {
     pub group: usize,
     pub slots: &'a Slots,
     pub apart: bool,
+    pub with_ctrl: &'a [String],
     pub caps: Option<Caps>,
     pub solo: bool,
     pub lone: Option<(&'a str, u32)>,
@@ -468,7 +469,9 @@ fn symbols(plan: &Plan) -> String {
                 "NoAction()".into()
             });
         }
-        let kind = if ("AE01"..="AE09").contains(&key.name.as_str()) {
+        let kind = if ("AE01"..="AE09").contains(&key.name.as_str())
+            || plan.with_ctrl.contains(&key.name)
+        {
             "LIPIKA_NUMBER"
         } else if key.name == "AC11" {
             "LIPIKA_QUOTE"
@@ -630,6 +633,7 @@ mod tests {
                 group: 2,
                 slots: &slots(&keys),
                 apart: true,
+                with_ctrl: &[],
                 caps: caps("", [0xffe5, 0], 8),
                 solo: false,
                 lone: Some(("I156", 0xff1b)),

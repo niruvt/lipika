@@ -87,6 +87,9 @@ exec --no-startup-id ~/.local/bin/lipika run marathi hindi english
 | Caps + E | English, and back |
 | Caps + Space | The next language |
 | Caps + Tab | Take the first word |
+| Caps + ↓ or → | Take the next word. Keep Caps down and go on, round and round. |
+| Caps + ↑ or ← | The same, backwards. The first press takes the last word. |
+| Caps + Z, Caps + Y | Undo and redo the taking of a word, until you type on |
 | Caps + 1 to 9 | Take that word. Keep Caps down and press another number to take that one instead. |
 | Caps + A | Make the words agree. Press it twice to change them all. |
 | Caps + Backspace | Erase the last letter with its signs. After a conjunct, a list shows what can remain. |
@@ -95,10 +98,11 @@ exec --no-startup-id ~/.local/bin/lipika run marathi hindi english
 | Caps + T | Remove a stray space, such as one before a comma or a double one |
 | Caps + a key | The third level, in green on the map |
 | Ctrl + Caps + 1, 2, 4 | ZWJ, ZWNJ and ₹ |
+| Ctrl + Caps + Y in தமிழ் (Tamil), Z in తెలుగు (Telugu) | ௷ and ౕ, whose keys are taken by redo and undo |
 | Caps + Esc | Turn lipika off |
 | Caps + Enter | Turn it on again, in the same language |
 
-**The other mode: Ctrl + Caps.** If Caps Lock is your Ctrl, Caps + A already means Ctrl + A. lipika sees that and uses Ctrl + Caps instead of Caps in all of these, Ctrl first. ZWJ, ZWNJ and ₹ then need Alt as well. You can also choose the mode yourself:
+**The other mode: Ctrl + Caps.** If Caps Lock is your Ctrl, Caps + A already means Ctrl + A. lipika sees that and uses Ctrl + Caps instead of Caps in all of these, Ctrl first. ZWJ, ZWNJ, ₹, ௷ and ౕ then need Alt as well. You can also choose the mode yourself:
 
 ```sh
 lipika set key ctrl+caps
@@ -112,6 +116,8 @@ lipika set key auto
 - If Caps Lock is your Esc and you type fast, the next key may go down before Caps Lock is up. lipika then takes the two for a combination, and no Esc is sent. Let go first, or use the other mode.
 - If lipika should ever crash, Caps Lock does nothing until you start lipika again or run `setxkbmap` with your layout and options.
 - A program that changes keys below X11, such as keyd, may hide Caps Lock from lipika. Let it pass Caps Lock through.
+
+The arrows and Caps + Tab also work while the words are hidden. lipika offers words in every field, also for passwords, so don't take a word there. Smart quotes work there too; Ctrl + Caps + the quote key types straight ones.
 
 The words stand in a small list above the text cursor, if the program tells where that is. Most do, through the desktop's accessibility service. For the others you choose a place on the screen:
 
@@ -166,6 +172,8 @@ lipika agree
 lipika erase
 lipika pick 2
 lipika close
+lipika undo
+lipika redo
 lipika tidy
 lipika suggestions off
 ```

@@ -70,6 +70,23 @@ pub fn read(folder: &Path, name: &str) -> Result<Vec<u8>, String> {
     fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
+pub fn with_ctrl(folder: &Path) -> Result<Vec<u8>, String> {
+    let Ok(bytes) = read(folder, "shortcuts.toml") else {
+        return Ok(Vec::new());
+    };
+    let fail = |why: String| format!("{}/shortcuts.toml: {why}", folder.display());
+    let text = String::from_utf8(bytes).map_err(|e| fail(e.to_string()))?;
+    let table: toml::Table = text.parse().map_err(|e| fail(format!("{e}")))?;
+    let keys = table.get("with_ctrl").and_then(toml::Value::as_array);
+    keys.into_iter()
+        .flatten()
+        .map(|key| match key.as_str().map(str::as_bytes) {
+            Some([letter @ b'a'..=b'z']) => Ok(*letter),
+            _ => Err(fail(format!("with_ctrl: {key} is not a letter key"))),
+        })
+        .collect()
+}
+
 pub fn info(folder: &Path) -> Result<LayoutInfo, String> {
     let layout = read(folder, "layout.toml")?;
     let engine = Engine::new(MASTER, &[&layout], MASTER).map_err(|e| format!("{e:?}"))?;

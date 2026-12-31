@@ -48,7 +48,6 @@ pub struct Caret {
     pub top: i32,
     pub bottom: i32,
     pub placed: bool,
-    pub password: bool,
     pub terminal: bool,
     pub role: u32,
     pub count: u64,
@@ -424,7 +423,6 @@ fn look(bus: &mut Bus, roles: &mut HashMap<(String, String), u32>, m: &Message) 
         role
     };
     let mut caret = Caret {
-        password: role == PASSWORD,
         terminal: role == TERMINAL,
         role,
         ..Caret::default()
@@ -450,7 +448,7 @@ fn look(bus: &mut Bus, roles: &mut HashMap<(String, String), u32>, m: &Message) 
         })
     };
     let Some(at) = at else {
-        return (caret.password || caret.terminal).then_some(caret);
+        return caret.terminal.then_some(caret);
     };
     let ask = |offset| {
         Ask(

@@ -64,6 +64,10 @@ pub enum Order {
     Erase,
     Close,
     Pick(usize),
+    First,
+    Step(i8),
+    Undo,
+    Redo,
     Enter,
     Tidy,
     Suggest(bool),
@@ -96,7 +100,7 @@ pub struct Request {
 const USAGE: &str = "usage: lipika run LANGUAGE...
        lipika on | off
        lipika next | english | language NAME | agree | erase | pick NUMBER | close
-       lipika tidy | suggestions on | suggestions off
+       lipika undo | redo | tidy | suggestions on | suggestions off
        lipika settings | set NAME VALUE
        lipika watch
        lipika cursor X TOP BOTTOM [text | command]
@@ -128,6 +132,8 @@ fn order(words: &[&str]) -> Option<Order> {
         ["close"] => Order::Close,
         ["pick", n] => Order::Pick(n.parse::<usize>().ok()?.checked_sub(1)?),
         ["tidy"] => Order::Tidy,
+        ["undo"] => Order::Undo,
+        ["redo"] => Order::Redo,
         ["suggestions", "on"] => Order::Suggest(true),
         ["suggestions", "off"] => Order::Suggest(false),
         ["set", name, value] => Order::Set((*name).to_string(), (*value).to_string()),
