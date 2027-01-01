@@ -819,6 +819,8 @@ impl Screen {
         let room = [self.alt, self.superkey, self.third]
             .iter()
             .all(|m| *m != FIFTH);
+        let lists = here.iter().flat_map(|l| &l.lists);
+        let more: Vec<char> = lists.flat_map(|(_, i)| i).flat_map(|i| i.chars()).collect();
         let slots = if room && !plain.is_empty() {
             let letter = |k: &Own, level: usize| {
                 let sym = k.syms.get(level).copied().unwrap_or(0);
@@ -831,9 +833,9 @@ impl Screen {
                     texts: [letter(k, 0), letter(k, 1), String::new(), String::new()],
                 })
                 .collect();
-            keymap::slots(&like)
+            keymap::slots(&like, &more)
         } else if room && !keys.is_empty() {
-            keymap::slots(&keys)
+            keymap::slots(&keys, &more)
         } else {
             keymap::Slots::new()
         };

@@ -135,12 +135,13 @@ pub fn fill(keys: &[Key], latin: &BTreeMap<String, [u32; 2]>) -> Vec<Key> {
 
 pub type Slots = BTreeMap<String, [Option<char>; 4]>;
 
-pub fn slots(keys: &[Key]) -> Slots {
+pub fn slots(keys: &[Key], more: &[char]) -> Slots {
     const BUSY: [&str; 14] = [
         "AE01", "AE02", "AE03", "AE04", "AE05", "AE06", "AE07", "AE08", "AE09", "AB08", "AB09",
         "AB10", "AC10", "AC11",
     ];
     let mut wanted: Vec<char> = " .,?!;:'\"()-‘’“”।॥".chars().collect();
+    wanted.extend(more);
     wanted.extend(
         keys.iter()
             .flat_map(|k| k.texts.iter())
@@ -743,7 +744,7 @@ mod tests {
             (of("AB04")[1].as_str(), of("AB05")[1].as_str()),
             ("'", "\"")
         );
-        let slots = slots(&all);
+        let slots = slots(&all, &[]);
         for c in "यठ?“ zZ".chars() {
             assert!(slots.values().flatten().any(|s| *s == Some(c)), "{c}");
         }
@@ -805,7 +806,7 @@ mod tests {
                 main: 1,
                 own: &[],
                 kinds: &[],
-                slots: &slots(&keys),
+                slots: &slots(&keys, &[]),
                 room: true,
                 with_ctrl: &[],
                 caps: caps("", [0xffe5, 0], 8),
