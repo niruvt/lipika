@@ -856,21 +856,30 @@ def languages(keys):
 
     def tap(text, across=150, to=None, of=1):
         x, y = corner(d, edit)
-        places = [r for r in rows()[1] if text in (r[2], r[3])]
-        top, tall = int(places[of - 1][0]), int(places[of - 1][1])
+        high = edit.get_geometry().height
+        for _ in range(12):
+            places = [r for r in rows()[1] if text in (r[2], r[3])]
+            top, tall = int(places[of - 1][0]), int(places[of - 1][1])
+            if top + tall <= high:
+                break
+            press(d, x + 100, y + 200, 5)
+            time.sleep(0.2)
         press(d, x + across, y + top + tall // 2, to=None if to is None else y + top + tall // 2 + to)
         time.sleep(0.7)
 
-    tap("Gujarati")
+    names = [r[2] for r in rows()[1] if r[4] == "Plus"]
+    report("editor", "own names only, in the order of Android", names, ["অসমীয়া", "ଓଡ଼ିଆ", "ಕನ್ನಡ", "ગુજરાતી", "தமிழ்", "తెలుగు", "ਪੰਜਾਬੀ", "বাংলা", "മലയാളം", "संस्कृतम्"])
+    report("editor", "no other names beside them", {r[3] for r in rows()[1]} <= {"", "-"}, True)
+    tap("ગુજરાતી")
     report("editor", "a click adds a language", now(), [*four, "gujarati"])
-    tap("Marathi", 24, 2 * 52)
+    tap("मराठी", 24, 2 * 52)
     report("editor", "its handle moves it down", now(), ["hindi", "english", "marathi", "gujarati"])
-    tap("Gujarati", 24, -3 * 52)
+    tap("ગુજરાતી", 24, -3 * 52)
     report("editor", "and up", now(), ["gujarati", "hindi", "english", "marathi"])
     wide = edit.get_geometry().width
-    tap("Hindi", wide - 20)
+    tap("हिंदी", wide - 20)
     report("editor", "its cross removes it, also the one in use", (now(), lipika("status")), (["gujarati", "english", "marathi"], "gujarati"))
-    tap("Marathi")
+    tap("मराठी")
     picture(d, edit, "marathi")
     title, properties = rows()
     found.append(f"-- {title}: {[r[2:] for r in properties]}")
@@ -886,10 +895,10 @@ def languages(keys):
     tap("Bold")
     keys.tap(ESC)
     time.sleep(0.6)
-    report("editor", "a style is taken", (rows()[0], "font.marathi = Mukta:Bold" in lipika("settings")), ("Marathi", True))
+    report("editor", "a style is taken", (rows()[0], "font.marathi = Mukta:Bold" in lipika("settings")), ("मराठी", True))
     tap("Family")
     picture(d, edit, "fonts")
-    report("editor", "the fonts are listed", (rows()[0], rows()[1][1][3]), ("Font for Marathi", "Mukta"))
+    report("editor", "the fonts are listed", (rows()[0], rows()[1][1][3]), ("मराठी: Font", "Mukta"))
     keys.tap(ESC)
     keys.tap(ESC)
     time.sleep(0.6)
@@ -897,8 +906,8 @@ def languages(keys):
         keys.tap(code, *mods)
         time.sleep(0.8)
     report("editor", "the keyboard moves and removes too", now(), ["english", "marathi"])
-    tap("Malayalam")
-    tap("Malayalam")
+    tap("മലയാളം")
+    tap("മലയാളം")
     tap("Joiner")
     picture(d, edit, "malayalam")
     report("editor", "the chillu letters are chosen", "spelling.malayalam.chillu = joiner" in lipika("settings"), True)

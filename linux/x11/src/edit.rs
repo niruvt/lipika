@@ -44,6 +44,7 @@ use x11rb::{COPY_DEPTH_FROM_PARENT, CURRENT_TIME, NONE};
 
 use crate::fonts::{self, Feature, Font};
 use crate::list::Face;
+use crate::order;
 use crate::settings::Settings;
 use crate::words::{self, Spelling};
 
@@ -158,7 +159,7 @@ struct Drag {
 struct Tongue {
     id: String,
     name: String,
-    english: String,
+    sort: String,
     spellings: Vec<Spelling>,
     samples: Vec<String>,
 }
@@ -643,18 +644,17 @@ fn tongues(folder: &Path) -> Vec<Tongue> {
             let text =
                 |v: Option<&toml::Value>| v.and_then(toml::Value::as_str).map(str::to_string);
             let name = text(about.get("name"))?;
-            let english = text(about.get("display_names").and_then(|d| d.get("en")));
             let pack = words::table(&entry.path(), "pack.toml").unwrap_or_default();
             Some(Tongue {
                 id: entry.file_name().to_string_lossy().to_string(),
-                english: english.unwrap_or_else(|| name.clone()),
+                sort: text(pack.get("sort")).unwrap_or_else(|| name.clone()),
                 name,
                 spellings: words::spellings(&layout),
                 samples: words::texts(pack.get("font-samples")),
             })
         })
         .collect();
-    all.sort_by(|a, b| a.english.cmp(&b.english));
+    all.sort_by_cached_key(|t| order::devanagari(&t.sort));
     all
 }
 
@@ -722,12 +722,12 @@ impl Editor {
     }
 
     fn title(&self) -> String {
-        let name = |id: &String| self.tongue(id).map_or(id.clone(), |t| t.english.clone());
+        let name = |id: &String| self.tongue(id).map_or(id.clone(), |t| t.name.clone());
         match &self.page {
             Page::Languages => "Languages".into(),
             Page::Language(id) => name(id),
-            Page::Fonts(id) => format!("Font for {}", name(id)),
-            Page::Styles(id) => format!("Style for {}", name(id)),
+            Page::Fonts(id) => format!("{}: Font", name(id)),
+            Page::Styles(id) => format!("{}: Style", name(id)),
         }
     }
 
@@ -748,7 +748,6 @@ impl Editor {
         let named = |t: &Tongue, end: End, act: Act| {
             let mut line = Line::new(&t.name, end, act);
             line.face = self.face(&t.id);
-            line.small = t.english.clone();
             line
         };
         let mut rows = vec![Row::Head("Your languages".into())];
@@ -1226,7 +1225,6 @@ const MENU_LEFT: f64 = 32.0;
 struct Choice {
     text: String,
     face: Face,
-    small: String,
     on: bool,
     act: Act,
 }
@@ -1270,9 +1268,6 @@ fn show_menu(view: &View, all: &[Choice], under: Option<usize>) -> Res<()> {
                 middle,
                 DARK,
             );
-            let small = Face::default().lay(&cr, &one.small, SMALL);
-            let wide = f64::from(small.pixel_size().0);
-            write(&cr, &small, view.width - 14.0 - wide, middle, GREY);
         }
     }
     view.put(&mut surface)
@@ -1331,11 +1326,6 @@ fn choose(folder: &Path, place: &[i32]) -> Res<String> {
         .map(|t| Choice {
             text: t.name.clone(),
             face: fonts::face(folder, &t.id, &settings),
-            small: if t.english == t.name {
-                String::new()
-            } else {
-                t.english.clone()
-            },
             on: t.id == now,
             act: words_of(&["language", &t.id]),
         })
@@ -1343,7 +1333,6 @@ fn choose(folder: &Path, place: &[i32]) -> Res<String> {
     all.push(Choice {
         text: "Edit languages…".into(),
         face: Face::default(),
-        small: String::new(),
         on: false,
         act: Act::Edit,
     });
@@ -1351,13 +1340,12 @@ fn choose(folder: &Path, place: &[i32]) -> Res<String> {
     let wide = |face: &Face, text: &str, size: f64| {
         f64::from(face.lay(&view.probe, text, size).pixel_size().0)
     };
-    let plain = Face::default();
     let width = all
         .iter()
-        .map(|c| wide(&c.face, &c.text, TEXT) + wide(&plain, &c.small, SMALL))
+        .map(|c| wide(&c.face, &c.text, TEXT))
         .fold(120.0, f64::max)
         + MENU_LEFT
-        + 44.0;
+        + 20.0;
     let height = menu_top(all.len(), all.len() - 1) + MENU_LINE + MENU_EDGE;
     (view.width, view.height) = (width, height);
     let pointer = view.conn.query_pointer(view.root)?.reply()?;

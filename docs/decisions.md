@@ -664,3 +664,4 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - The font of a language is used in the marker and now also in the list. Programs keep their own fonts, and the window says so.
 - The download has every font of the packs. Installed fonts come from `fc-list :lang=`.
 - Spelling choices change what the keys type and what is suggested.
+- User, on the same day: no English names of languages in the menu and the editor. They had been added without being asked for, against the rule that Android follows. Languages appear by their own names only, in Devanagari order by the packs' `sort` field, and a feature that no pack describes appears by its tag (both decided on 28 Dec 2026).

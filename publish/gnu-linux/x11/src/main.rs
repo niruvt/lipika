@@ -35,6 +35,8 @@ mod fonts;
 mod keymap;
 mod list;
 mod marker;
+#[cfg(feature = "list")]
+mod order;
 mod screen;
 mod settings;
 mod typed;

@@ -192,14 +192,9 @@ pub fn choices(folder: &Path, id: &str, font: &Font) -> Vec<Feature> {
         .iter()
         .map(|tag| {
             let (name, sample) = told.get(tag).cloned().unwrap_or_default();
-            let given = info.names.get(tag).cloned();
             Feature {
                 tag: tag.clone(),
-                name: if name.is_empty() {
-                    given.unwrap_or_else(|| tag.clone())
-                } else {
-                    name
-                },
+                name: if name.is_empty() { tag.clone() } else { name },
                 sample: if sample.is_empty() {
                     samples.join("  ")
                 } else {
