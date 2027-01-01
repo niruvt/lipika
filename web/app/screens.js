@@ -32,7 +32,7 @@
 "use strict";
 
 const Screens = (() => {
-  const VERSION = "0.3.1";
+  const VERSION = "0.3.2";
   const MAX_DELAY_MS = 300;
   const DELAY_STEP_MS = 10;
   const BYTES_PER_MB = 1048576;
