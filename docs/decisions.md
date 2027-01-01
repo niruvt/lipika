@@ -674,3 +674,4 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - The wheel is on the `-` of the numbers screen, and the lines screen no longer has `-`, `–` and `—`, so that none of them is there twice.
 - Android and the web app show the tooltip. iOS has the wheel but loads no translations yet, so it shows none.
 - The em dash's example (मी तिथे गेलो पण—) is Claude's and not reviewed.
+- 0.3.1 is 0.3.0 with the new packs inside: 0.3.0 was built before the packs of the same push were released, so the apps with built-in languages still had the old ones. When a release needs new packs, raise the Android version only after the packs' own release.
