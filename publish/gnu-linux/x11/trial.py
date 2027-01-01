@@ -1216,6 +1216,38 @@ def layouts(keys):
     subprocess.run(["setxkbmap", "-layout", "us"], check=True)
 
 
+def his_layouts(keys):
+    data = os.path.join(os.environ.get("RUNNER_TEMP", ""), "lipika-x11/data")
+    subprocess.run(["setxkbmap", "-layout", "us,in,in", "-variant", ",marathi,mal_enhanced", "-option", "grp:alt_caps_toggle"], check=True)
+    for group in range(3):
+        if group:
+            keys.tap(66, 64)
+            time.sleep(0.5)
+        running = subprocess.Popen([LIPIKA, "run", "marathi", "malayalam", "hindi", "english"], env=os.environ | {"LIPIKA_DATA": data})
+        time.sleep(3)
+        path = os.path.join(WORK, f"his{group}")
+        for name, command in (("gtk", ("/usr/bin/python3", "-c", GTK, path)), ("bash", ("xterm", "-u8", "-e", "bash", "--norc"))):
+            process = start(*command)
+            for language in ("marathi", "malayalam"):
+                lipika("language", language)
+                for before, code in ((None, 20), (28, 20), (None, 82)):
+                    if before:
+                        keys.tap(before)
+                    keys.tap(code)
+                    time.sleep(0.5)
+                    wanted = ("", False) if code == 82 else ("-\n–\n—", True)
+                    got = (lipika("words"), list_shown(keys.d))
+                    report(f"group {group + 1}, {name}", f"{language}, key {code} after {before}", got, wanted)
+                    found.append(f"-- {lipika('typed')!r}")
+                    keys.tap(ENTER)
+                    time.sleep(0.2)
+            process.kill()
+            time.sleep(0.5)
+        lipika("stop")
+        running.wait(10)
+    subprocess.run(["setxkbmap", "-layout", "us", "-variant", "", "-option", ""], check=True)
+
+
 def emacs_terminal(keys):
     path = os.path.join(WORK, "nw.txt")
     process = start("xterm", "-u8", "-e", "emacs", "-Q", "-nw", "--eval", "(setq make-backup-files nil auto-save-default nil)", path, wait=6)
@@ -1987,6 +2019,7 @@ def main():
     if ONLY and "layouts" in ONLY[0]:
         try:
             layouts(keys)
+            his_layouts(keys)
         except Exception as e:
             report("with three layouts", "started", repr(e), "")
     if ONLY and "independent" in ONLY[0]:
