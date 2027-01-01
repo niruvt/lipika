@@ -196,6 +196,7 @@ impl Engine {
                     combining: text::starts_with_mark(&o.label),
                     text: o.label.clone(),
                     spoken: self.spoken_name(&o.shown),
+                    tip: None,
                 }
             })
             .collect()

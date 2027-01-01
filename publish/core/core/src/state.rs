@@ -114,6 +114,13 @@ pub struct ElementRange {
     pub text: String,
     pub combining: bool,
     pub spoken: String,
+    pub tip: Option<Tip>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Tip {
+    pub name: String,
+    pub example: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

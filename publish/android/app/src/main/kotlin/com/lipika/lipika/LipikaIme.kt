@@ -144,8 +144,10 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
         val full = try {
             val created = Engine.create(start.master, start.layouts, Prefs.settingsToml(this, start.order, true))
             loadTranslations(created)
+            val infos = Prefs.fromInfo(created.layoutInfo(), start.files)
+            loadTips(created, infos)
             runCatching { Prefs.asset(this, "speech/und.tsv") }.onSuccess { created.addSpeechSource("und", it) }
-            loadWords(created, Prefs.fromInfo(created.layoutInfo(), start.files))
+            loadWords(created, infos)
             loadUserData(created)
             created.state()
             created
@@ -181,6 +183,13 @@ class LipikaIme : InputMethodService(), KeyboardView.Host {
     private fun loadTranslations(engine: Engine) {
         val locale = Locale.getDefault().language
         runCatching { Prefs.asset(this, "i18n/$locale/core.ftl") }.onSuccess { engine.loadTranslations(locale, it) }
+    }
+
+    private fun loadTips(engine: Engine, infos: List<LayoutInfo>) {
+        val known = setOf(Locale.getDefault().language, "en")
+        for (language in infos.mapNotNull { it.languages.firstOrNull() }.distinct() - known) {
+            runCatching { Prefs.asset(this, "i18n/$language/core.ftl") }.onSuccess { engine.loadTranslations(language, it) }
+        }
     }
 
     override fun emojiNeeded() {

@@ -441,7 +441,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         if (wheelSince == 0L) {
             wheelSince = now
         }
-        val wait = wheelSince + Prefs.chakraDelay(context) - now
+        val wait = if (WheelPopup.tip(array) == null) wheelSince + Prefs.chakraDelay(context) - now else 0L
         if (wait > 0) {
             postDelayed(showWheel, wait)
             return

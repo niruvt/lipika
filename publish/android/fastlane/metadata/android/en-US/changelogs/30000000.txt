@@ -1,0 +1,2 @@
+In मराठी, all dashes are on one wheel on the numbers screen: slide up from - for —, down for –. A tooltip shows the name of the dash and an example.
+The spelling choices of മലയാളം are named in മലയാളം.

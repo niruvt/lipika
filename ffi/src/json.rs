@@ -164,6 +164,7 @@ fn open_array(a: &OpenArray) -> Value {
                 "text": r.text,
                 "combining": r.combining,
                 "spoken": r.spoken,
+                "tip": r.tip.as_ref().map(|t| json!({ "name": t.name, "example": t.example })),
             })
         })
         .collect();

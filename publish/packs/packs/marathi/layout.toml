@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 38
+version = 39
 format_version = 1
 
 [layout]
@@ -139,7 +139,7 @@ opens = { screen = "ऱ्य" }
 
 [key."-"]
 label = "-"
-array = ["–", "—", "", "", "", "", "", "", "", ""]
+array = ["—", "\u202F–\u202F"]
 
 [key."$"]
 label = "$"
@@ -256,7 +256,7 @@ swipeable = false
 array = false
 
 [screen.numbers]
-keys = ["@group-ops", "@group-brackets", "१", "२", "३", "@group-punct", "@bksp", "+", "-", "४", "५", "६", ",", ".", "@group-currency", "@group-signs", "७", "८", "९", "@group-quotes", "@group-lines", "@math", "=", "*", "०", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
+keys = ["@group-ops", "@group-brackets", "१", "२", "३", "@group-punct", "@bksp", "+", "@-", "४", "५", "६", ",", ".", "@group-currency", "@group-signs", "७", "८", "९", "@group-quotes", "@group-lines", "@math", "=", "*", "०", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -271,7 +271,7 @@ swipeable = false
 array = false
 
 [screen.lines]
-keys = ["_", "-", "–", "—", "|", "\\", "/", "`", "~", "^", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["_", "|", "\\", "/", "`", "~", "^", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 

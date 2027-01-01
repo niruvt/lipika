@@ -44,6 +44,7 @@ const Wheel = (() => {
   const PULL_STEP = 0.02;
   const PULL_LIMIT = 0.7;
   const DIVIDER_DP = 1.5;
+  const TIP_EDGE = 8;
   const MALAYALAM = /^[\p{Script=Malayalam}\p{Script=Inherited}]+$/u;
   const INK_SAMPLE = "കമ";
   let ink = null;
@@ -159,6 +160,33 @@ const Wheel = (() => {
     }
   }
 
+  function tip(array) {
+    const lit = array.highlighted;
+    return lit === null ? null : array.elements.find((e) => lit >= e.first && lit <= e.last)?.tip || null;
+  }
+
+  function drawTip(wheel) {
+    layer.querySelector(".tip")?.remove();
+    const found = tip(wheel.array);
+    if (!found) return;
+    const box = document.createElement("div");
+    box.className = "tip";
+    box.style.borderColor = theme.primary;
+    for (const [name, text] of [["tip-name", found.name], ["tip-example", found.example]]) {
+      const line = document.createElement("div");
+      line.className = name;
+      wheel.labels.style(line);
+      wheel.labels.fill(line, text);
+      box.append(line);
+    }
+    layer.append(box);
+    const half = box.offsetWidth / 2 + TIP_EDGE;
+    const y = wheel.y + wheel.above;
+    const above = y - wheel.radius - TIP_EDGE - box.offsetHeight;
+    box.style.left = `${Math.min(Math.max(wheel.x, half), Math.max(half, wheel.width - half))}px`;
+    box.style.top = `${above >= TIP_EDGE ? above : Math.min(y + wheel.radius + TIP_EDGE, wheel.height - TIP_EDGE - box.offsetHeight)}px`;
+  }
+
   function show(wheel) {
     const { array } = wheel;
     const signature = JSON.stringify([array.key, array.elements, wheel.x, wheel.y, wheel.radius, wheel.prefix, wheel.label, wheel.width, wheel.above]);
@@ -176,7 +204,7 @@ const Wheel = (() => {
       s.node.classList.toggle("lit", on);
       if (s.label) s.label.style.color = Theme.textOn(fill);
     }
-    layer.hidden = false;
+    drawTip(wheel);
   }
 
   function hide() {
@@ -186,6 +214,6 @@ const Wheel = (() => {
     shown = "";
   }
 
-  return { init, setTheme, show, hide, inkShift };
+  return { init, setTheme, tip, show, hide, inkShift };
 })();
 // @license-end

@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 38
+version = 39
 
 [placement.marathi]
 main_grid = "indic_main"
@@ -76,7 +76,7 @@ slots = { "n3" = "'", "n4" = "\"", "n5" = "‘", "n10" = "’", "n11" = "“", "
 
 [placement.marathi.screens.lines]
 grid = "numpad_center"
-slots = { "n3" = "_", "n4" = "-", "n5" = "–", "n10" = "—", "n11" = "|", "n12" = "\\", "n17" = "/", "n18" = "`", "n19" = "~", "n24" = "^", "n21" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n3" = "_", "n4" = "|", "n5" = "\\", "n10" = "/", "n11" = "`", "n12" = "~", "n17" = "^", "n21" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.marathi.screens.indic]
 grid = "numpad_center"

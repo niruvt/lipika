@@ -51,7 +51,7 @@ use crate::settings::{BackspaceMode, LayoutSettings, Settings};
 use crate::speech;
 use crate::state::{
     ConversionSegment, ConversionState, EmojiCategory, EmojiItem, EmojiState, OpenArray, Preview,
-    State, StrayState, Suggestion, SuggestionKind,
+    State, StrayState, Suggestion, SuggestionKind, Tip,
 };
 use crate::text;
 
@@ -823,6 +823,7 @@ impl Engine {
             if let Some(at) = actions.iter().position(|a| matches!(a, Action::Commit(_))) {
                 if let Action::Commit(text) = &actions[at] {
                     if text::attaches_to_previous(text)
+                        || text.starts_with('\u{202f}')
                         || text::ends_sentence(text)
                         || text.starts_with('\n')
                     {
@@ -1916,7 +1917,9 @@ impl Engine {
         for range in &mut elements {
             if range.first == range.last && !range.text.is_empty() {
                 let output = chakra::element_output(key, range.first);
-                range.spoken = output.map(|o| self.spoken_name(&o)).unwrap_or_default();
+                let output = output.unwrap_or_default();
+                range.spoken = self.spoken_name(text::bare(&output));
+                range.tip = self.tip(text::bare(&output));
             }
         }
         Some(OpenArray {
@@ -1926,6 +1929,23 @@ impl Engine {
             center_px: chakra.center,
             placement: chakra.placement,
             deleting: false,
+        })
+    }
+
+    fn tip(&self, output: &str) -> Option<Tip> {
+        let (name, example) = match output {
+            "\u{2013}" => (ids::TIP_EN_DASH, ids::TIP_EN_DASH_EXAMPLE),
+            "\u{2014}" => (ids::TIP_EM_DASH, ids::TIP_EM_DASH_EXAMPLE),
+            _ => return None,
+        };
+        let language = self.layout().languages.first()?;
+        if language == crate::i18n::SOURCE_LOCALE {
+            return None;
+        }
+        let text = |id| self.translations.message_in(language, id);
+        Some(Tip {
+            name: text(name)?,
+            example: text(example)?,
         })
     }
 
@@ -1997,6 +2017,8 @@ impl Engine {
             {
                 last.as_str()
             }
+            _ if mode != BackspaceMode::CodePoint => text::spaced_dash(&self.before_cursor)
+                .unwrap_or_else(|| text::delete_before(&self.before_cursor, mode)),
             _ => text::delete_before(&self.before_cursor, mode),
         };
         if gone.is_empty() {

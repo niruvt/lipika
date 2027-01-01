@@ -118,7 +118,9 @@ impl Engine {
         for range in &mut elements {
             if range.first == range.last && !range.text.is_empty() {
                 let output = chakra::element_output(&p.key, range.first);
-                range.spoken = output.map(|o| self.spoken_name(&o)).unwrap_or_default();
+                let output = output.unwrap_or_default();
+                range.spoken = self.spoken_name(text::bare(&output));
+                range.tip = self.tip(text::bare(&output));
             }
         }
         Some(OpenArray {

@@ -638,7 +638,7 @@ const Keyboard = (() => {
       return;
     }
     if (wheelSince === 0) wheelSince = performance.now();
-    const wait = wheelSince + Prefs.chakraDelay() - performance.now();
+    const wait = Wheel.tip(array) ? 0 : wheelSince + Prefs.chakraDelay() - performance.now();
     if (wait > 0) {
       wheelTimer = setTimeout(() => Ime.state() && wheel(Ime.state()), wait);
       return;

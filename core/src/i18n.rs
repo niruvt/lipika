@@ -110,6 +110,10 @@ impl Translations {
         bundle.is_some_and(|b| b.has_message(id))
     }
 
+    pub fn message_in(&self, locale: &str, id: &str) -> Option<String> {
+        self.format(&normalize(locale), id, &FluentArgs::new())
+    }
+
     pub fn message(&self, id: &str, args: &[(&str, String)]) -> String {
         let fluent_args = fluent_args(args);
         for locale in self.chain() {

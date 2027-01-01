@@ -168,6 +168,41 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
         canvas.drawCircle(cx, cy, r * INNER_RADIUS, fill)
         text.color = INNER_TEXT
         draw(canvas, shown.label, cx, cy, r * INNER_TEXT_SIZE, 2f * r * INNER_RADIUS * LABEL_MARGIN)
+        tip(array)?.let { drawTip(canvas, it, cx, cy, r) }
+    }
+
+    private fun drawTip(canvas: Canvas, tip: JSONObject, cx: Float, cy: Float, r: Float) {
+        val density = resources.displayMetrics.density
+        val name = tip.getString("name")
+        val example = tip.getString("example")
+        val most = width - 2f * (TIP_EDGE + TIP_SIDE) * density
+        text.textSize = TIP_NAME * resources.displayMetrics.scaledDensity
+        val nameSize = text.textSize
+        val nameWidth = labels.measure(name, text)
+        val (nameAscent, nameDescent) = labels.extent(name, text)
+        text.textSize = TIP_EXAMPLE * resources.displayMetrics.scaledDensity
+        val exampleSize = text.textSize
+        val exampleWidth = labels.measure(example, text)
+        val (exampleAscent, exampleDescent) = labels.extent(example, text)
+        val boxWidth = minOf(maxOf(nameWidth, exampleWidth), most) + 2f * TIP_SIDE * density
+        val nameHeight = nameDescent - nameAscent
+        val boxHeight = nameHeight + exampleDescent - exampleAscent + (2f * TIP_TOP + TIP_BETWEEN) * density
+        val (x, top) = tipPlace(cx, cy, r, boxWidth, boxHeight, width.toFloat(), height.toFloat(), TIP_EDGE * density)
+        bounds.set(x - boxWidth / 2f, top, x + boxWidth / 2f, top + boxHeight)
+        fill.color = INNER
+        canvas.drawRoundRect(bounds, TIP_CORNER * density, TIP_CORNER * density, fill)
+        divider.strokeWidth = density
+        divider.color = theme.primary
+        canvas.drawRoundRect(bounds, TIP_CORNER * density, TIP_CORNER * density, divider)
+        text.color = INNER_TEXT
+        val nameLine = top + TIP_TOP * density - nameAscent
+        line(canvas, name, x, nameLine, nameSize, nameWidth, most)
+        line(canvas, example, x, nameLine + nameDescent + TIP_BETWEEN * density - exampleAscent, exampleSize, exampleWidth, most)
+    }
+
+    private fun line(canvas: Canvas, label: String, x: Float, baseline: Float, size: Float, measured: Float, most: Float) {
+        text.textSize = if (measured > most) size * most / measured else size
+        labels.draw(canvas, label, x, baseline, text)
     }
 
     private fun room(r: Float, at: Float, half: Float): Float = 2f * r * at * half * LABEL_MARGIN
@@ -201,6 +236,41 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
     }
 
     companion object {
+        fun tip(array: JSONObject): JSONObject? {
+            if (array.isNull("highlighted")) {
+                return null
+            }
+            val at = array.getInt("highlighted")
+            val elements = array.getJSONArray("elements")
+            return (0 until elements.length()).map { elements.getJSONObject(it) }
+                .firstOrNull { at in it.getInt("first")..it.getInt("last") }
+                ?.optJSONObject("tip")
+        }
+
+        fun tipPlace(
+            cx: Float,
+            cy: Float,
+            r: Float,
+            boxWidth: Float,
+            boxHeight: Float,
+            width: Float,
+            height: Float,
+            edge: Float,
+        ): Pair<Float, Float> {
+            val half = boxWidth / 2f + edge
+            val x = cx.coerceIn(half, maxOf(half, width - half))
+            val above = cy - r - edge - boxHeight
+            val top = if (above >= edge) above else minOf(cy + r + edge, height - edge - boxHeight)
+            return x to top
+        }
+
+        private const val TIP_NAME = 15f
+        private const val TIP_EXAMPLE = 20f
+        private const val TIP_EDGE = 8f
+        private const val TIP_SIDE = 14f
+        private const val TIP_TOP = 8f
+        private const val TIP_BETWEEN = 4f
+        private const val TIP_CORNER = 10f
         private const val DELETE_RED = 0xFFD9534F.toInt()
         private const val DELETE_SHARE = 0.55f
         private val INNER = Color.WHITE

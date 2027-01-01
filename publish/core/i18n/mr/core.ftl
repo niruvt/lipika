@@ -55,3 +55,7 @@ label-modify = शेवटचे अक्षर बदला.
 label-languages = भाषा
 label-system-font = क्रियापूर्व टंक
 label-fonts-note = ह्या टंकांमुळे तुम्ही लिहिलेला मजकूर बदलत नाही.
+tip-en-dash = व्याप्तिचिन्ह
+tip-en-dash-example = १ – ९
+tip-em-dash = अपसारण चिन्ह
+tip-em-dash-example = मी तिथे गेलो पण—

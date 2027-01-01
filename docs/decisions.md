@@ -667,3 +667,10 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - User, on the same day: no English names of languages in the menu and the editor. They had been added without being asked for, against the rule that Android follows. Languages appear by their own names only, in Devanagari order by the packs' `sort` field, and a feature that no pack describes appears by its tag (both decided on 28 Dec 2026).
 - User: the editor's labels are translated. `scripts/translations.py` writes `linux/x11/texts.toml` from `i18n/`, and the program has it built in. Four of its seven texts are Android's own; `label-languages`, `label-system-font` and `label-fonts-note` are new in the core's catalog, so that the translations page and its issues cover them. Labels that needed a text of their own without need (Family, Style, the headings over the fonts) are gone. As on Android, a spelling is shown by its example, here with the characters it is made of when two examples look the same. The printed messages of the commands are still in English only.
 - User: Malayalam's spelling headings are in Malayalam, in the pack (version 21), so on Android too; a native speaker has not reviewed them yet. Marathi's "System font" is क्रियापूर्व टंक, as Android already had for the phone's font.
+
+## The dashes on one wheel (1 Jan 2027)
+
+- User: the dashes are on one wheel: em dash up, hyphen-minus in the middle, en dash down with thin no-break spaces (U+202F) that the label doesn't show. A tooltip with the name and an example stands while the finger is on a dash. Marathi only, as a test; the texts are in `i18n/mr/strings.toml`.
+- The wheel is on the `-` of the numbers screen, and the lines screen no longer has `-`, `–` and `—`, so that none of them is there twice.
+- Android and the web app show the tooltip. iOS has the wheel but loads no translations yet, so it shows none.
+- The em dash's example (मी तिथे गेलो पण—) is Claude's and not reviewed.

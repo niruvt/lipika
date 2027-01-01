@@ -115,7 +115,7 @@ pub fn shared_ranges(array: &Array, start_angle: f32) -> Vec<ElementRange> {
         .iter()
         .zip(spans)
         .map(|(&i, (from, to))| {
-            let text = array.elements[i].clone();
+            let text = text::bare(&array.elements[i]).to_string();
             ElementRange {
                 from_deg: from.rem_euclid(360.0),
                 to_deg: from.rem_euclid(360.0) + (to - from),
@@ -124,6 +124,7 @@ pub fn shared_ranges(array: &Array, start_angle: f32) -> Vec<ElementRange> {
                 combining: text::starts_with_mark(&text),
                 text,
                 spoken: String::new(),
+                tip: None,
             }
         })
         .collect()
@@ -170,9 +171,10 @@ pub fn element_ranges(array: &Array, start_angle: f32) -> Vec<ElementRange> {
             to_deg: from + step,
             first: slot,
             last: slot,
-            text: text.clone(),
+            text: text::bare(text).to_string(),
             combining: text::starts_with_mark(text),
             spoken: String::new(),
+            tip: None,
         });
     }
     let wraps = out.len() > 1 && out[0].text.is_empty() && out[out.len() - 1].text.is_empty();

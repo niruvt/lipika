@@ -151,7 +151,15 @@ pub mod ids {
     pub const LABEL_SYSTEM_FONT: &str = "label-system-font";
     pub const LABEL_FONTS_NOTE: &str = "label-fonts-note";
 
+    pub const TIP_EN_DASH: &str = "tip-en-dash";
+    pub const TIP_EN_DASH_EXAMPLE: &str = "tip-en-dash-example";
+    pub const TIP_EM_DASH: &str = "tip-em-dash";
+    pub const TIP_EM_DASH_EXAMPLE: &str = "tip-em-dash-example";
     pub const ALL: &[&str] = &[
+        TIP_EN_DASH,
+        TIP_EN_DASH_EXAMPLE,
+        TIP_EM_DASH,
+        TIP_EM_DASH_EXAMPLE,
         FILE_TOO_LARGE,
         NOT_UTF8,
         TOML_SYNTAX,
