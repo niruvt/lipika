@@ -1271,34 +1271,6 @@ def vim_file(keys):
     time.sleep(0.5)
 
 
-def vim_keys(keys):
-    cases = (("vim", 0), ("vim later", 2), ("\033[?1049h", 0), ("\033[?1h\033=", 0), ("\033[?2004h\033[?1004h", 0))
-    for n, (name, pause) in enumerate(cases):
-        log = os.path.join(WORK, f"vim-keys-{n}")
-        lipika("language", "marathi")
-        if name.startswith("vim"):
-            process = start("xterm", "-u8", "-e", "script", "-q", "-f", "-I", log, "-c", "vim -u NONE -N --cmd 'set enc=utf-8'", wait=4)
-        else:
-            process = start("xterm", "-u8", "-e", "bash", "-c", f"printf '{name}'; stty raw; cat > {log}", wait=3)
-        write(keys, "क")
-        time.sleep(0.3)
-        lipika("language", "english")
-        time.sleep(pause)
-        for letter in "iab":
-            keys.tap(LETTERS[letter])
-            time.sleep(0.2)
-        keys.tap(ESC)
-        time.sleep(0.5)
-        keys.tap(LETTERS[";"], SHIFT)
-        keys.tap(LETTERS["q"])
-        time.sleep(0.5)
-        process.kill()
-        time.sleep(0.5)
-        with open(log, "rb") as f:
-            found.append(f"-- keys {name!r}: {f.read().decode('utf-8', 'backslashreplace')!r}")
-        print(found[-1], flush=True)
-
-
 def vim(keys):
     path = os.path.join(WORK, "vim.txt")
     process = start("xterm", "-u8", "-class", "XTerm", "-e", "vim", "-u", "NONE", "-N", "--cmd", "set enc=utf-8", path, wait=3)
@@ -1582,7 +1554,7 @@ def main():
     if XFCE:
         apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: marker(keys, "xfce4-panel"), apps[0], apps[3]]
     if ONLY:
-        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle, flips, signs, emacs_file, vim_file, vim_keys, marker, firefox_places, gtk_restart)}
+        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle, flips, signs, emacs_file, vim_file, vim, marker, firefox_places, gtk_restart)}
         apps = [lambda f=named[n]: f(keys) for n in ONLY[0] if n in named]
     for app in apps:
         try:

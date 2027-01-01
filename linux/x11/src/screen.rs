@@ -791,11 +791,10 @@ impl Screen {
                     .map(|(name, _)| name.clone())
             })
             .collect();
-        let (plain, kinds) = if here.is_some() && own.is_empty() {
-            self.own_keys()
-        } else {
-            (Vec::new(), Vec::new())
-        };
+        let (mut plain, kinds) = self.own_keys();
+        if here.is_none() || !own.is_empty() {
+            plain.clear();
+        }
         let mut keys = if own.is_empty() {
             Vec::new()
         } else {
