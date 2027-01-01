@@ -1169,7 +1169,7 @@ def commands(keys):
     path = os.path.join(WORK, "commands")
     process = start("/usr/bin/python3", "-c", GTK, path)
     said = [lipika("language", "marathi"), lipika("next"), lipika("next"), lipika("next"), lipika("next"), lipika("language", "own")]
-    report("commands", "language and next", said, ["marathi", "hindi", "english", "marathi", "hindi", "english"])
+    report("commands", "language and next", said, ["marathi", "hindi", "english", "marathi", "hindi", "own"])
     lipika("language", "marathi")
     keys.tap(SPACE, *LIP)
     time.sleep(0.5)
@@ -1269,6 +1269,37 @@ def vim_file(keys):
     report("vim with lipika.vim", "Marathi is on again", lipika("status"), "marathi")
     process.kill()
     time.sleep(0.5)
+
+
+def vim_keys(keys):
+    cases = (("plain", (), 0), ("later", (), 1.5), ("no other keys", ("--cmd", "set t_TI= t_TE="), 0), ("no version", ("--cmd", "set t_RV= t_RK="), 0), ("no X", ("-X",), 0), ("bash", None, 0), ("bash, other keys", "\033[>4;2m", 0))
+    for n, (name, more, pause) in enumerate(cases):
+        log = os.path.join(WORK, f"vim-keys-{n}")
+        lipika("language", "marathi")
+        if more is None or isinstance(more, str):
+            process = start("xterm", "-u8", "-e", "bash", "-c", f"printf '{more or ''}'; stty raw; cat > {log}", wait=3)
+        else:
+            process = start("xterm", "-u8", "-e", "vim", "-u", "NONE", "-N", "--cmd", "set enc=utf-8", *more, "-W", log, wait=3)
+        write(keys, "क")
+        lipika("language", "english")
+        time.sleep(pause)
+        for letter in "iab":
+            keys.tap(LETTERS[letter])
+        keys.tap(48)
+        keys.tap(ESC)
+        time.sleep(0.5)
+        if more is not None and not isinstance(more, str):
+            keys.tap(LETTERS[";"], SHIFT)
+            keys.tap(LETTERS["q"])
+            keys.tap(10, SHIFT)
+            keys.tap(ENTER)
+            time.sleep(1)
+            lipika("language", "marathi")
+        process.kill()
+        time.sleep(0.5)
+        with open(log, "rb") as f:
+            found.append(f"-- keys {name}: {f.read().decode('utf-8', 'backslashreplace')!r}")
+        print(found[-1], flush=True)
 
 
 def vim(keys):
@@ -1502,14 +1533,14 @@ def shortcuts(keys, option):
             said.append(lipika("status"))
             keys.tap(LETTERS["k"])
         time.sleep(0.4)
-        report(option, "Alt + Caps changes the language", said, ["english", "marathi", "english"])
-        report(option, "typing after Alt + Caps", read(path), "₹कkकk")
+        report(option, "Alt + Caps leaves the language alone", said, ["marathi"] * 3)
+        report(option, "typing after Alt + Caps", read(path), "₹कककक")
         lipika("off")
         keys.tap(CAPS, ALT)
         time.sleep(0.6)
         keys.tap(LETTERS["k"])
         time.sleep(0.4)
-        report(option, "Alt + Caps while lipika is off", (lipika("status"), read(path)), ("off", "₹कkकkk"))
+        report(option, "Alt + Caps while lipika is off", (lipika("status"), read(path)), ("off", "₹ककककk"))
         lipika("on")
     process.kill()
     lipika("stop")
@@ -1554,7 +1585,7 @@ def main():
     if XFCE:
         apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: marker(keys, "xfce4-panel"), apps[0], apps[3]]
     if ONLY:
-        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle, flips, signs, emacs_file, vim_file, marker, firefox_places, gtk_restart)}
+        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, tab_takes, cycle, flips, signs, emacs_file, vim_file, vim_keys, marker, firefox_places, gtk_restart)}
         apps = [lambda f=named[n]: f(keys) for n in ONLY[0] if n in named]
     for app in apps:
         try:
