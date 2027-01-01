@@ -1272,33 +1272,30 @@ def vim_file(keys):
 
 
 def vim_keys(keys):
-    cases = (("plain", (), 0), ("later", (), 1.5), ("no other keys", ("--cmd", "set t_TI= t_TE="), 0), ("no version", ("--cmd", "set t_RV= t_RK="), 0), ("no X", ("-X",), 0), ("bash", None, 0), ("bash, other keys", "\033[>4;2m", 0))
-    for n, (name, more, pause) in enumerate(cases):
+    cases = (("vim", 0), ("vim later", 2), ("\033[?1049h", 0), ("\033[?1h\033=", 0), ("\033[?2004h\033[?1004h", 0))
+    for n, (name, pause) in enumerate(cases):
         log = os.path.join(WORK, f"vim-keys-{n}")
         lipika("language", "marathi")
-        if more is None or isinstance(more, str):
-            process = start("xterm", "-u8", "-e", "bash", "-c", f"printf '{more or ''}'; stty raw; cat > {log}", wait=3)
+        if name.startswith("vim"):
+            process = start("xterm", "-u8", "-e", "script", "-q", "-f", "-I", log, "-c", "vim -u NONE -N --cmd 'set enc=utf-8'", wait=4)
         else:
-            process = start("xterm", "-u8", "-e", "vim", "-u", "NONE", "-N", "--cmd", "set enc=utf-8", *more, "-W", log, wait=3)
+            process = start("xterm", "-u8", "-e", "bash", "-c", f"printf '{name}'; stty raw; cat > {log}", wait=3)
         write(keys, "क")
+        time.sleep(0.3)
         lipika("language", "english")
         time.sleep(pause)
         for letter in "iab":
             keys.tap(LETTERS[letter])
-        keys.tap(48)
+            time.sleep(0.2)
         keys.tap(ESC)
         time.sleep(0.5)
-        if more is not None and not isinstance(more, str):
-            keys.tap(LETTERS[";"], SHIFT)
-            keys.tap(LETTERS["q"])
-            keys.tap(10, SHIFT)
-            keys.tap(ENTER)
-            time.sleep(1)
-            lipika("language", "marathi")
+        keys.tap(LETTERS[";"], SHIFT)
+        keys.tap(LETTERS["q"])
+        time.sleep(0.5)
         process.kill()
         time.sleep(0.5)
         with open(log, "rb") as f:
-            found.append(f"-- keys {name}: {f.read().decode('utf-8', 'backslashreplace')!r}")
+            found.append(f"-- keys {name!r}: {f.read().decode('utf-8', 'backslashreplace')!r}")
         print(found[-1], flush=True)
 
 
