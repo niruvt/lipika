@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 14
+version = 15
 format_version = 1
 
 [layout]
@@ -123,7 +123,7 @@ array = false
 
 [key."-"]
 label = "-"
-array = ["–", "—", "", "", "", "", "", "", "", ""]
+array = ["—", "\u202F–\u202F"]
 
 [key."$"]
 label = "$"
@@ -228,7 +228,7 @@ opens = { screen = "indic", return = "stay" }
 keys = ["@.", "ਕ", "ਖ", "ਗ", "ਘ", "ਙ", "@bksp", "@,", "@ਾ", "ਚ", "ਛ", "ਜ", "ਝ", "ਞ", "@!", "ਟ", "ਠ", "ਡ", "ਢ", "ਣ", "@ਂ", "@?", "@ਅ", "ਤ", "ਥ", "ਦ", "ਧ", "ਨ", "@ਁ", "@।", "ਪ", "ਫ", "ਬ", "ਭ", "ਮ", "@ੰ", "@\"", "@੍", "ਯ", "ਰ", "ਲ", "ਵ", "ਸ਼", "@'", "ੜ", "ਸ", "ਹ", "ਲ਼", "@੍ਯ", "@ਃ", "@numbers", "@੍ਰ", "@੍ਵ", "@਼", "@੍ਹ", "@previous", "@globe", "@emoji", "@space", "@enter"]
 
 [screen.numbers]
-keys = ["@group-ops", "@group-brackets", "੧", "੨", "੩", "@group-punct", "@bksp", "+", "-", "੪", "੫", "੬", ",", ".", "@group-currency", "@group-signs", "੭", "੮", "੯", "@group-quotes", "@group-lines", "@math", "=", "*", "੦", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
+keys = ["@group-ops", "@group-brackets", "੧", "੨", "੩", "@group-punct", "@bksp", "+", "@-", "੪", "੫", "੬", ",", ".", "@group-currency", "@group-signs", "੭", "੮", "੯", "@group-quotes", "@group-lines", "@math", "=", "*", "੦", "#", "/", "%", "@totext", "@group-indic", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -243,7 +243,7 @@ swipeable = false
 array = false
 
 [screen.lines]
-keys = ["_", "-", "–", "—", "|", "\\", "/", "`", "~", "^", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["_", "|", "\\", "/", "`", "~", "^", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 

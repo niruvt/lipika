@@ -252,10 +252,10 @@ pub fn distance(a: PointPx, b: PointPx) -> f32 {
 
 impl Engine {
     pub(super) fn open_chakra(&self, key_ref: KeyRef, down: PointPx) -> Option<ChakraTouch> {
-        if self.swipe_active() {
+        let key = self.key(key_ref)?;
+        if self.swipe_active() && key.swipeable {
             return None;
         }
-        let key = self.key(key_ref)?;
         if (key.action.is_some() && key.action != Some(KeyAction::Modify)) || key.opens.is_some() {
             return None;
         }

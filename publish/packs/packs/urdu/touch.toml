@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 10
+version = 11
 
 [placement.urdu]
 main_grid = "urdu_main"
@@ -71,7 +71,7 @@ slots = { "n3" = "'", "n4" = "\"", "n5" = "‘", "n10" = "’", "n11" = "“", "
 
 [placement.urdu.screens."lines"]
 grid = "numpad_center"
-slots = { "n3" = "_", "n4" = "-", "n5" = "–", "n10" = "—", "n11" = "|", "n12" = "\\", "n17" = "/", "n18" = "`", "n19" = "~", "n24" = "^", "n21" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+slots = { "n3" = "_", "n4" = "|", "n5" = "\\", "n10" = "/", "n11" = "`", "n12" = "~", "n17" = "^", "n21" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
 [placement.urdu.screens."arabic"]
 grid = "numpad_center"
@@ -132,6 +132,10 @@ slots = { "n3" = "و", "n4" = "ؤ", "n5" = "ۆ", "n10" = "ۇ", "n11" = "ۈ", "n1
 [placement.urdu.screens."letters-13"]
 grid = "numpad_center"
 slots = { "n3" = "ی", "n4" = "ي", "n5" = "ى", "n10" = "ئ", "n11" = "ے", "n12" = "ۓ", "n17" = "ې", "n18" = "ۍ", "n19" = "ێ", "n24" = "ؠ", "n25" = "ۑ", "@string/emoji" = "group-letters", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
+
+[wheel.urdu.key."-"]
+scale = 0.7
+place = "centre"
 
 [[grid.urdu_main_port_phone]]
 height = 0.478746

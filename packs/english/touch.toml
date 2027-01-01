@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 16
+version = 17
 
 [placement.english]
 main_grid = "latin"
@@ -44,3 +44,7 @@ slots = { "1" = "_", "2" = "+", "3" = "=", "4" = "`", "5" = ";", "6" = "|", "7" 
 [placement.english.screens.math]
 grid = "numpad_latin"
 slots = { "@string/symbols" = "abc", "@string/emoji" = "tosymbols", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter", "53" = ".", "n4" = "bksp" }
+
+[wheel.english.key."-"]
+scale = 0.7
+place = "centre"

@@ -31,7 +31,7 @@
 id = "kharoshthi"
 name = "𐨑𐨪𐨆𐨮𐨿𐨛𐨁"
 sort = "खरोष्ठी"
-version = 7
+version = 8
 licence = "GPL-3.0-or-later"
 font-samples = ["𐨡𐨅"]
 group = "historic"

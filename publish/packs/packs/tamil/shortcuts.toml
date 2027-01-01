@@ -28,7 +28,10 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 17
+version = 18
 format_version = 1
 
 with_ctrl = ["y"]
+
+[lists]
+"-" = ["-", "\u202F–\u202F", "—"]

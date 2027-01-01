@@ -222,11 +222,11 @@ with_ctrl = ["y"]
 
 Only the X11 version for GNU/Linux reads this file. It uses Caps Lock with some letter keys as shortcuts. If the language has a character on the third level of such a key, name the key in `with_ctrl`; Ctrl + Caps Lock + the key then types that character. The file is left out of the built pack.
 
-`[lists]` gives a sign other signs to choose from. After the sign is typed, the list opens, and the keys for the list of words take one in place of the sign. Narrow no-break spaces (U+202F) around an item are typed but not shown in the list.
+`[lists]` gives a sign other signs to choose from. After the sign is typed, the list opens, and the keys for the list of words take one in place of the sign. Narrow no-break spaces (U+202F) around an item are typed but not shown in the list. If the sign itself is among the items, it is the chosen one from the start.
 
 ```toml
 [lists]
-"-" = ["\u202F–\u202F", "—"]
+"-" = ["-", "\u202F–\u202F", "—"]
 ```
 
 ## Bundles

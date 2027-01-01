@@ -31,7 +31,7 @@
 id = "bangla"
 name = "বাংলা"
 sort = "बांला"
-version = 19
+version = 20
 licence = "GPL-3.0-or-later"
 
 [[imported]]

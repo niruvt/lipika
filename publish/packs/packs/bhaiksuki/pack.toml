@@ -31,7 +31,7 @@
 id = "bhaiksuki"
 name = "𑰥𑰹𑰎𑰿𑰬𑰲𑰎𑰱"
 sort = "भैक्षुकी"
-version = 8
+version = 9
 licence = "GPL-3.0-or-later"
 font-samples = ["𑰎𑰼 𑰎𑰽"]
 group = "historic"

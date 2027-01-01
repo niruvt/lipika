@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 10
+version = 11
 format_version = 1
 
 [layout]
@@ -42,6 +42,10 @@ word_sources = [{ file = "ur-freq.txt.gz", format = "freq", role = "words" }, { 
 
 [defaults]
 array = false
+
+[key."-"]
+label = "-"
+array = ["—", "\u202F–\u202F"]
 
 [key.numbers]
 label = "۱۲۳"
@@ -259,7 +263,7 @@ swipeable = false
 keys = ["@ا", "ب", "پ", "ت", "ٹ", "ث", "ج", "چ", "ح", "خ", "د", "ڈ", "ذ", "ر", "ڑ", "ز", "ژ", "س", "ش", "ص", "ض", "ط", "ظ", "ع", "غ", "ف", "ق", "@ک", "گ", "ل", "م", "ن", "ں", "@َ", "@و", "@ہ", "ھ", "@ء", "@ی", "@ے", "،", "@bksp", "@numbers", "@emoji", "@previous", "@space", "@globe", "۔", "@enter"]
 
 [screen."numbers"]
-keys = ["@group-ops", "@group-brackets", "۱", "۲", "۳", "@group-punct", "@bksp", "+", "-", "۴", "۵", "۶", ",", ".", "@group-currency", "@group-signs", "۷", "۸", "۹", "@group-quotes", "@group-lines", "@math", "=", "*", "۰", "#", "/", "%", "@totext", "@group-arabic", "@previous", "@space", "@globe", "@enter"]
+keys = ["@group-ops", "@group-brackets", "۱", "۲", "۳", "@group-punct", "@bksp", "+", "@-", "۴", "۵", "۶", ",", ".", "@group-currency", "@group-signs", "۷", "۸", "۹", "@group-quotes", "@group-lines", "@math", "=", "*", "۰", "#", "/", "%", "@totext", "@group-arabic", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 
@@ -299,7 +303,7 @@ swipeable = false
 array = false
 
 [screen."lines"]
-keys = ["_", "-", "–", "—", "|", "\\", "/", "`", "~", "^", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
+keys = ["_", "|", "\\", "/", "`", "~", "^", "@numbers", "@bksp", "@totext", "@previous", "@space", "@globe", "@enter"]
 swipeable = false
 array = false
 

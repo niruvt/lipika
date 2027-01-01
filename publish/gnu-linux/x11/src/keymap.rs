@@ -256,6 +256,7 @@ pub struct Plan<'a> {
     pub caps: Option<Caps>,
     pub solo: bool,
     pub lone: Option<(&'a str, u32)>,
+    pub minus: Option<&'a str>,
     pub alt: u16,
     pub superkey: u16,
     pub third: u16,
@@ -592,6 +593,9 @@ fn symbols(plan: &Plan) -> String {
     if let Some((name, sym)) = plan.lone {
         let _ = writeln!(out, "    override key <{name}> {{ [ {} ] }};", number(sym));
     }
+    if let Some(name) = plan.minus {
+        let _ = writeln!(out, "    replace key <{name}> {{\n        type[Group1]= \"LIPIKA_ERASE\",\n        symbols[Group1]= [ U2212, KP_Subtract, NoSymbol ]\n    }};");
+    }
     if let Some(caps) = &plan.caps {
         let _ = writeln!(
             out,
@@ -812,6 +816,7 @@ mod tests {
                 caps: caps("", [0xffe5, 0], 8),
                 solo: false,
                 lone: Some(("I156", 0xff1b)),
+                minus: None,
                 alt: 8,
                 superkey: 64,
                 third: 32,

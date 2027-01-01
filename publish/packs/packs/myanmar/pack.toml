@@ -31,7 +31,7 @@
 id = "myanmar"
 name = "မြန်မာ"
 sort = "म्यन्मा"
-version = 5
+version = 6
 licence = "GPL-3.0-or-later"
 
 [[imported]]

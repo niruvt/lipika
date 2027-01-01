@@ -86,7 +86,13 @@ pub fn lists(folder: &Path) -> Result<Lists, String> {
         .collect())
 }
 
-pub fn listed(lists: &Lists, text: &str) -> Option<(Vec<String>, Vec<String>)> {
+pub struct Signs {
+    pub items: Vec<String>,
+    pub shown: Vec<String>,
+    pub typed: Option<usize>,
+}
+
+pub fn listed(lists: &Lists, text: &str) -> Option<Signs> {
     const THIN: char = '\u{202f}';
     let (sign, items) = lists.iter().find(|(sign, _)| text.ends_with(sign))?;
     let before = text.strip_suffix(sign.as_str())?;
@@ -99,7 +105,11 @@ pub fn listed(lists: &Lists, text: &str) -> Option<(Vec<String>, Vec<String>)> {
         format!("{before}{item}")
     };
     let shown = items.iter().map(|i| i.trim_matches(THIN).to_string());
-    Some((items.iter().map(whole).collect(), shown.collect()))
+    Some(Signs {
+        items: items.iter().map(whole).collect(),
+        shown: shown.collect(),
+        typed: items.iter().position(|i| i == sign),
+    })
 }
 
 pub fn with_ctrl(folder: &Path) -> Result<Vec<u8>, String> {

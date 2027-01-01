@@ -31,7 +31,14 @@
 use std::path::PathBuf;
 use std::{env, fs};
 
-const SWITCHES: [&str; 5] = ["quotes", "diacritics", "spaces", "cursor", "suggestions"];
+const SWITCHES: [&str; 6] = [
+    "quotes",
+    "diacritics",
+    "spaces",
+    "cursor",
+    "minus",
+    "suggestions",
+];
 
 const PLACE: &str = "r-20,b-60";
 const MARKER: &str = "hc,b";

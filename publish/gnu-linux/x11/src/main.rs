@@ -114,7 +114,7 @@ const USAGE: &str = "usage: lipika run LANGUAGE...
        lipika fonts LANGUAGE | font LANGUAGE NAME[:STYLE] or default
        lipika features LANGUAGE [TAG,TAG=0... or none]
        lipika spelling LANGUAGE [NAME OPTION]
-       lipika settings | key, words, place, quotes, diacritics, spaces, cursor or marker VALUE
+       lipika settings | key, words, place, quotes, diacritics, spaces, cursor, minus or marker VALUE
        lipika watch
        lipika cursor X TOP BOTTOM [text | command]
        lipika typing text | command

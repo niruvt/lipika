@@ -31,7 +31,7 @@
 id = "khmer"
 name = "ខ្មែរ"
 sort = "ख्मेर"
-version = 5
+version = 6
 licence = "GPL-3.0-or-later"
 
 [[imported]]

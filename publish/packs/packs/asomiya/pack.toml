@@ -31,7 +31,7 @@
 id = "asomiya"
 name = "অসমীয়া"
 sort = "असमीया"
-version = 16
+version = 17
 licence = "GPL-3.0-or-later"
 
 [[imported]]

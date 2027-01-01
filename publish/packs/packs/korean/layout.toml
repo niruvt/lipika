@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 3
+version = 4
 format_version = 1
 
 [layout]
@@ -43,6 +43,10 @@ swipe_allowed = false
 
 [defaults]
 array = false
+
+[key."-"]
+label = "-"
+array = ["—", "\u202F–\u202F"]
 
 [key."ㄱ"]
 label = "ㄱ"
@@ -271,4 +275,4 @@ generate = { base = "main", map = { "ㄱ" = "@ㄲ", "ㄷ" = "@ㄸ", "ㅂ" = "@�
 generate = { base = "main", map = { "ㄱ" = "@ᆨ", "ㄴ" = "@ᆫ", "ㄷ" = "@ᆮ", "ㄹ" = "@ᆯ", "ㅁ" = "@ᆷ", "ㅂ" = "@ᆸ", "ㅅ" = "@ᆺ", "ㅇ" = "@ᆼ", "ㅈ" = "@ᆽ", "ㅊ" = "@ᆾ", "ㅋ" = "@ᆿ", "ㅌ" = "@ᇀ", "ㅍ" = "@ᇁ", "ㅎ" = "@ᇂ" }, others = "drop" }
 
 [screen."기호"]
-keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "!", "~", "…", "·", "(", ")", "[", "]", "「", "」", "\"", "'", ":", ";", "-", "+", "=", "×", "÷", "%", "#", "&", "*", "@", "/", "₩", "^", "<", ">", "※", "○", "△", "□", "@기호", "@bksp", "@previous", "@globe", "@emoji", "@space", "@enter"]
+keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "!", "~", "…", "·", "(", ")", "[", "]", "「", "」", "\"", "'", ":", ";", "@-", "+", "=", "×", "÷", "%", "#", "&", "*", "@", "/", "₩", "^", "<", ">", "※", "○", "△", "□", "@기호", "@bksp", "@previous", "@globe", "@emoji", "@space", "@enter"]

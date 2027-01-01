@@ -31,7 +31,7 @@
 id = "grantha"
 name = "𑌗𑍍𑌰𑌨𑍍𑌥"
 sort = "ग्रन्थ"
-version = 8
+version = 9
 licence = "GPL-3.0-or-later"
 font-samples = ["𑌗 𑌹 𑌖 𑌕𑍍 𑌗𑍍 𑌶𑍍𑌰 𑌶𑍍𑌰 𑌮𑍍 𑌽 𑌠"]
 group = "historic"

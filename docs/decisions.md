@@ -685,3 +685,11 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
   - Moved to TOML now: the tooltips of the dashes, first in the core and `i18n/` (now `touch.toml`, so iOS has them too); the sample that centres Malayalam's labels, in the code of three apps (`label_ink`); which keys of the number pad are shaded, in the code of two apps (`[featured]` in `hive.toml`); the dash that Backspace takes whole (now any element with narrow spaces).
   - Moved right after: the English words that start with an apostrophe ('tis, 'em) and the French spaces inside « », which the core knew by the language's code. A layout says both in `[quotes]` now. Apps older than this refuse the new English pack; that is accepted, since older versions don't hold changes back in the testing phase (user). The smart quotes on V and B on GNU/Linux are one rule for all languages and stay.
 - User: versions rise by the third number only; 1.0.0 is for the stable release. 0.3.0 should have been 0.2.5, but a released number can't go back.
+
+## Dashes in every language (1 Jan 2027)
+
+- User: on GNU/Linux the list behind `-` has three rows, hyphen-minus, en dash and em dash, with the hyphen-minus chosen (full blue) from the start, in every language. `[lists]` holds the sign itself as its first item.
+- User: the minus of the number pad has no list and types the mathematical minus (U+2212). Programs that calculate expect a hyphen-minus, so Shift gives it and `lipika minus off` makes it the rule (Claude's addition). With Ctrl, Alt or Super the key stays what it was, so zooming out works.
+- User: on touch screens every language with a hyphen has Marathi's small wheel, without tooltips, which stay in Marathi only. The lines screen no longer has the dashes. The layout generator makes new layouts the same way.
+- A wheel on a key that isn't a letter also opens while swipe typing is on.
+- The user's `-` beside 0 opened no list while the number pad's did. Not reproduced with one layout.

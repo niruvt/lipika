@@ -31,7 +31,7 @@
 id = "gujarati"
 name = "ગુજરાતી"
 sort = "गुजराती"
-version = 16
+version = 17
 licence = "GPL-3.0-or-later"
 
 [[imported]]

@@ -71,6 +71,7 @@ const NEXT_GROUP: u32 = 0xfe08;
 const PREVIOUS_GROUP: u32 = 0xfe0a;
 const LEVEL_FIVE: u32 = 0xfe11;
 const SPARE_MODIFIER: u16 = 32;
+const MINUS_KEY: &str = "KPSU";
 const GAP: i32 = 6;
 const MARKER_HEIGHT: u16 = 24;
 const PANELS: Duration = Duration::from_secs(1);
@@ -91,6 +92,7 @@ struct Menu {
     items: Vec<String>,
     shown: Vec<String>,
     signs: bool,
+    at: Option<usize>,
 }
 
 struct Choice {
@@ -925,6 +927,9 @@ impl Screen {
                 caps,
                 solo,
                 lone,
+                minus: here
+                    .filter(|_| self.settings.on("minus") && self.codes.contains_key(MINUS_KEY))
+                    .map(|_| MINUS_KEY),
                 alt: self.alt,
                 superkey: self.superkey,
                 third: self.third,
@@ -1348,6 +1353,7 @@ impl Screen {
             caps: None,
             solo: false,
             lone: None,
+            minus: None,
             alt: self.alt,
             superkey: self.superkey,
             third: self.third,
@@ -1599,6 +1605,17 @@ impl Screen {
             self.typed.clear();
             return Ok(());
         }
+        if self.codes.get(MINUS_KEY) == Some(&code) && self.current.is_some() {
+            let plain = self.mods & (SHIFT | self.third) == 0;
+            let minus = if plain && self.settings.on("minus") {
+                "\u{2212}"
+            } else {
+                "-"
+            };
+            self.write(minus, false);
+            self.closed = self.typed.text().to_string();
+            return Ok(());
+        }
         if let Some(texts) = self.texts.get(&code) {
             let text = texts[shift + if third { 2 } else { 0 }].clone();
             if text.chars().count() > 1 {
@@ -1778,8 +1795,10 @@ impl Screen {
             } else {
                 menu.shown.clone()
             };
+            let chosen = menu.at;
             return self.show(Rows {
                 words,
+                chosen,
                 ..Rows::default()
             });
         }
@@ -1803,21 +1822,25 @@ impl Screen {
 
     fn offer_signs(&mut self, text: &str) -> Res<()> {
         let there = self.menu.as_ref().is_some_and(|m| m.text == text);
+        if self.closed != text {
+            self.closed.clear();
+        }
         if there || self.secret() || self.closed == text {
             return Ok(());
         }
         let Some(l) = self.language() else {
             return Ok(());
         };
-        let Some((items, shown)) = words::listed(&l.lists, text) else {
+        let Some(signs) = words::listed(&l.lists, text) else {
             return Ok(());
         };
         l.words.follow(text);
         self.menu = Some(Menu {
             text: text.to_string(),
-            items,
-            shown,
+            items: signs.items,
+            shown: signs.shown,
             signs: true,
+            at: signs.typed,
         });
         self.take_numbers(false)?;
         self.take_enter(false)
@@ -2014,7 +2037,7 @@ impl Screen {
         let (count, at) = if let Some(choice) = &self.choice {
             (choice.shown.len(), Some(choice.at))
         } else if let Some(menu) = &self.menu {
-            (menu.items.len(), None)
+            (menu.items.len(), menu.at)
         } else {
             (self.language().map_or(0, |l| l.words.shown.len()), None)
         };
@@ -2223,6 +2246,7 @@ impl Screen {
                     items,
                     shown,
                     signs: false,
+                    at: None,
                 });
                 self.take_numbers(true)?;
                 self.refresh()?;
@@ -2510,7 +2534,8 @@ impl Screen {
                     self.refresh_language(id, part == "spelling")?;
                 }
                 self.apply_settings();
-                if name == "key" {
+                if name == "key" || name == "minus" {
+                    self.loaded = None;
                     self.reload()?;
                     self.watch(!self.off || self.solo())?;
                 }

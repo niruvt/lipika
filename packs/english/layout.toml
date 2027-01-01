@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 16
+version = 17
 format_version = 1
 
 [layout]
@@ -46,6 +46,10 @@ elisions = ["tis", "twas", "em", "n’"]
 
 [defaults]
 array = false
+
+[key."-"]
+label = "-"
+array = ["—", "\u202F–\u202F"]
 
 [key.shift]
 label = "⇧"
@@ -137,7 +141,7 @@ array = false
 generate = { base = "main", transform = "uppercase" }
 
 [screen.symbols]
-keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "@", "#", "@$", "%", "&", "-", "*", "(", ")", "@more", ":", "'", "\"", "/", ",", "!", "?", "@bksp", "@abc", "@math", "@previous", "@space", "@globe", ".", "@enter"]
+keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "@", "#", "@$", "%", "&", "@-", "*", "(", ")", "@more", ":", "'", "\"", "/", ",", "!", "?", "@bksp", "@abc", "@math", "@previous", "@space", "@globe", ".", "@enter"]
 swipeable = false
 
 [screen.more-symbols]
