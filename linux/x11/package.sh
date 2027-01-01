@@ -46,14 +46,12 @@ for pack in asomiya bangla english gujarati hindi kannada malayalam marathi odia
       *) [ -d "$file" ] || install -m 644 "$file" "$out/data/$pack/" ;;
     esac
   done
+  for font in "$packs/$pack/imported/"*.ttf "$packs/$pack/imported/"*.otf "$packs/$pack/imported/"*OFL* "$packs/$pack/imported/"GUST*; do
+    [ ! -f "$font" ] || install -m 644 "$font" "$out/data/$pack/"
+  done
   for font in Mukta-Regular.ttf RIT-MeeraNew.ttf Sanskrit2020U.otf NewCMSans10-Book.otf; do
-    if [ -f "$packs/$pack/imported/$font" ]; then
-      install -m 644 "$packs/$pack/imported/$font" "$out/data/$pack/"
-      for licence in "$packs/$pack/imported/"*OFL* "$packs/$pack/imported/"GUST*; do
-        [ ! -f "$licence" ] || install -m 644 "$licence" "$out/data/$pack/"
-      done
-      fc-scan -f '%{family[0]}\n' "$packs/$pack/imported/$font" | head -n 1 > "$out/data/$pack/font"
-      break
+    if [ -f "$out/data/$pack/$font" ]; then
+      fc-scan -f '%{family[0]}\n' "$out/data/$pack/$font" | head -n 1 > "$out/data/$pack/font"
     fi
   done
 done

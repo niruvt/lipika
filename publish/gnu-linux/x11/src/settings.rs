@@ -93,6 +93,17 @@ fn is_name(text: &str) -> bool {
             .all(|c| c.is_alphanumeric() || "-_.".contains(c))
 }
 
+const GIVEN: [&str; 3] = ["font.", "features.", "spelling."];
+
+pub fn is_feature(text: &str) -> bool {
+    let (tag, value) = text.split_once('=').unwrap_or((text, "1"));
+    tag.len() == 4 && tag.bytes().all(|b| b.is_ascii_alphanumeric()) && matches!(value, "0" | "1")
+}
+
+fn family(font: &str) -> &str {
+    font.split_once(':').map_or(font, |(family, _)| family)
+}
+
 pub fn known(name: &str) -> bool {
     ["key", "words", "place", "marker"].contains(&name)
         || (name != "suggestions" && SWITCHES.contains(&name))
@@ -124,6 +135,72 @@ impl Settings {
             let (key, value) = l.split_once('=')?;
             (key.trim() == name).then(|| value.trim())
         })
+    }
+
+    fn drop(&mut self, name: &str) {
+        self.lines
+            .retain(|l| l.split_once('=').is_none_or(|(k, _)| k.trim() != name));
+    }
+
+    fn put(&mut self, name: &str, value: &str) {
+        let line = format!("{name} = {value}");
+        let same = |l: &String| l.split_once('=').is_some_and(|(k, _)| k.trim() == name);
+        if let Some(at) = self.lines.iter().position(same) {
+            self.lines[at] = line;
+        } else {
+            self.lines.push(line);
+        }
+    }
+
+    fn save(&self) -> Result<(), String> {
+        if let Some(folder) = self.path.parent() {
+            fs::create_dir_all(folder).map_err(|e| e.to_string())?;
+        }
+        fs::write(&self.path, self.lines.join("\n") + "\n").map_err(|e| e.to_string())
+    }
+
+    pub fn languages(&self) -> Option<Vec<String>> {
+        let ids = self.get("languages")?;
+        Some(ids.split_whitespace().map(str::to_string).collect())
+    }
+
+    pub fn start(&mut self, asked: &[String]) -> Result<Vec<String>, String> {
+        let Some(chosen) = self.languages() else {
+            return Ok(asked.to_vec());
+        };
+        let asked_now = asked.join(" ");
+        let before = self.get("started").map(str::to_string);
+        if asked.is_empty() || before.as_ref().is_none_or(|b| *b == asked_now) {
+            if before.is_none() && !asked.is_empty() {
+                self.put("started", &asked_now);
+                self.save()?;
+            }
+            return Ok(chosen);
+        }
+        self.drop("languages");
+        self.drop("started");
+        self.save()?;
+        Ok(asked.to_vec())
+    }
+
+    pub fn font(&self, language: &str) -> Option<&str> {
+        self.get(&format!("font.{language}"))
+    }
+
+    pub fn features(&self, language: &str) -> &str {
+        self.get(&format!("features.{language}")).unwrap_or("")
+    }
+
+    pub fn spelling(&self, language: &str) -> Vec<(String, String)> {
+        let start = format!("spelling.{language}.");
+        self.lines
+            .iter()
+            .filter_map(|l| {
+                let (key, value) = l.split_once('=')?;
+                let name = key.trim().strip_prefix(&start)?;
+                Some((name.to_string(), value.trim().to_string()))
+            })
+            .collect()
     }
 
     pub fn on(&self, name: &str) -> bool {
@@ -161,7 +238,21 @@ impl Settings {
     }
 
     pub fn set(&mut self, name: &str, value: &str) -> Result<(), String> {
-        let good = if name == "words" {
+        let good = if name == "languages" {
+            let ids: Vec<&str> = value.split_whitespace().collect();
+            !ids.is_empty()
+                && ids.iter().all(|i| is_name(i))
+                && (1..ids.len()).all(|i| !ids[..i].contains(&ids[i]))
+        } else if name.strip_prefix("font.").is_some_and(is_name) {
+            !value.is_empty() && !value.contains(['=', ',', '\n'])
+        } else if name.strip_prefix("features.").is_some_and(is_name) {
+            value == "none" || value.split(',').all(is_feature)
+        } else if let Some(rest) = name.strip_prefix("spelling.") {
+            is_name(value)
+                && rest
+                    .split_once('.')
+                    .is_some_and(|(id, group)| is_name(id) && is_name(group))
+        } else if name == "words" {
             value.parse().is_ok_and(|n: usize| (1..=9).contains(&n))
         } else if name == "key" {
             matches!(value, "auto" | "caps" | "ctrl+caps")
@@ -180,17 +271,19 @@ impl Settings {
                 SWITCHES.join(", ")
             ));
         }
-        let line = format!("{name} = {value}");
-        let same = |l: &String| l.split_once('=').is_some_and(|(k, _)| k.trim() == name);
-        if let Some(at) = self.lines.iter().position(same) {
-            self.lines[at] = line;
+        if let Some(id) = name.strip_prefix("font.") {
+            if self.font(id).map(family) != Some(family(value)) {
+                self.drop(&format!("features.{id}"));
+            }
+        }
+        if (name.starts_with("font.") && value == "default")
+            || (name.starts_with("features.") && value == "none")
+        {
+            self.drop(name);
         } else {
-            self.lines.push(line);
+            self.put(name, value);
         }
-        if let Some(folder) = self.path.parent() {
-            fs::create_dir_all(folder).map_err(|e| e.to_string())?;
-        }
-        fs::write(&self.path, self.lines.join("\n") + "\n").map_err(|e| e.to_string())
+        self.save()
     }
 
     pub fn list(&self, solo: bool) -> String {
@@ -209,7 +302,11 @@ impl Settings {
         out.extend(
             self.lines
                 .iter()
-                .filter(|l| l.starts_with("suggestions."))
+                .filter(|l| {
+                    l.starts_with("suggestions.")
+                        || l.starts_with("languages")
+                        || GIVEN.iter().any(|g| l.starts_with(g))
+                })
                 .cloned(),
         );
         out.join("\n")

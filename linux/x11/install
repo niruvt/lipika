@@ -58,7 +58,7 @@ if [ "${1:-}" = --remove ]; then
   rm -rf "$data"
   rm -f "$start"
   [ ! -L "$command" ] || rm -f "$command"
-  rm -f "$settings/settings"
+  rm -f "$settings/settings" "${XDG_RUNTIME_DIR:-/nonexistent}/lipika-fonts.conf"
   [ ! -d "$settings" ] || rmdir "$settings" 2> /dev/null || true
   echo "lipika is gone."
   exit 0
@@ -69,6 +69,7 @@ if [ "${1:-}" = --reinstall ]; then
   if [ "$#" -eq 0 ]; then
     [ -s "$here/languages" ] || stop "name your languages, like this: lipika reinstall LANG1 LANG2"
     set -- $(cat "$here/languages")
+    export LIPIKA_KEEP=1
   fi
   new="$(mktemp -d)"
   trap 'rm -rf "$new"' EXIT
@@ -100,6 +101,9 @@ rm -rf "$data"
 mkdir -p "$data" "$(dirname "$start")" "$(dirname "$command")"
 cp -R "$here/." "$data/"
 echo "$*" > "$data/languages"
+if [ -z "${LIPIKA_KEEP:-}" ] && [ -f "$settings/settings" ]; then
+  sed -i '/^languages = /d;/^started = /d' "$settings/settings"
+fi
 if [ -L "$command" ] || [ ! -e "$command" ]; then
   ln -sfn "$data/lipika" "$command"
 else
@@ -119,7 +123,7 @@ if [ -n "${DISPLAY:-}" ]; then
   for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
     sleep 1
     if "$data/lipika" status > /dev/null 2>&1; then
-      echo "It is running now, in $1. Caps Lock + Space changes the language, and Caps Lock + Esc turns lipika off. If Caps Lock is your Ctrl, press Ctrl as well."
+      echo "It is running now, in $("$data/lipika" languages | head -n 1). Caps Lock + Space changes the language, and Caps Lock + Esc turns lipika off. If Caps Lock is your Ctrl, press Ctrl as well."
       exit 0
     fi
   done

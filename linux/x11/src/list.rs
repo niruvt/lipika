@@ -29,7 +29,37 @@
 // License, version 3 or (at your option) any later version, as stated above.
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct Face {
+    pub font: String,
+    pub features: String,
+}
+
+#[cfg(feature = "list")]
+impl Face {
+    pub fn lay(&self, cr: &cairo::Context, text: &str, size: f64) -> pango::Layout {
+        let (family, style) = self.font.split_once(':').unwrap_or((&self.font, ""));
+        let mut wanted = pango::FontDescription::from_string(style);
+        wanted.set_family(&if family.is_empty() {
+            "Sans".to_string()
+        } else {
+            format!("{family},Sans")
+        });
+        wanted.set_absolute_size(size * f64::from(pango::SCALE));
+        let layout = pangocairo::functions::create_layout(cr);
+        layout.set_font_description(Some(&wanted));
+        if !self.features.is_empty() {
+            let all = pango::AttrList::new();
+            all.insert(pango::AttrFontFeatures::new(&self.features));
+            layout.set_attributes(Some(&all));
+        }
+        layout.set_text(text);
+        layout
+    }
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Rows {
+    pub face: Face,
     pub words: Vec<String>,
     pub chosen: Option<usize>,
 }
@@ -47,14 +77,14 @@ pub struct Picture {
 }
 
 #[cfg(not(feature = "list"))]
-pub fn name_width(_name: &str, _font: &str) -> u16 {
+pub fn name_width(_name: &str, _face: &Face) -> u16 {
     1
 }
 
 #[cfg(not(feature = "list"))]
 pub fn marker(
     _name: &str,
-    _font: &str,
+    _face: &Face,
     _back: [u8; 3],
     _width: u16,
     _height: u16,
@@ -65,31 +95,17 @@ pub fn marker(
 #[cfg(feature = "list")]
 const SIZE: f64 = 15.0;
 #[cfg(feature = "list")]
+const LIST_SIZE: f64 = 14.0;
+#[cfg(feature = "list")]
 const PEN_SIZE: f64 = 16.0;
 #[cfg(feature = "list")]
 const PEN_ROOM: f64 = 22.0;
 
 #[cfg(feature = "list")]
-fn lay_name(cr: &cairo::Context, name: &str, font: &str, size: f64) -> pango::Layout {
-    let families = if font.is_empty() {
-        "Sans".to_string()
-    } else {
-        format!("{font},Sans")
-    };
-    let mut wanted = pango::FontDescription::new();
-    wanted.set_family(&families);
-    wanted.set_absolute_size(size * f64::from(pango::SCALE));
-    let layout = pangocairo::functions::create_layout(cr);
-    layout.set_font_description(Some(&wanted));
-    layout.set_text(name);
-    layout
-}
-
-#[cfg(feature = "list")]
-pub fn name_width(name: &str, font: &str) -> u16 {
+pub fn name_width(name: &str, face: &Face) -> u16 {
     let width = cairo::ImageSurface::create(cairo::Format::Rgb24, 1, 1)
         .and_then(|probe| cairo::Context::new(&probe))
-        .map_or(0, |cr| lay_name(&cr, name, font, SIZE).pixel_size().0);
+        .map_or(0, |cr| face.lay(&cr, name, SIZE).pixel_size().0);
     u16::try_from(width + 38).unwrap_or(90)
 }
 
@@ -132,7 +148,7 @@ fn trace_pen(cr: &cairo::Context) {
 #[cfg(feature = "list")]
 pub fn marker(
     name: &str,
-    font: &str,
+    face: &Face,
     back: [u8; 3],
     width: u16,
     height: u16,
@@ -152,7 +168,7 @@ pub fn marker(
         cr.set_source_rgb(ink, ink, ink);
         let part = (h / 24.0).min(1.0);
         let (pen, room) = (PEN_SIZE * part, PEN_ROOM * part);
-        let layout = lay_name(&cr, name, font, SIZE * part);
+        let layout = face.lay(&cr, name, SIZE * part);
         let (tw, th) = layout.pixel_size();
         let left = ((w - f64::from(tw) - room) / 2.0).max(0.0);
         cr.save().map_err(fail)?;
@@ -186,7 +202,7 @@ pub fn draw(rows: &Rows) -> Result<Picture, String> {
     const PLAIN: (f64, f64, f64) = (0.99, 0.985, 1.0);
     const CHOSEN: (f64, f64, f64) = (0.10, 0.42, 0.88);
     const NEXT: (f64, f64, f64) = (0.80, 0.89, 1.0);
-    let lines: Vec<(String, (f64, f64, f64))> = rows
+    let lines: Vec<(&str, (f64, f64, f64))> = rows
         .words
         .iter()
         .enumerate()
@@ -198,24 +214,22 @@ pub fn draw(rows: &Rows) -> Result<Picture, String> {
             } else {
                 PLAIN
             };
-            (format!("{}  {w}", i + 1), back)
+            (w.as_str(), back)
         })
         .collect();
-    let font = pango::FontDescription::from_string("Sans 10.5");
     let fail = |e: cairo::Error| e.to_string();
-    let lay = |cr: &Context, text: &str| {
-        let layout = pangocairo::functions::create_layout(cr);
-        layout.set_font_description(Some(&font));
-        layout.set_text(text);
-        layout
-    };
+    let plain = Face::default();
+    let number = |cr: &Context, i: usize| plain.lay(cr, &(i + 1).to_string(), LIST_SIZE);
+    let lay = |cr: &Context, text: &str| rows.face.lay(cr, text, LIST_SIZE);
     let probe = ImageSurface::create(Format::Rgb24, 1, 1).map_err(fail)?;
     let cr = Context::new(&probe).map_err(fail)?;
     let sizes: Vec<(i32, i32)> = lines
         .iter()
         .map(|(t, _)| lay(&cr, t).pixel_size())
         .collect();
-    let width = sizes.iter().map(|s| s.0).max().unwrap_or(0) + 2 * (SIDE + EDGE);
+    let beside = number(&cr, 7).pixel_size();
+    let wide = beside.0 + 9;
+    let width = wide + sizes.iter().map(|s| s.0).max().unwrap_or(0) + 2 * (SIDE + EDGE);
     let height = sizes.iter().map(|s| s.1 + 2).sum::<i32>() + 2 * EDGE;
     let mut surface = ImageSurface::create(Format::Rgb24, width, height).map_err(fail)?;
     {
@@ -223,7 +237,7 @@ pub fn draw(rows: &Rows) -> Result<Picture, String> {
         cr.set_source_rgb(PLAIN.0, PLAIN.1, PLAIN.2);
         cr.paint().map_err(fail)?;
         let mut y = EDGE;
-        for ((text, back), (_, h)) in lines.iter().zip(&sizes) {
+        for (i, ((text, back), (_, h))) in lines.iter().zip(&sizes).enumerate() {
             if *back != PLAIN {
                 cr.set_source_rgb(back.0, back.1, back.2);
                 cr.rectangle(
@@ -240,7 +254,12 @@ pub fn draw(rows: &Rows) -> Result<Picture, String> {
                 (0.12, 0.11, 0.14)
             };
             cr.set_source_rgb(ink.0, ink.1, ink.2);
-            cr.move_to(f64::from(EDGE + SIDE), f64::from(y + 1));
+            cr.move_to(
+                f64::from(EDGE + SIDE),
+                f64::from(y + 1) + f64::from(h - beside.1) / 2.0,
+            );
+            pangocairo::functions::show_layout(&cr, &number(&cr, i));
+            cr.move_to(f64::from(EDGE + SIDE + wide), f64::from(y + 1));
             pangocairo::functions::show_layout(&cr, &lay(&cr, text));
             y += h + 2;
         }

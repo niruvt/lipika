@@ -87,6 +87,76 @@ pub fn with_ctrl(folder: &Path) -> Result<Vec<u8>, String> {
         .collect()
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct Spelling {
+    pub name: String,
+    #[cfg_attr(not(feature = "list"), allow(dead_code))]
+    pub label: String,
+    pub options: Vec<String>,
+    pub examples: Vec<String>,
+    pub pairs: Vec<(String, String)>,
+}
+
+pub fn texts(value: Option<&toml::Value>) -> Vec<String> {
+    let list = value.and_then(toml::Value::as_array);
+    list.into_iter()
+        .flatten()
+        .filter_map(|v| v.as_str().map(str::to_string))
+        .collect()
+}
+
+pub fn table(folder: &Path, name: &str) -> Result<toml::Table, String> {
+    let text = String::from_utf8(read(folder, name)?).map_err(|e| e.to_string())?;
+    text.parse().map_err(|e| format!("{name}: {e}"))
+}
+
+pub fn spellings(layout: &toml::Table) -> Vec<Spelling> {
+    let all = layout.get("spelling").and_then(toml::Value::as_array);
+    all.into_iter()
+        .flatten()
+        .map(|one| {
+            let text = |key: &str| {
+                let found = one.get(key).and_then(toml::Value::as_str);
+                found.unwrap_or("").to_string()
+            };
+            let pairs = one.get("pairs").and_then(toml::Value::as_array);
+            Spelling {
+                name: text("name"),
+                label: text("label"),
+                options: texts(one.get("options")),
+                examples: texts(one.get("examples")),
+                pairs: pairs
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|p| match texts(Some(p)).as_slice() {
+                        [from, to] => Some((from.clone(), to.clone())),
+                        _ => None,
+                    })
+                    .collect(),
+            }
+        })
+        .collect()
+}
+
+pub fn respelled(
+    folder: &Path,
+    chosen: &[(String, String)],
+) -> Result<Vec<(String, String)>, String> {
+    if chosen.is_empty() {
+        return Ok(Vec::new());
+    }
+    Ok(spellings(&table(folder, "layout.toml")?)
+        .into_iter()
+        .filter(|s| {
+            let option = s.options.get(1);
+            chosen
+                .iter()
+                .any(|(name, value)| *name == s.name && Some(value) == option)
+        })
+        .flat_map(|s| s.pairs)
+        .collect())
+}
+
 pub fn info(folder: &Path) -> Result<LayoutInfo, String> {
     let layout = read(folder, "layout.toml")?;
     let engine = Engine::new(MASTER, &[&layout], MASTER).map_err(|e| format!("{e:?}"))?;
@@ -98,12 +168,17 @@ pub fn info(folder: &Path) -> Result<LayoutInfo, String> {
 }
 
 impl Words {
-    pub fn load(folder: &Path) -> Result<Self, String> {
+    pub fn load(folder: &Path, spelling: &[(String, String)]) -> Result<Self, String> {
         let info = info(folder)?;
         let layout = read(folder, "layout.toml")?;
+        let chosen: Vec<String> = spelling
+            .iter()
+            .map(|(name, option)| format!("\"{name}\" = \"{option}\""))
+            .collect();
         let settings = format!(
-            "format_version = 1\n\n[layout.\"{}\"]\nsuggestions = true\nlearning = false\n",
-            info.id
+            "format_version = 1\n\n[layout.\"{}\"]\nsuggestions = true\nlearning = false\nspelling = {{ {} }}\n",
+            info.id,
+            chosen.join(", ")
         );
         let mut engine =
             Engine::new(MASTER, &[&layout], settings.as_bytes()).map_err(|e| format!("{e:?}"))?;

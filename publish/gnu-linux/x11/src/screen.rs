@@ -51,9 +51,10 @@ use x11rb::rust_connection::RustConnection;
 use x11rb::{COPY_DEPTH_FROM_PARENT, CURRENT_TIME, NONE};
 
 use crate::caret;
+use crate::fonts;
 use crate::keymap::{self, Key, KeyKind, Own, Plan, CONTROL, FIFTH, LOCK, NUM, SHIFT};
-use crate::list::{self, Rows};
-use crate::marker::{Marker, Spot};
+use crate::list::{self, Face, Rows};
+use crate::marker::{Marker, Press, Spot};
 use crate::settings::Settings;
 use crate::typed::{change, kept, Typed, Unit};
 use crate::words::{self, Agreement, Words};
@@ -108,9 +109,34 @@ struct Language {
     with_ctrl: Vec<u8>,
     id: String,
     name: String,
-    font: String,
+    face: Face,
     words: Words,
     keys: Vec<Key>,
+}
+
+impl Language {
+    fn load(folder: &Path, id: &str, settings: &Settings) -> Res<Self> {
+        let at = folder.join(id);
+        let info = words::info(&at)?;
+        let mut keys = match &info.physical_file {
+            Some(file) => keymap::physical(&words::read(&at, file)?)?,
+            None => Vec::new(),
+        };
+        let chosen = settings.spelling(id);
+        for (from, to) in words::respelled(&at, &chosen)? {
+            for text in keys.iter_mut().flat_map(|k| &mut k.texts) {
+                *text = text.replace(&from, &to);
+            }
+        }
+        Ok(Self {
+            with_ctrl: words::with_ctrl(&at)?,
+            id: id.to_string(),
+            name: info.name.clone(),
+            face: fonts::face(folder, id, settings),
+            words: Words::load(&at, &chosen)?,
+            keys,
+        })
+    }
 }
 
 pub struct Screen {
@@ -305,22 +331,9 @@ impl Screen {
         conn.res_query_version(1, 2)?.reply()?;
         conn.xinput_xi_query_version(2, 2)?.reply()?;
         let mut languages = Vec::new();
+        let settings = Settings::load();
         for id in ids {
-            let at = folder.join(id);
-            let info = words::info(&at)?;
-            let keys = match &info.physical_file {
-                Some(file) => keymap::physical(&words::read(&at, file)?)?,
-                None => Vec::new(),
-            };
-            let font = words::read(&at, "font").unwrap_or_default();
-            languages.push(Language {
-                with_ctrl: words::with_ctrl(&at)?,
-                id: id.clone(),
-                name: info.name.clone(),
-                font: String::from_utf8_lossy(&font).trim().to_string(),
-                words: Words::load(&at)?,
-                keys,
-            });
+            languages.push(Language::load(folder, id, &settings)?);
         }
         let window = conn.generate_id()?;
         conn.create_window(
@@ -422,7 +435,7 @@ impl Screen {
             taken: Vec::new(),
             undone: Vec::new(),
             enter: false,
-            settings: Settings::load(),
+            settings,
             marker: Marker::open(Arc::clone(&conn), number)?,
             marked: Instant::now(),
             stale: false,
@@ -463,12 +476,7 @@ impl Screen {
             conn,
         };
         this.apply_settings();
-        this.widest = this
-            .languages
-            .iter()
-            .map(|l| list::name_width(&l.name, &l.font))
-            .max()
-            .unwrap_or(1);
+        this.measure();
         this.learn_map()?;
         this.watch(true)?;
         this.switch(None)?;
@@ -1160,8 +1168,8 @@ impl Screen {
         let spoken = self
             .languages
             .get(at.unwrap_or(self.last))
-            .map_or(("", ""), |l| (l.name.as_str(), l.font.as_str()));
-        let now = (spoken.0.to_string(), !self.off && at.is_some());
+            .map_or("", |l| l.name.as_str());
+        let now = (spoken.to_string(), !self.off && at.is_some());
         if self.told.as_ref() == Some(&now) {
             return;
         }
@@ -1217,7 +1225,7 @@ impl Screen {
             height,
         };
         let l = &self.languages[at];
-        self.marker.show(spot, &l.name, &l.font)?;
+        self.marker.show(spot, &l.name, &l.face)?;
         Ok(())
     }
 
@@ -1339,10 +1347,17 @@ impl Screen {
     }
 
     fn event(&mut self, event: Event) -> Res<()> {
-        if self.marker.event(&event)? {
-            self.trigger = 0;
-            self.obey(&Order::Next)?;
-            return Ok(());
+        match self.marker.event(&event)? {
+            Some(Press::Next) => {
+                self.trigger = 0;
+                self.obey(&Order::Next)?;
+                return Ok(());
+            }
+            Some(Press::Menu(x)) => {
+                self.open_menu(x);
+                return Ok(());
+            }
+            None => {}
         }
         match event {
             Event::XkbStateNotify(e) => {
@@ -1737,6 +1752,7 @@ impl Screen {
                 Rows {
                     words: choice.shown.clone(),
                     chosen: Some(choice.at),
+                    ..Rows::default()
                 }
             } else {
                 Rows::default()
@@ -2188,6 +2204,11 @@ impl Screen {
 
     fn show(&mut self, rows: Rows) -> Res<()> {
         self.shown = rows;
+        self.shown.face = self
+            .current
+            .and_then(|at| self.languages.get(at))
+            .map(|l| l.face.clone())
+            .unwrap_or_default();
         if self.shown.is_empty() || self.typed.text().is_empty() || self.secret() {
             if self.visible {
                 self.conn.unmap_window(self.window)?;
@@ -2311,6 +2332,7 @@ impl Screen {
                 | Order::Window
                 | Order::Set(..)
                 | Order::Settings
+                | Order::Languages
                 | Order::Stop
         );
         if self.off && !still {
@@ -2430,8 +2452,19 @@ impl Screen {
                 self.dirty = true;
                 Ok(String::new())
             }
+            Order::Languages => {
+                let ids: Vec<&str> = self.languages.iter().map(|l| l.id.as_str()).collect();
+                Ok(ids.join("\n"))
+            }
+            Order::Set(name, value) if name == "languages" => self.choose_languages(value),
             Order::Set(name, value) => {
                 self.settings.set(name, value)?;
+                let mut parts = name.splitn(3, '.');
+                if let (Some(part @ ("font" | "features" | "spelling")), Some(id)) =
+                    (parts.next(), parts.next())
+                {
+                    self.refresh_language(id, part == "spelling")?;
+                }
                 self.apply_settings();
                 if name == "key" {
                     self.reload()?;
@@ -2467,6 +2500,81 @@ impl Screen {
                     _ => Ok(String::new()),
                 }
             }
+        }
+    }
+
+    fn measure(&mut self) {
+        self.widest = self
+            .languages
+            .iter()
+            .map(|l| list::name_width(&l.name, &l.face))
+            .max()
+            .unwrap_or(1);
+    }
+
+    fn choose_languages(&mut self, wanted: &str) -> Res<String> {
+        let ids: Vec<&str> = wanted.split_whitespace().collect();
+        let mut new = Vec::new();
+        for id in &ids {
+            if !self.languages.iter().any(|l| l.id == *id) {
+                if !self.folder.join(id).join("layout.toml").exists() {
+                    return Err(format!("there is no language called {id}").into());
+                }
+                new.push(Language::load(&self.folder, id, &self.settings)?);
+            }
+        }
+        self.settings.set("languages", wanted)?;
+        let spoken = |at: usize| {
+            let id = self.languages.get(at).map(|l| l.id.clone());
+            id.and_then(|id| ids.iter().position(|i| *i == id))
+        };
+        let current = self.current.map(|at| spoken(at).unwrap_or(0));
+        let resume = self.resume.map(|at| spoken(at).unwrap_or(0));
+        let last = spoken(self.last).unwrap_or(0);
+        let mut all: Vec<Language> = self.languages.drain(..).chain(new).collect();
+        for id in &ids {
+            if let Some(at) = all.iter().position(|l| l.id == *id) {
+                self.languages.push(all.swap_remove(at));
+            }
+        }
+        (self.current, self.resume, self.last) = (current, resume, last);
+        self.menu = None;
+        self.choice = None;
+        self.typed.clear();
+        self.loaded = None;
+        self.apply_settings();
+        self.measure();
+        self.reload()?;
+        self.told = None;
+        self.announce();
+        Ok(ids.join("\n"))
+    }
+
+    fn refresh_language(&mut self, id: &str, respell: bool) -> Res<()> {
+        let Some(at) = self.languages.iter().position(|l| l.id == id) else {
+            return Ok(());
+        };
+        if respell {
+            self.languages[at] = Language::load(&self.folder, id, &self.settings)?;
+            self.apply_settings();
+            self.loaded = None;
+            self.reload()?;
+        } else {
+            self.languages[at].face = fonts::face(&self.folder, id, &self.settings);
+        }
+        self.measure();
+        self.mark()
+    }
+
+    fn open_menu(&self, x: i32) {
+        let Some(spot) = self.marker.spot else {
+            return;
+        };
+        let place = [x, spot.y, spot.y + i32::from(spot.height)].map(|n| n.to_string());
+        let started = std::env::current_exe()
+            .and_then(|program| Command::new(program).arg("menu").args(place).spawn());
+        if let Ok(mut menu) = started {
+            std::thread::spawn(move || menu.wait());
         }
     }
 

@@ -39,7 +39,7 @@ use x11rb::rust_connection::RustConnection;
 use x11rb::wrapper::ConnectionExt as _;
 use x11rb::COPY_DEPTH_FROM_PARENT;
 
-use crate::list;
+use crate::list::{self, Face};
 
 type Res<T> = Result<T, ReplyOrIdError>;
 type Colour = [u8; 3];
@@ -55,6 +55,12 @@ pub struct Spot {
     pub height: u16,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Press {
+    Next,
+    Menu(i32),
+}
+
 pub struct Marker {
     conn: Arc<RustConnection>,
     root: Window,
@@ -62,7 +68,7 @@ pub struct Marker {
     pub window: Window,
     gc: Gcontext,
     pub spot: Option<Spot>,
-    shown: (String, String, Colour),
+    shown: (String, Face, Colour),
 }
 
 impl Marker {
@@ -110,12 +116,12 @@ impl Marker {
             window,
             gc,
             spot: None,
-            shown: (String::new(), String::new(), DARK),
+            shown: (String::new(), Face::default(), DARK),
             conn,
         })
     }
 
-    pub fn show(&mut self, spot: Spot, name: &str, font: &str) -> Res<()> {
+    pub fn show(&mut self, spot: Spot, name: &str, face: &Face) -> Res<()> {
         self.conn.configure_window(
             self.window,
             &ConfigureWindowAux::new()
@@ -142,7 +148,7 @@ impl Marker {
                 &[whole],
             )?;
         }
-        let wanted = (name.to_string(), font.to_string(), self.beside(spot));
+        let wanted = (name.to_string(), face.clone(), self.beside(spot));
         let same = self.spot == Some(spot) && self.shown == wanted;
         self.shown = wanted;
         if self.spot.replace(spot).is_none() {
@@ -213,8 +219,8 @@ impl Marker {
         let Some(spot) = self.spot else {
             return Ok(());
         };
-        let (name, font, back) = &self.shown;
-        if let Ok(picture) = list::marker(name, font, *back, spot.width, spot.height) {
+        let (name, face, back) = &self.shown;
+        if let Ok(picture) = list::marker(name, face, *back, spot.width, spot.height) {
             self.conn
                 .put_image(
                     ImageFormat::Z_PIXMAP,
@@ -233,12 +239,18 @@ impl Marker {
         Ok(())
     }
 
-    pub fn event(&self, event: &Event) -> Res<bool> {
+    pub fn event(&self, event: &Event) -> Res<Option<Press>> {
         match event {
             Event::Expose(e) if e.window == self.window => self.draw()?,
-            Event::ButtonPress(e) if e.event == self.window => return Ok(e.detail == 1),
+            Event::ButtonPress(e) if e.event == self.window => {
+                return Ok(match e.detail {
+                    1 => Some(Press::Next),
+                    3 => Some(Press::Menu(e.root_x.into())),
+                    _ => None,
+                });
+            }
             _ => {}
         }
-        Ok(false)
+        Ok(None)
     }
 }

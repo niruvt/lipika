@@ -29,15 +29,18 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
+import base64
 import ctypes
 import difflib
 import os
 import re
+import struct
 import subprocess
 import sys
 import tempfile
 import time
 import tomllib
+import zlib
 
 from Xlib import X, display
 from Xlib.ext import xtest
@@ -687,6 +690,228 @@ def cycle(keys):
     lipika("suggestions", "on")
     process.kill()
     time.sleep(0.5)
+
+
+def panel(d, kind, wait=4):
+    end = time.monotonic() + wait
+    while time.monotonic() < end:
+        todo = [d.screen().root]
+        while todo:
+            one = todo.pop()
+            try:
+                if one.get_wm_class() == (kind, "Lipika") and one.get_attributes().map_state == X.IsViewable:
+                    return one
+                todo.extend(one.query_tree().children)
+            except Exception:
+                continue
+        time.sleep(0.05)
+    return None
+
+
+def corner(d, window):
+    at = window.translate_coords(d.screen().root, 0, 0)
+    return -at.x, -at.y
+
+
+def picture(d, window, name):
+    g = window.get_geometry()
+    data = window.get_image(0, 0, g.width, g.height, X.ZPixmap, 0xFFFFFFFF).data
+    few = bytes((data[i + 2] >> 6 << 4) | (data[i + 1] >> 6 << 2) | (data[i] >> 6) for i in range(0, len(data), 4))
+    rows = b"".join(b"\0" + few[y * g.width : (y + 1) * g.width] for y in range(g.height))
+    palette = bytes(v * 85 for c in range(64) for v in (c >> 4, c >> 2 & 3, c & 3))
+
+    def part(kind, body):
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+    head = struct.pack(">IIBBBBB", g.width, g.height, 8, 3, 0, 0, 0)
+    png = b"\x89PNG\r\n\x1a\n" + part(b"IHDR", head) + part(b"PLTE", palette) + part(b"IDAT", zlib.compress(rows, 9)) + part(b"IEND", b"")
+    print(f"\n::notice title=picture {name}::{base64.b64encode(png).decode()}", flush=True)
+
+
+def press(d, x, y, button=1, to=None):
+    xtest.fake_input(d, X.MotionNotify, x=x, y=y)
+    xtest.fake_input(d, X.ButtonPress, button)
+    d.sync()
+    time.sleep(0.15)
+    if to:
+        for step in range(1, 9):
+            xtest.fake_input(d, X.MotionNotify, x=x, y=y + (to - y) * step // 8)
+            d.sync()
+            time.sleep(0.03)
+    xtest.fake_input(d, X.ButtonRelease, button)
+    d.sync()
+    time.sleep(0.15)
+
+
+def languages(keys):
+    d = keys.d
+    package = os.path.join(os.environ.get("RUNNER_TEMP", ""), "lipika-x11/data")
+    old = os.environ["LIPIKA_DATA"]
+    lipika("stop")
+    time.sleep(1)
+    os.environ["LIPIKA_DATA"] = package
+    shown = os.path.join(WORK, "rows")
+    os.environ["LIPIKA_ROWS"] = shown
+    four = ["marathi", "hindi", "english"]
+
+    def run(*asked):
+        running = subprocess.Popen([LIPIKA, "run", *asked], env=os.environ)
+        for _ in range(60):
+            if not lipika("status").startswith("error"):
+                return running
+            time.sleep(0.1)
+        raise RuntimeError("lipika did not start")
+
+    def now():
+        return lipika("languages").split("\n")
+
+    def rows():
+        title, *lines = read(shown).strip("\n").split("\n")
+        return title, [l.split("\t") for l in lines]
+
+    running = run(*four)
+    path = os.path.join(WORK, "languages-text")
+    process = start("/usr/bin/python3", "-c", GTK, path)
+
+    def line():
+        time.sleep(0.4)
+        return read(path).split("\n")[-1]
+
+    lipika("language", "marathi")
+    said = [lipika("languages", *ids) for ids in (("hindi", "malayalam", "marathi", "english"), ("hindi", "nothing"), ("hindi", "hindi"))]
+    report("languages", "they change while lipika runs", (now(), lipika("status")), (["hindi", "malayalam", "marathi", "english"], "marathi"))
+    report("languages", "a wrong name changes nothing", [s.startswith("error") for s in said], [False, True, True])
+    write(keys, "क")
+    report("languages", "typing goes on in the same language", line(), "क")
+    keys.tap(ENTER)
+    lipika("language", "malayalam")
+    got = []
+    for option in ("atomic", "joiner", "atomic"):
+        lipika("spelling", "malayalam", "chillu", option)
+        keys.tap(55, SHIFT)
+        got.append(line())
+        keys.tap(ENTER)
+    report("languages", "the chillu letters follow their setting", got, ["ൻ", "ന\u0d4d\u200d", "ൻ"])
+    report("languages", "a spelling that isn't there", lipika("spelling", "malayalam", "chillu", "other").startswith("error"), True)
+    all_fonts = lipika("fonts", "marathi").split("\n")
+    report("languages", "the fonts of lipika come first", all_fonts[:3], ["  Mukta:ExtraLight", "  Mukta:Light", "* Mukta:Regular"])
+    found.append(f"-- {len(all_fonts)} fonts for Marathi, {len(lipika('fonts', 'english').splitlines())} for English")
+    tags = [l.split("\t")[0] for l in lipika("features", "marathi").split("\n")]
+    found.append(f"-- shapes of Mukta: {tags}")
+    lipika("language", "marathi")
+    time.sleep(0.5)
+    looks = []
+    for order in (("font", "marathi", "Mukta:ExtraBold"), ("font", "marathi", "default"), ("font", "marathi", "No such font")):
+        said = lipika(*order)
+        time.sleep(0.5)
+        looks.append((said.startswith("error"), sum(sum(p) for p in pixels(d, marked()))))
+    report("languages", "a font changes the marker, and a wrong one doesn't", (looks[0][1] != looks[1][1], looks[1][1] == looks[2][1], [l[0] for l in looks]), (True, True, [False, False, True]))
+    lipika("stop")
+    running.wait(10)
+    running = run(*four)
+    report("languages", "they stay after a restart", now(), ["hindi", "malayalam", "marathi", "english"])
+    lipika("stop")
+    running.wait(10)
+    running = run("marathi", "english")
+    report("languages", "other languages at the start count more", now(), ["marathi", "english"])
+    lipika("stop")
+    running.wait(10)
+    running = run(*four)
+    lipika("language", "marathi")
+    time.sleep(1)
+    spot = marked()
+    press(d, spot[0] + 20, spot[1] + 8, 3)
+    menu = panel(d, "menu")
+    time.sleep(0.5)
+    picture(d, menu, "menu")
+    x, y = corner(d, menu)
+    g = menu.get_geometry()
+    report("menu", "it stands at the marker, on the screen", (y + g.height == spot[1] or y == spot[1] + spot[3], x >= 0), (True, True))
+    press(d, x + 40, y + 5 + 32 + 16)
+    time.sleep(0.8)
+    report("menu", "a click takes a language", (lipika("status"), panel(d, "menu", 0.1)), ("hindi", None))
+    press(d, spot[0] + 20, spot[1] + 8, 3)
+    menu = panel(d, "menu")
+    time.sleep(0.5)
+    press(d, 300, 200)
+    time.sleep(0.5)
+    report("menu", "a click beside it closes it", (lipika("status"), panel(d, "menu", 0.1)), ("hindi", None))
+    press(d, spot[0] + 20, spot[1] + 8, 3)
+    panel(d, "menu")
+    time.sleep(0.5)
+    for code in (111, ENTER):
+        keys.tap(code)
+        time.sleep(0.2)
+    edit = panel(d, "edit", 6)
+    time.sleep(1)
+    report("menu", "the last line opens the languages", edit is not None, True)
+    picture(d, edit, "languages")
+
+    def tap(text, across=150, to=None, of=1):
+        x, y = corner(d, edit)
+        places = [r for r in rows()[1] if text in (r[2], r[3])]
+        top, tall = int(places[of - 1][0]), int(places[of - 1][1])
+        press(d, x + across, y + top + tall // 2, to=None if to is None else y + top + tall // 2 + to)
+        time.sleep(0.7)
+
+    tap("Gujarati")
+    report("editor", "a click adds a language", now(), [*four, "gujarati"])
+    tap("Marathi", 24, 2 * 52)
+    report("editor", "its handle moves it down", now(), ["hindi", "english", "marathi", "gujarati"])
+    tap("Gujarati", 24, -3 * 52)
+    report("editor", "and up", now(), ["gujarati", "hindi", "english", "marathi"])
+    wide = edit.get_geometry().width
+    tap("Hindi", wide - 20)
+    report("editor", "its cross removes it, also the one in use", (now(), lipika("status")), (["gujarati", "english", "marathi"], "gujarati"))
+    tap("Marathi")
+    picture(d, edit, "marathi")
+    title, properties = rows()
+    found.append(f"-- {title}: {[r[2:] for r in properties]}")
+    tap("Word suggestions")
+    off = lipika("settings")
+    tap("Word suggestions")
+    report("editor", "suggestions go off and on", ("suggestions.marathi = off" in off, "suggestions.marathi = on" in lipika("settings")), (True, True))
+    first = next(r for r in properties if r[4].startswith("Switch") and r[2] != "Word suggestions")
+    tap(first[2])
+    after = [l for l in lipika("features", "marathi").split("\n") if first[2] in l]
+    report("editor", "a shape goes on", after[0][0], "*")
+    tap("Style")
+    picture(d, edit, "styles")
+    tap("Bold")
+    keys.tap(ESC)
+    time.sleep(0.6)
+    report("editor", "a style is taken", (rows()[0], "font.marathi = Mukta:Bold" in lipika("settings")), ("Marathi", True))
+    tap("Font", of=2)
+    picture(d, edit, "fonts")
+    report("editor", "the fonts are listed", (rows()[0], rows()[1][1][3]), ("Font for Marathi", "Mukta"))
+    keys.tap(ESC)
+    keys.tap(ESC)
+    time.sleep(0.6)
+    for code, mods in ((116, ()), (116, (ALT,)), (119, ())):
+        keys.tap(code, *mods)
+        time.sleep(0.8)
+    report("editor", "the keyboard moves and removes too", now(), ["english", "marathi"])
+    tap("Malayalam")
+    tap("Malayalam")
+    tap("Joiner")
+    picture(d, edit, "malayalam")
+    report("editor", "the chillu letters are chosen", "spelling.malayalam.chillu = joiner" in lipika("settings"), True)
+    subprocess.Popen([LIPIKA, "edit"]).wait(10)
+    keys.tap(ESC)
+    time.sleep(0.5)
+    keys.tap(ESC)
+    time.sleep(0.8)
+    report("editor", "a second one isn't opened, and Esc closes it", panel(d, "edit", 0.1), None)
+    process.kill()
+    lipika("stop")
+    running.wait(10)
+    settings = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "lipika/settings")
+    with open(settings, encoding="utf-8") as f:
+        kept = [l for l in f if not re.match(r"(languages|started|font\.|features\.|spelling\.|suggestions\.)", l)]
+    with open(settings, "w", encoding="utf-8") as f:
+        f.writelines(kept)
+    os.environ["LIPIKA_DATA"] = old
+    del os.environ["LIPIKA_ROWS"]
 
 
 def moved_letters(keys):
@@ -1590,6 +1815,11 @@ def main():
             independent(keys)
         except Exception as e:
             report("independent", "ran", repr(e), "")
+    if ONLY and "languages" in ONLY[0]:
+        try:
+            languages(keys)
+        except Exception as e:
+            report("languages", "ran", repr(e), "")
     if XFCE:
         try:
             beside_plugin(keys)
@@ -1604,6 +1834,7 @@ def main():
     moved_letters(keys)
     layouts(keys)
     independent(keys)
+    languages(keys)
     finish()
 
 

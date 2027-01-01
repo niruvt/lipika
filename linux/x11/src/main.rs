@@ -29,6 +29,9 @@
 // License, version 3 or (at your option) any later version, as stated above.
 
 mod caret;
+#[cfg(feature = "list")]
+mod edit;
+mod fonts;
 mod keymap;
 mod list;
 mod marker;
@@ -72,6 +75,7 @@ pub enum Order {
     Suggest(bool),
     Set(String, String),
     Settings,
+    Languages,
     Words,
     Status,
     Watch,
@@ -101,6 +105,11 @@ const USAGE: &str = "usage: lipika run LANGUAGE...
        lipika next | language NAME | agree | erase | pick NUMBER | close
        lipika undo | redo | tidy | suggestions on | suggestions off
        lipika suggestions on | off LANGUAGE or all
+       lipika edit | menu
+       lipika languages [LANGUAGE...]
+       lipika fonts LANGUAGE | font LANGUAGE NAME[:STYLE] or default
+       lipika features LANGUAGE [TAG,TAG=0... or none]
+       lipika spelling LANGUAGE [NAME OPTION]
        lipika settings | key, words, place, quotes, diacritics, spaces, cursor or marker VALUE
        lipika watch
        lipika cursor X TOP BOTTOM [text | command]
@@ -141,6 +150,15 @@ fn order(words: &[&str]) -> Option<Order> {
         }
         [name, value] if settings::known(name) => {
             Order::Set((*name).to_string(), (*value).to_string())
+        }
+        ["languages"] => Order::Languages,
+        ["languages", all @ ..] => Order::Set("languages".into(), all.join(" ")),
+        ["font", id, name @ ..] if !name.is_empty() => {
+            Order::Set(format!("font.{id}"), name.join(" "))
+        }
+        ["features", id, tags] => Order::Set(format!("features.{id}"), (*tags).to_string()),
+        ["spelling", id, name, option] => {
+            Order::Set(format!("spelling.{id}.{name}"), (*option).to_string())
         }
         ["settings"] => Order::Settings,
         ["words"] => Order::Words,
@@ -286,17 +304,23 @@ fn know_fonts(folder: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn run(languages: &[String]) -> Result<(), String> {
+fn run(asked: &[String]) -> Result<(), String> {
     let path = socket()?;
     if UnixStream::connect(&path).is_ok() {
         return Err("lipika is already running".into());
     }
+    let mut languages = settings::Settings::load().start(asked)?;
+    let folder = data()?;
+    languages.retain(|id| folder.join(id).join("layout.toml").exists());
+    if languages.is_empty() {
+        return Err("name your languages, like this: lipika run LANG1 LANG2".into());
+    }
     let _ = fs::remove_file(&path);
     let listener = UnixListener::bind(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-    know_fonts(&data()?)?;
+    know_fonts(&folder)?;
     let (send, requests) = channel();
     let mut screen =
-        screen::Screen::open(&data()?, languages, requests).map_err(|e| e.to_string())?;
+        screen::Screen::open(&folder, &languages, requests).map_err(|e| e.to_string())?;
     let wake = Arc::new(screen.waker());
     thread::spawn(move || {
         for stream in listener.incoming().flatten() {
@@ -305,7 +329,6 @@ fn run(languages: &[String]) -> Result<(), String> {
         }
     });
     let done = screen.run().map_err(|e| e.to_string());
-    let _ = fs::remove_file(path.with_file_name("lipika-fonts.conf"));
     let _ = fs::remove_file(&path);
     done
 }
@@ -319,13 +342,15 @@ fn given() -> Result<String, String> {
 }
 
 fn erase(language: &str) -> Result<String, String> {
-    let words = words::Words::load(&data()?.join(language))?;
+    let chosen = settings::Settings::load().spelling(language);
+    let words = words::Words::load(&data()?.join(language), &chosen)?;
     Ok(words.erase(&given()?).join("\n"))
 }
 
 fn agree(language: &str) -> Result<String, String> {
     let line = given()?;
-    let mut words = words::Words::load(&data()?.join(language))?;
+    let chosen = settings::Settings::load().spelling(language);
+    let mut words = words::Words::load(&data()?.join(language), &chosen)?;
     words.follow(&line);
     let mut said = words.agree();
     if said == words::Agreement::Offered {
@@ -335,6 +360,106 @@ fn agree(language: &str) -> Result<String, String> {
         words::Agreement::Changed(new) => new,
         _ => line,
     })
+}
+
+fn know_fonts_here() -> Result<PathBuf, String> {
+    let folder = data()?;
+    know_fonts(&folder)?;
+    Ok(folder)
+}
+
+fn chosen() -> Vec<String> {
+    let set = || settings::Settings::load().languages();
+    let installed = || {
+        let file = data().ok()?.with_file_name("languages");
+        let text = fs::read_to_string(file).ok()?;
+        Some(text.split_whitespace().map(str::to_string).collect())
+    };
+    set().or_else(installed).unwrap_or_default()
+}
+
+#[cfg(feature = "list")]
+fn languages_now() -> Vec<String> {
+    ask("languages").map_or_else(
+        |_| chosen(),
+        |said| said.split_whitespace().map(str::to_string).collect(),
+    )
+}
+
+fn tell(words: &[&str]) -> Result<String, String> {
+    if running() {
+        return ask(&words.join(" "));
+    }
+    match order(words) {
+        Some(Order::Set(name, value)) => settings::Settings::load()
+            .set(&name, &value)
+            .map(|()| String::new()),
+        _ => Err(USAGE.into()),
+    }
+}
+
+fn possible(name: &str, value: &str) -> Result<(), String> {
+    let folder = data()?;
+    let exists = |id: &str| {
+        if folder.join(id).join("layout.toml").exists() {
+            return Ok(());
+        }
+        Err(format!("there is no language called {id}"))
+    };
+    if name == "languages" {
+        return value.split_whitespace().try_for_each(exists);
+    }
+    let mut parts = name.splitn(3, '.');
+    match (parts.next(), parts.next(), parts.next()) {
+        (Some("font"), Some(id), None) => {
+            exists(id)?;
+            if value == "default" || fonts::known(&know_fonts_here()?, id, value) {
+                return Ok(());
+            }
+            Err(format!(
+                "no font {value} for {id}; see them with: lipika fonts {id}"
+            ))
+        }
+        (Some("features"), Some(id), None) => exists(id),
+        (Some("spelling"), Some(id), Some(group)) => {
+            exists(id)?;
+            let all = words::spellings(&words::table(&folder.join(id), "layout.toml")?);
+            let fits = all
+                .iter()
+                .any(|s| s.name == group && s.options.iter().any(|o| o == value));
+            if fits {
+                return Ok(());
+            }
+            Err(format!("see what there is with: lipika spelling {id}"))
+        }
+        _ => Ok(()),
+    }
+}
+
+fn spelling(language: &str) -> Result<String, String> {
+    let layout = words::table(&data()?.join(language), "layout.toml")?;
+    let chosen = settings::Settings::load().spelling(language);
+    let lines: Vec<String> = words::spellings(&layout)
+        .iter()
+        .flat_map(|s| {
+            let now = chosen.iter().find(|(name, _)| *name == s.name);
+            let now = now
+                .map_or(s.options.first(), |(_, option)| Some(option))
+                .cloned();
+            s.options
+                .iter()
+                .zip(&s.examples)
+                .map(move |(option, example)| {
+                    let mark = if Some(option) == now.as_ref() {
+                        "*"
+                    } else {
+                        " "
+                    };
+                    format!("{mark} {} {option}\t{example}", s.name)
+                })
+        })
+        .collect();
+    Ok(lines.join("\n"))
 }
 
 fn keys(language: &str) -> Result<String, String> {
@@ -354,7 +479,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let said = match words.as_slice() {
-        ["run", first, ..] if !first.is_empty() => run(&args[1..]).map(|()| String::new()),
+        ["run", ..] => run(&args[1..]).map(|()| String::new()),
         ["agree", language] => agree(language),
         ["erase", language] => erase(language),
         ["keys", language] => keys(language),
@@ -362,14 +487,23 @@ fn main() -> ExitCode {
         ["watch"] => watch(),
         ["reinstall", ..] => installer("--reinstall", &args[1..]),
         ["uninstall"] => installer("--remove", &[]),
+        #[cfg(feature = "list")]
+        ["edit"] => know_fonts_here().and_then(|folder| edit::editor(&folder)),
+        #[cfg(feature = "list")]
+        ["menu", place @ ..] => {
+            let place: Vec<i32> = place.iter().filter_map(|n| n.parse().ok()).collect();
+            know_fonts_here().and_then(|folder| edit::menu(&folder, &place))
+        }
+        ["fonts", language] => know_fonts_here().and_then(|f| fonts::print(&f, language)),
+        ["features", language] => know_fonts_here().and_then(|f| fonts::features(&f, language)),
+        ["spelling", language] => spelling(language),
+        ["languages"] if !running() => Ok(chosen().join("\n")),
         ["settings"] if !running() => {
             let settings = settings::Settings::load();
             Ok(settings.list(settings.solo() != Some(false)))
         }
         other => match order(other) {
-            Some(Order::Set(name, value)) if !running() => settings::Settings::load()
-                .set(&name, &value)
-                .map(|()| String::new()),
+            Some(Order::Set(name, value)) => possible(&name, &value).and_then(|()| tell(other)),
             Some(_) => ask(&other.join(" ")),
             None => Err(USAGE.into()),
         },
