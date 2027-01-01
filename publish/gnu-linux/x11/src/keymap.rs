@@ -470,7 +470,7 @@ fn types(plan: &Plan) -> String {
         let _ = writeln!(out, "        map[{}]= Level2;", mask(bits));
     }
     out.push_str(
-        "        level_name[Level1]= \"L1\";\n        level_name[Level2]= \"L2\";\n    };\n",
+        "        level_name[Level1]= \"L1\";\n        level_name[Level2]= \"L2\";\n        level_name[Level3]= \"L3\";\n    };\n",
     );
     for at in 0..KINDS {
         out.push_str(&beside(plan, at));
@@ -499,19 +499,11 @@ fn types(plan: &Plan) -> String {
     out
 }
 
-fn whole(groups: usize, name: &str, kind: &str, syms: &[String], actions: &[String]) -> String {
-    let lines: Vec<String> = (1..=groups)
-        .map(|g| {
-            format!(
-                "        type[Group{g}]= \"{kind}\",\n        symbols[Group{g}]= [ {} ],\n        actions[Group{g}]= [ {} ]",
-                syms.join(", "),
-                actions.join(", ")
-            )
-        })
-        .collect();
+fn whole(name: &str, kind: &str, syms: &[String], actions: &[String]) -> String {
     format!(
-        "    override key <{name}> {{\n{}\n    }};\n",
-        lines.join(",\n")
+        "    replace key <{name}> {{\n        type[Group1]= \"{kind}\",\n        symbols[Group1]= [ {} ],\n        actions[Group1]= [ {} ]\n    }};\n",
+        syms.join(", "),
+        actions.join(", ")
     )
 }
 
@@ -560,7 +552,7 @@ fn symbols(plan: &Plan) -> String {
         let (more, does) = typing(&key.name, held(plan));
         syms.extend(more);
         actions.extend(does);
-        out.push_str(&whole(plan.groups, &key.name, kind, &syms, &actions));
+        out.push_str(&whole(&key.name, kind, &syms, &actions));
     }
     for key in plan.own {
         let levels = plan.kinds.get(key.kind).map_or(1, |k| k.levels);
@@ -572,7 +564,7 @@ fn symbols(plan: &Plan) -> String {
         syms.extend(more);
         actions.extend(does);
         let kind = format!("LIPIKA_OWN_{}", key.kind);
-        out.push_str(&whole(plan.groups, &key.name, &kind, &syms, &actions));
+        out.push_str(&whole(&key.name, &kind, &syms, &actions));
     }
     for (name, c) in plan.spares {
         let s = sym(&c.to_string());
@@ -582,10 +574,18 @@ fn symbols(plan: &Plan) -> String {
         );
     }
     if let Some(name) = plan.eraser {
+        let groups: Vec<String> = (1..=plan.groups)
+            .map(|g| {
+                format!(
+                    "        type[Group{g}]= \"LIPIKA_ERASE\",\n        symbols[Group{g}]= [ BackSpace, BackSpace, UE00{g} ],\n        actions[Group{g}]= [ NoAction(), RedirectKey(keycode=<{name}>,clearmods={}), NoAction() ]",
+                    mask(held(plan))
+                )
+            })
+            .collect();
         let _ = writeln!(
             out,
-            "    override key <{name}> {{\n        type[Group1]= \"LIPIKA_ERASE\",\n        symbols[Group1]= [ BackSpace, BackSpace ],\n        actions[Group1]= [ NoAction(), RedirectKey(keycode=<{name}>,clearmods={}) ]\n    }};",
-            mask(held(plan))
+            "    replace key <{name}> {{\n{}\n    }};",
+            groups.join(",\n")
         );
     }
     if let Some((name, sym)) = plan.lone {
@@ -653,7 +653,7 @@ fn group_of(statement: &str) -> Option<usize> {
     at.trim_end().strip_suffix(']')?.parse().ok()
 }
 
-pub fn one_layout(dump: &str, main: usize, groups: usize) -> String {
+pub fn one_layout(dump: &str, main: usize) -> String {
     let start = dump.find("xkb_symbols").unwrap_or(dump.len());
     let mut out = dump[..start].to_string();
     let mut rest = &dump[start..];
@@ -682,12 +682,10 @@ pub fn one_layout(dump: &str, main: usize, groups: usize) -> String {
                 .filter(|s| group_of(s).is_none())
                 .map(|s| s.trim().to_string())
                 .collect();
-            for g in 1..=groups {
-                for s in all.iter().filter(|s| group_of(s) == Some(from)) {
-                    if let Some((left, right)) = s.split_once('=') {
-                        let what = left.split('[').next().unwrap_or("").trim();
-                        kept.push(format!("{what}[Group{g}]= {}", right.trim()));
-                    }
+            for s in all.iter().filter(|s| group_of(s) == Some(from)) {
+                if let Some((left, right)) = s.split_once('=') {
+                    let what = left.split('[').next().unwrap_or("").trim();
+                    kept.push(format!("{what}[Group1]= {}", right.trim()));
                 }
             }
             let _ = write!(out, "\n        {}", kept.join(",\n        "));
@@ -699,7 +697,7 @@ pub fn one_layout(dump: &str, main: usize, groups: usize) -> String {
 
 pub fn build(dump: &str, plan: &Plan) -> Result<String, String> {
     let same = !plan.keys.is_empty() || !plan.own.is_empty();
-    let one = same.then(|| one_layout(dump, plan.main, plan.groups));
+    let one = same.then(|| one_layout(dump, plan.main));
     let dump = one.as_deref().unwrap_or(dump);
     let with_types = insert(dump, "xkb_types", &types(plan))?;
     insert(&with_types, "xkb_symbols", &symbols(plan))
@@ -754,12 +752,11 @@ mod tests {
     #[test]
     fn all_layouts_become_the_main_one() {
         let dump = "xkb_symbols \"x\" {\n    key <LFSH> {         [         Shift_L ] };\n    key <AD01> {\n        type[group2]= \"FOUR_LEVEL\",\n        symbols[Group1]= [ U094C, U0914 ],\n        symbols[Group2]= [ q, Q, at, NoSymbol ]\n    };\n    key <CAPS> {\n        type= \"PC_ALT_LEVEL2\",\n        symbols[Group1]= [ Caps_Lock, ISO_Next_Group ]\n    };\n};\n";
-        let one = one_layout(dump, 2, 3);
+        let one = one_layout(dump, 2);
         assert!(!one.contains("U094C"));
-        for group in 1..=3 {
-            assert!(one.contains(&format!("type[Group{group}]= \"FOUR_LEVEL\"")));
-            assert!(one.contains(&format!("symbols[Group{group}]= [ q, Q, at, NoSymbol ]")));
-        }
+        assert!(one.contains("type[Group1]= \"FOUR_LEVEL\""));
+        assert!(one.contains("symbols[Group1]= [ q, Q, at, NoSymbol ]"));
+        assert!(!one.contains("Group2"));
         assert!(one.contains("key <LFSH> {         [         Shift_L ] };"));
         assert!(one.contains("type= \"PC_ALT_LEVEL2\",\n        symbols[Group1]= [ Caps_Lock"));
         assert!(one.ends_with("    };\n};\n"));
@@ -820,11 +817,10 @@ mod tests {
             },
         )
         .unwrap();
-        for group in 1..=2 {
-            assert!(text.contains(&format!(
-                "symbols[Group{group}]= [ U094B, NoSymbol, U20B9, NoSymbol, 0x61, 0x41, U20B9, NoSymbol, "
-            )));
-        }
+        assert!(text.contains(
+            "symbols[Group1]= [ U094B, NoSymbol, U20B9, NoSymbol, 0x61, 0x41, U20B9, NoSymbol, "
+        ));
+        assert!(text.contains("symbols[Group2]= [ BackSpace, BackSpace, UE002 ]"));
         assert!(text.contains("RedirectKey(keycode=<AC01>,clearmods=Control+Mod1), NoAction()"));
         assert!(text.contains("map[Control+Mod1]= Level5;"));
         assert!(text.contains("SetMods(modifiers=Mod3)"));

@@ -2492,16 +2492,23 @@ impl Screen {
         }
         self.conn.flush()?;
         self.wait_until_up(&[self.trigger], Duration::from_secs(3))?;
-        while let Some(event) = self.conn.poll_for_event()? {
-            match event {
-                Event::KeyPress(e)
-                    if !self.modifiers.contains(&e.detail) && e.detail != self.trigger =>
-                {
-                    waiting.push(e.detail);
+        let end = Instant::now() + Duration::from_millis(400);
+        loop {
+            while let Some(event) = self.conn.poll_for_event()? {
+                match event {
+                    Event::KeyPress(e)
+                        if !self.modifiers.contains(&e.detail) && e.detail != self.trigger =>
+                    {
+                        waiting.push(e.detail);
+                    }
+                    Event::KeyPress(_) | Event::XinputRawKeyPress(_) => {}
+                    other => self.event(other)?,
                 }
-                Event::KeyPress(_) | Event::XinputRawKeyPress(_) => {}
-                other => self.event(other)?,
             }
+            if Instant::now() > end || !self.is_down(&waiting)? {
+                break;
+            }
+            sleep(Duration::from_millis(3));
         }
         self.conn.ungrab_keyboard(CURRENT_TIME)?;
         done?;
