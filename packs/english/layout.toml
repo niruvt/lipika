@@ -28,7 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 16
+version = 15
 format_version = 1
 
 [layout]
@@ -40,9 +40,6 @@ languages = ["en"]
 direction = "ltr"
 swipe_allowed = true
 word_sources = [{ file = "en-freq.txt.gz", format = "freq", role = "words" }, { file = "en-bigrams.tsv.gz", format = "ngram", role = "ngrams" }, { file = "en-agreement.tsv.gz", format = "tsv", role = "agreement" }]
-
-[quotes]
-elisions = ["tis", "twas", "em", "n’"]
 
 [defaults]
 array = false
