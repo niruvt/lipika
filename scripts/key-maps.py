@@ -111,13 +111,7 @@ def page(language, fonts):
         (ROOT / "packs" / language / "imported/physical.toml").read_text("utf-8")
     )["screen"]
 
-    own = ROOT / "packs" / language / "shortcuts.toml"
-    own = tomllib.loads(own.read_text("utf-8")).get("keys", {}) if own.exists() else {}
-
     def key(level, i, j):
-        given = own.get(LATIN[i][j][0], [""] * 4)[LEVELS.index(level)]
-        if given:
-            return given.strip("\u202f")
         rows = screens.get(level, {}).get("rows", [])
         row = rows[i] if i < len(rows) else []
         return row[j] if j < len(row) else ""

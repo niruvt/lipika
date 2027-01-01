@@ -89,6 +89,8 @@ struct Place {
 struct Menu {
     text: String,
     items: Vec<String>,
+    shown: Vec<String>,
+    signs: bool,
 }
 
 struct Choice {
@@ -96,6 +98,7 @@ struct Choice {
     offering: bool,
     items: Option<Vec<String>>,
     shown: Vec<String>,
+    signs: bool,
     at: usize,
 }
 
@@ -107,6 +110,7 @@ struct Taken {
 
 struct Language {
     with_ctrl: Vec<u8>,
+    lists: words::Lists,
     id: String,
     name: String,
     face: Face,
@@ -122,7 +126,6 @@ impl Language {
             Some(file) => keymap::physical(&words::read(&at, file)?)?,
             None => Vec::new(),
         };
-        keymap::place(&mut keys, &words::own_keys(&at)?);
         let chosen = settings.spelling(id);
         for (from, to) in words::respelled(&at, &chosen)? {
             for text in keys.iter_mut().flat_map(|k| &mut k.texts) {
@@ -131,6 +134,7 @@ impl Language {
         }
         Ok(Self {
             with_ctrl: words::with_ctrl(&at)?,
+            lists: words::lists(&at)?,
             id: id.to_string(),
             name: info.name.clone(),
             face: fonts::face(folder, id, settings),
@@ -205,6 +209,7 @@ pub struct Screen {
     trigger: u8,
     eraser: Option<u8>,
     menu: Option<Menu>,
+    closed: String,
     numbers: bool,
     cells: Vec<String>,
     unit: Unit,
@@ -457,6 +462,7 @@ impl Screen {
             trigger: 0,
             eraser: None,
             menu: None,
+            closed: String::new(),
             numbers: false,
             cells: cells
                 .split(',')
@@ -1748,6 +1754,9 @@ impl Screen {
         self.settle()?;
         let text = self.typed.text().to_string();
         let wanted = self.suggesting();
+        if self.choice.is_none() {
+            self.offer_signs(&text)?;
+        }
         if let Some(choice) = &self.choice {
             let rows = if wanted || choice.offering || choice.items.is_some() {
                 Rows {
@@ -1761,11 +1770,11 @@ impl Screen {
             return self.show(rows);
         }
         if let Some(menu) = self.menu.as_ref().filter(|m| m.text == text) {
-            let words = menu
-                .items
-                .iter()
-                .map(|t| words::last_word(t).to_string())
-                .collect();
+            let words = if menu.signs && !wanted {
+                Vec::new()
+            } else {
+                menu.shown.clone()
+            };
             return self.show(Rows {
                 words,
                 ..Rows::default()
@@ -1787,6 +1796,28 @@ impl Screen {
         let space = self.added_space();
         self.take_enter(space)?;
         self.show(rows)
+    }
+
+    fn offer_signs(&mut self, text: &str) -> Res<()> {
+        let there = self.menu.as_ref().is_some_and(|m| m.text == text);
+        if there || self.secret() || self.closed == text {
+            return Ok(());
+        }
+        let Some(l) = self.language() else {
+            return Ok(());
+        };
+        let Some((items, shown)) = words::listed(&l.lists, text) else {
+            return Ok(());
+        };
+        l.words.follow(text);
+        self.menu = Some(Menu {
+            text: text.to_string(),
+            items,
+            shown,
+            signs: true,
+        });
+        self.take_numbers(false)?;
+        self.take_enter(false)
     }
 
     fn suggesting(&mut self) -> bool {
@@ -2047,7 +2078,7 @@ impl Screen {
                 return Err("there is no such word in the list".into());
             };
             let said = self.put_held(&new)?;
-            let word = choice.items.is_none() && !choice.offering;
+            let word = choice.signs || (choice.items.is_none() && !choice.offering);
             if let Some(last) = self
                 .taken
                 .last_mut()
@@ -2061,13 +2092,9 @@ impl Screen {
         }
         self.choice = None;
         let base = self.typed.text().to_string();
+        let signs = self.menu.as_ref().is_some_and(|m| m.signs);
         let (items, shown, offering) = if let Some(menu) = self.menu.take() {
-            let shown = menu
-                .items
-                .iter()
-                .map(|t| words::last_word(t).to_string())
-                .collect();
-            (Some(menu.items), shown, false)
+            (Some(menu.items), menu.shown, false)
         } else {
             let wanted = self.suggesting();
             let l = self.language();
@@ -2093,7 +2120,7 @@ impl Screen {
         } else {
             self.correct(&new)?
         };
-        if items.is_none() && !offering {
+        if signs || (items.is_none() && !offering) {
             if self.taken.len() >= UNDO {
                 self.taken.remove(0);
             }
@@ -2110,6 +2137,7 @@ impl Screen {
                 offering,
                 items,
                 shown,
+                signs,
                 at: i,
             })?;
         }
@@ -2159,6 +2187,7 @@ impl Screen {
 
     fn erase(&mut self) -> Res<String> {
         let text = self.typed.text().to_string();
+        self.menu.take_if(|m| m.signs);
         if let Some(first) = self.menu.as_ref().and_then(|m| m.items.first().cloned()) {
             return self.correct(&first);
         }
@@ -2183,9 +2212,15 @@ impl Screen {
                 }
             }
             _ => {
-                let lines: Vec<&str> = items.iter().map(|t| words::last_word(t)).collect();
-                let said = lines.join("\n");
-                self.menu = Some(Menu { text, items });
+                let last = |t: &String| words::last_word(t).to_string();
+                let shown: Vec<String> = items.iter().map(last).collect();
+                let said = shown.join("\n");
+                self.menu = Some(Menu {
+                    text,
+                    items,
+                    shown,
+                    signs: false,
+                });
                 self.take_numbers(true)?;
                 self.refresh()?;
                 Ok(said)
@@ -2342,6 +2377,10 @@ impl Screen {
         match order {
             Order::On => self.turn(false),
             Order::Off => self.turn(true),
+            Order::Words if self.menu.as_ref().is_some_and(|m| m.signs) => {
+                let menu = self.menu.as_ref();
+                Ok(menu.map(|m| m.shown.join("\n")).unwrap_or_default())
+            }
             Order::Words => Ok(self
                 .language()
                 .map(|l| l.words.shown.join("\n"))
@@ -2422,6 +2461,7 @@ impl Screen {
             Order::Erase => self.erase(),
             Order::Close => {
                 self.menu = None;
+                self.closed = self.typed.text().to_string();
                 self.take_numbers(false)?;
                 if let Some(l) = self.language() {
                     l.words.dismiss();

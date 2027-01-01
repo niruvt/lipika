@@ -70,28 +70,36 @@ pub fn read(folder: &Path, name: &str) -> Result<Vec<u8>, String> {
     fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
-type OwnKeys = Vec<(char, [String; 4])>;
+pub type Lists = Vec<(String, Vec<String>)>;
 
-pub fn own_keys(folder: &Path) -> Result<OwnKeys, String> {
+pub fn lists(folder: &Path) -> Result<Lists, String> {
     if read(folder, "shortcuts.toml").is_err() {
         return Ok(Vec::new());
     }
     let table = table(folder, "shortcuts.toml")?;
-    let keys = table.get("keys").and_then(toml::Value::as_table);
-    keys.into_iter()
+    let lists = table.get("lists").and_then(toml::Value::as_table);
+    Ok(lists
+        .into_iter()
         .flatten()
-        .map(|(key, levels)| {
-            let mut chars = key.chars();
-            let levels = <[String; 4]>::try_from(texts(Some(levels))).ok();
-            match (chars.next(), chars.next(), levels) {
-                (Some(key), None, Some(levels)) => Ok((key, levels)),
-                _ => Err(format!(
-                    "{}/shortcuts.toml: keys: {key} needs one sign and four texts",
-                    folder.display()
-                )),
-            }
-        })
-        .collect()
+        .map(|(sign, items)| (sign.clone(), texts(Some(items))))
+        .filter(|(sign, items)| !sign.is_empty() && !items.is_empty())
+        .collect())
+}
+
+pub fn listed(lists: &Lists, text: &str) -> Option<(Vec<String>, Vec<String>)> {
+    const THIN: char = '\u{202f}';
+    let (sign, items) = lists.iter().find(|(sign, _)| text.ends_with(sign))?;
+    let before = text.strip_suffix(sign.as_str())?;
+    let whole = |item: &String| {
+        let before = if item.starts_with(THIN) {
+            before.strip_suffix(' ').unwrap_or(before)
+        } else {
+            before
+        };
+        format!("{before}{item}")
+    };
+    let shown = items.iter().map(|i| i.trim_matches(THIN).to_string());
+    Some((items.iter().map(whole).collect(), shown.collect()))
 }
 
 pub fn with_ctrl(folder: &Path) -> Result<Vec<u8>, String> {

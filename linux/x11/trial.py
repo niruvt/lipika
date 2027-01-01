@@ -453,17 +453,52 @@ def quote_pairs(keys):
 
 
 def dashes(keys):
+    up, down = 111, 116
     path = os.path.join(WORK, "dashes")
     process = start("/usr/bin/python3", "-c", GTK, path)
     lipika("language", "marathi")
+
+    def line():
+        time.sleep(0.4)
+        return read(path).split("\n")[-1]
+
     write(keys, "१")
-    keys.tap(20, *LIP)
-    write(keys, "९")
-    keys.tap(19, *LIP)
-    keys.tap(20, *LIP, SHIFT)
     keys.tap(20)
-    time.sleep(0.5)
-    report("gtk", "the dashes", read(path), "१\u202f–\u202f९—_-")
+    report("gtk", "a list of dashes after the hyphen", (line(), list_shown(keys.d), lipika("words")), ("१-", True, "–\n—"))
+    report("gtk", "its first row is pale blue", tints(keys.d), (True, False))
+    held(keys, True)
+    got = []
+    for code in (down, down, down, up, up):
+        keys.tap(code)
+        got.append(line())
+    report("gtk", "the chosen dash is blue", tints(keys.d), (False, True))
+    held(keys, False)
+    en, em = "१\u202f–\u202f", "१—"
+    report("gtk", "the arrows go round the dashes", got, [en, em, en, em, en])
+    write(keys, "९")
+    report("gtk", "typing goes on after a dash", line(), en + "९")
+    keys.tap(ENTER)
+    got = []
+    for code in (up, 23):
+        write(keys, "१")
+        keys.tap(20)
+        time.sleep(0.4)
+        keys.tap(code, *LIP)
+        got.append(line())
+        keys.tap(ENTER)
+    report("gtk", "Up gives the em dash, Tab the en dash", got, [em, en])
+    write(keys, "१")
+    for code in (20, 20, 19):
+        keys.tap(code)
+    report("gtk", "hyphens stay when nothing is taken", line(), "१--०")
+    keys.tap(ENTER)
+    write(keys, "१")
+    keys.tap(20)
+    time.sleep(0.4)
+    keys.tap(down, *LIP)
+    time.sleep(0.4)
+    keys.tap(LETTERS["z"], *LIP)
+    report("gtk", "undo brings the hyphen back", line(), "१-")
     process.kill()
     time.sleep(0.5)
 
