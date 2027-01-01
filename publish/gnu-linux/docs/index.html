@@ -122,12 +122,12 @@ tar -xzf lipika-x11.tar.gz
 <p><b>If Caps Lock is your Ctrl,</b> lipika uses <b>Ctrl</b> + <b>Caps</b> in place of <b>Caps</b> in all of these. What has Ctrl in the table then needs <b>Alt</b> as well, and it is the smart quotes that need Alt, not the straight ones. You can also choose: <code>lipika key caps</code>, <code>lipika key ctrl+caps</code> or <code>lipika key auto</code>.</p>
 <p>While a list for agreement or Backspace is open, the number alone is enough. Esc closes it.</p>
 <p>While lipika is off, you have your own keyboard, and only <b>Caps</b> + <b>Esc</b> and <b>Caps</b> + <b>Enter</b> belong to lipika.</p>
-<p>lipika has one language for all programs. Some panels, such as Xfce's keyboard plugin, remember a layout for each program and set it when you change windows. lipika then takes its language back. To leave lipika, use its own keys or change the layout yourself.</p>
+<p><b>lipika and your X11 layouts don't touch each other.</b> A shortcut, a panel or a command that changes your layout never changes lipika's language, and lipika never changes your layout. While lipika types, your layout changes unseen underneath, and it is there again when you turn lipika off. English in lipika uses the first of your layouts that has Latin letters.</p>
 <h3>Good to know about Caps Lock</h3>
 <ul>
   <li>A tap counts when you let go of the key, not when you press it.</li>
   <li>If Caps Lock is your Esc and you type fast, the next key may go down before Caps Lock is up. lipika takes the two for a combination, and no Esc is sent. Let go first, or use <code>lipika key ctrl+caps</code>.</li>
-  <li>If a key such as <b>Alt</b> + <b>Caps</b> changes your keyboard layout, it goes on doing so. lipika is then one more stop on its round.</li>
+  <li>If a key such as <b>Alt</b> + <b>Caps</b> changes your keyboard layout, it goes on doing so.</li>
   <li>A program that changes keys below X11, such as keyd, must let Caps Lock through.</li>
 </ul>
 </section>

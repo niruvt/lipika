@@ -646,3 +646,11 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - User: the first row of the list is pale blue while no word is taken: it is the one that Caps + Tab takes. Full blue stays for the word that is in the text now. The arrows stay as they are. Grey text after the cursor was considered and left out: vowel signs and conjuncts don't split, the program's font isn't known, and few programs tell the place exactly.
 - User: Caps + Space changes the language while Caps is still down. lipika waits only for the space key to come up.
 - lipika looks up the active window when it starts. Before, it waited for a change of windows, and until then it dropped the cursor's place that the program told, so the list went to its fixed place after `lipika reinstall`.
+
+## lipika and X11's layouts are independent (1 Jan 2027)
+
+- User: no interaction between XKB's shortcuts and lipika's, whatever the shortcut. lipika used to be one more layout (group) after the user's, so everything that goes through the layouts reached it.
+- Now lipika adds no group. While a language is on, each key has one group with lipika's letters, so that it types the same in every layout. Only the eraser key keeps as many groups as the user has, each a little different (xkbcomp merges equal ones), so that the layout still changes underneath. lipika never locks a group.
+- English uses the first layout with Latin letters, with all its levels, in types of lipika's own (`LIPIKA_OWN_0` to `7`) that add the levels for writing words. `own` and off load the user's map unchanged, apart from Caps Lock and two free keys.
+- Every change of language loads a map now (about 45 ms). Four layouts work too; before, lipika refused to start.
+- The 400 ms rule against Xfce's keyboard plugin is gone. The plugin no longer goes blank while lipika types: it shows the user's own layout.
