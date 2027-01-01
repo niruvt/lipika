@@ -365,7 +365,7 @@ fn read_event(v: &Value) -> Option<Event> {
         },
         "key_wheel" => Event::SetKeyWheel {
             key: v.get("key")?.as_str()?.to_string(),
-            scale: number(v, "scale")?,
+            scale: number(v, "scale").unwrap_or(1.0),
             centred: flag(v, "centred"),
         },
         "after" => Event::ContextAfter {
