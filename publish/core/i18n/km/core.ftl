@@ -52,3 +52,6 @@ label-emoji = អេម៉ូជី
 label-cursor-left = ទស្សន៍ទ្រនិចទៅឆ្វេង
 label-cursor-right = ទស្សន៍ទ្រនិចទៅស្ដាំ
 label-modify = ប្ដូរតួអក្សរចុងក្រោយ
+label-languages = ភាសា
+label-system-font = ពុម្ពអក្សររបស់ប្រព័ន្ធ
+label-fonts-note = ពុម្ពអក្សរទាំងនេះមិនប្ដូរអត្ថបទដែលអ្នកសរសេរទេ។

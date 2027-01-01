@@ -147,6 +147,9 @@ pub mod ids {
     pub const LABEL_CURSOR_LEFT: &str = "label-cursor-left";
     pub const LABEL_CURSOR_RIGHT: &str = "label-cursor-right";
     pub const LABEL_MODIFY: &str = "label-modify";
+    pub const LABEL_LANGUAGES: &str = "label-languages";
+    pub const LABEL_SYSTEM_FONT: &str = "label-system-font";
+    pub const LABEL_FONTS_NOTE: &str = "label-fonts-note";
 
     pub const ALL: &[&str] = &[
         FILE_TOO_LARGE,
@@ -229,5 +232,8 @@ pub mod ids {
         LABEL_CURSOR_LEFT,
         LABEL_CURSOR_RIGHT,
         LABEL_MODIFY,
+        LABEL_LANGUAGES,
+        LABEL_SYSTEM_FONT,
+        LABEL_FONTS_NOTE,
     ];
 }

@@ -52,3 +52,6 @@ label-emoji = ཨི་མོ་ཇི།
 label-cursor-left = འོད་རྟགས་གཡོན་དུ།
 label-cursor-right = འོད་རྟགས་གཡས་སུ།
 label-modify = ཡི་གེ་མཐའ་མ་བསྒྱུར།
+label-languages = སྐད་ཡིག
+label-system-font = མ་ལག་གི་ཡིག་གཟུགས།
+label-fonts-note = ཡིག་གཟུགས་འདི་དག་གིས་ཁྱེད་ཀྱིས་བྲིས་པའི་ཡི་གེ་བསྒྱུར་གྱི་མ་རེད།

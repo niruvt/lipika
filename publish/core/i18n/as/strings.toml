@@ -138,3 +138,6 @@ label-emoji = "ইম'জি"
 label-cursor-left = "কাৰ্ছৰ বাওঁফালে"
 label-cursor-right = "কাৰ্ছৰ সোঁফালে"
 label-modify = "শেষৰ আখৰ সলনি কৰক"
+label-languages = { text = "ভাষা", confidence = 2 }
+label-system-font = { text = "ছিষ্টেমৰ ফণ্ট", confidence = 2 }
+label-fonts-note = { text = "এই ফণ্টবোৰে আপুনি লিখা পাঠ সলনি নকৰে।", confidence = 2 }

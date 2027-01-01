@@ -52,3 +52,6 @@ label-emoji = भावचिन्हे
 label-cursor-left = डावीकडे जा.
 label-cursor-right = उजवीकडे जा.
 label-modify = शेवटचे अक्षर बदला.
+label-languages = भाषा
+label-system-font = प्रणालीचा टंक
+label-fonts-note = ह्या टंकांमुळे तुम्ही लिहिलेला मजकूर बदलत नाही.

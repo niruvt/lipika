@@ -85,7 +85,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git add -A i18n android/app/src/main/res
+          git add -A i18n android/app/src/main/res linux/x11/texts.toml
           if git diff --cached --quiet; then
             echo "Nothing to merge."
             exit 0
@@ -100,7 +100,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "Translations from $refs" \
             -m "Publish core: translations into $languages; $closes" \
-            -m "Publish android: translations into $languages, from $refs"
+            -m "Publish android: translations into $languages, from $refs" \
+            -m "Publish gnu-linux: translations into $languages, from $refs"
           git push origin HEAD:main
           gh workflow run publish.yml --ref main
 

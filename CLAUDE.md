@@ -106,6 +106,10 @@ Until the user says otherwise, Claude finds and fetches everything it can and sh
 
 **Write "GNU/Linux", never "Linux" alone, wherever a user can see it:** apps, the guide, READMEs, release titles and notes, store texts, issue forms. Where capitals or the slash are not allowed (file names, addresses, tags, package names), write `gnu-linux`. This holds in every language. Names of others stay as they are (IndLinux, `aarch64-linux-android`), and so do names inside the workshop, such as the folder `linux/`.
 
+## Names of languages (user, 28 Dec 2026 and 1 Jan 2027)
+
+**Don't push English.** In every app, menu and window, a language appears by its own name only, without its English name beside it, and lists of languages are in Devanagari order by the packs' `sort` field. Look at how the Android app does something before building it for another system. Labels are translatable texts from `i18n/`, never English written into the code.
+
 ## Guides for GNU/Linux (user, 31 Dec 2026)
 
 Its users customise their systems, so never write for them as for a newcomer to Windows.

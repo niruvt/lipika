@@ -52,3 +52,6 @@ label-emoji = 이모지
 label-cursor-left = 커서를 왼쪽으로
 label-cursor-right = 커서를 오른쪽으로
 label-modify = 마지막 글자 바꾸기
+label-languages = 언어
+label-system-font = 시스템 글꼴
+label-fonts-note = 이 글꼴은 입력하는 글을 바꾸지 않습니다.

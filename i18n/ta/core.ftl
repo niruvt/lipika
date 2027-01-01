@@ -52,3 +52,6 @@ label-emoji = எமோஜி
 label-cursor-left = சுட்டியை இடப்பக்கம் நகர்த்து
 label-cursor-right = சுட்டியை வலப்பக்கம் நகர்த்து
 label-modify = கடைசி எழுத்தை மாற்று
+label-languages = மொழிகள்
+label-system-font = அமைப்பின் எழுத்துரு
+label-fonts-note = இந்த எழுத்துருக்கள் நீங்கள் எழுதும் உரையை மாற்றாது.

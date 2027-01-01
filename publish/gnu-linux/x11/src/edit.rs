@@ -46,6 +46,7 @@ use crate::fonts::{self, Feature, Font};
 use crate::list::Face;
 use crate::order;
 use crate::settings::Settings;
+use crate::texts::text;
 use crate::words::{self, Spelling};
 
 type Res<T> = Result<T, Box<dyn std::error::Error>>;
@@ -194,6 +195,9 @@ fn fit(layout: &pango::Layout, width: f64) {
     layout.set_width((width.max(1.0) * f64::from(pango::SCALE)) as i32);
     layout.set_ellipsize(pango::EllipsizeMode::End);
     layout.set_single_paragraph_mode(true);
+    if pango::find_base_dir(&layout.text()) == pango::Direction::Rtl {
+        layout.set_alignment(pango::Alignment::Right);
+    }
 }
 
 fn bold() -> Face {
@@ -673,12 +677,27 @@ fn words_of(parts: &[&str]) -> Act {
     Act::Tell(parts.iter().map(|p| (*p).to_string()).collect())
 }
 
-fn upper(text: &str) -> String {
-    let mut chars = text.chars();
-    chars
-        .next()
-        .map(|c| c.to_uppercase().chain(chars).collect())
-        .unwrap_or_default()
+fn parts(group: &Spelling, option: usize) -> String {
+    let Some(example) = group.examples.first() else {
+        return String::new();
+    };
+    let used =
+        |(from, to): &&(String, String)| to.contains('\u{200d}') && example.contains(from.as_str());
+    let Some((from, to)) = group.pairs.iter().find(used) else {
+        return String::new();
+    };
+    if option == 0 {
+        return from.clone();
+    }
+    let named: Vec<String> = to
+        .chars()
+        .map(|c| match c {
+            '\u{200d}' => "ZWJ".into(),
+            '\u{d4d}' => format!("\u{25cc}{c}"),
+            _ => c.to_string(),
+        })
+        .collect();
+    named.join(" + ")
 }
 
 impl Editor {
@@ -724,10 +743,9 @@ impl Editor {
     fn title(&self) -> String {
         let name = |id: &String| self.tongue(id).map_or(id.clone(), |t| t.name.clone());
         match &self.page {
-            Page::Languages => "Languages".into(),
+            Page::Languages => text("languages"),
             Page::Language(id) => name(id),
-            Page::Fonts(id) => format!("{}: Font", name(id)),
-            Page::Styles(id) => format!("{}: Style", name(id)),
+            Page::Fonts(id) | Page::Styles(id) => format!("{}: {}", name(id), text("fonts")),
         }
     }
 
@@ -750,17 +768,14 @@ impl Editor {
             line.face = self.face(&t.id);
             line
         };
-        let mut rows = vec![Row::Head("Your languages".into())];
+        let mut rows = vec![Row::Head(text("reorder"))];
         for t in self.ids.iter().filter_map(|id| self.tongue(id)) {
             let mut line = named(t, End::More, Act::Go(Page::Language(t.id.clone())));
             line.mine = true;
             line.cross = self.ids.len() > 1;
             rows.push(Row::Line(Box::new(line)));
         }
-        rows.push(Row::Note(
-            "Drag a handle to change the order. Click a language for its properties.".into(),
-        ));
-        rows.push(Row::Head("Add".into()));
+        rows.push(Row::Head(text("install")));
         for t in self.tongues.iter().filter(|t| !self.ids.contains(&t.id)) {
             let mut all = vec!["languages".to_string()];
             all.extend(self.ids.iter().cloned());
@@ -775,12 +790,12 @@ impl Editor {
             return Vec::new();
         };
         let face = self.face(id);
-        let mut text = vec![tongue.name.clone()];
-        text.extend(tongue.samples.iter().take(1).cloned());
-        let mut rows = vec![Row::Sample(text.join("  "), face.clone())];
+        let mut sample = vec![tongue.name.clone()];
+        sample.extend(tongue.samples.iter().take(1).cloned());
+        let mut rows = vec![Row::Sample(sample.join("  "), face.clone())];
         let on = self.settings.suggestions(id);
         rows.push(Row::Line(Box::new(Line::new(
-            "Word suggestions",
+            &text("suggestions"),
             End::Switch(on),
             words_of(&["suggestions", if on { "off" } else { "on" }, id]),
         ))));
@@ -791,34 +806,31 @@ impl Editor {
             let now = now
                 .map(|(_, option)| option)
                 .or_else(|| group.options.first());
-            for (option, example) in group.options.iter().zip(&group.examples) {
+            for (i, (option, example)) in group.options.iter().zip(&group.examples).enumerate() {
                 let mut line = Line::new(
-                    &upper(option),
+                    example,
                     End::Dot(now == Some(option)),
                     words_of(&["spelling", id, &group.name, option]),
                 );
-                line.value.clone_from(example);
+                line.face = face.clone();
+                line.value = parts(group, i);
                 line.value_face = face.clone();
                 rows.push(Row::Line(Box::new(line)));
             }
         }
-        rows.push(Row::Head("Font".into()));
+        rows.push(Row::Head(text("fonts")));
         let all = self.fonts.get(id).map_or(&[][..], Vec::as_slice);
         let font = fonts::chosen(all, &face.font);
-        let mut line = Line::new("Family", End::More, Act::Go(Page::Fonts(id.into())));
-        line.value = font.map_or_else(|| "The system's".into(), |f| f.family.clone());
+        let family = font.map_or_else(|| text("system-font"), |f| f.family.clone());
+        let line = Line::new(&family, End::More, Act::Go(Page::Fonts(id.into())));
         rows.push(Row::Line(Box::new(line)));
         if let Some(font) = font {
             if all.iter().filter(|f| f.family == font.family).count() > 1 {
-                let mut line = Line::new("Style", End::More, Act::Go(Page::Styles(id.into())));
-                line.value.clone_from(&font.style);
+                let line = Line::new(&font.style, End::More, Act::Go(Page::Styles(id.into())));
                 rows.push(Row::Line(Box::new(line)));
             }
             let key = (id.to_string(), font.file.clone());
             let features = self.features.get(&key).map_or(&[][..], Vec::as_slice);
-            if !features.is_empty() {
-                rows.push(Row::Head("Shapes of the letters".into()));
-            }
             for feature in features {
                 let on = fonts::is_on(feature, &face.features);
                 let value = fonts::with(feature, &face.features, !on);
@@ -836,9 +848,7 @@ impl Editor {
                 rows.push(Row::Line(Box::new(line)));
             }
         }
-        rows.push(Row::Note(
-            "The font is for lipika's own list and marker. What you write appears in the font of the program you write in.".into(),
-        ));
+        rows.push(Row::Note(text("fonts-note")));
         rows
     }
 
@@ -848,14 +858,11 @@ impl Editor {
         let face = self.face(id);
         let now = fonts::chosen(all, &face.font).map(|f| f.family.as_str());
         let mut rows = Vec::new();
-        for (own, head) in [(true, "From lipika"), (false, "On this computer")] {
+        for own in [true, false] {
             let mut seen: Vec<&str> = Vec::new();
             for font in all.iter().filter(|f| f.own == own) {
                 if seen.contains(&font.family.as_str()) {
                     continue;
-                }
-                if seen.is_empty() {
-                    rows.push(Row::Head(head.into()));
                 }
                 seen.push(&font.family);
                 let mut line = Line::new(
@@ -868,13 +875,12 @@ impl Editor {
                 rows.push(Row::Line(Box::new(line)));
             }
         }
-        rows.push(Row::Head("Other".into()));
         let mut line = Line::new(
             name,
             End::Dot(now.is_none()),
             words_of(&["font", id, "Sans"]),
         );
-        line.small = "The system's".into();
+        line.small = text("system-font");
         rows.push(Row::Line(Box::new(line)));
         rows
     }
@@ -1331,7 +1337,7 @@ fn choose(folder: &Path, place: &[i32]) -> Res<String> {
         })
         .collect();
     all.push(Choice {
-        text: "Edit languages…".into(),
+        text: format!("{}…", text("languages")),
         face: Face::default(),
         on: false,
         act: Act::Edit,

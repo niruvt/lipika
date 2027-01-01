@@ -52,3 +52,6 @@ label-emoji = ইম'জি
 label-cursor-left = কাৰ্ছৰ বাওঁফালে
 label-cursor-right = কাৰ্ছৰ সোঁফালে
 label-modify = শেষৰ আখৰ সলনি কৰক
+label-languages = ভাষা
+label-system-font = ছিষ্টেমৰ ফণ্ট
+label-fonts-note = এই ফণ্টবোৰে আপুনি লিখা পাঠ সলনি নকৰে।

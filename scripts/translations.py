@@ -28,6 +28,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
+import json
 import re
 import sys
 import tomllib
@@ -38,6 +39,17 @@ I18N = ROOT / "i18n"
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
 ENGLISH_XML = RES / "values" / "strings.xml"
 ENGLISH_FTL = I18N / "en" / "core.ftl"
+X11_TEXTS = ROOT / "linux" / "x11" / "texts.toml"
+X11 = {
+    "languages": ("core", "label-languages"),
+    "reorder": ("app", "reorder_layout"),
+    "install": ("app", "install_language"),
+    "suggestions": ("app", "suggestions"),
+    "fonts": ("app", "fonts"),
+    "system-font": ("core", "label-system-font"),
+    "fonts-note": ("core", "label-fonts-note"),
+}
+BRACKETS = re.compile(r"\s*[(（][^()（）]*[)）]$")
 LOCALES_CONFIG = RES / "xml" / "locales_config.xml"
 HEADER = (ROOT / "scripts" / "licence-header.txt").read_text(encoding="utf-8").rstrip("\n")
 LEVELS = {
@@ -157,6 +169,20 @@ def build():
         (I18N / locale / "core.ftl").write_text(ftl, encoding="utf-8")
         report.append((locale, name, rows))
     write_locales_config([locale for locale, _, _ in report])
+    write_x11({"app": app, "core": core}, report)
+
+
+def write_x11(english, report):
+    tables = [("en", english)]
+    tables += [(locale, {kind: {k: text for k, (text, _) in rows[kind].items()} for kind in rows}) for locale, _, rows in report]
+    parts = [comment("#")]
+    for locale, texts in tables:
+        parts += ["", f"[{locale}]"]
+        for name, (kind, key) in X11.items():
+            if key in texts[kind]:
+                text = BRACKETS.sub("", texts[kind][key])
+                parts.append(f"{name} = {json.dumps(text, ensure_ascii=False)}")
+    X11_TEXTS.write_text("\n".join(parts) + "\n", encoding="utf-8")
 
 
 def write_locales_config(locales):

@@ -39,6 +39,8 @@ mod marker;
 mod order;
 mod screen;
 mod settings;
+#[cfg(feature = "list")]
+mod texts;
 mod typed;
 mod words;
 

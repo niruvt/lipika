@@ -52,3 +52,6 @@ label-emoji = ಎಮೋಜಿ
 label-cursor-left = ಕರ್ಸರ್ ಎಡಕ್ಕೆ
 label-cursor-right = ಕರ್ಸರ್ ಬಲಕ್ಕೆ
 label-modify = ಕೊನೆಯ ಅಕ್ಷರ ಬದಲಿಸಿ
+label-languages = ಭಾಷೆಗಳು
+label-system-font = ಸಿಸ್ಟಂ ಫಾಂಟ್
+label-fonts-note = ಈ ಫಾಂಟ್‌ಗಳು ನೀವು ಬರೆಯುವ ಪಠ್ಯವನ್ನು ಬದಲಿಸುವುದಿಲ್ಲ.

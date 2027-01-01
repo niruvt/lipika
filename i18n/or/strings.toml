@@ -138,3 +138,6 @@ label-emoji = "ଇମୋଜି"
 label-cursor-left = "କର୍ସର ବାମକୁ"
 label-cursor-right = "କର୍ସର ଡାହାଣକୁ"
 label-modify = "ଶେଷ ଅକ୍ଷର ବଦଳାନ୍ତୁ"
+label-languages = { text = "ଭାଷା", confidence = 2 }
+label-system-font = { text = "ସିଷ୍ଟମର ଫଣ୍ଟ", confidence = 2 }
+label-fonts-note = { text = "ଏହି ଫଣ୍ଟଗୁଡ଼ିକ ଆପଣ ଲେଖୁଥିବା ପାଠକୁ ବଦଳାଏ ନାହିଁ।", confidence = 2 }

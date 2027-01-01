@@ -52,3 +52,6 @@ label-emoji = ઇમોજી
 label-cursor-left = કર્સર ડાબે
 label-cursor-right = કર્સર જમણે
 label-modify = છેલ્લો અક્ષર બદલો
+label-languages = ભાષાઓ
+label-system-font = સિસ્ટમનો ફૉન્ટ
+label-fonts-note = આ ફૉન્ટ તમે લખેલું લખાણ બદલતા નથી.

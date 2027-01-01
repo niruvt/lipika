@@ -52,3 +52,6 @@ label-emoji = အီမိုဂျီ
 label-cursor-left = ကာဆာ ဘယ်သို့
 label-cursor-right = ကာဆာ ညာသို့
 label-modify = နောက်ဆုံး စာလုံးကို ပြောင်းရန်
+label-languages = ဘာသာစကားများ
+label-system-font = စနစ်၏ ဖောင့်
+label-fonts-note = ဤဖောင့်များသည် သင်ရေးသော စာသားကို မပြောင်းလဲပါ။

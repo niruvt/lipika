@@ -138,3 +138,6 @@ label-emoji = { text = "भावचिन्हे", confidence = 3 }
 label-cursor-left = { text = "डावीकडे जा.", confidence = 3 }
 label-cursor-right = { text = "उजवीकडे जा.", confidence = 3 }
 label-modify = { text = "शेवटचे अक्षर बदला.", confidence = 3 }
+label-languages = "भाषा"
+label-system-font = "प्रणालीचा टंक"
+label-fonts-note = "ह्या टंकांमुळे तुम्ही लिहिलेला मजकूर बदलत नाही."

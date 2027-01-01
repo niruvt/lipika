@@ -52,3 +52,6 @@ label-emoji = Emoji
 label-cursor-left = Move cursor left
 label-cursor-right = Move cursor right
 label-modify = Change the last letter
+label-languages = Languages
+label-system-font = System font
+label-fonts-note = These fonts don’t change the text you write.
