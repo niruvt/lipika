@@ -858,11 +858,8 @@ def languages(keys):
         x, y = corner(d, edit)
         places = [r for r in rows()[1] if text in (r[2], r[3])]
         top, tall = int(places[of - 1][0]), int(places[of - 1][1])
-        found.append(f"-- {text} at {x},{y}+{top}: {[(r[0], r[3] or r[2]) for r in rows()[1][:6]]} {now()}")
         press(d, x + across, y + top + tall // 2, to=None if to is None else y + top + tall // 2 + to)
         time.sleep(0.7)
-        root = d.screen().root.query_pointer()
-        found.append(f"-- then {now()}, pointer {root.root_x},{root.root_y}, {[(r[0], r[3] or r[2]) for r in rows()[1][:6]]}")
 
     tap("Gujarati")
     report("editor", "a click adds a language", now(), [*four, "gujarati"])
@@ -890,7 +887,7 @@ def languages(keys):
     keys.tap(ESC)
     time.sleep(0.6)
     report("editor", "a style is taken", (rows()[0], "font.marathi = Mukta:Bold" in lipika("settings")), ("Marathi", True))
-    tap("Font", of=2)
+    tap("Family")
     picture(d, edit, "fonts")
     report("editor", "the fonts are listed", (rows()[0], rows()[1][1][3]), ("Font for Marathi", "Mukta"))
     keys.tap(ESC)

@@ -186,6 +186,7 @@ fn write(cr: &Context, layout: &pango::Layout, x: f64, middle: f64, colour: Ink)
     ink(cr, colour);
     cr.move_to(x, middle - f64::from(layout.pixel_size().1) / 2.0);
     pangocairo::functions::show_layout(cr, layout);
+    cr.new_path();
 }
 
 fn fit(layout: &pango::Layout, width: f64) {
@@ -251,6 +252,7 @@ fn finish(cr: &Context, end: End, x: f64, y: f64) -> Res<()> {
         End::Dot(on) => {
             ink(cr, if on { BLUE } else { GREY });
             cr.set_line_width(1.8);
+            cr.new_sub_path();
             cr.arc(x, y, 7.0, 0.0, TAU);
             cr.stroke()?;
             if on {
@@ -637,7 +639,6 @@ fn tongues(folder: &Path) -> Vec<Tongue> {
         .flatten()
         .filter_map(|entry| {
             let layout = words::table(&entry.path(), "layout.toml").ok()?;
-            layout.get("physical")?;
             let about = layout.get("layout")?;
             let text =
                 |v: Option<&toml::Value>| v.and_then(toml::Value::as_str).map(str::to_string);
@@ -805,7 +806,7 @@ impl Editor {
         rows.push(Row::Head("Font".into()));
         let all = self.fonts.get(id).map_or(&[][..], Vec::as_slice);
         let font = fonts::chosen(all, &face.font);
-        let mut line = Line::new("Font", End::More, Act::Go(Page::Fonts(id.into())));
+        let mut line = Line::new("Family", End::More, Act::Go(Page::Fonts(id.into())));
         line.value = font.map_or_else(|| "The system's".into(), |f| f.family.clone());
         rows.push(Row::Line(Box::new(line)));
         if let Some(font) = font {
