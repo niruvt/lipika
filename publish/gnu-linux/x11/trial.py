@@ -29,6 +29,7 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
+import ctypes
 import difflib
 import os
 import re
@@ -528,6 +529,111 @@ def flips(keys):
     time.sleep(0.5)
 
 
+class State(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_ubyte) for n in ("group", "locked_group")] + [(n, ctypes.c_ushort) for n in ("base_group", "latched_group")] + [(n, ctypes.c_ubyte) for n in ("mods", "base_mods", "latched_mods", "locked_mods", "compat_state", "grab_mods", "compat_grab_mods", "lookup_mods", "compat_lookup_mods")] + [("ptr_buttons", ctypes.c_ushort)]
+
+
+class Layouts:
+    def __init__(self):
+        self.x = ctypes.CDLL("libX11.so.6")
+        self.x.XOpenDisplay.restype = ctypes.c_void_p
+        self.d = ctypes.c_void_p(self.x.XOpenDisplay(None))
+
+    def now(self):
+        state = State()
+        self.x.XkbGetState(self.d, 0x100, ctypes.byref(state))
+        return state.locked_group
+
+    def lock(self, group):
+        self.x.XkbLockGroup(self.d, 0x100, group)
+        self.x.XSync(self.d, 0)
+        time.sleep(0.1)
+
+
+TOGGLES = {
+    "grp:alt_caps_toggle": (66, (ALT,)),
+    "grp:alt_shift_toggle": (SHIFT, (ALT,)),
+    "grp:win_space_toggle": (SPACE, (133,)),
+    "grp:ctrl_shift_toggle": (SHIFT, (CTRL,)),
+    "grp:shifts_toggle": (62, (SHIFT,)),
+    "grp:toggle": (108, ()),
+    "grp:menu_toggle": (135, ()),
+    "grp:ctrl_space_toggle": (SPACE, (CTRL,)),
+    "grp:lctrl_toggle": (CTRL, ()),
+}
+
+
+def independent(keys):
+    path = os.path.join(WORK, "independent")
+    layouts = Layouts()
+    cases = [("us,in,ru", option) for option in TOGGLES] + [("us", "grp:alt_shift_toggle"), ("ru,us", "grp:alt_shift_toggle"), ("us,in,ru,de", "grp:alt_shift_toggle")]
+    for case, option in cases:
+        lipika("stop")
+        time.sleep(0.5)
+        subprocess.run(["setxkbmap", "-layout", case, "-option", "", "-option", option], check=True)
+        time.sleep(0.5)
+        running = begin()
+        process = start("/usr/bin/python3", "-c", GTK, path)
+        name = f"{case} {option[4:]}"
+        count = len(case.split(","))
+        code, mods = TOGGLES[option]
+
+        def toggle():
+            keys.tap(code, *mods)
+            time.sleep(0.15)
+
+        def line():
+            time.sleep(0.25)
+            return read(path).split("\n")[-1]
+
+        layouts.lock(0)
+        lipika("language", "marathi")
+        seen_groups, said = [], []
+        for _ in range(count + 2):
+            toggle()
+            seen_groups.append(layouts.now())
+            said.append(lipika("status"))
+            write(keys, "क")
+        report(name, "the shortcut goes round the own layouts only", seen_groups, [(i + 1) % count for i in range(count + 2)])
+        report(name, "lipika stays on and types on", (set(said), line()), ({"marathi"}, "क" * (count + 2)))
+        keys.tap(ENTER)
+        was = layouts.now()
+        for language in ("hindi", "english", "marathi", "english"):
+            lipika("language", language)
+        report(name, "lipika leaves the own layout alone", layouts.now(), was)
+        for group in range(count):
+            layouts.lock(group)
+            keys.tap(LETTERS["d"])
+            keys.tap(LETTERS["q"], SHIFT)
+        report(name, "lipika's English is English on every layout", line(), "dQ" * count)
+        keys.tap(ENTER)
+        write_latin(keys, "hous")
+        time.sleep(0.5)
+        words = lipika("words").split("\n")
+        keys.tap(23, *LIP)
+        report(name, "English words", line(), words[0] + " ")
+        keys.tap(ENTER)
+        layouts.lock(count - 1)
+        lipika("off")
+        keys.tap(LETTERS["d"])
+        other = line()
+        toggle()
+        report(name, "the own layout is there when lipika is off", (other, layouts.now()), ({"us": "d", "de": "d", "ru": "в", "in": "्"}[case.split(",")[-1]], 0))
+        toggle_back = lipika("on")
+        report(name, "and lipika comes back", toggle_back, "english")
+        process.kill()
+        lipika("stop")
+        running.wait(10)
+        report(name, "nothing is left behind", layouts.now() < count, True)
+    subprocess.run(["setxkbmap", "-layout", "us", "-option", ""], check=True)
+    time.sleep(0.5)
+
+
+def write_latin(keys, text):
+    for c in text:
+        keys.tap(LETTERS[c])
+
+
 def cycle(keys):
     up, down, left, right = 111, 116, 113, 114
     path = os.path.join(WORK, "cycle")
@@ -975,7 +1081,7 @@ def beside_plugin(keys):
         drawing(d, spot, "plugin with the own keyboard")
         lipika("language", "marathi")
         time.sleep(1)
-        report("xfce", "the keyboard plugin is blank while lipika types", drawing(d, spot, "plugin while lipika types"), 0)
+        report("xfce", "the keyboard plugin shows the own layout while lipika types", drawing(d, spot, "plugin while lipika types") > 0, True)
     lipika("language", "marathi")
     lipika("marker", "hc,t")
     time.sleep(0.6)
@@ -1479,6 +1585,11 @@ def main():
             layouts(keys)
         except Exception as e:
             report("with three layouts", "started", repr(e), "")
+    if ONLY and "independent" in ONLY[0]:
+        try:
+            independent(keys)
+        except Exception as e:
+            report("independent", "ran", repr(e), "")
     if XFCE:
         try:
             beside_plugin(keys)
@@ -1492,6 +1603,7 @@ def main():
     mode(CAPS)
     moved_letters(keys)
     layouts(keys)
+    independent(keys)
     finish()
 
 

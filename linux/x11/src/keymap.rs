@@ -149,6 +149,7 @@ pub fn slots(keys: &[Key]) -> Slots {
     wanted.extend('a'..='z');
     wanted.extend('A'..='Z');
     let mut names: Vec<String> = key_names().into_iter().flatten().collect();
+    names.retain(|n| keys.iter().any(|k| k.name == *n));
     names.sort_by_key(|n| BUSY.contains(&n.as_str()));
     let mut seen = Vec::new();
     let mut out = Slots::new();
@@ -214,14 +215,42 @@ pub fn keycodes(dump: &str) -> Vec<(String, u8)> {
         .collect()
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct KeyKind {
+    pub mods: u16,
+    pub levels: usize,
+    pub map: Vec<(u16, usize, u16)>,
+}
+
+impl KeyKind {
+    pub fn level(&self, mods: u16) -> (usize, u16) {
+        let held = mods & self.mods;
+        self.map
+            .iter()
+            .find(|(m, ..)| *m == held)
+            .map_or((0, 0), |(_, level, kept)| (*level, *kept))
+    }
+}
+
+pub struct Own {
+    pub name: String,
+    pub syms: Vec<u32>,
+    pub kind: usize,
+}
+
+pub const KINDS: usize = 8;
+
 pub struct Plan<'a> {
     pub keys: &'a [Key],
     pub latin: &'a BTreeMap<String, [u32; 2]>,
     pub spares: &'a [(String, char)],
     pub eraser: Option<&'a str>,
-    pub group: usize,
+    pub groups: usize,
+    pub main: usize,
+    pub own: &'a [Own],
+    pub kinds: &'a [KeyKind],
     pub slots: &'a Slots,
-    pub apart: bool,
+    pub room: bool,
     pub with_ctrl: &'a [String],
     pub caps: Option<Caps>,
     pub solo: bool,
@@ -331,13 +360,9 @@ fn letters(plan: &Plan, name: &str, kept_back: Kept) -> String {
     let _ = writeln!(
         out,
         "    type \"{name}\" {{\n        modifiers= {};",
-        mask(held(plan) | if plan.apart { 0 } else { FIFTH | LOCK | NUM })
+        mask(held(plan) | if plan.room { FIFTH | LOCK | NUM } else { 0 })
     );
-    let locks: &[u16] = if plan.apart {
-        &[0]
-    } else {
-        &[0, LOCK, NUM, LOCK | NUM]
-    };
+    let locks: &[u16] = if plan.room { &CHOICES } else { &[0] };
     let mut map = |mods: u16, level: u8, kept: u16| {
         for lock in locks {
             let (mods, kept) = (mods | lock, kept | lock);
@@ -369,7 +394,7 @@ fn letters(plan: &Plan, name: &str, kept_back: Kept) -> String {
         }
         map(CONTROL | plan.third | alt | SHIFT, 8, 0);
     }
-    if !plan.apart {
+    if plan.room {
         let held = held(plan);
         for bits in (0..=held).filter(|b| b & !held == 0) {
             for (at, lock) in (9u8..).zip(locks) {
@@ -378,7 +403,49 @@ fn letters(plan: &Plan, name: &str, kept_back: Kept) -> String {
             }
         }
     }
-    for level in 1..=if plan.apart { 8 } else { 16 } {
+    for level in 1..=16 {
+        let _ = writeln!(out, "        level_name[{level}]= \"L{level}\";");
+    }
+    out.push_str("    };\n");
+    out
+}
+
+const CHOICES: [u16; 4] = [0, LOCK, NUM, LOCK | NUM];
+
+fn beside(plan: &Plan, at: usize) -> String {
+    let nothing = KeyKind {
+        mods: 0,
+        levels: 1,
+        map: Vec::new(),
+    };
+    let kind = plan.kinds.get(at).unwrap_or(&nothing);
+    let pressed = SHIFT | CONTROL | plan.alt | plan.superkey;
+    let all = kind.mods | pressed | plan.third | FIFTH | LOCK | NUM;
+    let mut out = format!(
+        "    type \"LIPIKA_OWN_{at}\" {{\n        modifiers= {};\n",
+        mask(all)
+    );
+    for mods in (1..=all).filter(|m| m & !all == 0) {
+        let typing = plan.room && mods & plan.third != 0 && mods & FIFTH != 0;
+        let (level, kept) = if typing {
+            let choice = CHOICES
+                .iter()
+                .position(|c| *c == mods & (LOCK | NUM))
+                .unwrap_or(0);
+            let again = if mods & pressed == 0 { 0 } else { 4 };
+            (kind.levels + choice + again, 0)
+        } else {
+            let (level, kept) = kind.level(mods);
+            (level, kept | (mods & !kind.mods))
+        };
+        if level != 0 || kept != 0 {
+            let _ = writeln!(out, "        map[{}]= {};", mask(mods), level + 1);
+        }
+        if kept != 0 {
+            let _ = writeln!(out, "        preserve[{}]= {};", mask(mods), mask(kept));
+        }
+    }
+    for level in 1..=kind.levels + 8 {
         let _ = writeln!(out, "        level_name[{level}]= \"L{level}\";");
     }
     out.push_str("    };\n");
@@ -405,25 +472,9 @@ fn types(plan: &Plan) -> String {
     out.push_str(
         "        level_name[Level1]= \"L1\";\n        level_name[Level2]= \"L2\";\n    };\n",
     );
-    let _ = writeln!(
-        out,
-        "    type \"LIPIKA_TYPE\" {{\n        modifiers= {};",
-        mask(held | LOCK | FIFTH)
-    );
-    let choosing = held & FIFTH == 0;
-    for bits in (0..=held).filter(|b| choosing && b & !held == 0) {
-        for at in 0..4u16 {
-            let chosen = [0, FIFTH, LOCK, LOCK | FIFTH][usize::from(at)];
-            let level = at + 1 + if bits == 0 { 0 } else { 4 };
-            if bits | chosen != 0 {
-                let _ = writeln!(out, "        map[{}]= Level{level};", mask(bits | chosen));
-            }
-        }
+    for at in 0..KINDS {
+        out.push_str(&beside(plan, at));
     }
-    for level in 1..=8 {
-        let _ = writeln!(out, "        level_name[Level{level}]= \"L{level}\";");
-    }
-    out.push_str("    };\n");
     let (last, second) = plan
         .caps
         .as_ref()
@@ -448,9 +499,37 @@ fn types(plan: &Plan) -> String {
     out
 }
 
+fn whole(groups: usize, name: &str, kind: &str, syms: &[String], actions: &[String]) -> String {
+    let lines: Vec<String> = (1..=groups)
+        .map(|g| {
+            format!(
+                "        type[Group{g}]= \"{kind}\",\n        symbols[Group{g}]= [ {} ],\n        actions[Group{g}]= [ {} ]",
+                syms.join(", "),
+                actions.join(", ")
+            )
+        })
+        .collect();
+    format!(
+        "    override key <{name}> {{\n{}\n    }};\n",
+        lines.join(",\n")
+    )
+}
+
 fn symbols(plan: &Plan) -> String {
     let mut out = String::new();
-    let g = plan.group;
+    let typing = |name: &str, clear: u16| {
+        let chars = plan
+            .slots
+            .get(name)
+            .copied()
+            .filter(|_| plan.room)
+            .unwrap_or_default();
+        let one = chars.map(|c| c.map_or("NoSymbol".into(), |c| sym(&c.to_string())));
+        let again = format!("RedirectKey(keycode=<{name}>,clearmods={})", mask(clear));
+        let mut does = vec!["NoAction()".to_string(); 4];
+        does.extend(vec![again; 4]);
+        ([one.clone(), one].concat(), does)
+    };
     for key in plan.keys {
         let [small, large] = plan.latin.get(&key.name).copied().unwrap_or([0, 0]);
         let large = if large == 0 { small } else { large };
@@ -478,39 +557,22 @@ fn symbols(plan: &Plan) -> String {
         } else {
             "LIPIKA"
         };
-        let chars = plan.slots.get(&key.name).copied();
-        let typing = chars.map(|chars| {
-            let again = format!(
-                "RedirectKey(keycode=<{}>,clearmods={})",
-                key.name,
-                mask(held(plan))
-            );
-            let one = chars.map(|c| c.map_or("NoSymbol".into(), |c| sym(&c.to_string())));
-            let mut does = vec!["NoAction()".to_string(); 4];
-            does.extend(vec![again; 4]);
-            ([one.clone(), one].concat(), does)
-        });
-        if let Some((more, does)) = typing.as_ref().filter(|_| !plan.apart) {
-            syms.extend(more.iter().cloned());
-            actions.extend(does.iter().cloned());
-        }
-        let _ = writeln!(
-            out,
-            "    override key <{}> {{\n        type[Group{g}]= \"{kind}\",\n        symbols[Group{g}]= [ {} ],\n        actions[Group{g}]= [ {} ]\n    }};",
-            key.name,
-            syms.join(", "),
-            actions.join(", ")
-        );
-        if let Some((syms, does)) = typing.filter(|_| plan.apart) {
-            let g = g + 1;
-            let _ = writeln!(
-                out,
-                "    override key <{}> {{\n        type[Group{g}]= \"LIPIKA_TYPE\",\n        symbols[Group{g}]= [ {} ],\n        actions[Group{g}]= [ {} ]\n    }};",
-                key.name,
-                syms.join(", "),
-                does.join(", ")
-            );
-        }
+        let (more, does) = typing(&key.name, held(plan));
+        syms.extend(more);
+        actions.extend(does);
+        out.push_str(&whole(plan.groups, &key.name, kind, &syms, &actions));
+    }
+    for key in plan.own {
+        let levels = plan.kinds.get(key.kind).map_or(1, |k| k.levels);
+        let mut syms: Vec<String> = (0..levels)
+            .map(|l| number(key.syms.get(l).copied().unwrap_or(0)))
+            .collect();
+        let mut actions = vec!["NoAction()".to_string(); levels];
+        let (more, does) = typing(&key.name, held(plan) & !plan.third);
+        syms.extend(more);
+        actions.extend(does);
+        let kind = format!("LIPIKA_OWN_{}", key.kind);
+        out.push_str(&whole(plan.groups, &key.name, &kind, &syms, &actions));
     }
     for (name, c) in plan.spares {
         let s = sym(&c.to_string());
@@ -566,7 +628,79 @@ pub fn readable(dump: &str) -> String {
     out + rest
 }
 
+fn statements(body: &str) -> Vec<String> {
+    let mut depth = 0;
+    let mut out = vec![String::new()];
+    for c in body.chars() {
+        match c {
+            '[' | '(' | '{' => depth += 1,
+            ']' | ')' | '}' => depth -= 1,
+            _ => {}
+        }
+        if c == ',' && depth == 0 {
+            out.push(String::new());
+        } else if let Some(last) = out.last_mut() {
+            last.push(c);
+        }
+    }
+    out
+}
+
+fn group_of(statement: &str) -> Option<usize> {
+    let (left, _) = statement.split_once('=')?;
+    let low = left.to_ascii_lowercase();
+    let (_, at) = low.split_once("[group")?;
+    at.trim_end().strip_suffix(']')?.parse().ok()
+}
+
+pub fn one_layout(dump: &str, main: usize, groups: usize) -> String {
+    let start = dump.find("xkb_symbols").unwrap_or(dump.len());
+    let mut out = dump[..start].to_string();
+    let mut rest = &dump[start..];
+    while let Some(at) = rest.find("    key <") {
+        let Some(open) = rest[at..].find('{').map(|i| at + i + 1) else {
+            break;
+        };
+        let Some(end) = rest[open..].find("\n    };").map(|i| open + i) else {
+            break;
+        };
+        let one_line = rest[open..end].find("};").map(|i| open + i);
+        if let Some(close) = one_line {
+            out.push_str(&rest[..close + 2]);
+            rest = &rest[close + 2..];
+            continue;
+        }
+        let all = statements(&rest[open..end]);
+        let most = all.iter().filter_map(|s| group_of(s)).max().unwrap_or(1);
+        out.push_str(&rest[..open]);
+        if most < 2 {
+            out.push_str(&rest[open..end]);
+        } else {
+            let from = (main - 1) % most + 1;
+            let mut kept: Vec<String> = all
+                .iter()
+                .filter(|s| group_of(s).is_none())
+                .map(|s| s.trim().to_string())
+                .collect();
+            for g in 1..=groups {
+                for s in all.iter().filter(|s| group_of(s) == Some(from)) {
+                    if let Some((left, right)) = s.split_once('=') {
+                        let what = left.split('[').next().unwrap_or("").trim();
+                        kept.push(format!("{what}[Group{g}]= {}", right.trim()));
+                    }
+                }
+            }
+            let _ = write!(out, "\n        {}", kept.join(",\n        "));
+        }
+        rest = &rest[end..];
+    }
+    out + rest
+}
+
 pub fn build(dump: &str, plan: &Plan) -> Result<String, String> {
+    let same = !plan.keys.is_empty() || !plan.own.is_empty();
+    let one = same.then(|| one_layout(dump, plan.main, plan.groups));
+    let dump = one.as_deref().unwrap_or(dump);
     let with_types = insert(dump, "xkb_types", &types(plan))?;
     insert(&with_types, "xkb_symbols", &symbols(plan))
 }
@@ -618,6 +752,20 @@ mod tests {
     }
 
     #[test]
+    fn all_layouts_become_the_main_one() {
+        let dump = "xkb_symbols \"x\" {\n    key <LFSH> {         [         Shift_L ] };\n    key <AD01> {\n        type[group2]= \"FOUR_LEVEL\",\n        symbols[Group1]= [ U094C, U0914 ],\n        symbols[Group2]= [ q, Q, at, NoSymbol ]\n    };\n    key <CAPS> {\n        type= \"PC_ALT_LEVEL2\",\n        symbols[Group1]= [ Caps_Lock, ISO_Next_Group ]\n    };\n};\n";
+        let one = one_layout(dump, 2, 3);
+        assert!(!one.contains("U094C"));
+        for group in 1..=3 {
+            assert!(one.contains(&format!("type[Group{group}]= \"FOUR_LEVEL\"")));
+            assert!(one.contains(&format!("symbols[Group{group}]= [ q, Q, at, NoSymbol ]")));
+        }
+        assert!(one.contains("key <LFSH> {         [         Shift_L ] };"));
+        assert!(one.contains("type= \"PC_ALT_LEVEL2\",\n        symbols[Group1]= [ Caps_Lock"));
+        assert!(one.ends_with("    };\n};\n"));
+    }
+
+    #[test]
     fn levels_above_eight_are_numbers() {
         assert_eq!(
             readable("map[Mod5]= Level9; level_name[Level16]= \"L16\"; Level8 ISO_Level5_Shift"),
@@ -656,9 +804,12 @@ mod tests {
                 latin: &latin,
                 spares: &[("I154".into(), 'क')],
                 eraser: Some("I155"),
-                group: 2,
+                groups: 2,
+                main: 1,
+                own: &[],
+                kinds: &[],
                 slots: &slots(&keys),
-                apart: true,
+                room: true,
                 with_ctrl: &[],
                 caps: caps("", [0xffe5, 0], 8),
                 solo: false,
@@ -669,9 +820,11 @@ mod tests {
             },
         )
         .unwrap();
-        assert!(text.contains(
-            "symbols[Group2]= [ U094B, NoSymbol, U20B9, NoSymbol, 0x61, 0x41, U20B9, NoSymbol ]"
-        ));
+        for group in 1..=2 {
+            assert!(text.contains(&format!(
+                "symbols[Group{group}]= [ U094B, NoSymbol, U20B9, NoSymbol, 0x61, 0x41, U20B9, NoSymbol, "
+            )));
+        }
         assert!(text.contains("RedirectKey(keycode=<AC01>,clearmods=Control+Mod1), NoAction()"));
         assert!(text.contains("map[Control+Mod1]= Level5;"));
         assert!(text.contains("SetMods(modifiers=Mod3)"));

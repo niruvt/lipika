@@ -51,7 +51,7 @@ use x11rb::rust_connection::RustConnection;
 use x11rb::{COPY_DEPTH_FROM_PARENT, CURRENT_TIME, NONE};
 
 use crate::caret;
-use crate::keymap::{self, Key, Plan, CONTROL, FIFTH, LOCK, NUM, SHIFT};
+use crate::keymap::{self, Key, KeyKind, Own, Plan, CONTROL, FIFTH, LOCK, NUM, SHIFT};
 use crate::list::{self, Rows};
 use crate::marker::{Marker, Spot};
 use crate::settings::Settings;
@@ -73,7 +73,6 @@ const SPARE_MODIFIER: u16 = 32;
 const GAP: i32 = 6;
 const MARKER_HEIGHT: u16 = 24;
 const PANELS: Duration = Duration::from_secs(1);
-const SETTLING: Duration = Duration::from_millis(400);
 const UNDO: usize = 50;
 const NEAR: i32 = 30;
 const PAUSE: Duration = Duration::from_millis(80);
@@ -84,7 +83,6 @@ const CELLS: &str = "xterm,uxterm,urxvt,rxvt,st,st-256color,alacritty,kitty,kons
 struct Place {
     code: u8,
     mods: u16,
-    group: u8,
 }
 
 struct Menu {
@@ -128,9 +126,12 @@ pub struct Screen {
     languages: Vec<Language>,
     current: Option<usize>,
     last: usize,
-    loaded: Option<(usize, bool)>,
+    loaded: Option<(Option<usize>, bool)>,
     tapping: bool,
-    group: u8,
+    groups: u8,
+    main: usize,
+    kinds: Vec<KeyKind>,
+    kind_of: Vec<usize>,
     codes: HashMap<String, u8>,
     syms: Vec<Vec<u32>>,
     first: u8,
@@ -144,14 +145,11 @@ pub struct Screen {
     mods: u16,
     base: u16,
     locked: u16,
-    now_group: u8,
-    moved: bool,
     typed: Typed,
     dirty: bool,
     visible: bool,
     shown: Rows,
     slots: HashMap<char, (u8, u16)>,
-    typing: u8,
     skip: usize,
     pending: bool,
     correcting: bool,
@@ -166,7 +164,6 @@ pub struct Screen {
     panels: Vec<(i32, i32, i32, i32)>,
     type_atom: Atom,
     dock_atom: Atom,
-    entered: Instant,
     widest: u16,
     state_atom: Atom,
     full_atom: Atom,
@@ -396,7 +393,10 @@ impl Screen {
             last: 0,
             loaded: None,
             tapping: false,
-            group: 0,
+            groups: 1,
+            main: 1,
+            kinds: Vec::new(),
+            kind_of: Vec::new(),
             codes: HashMap::new(),
             syms: Vec::new(),
             first: 8,
@@ -410,14 +410,11 @@ impl Screen {
             mods: 0,
             base: 0,
             locked: 0,
-            now_group: 0,
-            moved: false,
             typed: Typed::default(),
             dirty: false,
             visible: false,
             shown: Rows::default(),
             slots: HashMap::new(),
-            typing: 0,
             skip: 0,
             pending: false,
             correcting: false,
@@ -432,7 +429,6 @@ impl Screen {
             panels: Vec::new(),
             type_atom,
             dock_atom,
-            entered: Instant::now(),
             widest: 0,
             state_atom,
             full_atom,
@@ -475,11 +471,8 @@ impl Screen {
             .unwrap_or(1);
         this.learn_map()?;
         this.watch(true)?;
-        this.last = (0..this.languages.len())
-            .find(|i| this.typed_by(*i).is_some())
-            .unwrap_or(0);
         this.switch(None)?;
-        this.switch(this.typed_by(0))?;
+        this.switch((!this.languages.is_empty()).then_some(0))?;
         Ok(this)
     }
 
@@ -576,11 +569,24 @@ impl Screen {
             }
             sym @ (NEXT_GROUP | PREVIOUS_GROUP) => {
                 let state = self.conn.xkb_get_state(core_keyboard())?.reply()?;
-                let all = self.group + 1;
-                let step = if sym == NEXT_GROUP { 1 } else { all - 1 };
-                let to = (u8::from(state.locked_group) + step) % all;
-                self.set_state(to, None)?;
-                self.moved = true;
+                let step = if sym == NEXT_GROUP {
+                    1
+                } else {
+                    self.groups - 1
+                };
+                let to = (u8::from(state.locked_group) + step) % self.groups;
+                self.conn
+                    .xkb_latch_lock_state(
+                        core_keyboard(),
+                        ModMask::from(0u16),
+                        ModMask::from(0u16),
+                        true,
+                        xkb::Group::from(to),
+                        ModMask::from(0u16),
+                        false,
+                        0,
+                    )?
+                    .ignore_error();
             }
             ESCAPE if self.numbers => {
                 self.obey(&Order::Close)?;
@@ -596,16 +602,77 @@ impl Screen {
     }
 
     fn read_syms(&mut self) -> Res<()> {
-        let setup = self.conn.setup();
-        let (min, max) = (setup.min_keycode, setup.max_keycode);
-        let reply = self
+        let all = self
             .conn
-            .get_keyboard_mapping(min, max - min + 1)?
+            .xkb_get_map(
+                core_keyboard(),
+                xkb::MapPart::KEY_TYPES | xkb::MapPart::KEY_SYMS,
+                xkb::MapPart::from(0u16),
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                xkb::VMod::from(0u16),
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+            )?
             .reply()?;
-        let per = usize::from(reply.keysyms_per_keycode).max(1);
-        self.first = min;
-        self.syms = reply.keysyms.chunks(per).map(<[u32]>::to_vec).collect();
+        let types = all.map.types_rtrn.unwrap_or_default();
+        self.kinds = types
+            .iter()
+            .map(|t| {
+                let kept = |i: usize| t.preserve.get(i).map_or(0, |p| u16::from(p.mask));
+                KeyKind {
+                    mods: u16::from(t.mods_mask),
+                    levels: usize::from(t.num_levels),
+                    map: t
+                        .map
+                        .iter()
+                        .enumerate()
+                        .filter(|(_, e)| e.active)
+                        .map(|(i, e)| (u16::from(e.mods_mask), usize::from(e.level), kept(i)))
+                        .collect(),
+                }
+            })
+            .collect();
+        let keys = all.map.syms_rtrn.unwrap_or_default();
+        let group = |key: &xkb::KeySymMap, at: usize| -> (usize, Vec<u32>) {
+            let count = usize::from(key.group_info & 0x0f);
+            let width = usize::from(key.width);
+            if count == 0 || width == 0 {
+                return (0, Vec::new());
+            }
+            let at = at % count;
+            let row = key.syms.chunks(width).nth(at).unwrap_or(&[]).to_vec();
+            (usize::from(key.kt_index.get(at).copied().unwrap_or(0)), row)
+        };
+        let latin = |at: usize| {
+            let small = u32::from(b'a')..=u32::from(b'z');
+            keys.iter()
+                .filter(|k| group(k, at).1.first().is_some_and(|s| small.contains(s)))
+                .count()
+                >= 20
+        };
+        let main = (0..usize::from(self.groups))
+            .find(|g| latin(*g))
+            .unwrap_or(0);
+        self.main = main + 1;
+        self.first = all.first_key_sym;
+        (self.kind_of, self.syms) = keys.iter().map(|k| group(k, main)).unzip();
         Ok(())
+    }
+
+    fn key_kind(&self, code: u8) -> Option<&KeyKind> {
+        let at = code.checked_sub(self.first)?;
+        self.kinds.get(*self.kind_of.get(usize::from(at))?)
     }
 
     fn sym(&self, code: u8, level: usize) -> u32 {
@@ -627,14 +694,12 @@ impl Screen {
     fn learn_map(&mut self) -> Res<()> {
         self.original = dump(&display())?;
         self.codes = keymap::keycodes(&self.original).into_iter().collect();
-        self.group = self
+        self.groups = self
             .conn
             .xkb_get_controls(core_keyboard())?
             .reply()?
-            .num_groups;
-        if self.group >= 4 {
-            return Err("X11 has room for four keyboard layouts, and all are in use".into());
-        }
+            .num_groups
+            .clamp(1, 4);
         self.loaded = None;
         self.read_modifiers()
     }
@@ -692,22 +757,20 @@ impl Screen {
             self.last = at;
         }
         self.current = to;
-        let shown = self.last;
-        let wanted = Some((shown, self.solo()));
+        let wanted = Some((to, self.solo()));
         if self.loaded != wanted {
-            self.load(shown)?;
+            self.load(to)?;
             self.grab_orders()?;
             self.loaded = wanted;
         }
         self.place();
-        self.set_state(if to.is_some() { self.group } else { 0 }, None)?;
         self.pending = false;
         self.dirty = true;
         self.conn.get_input_focus()?.reply()?;
         Ok(())
     }
 
-    fn load(&mut self, language: usize) -> Res<()> {
+    fn load(&mut self, language: Option<usize>) -> Res<()> {
         let latin: BTreeMap<String, [u32; 2]> = keymap::key_names()
             .into_iter()
             .flatten()
@@ -716,12 +779,9 @@ impl Screen {
                 Some((name, [self.sym(code, 0), self.sym(code, 1)]))
             })
             .collect();
-        let own = self
-            .languages
-            .get(language)
-            .map(|l| l.keys.clone())
-            .unwrap_or_default();
-        let moved = self.languages.get(language).map(|l| l.with_ctrl.clone());
+        let here = language.and_then(|at| self.languages.get(at));
+        let own = here.map(|l| l.keys.clone()).unwrap_or_default();
+        let moved = here.map(|l| l.with_ctrl.clone());
         let with_ctrl: Vec<String> = moved
             .into_iter()
             .flatten()
@@ -731,27 +791,44 @@ impl Screen {
                     .map(|(name, _)| name.clone())
             })
             .collect();
-        let mut keys = keymap::fill(&own, &latin);
+        let (plain, kinds) = if here.is_some() && own.is_empty() {
+            self.own_keys()
+        } else {
+            (Vec::new(), Vec::new())
+        };
+        let mut keys = if own.is_empty() {
+            Vec::new()
+        } else {
+            keymap::fill(&own, &latin)
+        };
         keys.retain(|k| self.codes.contains_key(&k.name));
         let room = [self.alt, self.superkey, self.third]
             .iter()
             .all(|m| *m != FIFTH);
-        let apart = self.group < 3;
-        let slots = if room {
+        let slots = if room && !plain.is_empty() {
+            let letter = |k: &Own, level: usize| {
+                let sym = k.syms.get(level).copied().unwrap_or(0);
+                character(sym).map(String::from).unwrap_or_default()
+            };
+            let like: Vec<keymap::Key> = plain
+                .iter()
+                .map(|k| keymap::Key {
+                    name: k.name.clone(),
+                    texts: [letter(k, 0), letter(k, 1), String::new(), String::new()],
+                })
+                .collect();
+            keymap::slots(&like)
+        } else if room && !keys.is_empty() {
             keymap::slots(&keys)
         } else {
             keymap::Slots::new()
         };
-        self.typing = self.group + u8::from(apart);
+        let chosen = FIFTH | if plain.is_empty() { 0 } else { self.third };
         self.slots.clear();
         for (name, chars) in &slots {
             for (at, c) in chars.iter().enumerate() {
                 if let (Some(c), Some(code)) = (c, self.codes.get(name)) {
-                    let mods = if apart {
-                        [0, FIFTH, LOCK, LOCK | FIFTH][at]
-                    } else {
-                        FIFTH | [0, LOCK, NUM, LOCK | NUM][at]
-                    };
+                    let mods = chosen | [0, LOCK, NUM, LOCK | NUM][at];
                     self.slots.insert(*c, (*code, mods));
                 }
             }
@@ -821,9 +898,12 @@ impl Screen {
                 latin: &latin,
                 spares: &spares,
                 eraser: eraser.as_ref().map(|(name, _)| name.as_str()),
-                group: usize::from(self.group) + 1,
+                groups: usize::from(self.groups),
+                main: self.main,
+                own: &plain,
+                kinds: &kinds,
                 slots: &slots,
-                apart,
+                room,
                 with_ctrl: &with_ctrl,
                 caps,
                 solo,
@@ -844,6 +924,45 @@ impl Screen {
         Ok(())
     }
 
+    fn own_keys(&self) -> (Vec<Own>, Vec<KeyKind>) {
+        let mut used: Vec<usize> = Vec::new();
+        let mut keys = Vec::new();
+        for name in keymap::key_names().into_iter().flatten() {
+            let Some(at) = self
+                .codes
+                .get(&name)
+                .and_then(|code| code.checked_sub(self.first))
+                .map(usize::from)
+            else {
+                continue;
+            };
+            let (Some(syms), Some(kind)) = (self.syms.get(at), self.kind_of.get(at)) else {
+                continue;
+            };
+            let acts = |s: &u32| matches!(s, 0xfe01..=0xfe1f | 0xff7e | 0xffe1..=0xffee);
+            let levels = self.kinds.get(*kind).map_or(0, |k| k.levels);
+            if syms.iter().any(acts) || !(1..=8).contains(&levels) {
+                continue;
+            }
+            let known = used.iter().position(|k| k == kind);
+            let Some(kind) = known.or_else(|| {
+                (used.len() < keymap::KINDS).then(|| {
+                    used.push(*kind);
+                    used.len() - 1
+                })
+            }) else {
+                continue;
+            };
+            keys.push(Own {
+                name,
+                syms: syms.clone(),
+                kind,
+            });
+        }
+        let kinds = used.iter().map(|k| self.kinds[*k].clone()).collect();
+        (keys, kinds)
+    }
+
     fn place(&mut self) {
         self.places.clear();
         for level in [0u16, 1] {
@@ -853,7 +972,6 @@ impl Screen {
                     self.places.entry(c).or_insert(Place {
                         code: at + self.first,
                         mods: level * SHIFT,
-                        group: 0,
                     });
                 }
             }
@@ -865,7 +983,6 @@ impl Screen {
                     Place {
                         code: *code,
                         mods: 0,
-                        group: self.group,
                     },
                 );
             }
@@ -874,24 +991,22 @@ impl Screen {
                     if let Some(c) = keymap::single(text) {
                         let third = if level >= 2 { self.third } else { 0 };
                         let mods = ((level % 2) * SHIFT) | third;
-                        let mut place = Place {
-                            code: *code,
-                            mods,
-                            group: self.group,
-                        };
+                        let mut place = Place { code: *code, mods };
                         if self.orders.contains_key(&(*code, mods)) {
                             if let Some((code, mods)) = self.slots.get(&c).copied() {
-                                place = Place {
-                                    code,
-                                    mods,
-                                    group: self.typing,
-                                };
+                                place = Place { code, mods };
                             }
                         }
                         self.places.insert(c, place);
                     }
                 }
             }
+        }
+        for (c, (code, mods)) in &self.slots {
+            self.places.entry(*c).or_insert(Place {
+                code: *code,
+                mods: *mods,
+            });
         }
     }
 
@@ -938,7 +1053,8 @@ impl Screen {
             }
             if solo && plain == both {
                 wanted.extend((0..9u8).map(|i| (letter(b'1' + i), plain, Order::Third)));
-                let moved = self.languages.get(self.last).map(|l| &l.with_ctrl);
+                let here = self.current.and_then(|at| self.languages.get(at));
+                let moved = here.map(|l| &l.with_ctrl);
                 wanted.extend(
                     moved
                         .into_iter()
@@ -975,20 +1091,15 @@ impl Screen {
         Ok(())
     }
 
-    fn set_state(&self, group: u8, mods: Option<u16>) -> Res<()> {
-        let affect = if mods.is_some() {
-            let numbers = if self.typing == self.group { NUM } else { 0 };
-            SHIFT | LOCK | CONTROL | numbers | FIFTH | self.third
-        } else {
-            0
-        };
+    fn set_state(&self, mods: u16) -> Res<()> {
+        let affect = SHIFT | LOCK | CONTROL | NUM | FIFTH | self.third;
         self.conn
             .xkb_latch_lock_state(
                 core_keyboard(),
                 ModMask::from(affect),
-                ModMask::from(mods.unwrap_or(0)),
-                true,
-                xkb::Group::from(group),
+                ModMask::from(mods),
+                false,
+                xkb::Group::from(0u8),
                 ModMask::from(0u16),
                 false,
                 0,
@@ -1037,9 +1148,6 @@ impl Screen {
             if self.replaced {
                 self.check_map()?;
             }
-            if self.moved {
-                self.follow_group()?;
-            }
             if self.dirty {
                 self.refresh()?;
             }
@@ -1049,7 +1157,7 @@ impl Screen {
     }
 
     fn announce(&mut self) {
-        let at = self.current.or(self.plain());
+        let at = self.current;
         let spoken = self
             .languages
             .get(at.unwrap_or(self.last))
@@ -1072,7 +1180,7 @@ impl Screen {
         self.marked = Instant::now();
         self.stale = false;
         let place = self.settings.marker();
-        let at = self.current.or(self.plain()).filter(|_| !self.off);
+        let at = self.current.filter(|_| !self.off);
         let (Some((across, down, wanted)), Some(at)) = (place, at) else {
             return self.marker.hide().map_err(Into::into);
         };
@@ -1167,7 +1275,6 @@ impl Screen {
             return Ok(());
         }
         self.active = active;
-        self.entered = Instant::now();
         self.forget();
         self.class = self.class_here().unwrap_or_default();
         self.pause = self.class.contains("office");
@@ -1208,56 +1315,18 @@ impl Screen {
             .unwrap_or(false)
     }
 
-    fn follow_group(&mut self) -> Res<()> {
-        self.moved = false;
-        let state = self.conn.xkb_get_state(core_keyboard())?.reply()?;
-        let locked = u8::from(state.locked_group);
-        if self.typing != self.group && locked == self.typing {
-            let next = if self.current.is_some() {
-                0
-            } else {
-                self.group
-            };
-            self.set_state(next, None)?;
-            self.moved = true;
-            return self.sync();
-        }
-        let ours = locked == self.group;
-        if ours == self.current.is_some() {
-            return Ok(());
-        }
-        if !ours && !self.off && self.entered.elapsed() < SETTLING {
-            self.set_state(self.group, None)?;
-            self.moved = true;
-            return self.sync();
-        }
-        let has_keys = self
-            .languages
-            .get(self.last)
-            .is_some_and(|l| !l.keys.is_empty());
-        if ours && (self.off || !has_keys) {
-            return self.set_state(0, None);
-        }
-        self.current = ours.then_some(self.last);
-        self.place();
-        self.menu = None;
-        self.choice = None;
-        self.pending = false;
-        self.dirty = true;
-        Ok(())
-    }
-
     fn restore(&self) -> Res<()> {
-        self.set_state(0, None)?;
-        self.sync()?;
         let plan = Plan {
             keys: &[],
             latin: &BTreeMap::new(),
             spares: &[],
             eraser: None,
-            group: usize::from(self.group) + 1,
+            groups: usize::from(self.groups),
+            main: self.main,
+            own: &[],
+            kinds: &[],
             slots: &keymap::Slots::new(),
-            apart: self.group < 3,
+            room: true,
             with_ctrl: &[],
             caps: None,
             solo: false,
@@ -1281,8 +1350,6 @@ impl Screen {
                 self.mods = u16::from(e.mods);
                 self.base = u16::from(e.base_mods);
                 self.locked = u16::from(e.locked_mods);
-                self.now_group = u8::from(e.group);
-                self.moved = true;
                 if self.base == 0 && self.choice.take().is_some() {
                     self.dirty = true;
                 }
@@ -1439,7 +1506,7 @@ impl Screen {
                         "marker is off"
                     } else if self.off {
                         "lipika is off"
-                    } else if self.current.or(self.plain()).is_none() {
+                    } else if self.current.is_none() {
                         "own keyboard"
                     } else {
                         "full screen"
@@ -1497,7 +1564,7 @@ impl Screen {
         let held = self.mods & (CONTROL | self.alt | self.superkey);
         let third = self.mods & self.third != 0;
         let all = self.mods & (SHIFT | CONTROL | self.third | self.alt | self.superkey);
-        let ours = self.now_group == self.group && self.texts.contains_key(&code);
+        let ours = self.texts.contains_key(&code);
         match self.orders.get(&(code, all)) {
             Some(Order::Quote(..)) if ours && !self.solo() => {}
             Some(_) => return Ok(()),
@@ -1508,23 +1575,17 @@ impl Screen {
             self.typed.clear();
             return Ok(());
         }
-        if self.now_group == self.group {
-            if let Some(texts) = self.texts.get(&code) {
-                let text = texts[shift + if third { 2 } else { 0 }].clone();
-                if text.chars().count() > 1 {
-                    self.several(&text)?;
-                } else {
-                    let quote = matches!(text.as_str(), "'" | "\"");
-                    self.write(&text, quote && third && held & self.alt == 0);
-                }
-                return Ok(());
+        if let Some(texts) = self.texts.get(&code) {
+            let text = texts[shift + if third { 2 } else { 0 }].clone();
+            if text.chars().count() > 1 {
+                self.several(&text)?;
+            } else {
+                let quote = matches!(text.as_str(), "'" | "\"");
+                self.write(&text, quote && third && held & self.alt == 0);
             }
+            return Ok(());
         }
-        let mut level = shift;
-        let small = character(self.sym(code, 0));
-        if self.mods & LOCK != 0 && small.is_some_and(char::is_alphabetic) {
-            level = 1 - level;
-        }
+        let level = self.key_kind(code).map_or(0, |k| k.level(self.mods).0);
         let sym = self.sym(code, level);
         if sym == BACKSPACE || self.sym(code, 0) == BACKSPACE {
             self.unit = self.unit_here();
@@ -1550,17 +1611,7 @@ impl Screen {
     }
 
     fn language(&mut self) -> Option<&mut Language> {
-        let at = self.current.or(self.plain());
-        self.languages.get_mut(at?)
-    }
-
-    fn plain(&self) -> Option<usize> {
-        self.languages.iter().position(|l| l.keys.is_empty())
-    }
-
-    fn typed_by(&self, at: usize) -> Option<usize> {
-        let l = self.languages.get(at)?;
-        (!l.keys.is_empty()).then_some(at)
+        self.languages.get_mut(self.current?)
     }
 
     fn look_back(&mut self, before: &str) {
@@ -1858,18 +1909,18 @@ impl Screen {
             self.conn.ungrab_keyboard(CURRENT_TIME)?;
         }
         let state = self.conn.xkb_get_state(core_keyboard())?.reply()?;
-        let (group, locked) = (u8::from(state.locked_group), u16::from(state.locked_mods));
+        let locked = u16::from(state.locked_mods);
         self.skip += steps.len();
         let mut now = None;
         for (code, mods) in steps {
             if now != Some(mods) {
-                self.set_state(self.typing, Some(mods))?;
+                self.set_state(mods)?;
                 now = Some(mods);
             }
             self.tap(code)?;
         }
         if now.is_some() {
-            self.set_state(group, Some(locked))?;
+            self.set_state(locked)?;
         }
         if let Some(code) = last {
             self.skip += 1;
@@ -2334,9 +2385,8 @@ impl Screen {
             Order::Next => {
                 let to = self
                     .current
-                    .or(self.plain())
                     .map_or(self.last, |i| (i + 1) % self.languages.len());
-                self.change_language(self.typed_by(to))
+                self.change_language(Some(to))
             }
             Order::Language(id) if id == "own" => self.change_language(None),
             Order::Language(id) => {
@@ -2345,7 +2395,7 @@ impl Screen {
                     .iter()
                     .position(|l| l.id == *id)
                     .ok_or_else(|| format!("{id} is not running; see {}", self.folder.display()))?;
-                self.change_language(self.typed_by(at))
+                self.change_language(Some(at))
             }
             Order::Erase => self.erase(),
             Order::Close => {
@@ -2426,7 +2476,6 @@ impl Screen {
             return "off".into();
         }
         self.current
-            .or(self.plain())
             .and_then(|i| self.languages.get(i))
             .map_or_else(|| "own".into(), |l| l.id.clone())
     }
@@ -2584,7 +2633,7 @@ impl Screen {
             }
         }
         self.conn.ungrab_keyboard(CURRENT_TIME)?;
-        let (group, locked) = (self.now_group, self.locked);
+        let locked = self.locked;
         for _ in 0..plan.erase {
             self.tap(back)?;
         }
@@ -2592,16 +2641,15 @@ impl Screen {
             self.sync()?;
             sleep(PAUSE);
         }
-        let mut now = (group, None);
+        let mut now = None;
         for step in &steps {
-            let wanted = (step.group, Some(step.mods));
-            if wanted != now {
-                self.set_state(step.group, Some(step.mods))?;
-                now = wanted;
+            if now != Some(step.mods) {
+                self.set_state(step.mods)?;
+                now = Some(step.mods);
             }
             self.tap(step.code)?;
         }
-        self.set_state(group, Some(locked))?;
+        self.set_state(locked)?;
         self.sync()?;
         for code in &waiting {
             self.tap(*code)?;
