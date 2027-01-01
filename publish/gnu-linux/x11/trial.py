@@ -503,6 +503,70 @@ def dashes(keys):
     time.sleep(0.5)
 
 
+def dash_places(keys):
+    package = os.path.join(os.environ.get("RUNNER_TEMP", ""), "lipika-x11/data")
+    old = os.environ["LIPIKA_DATA"]
+    lipika("stop")
+    time.sleep(1)
+    os.environ["LIPIKA_DATA"] = package
+    running = subprocess.Popen([LIPIKA, "run", "marathi", "hindi", "english"], env=os.environ)
+    time.sleep(3)
+    profile = os.path.join(WORK, "dash-profile")
+    page = os.path.join(WORK, "dash.html")
+    with open(page, "w", encoding="utf-8") as f:
+        f.write("<meta charset=utf-8><textarea id=a rows=9 cols=60></textarea><script>a.oninput=()=>document.title='T:'+JSON.stringify(a.value);a.focus()</script>")
+    os.mkdir(profile)
+    with open(os.path.join(profile, "user.js"), "w", encoding="utf-8") as f:
+        for name in ("browser.aboutwelcome.enabled", "datareporting.policy.dataSubmissionEnabled", "browser.shell.checkDefaultBrowser", "browser.preonboarding.enabled"):
+            f.write(f'user_pref("{name}", false);\n')
+        f.write('user_pref("termsofuse.bypassNotification", true);\n')
+    path = os.path.join(WORK, "dash-text")
+    programs = {
+        "gtk": ("/usr/bin/python3", "-c", GTK, path),
+        "qt": ("/usr/bin/python3", "-c", QT, path),
+        "xterm": ("xterm", "-u8", "-e", "sh", "-c", f"stty iutf8; cat > {path}"),
+        "firefox": ("firefox", "--no-remote", "--profile", profile, f"file://{page}"),
+    }
+    for name, command in programs.items():
+        if os.path.exists(path):
+            os.remove(path)
+        process = start(*command, wait=12 if name == "firefox" else 3)
+        for what in ("empty", "word", "space", "taken", "twice"):
+            lipika("language", "marathi")
+            if what in ("word", "space"):
+                write(keys, "महारा" if what == "word" else "महारा ")
+            if what == "taken":
+                write(keys, "महारा")
+                time.sleep(0.5)
+                keys.tap(23, *LIP)
+                time.sleep(0.5)
+            if what == "twice":
+                keys.tap(20)
+            keys.tap(20)
+            time.sleep(0.6)
+            shown, offered, typed = list_shown(keys.d), lipika("words"), lipika("typed")
+            held(keys, True)
+            keys.tap(116)
+            time.sleep(0.4)
+            keys.tap(111)
+            time.sleep(0.4)
+            keys.tap(116)
+            time.sleep(0.4)
+            held(keys, False)
+            after = lipika("typed")
+            report(name, f"dash, {what}", (shown, offered, after.endswith("\u202f–\u202f")), (True, "–\n—", True))
+            found.append(f"-- {name} {what}: typed {typed!r} then {after!r}")
+            keys.tap(ENTER)
+            time.sleep(0.3)
+        found.append(f"-- {name} text {(title(keys.d) if name == 'firefox' else read(path))!r}")
+        process.kill()
+        time.sleep(1)
+    lipika("stop")
+    running.wait(10)
+    os.environ["LIPIKA_DATA"] = old
+    begin()
+
+
 def tab_takes(keys):
     path = os.path.join(WORK, "tab")
     process = start("/usr/bin/python3", "-c", GTK, path)
@@ -1857,7 +1921,7 @@ def main():
     if XFCE:
         apps = [lambda: commands(keys), lambda: switches(keys), names, lambda: marker(keys, "xfce4-panel"), apps[0], apps[3]]
     if ONLY:
-        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, dashes, tab_takes, cycle, flips, signs, emacs_file, vim_file, vim, marker, firefox_places, gtk_restart)}
+        named = {f.__name__: f for f in (gtk_smart, emacs_smart, vim_smart, shell_smart, switches, commands, quote_pairs, dashes, dash_places, tab_takes, cycle, flips, signs, emacs_file, vim_file, vim, marker, firefox_places, gtk_restart)}
         apps = [lambda f=named[n]: f(keys) for n in ONLY[0] if n in named]
     for app in apps:
         try:
