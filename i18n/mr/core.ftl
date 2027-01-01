@@ -53,5 +53,5 @@ label-cursor-left = डावीकडे जा.
 label-cursor-right = उजवीकडे जा.
 label-modify = शेवटचे अक्षर बदला.
 label-languages = भाषा
-label-system-font = प्रणालीचा टंक
+label-system-font = क्रियापूर्व टंक
 label-fonts-note = ह्या टंकांमुळे तुम्ही लिहिलेला मजकूर बदलत नाही.

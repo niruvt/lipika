@@ -416,14 +416,14 @@ Some languages have two accepted ways to spell a word. `[[spelling]]` tells the 
 ```toml
 [[spelling]]
 name = "au"
-label = "Vowel sign au"
+label = "ഔ ചിഹ്നം"
 options = ["modern", "traditional"]
 examples = ["പൗരൻ", "പൌരൻ"]
 pairs = [["ൗ", "ൌ"]]
 
 [[spelling]]
 name = "u-ending"
-label = "Word-final u"
+label = "സംവൃതോകാരം"
 options = ["modern", "traditional"]
 examples = ["പരിപ്പ്", "പരിപ്പു്"]
 folds = [["്", "ു്"]]

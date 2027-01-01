@@ -31,7 +31,7 @@
 id = "malayalam"
 name = "മലയാളം"
 sort = "मलयाळम्"
-version = 20
+version = 21
 licence = "GPL-3.0-or-later"
 font-samples = ["0123456789", "ക്ക ങ്ങ ന്ന"]
 default-font = ["RIT-Rachana-Regular.ttf"]

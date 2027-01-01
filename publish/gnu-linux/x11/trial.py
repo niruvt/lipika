@@ -908,6 +908,8 @@ def languages(keys):
     tap("മലയാളം")
     tap("അവന\u0d4d\u200d")
     picture(d, edit, "malayalam")
+    heads = [r[2] for r in rows()[1] if not r[4]]
+    report("editor", "the headings of the spelling choices", heads[1:4], ["ചില്ലക്ഷരങ്ങൾ", "ഔ ചിഹ്നം", "സംവൃതോകാരം"])
     report("editor", "the chillu letters are chosen", "spelling.malayalam.chillu = joiner" in lipika("settings"), True)
     subprocess.Popen([LIPIKA, "edit"]).wait(10)
     keys.tap(ESC)
