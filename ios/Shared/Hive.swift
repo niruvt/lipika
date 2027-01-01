@@ -86,6 +86,7 @@ struct Placement {
     let mainLand: [String: String]
     let symbolsLand: [String: String]
     let wheelScale: CGFloat
+    let labelInk: String
 }
 
 func number(_ value: Any?) -> CGFloat? {
@@ -174,13 +175,26 @@ final class Hive {
             screens: screens,
             mainLand: strings(p["main_land"]),
             symbolsLand: strings(p["symbols_land"]),
-            wheelScale: scale > 0 ? scale : 1
+            wheelScale: scale > 0 ? scale : 1,
+            labelInk: p["label_ink"] as? String ?? ""
         )
     }
 
     func perKeyAngles(_ layout: String) -> [String: Float] {
         let table = (wheels[layout] as? [String: Any])?["per_key"] as? [String: Any] ?? [:]
         return table.compactMapValues { number($0).map { Float($0) } }
+    }
+
+    func keyWheels(_ layout: String) -> [String: [String: Any]] {
+        (wheels[layout] as? [String: Any])?["key"] as? [String: [String: Any]] ?? [:]
+    }
+
+    func keyWheelScale(_ own: [String: Any]) -> Float {
+        number(own["scale"]).map { Float($0) } ?? 1
+    }
+
+    func tip(_ layout: String, key: String, text: String) -> [String: Any]? {
+        (keyWheels(layout)[key]?["tip"] as? [String: Any])?[text] as? [String: Any]
     }
 
     func shareEmpty(_ layout: String) -> [String] {

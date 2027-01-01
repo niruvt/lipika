@@ -61,6 +61,8 @@ class Grid(val height: Float, val slots: List<Slot>) {
     }
 }
 
+class KeyWheel(val scale: Float, val centred: Boolean)
+
 class ScreenPlacement(val grid: String, val slots: Map<String, String>)
 
 class Placement(
@@ -76,12 +78,14 @@ class Placement(
     val symbolsLand: Map<String, String> = emptyMap(),
     val wheelScale: Float = 1f,
     val labelRadius: Float = WheelPopup.LABEL_RADIUS,
+    val labelInk: String = "",
 )
 
 class Hive(json: JSONObject) {
     private val baseGrids = json.getJSONObject("grid")
     private var grids = baseGrids
     private val basePlacements = json.optJSONObject("placement") ?: JSONObject()
+    private val featured = json.optJSONObject("featured") ?: JSONObject()
     private val baseWheels = json.optJSONObject("wheel") ?: JSONObject()
     private var placements = basePlacements
     private var wheels = baseWheels
@@ -126,6 +130,7 @@ class Hive(json: JSONObject) {
             p.optDouble("wheel_scale", 1.0).toFloat().takeIf { it > 0f } ?: 1f,
             p.optDouble("label_radius", WheelPopup.LABEL_RADIUS.toDouble()).toFloat()
                 .takeIf { it > 0f && it < 1f } ?: WheelPopup.LABEL_RADIUS,
+            p.optString("label_ink"),
         )
     }
 
@@ -148,6 +153,22 @@ class Hive(json: JSONObject) {
     fun perKeyAngles(layout: String): Map<String, Float> {
         val table = wheels.optJSONObject(layout)?.optJSONObject("per_key") ?: return emptyMap()
         return table.keys().asSequence().associateWith { table.getDouble(it).toFloat() }
+    }
+
+    fun keyWheels(layout: String): Map<String, KeyWheel> {
+        val table = wheels.optJSONObject(layout)?.optJSONObject("key") ?: return emptyMap()
+        return table.keys().asSequence().associateWith {
+            val own = table.getJSONObject(it)
+            KeyWheel(own.optDouble("scale", 1.0).toFloat(), own.optString("place") == "centre")
+        }
+    }
+
+    fun tip(layout: String, key: String, text: String): JSONObject? =
+        wheels.optJSONObject(layout)?.optJSONObject("key")?.optJSONObject(key)?.optJSONObject("tip")?.optJSONObject(text)
+
+    fun featured(grid: String): Set<String> {
+        val list = featured.keys().asSequence().firstOrNull { grid.startsWith(it) }?.let { featured.getJSONArray(it) } ?: return emptySet()
+        return (0 until list.length()).map { list.getString(it) }.toSet()
     }
 
     fun shareEmpty(layout: String): List<String> {

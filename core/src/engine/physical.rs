@@ -120,7 +120,6 @@ impl Engine {
                 let output = chakra::element_output(&p.key, range.first);
                 let output = output.unwrap_or_default();
                 range.spoken = self.spoken_name(text::bare(&output));
-                range.tip = self.tip(text::bare(&output));
             }
         }
         Some(OpenArray {
@@ -128,6 +127,7 @@ impl Engine {
             highlighted: p.selected,
             elements,
             center_px: PointPx::default(),
+            radius_px: 0.0,
             placement: Placement::AtTouch,
             deleting: false,
         })

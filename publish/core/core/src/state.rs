@@ -101,6 +101,7 @@ pub struct OpenArray {
     pub highlighted: Option<u8>,
     pub elements: Vec<ElementRange>,
     pub center_px: PointPx,
+    pub radius_px: f32,
     pub placement: Placement,
     pub deleting: bool,
 }
@@ -114,13 +115,6 @@ pub struct ElementRange {
     pub text: String,
     pub combining: bool,
     pub spoken: String,
-    pub tip: Option<Tip>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Tip {
-    pub name: String,
-    pub example: String,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

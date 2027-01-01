@@ -55,7 +55,3 @@ label-modify = Change the last letter
 label-languages = Languages
 label-system-font = System font
 label-fonts-note = These fonts don’t change the text you write.
-tip-en-dash = En dash
-tip-en-dash-example = 1 – 9
-tip-em-dash = Em dash
-tip-em-dash-example = I did go there, but—

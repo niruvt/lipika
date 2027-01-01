@@ -70,6 +70,30 @@ pub fn read(folder: &Path, name: &str) -> Result<Vec<u8>, String> {
     fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))
 }
 
+type OwnKeys = Vec<(char, [String; 4])>;
+
+pub fn own_keys(folder: &Path) -> Result<OwnKeys, String> {
+    if read(folder, "shortcuts.toml").is_err() {
+        return Ok(Vec::new());
+    }
+    let table = table(folder, "shortcuts.toml")?;
+    let keys = table.get("keys").and_then(toml::Value::as_table);
+    keys.into_iter()
+        .flatten()
+        .map(|(key, levels)| {
+            let mut chars = key.chars();
+            let levels = <[String; 4]>::try_from(texts(Some(levels))).ok();
+            match (chars.next(), chars.next(), levels) {
+                (Some(key), None, Some(levels)) => Ok((key, levels)),
+                _ => Err(format!(
+                    "{}/shortcuts.toml: keys: {key} needs one sign and four texts",
+                    folder.display()
+                )),
+            }
+        })
+        .collect()
+}
+
 pub fn with_ctrl(folder: &Path) -> Result<Vec<u8>, String> {
     let Ok(bytes) = read(folder, "shortcuts.toml") else {
         return Ok(Vec::new());

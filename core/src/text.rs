@@ -268,13 +268,6 @@ pub fn bare(text: &str) -> &str {
     }
 }
 
-pub fn spaced_dash(text: &str) -> Option<&str> {
-    ["\u{202f}\u{2013}\u{202f}", "\u{202f}\u{2014}\u{202f}"]
-        .into_iter()
-        .find(|dash| text.ends_with(dash))
-        .map(|dash| &text[text.len() - dash.len()..])
-}
-
 pub fn last_cluster(text: &str) -> usize {
     last_grapheme(text)
 }

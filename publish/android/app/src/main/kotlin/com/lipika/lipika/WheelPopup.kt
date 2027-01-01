@@ -53,6 +53,7 @@ class Wheel(
     val label: String,
     val prefix: String,
     val labelRadius: Float = WheelPopup.LABEL_RADIUS,
+    val tip: JSONObject? = null,
 )
 
 @SuppressLint("ViewConstructor")
@@ -168,7 +169,7 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
         canvas.drawCircle(cx, cy, r * INNER_RADIUS, fill)
         text.color = INNER_TEXT
         draw(canvas, shown.label, cx, cy, r * INNER_TEXT_SIZE, 2f * r * INNER_RADIUS * LABEL_MARGIN)
-        tip(array)?.let { drawTip(canvas, it, cx, cy, r) }
+        shown.tip?.let { drawTip(canvas, it, cx, cy, r) }
     }
 
     private fun drawTip(canvas: Canvas, tip: JSONObject, cx: Float, cy: Float, r: Float) {
@@ -231,20 +232,20 @@ class WheelPopup(context: Context, private val anchor: View) : View(context) {
         if (measured > room && measured > 0f) {
             text.textSize = size * room / measured
         }
-        val ink = if (Labels.inkCentred(label)) labels.inkCentre(text) else null
+        val ink = if (labels.inkCentred(label)) labels.inkCentre(text) else null
         labels.draw(canvas, label, x, y - (ink ?: ((text.descent() + text.ascent()) / 2f)), text)
     }
 
     companion object {
-        fun tip(array: JSONObject): JSONObject? {
+        fun pointedAt(array: JSONObject): String {
             if (array.isNull("highlighted")) {
-                return null
+                return ""
             }
             val at = array.getInt("highlighted")
             val elements = array.getJSONArray("elements")
             return (0 until elements.length()).map { elements.getJSONObject(it) }
                 .firstOrNull { at in it.getInt("first")..it.getInt("last") }
-                ?.optJSONObject("tip")
+                ?.getString("text") ?: ""
         }
 
         fun tipPlace(

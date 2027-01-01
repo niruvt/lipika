@@ -164,7 +164,6 @@ fn open_array(a: &OpenArray) -> Value {
                 "text": r.text,
                 "combining": r.combining,
                 "spoken": r.spoken,
-                "tip": r.tip.as_ref().map(|t| json!({ "name": t.name, "example": t.example })),
             })
         })
         .collect();
@@ -177,6 +176,7 @@ fn open_array(a: &OpenArray) -> Value {
         "highlighted": a.highlighted,
         "elements": elements,
         "center_px": { "x": a.center_px.x, "y": a.center_px.y },
+        "radius_px": a.radius_px,
         "placement": placement,
         "deleting": a.deleting,
     })

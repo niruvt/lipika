@@ -28,11 +28,10 @@
 // copyright does hold, lipika is distributed under the GNU General Public
 // License, version 3 or (at your option) any later version, as stated above.
 use lipika_core::engine::*;
-use lipika_core::state::{OpenArray, Tip};
+use lipika_core::state::{OpenArray, Placement};
 
 const MASTER: &[u8] = b"format_version = 1\nlayouts = [\"marathi.toml\"]\n";
 const MARATHI: &[u8] = include_bytes!("../../packs/marathi/layout.toml");
-const TEXTS: &[u8] = include_bytes!("../../i18n/mr/core.ftl");
 const EN_DASH: &str = "\u{202f}–\u{202f}";
 const SIDE: f32 = 100.0;
 const ROW: usize = 12;
@@ -98,9 +97,8 @@ fn lift(e: &mut Engine, id: &str, down_by: f32) -> Vec<Action> {
     })
 }
 
-fn numbers(layout: &[u8], locale: &str) -> Engine {
-    let mut e = Engine::new(MASTER, &[layout], b"format_version = 1\n").unwrap();
-    e.load_translations(locale, TEXTS).unwrap();
+fn numbers() -> Engine {
+    let mut e = Engine::new(MASTER, &[MARATHI], b"format_version = 1\n").unwrap();
     place(&mut e);
     let (x, y) = middle(&e, "numbers");
     e.handle_event(Event::TouchDown { id: 1, x, y, t: 0 });
@@ -108,12 +106,6 @@ fn numbers(layout: &[u8], locale: &str) -> Engine {
     assert_eq!(e.state().screen, "numbers");
     place(&mut e);
     e
-}
-
-fn tip(array: &OpenArray) -> Option<Tip> {
-    let at = array.highlighted?;
-    let element = array.elements.iter().find(|r| r.first == at)?;
-    element.tip.clone()
 }
 
 fn typed(actions: &[Action]) -> Vec<&str> {
@@ -128,7 +120,7 @@ fn typed(actions: &[Action]) -> Vec<&str> {
 
 #[test]
 fn the_dashes_are_on_one_wheel() {
-    let mut e = numbers(MARATHI, "mr");
+    let mut e = numbers();
     for (down_by, text) in [(0.0, "-"), (-60.0, "—"), (60.0, EN_DASH)] {
         press(&mut e, "-", down_by);
         let actions = lift(&mut e, "-", down_by);
@@ -142,32 +134,62 @@ fn the_dashes_are_on_one_wheel() {
     assert!(["-", "–", "—"].iter().all(|d| !lines.contains(d)));
 }
 
-#[test]
-fn a_tip_shows_while_the_finger_is_on_a_dash() {
-    let mut e = numbers(MARATHI, "mr");
-    let up = tip(&press(&mut e, "-", -60.0)).unwrap();
-    assert_eq!(up.name, "अपसारण चिन्ह");
-    assert!(up.example.ends_with('—'));
-    lift(&mut e, "-", -60.0);
-    let down = press(&mut e, "-", 60.0);
-    assert!(down.elements.iter().all(|r| r.text == r.text.trim()));
-    let down = tip(&down).unwrap();
-    assert_eq!(down.name, "व्याप्तिचिन्ह");
-    assert_eq!(down.example, format!("१{EN_DASH}९"));
-    let (x, y) = middle(&e, "-");
-    e.handle_event(Event::TouchMove { id: 1, x, y, t: 8 });
-    assert_eq!(e.state().array.and_then(|a| tip(&a)), None);
+fn own_wheel(e: &mut Engine, scale: f32, centred: bool) {
+    e.handle_event(Event::SetKeyWheel {
+        key: "-".to_string(),
+        scale,
+        centred,
+    });
 }
 
 #[test]
-fn a_language_without_the_texts_has_no_tips() {
-    let mut e = numbers(MARATHI, "hi");
-    assert_eq!(tip(&press(&mut e, "-", 60.0)), None);
+fn labels_leave_out_the_thin_spaces() {
+    let mut e = numbers();
+    let array = press(&mut e, "-", 60.0);
+    let texts: Vec<&str> = array.elements.iter().map(|r| r.text.as_str()).collect();
+    assert_eq!(texts, ["—", "–"]);
+}
+
+#[test]
+fn a_key_can_have_a_smaller_wheel_in_the_centre() {
+    let mut e = numbers();
+    let usual = press(&mut e, "-", 0.0);
+    lift(&mut e, "-", 0.0);
+    own_wheel(&mut e, 0.7, true);
+    let small = press(&mut e, "-", 0.0);
+    assert!((small.radius_px - 0.7 * usual.radius_px).abs() < 0.01);
+    assert_eq!(small.center_px.x, 600.0);
+    assert_eq!(small.placement, Placement::Moved);
+    lift(&mut e, "-", 0.0);
+    for (down_by, text) in [(-50.0, "—"), (50.0, EN_DASH)] {
+        press(&mut e, "-", down_by);
+        let actions = lift(&mut e, "-", down_by);
+        assert_eq!(typed(&actions), [text], "the slide on the key still counts");
+    }
+}
+
+#[test]
+fn a_wheel_opens_in_one_place_wherever_its_key_is_touched() {
+    let mut e = numbers();
+    own_wheel(&mut e, 4.3, false);
+    let (x, y) = middle(&e, "-");
+    let mut seen = Vec::new();
+    for dx in [-45.0, 0.0, 45.0] {
+        e.handle_event(Event::TouchDown {
+            id: 1,
+            x: x + dx,
+            y,
+            t: 0,
+        });
+        seen.push(e.state().array.unwrap().center_px.x);
+        e.handle_event(Event::TouchCancel { id: 1, t: 1 });
+    }
+    assert!(seen.iter().all(|at| (at - x).abs() <= 45.0), "{seen:?}");
 }
 
 #[test]
 fn backspace_takes_the_dash_with_its_spaces() {
-    let mut e = numbers(MARATHI, "mr");
+    let mut e = numbers();
     press(&mut e, "-", 60.0);
     lift(&mut e, "-", 60.0);
     let (x, y) = middle(&e, "bksp");

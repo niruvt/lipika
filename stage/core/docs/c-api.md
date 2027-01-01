@@ -104,6 +104,7 @@ Set `kind` and the fields listed here, and leave the rest zero. Every event that
 |---|---|
 | `SET_GEOMETRY` | `text` (screen), `keyboard_rect`, `chakra_scale`, `letter_reach`, `keys`, `keys_len` |
 | `SET_WHEEL` | `start_angle`, `angles`, `compass`, `share_empty`, each list with its length |
+| `SET_KEY_WHEEL` | `text` (key), `chakra_scale` (size of this key's wheel, 1 for the usual), `index` (1 to open it in the middle of the keyboard) |
 | `TOUCH_DOWN`, `TOUCH_MOVE`, `TOUCH_UP` | `id`, `x`, `y`, `t` |
 | `TOUCH_CANCEL` | `id`, `t` |
 | `KEY_DOWN`, `KEY_UP` | `phys`, `value` or `text`, `mods`, `t`, and `repeat` for key down |

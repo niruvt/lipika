@@ -122,6 +122,7 @@ impl Language {
             Some(file) => keymap::physical(&words::read(&at, file)?)?,
             None => Vec::new(),
         };
+        keymap::place(&mut keys, &words::own_keys(&at)?);
         let chosen = settings.spelling(id);
         for (from, to) in words::respelled(&at, &chosen)? {
             for text in keys.iter_mut().flat_map(|k| &mut k.texts) {

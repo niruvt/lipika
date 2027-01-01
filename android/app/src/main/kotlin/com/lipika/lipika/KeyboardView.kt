@@ -215,6 +215,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             val viewWidth = currentWidth()
             if (wheelSent.add(layoutId)) {
                 host.apply(engine.setWheel(hive.startAngle, hive.perKeyAngles(layoutId), hive.shareEmpty(layoutId)))
+                hive.keyWheels(layoutId).forEach { (key, own) -> host.apply(engine.setKeyWheel(key, own)) }
             }
             val origin = IntArray(2)
             getLocationOnScreen(origin)
@@ -248,6 +249,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             gridHeight = 0f
             return
         }
+        labels.ink = placement.labelInk
         wheelScale = placement.wheelScale
         labelRadius = placement.labelRadius
         val own = placement.screens[screen]
@@ -307,6 +309,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         val emojiShift = if (gridName.startsWith(FLICK_GRID)) 0f else emojiSlot?.let { e ->
             slots.values.filter { it.y == e.y && it.x > e.x }.minOfOrNull { it.x }?.minus(e.x)
         } ?: 0f
+        val featuredSlots = hive.featured(gridName)
         for (i in 0 until screenKeys.length()) {
             val key = screenKeys.getJSONObject(i)
             val id = key.getString("id")
@@ -334,7 +337,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
                     rect.right -= emojiShift * viewWidth
                 }
             }
-            val featured = gridName.startsWith(CENTER_GRID) && slotId in CENTER_SLOTS
+            val featured = slotId in featuredSlots
             val plain = drawn(id, rect, key)
             val drawnKey = plain.copy(featured = featured || plain.featured)
             val previewed = previewPrefix.isNotEmpty() && drawnKey.text in previewKeys
@@ -441,14 +444,15 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         if (wheelSince == 0L) {
             wheelSince = now
         }
-        val wait = if (WheelPopup.tip(array) == null) wheelSince + Prefs.chakraDelay(context) - now else 0L
+        val tip = hive.tip(state?.str("layout") ?: "", array.getString("key"), WheelPopup.pointedAt(array))
+        val wait = if (tip == null) wheelSince + Prefs.chakraDelay(context) - now else 0L
         if (wait > 0) {
             postDelayed(showWheel, wait)
             return
         }
         val center = array.getJSONObject("center_px")
         val key = keys.firstOrNull { it.id == array.getString("key") }
-        val radius = chakraRadius()
+        val radius = array.optDouble("radius_px", 0.0).toFloat().takeIf { it > 0f } ?: chakraRadius()
         val prefix = if (key != null && key.appendArray) key.lead + key.text else ""
         val shown = Wheel(
             array,
@@ -458,6 +462,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             key?.label ?: "",
             prefix,
             labelRadius,
+            tip,
         )
         wheel.show(shown)
     }
@@ -899,7 +904,7 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
             descent *= shrink
         }
         val ink = labels.inkCentre(textPaint)
-        return if (ink != null && Labels.inkCentred(label)) cy - ink else cy - (descent + ascent) / 2f
+        return if (ink != null && labels.inkCentred(label)) cy - ink else cy - (descent + ascent) / 2f
     }
 
     private fun choices(): List<Pair<Int, String>> {
@@ -999,12 +1004,10 @@ class KeyboardView(context: Context, private val host: Host, private val hive: H
         private val ARROW_SLOTS = listOf("@string/previous_layout", "@string/next_layout")
         private const val MATH_SCREEN = "math"
         private const val MAIN_SCREEN = "main"
-        private const val CENTER_GRID = "numpad_center"
         private const val FLICK_GRID = "flick"
         private const val PAGE_PREFIX = "long_press."
         private const val STRAY_COLOR = 0xFFA11D1D.toInt()
         private const val PAGE_KEY_SHARE = 0.16f
-        private val CENTER_SLOTS = setOf("n3", "n4", "n5", "n10", "n11", "n12", "n17", "n18", "n19", "n24", "n25", "n26")
         private val PAD_SLOT = Regex("n[0-9]+")
         private const val SHIFT_GLYPH = "⇧"
         private const val SHIFT_ON_GLYPH = "⬆"

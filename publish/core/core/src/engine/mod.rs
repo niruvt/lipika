@@ -51,7 +51,7 @@ use crate::settings::{BackspaceMode, LayoutSettings, Settings};
 use crate::speech;
 use crate::state::{
     ConversionSegment, ConversionState, EmojiCategory, EmojiItem, EmojiState, OpenArray, Preview,
-    State, StrayState, Suggestion, SuggestionKind, Tip,
+    State, StrayState, Suggestion, SuggestionKind,
 };
 use crate::text;
 
@@ -106,6 +106,13 @@ pub struct Wheel {
     pub per_key: Vec<(KeyId, f32)>,
     pub compass: Vec<(KeyId, Compass)>,
     pub share_empty: Vec<KeyId>,
+    pub own: BTreeMap<KeyId, OwnWheel>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct OwnWheel {
+    pub scale: f32,
+    pub centred: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -183,6 +190,11 @@ pub enum Event {
         per_key: Vec<(KeyId, f32)>,
         compass: Vec<(KeyId, Compass)>,
         share_empty: Vec<KeyId>,
+    },
+    SetKeyWheel {
+        key: KeyId,
+        scale: f32,
+        centred: bool,
     },
     PickElement {
         key: KeyId,
@@ -773,6 +785,7 @@ impl Engine {
                 | Event::PickSuggestion { .. }
                 | Event::SetGeometry { .. }
                 | Event::SetWheel { .. }
+                | Event::SetKeyWheel { .. }
                 | Event::PickEmoji { .. }
                 | Event::EmojiSearch { .. }
                 | Event::CloseEmoji
@@ -795,6 +808,7 @@ impl Engine {
                     | Event::PickSuggestion { .. }
                     | Event::SetGeometry { .. }
                     | Event::SetWheel { .. }
+                    | Event::SetKeyWheel { .. }
                     | Event::Dismiss { .. }
                     | Event::SelectLayout { .. }
                     | Event::ConversionFocus { .. }
@@ -1509,9 +1523,25 @@ impl Engine {
                     per_key,
                     compass,
                     share_empty,
+                    own: BTreeMap::new(),
                 };
                 let layout = self.layout().id.clone();
                 self.wheels.insert(layout, wheel);
+                Vec::new()
+            }
+            Event::SetKeyWheel {
+                key,
+                scale,
+                centred,
+            } => {
+                let scale = if scale.is_finite() && scale > 0.0 {
+                    scale
+                } else {
+                    1.0
+                };
+                let layout = self.layout().id.clone();
+                let wheel = self.wheels.entry(layout).or_default();
+                wheel.own.insert(key, OwnWheel { scale, centred });
                 Vec::new()
             }
             Event::PickElement { key, index, .. } => self.pick_element(&key, index),
@@ -1904,6 +1934,7 @@ impl Engine {
                 highlighted: chakra.highlighted,
                 elements: self.delete_wheel_ranges(chakra.start_angle),
                 center_px: chakra.center,
+                radius_px: chakra.radius,
                 placement: chakra.placement,
                 deleting: true,
             });
@@ -1919,7 +1950,6 @@ impl Engine {
                 let output = chakra::element_output(key, range.first);
                 let output = output.unwrap_or_default();
                 range.spoken = self.spoken_name(text::bare(&output));
-                range.tip = self.tip(text::bare(&output));
             }
         }
         Some(OpenArray {
@@ -1927,25 +1957,9 @@ impl Engine {
             highlighted: chakra.highlighted,
             elements,
             center_px: chakra.center,
+            radius_px: chakra.radius,
             placement: chakra.placement,
             deleting: false,
-        })
-    }
-
-    fn tip(&self, output: &str) -> Option<Tip> {
-        let (name, example) = match output {
-            "\u{2013}" => (ids::TIP_EN_DASH, ids::TIP_EN_DASH_EXAMPLE),
-            "\u{2014}" => (ids::TIP_EM_DASH, ids::TIP_EM_DASH_EXAMPLE),
-            _ => return None,
-        };
-        let language = self.layout().languages.first()?;
-        if language == crate::i18n::SOURCE_LOCALE {
-            return None;
-        }
-        let text = |id| self.translations.message_in(language, id);
-        Some(Tip {
-            name: text(name)?,
-            example: text(example)?,
         })
     }
 
@@ -2017,7 +2031,8 @@ impl Engine {
             {
                 last.as_str()
             }
-            _ if mode != BackspaceMode::CodePoint => text::spaced_dash(&self.before_cursor)
+            _ if mode != BackspaceMode::CodePoint => self
+                .spaced_element()
                 .unwrap_or_else(|| text::delete_before(&self.before_cursor, mode)),
             _ => text::delete_before(&self.before_cursor, mode),
         };
@@ -2025,6 +2040,17 @@ impl Engine {
             return Vec::new();
         }
         vec![Action::DeleteBefore(gone.to_string())]
+    }
+
+    fn spaced_element(&self) -> Option<&str> {
+        let screens = self.layout().screens.values();
+        let arrays = screens
+            .flat_map(|s| &s.keys)
+            .filter_map(|k| k.array.as_ref());
+        arrays
+            .flat_map(|a| &a.elements)
+            .find(|e| text::bare(e) != e.as_str() && self.before_cursor.ends_with(e.as_str()))
+            .map(String::as_str)
     }
 
     fn mirror(&mut self, actions: &[Action]) {

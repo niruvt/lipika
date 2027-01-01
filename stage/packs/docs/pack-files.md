@@ -125,6 +125,7 @@ The table is named after the layout's id. Each entry of `main` and `symbols` put
 | `main_slots` | | A different position and width for a slot in portrait: `{ "36" = { x = 0.221, w = 0.116 } }` |
 | `main_rows` | | Which rows of the grid to use, counted from 0. Leave rows out when a script has few letters. |
 | `wheel_scale` | | Makes every wheel of the layout larger or smaller. The default is 1. کٲشُر (Kashur) uses 1.15, because its letters are tall. |
+| `label_ink` | | A short text in the layout's script. Labels in that script are then centred on the ink of this text instead of the font's line, for fonts with uneven space above and below. |
 | `label_radius` | | How far out the letters of a wheel may sit, as a share of its radius. The default is 0.9. Each letter moves inward from there until all of it stays clear of the wheel's rim and on the screen. |
 
 `[wheel.<layout id>]` adjusts wheels:
@@ -133,6 +134,24 @@ The table is named after the layout's id. Each entry of `main` and `symbols` put
 |---|---|
 | `per_key` | Turns a key's wheel by some degrees, clockwise: `{ "എ" = 15.0 }` |
 | `share_empty` | Keys whose empty elements give their space to the neighbouring ones |
+
+`[wheel.<layout id>.key."<key id>"]` adjusts the wheel of one key. Apps that don't know a field ignore it.
+
+| Field | Meaning |
+|---|---|
+| `scale` | Makes this wheel larger or smaller: 0.7 is 30 % smaller. The default is 1. |
+| `place` | `"centre"` always opens the wheel in the middle of the keyboard. |
+| `tip."<element>"` | A tooltip for an element, shown above the wheel while the finger is on it: `name` and `example`. Write the element as the wheel shows it, without the narrow spaces around it. |
+
+```toml
+[wheel.marathi.key."-"]
+scale = 0.7
+place = "centre"
+
+[wheel.marathi.key."-".tip."–"]
+name = "व्याप्तिचिन्ह"
+example = "१ – ९"
+```
 
 ### Grids
 
@@ -202,6 +221,13 @@ with_ctrl = ["y"]
 ```
 
 Only the X11 version for GNU/Linux reads this file. It uses Caps Lock with some letter keys as shortcuts. If the language has a character on the third level of such a key, name the key in `with_ctrl`; Ctrl + Caps Lock + the key then types that character. The file is left out of the built pack.
+
+`[keys]` changes what a physical key types. Name the key by its sign on an English keyboard, and give four texts: alone, with Shift, on the third level, and on the third level with Shift. An empty text keeps what the key has.
+
+```toml
+[keys]
+"0" = ["", "", "—", ""]
+```
 
 ## Bundles
 

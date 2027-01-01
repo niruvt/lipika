@@ -28,9 +28,10 @@
 # copyright does hold, lipika is distributed under the GNU General Public
 # License, version 3 or (at your option) any later version, as stated above.
 
-version = 21
+version = 22
 
 [placement.malayalam]
+label_ink = "കമ"
 main_grid = "indic_main"
 symbols_grid = "numpad_center"
 symbols_screen = "numbers"

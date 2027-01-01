@@ -675,3 +675,13 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - Android and the web app show the tooltip. iOS has the wheel but loads no translations yet, so it shows none.
 - The em dash's example (मी तिथे गेलो पण—) is Claude's and not reviewed.
 - 0.3.1 is 0.3.0 with the new packs inside: 0.3.0 was built before the packs of the same push were released, so the apps with built-in languages still had the old ones. When a release needs new packs, raise the Android version only after the packs' own release.
+
+## Small wheel in the centre, and what belongs in TOML (1 Jan 2027)
+
+- User: the wheel of the dashes opens in the middle of the keyboard and is 30 % smaller. A pack can now say both for any key, in `touch.toml`.
+- It had opened at the key in one app and at the right edge in another: whether a wheel moves was decided by the exact spot touched, and this key is at the limit. The centre of the key decides now, for every wheel.
+- User: dashes on GNU/Linux too, without a tooltip: Caps + - gives –, and Caps + 0 beside it gives —. Caps + Shift + - stays `_`, as in X11's `in`. This is in `packs/marathi/shortcuts.toml`, whose new `[keys]` table any language can use. Web and iOS show the tooltip.
+- User: keep the layout independent of the core, in TOML. A look back at the changes since 18 December found these in code:
+  - Moved to TOML now: the tooltips of the dashes, first in the core and `i18n/` (now `touch.toml`, so iOS has them too); the sample that centres Malayalam's labels, in the code of three apps (`label_ink`); which keys of the number pad are shaded, in the code of two apps (`[featured]` in `hive.toml`); the dash that Backspace takes whole (now any element with narrow spaces).
+  - Left in code: the list of English words that start with an apostrophe ('tis, 'em) in `core/src/quotes.rs`. It belongs in the English layout, but a layout with a field that an older app doesn't know can't be installed there, so it waits for the next field of that kind. The smart quotes on V and B on GNU/Linux are one rule for all languages and stay.
+- User: versions rise by the third number only; 1.0.0 is for the stable release. 0.3.0 should have been 0.2.5, but a released number can't go back.

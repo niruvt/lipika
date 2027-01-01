@@ -45,8 +45,8 @@ const Wheel = (() => {
   const PULL_LIMIT = 0.7;
   const DIVIDER_DP = 1.5;
   const TIP_EDGE = 8;
-  const MALAYALAM = /^[\p{Script=Malayalam}\p{Script=Inherited}]+$/u;
-  const INK_SAMPLE = "കമ";
+  const JOINERS = [0x200c, 0x200d];
+  let sample = "";
   let ink = null;
   let layer;
   let theme;
@@ -54,15 +54,21 @@ const Wheel = (() => {
   let sectors = [];
 
   function inkShift(node) {
-    if (!MALAYALAM.test(node.textContent)) return;
+    const block = (c) => c.codePointAt(0) >> 7;
+    const chars = [...node.textContent];
+    if (!sample || chars.length === 0 || !chars.every((c) => block(c) === block(sample) || JOINERS.includes(c.codePointAt(0)))) return;
     ink ??= document.createElement("canvas").getContext("2d");
     const style = getComputedStyle(node);
     ink.font = `${style.fontSize} ${style.fontFamily}`;
-    const m = ink.measureText(INK_SAMPLE);
+    const m = ink.measureText(sample);
     if (!m.fontBoundingBoxAscent) return;
     const metric = (m.fontBoundingBoxDescent - m.fontBoundingBoxAscent) / 2;
     const drawn = (m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2;
     node.style.translate = `0 ${metric - drawn}px`;
+  }
+
+  function setInk(text) {
+    sample = text;
   }
 
   function init(host) {
@@ -160,14 +166,14 @@ const Wheel = (() => {
     }
   }
 
-  function tip(array) {
+  function pointedAt(array) {
     const lit = array.highlighted;
-    return lit === null ? null : array.elements.find((e) => lit >= e.first && lit <= e.last)?.tip || null;
+    return lit === null ? "" : array.elements.find((e) => lit >= e.first && lit <= e.last)?.text || "";
   }
 
   function drawTip(wheel) {
     layer.querySelector(".tip")?.remove();
-    const found = tip(wheel.array);
+    const found = wheel.tip;
     if (!found) return;
     const box = document.createElement("div");
     box.className = "tip";
@@ -214,6 +220,6 @@ const Wheel = (() => {
     shown = "";
   }
 
-  return { init, setTheme, tip, show, hide, inkShift };
+  return { init, setTheme, setInk, pointedAt, show, hide, inkShift };
 })();
 // @license-end

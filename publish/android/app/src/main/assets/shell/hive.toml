@@ -33,6 +33,9 @@ format_version = 1
 [chakra]
 start_angle = 0.0
 
+[featured]
+numpad_center = ["n3", "n4", "n5", "n10", "n11", "n12", "n17", "n18", "n19", "n24", "n25", "n26"]
+
 [size]
 levels = 5
 default_level = 1

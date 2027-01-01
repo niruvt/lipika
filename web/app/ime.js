@@ -170,13 +170,11 @@ const Ime = (() => {
       await Promise.all(jobs);
     }
     const speech = new Uint8Array(await fetch("speech/und.tsv").then((r) => r.arrayBuffer()));
-    const tips = await Text.tips(start.layouts.map((l) => l.languages[0]));
     learned = learned || (await Store.get("private", "learned")) || new Uint8Array(0);
     await saving;
     if (mine !== generation) return;
     const full = create(start, bytes, true);
     Core.call(full, "speech", "und", speech);
-    for (const [language, data] of tips) Core.call(full, "translations", language, data);
     for (const [id, data] of conversions) {
       if (data) Core.call(full, "conversion", id, data);
       await new Promise((resolve) => setTimeout(resolve, 0));

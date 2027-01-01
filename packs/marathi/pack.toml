@@ -31,7 +31,7 @@
 id = "marathi"
 name = "मराठी"
 sort = "मराठी"
-version = 39
+version = 40
 licence = "GPL-3.0-or-later"
 font-samples = ["१२३४५६७८९०", "क्क क्र त्र प्त ल्ल द्ध", "के ने पे"]
 

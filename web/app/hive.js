@@ -101,6 +101,7 @@ const Hive = (() => {
       mainLand: p.main_land || {},
       symbolsLand: p.symbols_land || {},
       wheelScale: p.wheel_scale > 0 ? p.wheel_scale : 1,
+      labelInk: p.label_ink || "",
       labelRadius: radius > 0 && radius < 1 ? radius : LABEL_RADIUS,
     };
   }
@@ -123,6 +124,9 @@ const Hive = (() => {
     defaultLevel: () => base.size.default_level,
     startAngle: () => base.chakra.start_angle,
     perKey: (layout) => wheels[layout]?.per_key || {},
+    keyWheels: (layout) => Object.entries(wheels[layout]?.key || {}).map(([key, own]) => ({ key, scale: own.scale > 0 ? own.scale : 1, centred: own.place === "centre" })),
+    tip: (layout, key, text) => wheels[layout]?.key?.[key]?.tip?.[text] || null,
+    featured: (name) => new Set(Object.entries(base.featured || {}).find(([grid]) => name.startsWith(grid))?.[1] || []),
     shareEmpty: (layout) => wheels[layout]?.share_empty || [],
   };
 })();

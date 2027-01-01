@@ -71,6 +71,7 @@ extern "C" {
 #define LP_EVENT_REMOVE_STRAY_SPACE 22
 #define LP_EVENT_RESET_SCREEN 23
 #define LP_EVENT_AGREE 24
+#define LP_EVENT_SET_KEY_WHEEL 25
 
 #define LP_PHYS_CODE 0
 #define LP_PHYS_CHAR 1

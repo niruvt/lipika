@@ -58,7 +58,6 @@ const Keyboard = (() => {
   const TRAIL_STEPS = 4;
   const FALLBACK_HEIGHT = 0.4;
   const ARROW_SLOTS = ["@string/previous_layout", "@string/next_layout"];
-  const CENTER_SLOTS = new Set(["n3", "n4", "n5", "n10", "n11", "n12", "n17", "n18", "n19", "n24", "n25", "n26"]);
   const PAGE_PREFIX = "long_press.";
   const CELL_PREFIX = "cell-";
   const MATH_SCREEN = "math";
@@ -243,6 +242,7 @@ const Keyboard = (() => {
     if (!wheelSent.has(layoutId)) {
       wheelSent.add(layoutId);
       Ime.send({ kind: "wheel", start: Hive.startAngle(), per_key: Hive.perKey(layoutId), share_empty: Hive.shareEmpty(layoutId) });
+      for (const own of Hive.keyWheels(layoutId)) Ime.send({ kind: "key_wheel", ...own });
     }
     const tag = `${metrics.width}/${Math.trunc(gridHeight)}/${Prefs.level()}`;
     const where = `${layoutId}/${state.screen}`;
@@ -291,6 +291,7 @@ const Keyboard = (() => {
       gridHeight = 0;
       return;
     }
+    Wheel.setInk(placement.labelInk);
     wheelScale = placement.wheelScale;
     labelRadius = placement.labelRadius;
     const { width, height, tablet } = metrics;
@@ -364,7 +365,7 @@ const Keyboard = (() => {
         if (action !== "space") right -= emojiShift * width;
       }
       const made = drawn(key, { x: left, y: up, w: right - left, h: bottom - up }, state);
-      if (gridName.startsWith("numpad_center") && CENTER_SLOTS.has(slotId)) made.featured = true;
+      if (Hive.featured(gridName).has(slotId)) made.featured = true;
       if (prefix !== "" && previewed.has(made.text)) {
         made.label = prefix + made.text;
         made.lead = prefix;
@@ -638,7 +639,8 @@ const Keyboard = (() => {
       return;
     }
     if (wheelSince === 0) wheelSince = performance.now();
-    const wait = Wheel.tip(array) ? 0 : wheelSince + Prefs.chakraDelay() - performance.now();
+    const tip = Hive.tip(state.layout, array.key, Wheel.pointedAt(array));
+    const wait = tip ? 0 : wheelSince + Prefs.chakraDelay() - performance.now();
     if (wait > 0) {
       wheelTimer = setTimeout(() => Ime.state() && wheel(Ime.state()), wait);
       return;
@@ -648,7 +650,8 @@ const Keyboard = (() => {
       array,
       x: array.center_px.x,
       y: array.center_px.y,
-      radius: chakraScale() * medianKey(),
+      tip,
+      radius: array.radius_px || chakraScale() * medianKey(),
       label: key?.label || "",
       prefix: key?.append ? key.lead + key.text : "",
       labelRadius,

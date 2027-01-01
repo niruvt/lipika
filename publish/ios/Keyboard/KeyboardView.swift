@@ -55,6 +55,7 @@ final class KeyboardView: UIView {
     private var gridHeight: CGFloat = 0
     private var keyboardSpan: CGFloat = 0
     private var wheelScale: CGFloat = 1
+    private var labelInk = ""
 
     static let letterReach: Float = 0.44
     private static let ratio: CGFloat = 0.364
@@ -99,6 +100,9 @@ final class KeyboardView: UIView {
         place(layoutId: layoutId, screen: screen, layout: layout)
         if let hive, wheelSent.insert(layoutId).inserted {
             host?.apply(engine.setWheel(startAngle: hive.startAngle, perKey: hive.perKeyAngles(layoutId), shareEmpty: hive.shareEmpty(layoutId)))
+            for (key, own) in hive.keyWheels(layoutId) {
+                host?.apply(engine.setKeyWheel(key: key, scale: hive.keyWheelScale(own), centred: own["place"] as? String == "centre"))
+            }
         }
         let tag = "\(Int(bounds.width))/\(Int(gridHeight))/\(level)"
         if geometrySent["\(layoutId)/\(screen)"] != tag, bounds.width > 0 {
@@ -132,6 +136,7 @@ final class KeyboardView: UIView {
             return
         }
         wheelScale = placement.wheelScale
+        labelInk = placement.labelInk
         let screenKeys = (layout["screens"] as? [String: Any])?[screen] as? [Any] ?? []
         let own = placement.screens[screen]
         let symbols = screen == placement.symbolsScreen
@@ -243,15 +248,16 @@ final class KeyboardView: UIView {
         let attributes: [NSAttributedString.Key: Any] = [.font: UIFont.systemFont(ofSize: size), .foregroundColor: color]
         let measured = (text as NSString).size(withAttributes: attributes)
         var top = center.y - measured.height / 2
-        if KeyboardView.malayalam(text) {
-            let ink = ("കമ" as NSString).boundingRect(with: CGSize(width: 1000, height: 1000), options: [.usesLineFragmentOrigin, .usesDeviceMetrics], attributes: attributes, context: nil)
+        if inkCentred(text) {
+            let ink = (labelInk as NSString).boundingRect(with: CGSize(width: 1000, height: 1000), options: [.usesLineFragmentOrigin, .usesDeviceMetrics], attributes: attributes, context: nil)
             if ink.height > 0 { top = center.y - ink.midY }
         }
         (text as NSString).draw(at: CGPoint(x: center.x - measured.width / 2, y: top), withAttributes: attributes)
     }
 
-    static func malayalam(_ text: String) -> Bool {
-        !text.isEmpty && text.unicodeScalars.allSatisfy { (0x0D00...0x0D7F).contains($0.value) || $0.value == 0x200C || $0.value == 0x200D }
+    private func inkCentred(_ text: String) -> Bool {
+        guard let first = labelInk.unicodeScalars.first, !text.isEmpty else { return false }
+        return text.unicodeScalars.allSatisfy { $0.value >> 7 == first.value >> 7 || $0.value == 0x200C || $0.value == 0x200D }
     }
 
     private func drawWheel() {
@@ -259,7 +265,8 @@ final class KeyboardView: UIView {
               let cx = number(center["x"]), let cy = number(center["y"]) else {
             return
         }
-        let r = chakraScale() * median(keys.map { $0.rect.height })
+        let own = number(array["radius_px"]) ?? 0
+        let r = own > 0 ? own : chakraScale() * median(keys.map { $0.rect.height })
         if r <= 0 { return }
         let highlighted = (array["highlighted"] as? NSNumber)?.intValue ?? -1
         let elements = array["elements"] as? [[String: Any]] ?? []
@@ -289,6 +296,45 @@ final class KeyboardView: UIView {
         }
         UIColor.systemBackground.setFill()
         UIBezierPath(arcCenter: CGPoint(x: cx, y: cy), radius: r * KeyboardView.innerRadius, startAngle: 0, endAngle: 2 * .pi, clockwise: true).fill()
+        let lit = elements.first { e in
+            highlighted >= ((e["first"] as? NSNumber)?.intValue ?? 0) && highlighted <= ((e["last"] as? NSNumber)?.intValue ?? -1)
+        }
+        if highlighted >= 0, let text = lit?["text"] as? String, let layout = state["layout"] as? String, let key = array["key"] as? String,
+           let tip = hive?.tip(layout, key: key, text: text) {
+            drawTip(name: tip["name"] as? String ?? "", example: tip["example"] as? String ?? "", at: CGPoint(x: cx, y: cy), radius: r, color: tint)
+        }
+    }
+
+    private func drawTip(name: String, example: String, at center: CGPoint, radius: CGFloat, color: UIColor) {
+        let edge: CGFloat = 6
+        let lines = [(name, CGFloat(15)), (example, CGFloat(20))].map { text, size in
+            NSAttributedString(string: text, attributes: [.font: UIFont.systemFont(ofSize: size), .foregroundColor: UIColor.label])
+        }
+        let sizes = lines.map { $0.size() }
+        let box = CGSize(width: (sizes.map(\.width).max() ?? 0) + 28, height: sizes.map(\.height).reduce(0, +) + 18)
+        let half = box.width / 2 + edge
+        let x = min(max(center.x, half), max(half, bounds.width - half))
+        let above = center.y - radius - edge - box.height
+        let beside = center.x + radius + edge + box.width <= bounds.width
+        let rect: CGRect
+        if above >= 0 {
+            rect = CGRect(x: x - box.width / 2, y: above, width: box.width, height: box.height)
+        } else if beside {
+            rect = CGRect(x: center.x + radius + edge, y: max(edge, center.y - box.height / 2), width: box.width, height: box.height)
+        } else {
+            rect = CGRect(x: x - box.width / 2, y: edge, width: box.width, height: box.height)
+        }
+        let path = UIBezierPath(roundedRect: rect, cornerRadius: 10)
+        UIColor.systemBackground.setFill()
+        path.fill()
+        color.setStroke()
+        path.lineWidth = 1
+        path.stroke()
+        var y = rect.minY + 7
+        for (line, size) in zip(lines, sizes) {
+            line.draw(at: CGPoint(x: rect.midX - size.width / 2, y: y))
+            y += size.height + 4
+        }
     }
 
     private static func now() -> UInt64 { UInt64(ProcessInfo.processInfo.systemUptime * 1000) }

@@ -89,6 +89,32 @@ const ROWS: [[&str; 2]; 4] = [
     ["zxcvbnm,./", "ZXCVBNM<>?"],
 ];
 
+pub fn place(keys: &mut Vec<Key>, own: &[(char, [String; 4])]) {
+    for (sign, levels) in own {
+        let spot = ROWS
+            .iter()
+            .zip(key_names())
+            .find_map(|([plain, _], names)| {
+                let at = plain.chars().position(|c| c == *sign)?;
+                names.into_iter().nth(at)
+            });
+        let Some(name) = spot else { continue };
+        let at = keys.iter().position(|k| k.name == name);
+        let at = at.unwrap_or_else(|| {
+            keys.push(Key {
+                name,
+                texts: Default::default(),
+            });
+            keys.len() - 1
+        });
+        for (text, new) in keys[at].texts.iter_mut().zip(levels) {
+            if !new.is_empty() {
+                text.clone_from(new);
+            }
+        }
+    }
+}
+
 pub fn fill(keys: &[Key], latin: &BTreeMap<String, [u32; 2]>) -> Vec<Key> {
     let known: Vec<&str> = keys
         .iter()

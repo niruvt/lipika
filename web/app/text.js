@@ -36,12 +36,10 @@ const Text = (() => {
   let own = {};
   let language = "en";
   let coreText = null;
-  let available = {};
 
   async function load() {
-    const [texts, found] = await Promise.all(["texts.json", "i18n/languages.json"].map((f) => fetch(f).then((r) => r.json())));
+    const [texts, available] = await Promise.all(["texts.json", "i18n/languages.json"].map((f) => fetch(f).then((r) => r.json())));
     english = texts;
-    available = found;
     language = (navigator.language || "en").toLowerCase().split("-")[0];
     const files = available[language];
     if (!files) return;
@@ -53,18 +51,11 @@ const Text = (() => {
     document.documentElement.dir = ["ur", "ks", "ar", "fa"].includes(language) ? "rtl" : "ltr";
   }
 
-  async function tips(languages) {
-    const wanted = [...new Set(languages)].filter((l) => l && l !== language && l !== "en" && available[l]?.includes("core.ftl"));
-    const read = (l) => fetch(`i18n/${l}/core.ftl`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
-    const files = await Promise.all(wanted.map(read));
-    return wanted.map((l, i) => [l, files[i] && new Uint8Array(files[i])]).filter(([, data]) => data);
-  }
-
   function get(name, ...values) {
     const text = own[name] || english[name] || name;
     return text.replace(/%(\d)\$[sd]/g, (_, n) => String(values[Number(n) - 1])).replace(/%%/g, "%");
   }
 
-  return { load, tips, get, language: () => language, core: () => coreText };
+  return { load, get, language: () => language, core: () => coreText };
 })();
 // @license-end

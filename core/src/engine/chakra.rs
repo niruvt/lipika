@@ -124,7 +124,6 @@ pub fn shared_ranges(array: &Array, start_angle: f32) -> Vec<ElementRange> {
                 combining: text::starts_with_mark(&text),
                 text,
                 spoken: String::new(),
-                tip: None,
             }
         })
         .collect()
@@ -174,7 +173,6 @@ pub fn element_ranges(array: &Array, start_angle: f32) -> Vec<ElementRange> {
             text: text::bare(text).to_string(),
             combining: text::starts_with_mark(text),
             spoken: String::new(),
-            tip: None,
         });
     }
     let wraps = out.len() > 1 && out[0].text.is_empty() && out[out.len() - 1].text.is_empty();
@@ -203,28 +201,27 @@ pub fn median_height(keys: &[(KeyId, RectPx)]) -> f32 {
     }
 }
 
-fn axis(low: f32, size: f32, at: f32, reach: f32, margin: f32) -> f32 {
+fn axis(low: f32, size: f32, at: f32, key: f32, reach: f32, margin: f32) -> (f32, bool) {
     let high = low + size;
-    let cut_low = at - reach < low;
-    let cut_high = at + reach > high;
+    let cut_low = key - reach < low;
+    let cut_high = key + reach > high;
     if !cut_low && !cut_high {
-        return at;
+        return (at.min(high - reach).max(low + reach), false);
     }
     if cut_low == cut_high || size < 2.0 * (reach + margin) {
-        return low + size / 2.0;
+        return (low + size / 2.0, true);
     }
     if cut_low {
-        high - reach - margin
+        (high - reach - margin, true)
     } else {
-        low + reach + margin
+        (low + reach + margin, true)
     }
 }
 
-pub fn place(rect: RectPx, down: PointPx, reach: f32, margin: f32) -> PointPx {
-    PointPx {
-        x: axis(rect.x, rect.width, down.x, reach, margin),
-        y: axis(rect.y, rect.height, down.y, reach, margin),
-    }
+fn place(rect: RectPx, down: PointPx, key: PointPx, reach: f32, margin: f32) -> (PointPx, bool) {
+    let (x, across) = axis(rect.x, rect.width, down.x, key.x, reach, margin);
+    let (y, along) = axis(rect.y, rect.height, down.y, key.y, reach, margin);
+    (PointPx { x, y }, across || along)
 }
 
 fn optical_centre(rect: RectPx, reach: f32, margin: f32) -> PointPx {
@@ -277,7 +274,10 @@ impl Engine {
         start_angle: f32,
     ) -> Option<ChakraTouch> {
         let geometry = self.geometry()?;
-        let radius = geometry.radius;
+        let id = self.key(key_ref).map(|k| k.id.clone())?;
+        let own = self.wheels.get(&self.layout().id);
+        let own = own.and_then(|w| w.own.get(&id));
+        let radius = geometry.radius * own.map_or(1.0, |o| o.scale);
         let mut chakra = ChakraTouch {
             key: key_ref,
             down,
@@ -292,12 +292,19 @@ impl Engine {
             deleting: false,
         };
         let reach = radius * geometry.letter_reach;
-        let mut center = place(geometry.keyboard_rect, down, reach, radius * EDGE_MARGIN);
-        if center != down && self.layout().centred_wheel {
-            center = optical_centre(geometry.keyboard_rect, reach, radius * EDGE_MARGIN);
+        let (rect, margin) = (geometry.keyboard_rect, radius * EDGE_MARGIN);
+        let key = geometry.keys.iter().find(|(k, _)| *k == id);
+        let key = key.map_or(down, |(_, r)| PointPx {
+            x: r.x + r.width / 2.0,
+            y: r.y + r.height / 2.0,
+        });
+        let (mut center, mut moved) = place(rect, down, key, reach, margin);
+        if own.is_some_and(|o| o.centred) || (moved && self.layout().centred_wheel) {
+            center = optical_centre(rect, reach, margin);
+            moved = true;
         }
-        if center != down {
-            chakra.center = center;
+        chakra.center = center;
+        if moved {
             chakra.placement = Placement::Moved;
         }
         Some(chakra)

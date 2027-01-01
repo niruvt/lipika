@@ -363,6 +363,11 @@ fn read_event(v: &Value) -> Option<Event> {
             compass: Vec::new(),
             share_empty: strings(v.get("share_empty")),
         },
+        "key_wheel" => Event::SetKeyWheel {
+            key: v.get("key")?.as_str()?.to_string(),
+            scale: number(v, "scale")?,
+            centred: flag(v, "centred"),
+        },
         "after" => Event::ContextAfter {
             after_cursor: v.get("after")?.as_str()?.to_string(),
         },

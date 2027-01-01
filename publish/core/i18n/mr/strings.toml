@@ -141,7 +141,3 @@ label-modify = { text = "शेवटचे अक्षर बदला.", conf
 label-languages = "भाषा"
 label-system-font = { text = "क्रियापूर्व टंक", confidence = 3 }
 label-fonts-note = "ह्या टंकांमुळे तुम्ही लिहिलेला मजकूर बदलत नाही."
-tip-en-dash = { text = "व्याप्तिचिन्ह", confidence = 3 }
-tip-en-dash-example = { text = "१\u202F–\u202F९", confidence = 3 }
-tip-em-dash = { text = "अपसारण चिन्ह", confidence = 3 }
-tip-em-dash-example = "मी तिथे गेलो पण—"

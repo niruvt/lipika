@@ -207,6 +207,15 @@ final class LipikaEngine {
         }
     }
 
+    func setKeyWheel(key: String, scale: Float, centred: Bool) -> [LipikaAction] {
+        send { event, arena in
+            event.kind = UInt32(LP_EVENT_SET_KEY_WHEEL)
+            event.text = arena.str(key)
+            event.chakra_scale = scale
+            event.index = centred ? 1 : 0
+        }
+    }
+
     func context(before: String, enter: UInt32) -> [LipikaAction] {
         send { event, arena in
             event.kind = UInt32(LP_EVENT_CONTEXT)

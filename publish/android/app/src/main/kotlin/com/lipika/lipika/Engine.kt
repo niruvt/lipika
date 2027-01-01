@@ -70,6 +70,7 @@ object EventKind {
     const val REMOVE_STRAY_SPACE = 22
     const val RESET_SCREEN = 23
     const val AGREE = 24
+    const val SET_KEY_WHEEL = 25
 }
 
 object ActionKind {
@@ -264,6 +265,13 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
         val ints = intArrayOf(EventKind.SET_WHEEL, 0, 0, 0, 0, 0, 0, 0, 0)
         val shared = Array(shareEmpty.size) { utf8(shareEmpty[it]) }
         return send(ints, floats, 0L, null, shared, null, ids, angles)
+    }
+
+    fun setKeyWheel(key: String, wheel: KeyWheel): List<Action> {
+        val floats = FloatArray(10)
+        floats[6] = wheel.scale
+        val ints = intArrayOf(EventKind.SET_KEY_WHEEL, 0, if (wheel.centred) 1 else 0, 0, 0, 0, 0, 0, 0)
+        return send(ints, floats, 0L, utf8(key))
     }
 
     override fun close() {
