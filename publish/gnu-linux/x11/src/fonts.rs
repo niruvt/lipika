@@ -88,7 +88,11 @@ fn list(pattern: &str) -> Vec<[String; 3]> {
 pub fn fonts(folder: &Path, id: &str) -> Vec<Font> {
     let language = words::table(&folder.join(id), "layout.toml")
         .ok()
-        .and_then(|t| words::texts(t.get("languages")).into_iter().next())
+        .and_then(|t| {
+            words::texts(t.get("layout")?.get("languages"))
+                .into_iter()
+                .next()
+        })
         .unwrap_or_else(|| "en".into());
     let whole = folder.to_string_lossy().to_string();
     let here = folder.join(id).to_string_lossy().to_string() + "/";

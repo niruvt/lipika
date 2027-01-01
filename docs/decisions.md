@@ -654,3 +654,13 @@ The browser keyboard returns as milestone W3 (its first commit says W2, a number
 - English uses the first layout with Latin letters, with all its levels, in types of lipika's own (`LIPIKA_OWN_0` to `7`) that add the levels for writing words. `own` and off load the user's map unchanged, apart from Caps Lock and two free keys.
 - Every change of language loads a map now (about 45 ms). Four layouts work too; before, lipika refused to start.
 - The 400 ms rule against Xfce's keyboard plugin is gone. The plugin no longer goes blank while lipika types: it shows the user's own layout.
+- Every map that lipika loads has the same key types in the same order, also for the user's own keys. Xlib updates only the letters of a changed map, not its types, so xterm read Shift wrongly after a change to English.
+
+## Languages are edited from the marker (1 Jan 2027)
+
+- User: a right click on the marker shows the chosen languages and a way to edit them: add, remove, reorder by a handle, and properties as on Android (fonts, stylistic sets, spelling such as the chillu letters).
+- The menu and the window are drawn with cairo and pango, which lipika already uses; no toolkit was added. They are the same program (`lipika menu`, `lipika edit`) in a process of its own, and speak to the running lipika over its socket. Each thing they do is also a command.
+- The languages are kept in the settings together with the ones lipika was started with. They win over the command line until that line changes, so a start line in a window manager's file can stay as it is, and editing it still works. `lipika reinstall LANG1 LANG2` clears them.
+- The font of a language is used in the marker and now also in the list. Programs keep their own fonts, and the window says so.
+- The download has every font of the packs. Installed fonts come from `fc-list :lang=`.
+- Spelling choices change what the keys type and what is suggested.

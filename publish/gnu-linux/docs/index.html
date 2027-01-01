@@ -52,6 +52,7 @@ copyright does hold, this page is licensed as stated above.
     <li><a href="#agreement">Agreement</a></li>
     <li><a href="#smart">Smart punctuation and signs</a></li>
     <li><a href="#settings">Settings</a></li>
+    <li><a href="#languages">Languages and fonts</a></li>
     <li><a href="#scripts">Scripts and the marker</a></li>
     <li><a href="#editors">Emacs and Vim</a></li>
     <li><a href="#update">Update or remove</a></li>
@@ -194,6 +195,30 @@ tar -xzf lipika-x11.tar.gz
   <tr><td><code>place r-20,b-60</code></td><td>That place</td></tr>
   <tr><td><code>marker r-200,t</code> or <code>off</code></td><td>Where <a href="#marker">the marker</a> stands</td></tr>
 </table></div>
+</section>
+
+<section id="languages">
+<h2>Languages and fonts</h2>
+<p>A right click on <a href="#marker">the marker</a> shows your languages. Click one to write in it. The last line, <b>Edit languages…</b>, opens a window where you can:</p>
+<ul>
+  <li>add a language, or remove one with its cross,</li>
+  <li>drag a language by its handle to change the order, which is also the order of <b>Caps + Space</b>,</li>
+  <li>click a language for its properties: word suggestions, the font, its style, its stylistic sets, and for <span lang="ml">മലയാളം</span> (Malayalam) the chillu letters, the vowel sign au and word-final u.</li>
+</ul>
+<p>Every change counts at once. In the window, the arrows and Enter work too, Alt + Up and Alt + Down move a language, Delete removes it, and Esc goes back.</p>
+<p>The font is for lipika's own list and marker. What you write appears in the font of the program you write in.</p>
+<p>The same as commands, for scripts or if you hide the marker:</p>
+<pre><code>lipika menu
+lipika edit
+lipika languages LANG1 LANG2
+lipika fonts LANG
+lipika font LANG NAME:STYLE
+lipika features LANG
+lipika features LANG ss01,salt
+lipika spelling LANG
+lipika spelling malayalam chillu joiner</code></pre>
+<p><code>fonts</code>, <code>features</code> and <code>spelling</code> with only a language print what there is, with a star before what is chosen. <code>font LANG default</code> and <code>features LANG none</code> take a choice back. The list of installed fonts needs <code>fc-list</code>, from fontconfig.</p>
+<p>lipika keeps all this in <code>lipika/settings</code> under <code>$XDG_CONFIG_HOME</code>, or <code>~/.config</code>. Your languages there count more than those in the line that starts lipika, until you change that line.</p>
 </section>
 
 <section id="scripts">

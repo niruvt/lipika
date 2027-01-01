@@ -638,10 +638,11 @@ fn tongues(folder: &Path) -> Vec<Tongue> {
         .filter_map(|entry| {
             let layout = words::table(&entry.path(), "layout.toml").ok()?;
             layout.get("physical")?;
+            let about = layout.get("layout")?;
             let text =
                 |v: Option<&toml::Value>| v.and_then(toml::Value::as_str).map(str::to_string);
-            let name = text(layout.get("name"))?;
-            let english = text(layout.get("display_names").and_then(|d| d.get("en")));
+            let name = text(about.get("name"))?;
+            let english = text(about.get("display_names").and_then(|d| d.get("en")));
             let pack = words::table(&entry.path(), "pack.toml").unwrap_or_default();
             Some(Tongue {
                 id: entry.file_name().to_string_lossy().to_string(),
