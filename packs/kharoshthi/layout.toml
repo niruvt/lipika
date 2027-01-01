@@ -49,10 +49,6 @@ array = "matras"
 mode = "append"
 elements = ["𐨁", "𐨂", "𐨃", "𐨅", "𐨆", "𐨌", "𐨍", "", "", ""]
 
-[key."-"]
-label = "-"
-array = ["—", "\u202F–\u202F"]
-
 [key."."]
 label = "."
 array = false
@@ -162,6 +158,10 @@ label = "𐩖𐩗"
 array = false
 swipeable = false
 opens = { screen = "marks", return = "stay" }
+
+[key."-"]
+label = "-"
+array = ["—", "\u202F–\u202F"]
 
 [key.bksp]
 action = "backspace"

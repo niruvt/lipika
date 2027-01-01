@@ -102,10 +102,6 @@ array = false
 label = "ඃ"
 array = false
 
-[key."-"]
-label = "-"
-array = ["—", "\u202F–\u202F"]
-
 [key."numbers"]
 label = "123"
 array = false
@@ -165,6 +161,10 @@ label = "_|"
 array = false
 swipeable = false
 opens = { screen = "lines", return = "stay" }
+
+[key."-"]
+label = "-"
+array = ["—", "\u202F–\u202F"]
 
 [key.bksp]
 action = "backspace"

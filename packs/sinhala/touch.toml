@@ -70,6 +70,6 @@ slots = { "n3" = "'", "n4" = "\"", "n5" = "‘", "n10" = "’", "n11" = "“", "
 grid = "numpad_center"
 slots = { "n3" = "_", "n4" = "|", "n5" = "\\", "n10" = "/", "n11" = "`", "n12" = "~", "n17" = "^", "n21" = "numbers", "n7" = "bksp", "@string/symbols" = "totext", "@string/previous_layout" = "previous", "@string/space" = "space", "@string/next_layout" = "globe", "@string/enter" = "enter" }
 
-[wheel.sinhala.key."-"]
+[wheel."sinhala".key."-"]
 scale = 0.7
 place = "centre"
