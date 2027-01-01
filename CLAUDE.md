@@ -68,7 +68,7 @@ No branches, no pull requests. Before every push, run `git pull --rebase` so the
    - **Clippy.** Before every push that changes Rust code, run `bash scripts/clippy.sh` and fix what it reports. It uses the session's already installed toolchain (which may be older than CI's pinned one, so CI stays authoritative) and may download crates from crates.io. It type-checks only; it never builds or runs tests.
 2. All builds and tests run on **GitHub Actions**, in the `lipika-keyboard` projects; their workflows are in `stage/<repo>/.github/`. Each push runs only the checks its files need (user, 30 Dec 2026): `stage/android/.github/scripts/changes.sh` picks the Android steps, and a version without a tag runs everything. A skipped step is not a failure. When a check comes to depend on new files, add them there.
    - **Reproducible is off** until F-Droid's releases start (user, 30 Dec 2026): it runs only by hand. Before the next F-Droid submission, put back its `push` trigger (see `docs/decisions.md`).
-   - **X11 on GNU/Linux: name the tests a push needs** (user, 31 Dec 2026) in `linux/x11/tests`: functions of `trial.py` (`gtk_smart`, `emacs_smart`, `vim_smart`, `shell_smart`, `switches`, `commands`, `quote_pairs`, `dashes`, `tab_takes`, `cycle`, `flips`, `signs`, `emacs_file`, `vim_file`, `vim`, `marker`, `firefox_places`, `gtk_restart`), `moved` (letters that need Ctrl), `caps` (the two modes and Caps Lock options), `layouts`, `independent` (layout shortcuts), `languages` (the marker's menu and the language editor), `real`, `xfce`, `install`, or `all`. Write `all` only after a significant change to how lipika types (`keymap.rs`, how `screen.rs` writes and corrects, the core's rules); the full run is long.
+   - **X11 on GNU/Linux: name the tests a push needs** (user, 31 Dec 2026) in `linux/x11/tests`: functions of `trial.py` (`gtk_smart`, `emacs_smart`, `vim_smart`, `shell_smart`, `switches`, `commands`, `quote_pairs`, `dashes`, `dash_places` (dashes in four programs), `tab_takes`, `cycle`, `flips`, `signs`, `emacs_file`, `vim_file`, `vim`, `marker`, `firefox_places`, `gtk_restart`), `moved` (letters that need Ctrl), `caps` (the two modes and Caps Lock options), `layouts`, `independent` (layout shortcuts), `languages` (the marker's menu and the language editor), `real`, `xfce`, `install`, or `all`. Write `all` only after a significant change to how lipika types (`keymap.rs`, how `screen.rs` writes and corrects, the core's rules); the full run is long.
 3. **Never wait for a CI run, and never poll CI status.** After pushing, report and stop.
 4. The user reports the result:
    - "proceed" means CI passed;
@@ -143,6 +143,10 @@ Its users customise their systems, so never write for them as for a newcomer to 
 - Hand-written file names: lowercase, hyphens, no underscores, spaces, capitals or digits.
 - **When a language is added, add its emoji names too** (CLDR `annotations/<lang>.xml` and `annotationsDerived/<lang>.xml`, converted with `scripts/emoji-names.py` into `imported/names-<lang>.tsv.gz`). If CLDR has none for that language, leave it out; that is allowed.
 
+## Older versions don't hold us back (user, 1 Jan 2027)
+
+lipika is in its testing phase, and unstable changes are expected. **Don't worry about what older apps or older packs support, and don't put off a well-reasoned change because of them.** People can always update and install again. This holds until we promise otherwise. Don't add code only to keep an older version working; say in the report and the changelog what has to be updated together.
+
 ## Layouts in TOML, not in code (user, 1 Jan 2027)
 
 **The keyboard is decentralised: a layout is independent of the core and the apps.** TOML is easy for contributors to read and edit, and it makes a layout work on every platform at once.
@@ -150,7 +154,6 @@ Its users customise their systems, so never write for them as for a newcomer to 
 - Before writing code for a feature, ask whether any part of it is about a language, a script, a key, a character, a label or a place on the keyboard. That part goes in the pack (`layout.toml`, `touch.toml`, `shortcuts.toml`) or in `hive.toml`; the code only reads it, in the same way for every language.
 - Never name a language, a script or a language's characters in the code of the core or an app to treat it differently. Unicode's own properties are fine.
 - If the same table or constant is needed in two apps, it belongs in a shared file.
-- `layout.toml` is strict: an app refuses a layout with a field it doesn't know. Prefer `touch.toml` and `shortcuts.toml`, which ignore unknown fields, or make sure the pack says which version it needs.
 - After a stretch of features, look back over the commits for what slipped into code, and say so in the report.
 
 ## Code rules (summary; the spec is authoritative)

@@ -232,6 +232,7 @@ fn core_keyboard() -> u16 {
 fn character(sym: u32) -> Option<char> {
     match sym {
         0x20..=0x7e | 0xa0..=0xff => char::from_u32(sym),
+        0xffaa..=0xffb9 => char::from_u32(sym - 0xff80),
         0x0100_0100..=0x0110_ffff => char::from_u32(sym - 0x0100_0000),
         _ => None,
     }

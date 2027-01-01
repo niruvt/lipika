@@ -38,6 +38,11 @@ const KEY_SIZE: f32 = 100.0;
 const OFFSET: f32 = 100.0;
 
 fn layout(language: &str) -> String {
+    let quotes = match language {
+        "en" => "[quotes]\nelisions = [\"tis\", \"twas\", \"em\", \"n’\"]\n",
+        "fr" => "[quotes]\nspaced = true\n",
+        _ => "",
+    };
     let mut keys: Vec<String> = ('a'..='z').map(|c| format!("\"{c}\"")).collect();
     for k in ["'", "\\\"", "5", "9", "0", "("] {
         keys.push(format!("\"{k}\""));
@@ -45,7 +50,7 @@ fn layout(language: &str) -> String {
     keys.push("\"@space\"".to_string());
     format!(
         "format_version = 1\n[layout]\nid = \"x\"\nname = \"x\"\nscript = \"Latn\"\nlanguages = [\"{language}\"]\n\
-         [key.space]\naction = \"space\"\n[screen.main]\nkeys = [{}]\n",
+         {quotes}[key.space]\naction = \"space\"\n[screen.main]\nkeys = [{}]\n",
         keys.join(", ")
     )
 }

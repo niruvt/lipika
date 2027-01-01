@@ -488,6 +488,12 @@ def dashes(keys):
         keys.tap(ENTER)
     report("gtk", "Up gives the em dash, Tab the en dash", got, [em, en])
     write(keys, "१")
+    keys.tap(82)
+    time.sleep(0.4)
+    keys.tap(down, *LIP)
+    report("gtk", "the number pad's hyphen has the list too", line(), en)
+    keys.tap(ENTER)
+    write(keys, "१")
     for code in (20, 20, 19):
         keys.tap(code)
     report("gtk", "hyphens stay when nothing is taken", line(), "१--०")

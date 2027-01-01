@@ -40,6 +40,7 @@ use crate::settings::BackspaceMode;
 use crate::text::{self, nfc, CaseTransform};
 
 use crate::message::ids;
+use crate::quotes::Quotes;
 
 use icu_locale::exemplar_chars::ExemplarCharacters;
 use icu_locale_core::{LanguageIdentifier, Locale};
@@ -50,6 +51,7 @@ use crate::message::{Message, Parsed};
 
 const TOP_FIELDS: &[&str] = &[
     "spelling",
+    "quotes",
     "format_version",
     "version",
     "layout",
@@ -71,6 +73,7 @@ const TOP_FIELDS: &[&str] = &[
     "prebase",
     "modify",
 ];
+const QUOTE_FIELDS: &[&str] = &["elisions", "spaced"];
 const INFLECTION_FIELDS: &[&str] = &[
     "affixes",
     "class",
@@ -162,6 +165,7 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let word_final = p.word_final(&root);
     let prebase = p.prebase(&root);
     let modify = p.modify(&root);
+    let quotes = p.quotes(&root, header.languages.first().map_or("", String::as_str));
     let ipa = p.ipa(&root);
     let speech = p.speech(&root);
     p.check_array_refs();
@@ -185,8 +189,6 @@ pub fn parse_layout(bytes: &[u8]) -> Result<Parsed<Layout>, Vec<Message>> {
     let mut main = main;
     let mut swipe = swipe;
     let digit_zero = native_digit_zero(main.as_ref().map(|s| &s.screens));
-    let quotes =
-        crate::quotes::Quotes::for_language(header.languages.first().map_or("", String::as_str));
     for set in main.iter_mut().chain(swipe.iter_mut()) {
         add_quote_pages(&mut set.screens, &quotes);
     }
@@ -1008,6 +1010,16 @@ impl Parser {
             out.push((texts[0].clone(), texts[1].clone()));
         }
         out
+    }
+
+    fn quotes(&mut self, root: &Table, language: &str) -> Quotes {
+        let Some(t) = opt_table(root, "quotes", "", &mut self.d) else {
+            return Quotes::new(language, Vec::new(), false);
+        };
+        check_fields(t, "quotes", &[QUOTE_FIELDS], &mut self.d);
+        let elisions = self.text_list(t, "elisions", "quotes");
+        let spaced = opt_bool(t, "spaced", "quotes", &mut self.d).unwrap_or(false);
+        Quotes::new(language, elisions, spaced)
     }
 
     fn text_list(&mut self, t: &Table, key: &str, base: &str) -> Vec<String> {
@@ -2092,7 +2104,7 @@ fn native_digit_zero(screens: Option<&BTreeMap<String, Screen>>) -> char {
     '0'
 }
 
-fn add_quote_pages(screens: &mut BTreeMap<String, Screen>, quotes: &crate::quotes::Quotes) {
+fn add_quote_pages(screens: &mut BTreeMap<String, Screen>, quotes: &Quotes) {
     let mut pages = BTreeMap::new();
     for (name, screen) in screens.iter_mut() {
         if name.starts_with(LONG_PRESS_SCREEN_PREFIX) {

@@ -916,7 +916,7 @@ impl Engine {
         let rules = crate::stray::Rules {
             closers: vec![q.close.trim(), q.alt_close.trim()],
             openers: vec![q.open.trim(), q.alt_open.trim()],
-            french: q.french,
+            spaced: q.spaced,
         };
         let text = format!("{}{}", self.before_cursor, self.after_cursor);
         let found = crate::stray::find(&text, self.before_cursor.len(), &rules);

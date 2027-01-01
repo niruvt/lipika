@@ -46,7 +46,7 @@ fn english() -> Rules<'static> {
     Rules {
         closers: vec!["\u{201D}", "\u{2019}"],
         openers: vec!["\u{201C}", "\u{2018}"],
-        french: false,
+        spaced: false,
     }
 }
 
@@ -71,7 +71,7 @@ fn french_spacing_is_not_flagged() {
     let r = Rules {
         closers: vec!["\u{BB}"],
         openers: vec!["\u{AB}"],
-        french: true,
+        spaced: true,
     };
     assert!(kinds("a ; b : c ! d ?", 0, &r).is_empty());
     assert!(kinds("\u{AB} a \u{BB}", 0, &r).is_empty());

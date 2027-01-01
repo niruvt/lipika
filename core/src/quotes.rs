@@ -35,7 +35,6 @@ const OPENERS: &[char] = &[
     '(', '[', '{', '<', '\u{2013}', '\u{2014}', '-', '/', '\u{FF08}', '\u{FF3B}', '\u{FF5B}',
     '\u{3008}', '\u{300A}', '\u{3010}', '\u{3014}',
 ];
-const ELISIONS: &[&str] = &["tis", "twas", "em", "n\u{2019}"];
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Quotes {
@@ -43,12 +42,12 @@ pub struct Quotes {
     pub close: String,
     pub alt_open: String,
     pub alt_close: String,
-    pub english: bool,
-    pub french: bool,
+    pub elisions: Vec<String>,
+    pub spaced: bool,
 }
 
 impl Quotes {
-    pub fn for_language(language: &str) -> Self {
+    pub fn new(language: &str, elisions: Vec<String>, spaced: bool) -> Self {
         let tag = language.replace('-', "_");
         let mut candidates = vec![tag.clone()];
         let mut rest = tag.as_str();
@@ -69,12 +68,10 @@ impl Quotes {
             close: f.next().unwrap_or_default(),
             alt_open: f.next().unwrap_or_default(),
             alt_close: f.next().unwrap_or_default(),
-            english: candidates
-                .first()
-                .is_some_and(|c| c == "en" || c.starts_with("en_")),
-            french: candidates.iter().any(|c| c == "fr"),
+            elisions,
+            spaced,
         };
-        if q.french {
+        if q.spaced {
             for open in [&mut q.open, &mut q.alt_open] {
                 if open == "\u{00AB}" {
                     open.push(NARROW_SPACE);
@@ -188,8 +185,8 @@ impl Quotes {
             }
             return None;
         }
-        if self.english && !first.is_alphanumeric() && first != '\u{2019}' && first != '\'' {
-            for word in ELISIONS {
+        if !first.is_alphanumeric() && first != '\u{2019}' && first != '\'' {
+            for word in &self.elisions {
                 let n = word.chars().count();
                 let Some((start, _)) = before.char_indices().rev().nth(n - 1) else {
                     continue;

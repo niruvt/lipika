@@ -30,7 +30,7 @@
 
 const PUNCTUATION: &[char] = &[',', '.', ';', ':', '!', '?', ')', ']', '}'];
 const OPENING: &[char] = &['(', '[', '{'];
-const FRENCH_SPACED: &[char] = &[';', ':', '!', '?'];
+const WITH_SPACE: &[char] = &[';', ':', '!', '?'];
 const SPACE: char = ' ';
 const SHOWN: char = '\u{2423}';
 const LINE: char = '\u{21B5}';
@@ -44,7 +44,7 @@ pub struct Stray {
 pub struct Rules<'a> {
     pub closers: Vec<&'a str>,
     pub openers: Vec<&'a str>,
-    pub french: bool,
+    pub spaced: bool,
 }
 
 pub fn find(text: &str, cursor: usize, rules: &Rules) -> Vec<Stray> {
@@ -59,13 +59,13 @@ pub fn find(text: &str, cursor: usize, rules: &Rules) -> Vec<Stray> {
         let rest = &text[at + c.len_utf8()..];
         let before = &text[..at];
         let kind = if let Some(n) = next.filter(|n| PUNCTUATION.contains(n)) {
-            (!(rules.french && FRENCH_SPACED.contains(&n))).then(|| format!("{SHOWN}{n}"))
+            (!(rules.spaced && WITH_SPACE.contains(&n))).then(|| format!("{SHOWN}{n}"))
         } else if let Some(q) = rules
             .closers
             .iter()
             .find(|q| !q.is_empty() && rest.starts_with(**q))
         {
-            (!(rules.french && q.contains('\u{00BB}'))).then(|| format!("{SHOWN}{q}"))
+            (!(rules.spaced && q.contains('\u{00BB}'))).then(|| format!("{SHOWN}{q}"))
         } else if next.is_none_or(|n| n == '\n') {
             (at + 1 != cursor).then(|| format!("{SHOWN}{LINE}"))
         } else if prev == Some(SPACE) {
@@ -85,7 +85,7 @@ pub fn find(text: &str, cursor: usize, rules: &Rules) -> Vec<Stray> {
             .iter()
             .find(|q| !q.is_empty() && before.ends_with(**q))
         {
-            (!(rules.french && q.contains('\u{00AB}'))).then(|| format!("{q}{SHOWN}"))
+            (!(rules.spaced && q.contains('\u{00AB}'))).then(|| format!("{q}{SHOWN}"))
         } else {
             None
         };
