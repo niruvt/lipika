@@ -713,6 +713,9 @@ def corner(d, window):
     return -at.x, -at.y
 
 
+PIECES = [0]
+
+
 def picture(d, window, name):
     g = window.get_geometry()
     data = window.get_image(0, 0, g.width, g.height, X.ZPixmap, 0xFFFFFFFF).data
@@ -725,7 +728,11 @@ def picture(d, window, name):
 
     head = struct.pack(">IIBBBBB", g.width, g.height, 8, 3, 0, 0, 0)
     png = b"\x89PNG\r\n\x1a\n" + part(b"IHDR", head) + part(b"PLTE", palette) + part(b"IDAT", zlib.compress(rows, 9)) + part(b"IEND", b"")
-    print(f"\n::notice title=picture {name}::{base64.b64encode(png).decode()}", flush=True)
+    body = base64.b64encode(png).decode()
+    for n in range(0, len(body), 4000):
+        kind = ("notice", "warning", "error")[PIECES[0] // 9 % 3]
+        PIECES[0] += 1
+        print(f"\n::{kind} title=picture {name} {n}::{body[n : n + 4000]}", flush=True)
 
 
 def press(d, x, y, button=1, to=None):
@@ -851,8 +858,11 @@ def languages(keys):
         x, y = corner(d, edit)
         places = [r for r in rows()[1] if text in (r[2], r[3])]
         top, tall = int(places[of - 1][0]), int(places[of - 1][1])
+        found.append(f"-- {text} at {x},{y}+{top}: {[(r[0], r[3] or r[2]) for r in rows()[1][:6]]} {now()}")
         press(d, x + across, y + top + tall // 2, to=None if to is None else y + top + tall // 2 + to)
         time.sleep(0.7)
+        root = d.screen().root.query_pointer()
+        found.append(f"-- then {now()}, pointer {root.root_x},{root.root_y}, {[(r[0], r[3] or r[2]) for r in rows()[1][:6]]}")
 
     tap("Gujarati")
     report("editor", "a click adds a language", now(), [*four, "gujarati"])
@@ -876,7 +886,6 @@ def languages(keys):
     after = [l for l in lipika("features", "marathi").split("\n") if first[2] in l]
     report("editor", "a shape goes on", after[0][0], "*")
     tap("Style")
-    picture(d, edit, "styles")
     tap("Bold")
     keys.tap(ESC)
     time.sleep(0.6)
